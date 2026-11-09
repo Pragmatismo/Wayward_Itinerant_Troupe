@@ -2,6 +2,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageChops,ImageStat, ImageOps
 import json, math, hashlib, os, tempfile, shutil, copy
+from region_geometry import same, signed_area, edge_direction, boundary_ring, overlap_area
 ROOT=Path(__file__).resolve().parent
 PARTS={'torso':(None,'root',180),'neck':('torso','collar',35),'head':('neck','skull',75),
        'rear_hair':('head','hair_back',180),'front_hair':('head','hair_front',45)}
@@ -139,7 +140,7 @@ def unique_id(d,name):
  while key in reserved:key=base+'_'+str(i);i+=1
  return key
 
-def add_bone(d,name,parent,start,end,connector=False):
+def add_bone(d,name,parent,start,end,connector=False,update_regions=True):
  if not name.strip():raise ValueError('Give the bone or connector a name.')
  if parent is not None and parent not in d['bones']:raise ValueError('Select a parent bone.')
  if parent is None and d['bones']:raise ValueError('New bones must connect to the existing skeleton.')
@@ -154,7 +155,7 @@ def add_bone(d,name,parent,start,end,connector=False):
  for rig in d['rigs'].values():
   rig['shapes'][n]=[];rig['limits'][n]=[-180,180];rig['pose']['angles'][n]=0
  validate_skeleton(d)
- if d['rigs']['morphed'].get('joins'):ensure_joins(d)
+ if update_regions and d['rigs']['morphed'].get('joins'):ensure_joins(d)
  return n
 
 def split_bone(d,n):
@@ -163,10 +164,10 @@ def split_bone(d,n):
  old_regions=copy.deepcopy(d['rigs']['morphed']['shapes'].get(n,[]))
  direction=sub(b,a);length2=direction[0]**2+direction[1]**2 or 1
  children=[k for k,v in {**d['bones'],**d['connectors']}.items() if v['parent']==n and sum(x*y for x,y in zip(sub(d['pins'][v['joint']],a),direction))/length2>.5]
- new=add_bone(d,label(d,n)+' 2',n,[(a[0]+b[0])/2,(a[1]+b[1])/2],b)
+ new=add_bone(d,label(d,n)+' 2',n,[(a[0]+b[0])/2,(a[1]+b[1])/2],b,update_regions=False)
  middle=d['bones'][new]['joint'];d['bones'][new]['end']=end;r['end']=middle
  for k in children:(d['bones'].get(k) or d['connectors'][k])['parent']=new
- ensure_joins(d)
+ ensure_joins(d,update_shapes=False)
  # Split the existing Morphed silhouette at the new joint rather than overlapping it.
  if old_regions:
   center=d['pins'][middle];proximal=[];distal=[];crossings=[]
@@ -196,7 +197,7 @@ def remove_bone(d,n):
     if child in d['bones']:r['joint']=rec['joint']
  d['bones'].pop(n,None);d['connectors'].pop(n,None)
  d['legacyConnectorArt']=[k for k in d['legacyConnectorArt'] if k!=n]
- ensure_joins(d)
+ ensure_joins(d,update_shapes=False)
  for i,child in enumerate(children):
   new=d['rigs']['morphed']['joins'][child]
   if child in old_joins and original.get(child):d['rigs']['morphed']['shapes'][child]=replace_seam(original[child],old_joins[child],new)
@@ -251,6 +252,23 @@ def idmask(ids,predicate):
  return Image.frombytes('L',ids.size,bytes(255 if predicate(v) else 0 for v in ids.getdata()))
 def coverage(src,d):
  return ImageChops.multiply(src.getchannel('A'),idmask(masks(src,d),lambda n:not n))
+
+def segment_colors(d):
+ import colorsys
+ return {n:tuple(round(v*255) for v in colorsys.hsv_to_rgb((i*.61803398875)%1,.56,.88)) for i,n in enumerate(names(d))}
+
+def outline_preview(src,d,background=True,solid=False,unassigned=False):
+ """View-only colours cover whole geometric regions, including transparent art."""
+ out=src.copy() if background else Image.new('RGBA',src.size)
+ if solid:
+  dr=ImageDraw.Draw(out);colors=segment_colors(d)
+  for n in draw_order(d):
+   if n not in colors:continue
+   for poly in d['shapes'].get(n,[]):
+    if len(poly)>=3:dr.polygon([tuple(p) for p in poly],fill=colors[n]+(255,))
+ if unassigned:
+  mask=coverage(src,d).point(lambda v:round(v*.65));out.paste('#eb4f99',(0,0,*src.size),mask)
+ return out
 def build_piece(src,d,ids,n):
  skeleton=parts(d);idx=mask_names(d).index(n)+1; alpha=ImageChops.multiply(src.getchannel('A'),idmask(ids,lambda v:v==idx))
  if not alpha.getbbox():return None
@@ -279,9 +297,7 @@ def cut(folder,src,d):
  folder=Path(folder);active=rig_folder(folder,d)
  if not any(len(p)>=3 for n in d['bones'] for p in d['shapes'].get(n,[])):raise ValueError('Trace at least one part first (three or more points).')
  if d['rigType']=='morphed':
-  for n in d['bones']:
-   for poly in d['shapes'].get(n,[]):
-    if len(poly)>=3:triangulate(poly)
+  validate_regions(d)
  ids=masks(src,d)
  if not ImageChops.multiply(idmask(ids,bool),src.getchannel('A')).getbbox():raise ValueError('The outlines cover no painted pixels.')
  for name in ['pieces','generated','tabs']:(active/name).mkdir(parents=True,exist_ok=True)
@@ -359,6 +375,7 @@ def render(d,arts,size,scale=1,offset=(0,0)):
  return out
 def export(folder,d,arts):
  if not arts:raise ValueError('No pieces to export.')
+ if d['rigType']=='morphed':validate_regions(d)
  folder=rig_folder(folder,d);folder.mkdir(parents=True,exist_ok=True)
  # Only replace the managed export directory after all files are ready.
  tmp=Path(tempfile.mkdtemp(dir=folder,prefix='.rig-'));dest=folder/'rig';old=folder/'.rig-previous'
@@ -381,54 +398,83 @@ def export(folder,d,arts):
   if tmp.exists():shutil.rmtree(tmp)
  return dest
 
-def ensure_joins(d):
+def default_join(d,n):
+ r=d['bones'][n];par=r['parent'];a=d['pins'][r['joint']];b=d['pins'][r['end']];parent=d['bones'][par]
+ center=d['pins'][parent['joint']][:2]
+ # At a hanging shoulder this gives a shoulder-to-armpit edge, rather than
+ # a horizontal slice whose two neighbouring regions both extend downwards.
+ dx,dy=[(a[i]+b[i])/2-center[i] for i in (0,1)];length=math.hypot(dx,dy) or 1
+ radius=max(a[2]*1.25,min(d['size'])*.018,2)
+ return dict(parent=par,child=n,joint=r['joint'],a=[a[0]-dy/length*radius,a[1]+dx/length*radius],b=[a[0]+dy/length*radius,a[1]-dx/length*radius],falloff={par:50,n:0})
+
+def ensure_joins(d,update_shapes=True):
  joins=d['rigs']['morphed'].setdefault('joins',{});wanted={}
+ previous_directions=boundary_directions(d) if joins else {}
  for n,r in d['bones'].items():
   par=r['parent']
   if par is None:continue
   if n in joins and joins[n]['parent']==par and joins[n].get('joint',r['joint'])==r['joint']:
    wanted[n]=joins[n];continue
-  a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1
-  radius=max(a[2]*1.25,min(d['size'])*.018,2)
-  wanted[n]=dict(parent=par,child=n,joint=r['joint'],a=[a[0]-dy/length*radius,a[1]+dx/length*radius],b=[a[0]+dy/length*radius,a[1]-dx/length*radius],falloff={par:50,n:0})
+  if n in joins and joins[n].get('joint',r['joint'])==r['joint']:
+   previous=joins[n];wanted[n]={**previous,'parent':par,'falloff':{par:previous['falloff'].get(previous['parent'],50),n:previous['falloff'].get(n,0)}};continue
+  wanted[n]=default_join(d,n)
  d['rigs']['morphed']['joins']=wanted
+ if not update_shapes:return wanted
  shapes=d['rigs']['morphed']['shapes']
  if any(shapes.get(n) for n in d['bones']):
-  for key,j in wanted.items():
-   if key in joins and j is joins[key]:continue
-   for n in (j['parent'],j['child']):
-    if not shapes.get(n):shapes[n]=[region_polygon(d,n)];continue
-    poly=shapes[n][0]
-    if len(poly)<3:continue
-    missing=[list(j[e]) for e in ('a','b') if j[e] not in poly]
-    if not missing:continue
-    center=((j['a'][0]+j['b'][0])/2,(j['a'][1]+j['b'][1])/2)
-    i=min(range(len(poly)),key=lambda i:segment_distance(center,poly[i],poly[(i+1)%len(poly)]))
-    a,b=poly[i],poly[(i+1)%len(poly)]
-    if len(missing)==2 and math.dist(a,missing[0])+math.dist(missing[1],b)>math.dist(a,missing[1])+math.dist(missing[0],b):missing.reverse()
-    poly[i+1:i+1]=missing
+  affected={n for key,j in wanted.items() if key not in joins or j is not joins[key] for n in (j['parent'],j['child'])}
+  directions=boundary_directions(d)
+  directions.update({key:previous_directions[key] for key,j in wanted.items() if key in previous_directions and j is joins.get(key)})
+  for n in names(d):
+   if n not in affected:continue
+   if not shapes.get(n):shapes[n]=[region_polygon(d,n,directions=directions)];continue
+   incident=list(joins_for(d,n).values())
+   regular=[v for v in shapes[n][0] if not any(same(v,j[e]) for j in incident for e in ('a','b'))]
+   shapes[n][0]=region_polygon(d,n,regular,directions)
  return wanted
 
-def region_polygon(d,n):
+def join_direction(d,j):
+ """Use opposite directed boundary edges on the two sides of every join."""
+ return boundary_directions(d)[j['child']]
+
+def boundary_directions(d):
+ shapes=d['rigs']['morphed']['shapes']
+ result={};joins=d['rigs']['morphed']['joins']
+ for n in names(d):
+  r=d['bones'][n];poly=next(iter(shapes.get(n,[])),[]);valid=len(poly)>=3
+  try:
+   if valid:triangulate(poly)
+  except ValueError:valid=False
+  valid=valid and all(edge_direction(poly,j['a'],j['b']) for j in joins_for(d,n).values())
+  if n in joins and n in result:valid=valid and edge_direction(poly,joins[n]['a'],joins[n]['b'])==-result[n]
+  center=[(d['pins'][r['joint']][i]+d['pins'][r['end']][i])/2 for i in (0,1)]
+  for key,j in joins.items():
+   if j['parent']==n:result[key]=edge_direction(poly,j['a'],j['b']) if valid else (1 if _cross(j['a'],j['b'],center)>0 else -1)
+ return result
+
+def region_polygon(d,n,regular=None,directions=None):
  """Minimal region retaining every incident shared line, plus a distal cap."""
  r=d['bones'][n];joins=d['rigs']['morphed']['joins']
- points=[];incident=[j for j in joins.values() if n in (j['parent'],j['child'])]
- for j in incident:points.extend([list(j['a']),list(j['b'])])
- if not any(j['parent']==n for j in incident):
+ blocks=[];incident=[j for j in joins.values() if n in (j['parent'],j['child'])];directions=directions or boundary_directions(d)
+ for j in incident:
+  pair=[list(j['a']),list(j['b'])]
+  if directions[j['child']]*(1 if n==j['parent'] else -1)<0:pair.reverse()
+  blocks.append(pair)
+ if regular is not None:blocks.extend([[list(p)] for p in regular])
+ elif not any(j['parent']==n for j in incident):
   a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1
   radius=max(a[2],min(d['size'])*.018,2)
-  points.extend([[b[0]-dy/length*radius,b[1]+dx/length*radius],[b[0]+dy/length*radius,b[1]-dx/length*radius]])
- if r['parent'] is None and len(points)<3:
+  blocks.extend([[[b[0]-dy/length*radius,b[1]+dx/length*radius]],[[b[0]+dy/length*radius,b[1]-dx/length*radius]]])
+ if r['parent'] is None and sum(map(len,blocks))<3:
   a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1;radius=max(2,min(d['size'])*.05)
-  points.extend([[a[0]-dy/length*radius,a[1]+dx/length*radius],[a[0]+dy/length*radius,a[1]-dx/length*radius]])
- center=(sum(p[0] for p in points)/len(points),sum(p[1] for p in points)/len(points))
- points.sort(key=lambda p:math.atan2(p[1]-center[1],p[0]-center[0]))
- return points
+  blocks.extend([[[a[0]-dy/length*radius,a[1]+dx/length*radius]],[[a[0]+dy/length*radius,a[1]-dx/length*radius]]])
+ return boundary_ring(blocks,triangulate)
 
 def segment_regions(d):
  """Seed editable regions. Each incident seam is a labelled, shared boundary edge."""
  ensure_joins(d);shapes=d['rigs']['morphed']['shapes']
  for n in d['bones']:shapes[n]=[region_polygon(d,n)]
+ d['rigs']['morphed']['boundaryVersion']=1
  return shapes
 
 def joins_for(d,n):
@@ -447,6 +493,105 @@ def shared_vertex(d,n,point):
  for key,j in joins_for(d,n).items():
   for end in ('a','b'):
    if math.dist(point,j[end])<1e-6:return key,end
+
+def join_edge(d,n,a,b):
+ return any(same(a,j['a']) and same(b,j['b']) or same(a,j['b']) and same(b,j['a']) for j in joins_for(d,n).values())
+
+def validate_regions(d,changed=None):
+ """Every solid contour is a simple degree-two cycle, with disjoint interiors.
+
+ A local edit checks its neighbours too, but lets another unfinished region be
+ repaired separately. A cut/export always validates the entire rig.
+ """
+ shapes=d['rigs']['morphed']['shapes'];mesh={};directions={}
+ for n in d['bones']:
+  contours=shapes.get(n,[])
+  try:
+   for i,poly in enumerate(contours):
+    if len(poly)<3:continue
+    if len({tuple(p) for p in poly})!=len(poly):raise ValueError('A boundary point can occur only once in a segment.')
+    mesh[n,i]=triangulate(poly)
+   if any(len(poly)>=3 for poly in contours):
+    for key,j in joins_for(d,n).items():
+     found=[edge_direction(poly,j['a'],j['b']) for poly in contours if len(poly)>=3]
+     found=[v for v in found if v]
+     if len(found)!=1:raise ValueError('Each join must be one complete edge of the segment outline.')
+     count_a=sum(same(p,j['a']) for poly in contours for p in poly);count_b=sum(same(p,j['b']) for poly in contours for p in poly)
+     if count_a!=1 or count_b!=1:raise ValueError('Each join endpoint needs exactly two boundary connections.')
+     directions[key,n]=found[0]
+  except ValueError as err:
+   if changed is None or n in changed:raise ValueError(label(d,n)+': '+str(err)) from err
+   mesh={k:v for k,v in mesh.items() if k[0]!=n}
+ for key,j in d['rigs']['morphed']['joins'].items():
+  one=directions.get((key,j['parent']));two=directions.get((key,j['child']))
+  if one and two and one==two and (changed is None or changed.intersection((j['parent'],j['child']))):
+   raise ValueError('The two sides of a join must face away from each other.')
+ items=list(mesh.items())
+ for index,((n,i),first) in enumerate(items):
+  for (other,k),second in items[index+1:]:
+   if changed is not None and n not in changed and other not in changed:continue
+   if overlap_area(first,second)>1e-5:raise ValueError(label(d,n)+' and '+label(d,other)+' would overlap.')
+ return True
+
+def edit_region_vertex(d,n,index,vertex,point=None,operation='move'):
+ """Apply a contour edit only if the complete affected boundary stays valid."""
+ shapes=d['rigs']['morphed']['shapes'];before=copy.deepcopy(shapes[n]);poly=shapes[n][index]
+ if operation=='remove' and len(poly)<=3:return False,'Keep at least three points, or clear the detached outline.'
+ if operation=='insert':poly.insert(vertex,list(point))
+ elif operation=='remove':poly.pop(vertex)
+ else:poly[vertex]=list(point)
+ try:validate_regions(d,{n})
+ except ValueError as err:
+  shapes[n]=before;return False,str(err)
+ return True,''
+
+def edit_join_endpoint(d,key,end,point):
+ shapes=d['rigs']['morphed']['shapes'];j=d['rigs']['morphed']['joins'][key]
+ affected={j['parent'],j['child']};before={n:copy.deepcopy(shapes.get(n,[])) for n in affected};old=list(j[end])
+ move_join(d,key,end,point)
+ try:validate_regions(d,affected)
+ except ValueError as err:
+  shapes.update(before);j[end]=old;return False,str(err)
+ return True,''
+
+def repair_region_boundaries(d):
+ """Repair older loose endpoint order without dropping traced ordinary vertices.
+
+ Keep a persisted copy of the original geometry, and never apply a repair that
+ would introduce a crossing, discard a join, or create overlapping interiors.
+ """
+ rig=d['rigs']['morphed'];shapes=rig['shapes'];before=copy.deepcopy(shapes);old_joins=copy.deepcopy(rig['joins'])
+ try:validate_regions(d);return []
+ except ValueError:pass
+ repaired=[]
+ if not rig.get('boundaryVersion'):
+  # Only migrate untouched old template lines. Hand-positioned joins retain
+  # their exact coordinates; the user's original geometry is backed up below.
+  for key,j in list(rig['joins'].items()):
+   r=d['bones'][j['child']];a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1;radius=max(a[2]*1.25,min(d['size'])*.018,2)
+   old_a=[a[0]-dy/length*radius,a[1]+dx/length*radius];old_b=[a[0]+dy/length*radius,a[1]-dx/length*radius]
+   if same(j['a'],old_a) and same(j['b'],old_b):
+    replacement=default_join(d,j['child']);move_join(d,key,'a',replacement['a']);move_join(d,key,'b',replacement['b']);repaired.extend((j['parent'],j['child']))
+ directions=boundary_directions(d)
+ try:
+  for n in names(d):
+   polys=shapes.get(n,[])
+   if not polys or len(polys[0])<3:continue
+   incident=list(joins_for(d,n).values());points=[]
+   for point in polys[0]:
+    if not any(same(point,j[e]) for j in incident for e in ('a','b')) and not any(same(point,p) for p in points):points.append(point)
+   # Already-valid cycles retain their traced concavity and point order.
+   try:
+    triangulate(polys[0])
+    if all(edge_direction(polys[0],j['a'],j['b'])==directions[j['child']]*(1 if j['parent']==n else -1) for j in incident):continue
+   except ValueError:pass
+   shapes[n][0]=region_polygon(d,n,points,directions);repaired.append(n)
+  validate_regions(d)
+ except ValueError:
+  shapes.clear();shapes.update(before);rig['joins'].clear();rig['joins'].update(old_joins);return []
+ if repaired:
+  rig.setdefault('boundaryRepairBackup',{'shapes':before,'joins':old_joins});rig['boundaryVersion']=1
+ return list(dict.fromkeys(repaired))
 
 def replace_seam(polygons,old,new):
  pairs=[(old['a'],new['a']),(old['b'],new['b'])]

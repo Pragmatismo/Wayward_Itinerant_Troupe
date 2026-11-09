@@ -14,7 +14,7 @@ class Desk:
   self.r=root;root.title('Wayward · Puppet Cutter');root.geometry('%dx%d'%(min(1410,root.winfo_screenwidth()-28),min(870,root.winfo_screenheight()-65)));root.minsize(760,550)
   style=ttk.Style();style.theme_use('clam');style.configure('.',font=('TkDefaultFont',10),background=PAPER,foreground=INK);style.configure('Title.TLabel',font=('Georgia',21,'bold'));style.configure('Section.TLabel',font=('Georgia',14,'bold'))
   self.mode='Skeleton';self.sel='torso';self.shape=0;self.folder=None;self.d=None;self.arts={};self.dirty=False;self.hist=[];self.future=[];self.drag=None;self.box=False;self.scale=1.;self.off=[0,0];self.pending=None;self.fit_pending=True;self.freeze=False;self.tintcache=None;self.coverimg=None;self.adding=None;self.join_sel=None
-  self.show_bg=tk.BooleanVar(value=True);self.show_connectors=tk.BooleanVar(value=True);self.attach_end=tk.StringVar(value='End joint')
+  self.show_bg=tk.BooleanVar(value=True);self.solid_segments=tk.BooleanVar(value=False);self.show_connectors=tk.BooleanVar(value=True);self.attach_end=tk.StringVar(value='End joint')
   top=ttk.Frame(root,padding=(11,7));top.pack(fill='x');ttk.Label(top,text='Wayward',style='Title.TLabel').pack(side='left');ttk.Label(top,text='   /   PUPPET CUTTER').pack(side='left')
   self.project=tk.StringVar();ttk.Label(top,textvariable=self.project).pack(side='left',padx=14)
   def button(parent,txt,fn,**kwargs):
@@ -34,8 +34,11 @@ class Desk:
   for event,fn in [('<Button-1>',self.down),('<B1-Motion>',self.motion),('<ButtonRelease-1>',self.up),('<Button-3>',self.erase),('<Button-2>',self.panstart),('<B2-Motion>',self.pan),('<MouseWheel>',lambda e:self.zoom(1.18 if e.delta>0 else 1/1.18,e)),('<Button-4>',lambda e:self.zoom(1.18,e)),('<Button-5>',lambda e:self.zoom(1/1.18,e))]:c.bind(event,lambda e,f=fn:self.safe(lambda:f(e)))
   c.bind('<Configure>',lambda e:self.later())
   foot=ttk.Frame(left);foot.pack(fill='x',pady=4)
-  self.btn(foot,'Undo',lambda:self.undo(False),side='left');self.btn(foot,'Redo',lambda:self.undo(True),side='left')
-  self.btn(foot,'Cut / update pieces',self.build,side='right');self.btn(foot,'Pieces folder ↗',self.showfolder,side='right')
+  viewbar=ttk.Frame(foot);viewbar.pack(fill='x');files=ttk.Frame(foot);files.pack(fill='x',pady=(3,0))
+  self.btn(viewbar,'Undo',lambda:self.undo(False),side='left').configure(width=6);self.btn(viewbar,'Redo',lambda:self.undo(True),side='left').configure(width=6)
+  ttk.Checkbutton(viewbar,text='Background',variable=self.show_bg,command=self.later).pack(side='left',padx=(10,3))
+  ttk.Checkbutton(viewbar,text='Solid fills',variable=self.solid_segments,command=self.later).pack(side='left',padx=3)
+  self.btn(files,'Cut / update pieces',self.build,side='right');self.btn(files,'Pieces folder ↗',self.showfolder,side='right')
   ttk.Label(side,text='Rig inspector',style='Section.TLabel').pack(anchor='w')
   row=ttk.Frame(side);row.pack(fill='x',pady=5);ttk.Label(row,text='Rig Type').pack(side='left');self.rigvar=tk.StringVar(value='Pin Joints');rig=ttk.Combobox(row,textvariable=self.rigvar,state='readonly',values=list(RIG_TYPES),width=13);rig.pack(side='right');rig.bind('<<ComboboxSelected>>',lambda e:self.safe(self.rigchange))
   def tree_section(heading,height):
@@ -72,7 +75,7 @@ class Desk:
   if ans:self.save()
   return ans is not None
  def invalidate(self):
-  self.coverimg=None;self.tintcache=None
+  self.coverimg=None;self.tintcache=None;self.colorcache=None
  def push(self):
   self.hist.append(self.snapshot());self.hist=self.hist[-60:];self.future.clear()
  def snapshot(self):
@@ -107,9 +110,11 @@ class Desk:
   if p:self.load(Path(p).parent);self.switch('Skeleton')
  def load(self,folder):
   d=upgrade(read(folder/'puppet.json'))
+  repaired=repair_region_boundaries(d)
   img=source(folder/'source.png')
   if list(img.size)!=d['size']:raise ValueError('Source size differs from the project.')
   arts=layers(folder,d);self.folder=folder;self.d=d;self.src=img;self.arts=arts;self.hist.clear();self.future.clear();self.dirty=False;self.invalidate();self.project.set(folder.name);self.fit_pending=True;self.sel=next(iter(d['bones']),None);self.shape=0;self.join_sel=None;self.refresh_tree()
+  if repaired:self.changed();self.note('Repaired shared boundary connections. Original Morphed outlines are retained in the project backup; update the cuts after reviewing.')
  def showfolder(self):
   p=rig_folder(self.folder,self.d)/'pieces'
   if not p.is_dir():raise ValueError('Cut pieces first.')
@@ -121,7 +126,7 @@ class Desk:
  def reload(self):
   fresh=layers(self.folder,self.d)
   if not fresh:raise ValueError('No painted PNGs found for this rig type. Cut pieces first.')
-  self.arts=fresh;self.tintcache=None;self.later();self.note('Reloaded painted pieces. Pose and pins retained. Export rig to refresh cropped game art.')
+  self.arts=fresh;self.tintcache=None;self.colorcache=None;self.later();self.note('Reloaded painted pieces. Pose and pins retained. Export rig to refresh cropped game art.')
  def deliver(self):
   if self.d['lastCut']!=geomkey(self.d):raise ValueError('Update the cuts before exporting this rig.')
   self.reload();p=export(self.folder,self.d,self.arts);self.save();self.note('Exported '+str(p/'rig.json'))
@@ -173,7 +178,7 @@ class Desk:
   def toggle(t,var):ttk.Checkbutton(p,text=t,variable=var,command=self.later).pack(anchor='w')
   def num(t,value,fn):
    lab(t);row=ttk.Frame(p);row.pack(fill='x');self.entry.set(str(round(value,2)));w=ttk.Entry(row,textvariable=self.entry,width=10);w.pack(side='left',expand=True,fill='x');self.btn(row,'Apply',fn,side='right');w.bind('<Return>',lambda e:self.safe(fn))
-  self.hint.set({'Skeleton':'Drag round start joints or square bone ends. Add a bone from the selected start/end joint, then click its other endpoint. Connection points inherit their parent and need no outline.','Pins':'Drag a shared pin. In Pin Joints, its gold handle resizes the circular tab. Rotation limits apply to the selected rig type.','Outlines':'Click to trace; drag vertices to refine. Shift-click an edge to insert; right-click to remove. Morphed join endpoints update both regions.','Pose':'Select a bone and drag around its joint, or enter a local rotation. Drag the root to move the puppet. Morphed regions bend across join lines.'}[m])
+  self.hint.set({'Skeleton':'Drag round start joints or square bone ends. Add a bone from the selected start/end joint, then click its other endpoint. Connection points inherit their parent and need no outline.','Pins':'Drag a shared pin. In Pin Joints, its gold handle resizes the circular tab. Rotation limits apply to the selected rig type.','Outlines':('Click near an outline edge to insert a point; drag to refine. Blue joins remain complete edges of both regions. Moves stop before crossings or overlaps.' if self.d['rigType']=='morphed' else 'Click to trace; drag vertices to refine. Shift-click an edge to insert; right-click to remove.'),'Pose':'Select a bone and drag around its joint, or enter a local rotation. Drag the root to move the puppet. Morphed regions bend across join lines.'}[m])
   if m=='Skeleton':
    toggle('Show background image',self.show_bg)
    if self.sel:
@@ -213,7 +218,7 @@ class Desk:
       for n,v in ((j['parent'],self.fall_parent),(j['child'],self.fall_child)):
        lab(label(self.d,n)+' falloff · px');ttk.Entry(p,textvariable=v).pack(fill='x')
       btn('Apply falloff',self.falloff)
-     btn('Regenerate segmented regions…',self.regions)
+     btn('Repair boundary connections',self.repair_boundaries);btn('Regenerate segmented regions…',self.regions)
   else:
    num('Local rotation · clockwise degrees',self.d['pose']['angles'][self.sel],self.angle)
    toggle('Show joint pins',self.viz)
@@ -250,9 +255,18 @@ class Desk:
   self.adding=dict(name=name,parent=parent,start=start,connector=connector)
   self.note('Click the connection point location.' if connector else ('Click the new bone’s end. Escape cancels.' if start else 'Click the torso start, then its end. Escape cancels.'))
  def split(self):
-  self.push();self.sel=split_bone(self.d,self.sel);self.changed();self.refresh_tree();self.controls();self.later();self.note('Bone split. Review the two regions in Outline, then update the cuts.')
+  accepted,new=self.skeleton_edit(lambda:split_bone(self.d,self.sel))
+  if not accepted:return
+  self.sel=new;self.changed();self.refresh_tree();self.controls();self.later();self.note('Bone split. Review the two regions in Outline, then update the cuts.')
  def remove(self):
-  self.push();remove_bone(self.d,self.sel);self.changed();self.refresh_tree();self.controls();self.later();self.note('Node removed. Its children now connect to its parent.')
+  if not self.skeleton_edit(lambda:remove_bone(self.d,self.sel))[0]:return
+  self.changed();self.refresh_tree();self.controls();self.later();self.note('Node removed. Its children now connect to its parent.')
+ def skeleton_edit(self,fn):
+  self.push();before=self.hist[-1]
+  try:result=fn();validate_regions(self.d)
+  except ValueError as err:
+   self.d.update(copy.deepcopy(before));upgrade(self.d);self.hist.pop();self.controls();self.later();self.note('Skeleton edit stopped: '+str(err));return False,None
+  return True,result
  def clearbones(self):
   if not messagebox.askyesno('Clear skeleton?','Remove all bones and connection points? Undo is available.'):return
   self.push();clear_skeleton(self.d);self.sel=None;self.arts={};self.changed();self.refresh_tree();self.controls();self.later()
@@ -272,7 +286,22 @@ class Desk:
   self.push();set_falloff(self.d,self.join_sel,a,b);self.changed();self.controls();self.later()
  def regions(self):
   if not messagebox.askyesno('Regenerate regions?','Replace Morphed outlines with segmented regions around this skeleton? Pin Joints outlines stay saved. Undo is available.'):return
-  self.push();segment_regions(self.d);self.changed();self.controls();self.later()
+  self.push();before=copy.deepcopy(self.d['rigs']['morphed']['shapes'])
+  try:segment_regions(self.d);validate_regions(self.d)
+  except ValueError:
+   self.d['rigs']['morphed']['shapes'].clear();self.d['rigs']['morphed']['shapes'].update(before);raise
+  self.changed();self.controls();self.later()
+ def repair_boundaries(self):
+  self.push();repaired=repair_region_boundaries(self.d);validate_regions(self.d)
+  if repaired:self.changed()
+  self.controls();self.later();self.note('Repaired boundary connections; traced points retained.' if repaired else 'All segment boundaries are already valid.')
+ def region_edit(self,result):
+  accepted,reason=result
+  if not accepted:
+   if 'cross' in reason:self.note('Move stopped before a boundary crossing. The last valid outline is kept.')
+   elif 'overlap' in reason:self.note('Move stopped before overlapping another segment. The last valid outline is kept.')
+   else:self.note('Edit stopped: '+reason)
+  return accepted
  def radius(self):
   v=self.number(self.entry.get());self.push();self.pin()[2]=max(0,min(v,min(self.d['size'])/2));self.changed();self.controls();self.later()
  def limits(self):
@@ -297,9 +326,12 @@ class Desk:
   pp=self.d['shapes'][self.sel]
   if self.d['rigType']=='morphed' and self.shape==0:
    if messagebox.askyesno('Reset region?','Reset this region around its bone, keeping all shared join endpoints? Undo is available.'):
-    self.push();poly=region_polygon(self.d,self.sel)
+    self.push();poly=region_polygon(self.d,self.sel);before=copy.deepcopy(pp)
     if pp:pp[0]=poly
     else:pp.append(poly)
+    try:validate_regions(self.d,{self.sel})
+    except ValueError as err:
+     self.d['shapes'][self.sel]=before;self.note('Reset stopped: '+str(err));return
     self.changed();self.controls();self.later()
    return
   if pp and messagebox.askyesno('Clear outline?','Remove this outline? Undo is available.'):
@@ -331,7 +363,13 @@ class Desk:
   c.delete('all');s=self.scale;ox,oy=self.off;sz=(w,h)
   if self.mode=='Pose':
    arts=self.arts
-   if self.showtabs.get() and self.d['rigType']=='pin_joints':
+   if self.solid_segments.get():
+    if self.colorcache is None:
+     self.colorcache={};colors=segment_colors(self.d)
+     for n,(im,origin) in arts.items():
+      tile=Image.new('RGBA',im.size,colors.get(n,(125,125,125))+(255,));tile.putalpha(im.getchannel('A'));self.colorcache[n]=(tile,origin)
+    arts=self.colorcache
+   elif self.showtabs.get() and self.d['rigType']=='pin_joints':
     if self.tintcache is None:
      self.tintcache={}
      for n,(im,(x,y)) in arts.items():
@@ -340,11 +378,7 @@ class Desk:
     arts=self.tintcache
    pic=render(self.d,arts,sz,s,(ox,oy))
   else:
-   src=self.src if self.mode!='Skeleton' or self.show_bg.get() else Image.new('RGBA',self.src.size)
-   if self.mode=='Outlines' and self.unassigned.get():
-    if self.coverimg is None:
-     mask=coverage(src,self.d).point(lambda v:round(v*.65));self.coverimg=src.copy();self.coverimg.paste('#eb4f99',(0,0,*src.size),mask)
-    src=self.coverimg
+   src=outline_preview(self.src,self.d,self.show_bg.get(),self.solid_segments.get(),self.mode=='Outlines' and self.unassigned.get())
    pic=src.transform(sz,Image.Transform.AFFINE,(1/s,0,-ox/s,0,1/s,-oy/s),Image.Resampling.BILINEAR)
   self.tkimg=ImageTk.PhotoImage(pic);c.create_image(0,0,image=self.tkimg,anchor='nw')
   if self.mode!='Pose':
@@ -415,7 +449,8 @@ class Desk:
    if self.adding:
     a=self.adding
     if a['start'] is None and not a['connector']:a['start']=list(p);self.note('Click the torso’s second endpoint.');self.later();return
-    self.push();n=add_bone(self.d,a['name'],a['parent'],list(p) if a['connector'] else a['start'],p,a['connector'])
+    accepted,n=self.skeleton_edit(lambda:add_bone(self.d,a['name'],a['parent'],list(p) if a['connector'] else a['start'],p,a['connector']))
+    if not accepted:return
     if a['connector']:self.d['connectors'][n]['anchor']=a['start']
     self.adding=None;self.sel=n;self.changed();self.refresh_tree();self.controls();self.later();return
    candidates=[]
@@ -456,14 +491,24 @@ class Desk:
    poly=pp[self.shape];idx=self.nearest(poly,e,8)
    if idx is None:
     pos=self.snap(p)
-    if (e.state&1) and len(poly)>=2:
+    if self.d['rigType']=='morphed' and len(poly)>=3:
+     edges=[i for i in range(len(poly)) if not join_edge(self.d,self.sel,poly[i],poly[(i+1)%len(poly)])]
+     if not edges:self.note('Move a blue join endpoint to reshape this boundary.');return
+     edge=min(edges,key=lambda i:segment_distance(p,poly[i],poly[(i+1)%len(poly)]))
+     idx=edge+1
+     if not self.region_edit(edit_region_vertex(self.d,self.sel,self.shape,idx,pos,'insert')):return
+    elif (e.state&1) and len(poly)>=2:
      def dist(i):
       a,b=poly[i],poly[(i+1)%len(poly)];dx,dy=sub(b,a);k=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy or 1)));return math.dist(p,(a[0]+k*dx,a[1]+k*dy))
      edge=min(range(len(poly)),key=dist)
      one=shared_vertex(self.d,self.sel,poly[edge]);two=shared_vertex(self.d,self.sel,poly[(edge+1)%len(poly)])
      if one and two and one[0]==two[0]:raise ValueError('A shared join is one straight edge. Move its blue endpoints instead.')
      idx=1+edge;poly.insert(idx,pos)
-    else:poly.append(pos);idx=len(poly)-1
+    else:
+     idx=len(poly)
+     if self.d['rigType']=='morphed':
+      if not self.region_edit(edit_region_vertex(self.d,self.sel,self.shape,idx,pos,'insert')):return
+     else:poly.append(pos)
     self.changed()
    self.drag=('node',idx);self.later();return
   n=self.hitart(p)
@@ -491,11 +536,15 @@ class Desk:
   if k=='box':self.drag=('box',args[0],(e.x,e.y));self.later();return
   if k=='pin':self.pin()[:2]=[round(max(0,min(n,q)),1) for n,q in zip(self.d['size'],p)]
   elif k=='skelnode':self.d['pins'][args[0]][:2]=[round(max(0,min(n,q)),1) for n,q in zip(self.d['size'],p)]
-  elif k=='join':move_join(self.d,args[0],args[1],self.snap(p))
+  elif k=='join':
+   if not self.region_edit(edit_join_endpoint(self.d,args[0],args[1],self.snap(p))):return
   elif k=='radius':self.pin()[2]=round(max(0,min(min(self.d['size'])/2,math.dist(self.pin()[:2],p))),1);self.entry.set(str(self.pin()[2]))
   elif k=='node':
    poly=self.d['shapes'][self.sel][self.shape];shared=shared_vertex(self.d,self.sel,poly[args[0]])
-   if shared:move_join(self.d,*shared,self.snap(p))
+   if shared:
+    if not self.region_edit(edit_join_endpoint(self.d,*shared,self.snap(p))):return
+   elif self.d['rigType']=='morphed':
+    if not self.region_edit(edit_region_vertex(self.d,self.sel,self.shape,args[0],self.snap(p))):return
    else:poly[args[0]]=self.snap(p)
   elif k=='move':self.d['pose']['move']=list(plus(args[1],sub(p,args[0])))
   elif k=='turn':
@@ -523,8 +572,12 @@ class Desk:
   if not pp:return
   poly=pp[self.shape];i=self.nearest(poly,e,10)
   if i is not None:
-   if shared_vertex(self.d,self.sel,poly[i]):raise ValueError('Keep shared join endpoints. Drag them to reshape both regions.')
-   self.push();poly.pop(i);self.changed();self.controls();self.later()
+   if shared_vertex(self.d,self.sel,poly[i]):self.note('Keep shared join endpoints. Drag the blue handle to reshape both regions.');return
+   self.push()
+   if self.d['rigType']=='morphed':
+    if not self.region_edit(edit_region_vertex(self.d,self.sel,self.shape,i,operation='remove')):return
+   else:poly.pop(i)
+   self.changed();self.controls();self.later()
 def main():
  root=tk.Tk()
  try:app=Desk(root,sys.argv[1] if len(sys.argv)>1 else None)
