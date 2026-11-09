@@ -23,11 +23,11 @@ def put_png(p,im):
  tmp=p.with_suffix('.writing');im.save(tmp,format='PNG');os.replace(tmp,p)
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def defaultpose():
- return {'angles':dict.fromkeys(NAMES,0),'move':[0,0],'rear_hang':1.0,'right_arm':'front','left_arm':'front','near_leg':'left'}
+ return {'angles':dict.fromkeys(NAMES,0),'move':[0,0],'rear_hang':0.0,'right_arm':'front','left_arm':'front','near_leg':'left'}
 def template(box,facing):
  x,y,r,b=box;w,h=r-x,b-y
  # Fractions of an upright human silhouette bounding box.
- norm={'root':(.50,.48,0),'collar':(.5,.19,.019),'skull':(.5,.145,.020),'hair_front':(.5,.065,0),'hair_back':(.50,.083,0)}
+ norm={'root':(.50,.29,0),'collar':(.5,.19,.019),'skull':(.5,.145,.020),'hair_front':(.5,.065,0),'hair_back':(.50,.083,0)}
  for s,m in [('right',-1),('left',1)]:
   if facing=='back':m=-m
   for j,dx,dy,rad in [('shoulder',.23,.218,.030),('elbow',.285,.385,.024),('wrist',.38,.506,.014),('hip',.118,.49,.036),('knee',.140,.693,.028),('ankle',.162,.882,.017)]:
@@ -35,9 +35,200 @@ def template(box,facing):
  return {k:[round(x+w*a,2),round(y+h*c,2),round(min(h,w*3)*rad,1)] for k,(a,c,rad) in norm.items()}
 def fresh(src,facing='front'):
  box=src.getchannel('A').getbbox() or (0,0,*src.size)
- return dict(format=1,size=list(src.size),facing=facing,pins=template(box,facing),shapes={n:[] for n in NAMES},limits={n:[-p[2],p[2]] for n,p in PARTS.items()},pose=defaultpose(),lastCut='',baseline={})
+ d=dict(format=1,size=list(src.size),facing=facing,pins=template(box,facing),shapes={n:[] for n in NAMES},limits={n:[-p[2],p[2]] for n,p in PARTS.items()},pose=defaultpose(),lastCut='',baseline={})
+ return upgrade(d)
+RIG_FIELDS=('shapes','limits','pose','lastCut','baseline')
+RIG_TYPES={'Pin Joints':'pin_joints','Morphed':'morphed'}
+
+def default_skeleton(pins,size):
+ """Keep the original pivot positions, with explicit distal ends for editing."""
+ h=abs((pins['right_hip'][1]+pins['left_hip'][1])/2-pins['collar'][1])/.30 or size[1]
+ ends={'torso':('pelvis',[pins['root'][0],(pins['right_hip'][1]+pins['left_hip'][1])/2,0]),
+       'neck':('skull',None),'head':('head_tip',[pins['skull'][0],pins['skull'][1]-h*.12,0])}
+ for side in ('right','left'):
+  for name,end in [('upper_arm','elbow'),('forearm','wrist'),('thigh','knee'),('shin','ankle')]:
+   ends[side+'_'+name]=(side+'_'+end,None)
+  x,y,_=pins[side+'_wrist'];ends[side+'_hand']=(side+'_hand_tip',[x,y+h*.07,0])
+  x,y,_=pins[side+'_ankle'];ends[side+'_foot']=(side+'_foot_tip',[x,y+h*.07,0])
+ bones={};connectors={}
+ for n,(parent,joint,_) in PARTS.items():
+  rec=dict(name=title(n),parent=parent,joint=joint)
+  if n in ('rear_hair','front_hair'):
+   connectors[n]=rec;continue
+  end,point=ends[n]
+  if point is not None:pins.setdefault(end,point)
+  rec['end']=end;bones[n]=rec
+ return bones,connectors
+
+def sync_rig(d):
+ d['rigs'][d['rigType']].update({k:d[k] for k in RIG_FIELDS})
+
+def upgrade(d):
+ """Migrate v1 in memory. Originals and inactive rig data are never discarded."""
+ if d.get('format') not in (1,2):raise ValueError('Open a Puppet Cutter project (puppet.json).')
+ legacy_current=d.get('format')==1 and d.get('lastCut')==hashlib.sha256(json.dumps([d['pins'],d['shapes'],d['size']],sort_keys=True).encode()).hexdigest()
+ if 'bones' not in d:
+  d['bones'],d['connectors']=default_skeleton(d['pins'],d['size'])
+  # Preserve old hair outlines/PNGs as optional connector artwork.
+  d['legacyConnectorArt']=[n for n in ('rear_hair','front_hair') if any(len(p)>=3 for p in d.get('shapes',{}).get(n,[]))]
+ d.setdefault('connectors',{});d.setdefault('legacyConnectorArt',[])
+ d.setdefault('rigType','pin_joints')
+ if 'rigs' not in d:
+  d['rigs']={'pin_joints':{k:d[k] for k in RIG_FIELDS}}
+  d['rigs']['morphed']=dict(shapes={n:[] for n in d['bones']},limits=copy.deepcopy(d['limits']),pose=copy.deepcopy(d['pose']),lastCut='',baseline={},joins={})
+ for k in RIG_FIELDS:d[k]=d['rigs'][d['rigType']][k]
+ d['format']=2
+ validate_skeleton(d)
+ for n in parts(d):
+  for rig in d['rigs'].values():
+   rig['shapes'].setdefault(n,[]);rig['limits'].setdefault(n,[-180,180]);rig['pose']['angles'].setdefault(n,0)
+ if legacy_current:d['lastCut']=geomkey(d);sync_rig(d)
+ return d
+
+def parts(d):
+ """Topologically sorted transforms, including optional attachment points."""
+ records={**d['bones'],**d['connectors']};result={};pending=dict(records)
+ while pending:
+  ready=[n for n,r in pending.items() if r['parent'] is None or r['parent'] in result]
+  if not ready:raise ValueError('Skeleton has a cycle or missing parent.')
+  for n in ready:
+   r=pending.pop(n);result[n]=(r['parent'],r['joint'],180)
+ return result
+
+def validate_skeleton(d):
+ if set(d['bones']) & set(d['connectors']):raise ValueError('Bone and connector IDs must be unique.')
+ roots=[]
+ for n,r in {**d['bones'],**d['connectors']}.items():
+  if not n or Path(n).name!=n or '/' in n or '\\' in n or n in ('.','..'):raise ValueError('Invalid skeleton ID.')
+  if r['parent'] is not None and r['parent'] not in d['bones']:raise ValueError('Attach bones and connectors to a bone.')
+  if r['joint'] not in d['pins']:raise ValueError('Missing joint: '+r['joint'])
+  if n in d['bones']:
+   if r['end'] not in d['pins']:raise ValueError('Missing bone endpoint.')
+   if r['parent'] is None:roots.append(n)
+ if d['bones'] and len(roots)!=1:raise ValueError('A skeleton needs exactly one root bone.')
+ parts(d)
+
+def label(d,n):
+ return ({**d['bones'],**d['connectors']}.get(n) or {}).get('name',title(n))
+
+def names(d,connectors=False):
+ return [n for n in parts(d) if connectors or n in d['bones']]
+
+def draw_order(d,pose=None):
+ traditional=order(pose);available=parts(d)
+ return [n for n in traditional if n in available]+[n for n in available if n not in traditional]
+
+def mask_names(d):
+ available=parts(d)
+ return [n for n in NAMES if n in available]+[n for n in available if n not in NAMES]
+
+def rig_folder(folder,d):
+ return Path(folder) if d['rigType']=='pin_joints' else Path(folder)/'morphed'
+
+def set_rig(d,kind):
+ if kind not in ('pin_joints','morphed'):raise ValueError('Unknown rig type.')
+ sync_rig(d);d['rigType']=kind
+ for k in RIG_FIELDS:d[k]=d['rigs'][kind][k]
+ if kind=='morphed' and not any(d['shapes'].get(n) for n in d['bones']):segment_regions(d)
+
+def unique_id(d,name):
+ import re
+ base=re.sub(r'[^a-z0-9]+','_',name.lower()).strip('_') or 'bone';key=base;i=2
+ # Retired IDs stay reserved so old artwork/settings can be recovered safely.
+ reserved=set(parts(d))|set().union(*(set(r['shapes']) for r in d['rigs'].values()))
+ while key in reserved:key=base+'_'+str(i);i+=1
+ return key
+
+def add_bone(d,name,parent,start,end,connector=False):
+ if not name.strip():raise ValueError('Give the bone or connector a name.')
+ if parent is not None and parent not in d['bones']:raise ValueError('Select a parent bone.')
+ if parent is None and d['bones']:raise ValueError('New bones must connect to the existing skeleton.')
+ if connector and parent is None:raise ValueError('Create a bone before adding a connector.')
+ if not connector and math.dist(d['pins'][start][:2] if isinstance(start,str) else start,end)<.1:raise ValueError('Place the second endpoint away from the first.')
+ n=unique_id(d,name);j=start if isinstance(start,str) else n+'_joint'
+ if not isinstance(start,str):d['pins'][j]=[*start,0]
+ rec=dict(name=name.strip(),parent=parent,joint=j)
+ if not connector:
+  rec['end']=n+'_end';d['pins'][rec['end']]=[*end,0]
+ d['connectors' if connector else 'bones'][n]=rec
+ for rig in d['rigs'].values():
+  rig['shapes'][n]=[];rig['limits'][n]=[-180,180];rig['pose']['angles'][n]=0
+ validate_skeleton(d)
+ if d['rigs']['morphed'].get('joins'):ensure_joins(d)
+ return n
+
+def split_bone(d,n):
+ if n not in d['bones']:raise ValueError('Select a bone to split.')
+ r=d['bones'][n];a=d['pins'][r['joint']][:2];b=d['pins'][r['end']][:2];end=r['end']
+ old_regions=copy.deepcopy(d['rigs']['morphed']['shapes'].get(n,[]))
+ direction=sub(b,a);length2=direction[0]**2+direction[1]**2 or 1
+ children=[k for k,v in {**d['bones'],**d['connectors']}.items() if v['parent']==n and sum(x*y for x,y in zip(sub(d['pins'][v['joint']],a),direction))/length2>.5]
+ new=add_bone(d,label(d,n)+' 2',n,[(a[0]+b[0])/2,(a[1]+b[1])/2],b)
+ middle=d['bones'][new]['joint'];d['bones'][new]['end']=end;r['end']=middle
+ for k in children:(d['bones'].get(k) or d['connectors'][k])['parent']=new
+ ensure_joins(d)
+ # Split the existing Morphed silhouette at the new joint rather than overlapping it.
+ if old_regions:
+  center=d['pins'][middle];proximal=[];distal=[];crossings=[]
+  for poly in old_regions:
+   if len(poly)<3:continue
+   one=clip_region(poly,center,direction,-1);two=clip_region(poly,center,direction,1)
+   if len(one)>=3:proximal.append(one)
+   if len(two)>=3:distal.append(two)
+   crossings.extend(p for p in one if abs(sum(x*y for x,y in zip(sub(p,center),direction)))<1e-5)
+  if proximal and distal and len(crossings)>=2:
+   across=(-direction[1],direction[0]);crossings.sort(key=lambda p:p[0]*across[0]+p[1]*across[1])
+   j=d['rigs']['morphed']['joins'][new];j['a']=list(crossings[0]);j['b']=list(crossings[-1])
+   d['rigs']['morphed']['shapes'][n]=proximal;d['rigs']['morphed']['shapes'][new]=distal
+ return new
+
+def remove_bone(d,n):
+ records={**d['bones'],**d['connectors']}
+ if n not in records:return
+ rec=records[n];par=rec['parent']
+ if n in d['bones'] and par is None:raise ValueError('Use Clear skeleton to remove the root.')
+ original=copy.deepcopy(d['rigs']['morphed']['shapes']);old_joins=copy.deepcopy(d['rigs']['morphed']['joins'])
+ children=[k for k,r in d['bones'].items() if r['parent']==n]
+ for group in (d['bones'],d['connectors']):
+  for child,r in group.items():
+   if r['parent']==n:
+    r['parent']=par
+    if child in d['bones']:r['joint']=rec['joint']
+ d['bones'].pop(n,None);d['connectors'].pop(n,None)
+ d['legacyConnectorArt']=[k for k in d['legacyConnectorArt'] if k!=n]
+ ensure_joins(d)
+ for i,child in enumerate(children):
+  new=d['rigs']['morphed']['joins'][child]
+  if child in old_joins and original.get(child):d['rigs']['morphed']['shapes'][child]=replace_seam(original[child],old_joins[child],new)
+  if i==0 and n in old_joins and original.get(par):d['rigs']['morphed']['shapes'][par]=replace_seam(original[par],old_joins[n],new)
+ validate_skeleton(d)
+
+def clear_skeleton(d):
+ d['bones']={};d['connectors']={};d['legacyConnectorArt']=[]
+ d['rigs']['morphed']['joins']={}
+
+def load_skeleton(d,other):
+ """Fit another puppet's neutral skeleton to this source canvas, without its cuts."""
+ other=upgrade(copy.deepcopy(other));sx=d['size'][0]/other['size'][0];sy=d['size'][1]/other['size'][1]
+ sync_rig(d)
+ d['bones']=copy.deepcopy(other['bones']);d['connectors']=copy.deepcopy(other['connectors'])
+ d['pins']={j:[p[0]*sx,p[1]*sy,p[2]*min(sx,sy)] for j,p in other['pins'].items()}
+ # Preserve both old rigs as an undoable skeleton replacement; new cuts start blank.
+ for kind,rig in d['rigs'].items():
+  rig['shapes']={n:[] for n in parts(d)};rig['pose']=defaultpose();rig['pose']['angles']={n:0 for n in parts(d)}
+  rig['limits']={n:copy.deepcopy(other['rigs'][kind]['limits'].get(n,[-180,180])) for n in parts(d)}
+  rig['lastCut']=''
+  if kind=='morphed':rig['joins']={}
+ d['legacyConnectorArt']=[]
+ for k in RIG_FIELDS:d[k]=d['rigs'][d['rigType']][k]
+ if d['rigType']=='morphed':segment_regions(d)
+
 def geomkey(d):
- return hashlib.sha256(json.dumps([d['pins'],d['shapes'],d['size']],sort_keys=True).encode()).hexdigest()
+ geometry=[d['pins'],d['shapes'],d['size']]
+ if 'bones' in d:
+  geometry.extend([{n:{k:v for k,v in r.items() if k!='name'} for n,r in d['bones'].items()},d['connectors'],d['rigType']])
+  if d['rigType']=='morphed':geometry.append({n:{k:v for k,v in j.items() if k!='falloff'} for n,j in d['rigs']['morphed']['joins'].items()})
+ return hashlib.sha256(json.dumps(geometry,sort_keys=True).encode()).hexdigest()
 def source(path):
  with Image.open(path) as im:
   if im.width*im.height>6000000 or max(im.size)>4096:raise ValueError('Please resize the artwork first (maximum 4096 px per side and 6 megapixels).')
@@ -48,18 +239,25 @@ def create(folder,img,facing='front'):
  img.save(folder/'source.png');d=fresh(img,facing);dump(folder/'puppet.json',d);return d
 def masks(src,d):
  # Stencils compete in neutral drawing order: a source pixel is owned once.
- ids=Image.new('L',src.size);dr=ImageDraw.Draw(ids)
- for n in order():
-  for poly in d['shapes'][n]:
-   if len(poly)>=3:dr.polygon([tuple(p) for p in poly],fill=NAMES.index(n)+1)
+ allnames=mask_names(d);ids=Image.new('L' if len(allnames)<256 else 'I',src.size);dr=ImageDraw.Draw(ids)
+ for n in draw_order(d):
+  if n in d['connectors'] and n not in d['legacyConnectorArt']:continue
+  for poly in d['shapes'].get(n,[]):
+   if len(poly)>=3:dr.polygon([tuple(p) for p in poly],fill=allnames.index(n)+1)
  return ids
+def idmask(ids,predicate):
+ # Mode I permits arbitrary skeleton sizes; Pillow's point LUT is 8-bit only.
+ if ids.mode=='L':return ids.point(lambda v:255 if predicate(v) else 0)
+ return Image.frombytes('L',ids.size,bytes(255 if predicate(v) else 0 for v in ids.getdata()))
 def coverage(src,d):
- return ImageChops.multiply(src.getchannel('A'),masks(src,d).point(lambda n:0 if n else 255))
+ return ImageChops.multiply(src.getchannel('A'),idmask(masks(src,d),lambda n:not n))
 def build_piece(src,d,ids,n):
- idx=NAMES.index(n)+1; alpha=ImageChops.multiply(src.getchannel('A'),ids.point(lambda v:255 if v==idx else 0))
+ skeleton=parts(d);idx=mask_names(d).index(n)+1; alpha=ImageChops.multiply(src.getchannel('A'),idmask(ids,lambda v:v==idx))
  if not alpha.getbbox():return None
- visible=src.copy();visible.putalpha(alpha);out=Image.new('RGBA',src.size);rootpin=PARTS[n][1]
- joints=([rootpin] if PARTS[n][0] else [])+[j for child,(par,j,_) in PARTS.items() if par==n and any(len(g)>=3 for g in d['shapes'][child])]
+ visible=src.copy();visible.putalpha(alpha)
+ if d['rigType']=='morphed':return visible,Image.new('L',src.size)
+ out=Image.new('RGBA',src.size);rootpin=skeleton[n][1]
+ joints=([rootpin] if skeleton[n][0] else [])+[j for child,(par,j,_) in skeleton.items() if par==n and child in d['bones'] and any(len(g)>=3 for g in d['shapes'].get(child,[]))]
  for joint in joints:
   cx,cy,rad=d['pins'][joint]
   if rad<=0:continue
@@ -73,18 +271,23 @@ def build_piece(src,d,ids,n):
   # Untraced background is never used. Elsewhere a neutral underpaint is editable.
   bb=2*r+1;disc=Image.new('L',(bb*2,bb*2));ImageDraw.Draw(disc).ellipse((0,0,bb*2-1,bb*2-1),fill=255)
   cap=Image.new('RGBA',(bb,bb),colour+(255,))
-  patch=(x-r,y-r,x+r+1,y+r+1);other=ids.crop(patch).point(lambda v:255 if v and v!=idx else 0)
+  patch=(x-r,y-r,x+r+1,y+r+1);other=idmask(ids.crop(patch),lambda v:v and v!=idx)
   sampled=src.crop(patch);cap.paste(sampled,(0,0),ImageChops.multiply(other,sampled.getchannel('A')))
   cap.putalpha(disc.resize((bb,bb),Image.Resampling.LANCZOS));out.alpha_composite(cap,(x-r,y-r))
  tabs=ImageChops.subtract(out.getchannel('A'),alpha);out.alpha_composite(visible);return out,tabs
 def cut(folder,src,d):
- if not any(len(p)>=3 for shapes in d['shapes'].values() for p in shapes):raise ValueError('Trace at least one part first (three or more points).')
+ folder=Path(folder);active=rig_folder(folder,d)
+ if not any(len(p)>=3 for n in d['bones'] for p in d['shapes'].get(n,[])):raise ValueError('Trace at least one part first (three or more points).')
+ if d['rigType']=='morphed':
+  for n in d['bones']:
+   for poly in d['shapes'].get(n,[]):
+    if len(poly)>=3:triangulate(poly)
  ids=masks(src,d)
- if not ImageChops.multiply(ids.point(lambda x:255 if x else 0),src.getchannel('A')).getbbox():raise ValueError('The outlines cover no painted pixels.')
- for name in ['pieces','generated','tabs']:(folder/name).mkdir(exist_ok=True)
+ if not ImageChops.multiply(idmask(ids,bool),src.getchannel('A')).getbbox():raise ValueError('The outlines cover no painted pixels.')
+ for name in ['pieces','generated','tabs']:(active/name).mkdir(parents=True,exist_ok=True)
  kept=[];found=0
- for n in NAMES:
-  dst=folder/'pieces'/(n+'.png');gen=folder/'generated'/(n+'.png');tab=folder/'tabs'/(n+'.png')
+ for n in parts(d):
+  dst=active/'pieces'/(n+'.png');gen=active/'generated'/(n+'.png');tab=active/'tabs'/(n+'.png')
   manual=dst.exists() and digest(dst)!=d['baseline'].get(n)
   result=build_piece(src,d,ids,n)
   if result:
@@ -97,10 +300,11 @@ def cut(folder,src,d):
    if manual:kept.append(n)
    else:dst.unlink(missing_ok=True)
    d['baseline'].pop(n,None)
- d['lastCut']=geomkey(d);dump(folder/'puppet.json',d);return found,kept
+ d['lastCut']=geomkey(d);sync_rig(d);dump(folder/'puppet.json',d);return found,kept
 def layers(folder,d):
- data={}
- for n in NAMES:
+ data={};folder=rig_folder(folder,d)
+ for n in parts(d):
+  if n in d['connectors'] and n not in d['legacyConnectorArt']:continue
   p=folder/'pieces'/(n+'.png')
   if not p.exists():continue
   with Image.open(p) as f:
@@ -113,29 +317,37 @@ def rot(x,y,a):
 def plus(a,b):return a[0]+b[0],a[1]+b[1]
 def sub(a,b):return a[0]-b[0],a[1]-b[1]
 def world(d):
- states={};pose=d['pose']
- for n,(parent,j,_) in PARTS.items():
-  p=d['pins'][j][:2];ang=max(d['limits'][n][0],min(d['limits'][n][1],pose['angles'][n]))
+ states={};pose=d['pose'];skeleton=parts(d)
+ for n,(parent,j,_) in skeleton.items():
+  p=d['pins'][j][:2];ang=max(d['limits'][n][0],min(d['limits'][n][1],pose['angles'].get(n,0)))
   if parent:
-   q,a=states[parent];base=d['pins'][PARTS[parent][1]][:2];q=plus(q,rot(*sub(p,base),a))
+   q,a=states[parent];base=d['pins'][skeleton[parent][1]][:2];q=plus(q,rot(*sub(p,base),a))
    if n=='rear_hair':a*=1-pose['rear_hang']
    states[n]=(q,a+ang)
   else:states[n]=(plus(p,pose['move']),ang)
  return states
 def toworld(d,states,n,p):
- q,a=states[n];return plus(q,rot(*sub(p,d['pins'][PARTS[n][1]]),a))
+ q,a=states[n];rec=d['bones'].get(n) or d['connectors'][n]
+ return plus(q,rot(*sub(p,d['pins'][rec['joint']]),a))
 def bounds(d,layers_,states):
  pts=[]
  for n,(im,(x,y)) in layers_.items():
   pts.extend(toworld(d,states,n,p) for p in [(x,y),(x+im.width,y),(x,y+im.height),(x+im.width,y+im.height)])
+  if d['rigType']=='morphed':
+   pts.extend(deform_point(d,states,n,p) for poly in d['shapes'].get(n,[]) for p in poly)
+   # A blend remains inside the convex hull of its rigid position and seam targets.
+   for j in d['rigs']['morphed']['joins'].values():
+    if n in (j['parent'],j['child']):pts.extend(seam_point(d,states,j,p) for p in [(x,y),(x+im.width,y),(x,y+im.height),(x+im.width,y+im.height)])
  if not pts:return 0,0,*d['size']
  return math.floor(min(x for x,y in pts)),math.floor(min(y for x,y in pts)),math.ceil(max(x for x,y in pts)),math.ceil(max(y for x,y in pts))
 def render(d,arts,size,scale=1,offset=(0,0)):
  """Screen-space clipped patches keep interactive poses quick even for large paintings."""
+ if d['rigType']=='morphed' and any(abs(v)>1e-8 for v in d['pose']['angles'].values()):return render_morphed(d,arts,size,scale,offset)
  out=Image.new('RGBA',size);sts=world(d)
- for n in order(d['pose']):
+ skeleton=parts(d)
+ for n in draw_order(d,d['pose']):
   if n not in arts:continue
-  tile,(ox,oy)=arts[n];q,a=sts[n];px,py=d['pins'][PARTS[n][1]][:2];sx=q[0]*scale+offset[0];sy=q[1]*scale+offset[1]
+  tile,(ox,oy)=arts[n];q,a=sts[n];px,py=d['pins'][skeleton[n][1]][:2];sx=q[0]*scale+offset[0];sy=q[1]*scale+offset[1]
   corners=[rot(x-px,y-py,a) for x in (ox,ox+tile.width) for y in (oy,oy+tile.height)]
   l=max(0,math.floor(sx+min(x for x,y in corners)*scale)-1);t=max(0,math.floor(sy+min(y for x,y in corners)*scale)-1)
   r=min(size[0],math.ceil(sx+max(x for x,y in corners)*scale)+1);b=min(size[1],math.ceil(sy+max(y for x,y in corners)*scale)+1)
@@ -147,15 +359,17 @@ def render(d,arts,size,scale=1,offset=(0,0)):
  return out
 def export(folder,d,arts):
  if not arts:raise ValueError('No pieces to export.')
+ folder=rig_folder(folder,d);folder.mkdir(parents=True,exist_ok=True)
  # Only replace the managed export directory after all files are ready.
  tmp=Path(tempfile.mkdtemp(dir=folder,prefix='.rig-'));dest=folder/'rig';old=folder/'.rig-previous'
  try:
-  parts=[]
-  for n,(parent,j,_) in PARTS.items():
-   im,origin=arts.get(n,(None,(0,0)));sockets={joint:list(sub(d['pins'][joint],origin)) for joint in [j]+[v[1] for k,v in PARTS.items() if v[0]==n]}
+  records=[]
+  skeleton=parts(d)
+  for n,(parent,j,_) in skeleton.items():
+   im,origin=arts.get(n,(None,(0,0)));sockets={joint:list(sub(d['pins'][joint],origin)) for joint in [j]+[v[1] for k,v in skeleton.items() if v[0]==n]}
    if im is not None:im.save(tmp/(n+'.png'))
-   parts.append(dict(id=n,parent=parent,joint=j,art=n+'.png' if im is not None else None,origin=origin,pivot=sockets[j],size=list(im.size) if im is not None else [0,0],sockets=sockets))
-  dump(tmp/'rig.json',dict(format=1,canvas=d['size'],pins=d['pins'],limits=d['limits'],parts=parts,neutralDrawOrder=order(),poseDrawOrder=order(d['pose']),pose=d['pose']))
+   records.append(dict(id=n,name=label(d,n),kind='bone' if n in d['bones'] else 'connector',parent=parent,joint=j,art=n+'.png' if im is not None else None,origin=origin,pivot=sockets[j],size=list(im.size) if im is not None else [0,0],sockets=sockets))
+  dump(tmp/'rig.json',dict(format=2,rigType=d['rigType'],canvas=d['size'],pins=d['pins'],bones=d['bones'],connectors=d['connectors'],limits=d['limits'],parts=records,joins=d['rigs']['morphed']['joins'] if d['rigType']=='morphed' else {},shapes=d['shapes'],neutralDrawOrder=draw_order(d),poseDrawOrder=draw_order(d,d['pose']),pose=d['pose']))
   if old.exists():shutil.rmtree(old)
   if dest.exists():dest.rename(old)
   try:tmp.rename(dest)
@@ -166,3 +380,203 @@ def export(folder,d,arts):
  finally:
   if tmp.exists():shutil.rmtree(tmp)
  return dest
+
+def ensure_joins(d):
+ joins=d['rigs']['morphed'].setdefault('joins',{});wanted={}
+ for n,r in d['bones'].items():
+  par=r['parent']
+  if par is None:continue
+  if n in joins and joins[n]['parent']==par and joins[n].get('joint',r['joint'])==r['joint']:
+   wanted[n]=joins[n];continue
+  a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1
+  radius=max(a[2]*1.25,min(d['size'])*.018,2)
+  wanted[n]=dict(parent=par,child=n,joint=r['joint'],a=[a[0]-dy/length*radius,a[1]+dx/length*radius],b=[a[0]+dy/length*radius,a[1]-dx/length*radius],falloff={par:50,n:0})
+ d['rigs']['morphed']['joins']=wanted
+ shapes=d['rigs']['morphed']['shapes']
+ if any(shapes.get(n) for n in d['bones']):
+  for key,j in wanted.items():
+   if key in joins and j is joins[key]:continue
+   for n in (j['parent'],j['child']):
+    if not shapes.get(n):shapes[n]=[region_polygon(d,n)];continue
+    poly=shapes[n][0]
+    if len(poly)<3:continue
+    missing=[list(j[e]) for e in ('a','b') if j[e] not in poly]
+    if not missing:continue
+    center=((j['a'][0]+j['b'][0])/2,(j['a'][1]+j['b'][1])/2)
+    i=min(range(len(poly)),key=lambda i:segment_distance(center,poly[i],poly[(i+1)%len(poly)]))
+    a,b=poly[i],poly[(i+1)%len(poly)]
+    if len(missing)==2 and math.dist(a,missing[0])+math.dist(missing[1],b)>math.dist(a,missing[1])+math.dist(missing[0],b):missing.reverse()
+    poly[i+1:i+1]=missing
+ return wanted
+
+def region_polygon(d,n):
+ """Minimal region retaining every incident shared line, plus a distal cap."""
+ r=d['bones'][n];joins=d['rigs']['morphed']['joins']
+ points=[];incident=[j for j in joins.values() if n in (j['parent'],j['child'])]
+ for j in incident:points.extend([list(j['a']),list(j['b'])])
+ if not any(j['parent']==n for j in incident):
+  a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1
+  radius=max(a[2],min(d['size'])*.018,2)
+  points.extend([[b[0]-dy/length*radius,b[1]+dx/length*radius],[b[0]+dy/length*radius,b[1]-dx/length*radius]])
+ if r['parent'] is None and len(points)<3:
+  a=d['pins'][r['joint']];b=d['pins'][r['end']];dx,dy=sub(b,a);length=math.hypot(dx,dy) or 1;radius=max(2,min(d['size'])*.05)
+  points.extend([[a[0]-dy/length*radius,a[1]+dx/length*radius],[a[0]+dy/length*radius,a[1]-dx/length*radius]])
+ center=(sum(p[0] for p in points)/len(points),sum(p[1] for p in points)/len(points))
+ points.sort(key=lambda p:math.atan2(p[1]-center[1],p[0]-center[0]))
+ return points
+
+def segment_regions(d):
+ """Seed editable regions. Each incident seam is a labelled, shared boundary edge."""
+ ensure_joins(d);shapes=d['rigs']['morphed']['shapes']
+ for n in d['bones']:shapes[n]=[region_polygon(d,n)]
+ return shapes
+
+def joins_for(d,n):
+ return {k:j for k,j in d['rigs']['morphed']['joins'].items() if n in (j['parent'],j['child'])}
+
+def move_join(d,key,end,point):
+ j=d['rigs']['morphed']['joins'][key];old=j[end];point=list(point)
+ for n in (j['parent'],j['child']):
+  for poly in d['rigs']['morphed']['shapes'].get(n,[]):
+   for i,p in enumerate(poly):
+    if math.dist(p,old)<1e-6:poly[i]=list(point)
+ j[end]=point
+
+def shared_vertex(d,n,point):
+ if d['rigType']!='morphed':return None
+ for key,j in joins_for(d,n).items():
+  for end in ('a','b'):
+   if math.dist(point,j[end])<1e-6:return key,end
+
+def replace_seam(polygons,old,new):
+ pairs=[(old['a'],new['a']),(old['b'],new['b'])]
+ if sum(math.dist(a,b) for a,b in pairs)>math.dist(old['a'],new['b'])+math.dist(old['b'],new['a']):pairs=[(old['a'],new['b']),(old['b'],new['a'])]
+ return [[list(next((b for a,b in pairs if math.dist(point,a)<1e-6),point)) for point in poly] for poly in polygons]
+
+def clip_region(poly,center,direction,side):
+ """Clip a contour against the perpendicular plane through a new joint."""
+ def distance(p):return side*sum(x*y for x,y in zip(sub(p,center),direction))
+ result=[]
+ for a,b in zip(poly,poly[1:]+poly[:1]):
+  da,db=distance(a),distance(b)
+  if da>=-1e-8:result.append(list(a))
+  if (da<0<db) or (db<0<da):
+   t=da/(da-db);result.append([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])
+ return result
+
+def set_falloff(d,key,parent,child):
+ if not all(math.isfinite(v) and v>=0 for v in (parent,child)):raise ValueError('Falloff must be zero or a positive number of source pixels.')
+ j=d['rigs']['morphed']['joins'][key];j['falloff']={j['parent']:parent,j['child']:child}
+
+def segment_distance(p,a,b):
+ dx,dy=sub(b,a);t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy or 1)))
+ return math.dist(p,(a[0]+t*dx,a[1]+t*dy))
+
+def seam_point(d,states,j,p):
+ par,child=j['parent'],j['child'];fp=j['falloff'].get(par,0);fc=j['falloff'].get(child,0)
+ # A side with zero falloff stays rigid. The other side conforms to its line.
+ fraction=fp/(fp+fc) if fp+fc else 1
+ angle=states[par][1]+(states[child][1]-states[par][1])*fraction
+ pivot=d['pins'][d['bones'][child]['joint']]
+ return plus(states[child][0],rot(*sub(p,pivot),angle))
+
+def deform_point(d,states,n,p,incident=None):
+ base=toworld(d,states,n,p);dx=dy=total=0.
+ for j in (incident if incident is not None else joins_for(d,n).values()):
+  falloff=j['falloff'].get(n,0)
+  if falloff<=0:continue
+  distance=segment_distance(p,j['a'],j['b'])
+  if distance>=falloff:continue
+  t=1-distance/falloff;weight=t*t*(3-2*t)
+  target=seam_point(d,states,j,p)
+  if distance<1e-8:return target
+  weight=weight/max(1e-9,1-weight)
+  dx+=(target[0]-base[0])*weight;dy+=(target[1]-base[1])*weight;total+=weight
+ return base[0]+dx/(1+total),base[1]+dy/(1+total)
+
+def _cross(a,b,c):return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+
+def _on_segment(p,a,b):
+ return abs(_cross(a,b,p))<1e-8 and min(a[0],b[0])-1e-8<=p[0]<=max(a[0],b[0])+1e-8 and min(a[1],b[1])-1e-8<=p[1]<=max(a[1],b[1])+1e-8
+
+def _crossed(a,b,c,e):
+ x,y,z,w=_cross(a,b,c),_cross(a,b,e),_cross(c,e,a),_cross(c,e,b)
+ return x*y<0 and z*w<0 or any((_on_segment(c,a,b),_on_segment(e,a,b),_on_segment(a,c,e),_on_segment(b,c,e)))
+
+def triangulate(poly):
+ """Ear clipping supports editable concave regions; reject crossed outlines."""
+ points=[]
+ for p in poly:
+  if not points or math.dist(points[-1],p)>1e-7:points.append(tuple(p))
+ if len(points)>1 and math.dist(points[0],points[-1])<1e-7:points.pop()
+ if len(points)<3:return []
+ for i,a in enumerate(points):
+  b=points[(i+1)%len(points)]
+  for k in range(i+2,len(points)):
+   if i==0 and k==len(points)-1:continue
+   if _crossed(a,b,points[k],points[(k+1)%len(points)]):raise ValueError('A Morphed outline crosses itself. Move its vertices apart before posing.')
+ area=sum(a[0]*b[1]-a[1]*b[0] for a,b in zip(points,points[1:]+points[:1]))
+ if abs(area)<1e-8:raise ValueError('A Morphed region needs three non-collinear points.')
+ if area<0:points.reverse()
+ result=[]
+ while len(points)>3:
+  for i,b in enumerate(points):
+   a=points[i-1];c=points[(i+1)%len(points)]
+   cross=_cross(a,b,c)
+   if cross<=1e-8:continue
+   if any(_cross(a,b,p)>=-1e-8 and _cross(b,c,p)>=-1e-8 and _cross(c,a,p)>=-1e-8 for k,p in enumerate(points) if k not in ((i-1)%len(points),i,(i+1)%len(points))):continue
+   result.append((a,b,c));points.pop(i);break
+  else:raise ValueError('A Morphed outline crosses itself. Move its vertices apart before posing.')
+ if len(points)==3:result.append(tuple(points))
+ return result
+
+def _subdivide(triangle,levels):
+ if levels<=0:
+  yield triangle;return
+ a,b,c=triangle;ab=((a[0]+b[0])/2,(a[1]+b[1])/2);bc=((b[0]+c[0])/2,(b[1]+c[1])/2);ca=((c[0]+a[0])/2,(c[1]+a[1])/2)
+ for t in ((a,ab,ca),(ab,b,bc),(ca,bc,c),(ab,bc,ca)):yield from _subdivide(t,levels-1)
+
+def _paint_triangle(canvas,tile,origin,neutral,posed):
+ l=max(0,math.floor(min(p[0] for p in posed)));t=max(0,math.floor(min(p[1] for p in posed)))
+ r=min(canvas.width,math.ceil(max(p[0] for p in posed))+1);b=min(canvas.height,math.ceil(max(p[1] for p in posed))+1)
+ if r<=l or b<=t:return
+ a,c,e=posed;det=_cross(a,c,e)
+ if abs(det)<1e-8:return
+ u,v,w=[sub(p,origin) for p in neutral]
+ coeff=[]
+ for axis in (0,1):
+  ac=v[axis]-u[axis];ae=w[axis]-u[axis]
+  x=(ac*(e[1]-a[1])-ae*(c[1]-a[1]))/det;y=((c[0]-a[0])*ae-(e[0]-a[0])*ac)/det
+  coeff.extend((x,y,u[axis]+x*(l-a[0])+y*(t-a[1])))
+ patch=tile.transform((r-l,b-t),Image.Transform.AFFINE,tuple(coeff),Image.Resampling.BICUBIC).convert('RGBA')
+ mask=Image.new('L',patch.size);ImageDraw.Draw(mask).polygon([(p[0]-l,p[1]-t) for p in posed],fill=255)
+ canvas.paste(patch,(l,t),mask)
+
+def render_morphed(d,arts,size,scale=1,offset=(0,0)):
+ out=Image.new('RGBA',size);states=world(d)
+ for n in draw_order(d,d['pose']):
+  if n not in arts:continue
+  tile,origin=arts[n];tile=tile.convert('RGBa')  # Premultiply once, rather than recopying the whole tile for each triangle.
+  layer=Image.new('RGBA',size);incident=list(joins_for(d,n).values());cache={}
+  def project(p):
+   if p not in cache:
+    q=deform_point(d,states,n,p,incident);cache[p]=(q[0]*scale+offset[0],q[1]*scale+offset[1])
+   return cache[p]
+  for poly in d['shapes'].get(n,[]):
+   for triangle in triangulate(poly):
+    longest=max(math.dist(a,b) for a,b in zip(triangle,triangle[1:]+triangle[:1]))
+    # Bound screen error and resolve the smallest nonzero falloff in source pixels.
+    radii=[j['falloff'].get(n,0) for j in incident if j['falloff'].get(n,0)>0]
+    step=max(3,min(18/max(scale,.025),min(radii,default=60)/3))
+    levels=max(0,min(8,math.ceil(math.log2(max(1,longest/step)))))
+    def adaptive(tri,depth):
+     left=min(p[0] for p in tri);right=max(p[0] for p in tri);top=min(p[1] for p in tri);bottom=max(p[1] for p in tri)
+     near=any(j['falloff'].get(n,0)>0 and abs(states[j['child']][1]-states[j['parent']][1])>1e-8 and
+              right>=min(j['a'][0],j['b'][0])-j['falloff'][n] and left<=max(j['a'][0],j['b'][0])+j['falloff'][n] and
+              bottom>=min(j['a'][1],j['b'][1])-j['falloff'][n] and top<=max(j['a'][1],j['b'][1])+j['falloff'][n] for j in incident)
+     if depth<=0 or not near:
+      yield tri;return
+     for child in _subdivide(tri,1):yield from adaptive(child,depth-1)
+    for tri in adaptive(triangle,levels):_paint_triangle(layer,tile,origin,tri,[project(p) for p in tri])
+  out.alpha_composite(layer)
+ return out

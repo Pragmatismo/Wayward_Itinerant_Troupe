@@ -42,7 +42,7 @@ class PaperTests(unittest.TestCase):
   for n,(par,j,_) in p.PARTS.items():
    if par:self.assertLess(__import__('math').dist(states[n][0],p.toworld(d,states,par,d['pins'][j])),1e-9)
  def test_hair_and_depth_switches(self):
-  d=self.d;d['pose']['angles'].update(head=43,neck=7)
+  d=self.d;d['pose']['rear_hang']=1;d['pose']['angles'].update(head=43,neck=7)
   self.assertEqual(p.world(d)['front_hair'][1],50);self.assertEqual(p.world(d)['rear_hair'][1],0)
   d['pose']['rear_hang']=0;self.assertEqual(p.world(d)['rear_hair'][1],50)
   V=p.order(d['pose']);self.assertGreater(V.index('right_hand'),V.index('head'))
@@ -75,8 +75,9 @@ class PaperTests(unittest.TestCase):
  def test_front_back_templates_anatomical_left_and_right(self):
   f=p.template((0,0,100,100),'front');b=p.template((0,0,100,100),'back')
   self.assertEqual(f['left_elbow'],b['right_elbow']);self.assertGreater(f['left_hip'][0],f['right_hip'][0])
+ @unittest.skipUnless((p.ROOT/'sample'/'puppet.json').exists(),'Optional sample project is not included in this checkout')
  def test_sample_round_trip_and_registration(self):
-  folder=p.ROOT/'sample';d=p.read(folder/'puppet.json');src=p.source(folder/'source.png')
+  folder=p.ROOT/'sample';d=p.upgrade(p.read(folder/'puppet.json'));src=p.source(folder/'source.png')
   self.assertEqual(d['lastCut'],p.geomkey(d));arts=p.layers(folder,d);self.assertEqual(set(arts),set(p.NAMES))
   for n in arts:self.assertEqual(p.digest(folder/'pieces'/(n+'.png')),d['baseline'][n])
   neutral=copy.deepcopy(d);neutral['pose']=p.defaultpose()
