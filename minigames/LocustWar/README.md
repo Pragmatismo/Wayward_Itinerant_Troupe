@@ -1,0 +1,195 @@
+# Locust War
+
+A Python desktop minigame about defending a crop with an occasionally thirsty,
+occasionally distracted team of natural predators. Build a formation, place
+helpers, and let the simulation decide what happens. The supplied animal,
+locust, leaf, stalk, and water artwork lives alongside the game; supplementary
+field and helper artwork is rendered locally. No network service is needed.
+
+## Run
+
+From the repository root, with Python 3.10 or newer:
+
+```sh
+python -m pip install -r minigames/LocustWar/requirements.txt
+python -m minigames.LocustWar
+```
+
+The script launcher is equivalent:
+
+```sh
+python minigames/LocustWar/main.py
+```
+
+Pillow is the only third-party runtime dependency. The interface also requires
+Tkinter, which is included with the usual Windows and macOS Python installers.
+On Debian/Ubuntu, install the system package `python3-tk` if importing `tkinter`
+fails. Run the game in a graphical desktop session.
+
+For a reproducible demo calculation without a display:
+
+```sh
+python -m minigames.LocustWar --headless --rows 6 --cols 6 --locusts 120 --seed 42 --export battle.json
+```
+
+The headless command uses a built-in formation, prints the final result, and
+optionally writes the configuration, outcome, and replay frames to JSON.
+`--rows` and `--cols` accept 3–10, `--locusts` accepts 1–2000, and `--seed`
+controls the random decisions. These options configure the headless demo;
+use **Field settings** to configure the desktop game. Exported JSON is a data
+artifact, not a loadable desktop replay. Headless demos do not award manure or
+write a progression profile.
+
+Use `--profile PATH` with either desktop launcher to keep a separate save:
+
+```sh
+python -m minigames.LocustWar --profile work/locust-war-profile.json
+```
+
+## Play
+
+1. Choose **Campaign** for progressively harder stages, or **Sandbox** to choose
+   the crop dimensions and number of incoming locusts. The default field has
+   six rows and six columns of plants. **Field settings** accepts 3–10 rows and
+   columns and 1–2000 sandbox locusts; campaign swarm sizes follow the stage.
+   Applying settings clears the current formation.
+2. Choose a predator and place it in one of the three deployment columns just
+   left of the crop. The front column releases on turn 1, the middle on turn 5,
+   and the rear on turn 10. Click a slot to place the selected animal. Spread
+   units across the field's lanes, or use **Quick formation** for a starting
+   defense within your budget. Right-click a placed piece to remove it.
+3. Select water, a catapult, or a bird caller and click inside the first field
+   column, next to your deployment area. Each battle has a deployment-supplies
+   allowance: campaign starts at 240 supplies, while sandbox allows 2500.
+   Permanent unlocks and upgrades use a separate currency, manure.
+4. Press **Release the flock**. The game calculates the battle in the background while the
+   field dispatch keeps you company. Predators make their own decisions; there
+   are no combat commands during the battle.
+5. Watch the completed replay, pause or restart it, cycle through 0.5×, 1×, 2×,
+   and 4× speed, or scrub directly to a frame. Inspect the final turn count and
+   surviving plants. **Save replay** exports JSON. Use **Upgrade grove** to
+   spend manure on the next formation.
+
+Guinea Fowl and Chickens start unlocked. Ducks, Starlings, Meerkats, and Bearded
+Dragons can be purchased in **Upgrade grove**. Permanent unlocks apply to both
+modes; sandbox's larger supply budget does not unlock species automatically.
+
+## The simulation
+
+The engine uses seeded random decisions and discrete turns. Simulation and
+rendering are separate: the full outcome is calculated before replay, and
+replaying it cannot alter the result. Locusts arrive steadily from the right
+until the configured swarm has entered. A battle resolves when all have been
+eaten, or the simulation reaches its turn limit. Victory requires clearing the
+swarm with at least one plant stalk still standing. A cleared swarm with no
+plants left is a defeat, as is reaching the turn limit with locusts remaining.
+The score favors surviving plants, then fewer elapsed turns.
+
+- Predators scan ahead using vision, choose a target using intelligence, move,
+  then attack if in range. Single-target hunters pursue individual locusts;
+  area hunters prefer dense clusters. All Meerkats share their sightings.
+- Full animals retreat toward the left at a random angle for up to three turns,
+  then spend a turn pooping. The poop marker fades and has no effect on plants.
+- Thirst increases by a random 1–4 each turn. Thirsty predators select a water
+  source and stop to drink. Two natural sources are always available. Water
+  apparatus and drinking upgrades reduce travel or drinking time.
+- Each plant has 24 independently occupied leaves arranged in three offset
+  rings. Leaves progress from fresh to bitten to almost eaten to removed. A
+  locust must spend a full turn feeding before it damages its leaf, then move
+  off before feeding again. Another locust can use a different leaf on the same
+  plant. Once the leaves are gone, the stalk can be eaten too.
+- A predator's top edge shows thirst; the bottom shows fullness. The side edges
+  show special-ability charge. White is empty; stronger blue, green, and purple
+  show increasing values.
+- Idle animals can use nearby catapults. Bird callers can summon a flypast or a
+  Robin, Lark, or Bat reserve that remains for the rest of the battle.
+
+Species use the exact seven base-stat modifiers in the brief, in this order:
+
+| Species | Speed | Range | Intelligence | Consumption | Vision | Capacity | Thirst resistance |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Guinea Fowl | 3 | 3 | 4 | 1 | 2 | 5 | 2 |
+| Chicken | 5 | 6 | 5 | 1 | 4 | 4 | 2 |
+| Duck | 5 | 5 | 6 | 3 | 5 | 5 | 2 |
+| Starling | 8 | 3 | 6 | 1 | 7 | 4 | 3 |
+| Meerkat | 4 | 4 | 8 | 5 | 5 | 7 | 5 |
+| Bearded Dragon | 2 | 4 | 5 | 9 | 5 | 9 | 9 |
+
+## Progression
+
+Every eaten locust earns **1 manure**. A victory adds **2 manure per surviving
+plant**. The profile starts with 100 manure. Rewatching or scrubbing a replay
+never grants another reward: completed battle IDs are recorded in the save.
+Rewards are saved when the calculation finishes; watching to the end of the
+replay is optional.
+Sandbox earns manure but does not advance the campaign. A victory at the current
+campaign stage unlocks the next stage; later stages grow their swarm faster than
+their deployment allowance. To keep calculations within the engine's supported
+limits, campaign fields stop growing at 10×10, deployment supplies cap at 1400,
+and swarms cap at 10,000 locusts. Arrival pressure continues rising after the
+swarm-count cap, up to 60 locusts per turn. Stage numbers continue after the
+final challenge limits are reached at stage 115; later stages repeat that
+difficulty.
+
+Each species has three independent stat channels:
+
+| Channel | Affected stats | Tier multipliers | Tier costs |
+| --- | --- | --- | --- |
+| Speed | Speed and range | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
+| Appetite | Consumption and capacity | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
+| Awareness | Intelligence and vision | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
+
+These multipliers replace the preceding tier rather than compounding with it.
+After all three channels reach tier 3, **Eating Machine** costs 450 manure and
+applies ×3 to all stats. Poop and drink-speed upgrades each have two tiers costing
+40 and 90 manure. Every named special has three tiers costing 65, 125, and 220
+manure; a special's first tier unlocks it.
+
+- **Guinea Fowl:** Running Peck, Flock Call, Screech.
+- **Chicken:** Scratch Storm, Peck Combo, Wing Flurry.
+- **Duck:** Bill Sweep, Flying Dash.
+- **Starling:** Dive Frenzy, Murmuration.
+- **Meerkat:** Sentry Stance, Mob.
+- **Bearded Dragon:** Dash, Tongue Snap, Sun Bake.
+
+Water upgrades progress through dish, hanging bowl, fountain, water turret, and
+mobile robo turret. Catapults progress from a quarter-field spring board to a
+full-field cannon, gaining group targeting and accuracy. Bird callers have ten
+levels, alternating low and medium chances for larger flypasts before unlocking
+multidirectional blitzes. Caller levels also improve lasting-reserve chances.
+Apparatus upgrades cost 50 multiplied by the current level.
+
+The profile is written atomically in the platform's user-data directory:
+
+- Linux: `$XDG_DATA_HOME/locust-war/profile.json`, normally
+  `~/.local/share/locust-war/profile.json`.
+- macOS: `~/Library/Application Support/locust-war/profile.json`.
+- Windows: `%LOCALAPPDATA%/locust-war/profile.json`.
+
+A malformed profile is copied to a neighboring `.corrupt-<timestamp>` file
+before defaults are used. Tests supply temporary paths and never use your real
+profile.
+
+## Test
+
+From the repository root:
+
+```sh
+python -m unittest discover -s minigames/LocustWar/tests -v
+```
+
+The simulation, progression, and economy are independent of Tkinter and can be
+tested without opening a window.
+
+## Source map
+
+- `catalog.py`: species, exact base modifiers, apparatus, and ability labels.
+- `simulation.py`: seeded turn calculation and replay snapshots.
+- `progression.py`: campaign scaling, upgrade purchases, and atomic JSON saves.
+- `art.py`: supplied-icon loading, plant layers, helpers, and field rendering.
+- `ui.py`: desktop interface, setup, background calculation, and replay.
+- `main.py` and `__main__.py`: desktop and headless launchers.
+- `tests/`: headless regression tests.
+
+Original PNGs are retained in this folder. Generated supplementary artwork lives
+in `assets/` when present.
