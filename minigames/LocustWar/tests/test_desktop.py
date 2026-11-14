@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
+from unittest.mock import patch
 import tkinter as tk
 import unittest
 from uuid import uuid4
@@ -26,6 +28,17 @@ class DesktopSmokeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = tk.Tk()
             app = GameApp(root, profile_path=Path(directory)/'profile.json')
+            errors = []
+            root.report_callback_exception = lambda kind, error, tb: errors.append(error)
+            def wait_for(predicate, timeout=90):
+                deadline = time.monotonic()+timeout
+                while not predicate():
+                    root.update()
+                    if errors:
+                        raise AssertionError(str(errors[0]))
+                    if time.monotonic() >= deadline:
+                        self.fail(f"Desktop replay preparation did not finish: {app.state}")
+                    time.sleep(.005)
             try:
                 root.update()
                 app.profile.unlocked = list(UNITS)
@@ -42,23 +55,46 @@ class DesktopSmokeTest(unittest.TestCase):
                 app.battle_mode, app.battle_level, app.run_id = 'sandbox', 1, uuid4().hex
                 app.state = 'calculating'
                 app._ready()
+                self.assertEqual(app.state, 'rendering')
+                wait_for(lambda: app.state == 'replay' and app.movie is not None)
                 app._cancel_tick()
                 app.playing = False
+                app.clock.pause()
                 root.update()
-                app.renderer.zoom = 1.
-                effect_frames = [i for i,frame in enumerate(app.frames) if frame['effects']]
-                for i in effect_frames[::max(1, len(effect_frames)//8)]:
-                    app.frame_index = i
-                    for fraction in (1, 3, 6):
-                        app.subframe = fraction
-                        app._draw()
-                    root.update_idletasks()
+                self.assertEqual(len(app.canvas.find_all()), 1)
+                with patch.object(app.renderer, 'draw', side_effect=AssertionError('Live rendering during playback')):
+                    app._seek(5)
+                    app._seek(10)
+                    app._seek(3)
+                    wait_for(lambda: app.last_uploaded == 3*app.movie.steps)
+                    app._draw()
+                    root.update()
+                self.assertEqual(len(app.canvas.find_all()), 1)
+                cached = app.movie
+                generation = app.render_generation
+                for speed in (2,4,8,.5,1):
+                    app._cycle_speed()
+                    self.assertEqual(app.speed, speed)
+                    self.assertEqual(app.clock.speed, speed)
+                    self.assertIs(app.movie, cached)
+                    self.assertEqual(app.render_generation, generation)
                 cell = app.renderer.layout['cell']
+                old_directory = app.movie.path.parent
+                position = app.clock.position()
                 app._zoom(1.25)
                 root.update()
                 self.assertGreater(app.renderer.layout['cell'], cell)
+                uploaded = app.last_uploaded
+                app._seek(4)
+                position = 4*cached.steps
+                self.assertEqual(app.last_uploaded, uploaded)  # Old-camera pixels must not replace the new view.
+                wait_for(lambda: app.view_after_id is None and app.state == 'replay' and app.movie is not cached)
+                self.assertAlmostEqual(app.clock.position(), position, delta=1)
+                self.assertFalse(old_directory.exists())
                 app._scroll('y', 'scroll', 1, 'units')
+                cached = app.movie
                 app._fit_view()
+                wait_for(lambda: app.view_after_id is None and app.state == 'replay' and app.movie is not cached)
                 self.assertIsNone(app.renderer.zoom)
                 icon_name = str(app.assets.photo('chicken', 43))
                 for i in range(280):
@@ -80,12 +116,26 @@ class DesktopSmokeTest(unittest.TestCase):
                 retry = buttons(app.report_window)
                 self.assertEqual([button.cget('text') for button in retry], ['Retry'])
                 before = app.seed, [dict(p) for p in app.placements]
+                movie_directory = app.movie.path.parent
                 app.play_button.invoke()  # Footer retry must close an open report as well.
                 root.update()
                 self.assertFalse(app.report_window.winfo_exists())
                 self.assertEqual(app.state, 'planning')
+                self.assertFalse(movie_directory.exists())
+                self.assertIsNone(app.movie)
                 self.assertEqual((app.seed, app.placements), before)
                 self.assertEqual(app.intermediate_frames, 5)
+                old_pending = app.pending_result
+                app.run_id, app.state = 'next-battle', 'calculating'
+                app._show_cutscene()
+                app.events.put(('result', ('cancelled-battle', result)))
+                app.events.put(('error', ('cancelled-battle', 'obsolete failure')))
+                app._poll()
+                self.assertEqual(app.state, 'calculating')
+                self.assertIs(app.pending_result, old_pending)
+                app._cancel_preparation()
+                self.assertIsNone(app.run_id)
+                self.assertEqual(app.state, 'planning')
                 app._settings()
                 root.update()
                 dialogs = [child for child in root.winfo_children() if isinstance(child, tk.Toplevel)
@@ -93,6 +143,7 @@ class DesktopSmokeTest(unittest.TestCase):
                 self.assertEqual(len(dialogs), 1)
                 self.assertTrue(any(isinstance(child, tk.Label) and 'Intermediate frames' in child.cget('text')
                                     for child in dialogs[0].winfo_children()))
+                self.assertEqual(errors, [])
             finally:
                 for callback in root.tk.call('after', 'info'):
                     root.after_cancel(callback)

@@ -7,6 +7,7 @@ from dataclasses import asdict, fields
 import json
 import math
 from pathlib import Path
+import threading
 import zlib
 
 
@@ -15,6 +16,7 @@ class PackedFrames(Sequence):
     def __init__(self):
         self._data = []
         self._cache = OrderedDict()
+        self._lock = threading.RLock()
 
     def append(self, frame):
         self._data.append(zlib.compress(json.dumps(frame, separators=(",", ":")).encode(), level=1))
@@ -29,12 +31,13 @@ class PackedFrames(Sequence):
             index += len(self)
         if not 0 <= index < len(self):
             raise IndexError(index)
-        if index not in self._cache:
-            self._cache[index] = json.loads(zlib.decompress(self._data[index]))
-            if len(self._cache) > 3:
-                self._cache.popitem(last=False)
-        self._cache.move_to_end(index)
-        return self._cache[index]
+        with self._lock:
+            if index not in self._cache:
+                self._cache[index] = json.loads(zlib.decompress(self._data[index]))
+                if len(self._cache) > 3:
+                    self._cache.popitem(last=False)
+            self._cache.move_to_end(index)
+            return self._cache[index]
 
 
 def along_path(points, fraction):

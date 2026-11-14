@@ -66,10 +66,11 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
    allowance: campaign starts at 240 supplies, while sandbox allows 2500.
    Permanent unlocks and upgrades use a separate currency, manure.
 4. Press **Release the flock**. The game calculates the battle in the background while the
-   field dispatch keeps you company. Predators make their own decisions; there
+   field dispatch keeps you company. The replay is then rendered completely in
+   advance, with a progress indicator. Predators make their own decisions; there
    are no combat commands during the battle.
 5. Watch the completed replay, pause or restart it, cycle through 0.5×, 1×, 2×,
-   and 4× speed, or scrub directly to a frame. Inspect the final turn count and
+   4×, and 8× speed, or scrub directly to a frame. Inspect the final turn count and
    surviving plants. **Save replay** exports JSON. Use **Upgrade grove** to
    spend manure on the next formation. The report opens after playback and can
    also be opened at any time with **Report**.
@@ -148,6 +149,25 @@ or scores. Ground interpolation follows actual collision-free waypoints. Chain
 attacks and dashes traverse their stops rapidly and leave trails which fade
 from the origin.
 
+After calculation, a worker renders **every complete image** for the current
+view, including intermediates and the final fade, into an indexed temporary
+movie. A second worker decodes upcoming pictures into a bounded 96 MiB buffer.
+Tk displays a single composited picture; plant composition, effects, feeding
+badges, and snapshot decompression run outside the playback path. Extra
+preparation time replaces work during the action.
+
+Seeking jumps directly to the indexed picture and prioritizes the most recent
+scrub request. The monotonic playback clock preserves position across pauses
+and speed changes; 0.5×, 1×, 2×, 4× and 8× use the same rendered movie. Display
+updates run at up to 60 Hz, selecting the picture for the current playback time
+at accelerated speeds. The default 1× rate is about 33 pictures per second.
+
+Zooming, panning or resizing pauses playback and prepares a new view at its
+native resolution, then resumes the prior play/pause state and timestamp.
+Repeated camera changes are combined into one request. **Back to formation**
+cancels preparation. Temporary movies and decode buffers are removed when
+changing views, retrying, starting another field, or closing the game.
+
 Eaten locusts immediately leave the live population. Their visual ghosts turn
 red as they are eaten, then black and fade over subsequent turns. These ghosts
 are never valid prey and never change the score. Translucent skill footprints
@@ -222,7 +242,7 @@ python -m unittest discover -s minigames/LocustWar/tests -v
 
 The simulation, progression, and economy are independent of Tkinter and can be
 tested without opening a window. The native desktop smoke test additionally
-checks zoom, interpolation, reports, image retention and retry controls when a
+checks cached playback, rapid seeking, speed changes, zoom, reports, image retention and retry controls when a
 graphical `DISPLAY` is available; it is skipped without a display.
 
 ## Source map
@@ -230,7 +250,8 @@ graphical `DISPLAY` is available; it is skipped without a display.
 - `catalog.py`: species, exact base modifiers, apparatus, and ability labels.
 - `simulation.py`: seeded turns, action footprints, per-animal telemetry and snapshots.
 - `navigation.py`: ground paths around standing plant cores.
-- `replay.py`: intermediate positions, compressed turn storage and streaming export.
+- `replay.py`: intermediate positions, thread-safe compressed turn storage and streaming export.
+- `render_cache.py`: offline rasterization, indexed temporary movies, decoded read-ahead and playback clock.
 - `report.py`: cumulative charts, event markers and completion medals.
 - `progression.py`: campaign scaling, upgrade purchases, and atomic JSON saves.
 - `art.py`: supplied-icon loading, plant layers, helpers, and field rendering.

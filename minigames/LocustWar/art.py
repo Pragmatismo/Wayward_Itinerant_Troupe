@@ -86,12 +86,14 @@ def _procedural(kind, level=1):
 
 class Assets:
     """Bounded image cache; ``size`` may be an integer or (width, height)."""
-    def __init__(self, root=None):
+    def __init__(self, root=None, tk_images=True):
         self.root = root
+        self.tk_images = tk_images
         self.sources = {kind: _trim(Image.open(HERE/file).convert('RGBA')) for kind, file in TOKEN_FILES.items()}
         atlas = Image.open(HERE/'leaf.png').convert('RGBA')
         self.leaves = [_trim(atlas.crop(box)) for box in ((0,0,500,724),(500,0,990,724),(990,0,1463,724))]
         self.stalk = _trim(Image.open(HERE/'stalk.png').convert('RGBA'))
+        self.sources['stalk'] = self.stalk
         water = Image.open(HERE/'water_feeder.png').convert('RGBA')
         self.sources.update({
             'water1':_trim(water.crop((25,145,415,530))),
@@ -104,6 +106,27 @@ class Assets:
         self.ui_cache = {}  # Keep widget icons alive while transient zoom sprites rotate through the LRU.
         self.plant_cache = OrderedDict()
         self.background_cache = OrderedDict()
+        self.sprite_cache = OrderedDict()
+        self.leaf_cache = OrderedDict()
+
+    def as_photo(self, image):
+        """Workers keep Pillow images; only the UI creates Tk resources."""
+        return ImageTk.PhotoImage(image, master=self.root) if self.tk_images else image
+
+    def sprite(self, kind, size):
+        size = (int(size), int(size)) if isinstance(size, (int, float)) else tuple(map(int, size))
+        size = tuple(max(1, n) for n in size)
+        key = kind, size
+        if key not in self.sprite_cache:
+            image = self.source(kind).copy()
+            image.thumbnail(size, RESAMPLE)
+            tile = Image.new('RGBA', size)
+            tile.alpha_composite(image, ((size[0]-image.width)//2, (size[1]-image.height)//2))
+            self.sprite_cache[key] = tile
+            if len(self.sprite_cache) > 256:
+                self.sprite_cache.popitem(last=False)
+        self.sprite_cache.move_to_end(key)
+        return self.sprite_cache[key]
 
     def source(self, kind):
         if kind in self.sources:return self.sources[kind]
@@ -123,9 +146,7 @@ class Assets:
         if key in self.ui_cache:
             return self.ui_cache[key]
         if key not in self.cache:
-            src=self.source(kind); im=src.copy(); im.thumbnail(size,RESAMPLE)
-            tile=Image.new('RGBA',size);tile.alpha_composite(im,((size[0]-im.width)//2,(size[1]-im.height)//2))
-            self.cache[key]=ImageTk.PhotoImage(tile,master=self.root)
+            self.cache[key]=self.as_photo(self.sprite(kind, size))
             if len(self.cache)>256:self.cache.popitem(last=False)
         self.cache.move_to_end(key)
         photo = self.cache[key]
@@ -150,10 +171,16 @@ class Assets:
         for n in range(8):
             health=int(states[layer*8+n])
             if health<=0:continue
-            leaf=self.leaves[3-min(3,health)].resize((width,length),RESAMPLE)
-            if layer:leaf=ImageEnhance.Brightness(leaf).enhance((1,2/3,4/9)[layer])
-            ray=Image.new('RGBA',(size,size));ray.alpha_composite(leaf,(center-width//2,center-length))
-            ray=ray.rotate(-(n*45+layer*22.5+90),resample=Image.Resampling.BICUBIC,center=(center,center))
+            key = size, layer, n, health
+            if key not in self.leaf_cache:
+                leaf=self.leaves[3-min(3,health)].resize((width,length),RESAMPLE)
+                if layer:leaf=ImageEnhance.Brightness(leaf).enhance((1,2/3,4/9)[layer])
+                ray=Image.new('RGBA',(size,size));ray.alpha_composite(leaf,(center-width//2,center-length))
+                self.leaf_cache[key]=ray.rotate(-(n*45+layer*22.5+90),resample=Image.Resampling.BICUBIC,center=(center,center))
+                if len(self.leaf_cache) > 144:
+                    self.leaf_cache.popitem(last=False)
+            ray = self.leaf_cache[key]
+            self.leaf_cache.move_to_end(key)
             image.alpha_composite(ray)
         return image
 
@@ -174,17 +201,17 @@ class Assets:
                     if min(2,int(index)//8)!=layer:continue
                     angle=math.radians((int(index)%8)*45+layer*22.5)
                     radius=size*(.13,.23,.34)[layer]/.94
-                    loc=self.sources['locust'].copy();loc.thumbnail((badge_size,badge_size),RESAMPLE)
+                    loc=self.sprite('locust', badge_size)
                     pos=(int(size/2+math.cos(angle)*radius-loc.width/2),int(size/2+math.sin(angle)*radius-loc.height/2))
                     image.alpha_composite(loc,pos)
             if stalk:
-                top=self.stalk.copy();top.thumbnail((round(size*.30),round(size*.30)),RESAMPLE)
+                top=self.sprite('stalk', round(size*.30))
                 image.alpha_composite(top,((size-top.width)//2,(size-top.height)//2))
             for index,badge_size in occupants:
                 if int(index)!=24:continue
-                loc=self.sources['locust'].copy();loc.thumbnail((badge_size,badge_size),RESAMPLE)
+                loc=self.sprite('locust', badge_size)
                 image.alpha_composite(loc,((size-loc.width)//2,(size-loc.height)//2))
-            self.plant_cache[key]=ImageTk.PhotoImage(image.resize((display_size,display_size),RESAMPLE),master=self.root)
+            self.plant_cache[key]=self.as_photo(image.resize((display_size,display_size),RESAMPLE))
             if len(self.plant_cache)>240:self.plant_cache.popitem(last=False)
         self.plant_cache.move_to_end(key)
         return self.plant_cache[key]
@@ -209,7 +236,7 @@ class Assets:
                 d.ellipse((x,y,x+r*2,y+r),fill=rng.choice(('#705c40','#5d4c36','#796345','#614e35','#826b49')))
             # Fine soil grooves keep the large expanse from looking flat.
             for x in range(12,key[0],22):d.line((x,0,x-14,key[1]),fill='#69563b',width=1)
-            self.background_cache[key]=ImageTk.PhotoImage(im,master=self.root)
+            self.background_cache[key]=self.as_photo(im)
             if len(self.background_cache)>3:self.background_cache.popitem(last=False)
         return self.background_cache[key]
 
@@ -284,34 +311,39 @@ class FieldRenderer:
                            deploy_left=deploy_left, deploy_right=deploy_right, deploy_width=deploy_width,
                            world_width=world_w, world_height=world_h)
         c.configure(bg='#1a2d24', scrollregion=(0, 0, world_w, world_h), highlightthickness=0)
-        c.create_text(deploy_left, 15, text='DEPLOYMENT', anchor='w', fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
-        c.create_text(left, 15, text=f'THE CABBAGE PATCH  /  {rows} × {cols}', anchor='w', fill='#c9d1ba', font=('DejaVu Sans', 8, 'bold'))
-        for column in range(3):
-            x1 = deploy_left + column * deploy_width
-            c.create_rectangle(x1+2, top+.5*cell, x1+deploy_width-2, bottom-.5*cell,
-                               fill=('#243c2e', '#2a4332', '#304c38')[column], outline='#3c5140', dash=(2, 5))
-            c.create_text(x1+deploy_width/2, top-14, text=('T10', 'T05', 'T01')[column], fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
-            for lane in range(rows - 1):
-                y = top + (lane+1) * cell
-                c.create_oval(x1+deploy_width/2-3, y-3, x1+deploy_width/2+3, y+3, fill='#94a477', outline='')
-                if cell > 25:
-                    c.create_line(x1+4, y+cell/2, x1+deploy_width-4, y+cell/2, fill='#3b4c38')
-        # Soil includes a clear leaf-length apron on both sides of the crop.
-        soil_left, soil_right = left-PADDING*cell, right+PADDING*cell
-        c.create_rectangle(soil_left-4, top-4, soil_right+4, bottom+4, fill='#9a8654', outline='#b29c67')
-        self._image((soil_left+soil_right)/2, (top+bottom)/2, self.assets.ground(round(soil_right-soil_left), round(bottom-top)))
-        for i in range(cols+1):
-            c.create_line(left+i*cell, top, left+i*cell, bottom, fill='#7d6948')
-        for i in range(rows+1):
-            c.create_line(left, top+i*cell, right, top+i*cell, fill='#7d6948')
-        c.create_text(soil_left+PADDING*cell/2, bottom+15, text='HELPERS', fill='#b3c2a4', font=('DejaVu Sans', 7))
-        c.create_text(soil_right-PADDING*cell/2, bottom+15, text='ARRIVAL', fill='#b3c2a4', font=('DejaVu Sans', 7))
-        for y in (top+.5*cell, (top+bottom)/2, bottom-.5*cell):
-            c.create_polygon(soil_right+3, y, soil_right+12, y-4, soil_right+12, y+4, fill='#d2ad6c')
-        for px, py in ((-PADDING/2, .45), (-PADDING/2, rows-.45)):
-            x, y = self.to_canvas(px, py)
-            pw, ph = max(5, cell*.14), max(3, cell*.065)
-            c.create_oval(x-pw, y-ph, x+pw, y+ph, fill='#25494d', outline='#8fa8a0', width=2)
+        static_key = rows, cols, self.zoom, viewport_w, viewport_h
+        reused = hasattr(c, 'reuse_static') and c.reuse_static(static_key)
+        if not reused:
+            c.create_text(deploy_left, 15, text='DEPLOYMENT', anchor='w', fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
+            c.create_text(left, 15, text=f'THE CABBAGE PATCH  /  {rows} × {cols}', anchor='w', fill='#c9d1ba', font=('DejaVu Sans', 8, 'bold'))
+            for column in range(3):
+                x1 = deploy_left + column * deploy_width
+                c.create_rectangle(x1+2, top+.5*cell, x1+deploy_width-2, bottom-.5*cell,
+                                   fill=('#243c2e', '#2a4332', '#304c38')[column], outline='#3c5140', dash=(2, 5))
+                c.create_text(x1+deploy_width/2, top-14, text=('T10', 'T05', 'T01')[column], fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
+                for lane in range(rows - 1):
+                    y = top + (lane+1) * cell
+                    c.create_oval(x1+deploy_width/2-3, y-3, x1+deploy_width/2+3, y+3, fill='#94a477', outline='')
+                    if cell > 25:
+                        c.create_line(x1+4, y+cell/2, x1+deploy_width-4, y+cell/2, fill='#3b4c38')
+            # Soil includes a clear leaf-length apron on both sides of the crop.
+            soil_left, soil_right = left-PADDING*cell, right+PADDING*cell
+            c.create_rectangle(soil_left-4, top-4, soil_right+4, bottom+4, fill='#9a8654', outline='#b29c67')
+            self._image((soil_left+soil_right)/2, (top+bottom)/2, self.assets.ground(round(soil_right-soil_left), round(bottom-top)))
+            for i in range(cols+1):
+                c.create_line(left+i*cell, top, left+i*cell, bottom, fill='#7d6948')
+            for i in range(rows+1):
+                c.create_line(left, top+i*cell, right, top+i*cell, fill='#7d6948')
+            c.create_text(soil_left+PADDING*cell/2, bottom+15, text='HELPERS', fill='#b3c2a4', font=('DejaVu Sans', 7))
+            c.create_text(soil_right-PADDING*cell/2, bottom+15, text='ARRIVAL', fill='#b3c2a4', font=('DejaVu Sans', 7))
+            for y in (top+.5*cell, (top+bottom)/2, bottom-.5*cell):
+                c.create_polygon(soil_right+3, y, soil_right+12, y-4, soil_right+12, y+4, fill='#d2ad6c')
+            for px, py in ((-PADDING/2, .45), (-PADDING/2, rows-.45)):
+                x, y = self.to_canvas(px, py)
+                pw, ph = max(5, cell*.14), max(3, cell*.065)
+                c.create_oval(x-pw, y-ph, x+pw, y+ph, fill='#25494d', outline='#8fa8a0', width=2)
+            if hasattr(c, 'save_static'):
+                c.save_static()
         frame = frame or {}
         plants = frame.get('plants') or [dict(id=r*cols+q, x=q+.5, y=r+.5, leaves=[3]*24, stalk=True) for r in range(rows) for q in range(cols)]
         feeders, free_locusts = {}, []
@@ -437,7 +469,7 @@ class FieldRenderer:
                     draw.ellipse(box, fill=fill, outline=(*color, round(140*fade)), width=2)
             used = True
         if used:
-            self._image(ox+width/2, oy+height/2, ImageTk.PhotoImage(overlay, master=self.assets.root))
+            self._image(ox+width/2, oy+height/2, self.assets.as_photo(overlay))
 
     def _effect(self, effect, frame):
         cell = self.layout['cell']

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import queue
 import random
 import threading
@@ -17,6 +18,7 @@ from .simulation import BattleConfig, Simulation
 from .navigation import PADDING
 from .replay import interpolate_frame, write_replay
 from .report import BattleReport
+from .render_cache import Camera, FrameReader, PlaybackClock, RenderCancelled, bake_replay, MAX_DISPLAY_FPS
 
 BG = "#f4f1e8"
 PAPER = "#fffcf4"
@@ -53,6 +55,19 @@ class GameApp:
         self.report_shown = False
         self.playing = False
         self.tick_id = None
+        self.movie = self.reader = self.clock = None
+        self.movie_item = self.movie_photo = None
+        self.render_cancel = None
+        self.simulation_cancel = None
+        self.render_camera = None
+        self.render_generation = 0
+        self.view_after_id = None
+        self.resume_position = 0.
+        self.resume_after_render = True
+        self.display_deadline = 0.
+        self.last_uploaded = -1
+        self.display_request = 0
+        self.requested_frame = -1
         self.speed = 1.0
         self.events = queue.Queue()
         self.run_id = None
@@ -209,14 +224,14 @@ class GameApp:
             self.spawn_rate = max(1, min(12, self.locust_count // 35))
 
     def _set_mode(self, mode):
-        if self.state == "calculating":
+        if self.state in ("calculating", "rendering"):
             return
         self.mode = mode
         self.level = self.profile.campaign_level
         self._new_plan()
 
     def _new_plan(self):
-        self._cancel_tick()
+        self._discard_movie()
         if self.report_window and self.report_window.winfo_exists():
             self.report_window.destroy()
         self.level = self.profile.campaign_level
@@ -303,15 +318,15 @@ class GameApp:
         self.campaign_button.configure(bg=LIME if self.mode == "campaign" else PAPER)
         self.sandbox_button.configure(bg=LIME if self.mode == "sandbox" else PAPER)
         self.map_info.configure(text=f"{self.rows} × {self.cols} PLANTS     /     {self.locust_count:,} LOCUSTS     /     SEED {self.seed}")
-        self.stage_info.configure(text={"planning": "01  /  PLAN YOUR DEFENCE", "calculating": "02  /  THE FLOCK TAKES FLIGHT", "replay": "03  /  WATCH IT UNFOLD"}[self.state])
+        self.stage_info.configure(text={"planning": "01  /  PLAN YOUR DEFENCE", "calculating": "02  /  THE FLOCK TAKES FLIGHT", "rendering": "02  /  PREPARING THE REPLAY", "replay": "03  /  WATCH IT UNFOLD"}[self.state])
         self.budget_label.configure(text=f"{self.budget - self._spent():,} / {self.budget:,} flock funds")
         self.roster_label.configure(text=f"{len(self.placements)} predators  ·  {len(self.apparatus)} helpers  ·  release turns 1 / 5 / 10")
         planning = self.state == "planning"
         for btn in (self.auto_button, self.clear_button, self.settings_button):
             btn.configure(state="normal" if planning else "disabled")
         passed = self.result is not None and self.result.victory
-        self.play_button.configure(text="Release the flock  →" if planning else "Calculating…" if self.state == "calculating" else "Next field  →" if passed else "Retry",
-                                   state="disabled" if self.state == "calculating" or (planning and not self.placements) else "normal",
+        self.play_button.configure(text="Release the flock  →" if planning else "Preparing replay…" if self.state in ("calculating", "rendering") else "Next field  →" if passed else "Retry",
+                                   state="disabled" if self.state in ("calculating", "rendering") or (planning and not self.placements) else "normal",
                                    command=self._start if planning else self._new_plan if passed else self._retry)
         if planning:
             self.note.configure(fg=MUTED)
@@ -327,20 +342,191 @@ class GameApp:
                 "plants": [{"id": r * self.cols + c, "x": c + .5, "y": r + .5, "leaves": [3] * 24, "stalk": True}
                            for r in range(self.rows) for c in range(self.cols)]}
 
+    def _camera(self):
+        return Camera(max(300, self.canvas.winfo_width()), max(220, self.canvas.winfo_height()),
+                      self.renderer.zoom, round(self.canvas.canvasx(0)), round(self.canvas.canvasy(0)))
+
     def _draw(self):
         if self.closing or not self.canvas.winfo_exists():
             return
-        if self.frames:
+        if (self.state == "rendering" and self.render_camera is not None
+                and self.render_camera != self._camera()):
+            if self.render_cancel:
+                self.render_cancel.set()
+            self._queue_view()
+        if self.state == "replay" and self.movie is not None:
+            if self.movie.camera == self._camera():
+                self._present_when_ready(round(self.clock.position()))
+                return
+            self._queue_view()
+        # Setup/camera previews may render live. The playback path never does.
+        if self.frames and self.state != "planning":
             current = self.frames[self.frame_index]
-            previous = self.frames[max(0, self.frame_index-1)]
-            frame = interpolate_frame(previous, current, self.subframe/(self.intermediate_frames+1), self.tail_age)
+            frame = interpolate_frame(self.frames[max(0, self.frame_index-1)], current,
+                                      self.subframe/(self.intermediate_frames+1), self.tail_age)
         else:
             frame = self._planning_frame()
+        self.movie_item = self.movie_photo = None
+        self.last_uploaded = -1
         self.renderer.draw(frame, self.rows, self.cols, placements=self.placements, apparatus=self.apparatus,
                            selected=self.selected, placement_mode=self.state == "planning")
-        if self.frames:
-            self.replay_label.configure(text=f'TURN {frame["turn"]}')
-            self.map_info.configure(text=f'{frame["eaten"]:,} EATEN     /     {len(frame["locusts"]):,} IN FIELD     /     {frame["spawned"]:,} ARRIVED')
+
+    def _queue_view(self):
+        if self.view_after_id is None:
+            self.resume_position = self.clock.position() if self.clock else self.resume_position
+            if self.state == "replay":
+                self.resume_after_render = self.playing
+            if self.clock:
+                self.clock.pause()
+            self.playing = False
+            self._cancel_tick()
+        else:
+            self.root.after_cancel(self.view_after_id)
+        self.view_after_id = self.root.after(180, self._prepare_replay)
+
+    def _discard_movie(self):
+        self._cancel_tick()
+        if self.view_after_id is not None:
+            self.root.after_cancel(self.view_after_id)
+            self.view_after_id = None
+        self.render_generation += 1
+        if self.simulation_cancel is not None:
+            self.simulation_cancel.set()
+        if self.render_cancel is not None:
+            self.render_cancel.set()
+        if self.reader is not None:
+            self.reader.close()
+        if self.movie is not None:
+            self.movie.close()
+        self.movie = self.reader = self.clock = None
+        self.render_camera = None
+        self.movie_item = self.movie_photo = None
+        self.last_uploaded = -1
+
+    def _prepare_replay(self):
+        self.view_after_id = None
+        if self.closing or not self.frames:
+            return
+        self._discard_movie()
+        generation = self.render_generation
+        cancel = self.render_cancel = threading.Event()
+        camera = self.render_camera = self._camera()
+        frames, rows, cols, intermediate = self.frames, self.rows, self.cols, self.intermediate_frames
+        self.state = "rendering"
+        self.playing = False
+        if not self.cutscene:
+            self._show_cutscene()
+        self.progress.stop()
+        self.progress.configure(mode="determinate", maximum=100, value=0)
+        self.calc_status.configure(text="Preparing every frame for smooth playback…")
+        self.pause_button.configure(state="disabled", text="Preparing…")
+        self._refresh()
+        def worker():
+            try:
+                archive = bake_replay(frames, rows, cols, intermediate, camera,
+                    lambda done, total: self.events.put(("render_progress", (generation, done, total))), cancel)
+                if cancel.is_set() or self.closing:
+                    archive.close()
+                else:
+                    self.events.put(("rendered", (generation, archive)))
+            except RenderCancelled:
+                pass
+            except Exception as exc:
+                self.events.put(("render_error", (generation, str(exc))))
+        threading.Thread(target=worker, name="locust-war-render", daemon=True).start()
+
+    def _finish_render(self, generation):
+        if self.closing or generation != self.render_generation or self.state != "rendering":
+            return
+        if self.movie.camera != self._camera():
+            self._prepare_replay()
+            return
+        target = max(0, min(len(self.movie)-1, round(self.resume_position)))
+        stride = self._decode_stride()
+        self.reader.request(target, stride)
+        if self.reader.error:
+            self._replay_error(str(self.reader.error))
+            return
+        if any(self.reader.get(min(len(self.movie)-1, round(target+i*stride))) is None for i in range(4)):
+            self.root.after(8, lambda: self._finish_render(generation))
+            return
+        self.clock.seek(target)
+        self.clock.set_speed(self.speed)
+        self.renderer.layout = dict(self.movie.layout)
+        if self.cutscene:
+            self.cutscene.destroy()
+            self.cutscene = None
+        self.state = "replay"
+        self.pause_button.configure(state="normal", text="Pause" if self.resume_after_render else "Play")
+        self._refresh()
+        self._result_note()
+        self._present(target)
+        self.playing = self.resume_after_render
+        if self.playing:
+            self.clock.play()
+            self.display_deadline = 0.
+            self._tick()
+
+    def _present(self, index):
+        if self.reader is None:
+            return False
+        packet = self.reader.get(index)
+        if packet is None:
+            return False
+        if self.last_uploaded != index or self.movie_item is None:
+            photo = tk.PhotoImage(master=self.root, data=packet, format="PPM")
+            if self.movie_item is None:
+                self.canvas.delete("all")
+                self.movie_item = self.canvas.create_image(self.movie.camera.x, self.movie.camera.y,
+                                                           image=photo, anchor="nw")
+            else:
+                self.canvas.itemconfigure(self.movie_item, image=photo)
+            self.movie_photo = photo
+            self.last_uploaded = index
+        stamp = self.movie.stamps[index]
+        changed = self.frame_index != stamp.turn_index
+        self.frame_index, self.subframe, self.tail_age = stamp.turn_index, round(stamp.fraction*self.movie.steps), stamp.tail
+        self.replay_label.configure(text=f"TURN {stamp.turn}")
+        self.map_info.configure(text=f"{stamp.eaten:,} EATEN     /     {stamp.alive:,} IN FIELD     /     {stamp.spawned:,} ARRIVED")
+        if changed:
+            self.timeline.set(self.frame_index)
+        return True
+
+    def _present_when_ready(self, index):
+        if not self.movie or self.state != "replay" or self.movie.camera != self._camera():
+            return
+        if self.reader.error:
+            self._replay_error(str(self.reader.error))
+            return
+        if index != self.requested_frame:
+            self.requested_frame = index
+            self.display_request += 1
+        request = self.display_request
+        self.reader.request(index, self._decode_stride())
+        if not self._present(index) and not self.playing:
+            generation = self.render_generation
+            def retry():
+                if (generation == self.render_generation and request == self.display_request
+                        and not self.closing and not self.playing):
+                    self._present_when_ready(index)
+            self.root.after(8, retry)
+
+    def _decode_stride(self):
+        if not self.movie:
+            return 1.
+        fps = self.speed/self.movie.frame_seconds
+        return max(1., fps/MAX_DISPLAY_FPS)
+
+    def _replay_error(self, message):
+        self._discard_movie()
+        if self.cutscene:
+            self.cutscene.destroy()
+            self.cutscene = None
+        self.state, self.playing = "planning", False
+        self.result, self.frames = None, []
+        self.replay_bar.pack_forget()
+        self._refresh()
+        messagebox.showerror("Could not prepare the replay", message, parent=self.root)
 
     def _scroll(self, axis, *args):
         (self.canvas.xview if axis == "x" else self.canvas.yview)(*args)
@@ -375,7 +561,7 @@ class GameApp:
         self._draw()
 
     def _retry(self):
-        self._cancel_tick()
+        self._discard_movie()
         if self.report_window and self.report_window.winfo_exists():
             self.report_window.destroy()
         self.playing = False
@@ -472,20 +658,27 @@ class GameApp:
         placements = [dict(p) for p in self.placements]
         apparatus = [dict(p) for p in self.apparatus]
         upgrades = json.loads(json.dumps(self.profile.upgrades))
+        run_id = self.run_id
+        cancel = self.simulation_cancel = threading.Event()
+        def progress(turn, spawned, alive):
+            if cancel.is_set():
+                raise RenderCancelled()
+            self.events.put(("progress", (run_id, turn, spawned, alive)))
         def worker():
             try:
-                result = Simulation(config, placements, apparatus, upgrades).run(
-                    lambda turn, spawned, alive: self.events.put(("progress", (turn, spawned, alive))))
-                self.events.put(("result", result))
+                result = Simulation(config, placements, apparatus, upgrades).run(progress)
+                self.events.put(("result", (run_id, result)))
+            except RenderCancelled:
+                return
             except Exception as exc:
                 import traceback
                 traceback.print_exc()
-                self.events.put(("error", str(exc)))
+                self.events.put(("error", (run_id, str(exc))))
         threading.Thread(target=worker, name="locust-war-simulation", daemon=True).start()
 
     def _show_cutscene(self):
         self.cutscene = tk.Frame(self.canvas, bg=INK, highlightbackground="#688454", highlightthickness=2)
-        self.cutscene.place(relx=.5, rely=.5, anchor="center", relwidth=.82, relheight=.73)
+        self.cutscene.place(relx=.5, rely=.5, anchor="center", relwidth=.86, relheight=.94)
         self._label(self.cutscene, "MEANWHILE, AT THE FIELD GATE…", 10, LIME, True).pack(pady=(17, 8))
         self.cut_pic = self._label(self.cutscene, "")
         self.cut_pic.configure(image=self.assets.photo("guinea", 72))
@@ -496,10 +689,22 @@ class GameApp:
         self.calc_status = self._label(self.cutscene, "The flock is sizing up the situation…", 9, "#b8cba5")
         self.calc_status.pack(pady=9)
         self.progress = ttk.Progressbar(self.cutscene, mode="indeterminate", length=280)
-        self.progress.pack(pady=(0, 17))
+        self.progress.pack(pady=(0, 7))
+        self._button(self.cutscene, "Back to formation", self._cancel_preparation, padx=12, pady=5).pack(pady=(0, 9))
         self.progress.start(18)
         self.root.after(1300, lambda: self._cut_line(1))
         self.root.after(2700, lambda: self._cut_line(2))
+
+    def _cancel_preparation(self):
+        self.run_id = None
+        self._discard_movie()
+        if self.cutscene:
+            self.cutscene.destroy()
+            self.cutscene = None
+        self.result, self.frames, self.playing = None, [], False
+        self.state = "planning"
+        self.replay_bar.pack_forget()
+        self._refresh()
 
     def _cut_line(self, index):
         if not self.cutscene or not self.cutscene.winfo_exists():
@@ -518,8 +723,12 @@ class GameApp:
             while True:
                 event, data = self.events.get_nowait()
                 if event == "progress":
-                    latest = data
+                    if data[0] == self.run_id and self.state == "calculating":
+                        latest = data[1:]
                 elif event == "error":
+                    if data[0] != self.run_id or self.state != "calculating":
+                        continue
+                    data = data[1]
                     if self.cutscene:
                         self.cutscene.destroy()
                         self.cutscene = None
@@ -527,8 +736,27 @@ class GameApp:
                     self._refresh()
                     messagebox.showerror("The flock needs a moment", data, parent=self.root)
                 elif event == "result":
-                    self.pending_result = data
-                    self.root.after(max(0, int(3400 - (time.monotonic() - self.calc_start) * 1000)), self._ready)
+                    if data[0] == self.run_id and self.state == "calculating":
+                        self.pending_result = data[1]
+                        self._ready()
+                elif event == "render_progress":
+                    generation, done, total = data
+                    if generation == self.render_generation and self.cutscene:
+                        self.progress.configure(value=100*done/total)
+                        self.calc_status.configure(text=f"Preparing replay · {100*done/total:.0f}% · {done:,}/{total:,} frames")
+                elif event == "rendered":
+                    generation, archive = data
+                    if generation != self.render_generation:
+                        archive.close()
+                    else:
+                        self.movie = archive
+                        self.reader = FrameReader(archive)
+                        self.clock = PlaybackClock(archive)
+                        self._finish_render(generation)
+                elif event == "render_error":
+                    generation, message = data
+                    if generation == self.render_generation:
+                        self._replay_error(message)
         except queue.Empty:
             pass
         if latest and self.cutscene and self.cutscene.winfo_exists():
@@ -543,20 +771,13 @@ class GameApp:
         self.frame_index = 0
         self.subframe, self.tail_age = self.intermediate_frames+1, 0.
         self.report_shown = False
-        if self.cutscene:
-            self.progress.stop()
-            self.cutscene.destroy()
-            self.cutscene = None
-        self.state = "replay"
+        self.resume_position, self.resume_after_render = 0., True
         self.reward = self.profile.award(self.result, self.battle_mode, self.battle_level, self.run_id)
-        self.timeline.configure(to=max(1, len(self.frames) - 1))
+        self.timeline.configure(to=max(1, len(self.frames)-1))
         self.timeline.set(0)
         self.replay_bar.pack(fill="x", before=self.note, pady=(5, 0))
-        self._refresh()
-        self._result_note()
-        self.playing = True
-        self.pause_button.configure(text="Pause")
-        self._tick()
+        self.state = "rendering"
+        self.root.after_idle(self._prepare_replay)
 
     def _result_note(self):
         result = self.result
@@ -571,26 +792,29 @@ class GameApp:
 
     def _tick(self):
         self.tick_id = None
-        if self.closing or self.state != "replay" or not self.playing:
+        if self.closing or self.state != "replay" or not self.playing or not self.movie:
             return
-        steps = self.intermediate_frames+1
-        if self.subframe < steps:
-            self.subframe += 1
-        elif self.frame_index < len(self.frames)-1:
-            self.frame_index += 1
-            self.subframe = 1
-            self.timeline.set(self.frame_index)
-        else:
-            # Allow the final eaten icons and trails to finish fading.
-            self.tail_age += 1/steps
-        self._draw()
-        if self.frame_index >= len(self.frames)-1 and self.tail_age >= 7:
+        if self.reader.error:
+            self._replay_error(str(self.reader.error))
+            return
+        started_at = time.perf_counter()
+        position = self.clock.position()
+        index = round(position)
+        self.reader.request(position, self._decode_stride())
+        presented = self._present(index)
+        if index >= len(self.movie)-1 and presented:
+            self.clock.pause()
             self.playing = False
             self.pause_button.configure(text="Play")
             if not self.report_shown:
                 self._show_report()
-        else:
-            self.tick_id = self.root.after(max(8, int(180 / steps / self.speed)), self._tick)
+            return
+        now = time.perf_counter()
+        period = 1/min(MAX_DISPLAY_FPS, self.speed/self.movie.frame_seconds)
+        if not self.display_deadline:
+            self.display_deadline = started_at
+        self.display_deadline = max(self.display_deadline+period, now+.001)
+        self.tick_id = self.root.after(max(1, math.ceil((self.display_deadline-now)*1000)), self._tick)
 
     def _cancel_tick(self):
         if self.tick_id is not None:
@@ -598,37 +822,51 @@ class GameApp:
             self.tick_id = None
 
     def _toggle_play(self):
-        if not self.frames:
+        if not self.movie or self.state != "replay":
             return
         self._cancel_tick()
         self.playing = not self.playing
-        if self.playing and self.frame_index >= len(self.frames) - 1:
-            self.frame_index = 0
-            self.tail_age, self.subframe = 0., self.intermediate_frames+1
-        self.pause_button.configure(text="Pause" if self.playing else "Play")
         if self.playing:
+            if self.clock.position() >= len(self.movie)-1:
+                self.clock.seek(0)
+            self.clock.play()
+            self.display_deadline = 0.
             self._tick()
+        else:
+            self.clock.pause()
+        self.pause_button.configure(text="Pause" if self.playing else "Play")
 
     def _restart(self):
+        if not self.frames:
+            return
+        self.resume_position = 0.
+        if self.clock:
+            self.clock.seek(0)
+            self._present_when_ready(0)
         self.frame_index = 0
-        self.subframe, self.tail_age = self.intermediate_frames+1, 0.
         self.timeline.set(0)
-        self._draw()
 
     def _seek(self, value):
-        if self.frames:
-            index = max(0, min(len(self.frames)-1, int(float(value))))
-            if index == self.frame_index:
-                return
-            self.frame_index = index
-            self.subframe, self.tail_age = self.intermediate_frames+1, 0.
-            self._draw()
+        if not self.frames:
+            return
+        index = max(0, min(len(self.frames)-1, int(float(value))))
+        if index == self.frame_index:
+            return
+        self.frame_index = index
+        steps = self.intermediate_frames+1
+        self.resume_position = index*steps
+        if self.clock:
+            self.clock.seek(self.resume_position)
+            self._present_when_ready(round(self.resume_position))
 
     def _show_report(self):
         if not self.result:
             return
         self.playing = False
+        self.resume_after_render = False
         self._cancel_tick()
+        if self.clock:
+            self.clock.pause()
         self.pause_button.configure(text="Play")
         if self.report_window and self.report_window.winfo_exists():
             self.report_window.lift()
@@ -638,9 +876,16 @@ class GameApp:
                                           self.reward, self._retry, self._new_plan)
 
     def _cycle_speed(self):
-        speeds = [.5, 1, 2, 4]
+        speeds = [.5, 1, 2, 4, 8]
         self.speed = speeds[(speeds.index(self.speed) + 1) % len(speeds)]
         self.speed_button.configure(text=f"{self.speed:g}×")
+        if self.clock:
+            self.clock.set_speed(self.speed)
+            self.reader.request(round(self.clock.position()), self._decode_stride())
+        if self.playing:
+            self._cancel_tick()
+            self.display_deadline = 0.
+            self._tick()
 
     def _export(self):
         if not self.result:
@@ -695,7 +940,7 @@ class GameApp:
         self._button(win, "Prepare field  →", apply, True).grid(row=8, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
 
     def _open_lab(self, initial="guinea"):
-        if self.state == "calculating":
+        if self.state in ("calculating", "rendering"):
             return
         if self.lab and self.lab.winfo_exists():
             self.lab.lift()
@@ -811,7 +1056,7 @@ class GameApp:
                      state="normal" if gate and cost is not None and self.profile.manure >= cost else "disabled").pack(side="right", padx=9, pady=3)
 
     def _purchase(self, action, kind, channel=None):
-        if self.state == "calculating":
+        if self.state in ("calculating", "rendering"):
             return
         if action == "unlock":
             ok = self.profile.unlock(kind)
@@ -842,17 +1087,17 @@ class GameApp:
         text.pack(fill="both", expand=True)
         text.insert("1.0", "1  BUILD A FLOCK\nSelect an animal, then click a staging slot between plant rows, left of the field. The three columns release on turns 1, 5 and 10. Right-click to remove a piece. Quick formation builds a starting defence within your budget.\n\n"
                     "2  LEND A HELPING HAND\nPlace water dishes, catapults and bird callers in the empty soil apron left of the crops. Two natural water sources are always available. Helpers use the same round budget as predators.\n\n"
-                    "3  RELEASE, THEN RELAX\nOnce released, the flock makes every decision. Watch a short field-gate conversation while the battle is calculated, then play, pause, speed up or scrub the complete replay. No mid-battle commands.\n\n"
+                    "3  RELEASE, THEN RELAX\nOnce released, the flock makes every decision. Watch a short field-gate conversation while the battle is calculated, then play, pause, speed up or scrub the complete replay. All action images are prepared before playback; preparation progress is shown. No mid-battle commands.\n\n"
                     "4  EVERY CREATURE HAS NEEDS\nVision and intelligence guide the hunt. Single attackers chase individuals; area attackers seek clusters. Full animals retreat and poop. Thirsty ones seek water. Blue above a token shows thirst; green below shows fullness; purple sides show special charge.\n\n"
                     "5  PROTECT THE PLANTS\nEach plant has 24 leaves in three staggered rings. Locusts must spend a full turn feeding to damage a leaf. Only one locust occupies a leaf at a time; it moves after a bite. Once the leaves are gone, the stalk is vulnerable.\n\n"
                     "6  GROW BETWEEN BATTLES\nEach eaten locust earns manure, even in a defeat. Victories add a plant-survival bonus. Spend it in the upgrade grove: unlock four new species, improve three stat branches, learn specials, and shorten bathroom and drinking breaks. Max all three branches to open Eating machine.\n\n"
                     "7  TWO WAYS TO PLAY\nCampaign increases swarm size and pressure after each victory. Sandbox lets you tune the plant grid, locust count and seed. A round ends when all introduced locusts are eaten or the turn limit is reached. Clear the swarm with at least 40% of the plants left to pass. Save 40%, 60% or 80% for a bronze, silver or gold medal. Below 40%, retry the same field. Score compares turns taken and plants still standing.\n\n"
-                    "Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
+                    "Playback speeds range from 0.5× to 8×. Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Camera changes prepare a new view and preserve the current time. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
         text.configure(state="disabled")
         self._button(win, "Back to the field", win.destroy, True).pack(anchor="e", padx=27, pady=20)
 
     def _close(self):
         self.closing = True
         self.playing = False
-        self._cancel_tick()
+        self._discard_movie()
         self.root.destroy()
