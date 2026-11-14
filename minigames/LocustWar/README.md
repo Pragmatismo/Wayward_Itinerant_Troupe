@@ -52,8 +52,10 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
    the crop dimensions and number of incoming locusts. The default field has
    six rows and six columns of plants. **Field settings** accepts 3–10 rows and
    columns and 1–2000 sandbox locusts; campaign swarm sizes follow the stage.
-   Set **Intermediate frames / turn** to 0–20 (default 5). Applying settings
-   clears the current formation.
+   Set **Intermediate frames / turn** to 0–20 (default 5). **Replay resolution
+   (× Fit)** accepts 0.5–4.0 and defaults to **2.0**: the saved full-board images
+   use twice the Fit view's width and height. Applying settings clears the
+   current formation; resolution changes apply to the next rendered replay.
 2. Choose a predator and place it in one of the three deployment columns just
    left of the crop. The front column releases on turn 1, the middle on turn 5,
    and the rear on turn 10. Slots align with gaps between plant rows; there
@@ -75,9 +77,12 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
    spend manure on the next formation. The report opens after playback and can
    also be opened at any time with **Report**.
 6. Use **+ / −** or **Ctrl+scroll** over the field to zoom, **Fit** to show the
-   entire plot, scrollbars to pan, or middle-drag the field. Zoom re-renders the
-   original sprites; 100% uses 96 pixels per plant spacing, up to 400%. Plant
-   composites use 2× supersampling for sharper leaf edges.
+   entire plot, scrollbars to pan, or middle-drag the field. The zoom controls
+   sit beside **Field settings** at the bottom of the left sidebar. Zoom, pan
+   and window resize crop and scale the saved full-board images; they never
+   render the battle again or change its timestamp. Plant composites also use
+   2× supersampling for sharper leaf edges. Increase replay resolution before
+   the next battle if you want more detail when zoomed in.
 7. The completion report plots a cumulative line for **each animal**, with a
    distinct color for every species and poop/drinking icons at the event's turn
    and cumulative eaten count. All instances of one species share a color.
@@ -88,6 +93,18 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
    gold**. Below 40%, only **Retry** is offered. A cleared swarm with at least a
    bronze medal also offers **Next field**. Retry preserves the field, seed and
    formation so you can adjust it.
+
+The left sidebar lists **Predators** and **Field Apparatus** as aligned icon,
+name and placement-price columns. Predator icons are 86 pixels and apparatus
+icons are 54 pixels. Upgraded apparatus shows its current device name and a
+matching tier-specific icon; level numbers are omitted from the sidebar and
+placed devices. Placed apparatus is twice its previous size.
+
+The wooden **Flock Fund** board shows the remaining percentage and current/total
+funds. Wooden **Quick formation**, **Clear field** and **Release the flock**
+controls sit beneath it. Campaign, Sandbox, Field settings and zoom controls
+occupy the bottom of the sidebar. The level title is centered in the green
+header; the map has no header, footer labels or bottom control strip.
 
 Guinea Fowl and Chickens start unlocked. Ducks, Starlings, Meerkats, and Bearded
 Dragons can be purchased in **Upgrade grove**. Permanent unlocks apply to both
@@ -149,12 +166,18 @@ or scores. Ground interpolation follows actual collision-free waypoints. Chain
 attacks and dashes traverse their stops rapidly and leave trails which fade
 from the origin.
 
-After calculation, a worker renders **every complete image** for the current
-view, including intermediates and the final fade, into an indexed temporary
-movie. A second worker decodes upcoming pictures into a bounded 96 MiB buffer.
-Tk displays a single composited picture; plant composition, effects, feeding
-badges, and snapshot decompression run outside the playback path. Extra
-preparation time replaces work during the action.
+After calculation, a worker renders **every complete full-board image**,
+including the staging columns, both field aprons, intermediate positions and
+the final fade, into an indexed temporary movie. The default raster is **2× the
+Fit view's width and height**, regardless of the current zoom or scroll
+position. **Replay resolution (× Fit)** in Field settings lets you test a
+0.5–4.0 scale for the next replay.
+
+The decoder crops and resizes these full-board pictures for the current view,
+with decoded viewport packets kept in a bounded memory buffer. Tk displays one
+composited picture; plant composition, effects, feeding badges, and snapshot
+decompression run outside the playback path. Extra preparation time replaces
+work during the action.
 
 Seeking jumps directly to the indexed picture and prioritizes the most recent
 scrub request. The monotonic playback clock preserves position across pauses
@@ -162,11 +185,11 @@ and speed changes; 0.5×, 1×, 2×, 4× and 8× use the same rendered movie. Dis
 updates run at up to 60 Hz, selecting the picture for the current playback time
 at accelerated speeds. The default 1× rate is about 33 pictures per second.
 
-Zooming, panning or resizing pauses playback and prepares a new view at its
-native resolution, then resumes the prior play/pause state and timestamp.
-Repeated camera changes are combined into one request. **Back to formation**
-cancels preparation. Temporary movies and decode buffers are removed when
-changing views, retrying, starting another field, or closing the game.
+Zooming, panning and resizing reuse the same rendered movie and playback
+clock. Only the viewport's crop/scale and decoded packets change; no battle
+images are rendered again. Stale decoded packets are discarded when the view
+changes. **Back to formation** cancels preparation. Temporary movies and decode
+buffers are removed when retrying, starting another field, or closing the game.
 
 Eaten locusts immediately leave the live population. Their visual ghosts turn
 red as they are eaten, then black and fade over subsequent turns. These ghosts
@@ -242,8 +265,9 @@ python -m unittest discover -s minigames/LocustWar/tests -v
 
 The simulation, progression, and economy are independent of Tkinter and can be
 tested without opening a window. The native desktop smoke test additionally
-checks cached playback, rapid seeking, speed changes, zoom, reports, image retention and retry controls when a
-graphical `DISPLAY` is available; it is skipped without a display.
+checks cached playback, rapid seeking, speed changes, full-board zoom/pan/resize,
+sidebar layout, reports, image retention and retry controls when a graphical
+`DISPLAY` is available; it is skipped without a display.
 
 ## Source map
 
@@ -251,7 +275,8 @@ graphical `DISPLAY` is available; it is skipped without a display.
 - `simulation.py`: seeded turns, action footprints, per-animal telemetry and snapshots.
 - `navigation.py`: ground paths around standing plant cores.
 - `replay.py`: intermediate positions, thread-safe compressed turn storage and streaming export.
-- `render_cache.py`: offline rasterization, indexed temporary movies, decoded read-ahead and playback clock.
+- `render_cache.py`: full-board rasterization, viewport crop/scale decoding,
+  indexed temporary movies, decoded read-ahead and playback clock.
 - `report.py`: cumulative charts, event markers and completion medals.
 - `progression.py`: campaign scaling, upgrade purchases, and atomic JSON saves.
 - `art.py`: supplied-icon loading, plant layers, helpers, and field rendering.

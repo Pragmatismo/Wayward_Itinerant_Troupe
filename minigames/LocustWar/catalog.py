@@ -79,9 +79,8 @@ APPARATUS = {
             "Low chance of a multidirectional blitz.",
             "Medium chance of a multidirectional blitz.",
         ],
-        "level_names": ["Single · low", "Single · medium", "Small flock · low", "Small flock · medium",
-                        "Medium flock · low", "Medium flock · medium", "Large flock · low", "Large flock · medium",
-                        "Blitz · low", "Blitz · medium"],
+        "level_names": ["Reed whistle", "Twin whistle", "Song perch", "Copper chime", "Flock bell",
+                        "Wind chimes", "Echo horn", "Dawn trumpet", "Storm beacon", "Sky chorus"],
         "description": "Calls flypasts from the north. Each level also improves the chance of a lasting Robin, Lark or Bat reserve.",
     },
 }

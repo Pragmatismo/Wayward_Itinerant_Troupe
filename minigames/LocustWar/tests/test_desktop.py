@@ -10,9 +10,16 @@ import tkinter as tk
 import unittest
 from uuid import uuid4
 
-from minigames.LocustWar.catalog import UNITS
+from minigames.LocustWar.catalog import UNITS, APPARATUS
 from minigames.LocustWar.simulation import BattleConfig, Simulation
 from minigames.LocustWar.ui import GameApp
+
+
+def descendants(widget):
+    result = [widget]
+    for child in widget.winfo_children():
+        result.extend(descendants(child))
+    return result
 
 
 def buttons(widget):
@@ -41,6 +48,22 @@ class DesktopSmokeTest(unittest.TestCase):
                     time.sleep(.005)
             try:
                 root.update()
+                self.assertEqual(app.render_scale, 2.0)
+                self.assertEqual(app.predator_icon_size, 86)
+                self.assertEqual(app.apparatus_icon_size, 54)
+                for label in (app.note, app.map_info, app.stage_info):
+                    self.assertFalse(label.winfo_manager())
+                self.assertGreaterEqual(app.canvas.winfo_rooty()+app.canvas.winfo_height(),
+                                        root.winfo_rooty()+root.winfo_height()-25)
+                self.assertLess(app.settings_button.winfo_rootx(), app.canvas.winfo_rootx())
+                self.assertGreater(app.settings_button.winfo_rooty(),
+                                   root.winfo_rooty()+root.winfo_height()-120)
+                labels = [widget.cget('text') for widget in descendants(app.library_content)
+                          if isinstance(widget, tk.Label)]
+                self.assertIn('Predators', labels)
+                self.assertTrue(all(data['role'] not in labels for data in UNITS.values()))
+                self.assertTrue(all('Lv ' not in label for label in labels))
+                self.assertTrue(app.fund_canvas.winfo_manager())
                 app.profile.unlocked = list(UNITS)
                 app.profile.upgrades = {kind: {'speed': 1, 'appetite': 1, 'awareness': 1,
                     'specials': [3]*len(data['specials'])} for kind,data in UNITS.items()}
@@ -79,24 +102,51 @@ class DesktopSmokeTest(unittest.TestCase):
                     self.assertIs(app.movie, cached)
                     self.assertEqual(app.render_generation, generation)
                 cell = app.renderer.layout['cell']
-                old_directory = app.movie.path.parent
+                movie_directory = app.movie.path.parent
                 position = app.clock.position()
-                app._zoom(1.25)
-                root.update()
-                self.assertGreater(app.renderer.layout['cell'], cell)
-                uploaded = app.last_uploaded
-                app._seek(4)
-                position = 4*cached.steps
-                self.assertEqual(app.last_uploaded, uploaded)  # Old-camera pixels must not replace the new view.
-                wait_for(lambda: app.view_after_id is None and app.state == 'replay' and app.movie is not cached)
-                self.assertAlmostEqual(app.clock.position(), position, delta=1)
-                self.assertFalse(old_directory.exists())
-                app._scroll('y', 'scroll', 1, 'units')
-                cached = app.movie
-                app._fit_view()
-                wait_for(lambda: app.view_after_id is None and app.state == 'replay' and app.movie is not cached)
-                self.assertIsNone(app.renderer.zoom)
-                icon_name = str(app.assets.photo('chicken', 43))
+                photo = app.movie_photo
+                with patch('minigames.LocustWar.ui.bake_replay', side_effect=AssertionError('Rerasterized a cached board')):
+                    app._zoom(1.25)
+                    root.update()
+                    self.assertGreater(app.renderer.layout['cell'], cell)
+                    wait_for(lambda: app.reader.get(round(app.clock.position())) is not None
+                             and app.last_uploaded == round(app.clock.position())
+                             and app.movie_photo is not photo)
+                    root.update()
+                    self.assertIs(app.movie, cached)
+                    self.assertEqual(app.render_generation, generation)
+                    self.assertAlmostEqual(app.clock.position(), position, delta=.01)
+                    self.assertTrue(movie_directory.exists())
+                    self.assertIsNot(app.movie_photo, photo)
+                    self.assertEqual(app.reader.view.camera, app._camera())
+                    app._seek(4)
+                    position = 4*cached.steps
+                    wait_for(lambda: app.last_uploaded == position)
+                    app._scroll('y', 'scroll', 1, 'units')
+                    photo = app.movie_photo
+                    app._fit_view()
+                    wait_for(lambda: app.reader.get(round(app.clock.position())) is not None
+                             and app.last_uploaded == round(app.clock.position())
+                             and app.movie_photo is not photo)
+                    root.update()
+                    self.assertIsNone(app.renderer.zoom)
+                    self.assertIs(app.movie, cached)
+                    self.assertEqual(app.render_generation, generation)
+                    self.assertAlmostEqual(app.clock.position(), position, delta=.01)
+                    camera = app._camera()
+                    photo = app.movie_photo
+                    root.geometry('1160x780')
+                    root.update()
+                    self.assertNotEqual(app._camera(), camera)
+                    wait_for(lambda: app.reader.get(round(app.clock.position())) is not None
+                             and app.last_uploaded == round(app.clock.position())
+                             and app.movie_photo is not photo)
+                    root.update()
+                    self.assertIs(app.movie, cached)
+                    self.assertEqual(app.render_generation, generation)
+                    self.assertAlmostEqual(app.clock.position(), position, delta=.01)
+                    self.assertEqual(app.reader.view.camera, app._camera())
+                icon_name = str(app.assets.photo('chicken', 86))
                 for i in range(280):
                     app.assets.photo(f'qa-transient-{i}', 1)
                 self.assertIn(icon_name, root.tk.call('image', 'names'))
@@ -141,8 +191,10 @@ class DesktopSmokeTest(unittest.TestCase):
                 dialogs = [child for child in root.winfo_children() if isinstance(child, tk.Toplevel)
                            and child.winfo_exists() and child.title() == 'Field settings']
                 self.assertEqual(len(dialogs), 1)
-                self.assertTrue(any(isinstance(child, tk.Label) and 'Intermediate frames' in child.cget('text')
-                                    for child in dialogs[0].winfo_children()))
+                field_labels = [child.cget('text') for child in dialogs[0].winfo_children()
+                                if isinstance(child, tk.Label)]
+                self.assertTrue(any('Intermediate frames' in label for label in field_labels))
+                self.assertTrue(any('Replay resolution' in label for label in field_labels))
                 self.assertEqual(errors, [])
             finally:
                 for callback in root.tk.call('after', 'info'):

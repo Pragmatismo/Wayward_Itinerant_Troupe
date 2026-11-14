@@ -11,7 +11,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
 
-from .art import Assets, FieldRenderer
+from .art import Assets, FieldRenderer, field_layout
 from .catalog import UNITS, APPARATUS, SPECIAL_DESCRIPTIONS
 from .progression import Profile, campaign_config
 from .simulation import BattleConfig, Simulation
@@ -28,6 +28,55 @@ GREEN = "#2f573d"
 LIME = "#d9e8ab"
 LINE = "#dedfd0"
 ORANGE = "#c87743"
+
+
+class WoodButton(tk.Canvas):
+    """Small keyboard-accessible action board with the normal button API."""
+    def __init__(self, parent, assets, text, command, primary=False):
+        self.assets, self.text, self.command = assets, text, command
+        self.button_state, self.primary, self.hover = "normal", primary, False
+        super().__init__(parent, height=36, width=300, bd=0, highlightthickness=0,
+                         bg=PAPER, cursor="hand2", takefocus=True)
+        self.bind("<Configure>", lambda e: self._paint())
+        self.bind("<Button-1>", lambda e: self.invoke())
+        self.bind("<Return>", lambda e: self.invoke())
+        self.bind("<space>", lambda e: self.invoke())
+        self.bind("<Enter>", lambda e: self._hover(True))
+        self.bind("<Leave>", lambda e: self._hover(False))
+
+    def _hover(self, value):
+        self.hover = value
+        self._paint()
+
+    def _paint(self):
+        self.delete("all")
+        width, height = max(100, self.winfo_width()), 36
+        self.board_image = self.assets.wood_board((width, height))
+        self.create_image(0, 0, image=self.board_image, anchor="nw")
+        if self.primary or self.hover:
+            self.create_rectangle(2, 2, width-3, height-3, outline="#dec47a" if self.primary else "#f0d9a7", width=2)
+        color = "#9c9683" if self.button_state == "disabled" else "#ecffd3" if self.primary else "#fff1cf"
+        self.create_text(width/2+1, height/2+1, text=self.text, fill="#302318", font=("DejaVu Sans", 12, "bold"))
+        self.create_text(width/2, height/2, text=self.text, fill=color, font=("DejaVu Sans", 12, "bold"))
+
+    def configure(self, cnf=None, **kw):
+        if cnf: kw.update(cnf)
+        for key in ("text", "command", "state"):
+            if key in kw:
+                setattr(self, "button_state" if key == "state" else key, kw.pop(key))
+        if kw: super().configure(**kw)
+        self._paint()
+
+    config = configure
+
+    def cget(self, key):
+        if key in ("text", "command", "state"):
+            return getattr(self, "button_state" if key == "state" else key)
+        return super().cget(key)
+
+    def invoke(self):
+        if self.button_state != "disabled" and self.command:
+            return self.command()
 
 
 class GameApp:
@@ -49,6 +98,9 @@ class GameApp:
         self.frames = []
         self.frame_index = 0
         self.intermediate_frames = 5
+        self.render_scale = 2.0
+        self.predator_icon_size = 86
+        self.apparatus_icon_size = 54
         self.subframe = 6
         self.tail_age = 0.
         self.report_window = None
@@ -95,38 +147,63 @@ class GameApp:
                          padx=padx, pady=pady, cursor="hand2", highlightthickness=0, **kw)
 
     def _build(self):
-        header = tk.Frame(self.root, bg=INK, height=91)
+        header = tk.Frame(self.root, bg=INK, height=82)
         header.pack(fill="x")
         header.pack_propagate(False)
-        brand = tk.Frame(header, bg=INK)
-        brand.pack(side="left", padx=25, pady=13)
-        self._label(brand, "LOCUST WAR", 24, "#f4f3d9", True).pack(anchor="w")
-        self._label(brand, "A LITTLE ECOSYSTEM. A BIG APPETITE.", 8, "#b7c7a8").pack(anchor="w")
-        self.currency_label = self._label(header, "", 12, LIME, True)
-        self.currency_label.pack(side="right", padx=25)
-        self._button(header, "Field guide  ↗", self._guide).pack(side="right", padx=6)
-        self._button(header, "Upgrade grove", self._open_lab).pack(side="right", padx=6)
+        self._label(header, "LOCUST WAR", 22, "#f4f3d9", True).pack(side="left", padx=18)
+        self.heading = self._label(header, "The first swarm", 19, "#68df45", True, justify="center")
+        self.heading.place(relx=.5, rely=.5, anchor="center")
+        header.bind("<Configure>", lambda e: self.heading.configure(wraplength=max(220, min(420, e.width-620))))
+        actions = tk.Frame(header, bg=INK)
+        actions.pack(side="right", padx=12, pady=6)
+        self.currency_label = self._label(actions, "", 11, LIME, True)
+        self.currency_label.pack(anchor="e", pady=(0, 5))
+        links = tk.Frame(actions, bg=INK)
+        links.pack()
+        self._button(links, "Upgrade grove", self._open_lab, padx=10, pady=5).pack(side="left", padx=3)
+        self._button(links, "Field guide", self._guide, padx=10, pady=5).pack(side="left", padx=3)
 
-        top = tk.Frame(self.root, bg=BG)
-        top.pack(fill="x", padx=24, pady=(19, 15))
-        titles = tk.Frame(top, bg=BG)
-        titles.pack(side="left")
-        self.heading = self._label(titles, "The first swarm", 23, INK, True)
-        self.heading.pack(anchor="w")
-        self.subtitle = self._label(titles, "Place your flock. Let nature take it from here.", 10, MUTED)
-        self.subtitle.pack(anchor="w", pady=(4, 0))
-        self.settings_button = self._button(top, "Field settings  ⚙", self._settings)
-        self.settings_button.pack(side="right", padx=(14, 0))
-        self.sandbox_button = self._button(top, "Sandbox", lambda: self._set_mode("sandbox"))
-        self.sandbox_button.pack(side="right")
-        self.campaign_button = self._button(top, "Campaign", lambda: self._set_mode("campaign"))
-        self.campaign_button.pack(side="right", padx=(0, 4))
-
-        body = tk.Frame(self.root, bg=BG)
-        body.pack(fill="both", expand=True, padx=24)
-        self.library = tk.Frame(body, bg=PAPER, width=252, highlightbackground=LINE, highlightthickness=1)
-        self.library.pack(side="left", fill="y", padx=(0, 17))
+        body = tk.PanedWindow(self.root, orient="horizontal", bd=0, sashwidth=5, bg=INK,
+                              sashrelief="flat", opaqueresize=True)
+        body.pack(fill="both", expand=True)
+        self.library = tk.Frame(body, bg=PAPER, width=350, bd=0, highlightthickness=0)
+        body.add(self.library, minsize=320, width=350, stretch="never")
         self.library.pack_propagate(False)
+        right = tk.Frame(body, bg=INK)
+        body.add(right, minsize=450, stretch="always")
+
+        self.sidebar_tail = tk.Frame(self.library, bg=PAPER)
+        self.sidebar_tail.pack(side="bottom", fill="x")
+        self.fund_canvas = tk.Canvas(self.sidebar_tail, height=100, bd=0, highlightthickness=0, bg=PAPER)
+        self.fund_canvas.pack(fill="x", padx=6, pady=(4, 3))
+        self.fund_canvas.bind("<Configure>", lambda e: self._draw_fund())
+        self.sidebar_actions = tk.Frame(self.sidebar_tail, bg=PAPER)
+        self.sidebar_actions.pack(fill="x", padx=6)
+        self.auto_button = WoodButton(self.sidebar_actions, self.assets, "Quick formation", self._auto)
+        self.auto_button.pack(fill="x", pady=2)
+        self.clear_button = WoodButton(self.sidebar_actions, self.assets, "Clear field", self._clear)
+        self.clear_button.pack(fill="x", pady=2)
+        self.play_button = WoodButton(self.sidebar_actions, self.assets, "Release the flock  →", self._start, primary=True)
+        self.play_button.pack(fill="x", pady=2)
+
+        self.bottom_controls = tk.Frame(self.sidebar_tail, bg=PAPER)
+        self.bottom_controls.pack(fill="x", padx=6, pady=(5, 7))
+        modes = tk.Frame(self.bottom_controls, bg=PAPER)
+        modes.pack(fill="x")
+        self.campaign_button = self._button(modes, "Campaign", lambda: self._set_mode("campaign"), pady=5)
+        self.campaign_button.pack(side="left", fill="x", expand=True, padx=(0, 2))
+        self.sandbox_button = self._button(modes, "Sandbox", lambda: self._set_mode("sandbox"), pady=5)
+        self.sandbox_button.pack(side="left", fill="x", expand=True, padx=(2, 0))
+        tools = tk.Frame(self.bottom_controls, bg=PAPER)
+        tools.pack(fill="x", pady=(3, 0))
+        self.settings_button = self._button(tools, "Field settings", self._settings, padx=7, pady=5)
+        self.settings_button.pack(side="left", fill="x", expand=True)
+        self._button(tools, "−", lambda: self._zoom(.8), padx=7, pady=5).pack(side="left")
+        self.zoom_label = self._label(tools, "", 8, MUTED, width=4)
+        self.zoom_label.pack(side="left")
+        self._button(tools, "+", lambda: self._zoom(1.25), padx=7, pady=5).pack(side="left")
+        self._button(tools, "Fit", self._fit_view, padx=7, pady=5).pack(side="left")
+
         self.library_scroll = tk.Canvas(self.library, bg=PAPER, bd=0, highlightthickness=0)
         library_bar = ttk.Scrollbar(self.library, orient="vertical", command=self.library_scroll.yview)
         library_bar.pack(side="right", fill="y")
@@ -137,22 +214,12 @@ class GameApp:
         self.library_content.bind("<Configure>", lambda e: self.library_scroll.configure(scrollregion=self.library_scroll.bbox("all")))
         self.library_scroll.bind("<Configure>", lambda e: self.library_scroll.itemconfigure(self.library_window, width=e.width))
 
-        right = tk.Frame(body, bg=BG)
-        right.pack(side="left", fill="both", expand=True)
-        info = tk.Frame(right, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
-        info.pack(fill="x", pady=(0, 10))
-        self.map_info = self._label(info, "", 10, INK, True, padx=15, pady=12)
-        self.map_info.pack(side="left")
-        self.stage_info = self._label(info, "PLANNING PHASE", 9, GREEN, True, padx=15)
-        self.stage_info.pack(side="right")
-        viewport = tk.Frame(right, bg=BG)
-        viewport.pack(fill="both", expand=True)
-        self.canvas = tk.Canvas(viewport, bg="#b5bc8c", bd=0, highlightthickness=0)
-        vbar = ttk.Scrollbar(viewport, orient="vertical", command=lambda *args: self._scroll("y", *args))
-        hbar = ttk.Scrollbar(viewport, orient="horizontal", command=lambda *args: self._scroll("x", *args))
+        self.canvas = tk.Canvas(right, bg=INK, bd=0, highlightthickness=0)
+        vbar = ttk.Scrollbar(right, orient="vertical", command=lambda *args: self._scroll("y", *args))
+        hbar = ttk.Scrollbar(right, orient="horizontal", command=lambda *args: self._scroll("x", *args))
         self.canvas.configure(xscrollcommand=hbar.set, yscrollcommand=vbar.set)
-        viewport.rowconfigure(0, weight=1)
-        viewport.columnconfigure(0, weight=1)
+        right.rowconfigure(0, weight=1)
+        right.columnconfigure(0, weight=1)
         self.canvas.grid(row=0, column=0, sticky="nsew")
         vbar.grid(row=0, column=1, sticky="ns")
         hbar.grid(row=1, column=0, sticky="ew")
@@ -169,49 +236,48 @@ class GameApp:
         self.canvas.bind("<Control-Button-4>", lambda e: self._zoom(1.25))
         self.canvas.bind("<Control-Button-5>", lambda e: self._zoom(.8))
 
-        legend = tk.Frame(right, bg=BG)
-        legend.pack(fill="x", pady=(8, 7))
-        self._label(legend, "● THIRST", 8, "#4787a2", True).pack(side="left", padx=(0, 14))
-        self._label(legend, "● FULLNESS", 8, GREEN, True).pack(side="left", padx=(0, 14))
-        self._label(legend, "● SPECIAL CHARGE", 8, "#80548f", True).pack(side="left")
-        self._button(legend, "Fit", self._fit_view, padx=8, pady=2).pack(side="right")
-        self._button(legend, "+", lambda: self._zoom(1.25), padx=10, pady=2).pack(side="right", padx=2)
-        self.zoom_label = self._label(legend, "FIT", 8, MUTED, width=6)
-        self.zoom_label.pack(side="right")
-        self._button(legend, "−", lambda: self._zoom(.8), padx=10, pady=2).pack(side="right", padx=2)
-
-        self.replay_bar = tk.Frame(right, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
-        self.replay_label = self._label(self.replay_bar, "TURN 0", 9, INK, True, width=13)
+        self.replay_bar = tk.Frame(self.sidebar_tail, bg=PAPER)
+        playback = tk.Frame(self.replay_bar, bg=PAPER)
+        playback.pack(fill="x")
+        self.replay_label = self._label(playback, "TURN 0", 9, INK, True)
         self.replay_label.pack(side="left", padx=6)
-        self.pause_button = self._button(self.replay_bar, "Pause", self._toggle_play)
+        self.pause_button = self._button(playback, "Pause", self._toggle_play, padx=9, pady=5)
         self.pause_button.pack(side="left")
-        self._button(self.replay_bar, "↺", self._restart).pack(side="left")
-        self.speed_button = self._button(self.replay_bar, "1×", self._cycle_speed)
+        self._button(playback, "↺", self._restart, padx=9, pady=5).pack(side="left")
+        self.speed_button = self._button(playback, "1×", self._cycle_speed, padx=9, pady=5)
         self.speed_button.pack(side="left")
         self.timeline = tk.Scale(self.replay_bar, from_=0, to=1, orient="horizontal", showvalue=False,
                                  command=self._seek, bg=PAPER, troughcolor=LINE, highlightthickness=0,
                                  bd=0, sliderrelief="flat", activebackground=GREEN)
-        self.timeline.pack(side="left", fill="x", expand=True, padx=8)
-        self._button(self.replay_bar, "Save replay", self._export).pack(side="right")
-        self._button(self.replay_bar, "Report", self._show_report, padx=10).pack(side="right")
+        self.timeline.pack(fill="x", padx=8)
+        replay_actions = tk.Frame(self.replay_bar, bg=PAPER)
+        replay_actions.pack(fill="x")
+        self._button(replay_actions, "Report", self._show_report, padx=9, pady=5).pack(side="left", expand=True, fill="x")
+        self._button(replay_actions, "Save replay", self._export, padx=9, pady=5).pack(side="left", expand=True, fill="x")
+        # Status is kept for reports/errors, with no map-space labels.
+        self.note = self._label(self.root, "")
+        self.map_info = self._label(self.root, "")
+        self.stage_info = self._label(self.root, "")
+        self.budget_label = self._label(self.root, "")
+        self.roster_label = self._label(self.root, "")
 
-        self.note = self._label(right, "", 10, MUTED, anchor="w", justify="left", wraplength=900)
-        self.note.pack(fill="x", pady=(7, 4))
-
-        footer = tk.Frame(self.root, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
-        footer.pack(fill="x", padx=24, pady=(12, 20))
-        count = tk.Frame(footer, bg=PAPER)
-        count.pack(side="left", padx=17, pady=11)
-        self.budget_label = self._label(count, "", 13, INK, True)
-        self.budget_label.pack(anchor="w")
-        self.roster_label = self._label(count, "", 9, MUTED)
-        self.roster_label.pack(anchor="w", pady=(3, 0))
-        self.play_button = self._button(footer, "Release the flock  →", self._start, primary=True, width=23)
-        self.play_button.pack(side="right", padx=13, pady=10)
-        self.clear_button = self._button(footer, "Clear field", self._clear)
-        self.clear_button.pack(side="right", padx=4)
-        self.auto_button = self._button(footer, "Quick formation", self._auto)
-        self.auto_button.pack(side="right", padx=4)
+    def _draw_fund(self):
+        if self.closing:
+            return
+        c = self.fund_canvas
+        width, height = max(200, c.winfo_width()), 100
+        c.delete("all")
+        self.fund_image = self.assets.wood_board((width, height))
+        c.create_image(0, 0, image=self.fund_image, anchor="nw")
+        c.create_text(width/2, 19, text="Flock Fund", fill="#fff1c7", font=("DejaVu Sans", 16, "bold"))
+        total = getattr(self, "budget", 240)
+        remaining = max(0, total-self._spent())
+        c.create_rectangle(17, 41, width-17, 60, fill="#322719", outline="#c59b58", width=1)
+        if remaining:
+            c.create_rectangle(19, 43, 19+(width-38)*remaining/max(1,total), 58, fill="#7ab54b", outline="")
+        c.create_text(width/2, 51, text=f"{100*remaining/max(1,total):.0f}%",
+                      fill="#213d30" if remaining >= total/2 else "#fff7df", font=("DejaVu Sans", 10, "bold"))
+        c.create_text(width/2, 80, text=f"{remaining:,} / {total:,}", fill="#fff7df", font=("DejaVu Sans", 15, "bold"))
 
     def _apply_campaign(self):
         if self.mode == "campaign":
@@ -255,42 +321,46 @@ class GameApp:
         scroll_position = self.library_scroll.yview()[0]
         for child in self.library_content.winfo_children():
             child.destroy()
-        self._label(self.library_content, "YOUR FIELD CREW", 9, MUTED, True).pack(anchor="w", padx=15, pady=(14, 8))
+        self._label(self.library_content, "Predators", 15, INK, True).pack(anchor="w", padx=10, pady=(12, 6))
         self.cards = {}
-        for kind, data in UNITS.items():
-            unlocked = kind in self.profile.unlocked
+        def add_row(kind, title, icon, size, price, unlocked=True):
             selected = kind == self.selected
-            card = tk.Frame(self.library_content, bg=LIME if selected else PAPER,
-                            highlightbackground=GREEN if selected else LINE, highlightthickness=1, cursor="hand2")
-            card.pack(fill="x", padx=10, pady=3)
-            pic = self._label(card, "", bg=card.cget("bg"))
-            pic.configure(image=self.assets.photo(kind, 43))
-            pic.pack(side="left", padx=(7, 6), pady=5)
-            text = tk.Frame(card, bg=card.cget("bg"))
-            text.pack(side="left", fill="both", expand=True, pady=6)
-            title = self._label(text, data["name"], 9 if len(data["name"]) > 12 else 10, INK if unlocked else MUTED, True)
-            title.pack(anchor="w")
-            self._label(text, data["role"], 8, MUTED).pack(anchor="w")
-            cost = self._label(card, f'{data["cost"]}' if unlocked else "–", 9, GREEN if unlocked else MUTED, True)
-            cost.pack(side="right", padx=8)
-            def bind_all(widget, command):
-                widget.bind("<Button-1>", lambda e: command())
-                for child in widget.winfo_children():
-                    bind_all(child, command)
-            bind_all(card, lambda k=kind: self._select(k))
+            color = LIME if selected else PAPER
+            card = tk.Frame(self.library_content, bg=color,
+                            highlightbackground=GREEN if selected else LINE, highlightthickness=2 if selected else 1,
+                            cursor="hand2")
+            card.pack(fill="x", padx=6, pady=3)
+            card.grid_columnconfigure(0, minsize=100)
+            card.grid_columnconfigure(1, weight=1, minsize=110)
+            card.grid_columnconfigure(2, minsize=54)
+            photo = self.assets.photo(icon, size)
+            picture = self._label(card, "", bg=color)
+            picture.configure(image=photo)
+            picture.image = photo
+            picture.grid(row=0, column=0, padx=4, pady=3)
+            if ' ' in title and len(title) > 10:
+                words = title.split()
+                middle = max(1, len(words)//2)
+                title = ' '.join(words[:middle])+'\n'+' '.join(words[middle:])
+            name = self._label(card, title, 12, INK if unlocked else MUTED, True, justify="center", anchor="center")
+            name.grid(row=0, column=1, sticky="nsew", padx=3)
+            name.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(60,e.width-8)))
+            price_box = tk.Frame(card, bg="#e8e7d7" if not selected else "#c3d58d", width=54,
+                                 highlightbackground=LINE, highlightthickness=1)
+            price_box.grid(row=0, column=2, sticky="nsew", padx=(3, 3), pady=3)
+            value = self._label(price_box, str(price), 14, GREEN if unlocked else MUTED, True)
+            value.pack(fill="both", expand=True, padx=5)
+            def bind(widget):
+                widget.bind("<Button-1>", lambda e: self._select(kind))
+                for child in widget.winfo_children(): bind(child)
+            bind(card)
             self.cards[kind] = card
-        self._label(self.library_content, "FIELD APPARATUS", 9, MUTED, True).pack(anchor="w", padx=15, pady=(15, 7))
+        for kind, data in UNITS.items():
+            add_row(kind, data["name"], kind, self.predator_icon_size, data["cost"], kind in self.profile.unlocked)
+        self._label(self.library_content, "Field Apparatus", 15, INK, True).pack(anchor="w", padx=10, pady=(14, 6))
         for kind, data in APPARATUS.items():
-            selected = kind == self.selected
-            btn = tk.Button(self.library_content,
-                            text=f'  {data["name"]}  ·  Lv {self.profile.apparatus_levels[kind]}  ·  {data["cost"]}',
-                            image=self.assets.photo(kind, 27), compound="left", anchor="w",
-                            bg=LIME if selected else PAPER, fg=INK, activebackground=LIME,
-                            relief="flat", bd=0, font=("DejaVu Sans", 9), padx=7, pady=5,
-                            cursor="hand2", command=lambda k=kind: self._select(k))
-            btn.pack(fill="x", padx=11, pady=2)
-        self._label(self.library_content, "Flock funds reset each round.\nManure buys permanent upgrades.", 8, MUTED,
-                    justify="left").pack(anchor="w", padx=15, pady=(13, 7))
+            level = self.profile.apparatus_levels[kind]
+            add_row(kind, data["level_names"][level-1], kind+str(level), self.apparatus_icon_size, data["cost"])
         self._bind_scroll(self.library_content, self.library_scroll)
         self.root.after_idle(lambda: self.library_scroll.yview_moveto(scroll_position) if not self.closing else None)
 
@@ -320,7 +390,7 @@ class GameApp:
         self.map_info.configure(text=f"{self.rows} × {self.cols} PLANTS     /     {self.locust_count:,} LOCUSTS     /     SEED {self.seed}")
         self.stage_info.configure(text={"planning": "01  /  PLAN YOUR DEFENCE", "calculating": "02  /  THE FLOCK TAKES FLIGHT", "rendering": "02  /  PREPARING THE REPLAY", "replay": "03  /  WATCH IT UNFOLD"}[self.state])
         self.budget_label.configure(text=f"{self.budget - self._spent():,} / {self.budget:,} flock funds")
-        self.roster_label.configure(text=f"{len(self.placements)} predators  ·  {len(self.apparatus)} helpers  ·  release turns 1 / 5 / 10")
+        self._draw_fund()
         planning = self.state == "planning"
         for btn in (self.auto_button, self.clear_button, self.settings_button):
             btn.configure(state="normal" if planning else "disabled")
@@ -346,20 +416,39 @@ class GameApp:
         return Camera(max(300, self.canvas.winfo_width()), max(220, self.canvas.winfo_height()),
                       self.renderer.zoom, round(self.canvas.canvasx(0)), round(self.canvas.canvasy(0)))
 
+    def _layout_saved_view(self):
+        camera = self._camera()
+        source = self.movie.layout
+        if self.renderer.zoom is None:
+            ratio = min(camera.width/self.movie.camera.width, camera.height/self.movie.camera.height)
+        else:
+            ratio = 96*self.renderer.zoom/source["cell"]
+        world_w = max(camera.width, self.movie.camera.width*ratio)
+        world_h = max(camera.height, self.movie.camera.height*ratio)
+        origin_x = (world_w-self.movie.camera.width*ratio)/2
+        origin_y = (world_h-self.movie.camera.height*ratio)/2
+        layout = dict(source)
+        for key in ("left", "right", "deploy_left", "deploy_right"):
+            layout[key] = origin_x+source[key]*ratio
+        for key in ("top", "bottom"):
+            layout[key] = origin_y+source[key]*ratio
+        layout.update(cell=source["cell"]*ratio, deploy_width=source["deploy_width"]*ratio,
+                      world_width=world_w, world_height=world_h)
+        self.renderer.layout = layout
+        self.canvas.configure(scrollregion=(0, 0, layout["world_width"], layout["world_height"]))
+        changed = self.reader.set_view(self._camera(), layout)
+        if changed:
+            self.last_uploaded = -1
+            self.display_request += 1
+        return changed
+
     def _draw(self):
         if self.closing or not self.canvas.winfo_exists():
             return
-        if (self.state == "rendering" and self.render_camera is not None
-                and self.render_camera != self._camera()):
-            if self.render_cancel:
-                self.render_cancel.set()
-            self._queue_view()
         if self.state == "replay" and self.movie is not None:
-            if self.movie.camera == self._camera():
-                self._present_when_ready(round(self.clock.position()))
-                return
-            self._queue_view()
-        # Setup/camera previews may render live. The playback path never does.
+            self._layout_saved_view()
+            self._present_when_ready(round(self.clock.position()))
+            return
         if self.frames and self.state != "planning":
             current = self.frames[self.frame_index]
             frame = interpolate_frame(self.frames[max(0, self.frame_index-1)], current,
@@ -370,19 +459,6 @@ class GameApp:
         self.last_uploaded = -1
         self.renderer.draw(frame, self.rows, self.cols, placements=self.placements, apparatus=self.apparatus,
                            selected=self.selected, placement_mode=self.state == "planning")
-
-    def _queue_view(self):
-        if self.view_after_id is None:
-            self.resume_position = self.clock.position() if self.clock else self.resume_position
-            if self.state == "replay":
-                self.resume_after_render = self.playing
-            if self.clock:
-                self.clock.pause()
-            self.playing = False
-            self._cancel_tick()
-        else:
-            self.root.after_cancel(self.view_after_id)
-        self.view_after_id = self.root.after(180, self._prepare_replay)
 
     def _discard_movie(self):
         self._cancel_tick()
@@ -412,6 +488,7 @@ class GameApp:
         cancel = self.render_cancel = threading.Event()
         camera = self.render_camera = self._camera()
         frames, rows, cols, intermediate = self.frames, self.rows, self.cols, self.intermediate_frames
+        resolution_scale = self.render_scale
         self.state = "rendering"
         self.playing = False
         if not self.cutscene:
@@ -424,7 +501,8 @@ class GameApp:
         def worker():
             try:
                 archive = bake_replay(frames, rows, cols, intermediate, camera,
-                    lambda done, total: self.events.put(("render_progress", (generation, done, total))), cancel)
+                    lambda done, total: self.events.put(("render_progress", (generation, done, total))), cancel,
+                    resolution_scale=resolution_scale)
                 if cancel.is_set() or self.closing:
                     archive.close()
                 else:
@@ -438,9 +516,7 @@ class GameApp:
     def _finish_render(self, generation):
         if self.closing or generation != self.render_generation or self.state != "rendering":
             return
-        if self.movie.camera != self._camera():
-            self._prepare_replay()
-            return
+        self._layout_saved_view()
         target = max(0, min(len(self.movie)-1, round(self.resume_position)))
         stride = self._decode_stride()
         self.reader.request(target, stride)
@@ -452,7 +528,6 @@ class GameApp:
             return
         self.clock.seek(target)
         self.clock.set_speed(self.speed)
-        self.renderer.layout = dict(self.movie.layout)
         if self.cutscene:
             self.cutscene.destroy()
             self.cutscene = None
@@ -477,10 +552,11 @@ class GameApp:
             photo = tk.PhotoImage(master=self.root, data=packet, format="PPM")
             if self.movie_item is None:
                 self.canvas.delete("all")
-                self.movie_item = self.canvas.create_image(self.movie.camera.x, self.movie.camera.y,
+                self.movie_item = self.canvas.create_image(self._camera().x, self._camera().y,
                                                            image=photo, anchor="nw")
             else:
                 self.canvas.itemconfigure(self.movie_item, image=photo)
+                self.canvas.coords(self.movie_item, self._camera().x, self._camera().y)
             self.movie_photo = photo
             self.last_uploaded = index
         stamp = self.movie.stamps[index]
@@ -493,7 +569,8 @@ class GameApp:
         return True
 
     def _present_when_ready(self, index):
-        if not self.movie or self.state != "replay" or self.movie.camera != self._camera():
+        if (not self.movie or self.state != "replay" or self.reader.view is None
+                or self.reader.view.camera != self._camera()):
             return
         if self.reader.error:
             self._replay_error(str(self.reader.error))
@@ -555,7 +632,7 @@ class GameApp:
 
     def _fit_view(self):
         self.renderer.zoom = None
-        self.zoom_label.configure(text="FIT")
+        self.zoom_label.configure(text="")
         self.canvas.xview_moveto(0)
         self.canvas.yview_moveto(0)
         self._draw()
@@ -775,7 +852,7 @@ class GameApp:
         self.reward = self.profile.award(self.result, self.battle_mode, self.battle_level, self.run_id)
         self.timeline.configure(to=max(1, len(self.frames)-1))
         self.timeline.set(0)
-        self.replay_bar.pack(fill="x", before=self.note, pady=(5, 0))
+        self.replay_bar.pack(fill="x", before=self.bottom_controls, padx=6, pady=(5, 0))
         self.state = "rendering"
         self.root.after_idle(self._prepare_replay)
 
@@ -798,11 +875,15 @@ class GameApp:
             self._replay_error(str(self.reader.error))
             return
         started_at = time.perf_counter()
-        position = self.clock.position()
+        raw_position = self.clock.position()
+        stride = self._decode_stride()
+        position = (round(raw_position/stride)*stride
+                    if stride > 1 and raw_position < len(self.movie)-1 else raw_position)
+        position = max(0, min(len(self.movie)-1, position))
         index = round(position)
-        self.reader.request(position, self._decode_stride())
+        self.reader.request(position, stride)
         presented = self._present(index)
-        if index >= len(self.movie)-1 and presented:
+        if raw_position >= len(self.movie)-1 and presented:
             self.clock.pause()
             self.playing = False
             self.pause_button.configure(text="Play")
@@ -911,24 +992,27 @@ class GameApp:
         variables = {}
         fields = [("rows", "Plant rows", self.rows, 3, 10), ("cols", "Plant columns", self.cols, 3, 10),
                   ("locust_count", "Locusts", self.locust_count, 1, 2000), ("seed", "Random seed", self.seed, 0, 999999999),
-                  ("intermediate_frames", "Intermediate frames / turn", self.intermediate_frames, 0, 20)]
+                  ("intermediate_frames", "Intermediate frames / turn", self.intermediate_frames, 0, 20),
+                  ("render_scale", "Replay resolution (× Fit)", self.render_scale, .5, 4.)]
         for row, (key, label, value, low, high) in enumerate(fields, 2):
             self._label(win, label, 11).grid(row=row, column=0, sticky="w", padx=25, pady=9)
             var = tk.StringVar(value=str(value))
             widget = tk.Spinbox(win, from_=low, to=high, textvariable=var, width=15, font=("DejaVu Sans", 11),
                                 bg=BG, fg=INK, relief="flat", highlightthickness=1, highlightbackground=LINE)
             widget.grid(row=row, column=1, padx=25, pady=9)
+            if key == "render_scale":
+                widget.configure(increment=.25)
             if self.mode == "campaign" and key == "locust_count":
                 widget.configure(state="disabled")
             variables[key] = var
-        self._label(win, "5 intermediate frames by default. Applying settings clears the formation.", 9, MUTED).grid(row=7, column=0, columnspan=2, padx=25, pady=13)
+        self._label(win, "2× Fit is the default resolution. Zoom reuses the saved board images.", 9, MUTED).grid(row=8, column=0, columnspan=2, padx=25, pady=13)
         def apply():
             try:
-                values = {key: int(var.get()) for key, var in variables.items()}
-                if not 3 <= values["rows"] <= 10 or not 3 <= values["cols"] <= 10 or not 1 <= values["locust_count"] <= 10000 or not 0 <= values["seed"] <= 999999999 or not 0 <= values["intermediate_frames"] <= 20 or (self.mode == "sandbox" and values["locust_count"] > 2000):
+                values = {key: float(var.get()) if key == "render_scale" else int(var.get()) for key, var in variables.items()}
+                if not 3 <= values["rows"] <= 10 or not 3 <= values["cols"] <= 10 or not 1 <= values["locust_count"] <= 10000 or not 0 <= values["seed"] <= 999999999 or not 0 <= values["intermediate_frames"] <= 20 or not .5 <= values["render_scale"] <= 4 or (self.mode == "sandbox" and values["locust_count"] > 2000):
                     raise ValueError
             except ValueError:
-                messagebox.showerror("Check the field settings", "Use 3–10 rows and columns, 1–2,000 sandbox locusts, 0–20 intermediate frames, and a non-negative seed up to 999,999,999.", parent=win)
+                messagebox.showerror("Check the field settings", "Use 3–10 rows and columns, 1–2,000 sandbox locusts, 0–20 intermediate frames, 0.5–4× Fit resolution, and a non-negative seed up to 999,999,999.", parent=win)
                 return
             for key, value in values.items():
                 setattr(self, key, value)
@@ -937,7 +1021,7 @@ class GameApp:
                 self.spawn_rate = max(1, min(12, self.locust_count // 35))
             self._refresh()
             win.destroy()
-        self._button(win, "Prepare field  →", apply, True).grid(row=8, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
+        self._button(win, "Prepare field  →", apply, True).grid(row=9, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
 
     def _open_lab(self, initial="guinea"):
         if self.state in ("calculating", "rendering"):
@@ -994,11 +1078,11 @@ class GameApp:
                 card = tk.Frame(self.lab_body, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
                 card.pack(fill="x", pady=7)
                 image = self._label(card, "")
-                image.configure(image=self.assets.photo(key, 54))
+                image.configure(image=self.assets.photo(key+str(level), 54))
                 image.pack(side="left", padx=14, pady=14)
                 content = tk.Frame(card, bg=PAPER)
                 content.pack(side="left", expand=True, fill="x")
-                self._label(content, f'{data["name"]} · Level {level}/{data["max_level"]}', 12, INK, True).pack(anchor="w")
+                self._label(content, data["level_names"][level-1], 12, INK, True).pack(anchor="w")
                 descriptions = data.get("descriptions", [])
                 desc = descriptions[level - 1] if len(descriptions) >= level else "Supports your predators in the field."
                 self._label(content, desc, 9, MUTED, wraplength=540, justify="left").pack(anchor="w", pady=(5, 0))
@@ -1092,7 +1176,7 @@ class GameApp:
                     "5  PROTECT THE PLANTS\nEach plant has 24 leaves in three staggered rings. Locusts must spend a full turn feeding to damage a leaf. Only one locust occupies a leaf at a time; it moves after a bite. Once the leaves are gone, the stalk is vulnerable.\n\n"
                     "6  GROW BETWEEN BATTLES\nEach eaten locust earns manure, even in a defeat. Victories add a plant-survival bonus. Spend it in the upgrade grove: unlock four new species, improve three stat branches, learn specials, and shorten bathroom and drinking breaks. Max all three branches to open Eating machine.\n\n"
                     "7  TWO WAYS TO PLAY\nCampaign increases swarm size and pressure after each victory. Sandbox lets you tune the plant grid, locust count and seed. A round ends when all introduced locusts are eaten or the turn limit is reached. Clear the swarm with at least 40% of the plants left to pass. Save 40%, 60% or 80% for a bronze, silver or gold medal. Below 40%, retry the same field. Score compares turns taken and plants still standing.\n\n"
-                    "Playback speeds range from 0.5× to 8×. Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Camera changes prepare a new view and preserve the current time. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
+                    "Playback speeds range from 0.5× to 8×. Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Zoom and pan reuse the saved full-board images and preserve the current time. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
         text.configure(state="disabled")
         self._button(win, "Back to the field", win.destroy, True).pack(anchor="e", padx=27, pady=20)
 

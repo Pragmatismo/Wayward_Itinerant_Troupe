@@ -53,24 +53,83 @@ def _procedural(kind, level=1):
                 d.ellipse((x-15,111,x+15,141),fill='#594b38',outline='#c8a574',width=4)
                 d.ellipse((x-4,122,x+4,130),fill='#e6c998')
             if level >= 3:
-                d.ellipse((67,93,97,123),fill='#64828a',outline='#b4cecb',width=3)
+                d.ellipse((58,91,106,125),fill='#64828a',outline='#b4cecb',width=4)
+                d.arc((54,86,111,132),185,345,fill='#e0d698',width=4)
+                d.polygon([(55,95),(46,89),(53,108)],fill='#e0d698')
             if level >= 4:
-                d.line((26,66,58,86),fill='#c9e5d0',width=4)
+                d.line((20,42,124,107),fill='#83a6a1',width=15)
+                d.line((22,39,126,104),fill='#c9e5d0',width=3)
+                d.line((43,109,60,75,92,109),fill='#658a87',width=8)
+                for x in (38,119):
+                    d.ellipse((x-11,115,x+11,137),fill='#7e9e97',outline='#dae5c1',width=3)
+                    for dx,dy in ((-13,0),(13,0),(0,-13),(0,13)):
+                        d.rectangle((x+dx-3,126+dy-3,x+dx+3,126+dy+3),fill='#a2b9a7')
         else:
             d.polygon([(38,112),(49,73),(128,35),(144,62),(68,108)],fill='#607f82',outline='#cad3bc')
             d.ellipse((118,32,146,64),fill='#273f3c',outline='#b8cbb2',width=4)
             d.polygon([(24,112),(99,112),(117,129),(20,129)],fill='#a67e4b',outline='#e2c58b')
             for x in (39,102):d.ellipse((x-16,110,x+16,142),fill='#453e32',outline='#cfaf76',width=4)
     elif kind == 'caller':
-        d.ellipse((27,118,135,142),fill='#152d20aa')
-        d.line((75,131,75,69),fill='#a8864d',width=9)
-        d.polygon([(29,69),(78,28),(126,69)],fill='#b66e4f',outline='#e5b187')
-        d.rounded_rectangle((39,66,116,121),radius=7,fill='#d5ad6b',outline='#f0d99c',width=4)
-        d.ellipse((63,75,93,105),fill='#1c4135',outline='#896d45',width=3)
-        d.line((78,109,98,109),fill='#7b593c',width=6)
-        d.arc((111,24,143,70),270,70,fill='#b7db9e',width=4)
-        d.arc((118,12,159,82),270,70,fill='#b7db9e',width=3)
-        if level >= 5:d.line((41,50,41,27),fill='#e7c66d',width=5)
+        level = max(1, min(10, level))
+        d.ellipse((23,123,140,144), fill='#152d2066')
+        if level <= 2:
+            # Reed whistle, then a double-barrel whistle with its own silhouette.
+            d.line((48,120,76,74), fill='#8e663f', width=10)
+            d.rounded_rectangle((31,57,124,87), radius=12, fill='#d3ac64', outline='#f1d295', width=4)
+            for x in (57,78,99):d.ellipse((x-5,65,x+5,75), fill='#62452e')
+            d.polygon([(111,57),(139,45),(139,75),(122,82)], fill='#b47d42', outline='#f1d295')
+            if level == 2:
+                d.rounded_rectangle((41,26,117,51), radius=10, fill='#7dbaa9', outline='#d2e8c3', width=4)
+                d.line((119,39,145,30), fill='#b8d49e', width=5)
+        elif level == 3:
+            d.line((79,132,79,75), fill='#b28a4f', width=9)
+            d.polygon([(29,70),(79,27),(130,70)], fill='#b66e4f', outline='#e5b187')
+            d.rounded_rectangle((39,67,117,119), radius=7, fill='#d5ad6b', outline='#f0d99c', width=4)
+            d.ellipse((66,77,94,104), fill='#1c4135', outline='#8b6b46', width=3)
+            d.line((79,112,106,112), fill='#815d3b', width=6)
+        elif level in (4,5,6):
+            # The chimes gain distinctly different hanging instruments.
+            d.line((28,37,133,37), fill='#9e764b', width=10)
+            d.line((36,39,29,126), fill='#835e3a', width=7)
+            d.line((125,39,132,126), fill='#835e3a', width=7)
+            if level == 4:
+                for x,y in ((60,68),(104,86)):
+                    d.line((x,39,x,y), fill='#d8c18a', width=3)
+                    d.polygon([(x-11,y),(x+11,y),(x+18,y+28),(x-18,y+28)], fill='#c08b5b', outline='#f3d499')
+                    d.ellipse((x-17,y+23,x+17,y+32), fill='#78503b', outline='#e0ad73', width=3)
+            elif level == 5:
+                d.line((79,37,79,61), fill='#dbca91', width=4)
+                d.pieslice((42,54,116,126),180,360,fill='#d6aa4f',outline='#f5df9a',width=4)
+                d.rectangle((43,87,115,111),fill='#d6aa4f')
+                d.ellipse((36,103,122,120),fill='#855d35',outline='#f5df9a',width=4)
+                d.ellipse((72,104,87,126),fill='#e6c57a')
+            else:
+                for i,x in enumerate((49,69,90,111)):
+                    bottom=96+(i%3)*13
+                    d.line((x,38,x,57),fill='#d3ca9d',width=2)
+                    d.rounded_rectangle((x-5,54,x+5,bottom),radius=4,fill=('#8ab3ae','#c2c9ad','#d9ad64','#7caaa5')[i],outline='#e4e8c6',width=2)
+        elif level in (7,8):
+            d.line((79,132,79,89),fill='#a8844c',width=10)
+            d.polygon([(40,119),(116,119),(130,133),(29,133)],fill='#8b6741',outline='#d5b37c')
+            d.polygon([(63,77),(107,64),(143,37),(143,103),(104,82),(65,92)],fill='#b5b997' if level==7 else '#d6ae57',outline='#f3d89c')
+            d.ellipse((130,35,151,105),fill='#29483d',outline='#e0cb89',width=5)
+            d.arc((33,74,89,120),70,285,fill='#d3b36d',width=12)
+            if level == 8:
+                d.polygon([(34,63),(49,30),(19,11),(9,54)],fill='#c9a05a',outline='#f5dca1')
+                d.ellipse((5,9,25,56),fill='#304c3e',outline='#f0d193',width=4)
+        else:
+            d.polygon([(37,120),(45,62),(115,62),(124,120)],fill='#6d928b',outline='#c8d9bc')
+            d.rounded_rectangle((28,116,131,138),radius=6,fill='#8b6c46',outline='#d9c38a',width=3)
+            d.line((80,62,80,29),fill='#b9d0b7',width=7)
+            d.ellipse((68,14,92,39),fill='#dae7a4',outline='#fcf2bc',width=3)
+            d.arc((35,3,125,91),210,330,fill='#b6d9ab',width=5)
+            if level == 10:
+                d.line((48,71,30,32),fill='#b9d0b7',width=5)
+                d.line((111,71,132,32),fill='#b9d0b7',width=5)
+                for x in (28,132):d.ellipse((x-10,17,x+10,39),fill='#f0cc76',outline='#fbedb6',width=3)
+                d.polygon([(58,91),(80,73),(102,91),(80,110)],fill='#d4e4a5',outline='#f5f4bd')
+            else:
+                d.ellipse((61,78,99,113),fill='#cad8aa',outline='#f0e6ac',width=3)
     elif kind == 'manure' or kind == 'poop':
         d.ellipse((27,113,135,142),fill='#152d2055')
         d.rounded_rectangle((24,99,139,133),radius=20,fill='#987047',outline='#d0ad70',width=3)
@@ -108,6 +167,7 @@ class Assets:
         self.background_cache = OrderedDict()
         self.sprite_cache = OrderedDict()
         self.leaf_cache = OrderedDict()
+        self.wood_cache = OrderedDict()
 
     def as_photo(self, image):
         """Workers keep Pillow images; only the UI creates Tk resources."""
@@ -150,7 +210,7 @@ class Assets:
             if len(self.cache)>256:self.cache.popitem(last=False)
         self.cache.move_to_end(key)
         photo = self.cache[key]
-        if kind in (*TOKEN_FILES, 'water', 'catapult', 'caller', 'manure', 'poop', 'droplet') and size in ((15,15),(27,27),(43,43),(54,54),(72,72),(110,110)):
+        if kind in (*TOKEN_FILES, 'water', 'catapult', 'caller', 'manure', 'poop', 'droplet') and size in ((15,15),(27,27),(43,43),(54,54),(72,72),(86,86),(110,110)):
             self.ui_cache[key] = photo
         return photo
 
@@ -240,7 +300,72 @@ class Assets:
             if len(self.background_cache)>3:self.background_cache.popitem(last=False)
         return self.background_cache[key]
 
+    def wood_board(self, size):
+        """A reusable timber surface for sidebar signs and buttons."""
+        width, height = (max(8, int(n)) for n in size)
+        key = width, height
+        if key not in self.wood_cache:
+            scale = 2
+            w, h = width*scale, height*scale
+            image = Image.new('RGBA', (w,h), '#523720')
+            draw = ImageDraw.Draw(image)
+            rng = random.Random(width*37+height*101)
+            draw.rounded_rectangle((2,2,w-3,h-3), radius=8, fill='#855936', outline='#3f2b1d', width=5)
+            bands = max(1, min(4, height//36))
+            for row in range(bands):
+                y0=5+row*(h-10)//bands; y1=5+(row+1)*(h-10)//bands
+                draw.rectangle((7,y0,w-8,y1),fill=('#805634','#8b5e37','#79502f','#92643b')[row%4])
+                if row:draw.line((7,y0,w-8,y0),fill='#4e321f',width=3)
+                for _ in range(max(8,width//4)):
+                    y=rng.randint(y0,max(y0,y1-1)); x=rng.randrange(9,max(10,w-20))
+                    length=rng.randint(12,max(13,w//3))
+                    draw.line((x,y,min(w-9,x+length),y+rng.choice((-2,-1,0,1,2))),fill=rng.choice(('#a27648','#634025','#94683e','#775030')),width=1)
+            for x in (15,w-16):
+                for y in (14,h-15):
+                    draw.ellipse((x-4,y-4,x+4,y+4),fill='#463b2a',outline='#c5a06a',width=1)
+                    draw.line((x-2,y-2,x+2,y+2),fill='#292b24',width=1)
+            draw.rounded_rectangle((3,3,w-4,h-4),radius=7,outline='#bf9059',width=2)
+            self.wood_cache[key]=self.as_photo(image.resize((width,height),RESAMPLE))
+            if len(self.wood_cache)>16:self.wood_cache.popitem(last=False)
+        self.wood_cache.move_to_end(key)
+        return self.wood_cache[key]
 
+
+def field_layout(width, height, rows, cols, zoom=None):
+    """Pure world geometry shared by live and saved-image replay views.
+
+    The plot uses all but an eight-pixel vertical margin. Fit includes staging,
+    both empty aprons and arrival arrows, so a whole-board render never crops.
+    """
+    width, height = max(160, float(width)), max(40, float(height))
+    rows, cols = max(1,int(rows)), max(1,int(cols))
+    def deploy(cell):
+        return max(24., min(78., cell*.38))
+    def needed_width(cell):
+        return deploy(cell)*3+(cols+2*PADDING)*cell+40
+    if zoom is None:
+        low, high = 0., max(1., (height-16)/rows)
+        for _ in range(28):
+            cell = (low+high)/2
+            if needed_width(cell) <= width:
+                low = cell
+            else:
+                high = cell
+        cell = max(1., low)
+    else:
+        cell = max(1., 96*float(zoom))
+    deploy_width = deploy(cell)
+    deploy_space = deploy_width*3
+    world_w = max(width,needed_width(cell))
+    world_h = max(height,rows*cell+16)
+    deploy_left = (world_w-needed_width(cell))/2+8
+    deploy_right = deploy_left+deploy_space
+    left = deploy_right+10+PADDING*cell
+    top = (world_h-rows*cell)/2
+    return dict(left=left,top=top,right=left+cols*cell,bottom=top+rows*cell,
+                cell=cell,rows=rows,cols=cols,deploy_left=deploy_left,
+                deploy_right=deploy_right,deploy_width=deploy_width,
+                world_width=world_w,world_height=world_h)
 
 
 def water_jet_span(age, duration=3):
@@ -295,32 +420,21 @@ class FieldRenderer:
         c = self.canvas
         c.delete('all')
         self.refs = []
-        viewport_w, viewport_h = max(300, c.winfo_width()), max(220, c.winfo_height())
-        fit = max(12, min((viewport_w - 155) / (cols + 2 * PADDING), (viewport_h - 95) / rows))
-        cell = fit if self.zoom is None else 96 * self.zoom
-        deploy_width = max(24, min(78, cell * .38))
-        deploy_space = deploy_width * 3
-        world_w = max(viewport_w, (cols + 2 * PADDING) * cell + deploy_space + 60)
-        world_h = max(viewport_h, rows * cell + 95)
-        left = deploy_space + 25 + PADDING * cell + max(0, (world_w - deploy_space - (cols + 2 * PADDING) * cell - 55) / 2)
-        top = 45 + max(0, (world_h - 95 - rows * cell) / 2)
-        right, bottom = left + cols * cell, top + rows * cell
-        deploy_right = left - PADDING * cell - 10
-        deploy_left = deploy_right - deploy_space
-        self.layout = dict(left=left, top=top, right=right, bottom=bottom, cell=cell, rows=rows, cols=cols,
-                           deploy_left=deploy_left, deploy_right=deploy_right, deploy_width=deploy_width,
-                           world_width=world_w, world_height=world_h)
+        min_width, min_height = (160, 40) if getattr(c, 'is_raster', False) else (300, 220)
+        viewport_w, viewport_h = max(min_width, c.winfo_width()), max(min_height, c.winfo_height())
+        self.layout = field_layout(viewport_w, viewport_h, rows, cols, self.zoom)
+        cell = self.layout['cell']
+        left, top, right, bottom = (self.layout[key] for key in ('left','top','right','bottom'))
+        deploy_left, deploy_right, deploy_width = (self.layout[key] for key in ('deploy_left','deploy_right','deploy_width'))
+        world_w, world_h = self.layout['world_width'], self.layout['world_height']
         c.configure(bg='#1a2d24', scrollregion=(0, 0, world_w, world_h), highlightthickness=0)
         static_key = rows, cols, self.zoom, viewport_w, viewport_h
         reused = hasattr(c, 'reuse_static') and c.reuse_static(static_key)
         if not reused:
-            c.create_text(deploy_left, 15, text='DEPLOYMENT', anchor='w', fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
-            c.create_text(left, 15, text=f'THE CABBAGE PATCH  /  {rows} × {cols}', anchor='w', fill='#c9d1ba', font=('DejaVu Sans', 8, 'bold'))
             for column in range(3):
                 x1 = deploy_left + column * deploy_width
                 c.create_rectangle(x1+2, top+.5*cell, x1+deploy_width-2, bottom-.5*cell,
                                    fill=('#243c2e', '#2a4332', '#304c38')[column], outline='#3c5140', dash=(2, 5))
-                c.create_text(x1+deploy_width/2, top-14, text=('T10', 'T05', 'T01')[column], fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
                 for lane in range(rows - 1):
                     y = top + (lane+1) * cell
                     c.create_oval(x1+deploy_width/2-3, y-3, x1+deploy_width/2+3, y+3, fill='#94a477', outline='')
@@ -334,8 +448,6 @@ class FieldRenderer:
                 c.create_line(left+i*cell, top, left+i*cell, bottom, fill='#7d6948')
             for i in range(rows+1):
                 c.create_line(left, top+i*cell, right, top+i*cell, fill='#7d6948')
-            c.create_text(soil_left+PADDING*cell/2, bottom+15, text='HELPERS', fill='#b3c2a4', font=('DejaVu Sans', 7))
-            c.create_text(soil_right-PADDING*cell/2, bottom+15, text='ARRIVAL', fill='#b3c2a4', font=('DejaVu Sans', 7))
             for y in (top+.5*cell, (top+bottom)/2, bottom-.5*cell):
                 c.create_polygon(soil_right+3, y, soil_right+12, y-4, soil_right+12, y+4, fill='#d2ad6c')
             for px, py in ((-PADDING/2, .45), (-PADDING/2, rows-.45)):
@@ -364,9 +476,8 @@ class FieldRenderer:
                 c.create_oval(x-4, y-2, x+4, y+2, fill='#483b2e', outline='')
         for item in frame.get('apparatus', apparatus or []):
             x, y = self.to_canvas(item['x'], item['y'])
-            size = max(18, round(cell*.43))
+            size = max(36, round(cell*.86))
             self._image(x, y, self.assets.photo(item['kind']+str(item['level']), size))
-            c.create_text(x+size*.4, y+size*.4, text=str(item['level']), fill='#f3e5be', font=('DejaVu Sans', 8, 'bold'))
         self._overlay(frame)
         for locust in free_locusts:
             self._image(*self.to_canvas(locust['x'], locust['y']), self.assets.photo('locust', locust_size))

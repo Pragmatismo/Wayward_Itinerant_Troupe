@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 import io
 import math
+import os
 from pathlib import Path
 import tempfile
 import threading
@@ -32,6 +33,13 @@ class Camera:
     zoom: float | None = None
     x: int = 0
     y: int = 0
+
+
+@dataclass(frozen=True)
+class View:
+    """A display viewport projected into the saved full-board raster."""
+    camera: Camera
+    box: tuple[float, float, float, float]
 
 
 @dataclass(frozen=True)
@@ -65,6 +73,7 @@ class PixelCanvas:
     """The field renderer's small Canvas surface, implemented with Pillow."""
     def __init__(self, camera):
         self.camera = camera
+        self.is_raster = True
         self.background = '#1a2d24'
         self.image = None
         self.static = None
@@ -144,51 +153,137 @@ class FrameArchive:
         self.camera, self.steps = camera, steps
         self.frame_seconds = TURN_SECONDS / steps
         self.stamps, self.index, self.layout = [], [], {}
+        self.mip_levels, self.mips = (), {}
         self._directory = tempfile.TemporaryDirectory(prefix='locust-war-replay-')
         self.path = Path(self._directory.name)/'frames.bin'
         self._file = self.path.open('w+b')
         self._lock = threading.Lock()
+        self._image_lock = threading.Lock()
+        self._images = OrderedDict()
+        self._image_bytes = 0
+        self.image_memory_bytes = 32*1024*1024
+        self.resolution_scale = 1.
         self.closed = False
 
     def __len__(self): return len(self.stamps)
 
     def append(self, image, stamp):
+        self.index.append(self._write_image(image))
+        index = len(self.stamps)
+        for denominator in self.mip_levels:
+            mip = image.resize((math.ceil(image.width/denominator), math.ceil(image.height/denominator)),
+                               Image.Resampling.BILINEAR)
+            self.mips[index, denominator] = self._write_image(mip, quality=86)
+        self.stamps.append(stamp)
+
+    def _write_image(self, image, quality=90):
         stream = io.BytesIO()
-        image.save(stream, 'JPEG', quality=94, subsampling=0)
+        image.save(stream, 'JPEG', quality=quality, subsampling=0)
         payload = stream.getvalue()
         offset = self._file.tell()
         self._file.write(payload)
-        self.index.append((offset, len(payload)))
-        self.stamps.append(stamp)
+        return offset, len(payload)
 
     def finish(self):
         self._file.flush()
 
-    def decode(self, index):
-        offset, size = self.index[index]
+    def _decode_image(self, index, denominator=1):
+        key = index, denominator
+        with self._image_lock:
+            if key in self._images:
+                self._images.move_to_end(key)
+                return self._images[key]
+        saved_denominator = max((level for level in self.mip_levels if level <= denominator), default=1)
+        offset, size = self.mips.get((index, saved_denominator), self.index[index])
         with self._lock:
             self._file.seek(offset)
             data = self._file.read(size)
         with Image.open(io.BytesIO(data)) as image:
-            rgb = image.convert('RGB')
-            # Tk's binary PPM path uploads RGB directly, without PNG decoding.
-            return f'P6\n{rgb.width} {rgb.height}\n255\n'.encode() + rgb.tobytes()
+            draft = max(1, denominator//saved_denominator)
+            if draft > 1:
+                image.draft('RGB', (max(1, image.width//draft), max(1, image.height//draft)))
+            image.load()
+            rgb = image if image.mode == 'RGB' else image.convert('RGB')
+        byte_count = rgb.width*rgb.height*3
+        if byte_count <= self.image_memory_bytes:
+            with self._image_lock:
+                # Another worker may already have decoded the same source.
+                if key not in self._images:
+                    self._images[key] = rgb
+                    self._image_bytes += byte_count
+                while self._image_bytes > self.image_memory_bytes:
+                    _, old = self._images.popitem(last=False)
+                    self._image_bytes -= old.width*old.height*3
+        return rgb
+
+    @staticmethod
+    def _packet(rgb):
+        # Tk's binary PPM path uploads RGB directly, without PNG decoding.
+        return f'P6\n{rgb.width} {rgb.height}\n255\n'.encode() + rgb.tobytes()
+
+    def decode(self, index):
+        """Decode the complete saved raster, for export and inspection."""
+        return self._packet(self._decode_image(index))
+
+    def project_view(self, camera, display_layout):
+        """Map plant coordinates, including staging/aprons, between views."""
+        factor = self.layout['cell']/display_layout['cell']
+        left = self.layout['left']+(camera.x-display_layout['left'])*factor
+        top = self.layout['top']+(camera.y-display_layout['top'])*factor
+        return View(camera, (left, top, left+camera.width*factor, top+camera.height*factor))
+
+    def decode_view(self, index, view):
+        factor = (view.box[2]-view.box[0])/view.camera.width
+        # JPEG's native 1/2, 1/4, 1/8 DCT scaling avoids decoding unnecessary
+        # high-resolution pixels while showing Fit or a zoomed-out view.
+        denominator = max((level for level in (1,2,4,8,*self.mip_levels) if level <= factor+1e-9), default=1)
+        image = self._decode_image(index, denominator)
+        sx, sy = image.width/self.camera.width, image.height/self.camera.height
+        box = (view.box[0]*sx, view.box[1]*sy, view.box[2]*sx, view.box[3]*sy)
+        width, height = view.camera.width, view.camera.height
+        if image.size == (width,height) and all(abs(a-b)<1e-5 for a,b in zip(box,(0,0,width,height))):
+            return self._packet(image)
+        # resize(box=...) uses Pillow's fast separable resampler. Generic affine
+        # transforms are much slower for these axis-aligned view changes.
+        if 0 <= box[0] and 0 <= box[1] and box[2] <= image.width and box[3] <= image.height:
+            rgb = image.resize((width,height), Image.Resampling.BILINEAR, box=box)
+        elif box[2] <= 0 or box[3] <= 0 or box[0] >= image.width or box[1] >= image.height:
+            rgb = Image.new('RGB',(width,height),'#1a2d24')
+        else:
+            left, top = math.floor(box[0]), math.floor(box[1])
+            right, bottom = math.ceil(box[2]), math.ceil(box[3])
+            padded = Image.new('RGB',(right-left,bottom-top),'#1a2d24')
+            a,b,c,d = max(0,left),max(0,top),min(image.width,right),min(image.height,bottom)
+            padded.paste(image.crop((a,b,c,d)),(a-left,b-top))
+            adjusted = box[0]-left,box[1]-top,box[2]-left,box[3]-top
+            rgb = padded.resize((width,height), Image.Resampling.BILINEAR, box=adjusted)
+        return self._packet(rgb)
 
     def close(self):
         if not self.closed:
             self.closed = True
             self._file.close()
             self._directory.cleanup()
+            with self._image_lock:
+                self._images.clear()
+                self._image_bytes = 0
 
 
-def bake_replay(frames, rows, cols, intermediate_frames, camera, progress=None, cancel=None):
-    """Finish every image before returning, including the final effects tail."""
+def bake_replay(frames, rows, cols, intermediate_frames, camera, progress=None, cancel=None,
+                resolution_scale=2.0):
+    """Save the whole Fit board once; later views only crop/scale the pictures."""
+    if not math.isfinite(resolution_scale) or not .5 <= resolution_scale <= 4:
+        raise ValueError('Render resolution scale must be between 0.5 and 4.')
+    camera = Camera(max(160, round(camera.width*resolution_scale)),
+                    max(40, round(camera.height*resolution_scale)))
     steps = max(1, intermediate_frames+1)
     archive = FrameArchive(camera, steps)
+    archive.resolution_scale = resolution_scale
+    archive.mip_levels = tuple(level for level in (1.25,1.5,2,3,4) if level <= resolution_scale)
     canvas = PixelCanvas(camera)
     assets = Assets(tk_images=False)
     renderer = FieldRenderer(canvas, assets)
-    renderer.zoom = camera.zoom
+    renderer.zoom = None
     total = 1+(len(frames)-1+7)*steps
     def render(previous, current, index, fraction, tail=0):
         if cancel is not None and cancel.is_set():
@@ -225,15 +320,38 @@ class FrameReader:
     """Background random-access decoding with a bounded, speed-aware buffer."""
     def __init__(self, archive, memory_bytes=96*1024*1024):
         self.archive = archive
-        pixels = archive.camera.width*archive.camera.height*3+64
-        self.capacity = max(3, min(160, memory_bytes//pixels))
+        self.memory_bytes = memory_bytes
+        self.capacity = self._capacity(archive.camera)
         self.cache = OrderedDict()
+        self.view = None
         self.error = None
         self._condition = threading.Condition()
         self._stop, self._generation = False, 0
+        self._view_generation = 0
+        self._inflight = set()
         self._target, self._stride = 0, 1.
-        self.thread = threading.Thread(target=self._run, name='locust-war-decode', daemon=True)
-        self.thread.start()
+        self.threads = [threading.Thread(target=self._run, name=f'locust-war-decode-{i}', daemon=True)
+                        for i in range(max(1,min(3,os.cpu_count() or 2)))]
+        self.thread = self.threads[0]  # Existing callers may inspect this worker.
+        for thread in self.threads:
+            thread.start()
+
+    def _capacity(self, camera):
+        pixels = camera.width*camera.height*3+64
+        return max(3, min(160, self.memory_bytes//pixels))
+
+    def set_view(self, camera, display_layout):
+        view = self.archive.project_view(camera, display_layout)
+        with self._condition:
+            if view == self.view:
+                return False
+            self.view = view
+            self.capacity = self._capacity(camera)
+            self.cache.clear()
+            self._view_generation += 1
+            self._generation += 1
+            self._condition.notify_all()
+        return True
 
     def request(self, index, stride=1.):
         with self._condition:
@@ -241,7 +359,7 @@ class FrameReader:
             if index != self._target or stride != self._stride:
                 self._target, self._stride = index, max(1., stride)
                 self._generation += 1
-            self._condition.notify()
+            self._condition.notify_all()
 
     def get(self, index):
         with self._condition:
@@ -256,12 +374,15 @@ class FrameReader:
                 with self._condition:
                     if self._stop: return
                     target, stride, generation = self._target, self._stride, self._generation
-                    requested = [round(target)]
-                    # Neighbor samples absorb small timer jitter at fast speeds.
-                    for i in range(self.capacity):
-                        point = round(target+i*stride)
-                        requested.extend((point, point-1, point+1, point-2, point+2))
-                    requested = list(dict.fromkeys(i for i in requested if 0 <= i < len(self.archive)))[:self.capacity]
+                    view, view_generation = self.view, self._view_generation
+                    # Fast playback samples a stable source-frame grid. Decode
+                    # that grid first, rather than spending most CPU on pictures
+                    # between display samples which can never be presented.
+                    requested = list(dict.fromkeys(round(target+i*stride) for i in range(self.capacity)
+                                                   if 0 <= round(target+i*stride) < len(self.archive)))
+                    if requested and requested[-1] >= len(self.archive)-1-stride:
+                        requested.append(len(self.archive)-1)
+                    requested = list(dict.fromkeys(requested))[:self.capacity]
                 for index in requested:
                     with self._condition:
                         if self._stop: return
@@ -269,9 +390,20 @@ class FrameReader:
                         if index in self.cache:
                             self.cache.move_to_end(index)
                             continue
-                    packet = self.archive.decode(index)
+                        job = view_generation, index
+                        if job in self._inflight:
+                            continue
+                        self._inflight.add(job)
+                    try:
+                        packet = (self.archive.decode(index) if view is None
+                                  else self.archive.decode_view(index, view))
+                    finally:
+                        with self._condition:
+                            self._inflight.discard(job)
                     with self._condition:
                         if self._stop: return
+                        if view_generation != self._view_generation:
+                            continue
                         self.cache[index] = packet
                         while len(self.cache) > self.capacity:
                             self.cache.popitem(last=False)
@@ -284,8 +416,9 @@ class FrameReader:
     def close(self):
         with self._condition:
             self._stop = True
-            self._condition.notify()
-        self.thread.join()
+            self._condition.notify_all()
+        for thread in self.threads:
+            thread.join()
 
 
 class PlaybackClock:
