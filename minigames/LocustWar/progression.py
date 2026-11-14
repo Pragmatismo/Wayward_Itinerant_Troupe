@@ -263,7 +263,8 @@ class Profile:
         get = result.get if isinstance(result, dict) else lambda key, default=None: getattr(result, key, default)
         eaten = _int(get("eaten", 0), 0)
         plants = _int(get("plants_remaining", 0), 0)
-        victory = get("victory", False) is True
+        total = _int(get("total_plants", max(1, plants)), max(1, plants), 1)
+        victory = get("victory", False) is True and plants * 100 >= total * 40
         earned = eaten + (plants * 2 if victory else 0)
         previous = self._state()
         self.manure += earned

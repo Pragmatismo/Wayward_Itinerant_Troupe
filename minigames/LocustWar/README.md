@@ -52,14 +52,17 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
    the crop dimensions and number of incoming locusts. The default field has
    six rows and six columns of plants. **Field settings** accepts 3–10 rows and
    columns and 1–2000 sandbox locusts; campaign swarm sizes follow the stage.
-   Applying settings clears the current formation.
+   Set **Intermediate frames / turn** to 0–20 (default 5). Applying settings
+   clears the current formation.
 2. Choose a predator and place it in one of the three deployment columns just
    left of the crop. The front column releases on turn 1, the middle on turn 5,
-   and the rear on turn 10. Click a slot to place the selected animal. Spread
+   and the rear on turn 10. Slots align with gaps between plant rows; there
+   are no corner slots. Click a slot to place the selected animal. Spread
    units across the field's lanes, or use **Quick formation** for a starting
    defense within your budget. Right-click a placed piece to remove it.
-3. Select water, a catapult, or a bird caller and click inside the first field
-   column, next to your deployment area. Each battle has a deployment-supplies
+3. Select water, a catapult, or a bird caller and click in the clear soil apron
+   to the left of the plants. A matching apron on the right lets locusts approach
+   before reaching the crop. Each battle has a deployment-supplies
    allowance: campaign starts at 240 supplies, while sandbox allows 2500.
    Permanent unlocks and upgrades use a separate currency, manure.
 4. Press **Release the flock**. The game calculates the battle in the background while the
@@ -68,7 +71,22 @@ python -m minigames.LocustWar --profile work/locust-war-profile.json
 5. Watch the completed replay, pause or restart it, cycle through 0.5×, 1×, 2×,
    and 4× speed, or scrub directly to a frame. Inspect the final turn count and
    surviving plants. **Save replay** exports JSON. Use **Upgrade grove** to
-   spend manure on the next formation.
+   spend manure on the next formation. The report opens after playback and can
+   also be opened at any time with **Report**.
+6. Use **+ / −** or **Ctrl+scroll** over the field to zoom, **Fit** to show the
+   entire plot, scrollbars to pan, or middle-drag the field. Zoom re-renders the
+   original sprites; 100% uses 96 pixels per plant spacing, up to 400%. Plant
+   composites use 2× supersampling for sharper leaf edges.
+7. The completion report plots a cumulative line for **each animal**, with a
+   distinct color for every species and poop/drinking icons at the event's turn
+   and cumulative eaten count. All instances of one species share a color.
+   Transient caller flypasts share a Starling curve; lasting reserves each get
+   their own curve. Unlocked species also appear in the legend when not deployed.
+   The percentage saved counts plants whose stalk is still standing, rather
+   than remaining leaf health. At **40% / 60% / 80%** you earn **bronze / silver /
+   gold**. Below 40%, only **Retry** is offered. A cleared swarm with at least a
+   bronze medal also offers **Next field**. Retry preserves the field, seed and
+   formation so you can adjust it.
 
 Guinea Fowl and Chickens start unlocked. Ducks, Starlings, Meerkats, and Bearded
 Dragons can be purchased in **Upgrade grove**. Permanent unlocks apply to both
@@ -81,10 +99,15 @@ rendering are separate: the full outcome is calculated before replay, and
 replaying it cannot alter the result. Locusts arrive steadily from the right
 until the configured swarm has entered. A battle resolves when all have been
 eaten, or the simulation reaches its turn limit. Victory requires clearing the
-swarm with at least one plant stalk still standing. A cleared swarm with no
-plants left is a defeat, as is reaching the turn limit with locusts remaining.
+swarm with at least 40% of plant stalks still standing. A cleared swarm below
+40% is a defeat, as is reaching the turn limit with locusts remaining.
 The score favors surviving plants, then fewer elapsed turns.
 
+- Walking poultry, Meerkats and Bearded Dragons route around the central 50%
+  of every standing plant (a circular core of radius 0.25 plant spacings).
+  Starlings and Robin/Lark/Bat reserves fly directly across cores; Flying Dash
+  and catapult launches are airborne too. Airborne ground units land outside
+  cores. Destroyed stalks no longer block movement.
 - Predators scan ahead using vision, choose a target using intelligence, move,
   then attack if in range. Single-target hunters pursue individual locusts;
   area hunters prefer dense clusters. All Meerkats share their sightings.
@@ -114,6 +137,25 @@ Species use the exact seven base-stat modifiers in the brief, in this order:
 | Starling | 8 | 3 | 6 | 1 | 7 | 4 | 3 |
 | Meerkat | 4 | 4 | 8 | 5 | 5 | 7 | 5 |
 | Bearded Dragon | 2 | 4 | 5 | 9 | 5 | 9 | 9 |
+
+## Action and replay
+
+Every simulation turn is retained. Large battles compress individual snapshots
+in memory rather than skipping turns; JSON export streams the full replay.
+Playback draws five intermediate positions plus the turn endpoint by default.
+The field setting changes only playback smoothness, never simulation decisions
+or scores. Ground interpolation follows actual collision-free waypoints. Chain
+attacks and dashes traverse their stops rapidly and leave trails which fade
+from the origin.
+
+Eaten locusts immediately leave the live population. Their visual ghosts turn
+red as they are eaten, then black and fade over subsequent turns. These ghosts
+are never valid prey and never change the score. Translucent skill footprints
+match the circle, semicircle or swept corridor used by the simulation; labels
+identify the skill. Dash/corridor overlays reveal outward from the origin.
+Water jets grow from the turret to the animal, hold their complete span for at
+least one frame (including with zero intermediates), then disappear from the
+turret end. Final effects finish fading before the report opens.
 
 ## Progression
 
@@ -179,17 +221,22 @@ python -m unittest discover -s minigames/LocustWar/tests -v
 ```
 
 The simulation, progression, and economy are independent of Tkinter and can be
-tested without opening a window.
+tested without opening a window. The native desktop smoke test additionally
+checks zoom, interpolation, reports, image retention and retry controls when a
+graphical `DISPLAY` is available; it is skipped without a display.
 
 ## Source map
 
 - `catalog.py`: species, exact base modifiers, apparatus, and ability labels.
-- `simulation.py`: seeded turn calculation and replay snapshots.
+- `simulation.py`: seeded turns, action footprints, per-animal telemetry and snapshots.
+- `navigation.py`: ground paths around standing plant cores.
+- `replay.py`: intermediate positions, compressed turn storage and streaming export.
+- `report.py`: cumulative charts, event markers and completion medals.
 - `progression.py`: campaign scaling, upgrade purchases, and atomic JSON saves.
 - `art.py`: supplied-icon loading, plant layers, helpers, and field rendering.
 - `ui.py`: desktop interface, setup, background calculation, and replay.
 - `main.py` and `__main__.py`: desktop and headless launchers.
 - `tests/`: headless regression tests.
 
-Original PNGs are retained in this folder. Generated supplementary artwork lives
-in `assets/` when present.
+Original PNGs are retained in this folder. Supplementary icons, ground texture
+and translucent action overlays are generated by the renderer.

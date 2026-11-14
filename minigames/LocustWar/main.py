@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 from pathlib import Path
 import sys
@@ -29,15 +28,17 @@ def main():
     if not 1 <= args.locusts <= 2000:
         parser.error("locusts must be between 1 and 2000")
     if args.headless:
+        from minigames.LocustWar.replay import result_summary, write_replay
         cfg = BattleConfig(rows=args.rows, cols=args.cols, locusts=args.locusts, seed=args.seed)
-        placements = [{"kind": "chicken", "row": i % 3, "lane": i % args.rows} for i in range(5)]
-        placements.append({"kind": "guinea", "row": 0, "lane": args.rows // 2})
-        result = Simulation(cfg, placements, [{"kind": "water", "x": .2, "y": args.rows / 2, "level": 1}], {}).run()
-        data = dataclasses.asdict(result) if dataclasses.is_dataclass(result) else vars(result)
+        placements = [{"kind": "guinea" if i == 0 else "chicken", "row": i % 3,
+                       "lane": ((i//3)+(i%3)*max(1, (args.rows-1)//3)) % (args.rows-1)}
+                      for i in range(6)]
+        result = Simulation(cfg, placements, [{"kind": "water", "x": -.25, "y": args.rows / 2, "level": 1}], {}).run()
         if args.export:
-            args.export.parent.mkdir(parents=True, exist_ok=True)
-            args.export.write_text(json.dumps({"config": dataclasses.asdict(cfg), "result": data}), encoding="utf-8")
-        print(json.dumps({key: value for key, value in data.items() if key != "frames"}, indent=2))
+            write_replay(args.export, cfg, result)
+        summary = result_summary(result)
+        summary.pop("animal_stats", None)
+        print(json.dumps(summary, indent=2))
         return
     try:
         import tkinter as tk

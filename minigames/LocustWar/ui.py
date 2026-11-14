@@ -1,7 +1,6 @@
 """Tk desktop interface. Simulation work never touches Tk's main thread."""
 from __future__ import annotations
 
-import dataclasses
 import json
 import queue
 import random
@@ -15,6 +14,9 @@ from .art import Assets, FieldRenderer
 from .catalog import UNITS, APPARATUS, SPECIAL_DESCRIPTIONS
 from .progression import Profile, campaign_config
 from .simulation import BattleConfig, Simulation
+from .navigation import PADDING
+from .replay import interpolate_frame, write_replay
+from .report import BattleReport
 
 BG = "#f4f1e8"
 PAPER = "#fffcf4"
@@ -44,6 +46,11 @@ class GameApp:
         self.result = None
         self.frames = []
         self.frame_index = 0
+        self.intermediate_frames = 5
+        self.subframe = 6
+        self.tail_age = 0.
+        self.report_window = None
+        self.report_shown = False
         self.playing = False
         self.tick_id = None
         self.speed = 1.0
@@ -123,20 +130,40 @@ class GameApp:
         self.map_info.pack(side="left")
         self.stage_info = self._label(info, "PLANNING PHASE", 9, GREEN, True, padx=15)
         self.stage_info.pack(side="right")
-        self.canvas = tk.Canvas(right, bg="#b5bc8c", bd=0, highlightthickness=0)
-        self.canvas.pack(fill="both", expand=True)
+        viewport = tk.Frame(right, bg=BG)
+        viewport.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(viewport, bg="#b5bc8c", bd=0, highlightthickness=0)
+        vbar = ttk.Scrollbar(viewport, orient="vertical", command=lambda *args: self._scroll("y", *args))
+        hbar = ttk.Scrollbar(viewport, orient="horizontal", command=lambda *args: self._scroll("x", *args))
+        self.canvas.configure(xscrollcommand=hbar.set, yscrollcommand=vbar.set)
+        viewport.rowconfigure(0, weight=1)
+        viewport.columnconfigure(0, weight=1)
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        vbar.grid(row=0, column=1, sticky="ns")
+        hbar.grid(row=1, column=0, sticky="ew")
         self.renderer = FieldRenderer(self.canvas, self.assets)
         self.canvas.bind("<Configure>", lambda e: self._draw())
         self.canvas.bind("<Button-1>", self._place)
         self.canvas.bind("<Button-3>", self._remove)
-        self.canvas.bind("<Button-2>", self._remove)
+        self.canvas.bind("<ButtonPress-2>", lambda e: self.canvas.scan_mark(e.x, e.y))
+        self.canvas.bind("<B2-Motion>", self._pan)
+        self.canvas.bind("<MouseWheel>", lambda e: self._scroll("y", "scroll", -1 if e.delta > 0 else 1, "units"))
+        self.canvas.bind("<Button-4>", lambda e: self._scroll("y", "scroll", -1, "units"))
+        self.canvas.bind("<Button-5>", lambda e: self._scroll("y", "scroll", 1, "units"))
+        self.canvas.bind("<Control-MouseWheel>", lambda e: self._zoom(1.25 if e.delta > 0 else .8))
+        self.canvas.bind("<Control-Button-4>", lambda e: self._zoom(1.25))
+        self.canvas.bind("<Control-Button-5>", lambda e: self._zoom(.8))
 
         legend = tk.Frame(right, bg=BG)
         legend.pack(fill="x", pady=(8, 7))
         self._label(legend, "● THIRST", 8, "#4787a2", True).pack(side="left", padx=(0, 14))
         self._label(legend, "● FULLNESS", 8, GREEN, True).pack(side="left", padx=(0, 14))
         self._label(legend, "● SPECIAL CHARGE", 8, "#80548f", True).pack(side="left")
-        self._label(legend, "Right-click to remove a placed piece", 8, MUTED).pack(side="right")
+        self._button(legend, "Fit", self._fit_view, padx=8, pady=2).pack(side="right")
+        self._button(legend, "+", lambda: self._zoom(1.25), padx=10, pady=2).pack(side="right", padx=2)
+        self.zoom_label = self._label(legend, "FIT", 8, MUTED, width=6)
+        self.zoom_label.pack(side="right")
+        self._button(legend, "−", lambda: self._zoom(.8), padx=10, pady=2).pack(side="right", padx=2)
 
         self.replay_bar = tk.Frame(right, bg=PAPER, highlightbackground=LINE, highlightthickness=1)
         self.replay_label = self._label(self.replay_bar, "TURN 0", 9, INK, True, width=13)
@@ -151,6 +178,7 @@ class GameApp:
                                  bd=0, sliderrelief="flat", activebackground=GREEN)
         self.timeline.pack(side="left", fill="x", expand=True, padx=8)
         self._button(self.replay_bar, "Save replay", self._export).pack(side="right")
+        self._button(self.replay_bar, "Report", self._show_report, padx=10).pack(side="right")
 
         self.note = self._label(right, "", 10, MUTED, anchor="w", justify="left", wraplength=900)
         self.note.pack(fill="x", pady=(7, 4))
@@ -189,11 +217,15 @@ class GameApp:
 
     def _new_plan(self):
         self._cancel_tick()
+        if self.report_window and self.report_window.winfo_exists():
+            self.report_window.destroy()
         self.level = self.profile.campaign_level
         self.state = "planning"
         self.playing = False
         self.result = None
         self.frames = []
+        self.subframe, self.tail_age = self.intermediate_frames + 1, 0.
+        self.report_shown = False
         self.placements, self.apparatus = [], []
         self.seed = random.randrange(1000000)
         self._apply_campaign()
@@ -277,16 +309,17 @@ class GameApp:
         planning = self.state == "planning"
         for btn in (self.auto_button, self.clear_button, self.settings_button):
             btn.configure(state="normal" if planning else "disabled")
-        self.play_button.configure(text="Release the flock  →" if planning else "Calculating…" if self.state == "calculating" else "Next field  →",
+        passed = self.result is not None and self.result.victory
+        self.play_button.configure(text="Release the flock  →" if planning else "Calculating…" if self.state == "calculating" else "Next field  →" if passed else "Retry",
                                    state="disabled" if self.state == "calculating" or (planning and not self.placements) else "normal",
-                                   command=self._start if planning else self._new_plan)
+                                   command=self._start if planning else self._new_plan if passed else self._retry)
         if planning:
             self.note.configure(fg=MUTED)
             if self.selected in UNITS:
                 data = UNITS[self.selected]
-                self.note.configure(text=f'{data["name"]} selected · Click a staging slot to place. Column I releases first; II and III join later.')
+                self.note.configure(text=f'{data["name"]} · Click a slot between plant rows. Right-click removes. Ctrl+scroll zooms; middle-drag pans.')
             else:
-                self.note.configure(text=f'{APPARATUS[self.selected]["name"]} selected · Click the left edge of the soil to place a helper.')
+                self.note.configure(text=f'{APPARATUS[self.selected]["name"]} · Place in the empty soil apron left of the crops. Right-click removes.')
         self._draw()
 
     def _planning_frame(self):
@@ -297,12 +330,64 @@ class GameApp:
     def _draw(self):
         if self.closing or not self.canvas.winfo_exists():
             return
-        frame = self.frames[self.frame_index] if self.frames else self._planning_frame()
+        if self.frames:
+            current = self.frames[self.frame_index]
+            previous = self.frames[max(0, self.frame_index-1)]
+            frame = interpolate_frame(previous, current, self.subframe/(self.intermediate_frames+1), self.tail_age)
+        else:
+            frame = self._planning_frame()
         self.renderer.draw(frame, self.rows, self.cols, placements=self.placements, apparatus=self.apparatus,
                            selected=self.selected, placement_mode=self.state == "planning")
         if self.frames:
             self.replay_label.configure(text=f'TURN {frame["turn"]}')
             self.map_info.configure(text=f'{frame["eaten"]:,} EATEN     /     {len(frame["locusts"]):,} IN FIELD     /     {frame["spawned"]:,} ARRIVED')
+
+    def _scroll(self, axis, *args):
+        (self.canvas.xview if axis == "x" else self.canvas.yview)(*args)
+        self._draw()
+
+    def _pan(self, event):
+        self.canvas.scan_dragto(event.x, event.y, gain=1)
+        self._draw()
+
+    def _zoom(self, factor):
+        old = self.renderer.layout
+        old_w, old_h = old.get("world_width", 1), old.get("world_height", 1)
+        cx = (self.canvas.canvasx(0)+self.canvas.winfo_width()/2)/old_w
+        cy = (self.canvas.canvasy(0)+self.canvas.winfo_height()/2)/old_h
+        zoom = self.renderer.zoom
+        if zoom is None:
+            zoom = max(.35, old.get("cell", 96)/96)
+        self.renderer.zoom = max(.3, min(4., zoom*factor))
+        self.zoom_label.configure(text=f'{self.renderer.zoom*100:.0f}%')
+        self._draw()
+        new = self.renderer.layout
+        self.canvas.xview_moveto(max(0, cx-self.canvas.winfo_width()/2/new["world_width"]))
+        self.canvas.yview_moveto(max(0, cy-self.canvas.winfo_height()/2/new["world_height"]))
+        self._draw()
+        return "break"
+
+    def _fit_view(self):
+        self.renderer.zoom = None
+        self.zoom_label.configure(text="FIT")
+        self.canvas.xview_moveto(0)
+        self.canvas.yview_moveto(0)
+        self._draw()
+
+    def _retry(self):
+        self._cancel_tick()
+        if self.report_window and self.report_window.winfo_exists():
+            self.report_window.destroy()
+        self.playing = False
+        self.state = "planning"
+        self.result, self.frames = None, []
+        self.subframe, self.tail_age = self.intermediate_frames+1, 0.
+        self.report_shown = False
+        self.replay_bar.pack_forget()
+        for item in self.apparatus:
+            item["level"] = self.profile.apparatus_levels[item["kind"]]
+        self._refresh_library()
+        self._refresh()
 
     def _place(self, event):
         if self.state != "planning":
@@ -320,21 +405,18 @@ class GameApp:
             if old:
                 self.placements.remove(old)
             self.placements.append(new)
-        elif self.selected in APPARATUS and hit.get("area") == "field":
-            if hit["x"] > 1.05:
-                self.note.configure(text="Helpers belong beside your flock: place them in the first column of soil.")
-                return
+        elif self.selected in APPARATUS and hit.get("area") == "apparatus":
             if self._spent() + APPARATUS[self.selected]["cost"] > self.budget:
                 self.note.configure(text="Not enough flock funds for this helper.")
                 return
-            x, y = .25, min(self.rows - .25, max(.25, hit["y"]))
+            x, y = -PADDING/2, min(self.rows - .25, max(.25, hit["y"]))
             if any(abs(p["y"] - y) < .55 for p in self.apparatus):
                 self.note.configure(text="Leave a little space between helpers.")
                 return
             self.apparatus.append({"kind": self.selected, "x": x, "y": y,
                                    "level": self.profile.apparatus_levels[self.selected]})
         else:
-            self.note.configure(text="Predators go in the three staging columns. Helpers go on the left edge of the soil.")
+            self.note.configure(text="Predators go in staging slots between plant rows. Helpers go in the clear left apron.")
             return
         self._refresh()
 
@@ -346,7 +428,7 @@ class GameApp:
             return
         if hit.get("area") == "deployment":
             self.placements = [p for p in self.placements if not (p["row"] == hit["row"] and p["lane"] == hit["lane"])]
-        elif hit.get("area") == "field" and self.apparatus:
+        elif hit.get("area") in ("field", "apparatus") and self.apparatus:
             item = min(self.apparatus, key=lambda p: (p["x"] - hit["x"]) ** 2 + (p["y"] - hit["y"]) ** 2)
             if (item["x"] - hit["x"]) ** 2 + (item["y"] - hit["y"]) ** 2 < .7:
                 self.apparatus.remove(item)
@@ -359,17 +441,17 @@ class GameApp:
     def _auto(self):
         self.placements, self.apparatus = [], []
         if self.budget >= 240:
-            self.apparatus.append({"kind": "water", "x": .25, "y": self.rows / 2,
+            self.apparatus.append({"kind": "water", "x": -PADDING/2, "y": self.rows / 2,
                                    "level": self.profile.apparatus_levels["water"]})
         available = [k for k in ("guinea", "chicken", "duck", "starling", "meerkat", "dragon") if k in self.profile.unlocked]
-        for i in range(self.rows * 3):
+        for i in range((self.rows-1) * 3):
             kind = "guinea" if i == 0 else "chicken" if self.budget <= 300 else available[i % len(available)]
             if self._spent() + UNITS[kind]["cost"] > self.budget:
                 kind = min(available, key=lambda k: UNITS[k]["cost"])
             if self._spent() + UNITS[kind]["cost"] > self.budget:
                 break
             row = i % 3
-            lane = ((i // 3) + row * max(1, self.rows // 3)) % self.rows
+            lane = ((i // 3) + row * max(1, (self.rows-1) // 3)) % (self.rows-1)
             self.placements.append({"kind": kind, "row": row, "lane": lane})
         self._refresh()
 
@@ -459,6 +541,8 @@ class GameApp:
         self.result = self.pending_result
         self.frames = self.result.frames
         self.frame_index = 0
+        self.subframe, self.tail_age = self.intermediate_frames+1, 0.
+        self.report_shown = False
         if self.cutscene:
             self.progress.stop()
             self.cutscene.destroy()
@@ -476,8 +560,8 @@ class GameApp:
 
     def _result_note(self):
         result = self.result
-        outcome = "FIELD SAVED" if result.victory else "THE SWARM TOOK ITS TOLL"
-        text = (f"{outcome}  ·  {result.turns} turns  ·  {result.plants_remaining}/{result.total_plants} plants survive"
+        outcome = f"{result.medal.upper()} MEDAL" if result.victory else "RETRY THIS FIELD"
+        text = (f"{outcome}  ·  {result.saved_percent:.1f}% saved  ·  {result.turns} turns"
                 f"  ·  +{self.reward} manure")
         if not result.victory:
             text += f"  ·  {result.reason}"
@@ -489,14 +573,24 @@ class GameApp:
         self.tick_id = None
         if self.closing or self.state != "replay" or not self.playing:
             return
-        self.frame_index = min(self.frame_index + 1, len(self.frames) - 1)
-        self.timeline.set(self.frame_index)
+        steps = self.intermediate_frames+1
+        if self.subframe < steps:
+            self.subframe += 1
+        elif self.frame_index < len(self.frames)-1:
+            self.frame_index += 1
+            self.subframe = 1
+            self.timeline.set(self.frame_index)
+        else:
+            # Allow the final eaten icons and trails to finish fading.
+            self.tail_age += 1/steps
         self._draw()
-        if self.frame_index >= len(self.frames) - 1:
+        if self.frame_index >= len(self.frames)-1 and self.tail_age >= 7:
             self.playing = False
             self.pause_button.configure(text="Play")
+            if not self.report_shown:
+                self._show_report()
         else:
-            self.tick_id = self.root.after(max(20, int(130 / self.speed)), self._tick)
+            self.tick_id = self.root.after(max(8, int(180 / steps / self.speed)), self._tick)
 
     def _cancel_tick(self):
         if self.tick_id is not None:
@@ -510,19 +604,38 @@ class GameApp:
         self.playing = not self.playing
         if self.playing and self.frame_index >= len(self.frames) - 1:
             self.frame_index = 0
+            self.tail_age, self.subframe = 0., self.intermediate_frames+1
         self.pause_button.configure(text="Pause" if self.playing else "Play")
         if self.playing:
             self._tick()
 
     def _restart(self):
         self.frame_index = 0
+        self.subframe, self.tail_age = self.intermediate_frames+1, 0.
         self.timeline.set(0)
         self._draw()
 
     def _seek(self, value):
         if self.frames:
-            self.frame_index = max(0, min(len(self.frames) - 1, int(float(value))))
+            index = max(0, min(len(self.frames)-1, int(float(value))))
+            if index == self.frame_index:
+                return
+            self.frame_index = index
+            self.subframe, self.tail_age = self.intermediate_frames+1, 0.
             self._draw()
+
+    def _show_report(self):
+        if not self.result:
+            return
+        self.playing = False
+        self._cancel_tick()
+        self.pause_button.configure(text="Play")
+        if self.report_window and self.report_window.winfo_exists():
+            self.report_window.lift()
+            return
+        self.report_shown = True
+        self.report_window = BattleReport(self.root, self.result, self.assets, self.profile.unlocked,
+                                          self.reward, self._retry, self._new_plan)
 
     def _cycle_speed(self):
         speeds = [.5, 1, 2, 4]
@@ -536,9 +649,7 @@ class GameApp:
                                           filetypes=[("Locust War replay", "*.json")], initialfile=f"locust-war-{self.seed}.json")
         if name:
             try:
-                with open(name, "w", encoding="utf-8") as stream:
-                    json.dump({"config": dataclasses.asdict(self.battle_config),
-                               "result": dataclasses.asdict(self.result)}, stream)
+                write_replay(name, self.battle_config, self.result)
             except OSError as exc:
                 messagebox.showerror("Cannot save replay", str(exc), parent=self.root)
 
@@ -554,7 +665,8 @@ class GameApp:
         self._label(win, "Campaign controls the swarm. Sandbox is yours to tune.", 9, MUTED).grid(row=1, column=0, columnspan=2, padx=25, pady=(0, 18))
         variables = {}
         fields = [("rows", "Plant rows", self.rows, 3, 10), ("cols", "Plant columns", self.cols, 3, 10),
-                  ("locust_count", "Locusts", self.locust_count, 1, 2000), ("seed", "Random seed", self.seed, 0, 999999999)]
+                  ("locust_count", "Locusts", self.locust_count, 1, 2000), ("seed", "Random seed", self.seed, 0, 999999999),
+                  ("intermediate_frames", "Intermediate frames / turn", self.intermediate_frames, 0, 20)]
         for row, (key, label, value, low, high) in enumerate(fields, 2):
             self._label(win, label, 11).grid(row=row, column=0, sticky="w", padx=25, pady=9)
             var = tk.StringVar(value=str(value))
@@ -564,14 +676,14 @@ class GameApp:
             if self.mode == "campaign" and key == "locust_count":
                 widget.configure(state="disabled")
             variables[key] = var
-        self._label(win, "Applying settings clears the current formation.", 9, MUTED).grid(row=6, column=0, columnspan=2, padx=25, pady=13)
+        self._label(win, "5 intermediate frames by default. Applying settings clears the formation.", 9, MUTED).grid(row=7, column=0, columnspan=2, padx=25, pady=13)
         def apply():
             try:
                 values = {key: int(var.get()) for key, var in variables.items()}
-                if not 3 <= values["rows"] <= 10 or not 3 <= values["cols"] <= 10 or not 1 <= values["locust_count"] <= 2000 or not 0 <= values["seed"] <= 999999999:
+                if not 3 <= values["rows"] <= 10 or not 3 <= values["cols"] <= 10 or not 1 <= values["locust_count"] <= 10000 or not 0 <= values["seed"] <= 999999999 or not 0 <= values["intermediate_frames"] <= 20 or (self.mode == "sandbox" and values["locust_count"] > 2000):
                     raise ValueError
             except ValueError:
-                messagebox.showerror("Check the field settings", "Use 3–10 rows and columns, 1–2,000 locusts, and a non-negative seed up to 999,999,999.", parent=win)
+                messagebox.showerror("Check the field settings", "Use 3–10 rows and columns, 1–2,000 sandbox locusts, 0–20 intermediate frames, and a non-negative seed up to 999,999,999.", parent=win)
                 return
             for key, value in values.items():
                 setattr(self, key, value)
@@ -580,7 +692,7 @@ class GameApp:
                 self.spawn_rate = max(1, min(12, self.locust_count // 35))
             self._refresh()
             win.destroy()
-        self._button(win, "Prepare field  →", apply, True).grid(row=7, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
+        self._button(win, "Prepare field  →", apply, True).grid(row=8, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
 
     def _open_lab(self, initial="guinea"):
         if self.state == "calculating":
@@ -728,14 +840,14 @@ class GameApp:
         text = tk.Text(win, bg=PAPER, fg=INK, relief="flat", wrap="word", font=("DejaVu Sans", 11),
                        padx=27, pady=10, spacing3=13, bd=0, highlightthickness=0)
         text.pack(fill="both", expand=True)
-        text.insert("1.0", "1  BUILD A FLOCK\nSelect an animal, then click a staging slot left of the field. The three columns release on turns 1, 5 and 10. Right-click to remove a piece. Quick formation builds a starting defence within your budget.\n\n"
-                    "2  LEND A HELPING HAND\nPlace water dishes, catapults and bird callers along the first column of soil. Two natural water sources are always available. Helpers use the same round budget as predators.\n\n"
+        text.insert("1.0", "1  BUILD A FLOCK\nSelect an animal, then click a staging slot between plant rows, left of the field. The three columns release on turns 1, 5 and 10. Right-click to remove a piece. Quick formation builds a starting defence within your budget.\n\n"
+                    "2  LEND A HELPING HAND\nPlace water dishes, catapults and bird callers in the empty soil apron left of the crops. Two natural water sources are always available. Helpers use the same round budget as predators.\n\n"
                     "3  RELEASE, THEN RELAX\nOnce released, the flock makes every decision. Watch a short field-gate conversation while the battle is calculated, then play, pause, speed up or scrub the complete replay. No mid-battle commands.\n\n"
                     "4  EVERY CREATURE HAS NEEDS\nVision and intelligence guide the hunt. Single attackers chase individuals; area attackers seek clusters. Full animals retreat and poop. Thirsty ones seek water. Blue above a token shows thirst; green below shows fullness; purple sides show special charge.\n\n"
                     "5  PROTECT THE PLANTS\nEach plant has 24 leaves in three staggered rings. Locusts must spend a full turn feeding to damage a leaf. Only one locust occupies a leaf at a time; it moves after a bite. Once the leaves are gone, the stalk is vulnerable.\n\n"
                     "6  GROW BETWEEN BATTLES\nEach eaten locust earns manure, even in a defeat. Victories add a plant-survival bonus. Spend it in the upgrade grove: unlock four new species, improve three stat branches, learn specials, and shorten bathroom and drinking breaks. Max all three branches to open Eating machine.\n\n"
-                    "7  TWO WAYS TO PLAY\nCampaign increases swarm size and pressure after each victory. Sandbox lets you tune the plant grid, locust count and seed. A round ends when all introduced locusts are eaten or the turn limit is reached. Clear the swarm with at least one plant left to win. Score compares turns taken and plants still standing.\n\n"
-                    "Replay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
+                    "7  TWO WAYS TO PLAY\nCampaign increases swarm size and pressure after each victory. Sandbox lets you tune the plant grid, locust count and seed. A round ends when all introduced locusts are eaten or the turn limit is reached. Clear the swarm with at least 40% of the plants left to pass. Save 40%, 60% or 80% for a bronze, silver or gold medal. Below 40%, retry the same field. Score compares turns taken and plants still standing.\n\n"
+                    "Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
         text.configure(state="disabled")
         self._button(win, "Back to the field", win.destroy, True).pack(anchor="e", padx=27, pady=20)
 

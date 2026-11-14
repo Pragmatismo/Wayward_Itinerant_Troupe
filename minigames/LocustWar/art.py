@@ -9,7 +9,9 @@ from collections import OrderedDict
 from pathlib import Path
 import math
 import random
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageTk
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageTk
+from .navigation import PADDING
+from .replay import along_path
 
 HERE = Path(__file__).resolve().parent
 RESAMPLE = Image.Resampling.LANCZOS
@@ -75,6 +77,10 @@ def _procedural(kind, level=1):
         d.rounded_rectangle((39,73,123,111),radius=18,fill='#a97b4e',outline='#d0ad70',width=3)
         d.ellipse((58,52,107,90),fill='#b88b57',outline='#d9b877',width=3)
         d.polygon([(72,58),(90,27),(100,62)],fill='#b88b57')
+    elif kind == 'droplet':
+        d.polygon([(80,16),(32,91),(128,91)], fill='#308dc5')
+        d.ellipse((30,59,130,145), fill='#308dc5', outline='#a2d9f1', width=5)
+        d.arc((46,78,106,130), 35, 120, fill='#d0eff9', width=7)
     return im
 
 
@@ -95,13 +101,14 @@ class Assets:
             'water5':_trim(water.crop((1080,687,1448,987))),
         })
         self.cache = OrderedDict()
+        self.ui_cache = {}  # Keep widget icons alive while transient zoom sprites rotate through the LRU.
         self.plant_cache = OrderedDict()
         self.background_cache = OrderedDict()
 
     def source(self, kind):
         if kind in self.sources:return self.sources[kind]
         if kind == 'water':return self.sources['water1']
-        for prefix in ('catapult','caller','manure','poop'):
+        for prefix in ('catapult','caller','manure','poop','droplet'):
             if kind.startswith(prefix):
                 suffix=kind[len(prefix):]
                 self.sources[kind]=_procedural(prefix,int(suffix) if suffix.isdigit() else 1)
@@ -113,13 +120,18 @@ class Assets:
         size=(int(size),int(size)) if isinstance(size,(int,float)) else tuple(map(int,size))
         size=tuple(max(1,n) for n in size)
         key=(kind,size)
+        if key in self.ui_cache:
+            return self.ui_cache[key]
         if key not in self.cache:
             src=self.source(kind); im=src.copy(); im.thumbnail(size,RESAMPLE)
             tile=Image.new('RGBA',size);tile.alpha_composite(im,((size[0]-im.width)//2,(size[1]-im.height)//2))
             self.cache[key]=ImageTk.PhotoImage(tile,master=self.root)
             if len(self.cache)>256:self.cache.popitem(last=False)
         self.cache.move_to_end(key)
-        return self.cache[key]
+        photo = self.cache[key]
+        if kind in (*TOKEN_FILES, 'water', 'catapult', 'caller', 'manure', 'poop', 'droplet') and size in ((15,15),(27,27),(43,43),(54,54),(72,72),(110,110)):
+            self.ui_cache[key] = photo
+        return photo
 
     def faded_photo(self, kind, size, opacity):
         """Quantized opacity keeps ephemeral effects from growing the cache."""
@@ -141,7 +153,7 @@ class Assets:
             leaf=self.leaves[3-min(3,health)].resize((width,length),RESAMPLE)
             if layer:leaf=ImageEnhance.Brightness(leaf).enhance((1,2/3,4/9)[layer])
             ray=Image.new('RGBA',(size,size));ray.alpha_composite(leaf,(center-width//2,center-length))
-            ray=ray.rotate(-(n*45+layer*22.5),resample=Image.Resampling.BICUBIC,center=(center,center))
+            ray=ray.rotate(-(n*45+layer*22.5+90),resample=Image.Resampling.BICUBIC,center=(center,center))
             image.alpha_composite(ray)
         return image
 
@@ -152,13 +164,16 @@ class Assets:
         occupants=tuple(sorted(occupants))
         key=(size,states,bool(stalk),occupants)
         if key not in self.plant_cache:
+            display_size = size
+            size *= 2  # Compose leaves at 2x, then antialias down to display size.
+            occupants = tuple((index, badge * 2) for index, badge in occupants)
             image=Image.new('RGBA',(size,size))
             for layer in (2,1,0):
                 image.alpha_composite(self._leaf_layer(size,layer,states))
                 for index,badge_size in occupants:
                     if min(2,int(index)//8)!=layer:continue
-                    angle=math.radians((int(index)%8)*45+layer*22.5-90)
-                    radius=size*(.13,.23,.34)[layer]
+                    angle=math.radians((int(index)%8)*45+layer*22.5)
+                    radius=size*(.13,.23,.34)[layer]/.94
                     loc=self.sources['locust'].copy();loc.thumbnail((badge_size,badge_size),RESAMPLE)
                     pos=(int(size/2+math.cos(angle)*radius-loc.width/2),int(size/2+math.sin(angle)*radius-loc.height/2))
                     image.alpha_composite(loc,pos)
@@ -169,10 +184,21 @@ class Assets:
                 if int(index)!=24:continue
                 loc=self.sources['locust'].copy();loc.thumbnail((badge_size,badge_size),RESAMPLE)
                 image.alpha_composite(loc,((size-loc.width)//2,(size-loc.height)//2))
-            self.plant_cache[key]=ImageTk.PhotoImage(image,master=self.root)
+            self.plant_cache[key]=ImageTk.PhotoImage(image.resize((display_size,display_size),RESAMPLE),master=self.root)
             if len(self.plant_cache)>240:self.plant_cache.popitem(last=False)
         self.plant_cache.move_to_end(key)
         return self.plant_cache[key]
+
+    def eaten_photo(self, size, red, opacity=1.):
+        step = max(0, min(15, round(opacity * 15)))
+        kind = f'eaten_{"red" if red else "black"}_{step}'
+        if kind not in self.sources:
+            original = self.sources['locust']
+            gray = ImageOps.grayscale(original)
+            tinted = ImageOps.colorize(gray, '#760000' if red else '#000000', '#ff4c3c' if red else '#151815').convert('RGBA')
+            tinted.putalpha(original.getchannel('A').point(lambda a: round(a * step / 15)))
+            self.sources[kind] = tinted
+        return self.photo(kind, size)
 
     def ground(self, width, height):
         key=(max(1,int(width)),max(1,int(height)))
@@ -188,130 +214,261 @@ class Assets:
         return self.background_cache[key]
 
 
+
+
+def water_jet_span(age, duration=3):
+    """Grow, hold the entire jet, then retract from the turret end."""
+    if age < 0 or age >= duration:
+        return 1., 1., 0.
+    end = min(1., age / .4)
+    start = max(0., (age - 1.25) / max(.01, duration - 1.25))
+    return start, end, min(1., (duration - age) / .6)
+
+
 class FieldRenderer:
-    """Draw a replay frame or editable deployment board on a Tk canvas."""
+    """Native-resolution sprites on a zoomable, scrollable world canvas."""
     def __init__(self, canvas, assets):
-        self.canvas=canvas;self.assets=assets;self.refs=[];self.layout={}
+        self.canvas, self.assets = canvas, assets
+        self.refs, self.layout = [], {}
+        self.zoom = None  # None fits the complete field. 100% = 96px per plant.
 
-    def _image(self,x,y,image):
-        self.refs.append(image);self.canvas.create_image(x,y,image=image)
+    def _image(self, x, y, image):
+        self.refs.append(image)
+        self.canvas.create_image(x, y, image=image)
 
-    def to_canvas(self,x,y):
-        b=self.layout
-        return b['left']+x*b['cell'],b['top']+y*b['cell']
+    def to_canvas(self, x, y):
+        b = self.layout
+        return b['left'] + x * b['cell'], b['top'] + y * b['cell']
 
-    def hit_test(self,event_x,event_y):
-        if not self.layout:return None
-        b=self.layout;x,y=event_x,event_y
-        if b['top']<=y<b['bottom']:
-            lane=min(b['rows']-1,int((y-b['top'])/b['cell']))
-            if b['deploy_left']<=x<b['deploy_right']:
-                column=int((x-b['deploy_left'])/b['deploy_width'])
-                return {'area':'deployment','row':2-min(2,column),'lane':lane}
-            if b['left']<=x<b['right']:
-                return {'area':'field','x':(x-b['left'])/b['cell'],'y':(y-b['top'])/b['cell']}
+    def _on_screen(self, x, y, radius):
+        c = self.canvas
+        return (x+radius >= c.canvasx(0) and x-radius <= c.canvasx(0)+c.winfo_width()
+                and y+radius >= c.canvasy(0) and y-radius <= c.canvasy(0)+c.winfo_height())
+
+    def hit_test(self, event_x, event_y):
+        if not self.layout:
+            return None
+        b = self.layout
+        x, y = self.canvas.canvasx(event_x), self.canvas.canvasy(event_y)
+        if b['top'] <= y < b['bottom']:
+            if b['deploy_left'] <= x < b['deploy_right']:
+                offset = (y - b['top']) / b['cell']
+                # Exactly rows-1 gaps, never the top or bottom plant corners.
+                if not .5 <= offset < b['rows'] - .5:
+                    return None
+                lane = min(b['rows'] - 2, max(0, round(offset) - 1))
+                column = int((x - b['deploy_left']) / b['deploy_width'])
+                return {'area': 'deployment', 'row': 2 - min(2, column), 'lane': lane}
+            if b['left'] - PADDING * b['cell'] <= x < b['right'] + PADDING * b['cell']:
+                wx, wy = (x - b['left']) / b['cell'], (y - b['top']) / b['cell']
+                return {'area': 'apparatus' if wx < 0 else 'field', 'x': wx, 'y': wy}
         return None
 
-    def draw(self,frame,rows,cols,placements=None,apparatus=None,selected=None,placement_mode=True):
-        c=self.canvas;c.delete('all');self.refs=[]
-        width=max(300,c.winfo_width());height=max(250,c.winfo_height())
-        rows=max(1,int(rows));cols=max(1,int(cols))
-        deploy_width=max(24,min(40,(width-190)/18)); deploy_space=deploy_width*3
-        available_w=width-deploy_space-74;available_h=height-103
-        cell=max(13,min(available_w/cols,available_h/rows))
-        field_w,field_h=cols*cell,rows*cell
-        left=deploy_space+30+(available_w-field_w)/2;top=49+(available_h-field_h)/2
-        right,bottom=left+field_w,top+field_h
-        deploy_right=left-13;deploy_left=deploy_right-deploy_space
-        self.layout=dict(left=left,top=top,right=right,bottom=bottom,cell=cell,rows=rows,cols=cols,
-                         deploy_left=deploy_left,deploy_right=deploy_right,deploy_width=deploy_width)
-        c.configure(bg='#1a2d24',highlightthickness=0)
-        # Header and deployment staging lanes.
-        c.create_text(deploy_left,16,text='DEPLOYMENT',anchor='w',fill='#a3b49f',font=('DejaVu Sans',8,'bold'))
-        c.create_text(left,16,text=f'THE CABBAGE PATCH  /  {rows} × {cols}',anchor='w',fill='#c9d1ba',font=('DejaVu Sans',8,'bold'))
+    def draw(self, frame, rows, cols, placements=None, apparatus=None, selected=None, placement_mode=True):
+        c = self.canvas
+        c.delete('all')
+        self.refs = []
+        viewport_w, viewport_h = max(300, c.winfo_width()), max(220, c.winfo_height())
+        fit = max(12, min((viewport_w - 155) / (cols + 2 * PADDING), (viewport_h - 95) / rows))
+        cell = fit if self.zoom is None else 96 * self.zoom
+        deploy_width = max(24, min(78, cell * .38))
+        deploy_space = deploy_width * 3
+        world_w = max(viewport_w, (cols + 2 * PADDING) * cell + deploy_space + 60)
+        world_h = max(viewport_h, rows * cell + 95)
+        left = deploy_space + 25 + PADDING * cell + max(0, (world_w - deploy_space - (cols + 2 * PADDING) * cell - 55) / 2)
+        top = 45 + max(0, (world_h - 95 - rows * cell) / 2)
+        right, bottom = left + cols * cell, top + rows * cell
+        deploy_right = left - PADDING * cell - 10
+        deploy_left = deploy_right - deploy_space
+        self.layout = dict(left=left, top=top, right=right, bottom=bottom, cell=cell, rows=rows, cols=cols,
+                           deploy_left=deploy_left, deploy_right=deploy_right, deploy_width=deploy_width,
+                           world_width=world_w, world_height=world_h)
+        c.configure(bg='#1a2d24', scrollregion=(0, 0, world_w, world_h), highlightthickness=0)
+        c.create_text(deploy_left, 15, text='DEPLOYMENT', anchor='w', fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
+        c.create_text(left, 15, text=f'THE CABBAGE PATCH  /  {rows} × {cols}', anchor='w', fill='#c9d1ba', font=('DejaVu Sans', 8, 'bold'))
         for column in range(3):
-            x1=deploy_left+column*deploy_width
-            c.create_rectangle(x1+2,top,x1+deploy_width-2,bottom,fill=('#243c2e','#2a4332','#304c38')[column],outline='#3c5140',dash=(2,5))
-            c.create_text(x1+deploy_width/2,top-17,text=('T10','T05','T01')[column],fill='#9aaa8b',font=('DejaVu Sans',8,'bold'))
-            for lane in range(rows):
-                cy=top+(lane+.5)*cell
-                c.create_oval(x1+deploy_width/2-2,cy-2,x1+deploy_width/2+2,cy+2,fill='#69785b',outline='')
-                if lane and cell>23:c.create_line(x1+4,top+lane*cell,x1+deploy_width-4,top+lane*cell,fill='#3b4c38')
-        c.create_text((deploy_left+deploy_right)/2,bottom+19,text='STAGGERED RELEASE  →',fill='#86987c',font=('DejaVu Sans',7,'bold'))
-        # A raised, subtly textured muddy plot.
-        c.create_rectangle(left-5,top-5,right+5,bottom+5,fill='#9a8654',outline='#b29c67',width=1)
-        self._image((left+right)/2,(top+bottom)/2,self.assets.ground(round(field_w),round(field_h)))
+            x1 = deploy_left + column * deploy_width
+            c.create_rectangle(x1+2, top+.5*cell, x1+deploy_width-2, bottom-.5*cell,
+                               fill=('#243c2e', '#2a4332', '#304c38')[column], outline='#3c5140', dash=(2, 5))
+            c.create_text(x1+deploy_width/2, top-14, text=('T10', 'T05', 'T01')[column], fill='#a3b49f', font=('DejaVu Sans', 8, 'bold'))
+            for lane in range(rows - 1):
+                y = top + (lane+1) * cell
+                c.create_oval(x1+deploy_width/2-3, y-3, x1+deploy_width/2+3, y+3, fill='#94a477', outline='')
+                if cell > 25:
+                    c.create_line(x1+4, y+cell/2, x1+deploy_width-4, y+cell/2, fill='#3b4c38')
+        # Soil includes a clear leaf-length apron on both sides of the crop.
+        soil_left, soil_right = left-PADDING*cell, right+PADDING*cell
+        c.create_rectangle(soil_left-4, top-4, soil_right+4, bottom+4, fill='#9a8654', outline='#b29c67')
+        self._image((soil_left+soil_right)/2, (top+bottom)/2, self.assets.ground(round(soil_right-soil_left), round(bottom-top)))
         for i in range(cols+1):
-            x=left+i*cell;c.create_line(x,top,x,bottom,fill='#7d6948')
+            c.create_line(left+i*cell, top, left+i*cell, bottom, fill='#7d6948')
         for i in range(rows+1):
-            y=top+i*cell;c.create_line(left,y,right,y,fill='#7d6948')
-        # Spawn points, with directional chevrons.
-        c.create_text(right+16,(top+bottom)/2,text='L\nO\nC\nU\nS\nT\nS',fill='#c1a270',font=('DejaVu Sans',7,'bold'))
-        for y in (top+cell*.5,(top+bottom)/2,bottom-cell*.5):
-            c.create_polygon(right+2,y,right+10,y-4,right+10,y+4,fill='#d2ad6c',outline='')
-        # Default natural water sources always exist independently of apparatus.
-        for px,py in ((-.18,.45),(-.18,rows-.45)):
-            x,y=self.to_canvas(px,py);pond_w=max(5,min(16,cell*.16));pond_h=max(3,min(8,cell*.08))
-            c.create_oval(x-pond_w,y-pond_h,x+pond_w,y+pond_h,fill='#25494d',outline='#8fa8a0',width=2)
-            c.create_arc(x-pond_w*.7,y-pond_h*.6,x+pond_w*.7,y+pond_h*.6,start=15,extent=150,style='arc',outline='#72a5aa',width=2)
-        # Collect locusts by occupied plant leaf for correct layer ordering.
-        frame=frame or {}; plants=frame.get('plants')
-        if plants is None:
-            plants=[dict(id=r*cols+q,x=q+.5,y=r+.5,leaves=[3]*24,stalk=True) for r in range(rows) for q in range(cols)]
-        feeders={};free_locusts=[];locust_size=max(10,min(18,round(cell*.23)))
-        for loc in frame.get('locusts',[]):
-            leaf=loc.get('leaf')
-            if isinstance(leaf,(tuple,list)) and len(leaf)>=2:
-                feeders.setdefault(leaf[0],[]).append((leaf[1],locust_size))
-            elif isinstance(leaf,dict):
-                pid=leaf.get('plant',leaf.get('plant_id'));idx=leaf.get('index',leaf.get('leaf',0))
-                feeders.setdefault(pid,[]).append((idx,locust_size))
-            else:free_locusts.append(loc)
-        plant_size=round(cell*.94)
-        for plant in plants:
-            x,y=self.to_canvas(plant['x'],plant['y']);leaves=plant.get('leaves',[3]*24)
-            stalk=plant.get('stalk',True)
-            if stalk or any(leaves):
-                photo=self.assets.plant(plant_size,leaves,stalk,feeders.get(plant.get('id'),()))
-                self._image(x,y,photo)
+            c.create_line(left, top+i*cell, right, top+i*cell, fill='#7d6948')
+        c.create_text(soil_left+PADDING*cell/2, bottom+15, text='HELPERS', fill='#b3c2a4', font=('DejaVu Sans', 7))
+        c.create_text(soil_right-PADDING*cell/2, bottom+15, text='ARRIVAL', fill='#b3c2a4', font=('DejaVu Sans', 7))
+        for y in (top+.5*cell, (top+bottom)/2, bottom-.5*cell):
+            c.create_polygon(soil_right+3, y, soil_right+12, y-4, soil_right+12, y+4, fill='#d2ad6c')
+        for px, py in ((-PADDING/2, .45), (-PADDING/2, rows-.45)):
+            x, y = self.to_canvas(px, py)
+            pw, ph = max(5, cell*.14), max(3, cell*.065)
+            c.create_oval(x-pw, y-ph, x+pw, y+ph, fill='#25494d', outline='#8fa8a0', width=2)
+        frame = frame or {}
+        plants = frame.get('plants') or [dict(id=r*cols+q, x=q+.5, y=r+.5, leaves=[3]*24, stalk=True) for r in range(rows) for q in range(cols)]
+        feeders, free_locusts = {}, []
+        locust_size = max(10, round(cell*.23))
+        for locust in frame.get('locusts', []):
+            leaf = locust.get('leaf')
+            if isinstance(leaf, (list, tuple)) and len(leaf) == 2:
+                feeders.setdefault(leaf[0], []).append((leaf[1], locust_size))
             else:
-                c.create_oval(x-4,y-2,x+4,y+2,fill='#483b2e',outline='')
-        # Apparatus sits on top of soil and below animals.
-        for item in frame.get('apparatus',apparatus or []):
-            x,y=self.to_canvas(item.get('x',.12),item.get('y',.5))
-            kind=item.get('kind','water');level=int(item.get('level',1));size=max(18,min(43,round(cell*.55)))
-            c.create_oval(x-size*.53,y-size*.35,x+size*.53,y+size*.53,fill='#4c462f',outline='')
-            self._image(x,y,self.assets.photo(kind+str(level),size))
-            c.create_text(x+size*.39,y+size*.37,text=str(level),fill='#f3e5be',font=('DejaVu Sans',7,'bold'))
-        for loc in free_locusts:
-            x,y=self.to_canvas(loc['x'],loc['y']);self._image(x,y,self.assets.photo('locust',locust_size))
-        # Deployment previews can be overwritten by replay units once Play is pressed.
+                free_locusts.append(locust)
+        for plant in plants:
+            x, y = self.to_canvas(plant['x'], plant['y'])
+            if not self._on_screen(x, y, cell*.55):
+                continue
+            if plant.get('stalk', True) or any(plant['leaves']):
+                self._image(x, y, self.assets.plant(round(cell*.94), plant['leaves'], plant.get('stalk', True), feeders.get(plant['id'], ())))
+            else:
+                c.create_oval(x-4, y-2, x+4, y+2, fill='#483b2e', outline='')
+        for item in frame.get('apparatus', apparatus or []):
+            x, y = self.to_canvas(item['x'], item['y'])
+            size = max(18, round(cell*.43))
+            self._image(x, y, self.assets.photo(item['kind']+str(item['level']), size))
+            c.create_text(x+size*.4, y+size*.4, text=str(item['level']), fill='#f3e5be', font=('DejaVu Sans', 8, 'bold'))
+        self._overlay(frame)
+        for locust in free_locusts:
+            self._image(*self.to_canvas(locust['x'], locust['y']), self.assets.photo('locust', locust_size))
+        # Dying insects are separate visual effects, never live/prey entities.
+        for effect in frame.get('effects', []):
+            if effect['kind'] == 'eaten':
+                self._effect(effect, frame)
         if placement_mode:
             for placed in placements or []:
-                row=int(placed.get('row',0));lane=int(placed.get('lane',0));x=deploy_left+(2-row+.5)*deploy_width;y=top+(lane+.5)*cell
-                sz=max(18,min(35,round(min(cell*.6,deploy_width*.88))))
-                c.create_oval(x-sz/2-2,y-sz/2-2,x+sz/2+2,y+sz/2+2,fill='#d7b269',outline='')
-                self._image(x,y,self.assets.photo(placed['kind'],sz))
-        for unit in frame.get('units',[]):
-            if unit.get('status') in ('waiting','reserve','queued'):
-                row=int(unit.get('row',max(0,min(2,round(abs(unit.get('x',-.22))/.22)-1))))
-                x=deploy_left+(2-row+.5)*deploy_width
-                y=top+float(unit.get('y',.5))*cell
-                size=max(18,min(35,round(min(cell*.6,deploy_width*.88))))
-                self._image(x,y,self.assets.photo(unit['kind'],size))
+                x = deploy_left+(2-placed['row']+.5)*deploy_width
+                y = top+(placed['lane']+1)*cell
+                size = max(18, round(min(cell*.6, deploy_width*.88)))
+                c.create_oval(x-size/2-2, y-size/2-2, x+size/2+2, y+size/2+2, fill='#d7b269', outline='')
+                self._image(x, y, self.assets.photo(placed['kind'], size))
+        for unit in frame.get('units', []):
+            x, y = self.to_canvas(unit['x'], unit['y'])
+            size = max(21, round(cell*.50))
+            if unit.get('status') == 'waiting':
+                x = deploy_left+(2-unit.get('row', 0)+.5)*deploy_width
+                size = max(18, round(min(cell*.6, deploy_width*.88)))
+            if not self._on_screen(x, y, size):
                 continue
-            x,y=self.to_canvas(unit['x'],unit['y'])
-            size=max(21,min(43,round(cell*.54)))
-            self._image(x,y,self.assets.photo(unit['kind'],size))
-            self._meters(x,y,size,unit)
-        for effect in frame.get('effects',[]):self._effect(effect,cell)
-        # Footer is also the placement/replay legend.
-        text='SELECT A UNIT, THEN CLICK A STAGING SLOT.  •  APPARATUS GOES ON THE LEFT EDGE.' if placement_mode else 'WHITE → BLUE  THIRST     WHITE → GREEN  FULLNESS     WHITE → PURPLE  SPECIALS'
-        if width<720:
-            text='CLICK STAGING SLOTS TO DEPLOY  ·  CLICK FIELD EDGE FOR ITEMS' if placement_mode else 'TOP: THIRST   BOTTOM: FULLNESS   SIDES: SPECIALS'
-        c.create_text(left,bottom+35,text=text,anchor='w',fill='#91a184',font=('DejaVu Sans',7))
+            self._image(x, y, self.assets.photo(unit['kind'], size))
+            if unit.get('status') != 'waiting':
+                self._meters(x, y, size, unit)
+        for effect in frame.get('effects', []):
+            if effect['kind'] != 'eaten':
+                self._effect(effect, frame)
         return self.layout
 
+    def _overlay(self, frame):
+        """Real alpha overlays, cropped to the visible viewport, in one layer."""
+        c, cell = self.canvas, self.layout['cell']
+        ox, oy = c.canvasx(0), c.canvasy(0)
+        width, height = max(1, c.winfo_width()), max(1, c.winfo_height())
+        overlay = Image.new('RGBA', (width, height))
+        draw = ImageDraw.Draw(overlay)
+        time = frame.get('render_time', frame.get('turn', 0))
+        used = False
+        def point(p):
+            x, y = self.to_canvas(*p)
+            return x-ox, y-oy
+        for effect in frame.get('effects', []):
+            age = time-effect.get('born', 0)+1
+            duration = effect.get('duration', 4)
+            if age < 0 or age >= duration:
+                continue
+            kind = effect['kind']
+            if kind == 'water_jet':
+                start, end, opacity = water_jet_span(age, duration)
+                a, b = point((effect['x'], effect['y'])), point((effect['tx'], effect['ty']))
+                for i in range(24):
+                    low, high = max(start, i/24), min(end, (i+1)/24)
+                    if high > low:
+                        p = (a[0]+(b[0]-a[0])*low, a[1]+(b[1]-a[1])*low)
+                        q = (a[0]+(b[0]-a[0])*high, a[1]+(b[1]-a[1])*high)
+                        draw.line((p, q), fill=(43, 157, 242, round(255*opacity)), width=max(3, round(cell*.045)))
+                used = True
+                continue
+            if kind not in ('skill', 'launch', 'sweep', 'murmuration'):
+                continue
+            path = effect.get('path', [[effect['x'], effect['y']]])
+            path = [point(p) for p in path]
+            radius = effect.get('radius', .3)*cell
+            fade = min(1., age/.2)*max(0., 1-age/duration)
+            color = (126, 198, 239) if effect.get('special') == 'Sentry Stance' else (240, 194, 95)
+            fill = (*color, round(66*fade))
+            if effect.get('shape') == 'corridor' and len(path) > 1:
+                # The footprint reveals outward from the movement's origin.
+                reveal = min(1., age/.65)
+                previous = along_path(path, 0)
+                for i in range(1, 25):
+                    progress = min(reveal, i/24)
+                    current = along_path(path, progress)
+                    draw.line((previous, current), fill=fill, width=max(2, round(radius*2)))
+                    previous = current
+                    if i/24 >= reveal:
+                        break
+                if effect.get('rapid') or kind in ('sweep', 'murmuration'):
+                    head = min(1., age/.85)
+                    previous = along_path(path, 0)
+                    for i in range(1, 33):
+                        progress = min(head, i/32)
+                        current = along_path(path, progress)
+                        # The oldest section (the origin) disappears first.
+                        alpha = max(0., min(1., 1-(age-progress*.85)/1.6))
+                        draw.line((previous, current), fill=(217, 207, 246, round(105*alpha)), width=max(2, round(cell*.055)))
+                        previous = current
+                        if i/32 >= head:
+                            break
+            else:
+                x, y = point((effect['x'], effect['y']))
+                radius *= min(1., max(.05, age/.5))
+                box = (x-radius, y-radius, x+radius, y+radius)
+                if effect.get('shape') == 'semicircle':
+                    fx, fy = effect.get('facing', (1, 0))
+                    angle = math.degrees(math.atan2(fy, fx))
+                    draw.pieslice(box, angle-90, angle+90, fill=fill, outline=(*color, round(140*fade)), width=2)
+                else:
+                    draw.ellipse(box, fill=fill, outline=(*color, round(140*fade)), width=2)
+            used = True
+        if used:
+            self._image(ox+width/2, oy+height/2, ImageTk.PhotoImage(overlay, master=self.assets.root))
+
+    def _effect(self, effect, frame):
+        cell = self.layout['cell']
+        age = frame.get('render_time', frame.get('turn', 0))-effect.get('born', 0)+1
+        duration = effect.get('duration', 4)
+        if not 0 <= age < duration:
+            return
+        x, y = self.to_canvas(effect['x'], effect['y'])
+        kind = effect['kind']
+        if kind == 'eaten':
+            size = max(10, round(cell*.23))
+            if age < effect.get('eat_at', .55):
+                photo = self.assets.photo('locust', size)
+            else:
+                red = age <= 1.05
+                opacity = 1. if red else max(0., 1-(age-1)/(duration-1))
+                photo = self.assets.eaten_photo(size, red, opacity)
+            self._image(x, y, photo)
+        elif kind == 'poop':
+            self._image(x, y, self.assets.faded_photo('poop', max(10, round(cell*.23)), 1-age/duration))
+        elif kind == 'water':
+            self._image(x, y-9, self.assets.faded_photo('droplet', max(10, round(cell*.18)), 1-age/duration))
+        elif kind in ('call', 'reinforcement'):
+            self.canvas.create_text(x, y, text='♪', fill='#d3dd98', font=('DejaVu Sans', 17, 'bold'))
+        if kind in ('sweep', 'murmuration') and age <= 1:
+            point = along_path(effect.get('path', [[effect['x'], effect['y']]]), min(1., age/.85))
+            self._image(*self.to_canvas(*point), self.assets.photo('starling', max(15, round(cell*.35))))
+        if effect.get('special') and effect.get('label', True) and age < 2:
+            color = _blend('#f0d691', '#667254', age/2)
+            self.canvas.create_text(x, y-max(15, cell*.4), text=effect['special'], fill=color,
+                                    font=('DejaVu Sans', 8, 'bold'), tags='skill_label')
     def _meters(self,x,y,size,unit):
         c=self.canvas;r=size/2+3
         thirst=float(unit.get('thirst_ratio',0));full=float(unit.get('fullness_ratio',0))
@@ -323,18 +480,3 @@ class FieldRenderer:
         if status in ('drinking','pooping','stunned','sun_bake','baking'):
             labels={'drinking':'DRINK','pooping':'POOP','stunned':'STUN','sun_bake':'BAKE','baking':'BAKE'}
             c.create_text(x,y+r+8,text=labels.get(status,status.upper()),fill='#efdaa5',font=('DejaVu Sans',6,'bold'))
-
-    def _effect(self,effect,cell):
-        x,y=self.to_canvas(effect.get('x',0),effect.get('y',0));c=self.canvas;kind=effect.get('kind','special')
-        if kind=='poop':
-            size=max(10,min(19,round(cell*.25)))
-            opacity=max(.15,min(1,float(effect.get('ttl',3))/3))
-            self._image(x,y,self.assets.faded_photo('poop',size,opacity));return
-        if kind in ('water','drink'):
-            c.create_line(x-9,y-7,x,y+3,x+9,y-7,fill='#96dbdf',width=2,smooth=True)
-        elif kind=='launch':
-            c.create_arc(x-14,y-27,x+14,y+7,start=0,extent=160,style='arc',outline='#f0cc74',width=2)
-        elif kind in ('call','reinforcement'):
-            c.create_text(x,y,text='♪',fill='#d3dd98',font=('DejaVu Sans',17,'bold'))
-        else:
-            radius=max(7,min(20,cell*.3));c.create_oval(x-radius,y-radius,x+radius,y+radius,outline='#e3cb7c' if kind!='stun' else '#c59add',width=2,dash=(3,3))
