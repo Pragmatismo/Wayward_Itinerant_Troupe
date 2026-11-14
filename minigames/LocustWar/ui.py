@@ -12,6 +12,7 @@ from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
 
 from .art import Assets, FieldRenderer, field_layout
+from .balance import BalanceSettings
 from .catalog import UNITS, APPARATUS, SPECIAL_DESCRIPTIONS
 from .progression import Profile, campaign_config
 from .simulation import BattleConfig, Simulation
@@ -87,6 +88,14 @@ class GameApp:
         root.minsize(1100, 760)
         root.configure(bg=BG)
         self.profile = Profile(profile_path)
+        self.balance_path = self.profile.save_path.with_suffix(".balance.json")
+        self.balance_load_error = None
+        try:
+            self.balance_settings = BalanceSettings.load(self.balance_path) if self.balance_path.exists() else BalanceSettings()
+        except ValueError as exc:
+            self.balance_settings = BalanceSettings()
+            self.balance_load_error = str(exc)
+        self.dev_window = None
         self.assets = Assets(root)
         self.mode = "campaign"
         self.level = self.profile.campaign_level
@@ -735,6 +744,7 @@ class GameApp:
         placements = [dict(p) for p in self.placements]
         apparatus = [dict(p) for p in self.apparatus]
         upgrades = json.loads(json.dumps(self.profile.upgrades))
+        balance = self.balance_settings.clone()
         run_id = self.run_id
         cancel = self.simulation_cancel = threading.Event()
         def progress(turn, spawned, alive):
@@ -743,7 +753,7 @@ class GameApp:
             self.events.put(("progress", (run_id, turn, spawned, alive)))
         def worker():
             try:
-                result = Simulation(config, placements, apparatus, upgrades).run(progress)
+                result = Simulation(config, placements, apparatus, upgrades, balance=balance).run(progress)
                 self.events.put(("result", (run_id, result)))
             except RenderCancelled:
                 return
@@ -1021,7 +1031,29 @@ class GameApp:
                 self.spawn_rate = max(1, min(12, self.locust_count // 35))
             self._refresh()
             win.destroy()
-        self._button(win, "Prepare field  →", apply, True).grid(row=9, column=0, columnspan=2, padx=25, pady=(0, 25), sticky="ew")
+        self._button(win, "Prepare field  →", apply, True).grid(row=9, column=0, columnspan=2, padx=25, pady=(0, 9), sticky="ew")
+        def dev_mode():
+            win.destroy()
+            self._open_dev_mode()
+        self._button(win, "Dev mode · Balance lab", dev_mode).grid(row=10, column=0, columnspan=2, padx=25, pady=(0, 22), sticky="ew")
+
+    def _open_dev_mode(self):
+        if self.state != "planning":
+            return
+        if self.dev_window and self.dev_window.winfo_exists():
+            self.dev_window.lift()
+            return
+        from .dev_mode import DevMode
+        self.dev_window = DevMode(self.root, self.assets, self.balance_settings,
+                                  self._apply_balance, self.balance_path, self.balance_load_error)
+
+    def _apply_balance(self, settings):
+        # Save first: failed writes leave both the session and old file intact.
+        settings.save(self.balance_path)
+        self.balance_settings = settings.clone()
+        self.balance_load_error = None
+        if self.lab and self.lab.winfo_exists():
+            self._lab_draw()
 
     def _open_lab(self, initial="guinea"):
         if self.state in ("calculating", "rendering"):
@@ -1101,8 +1133,8 @@ class GameApp:
         copy = tk.Frame(hero, bg=BG)
         copy.pack(side="left", fill="x", expand=True)
         self._label(copy, data["name"], 20, INK, True).pack(anchor="w")
-        stats = data["stats"]
-        self._label(copy, "  ·  ".join(f"{key[:3].upper()} {value}" for key, value in stats.items()), 8, MUTED).pack(anchor="w", pady=6)
+        stats = self.balance_settings.raw_stats(kind, self.profile.upgrades.get(kind))
+        self._label(copy, "  ·  ".join(f"{key[:3].upper()} {value:g}" for key, value in stats.items()), 8, MUTED).pack(anchor="w", pady=6)
         if kind not in self.profile.unlocked:
             self._label(self.lab_body, "A new ally for the field.", 16, INK, True).pack(anchor="w", pady=12)
             self._label(self.lab_body, data["role"], 12, MUTED).pack(anchor="w")
@@ -1114,9 +1146,11 @@ class GameApp:
         levels = self.profile.upgrades[kind]
         self._label(self.lab_body, "GROW YOUR STRENGTHS", 9, MUTED, True).pack(anchor="w", pady=(3, 6))
         for key, title, description in [("speed", "Speed", "Movement + reach"), ("appetite", "Appetite", "Consumption + capacity"), ("awareness", "Awareness", "Intelligence + vision")]:
-            self._upgrade_row(kind, key, f'{title}   {"●" * levels[key]}{"○" * (3 - levels[key])}', description + "  /  1.25× → 1.5× → 2×")
+            multipliers = " → ".join(f"{self.balance_settings.get(f'upgrade.{key}.{tier}'):g}×" for tier in (1, 2, 3))
+            self._upgrade_row(kind, key, f'{title}   {"●" * levels[key]}{"○" * (3 - levels[key])}', description + "  /  " + multipliers)
         all_max = all(levels[key] == 3 for key in ("speed", "appetite", "awareness"))
-        self._upgrade_row(kind, "machine", "Eating machine", "3× all stats · Opens when all three branches are complete", gate=all_max)
+        machine = self.balance_settings.get("upgrade.machine")
+        self._upgrade_row(kind, "machine", "Eating machine", f"{machine:g}× all stats · Opens when all three branches are complete", gate=all_max)
         self._label(self.lab_body, "SPECIAL ABILITIES  /  THREE TIERS EACH", 9, MUTED, True).pack(anchor="w", pady=(15, 5))
         for i, name in enumerate(data["specials"]):
             level = levels["specials"][i]
@@ -1183,5 +1217,7 @@ class GameApp:
     def _close(self):
         self.closing = True
         self.playing = False
+        if self.dev_window and self.dev_window.winfo_exists():
+            self.dev_window.close()
         self._discard_movie()
         self.root.destroy()

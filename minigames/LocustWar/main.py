@@ -38,6 +38,7 @@ def main():
             write_replay(args.export, cfg, result)
         summary = result_summary(result)
         summary.pop("animal_stats", None)
+        summary.pop("balance_snapshot", None)
         print(json.dumps(summary, indent=2))
         return
     try:

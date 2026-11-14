@@ -13,6 +13,7 @@ import random
 from typing import Callable
 
 from .catalog import UNITS, RESERVES
+from .balance import BalanceSettings, roll
 from .navigation import FLYING, PADDING, GroundNavigator, segment_distance
 from .replay import PackedFrames
 
@@ -46,6 +47,7 @@ class BattleResult:
     reason: str
     seed: int = 1
     animal_stats: list[dict] = field(default_factory=list)
+    balance_snapshot: dict = field(default_factory=dict)
 
     @property
     def saved_percent(self):
@@ -80,6 +82,7 @@ class Locust:
     leaf: tuple[int, int] | None = None
     stun: int = 0
     interrupted: bool = False
+    feeding: int = 0
 
 
 @dataclass
@@ -108,6 +111,8 @@ class Predator:
     airborne: bool = False
     route: list = field(default_factory=list)
     route_key: tuple | None = None
+    rolls: dict = field(default_factory=dict)
+    release_row: int = 0
 
 
 def _dist(a, b):
@@ -126,8 +131,12 @@ class Simulation:
     """One battle. Placements use zero-based release row and plant lane."""
 
     def __init__(self, config: BattleConfig, placements: list[dict],
-                 apparatus: list[dict], upgrades: dict | None = None):
+                 apparatus: list[dict], upgrades: dict | None = None,
+                 balance: BalanceSettings | None = None):
         self.config = config
+        # A battle owns its balance snapshot. Editing the developer panel while
+        # a worker is simulating cannot change a partially rendered replay.
+        self.balance = balance.clone() if balance is not None else BalanceSettings()
         self.rng = random.Random(config.seed)
         self.upgrades = copy.deepcopy(upgrades or {})
         self.turn = self.spawned = self.eaten = 0
@@ -160,7 +169,9 @@ class Simulation:
                 raise ValueError(f"Unknown predator: {kind}")
             row = int(_clamp(placement.get("row", 0), 0, 2))
             lane = _clamp(int(placement.get("lane", 0)), 0, config.rows - 2)
-            self._add_unit(kind, -PADDING - .22 - row * .3, lane + 1., (1, 5, 10)[row])
+            unit = self._add_unit(kind, -PADDING - .22 - row * .3, lane + 1.,
+                                  round(self.balance.get(f"release.{row}")))
+            unit.release_row = row
         # Every turn is retained; large battles compress snapshots independently.
         self.frame_stride = 1
         self._occupancy: dict[tuple[int, int], int] = {}
@@ -168,20 +179,7 @@ class Simulation:
     def _add_unit(self, kind, x, y, release):
         base_kind = RESERVES.get(kind, {}).get("base", kind)
         upgrade = dict(self.upgrades.get(base_kind, {})) if kind in UNITS else {}
-        stats = dict(UNITS[base_kind]["stats"])
-        multipliers = (1.0, 1.25, 1.5, 2.0)
-        for channel, names in (("speed", ("speed", "range")),
-                               ("appetite", ("consumption", "capacity")),
-                               ("awareness", ("intelligence", "vision"))):
-            multiplier = multipliers[int(_clamp(upgrade.get(channel, 0), 0, 3))]
-            for name in names:
-                stats[name] *= multiplier
-        # A persisted machine flag cannot bypass its three completed branches.
-        if upgrade.get("machine") and all(upgrade.get(k, 0) >= 3 for k in ("speed", "appetite", "awareness")):
-            stats = {k: v * 3 for k, v in stats.items()}
-        for key, factor in RESERVES.get(kind, {}).items():
-            if key in stats:
-                stats[key] *= factor
+        stats = self.balance.raw_stats(kind, upgrade)
         self.units.append(Predator(len(self.units), kind, x, y, release, stats, upgrade))
         self.statistics[self.units[-1].id] = {"id": self.units[-1].id, "kind": kind,
             "name": f'{UNITS[base_kind]["name"] if kind in UNITS else RESERVES[kind]["name"]} #{self.units[-1].id + 1}',
@@ -211,7 +209,8 @@ class Simulation:
             self._snapshot()
         return BattleResult(self.frames, self.turn, self.eaten,
                             sum(p.stalk for p in self.plants), len(self.plants),
-                            victory, reason, self.config.seed, copy.deepcopy(list(self.statistics.values())))
+                            victory, reason, self.config.seed, copy.deepcopy(list(self.statistics.values())),
+                            self.balance.to_dict())
 
     def _step(self):
         self.navigator.update(self.plants)
@@ -219,6 +218,7 @@ class Simulation:
             unit.motion = [(unit.x, unit.y)]
             unit.rapid = False
             unit.airborne = unit.kind in FLYING
+            unit.rolls.clear()
         for effect in self.effects:
             effect["ttl"] -= 1
         self.effects = [e for e in self.effects if e["ttl"] > 0]
@@ -231,7 +231,7 @@ class Simulation:
         self._apparatus_turn()
         for unit in self.units:
             if self.turn >= unit.release:
-                self._predator_turn(unit)
+                self._predator_turn(unit, reset_rolls=False)
         # Predators may remove occupants before their bites resolve.
         self._occupancy = {locust.leaf: locust.id for locust in self.locusts.values() if locust.leaf is not None}
         for locust in list(self.locusts.values()):
@@ -308,32 +308,74 @@ class Simulation:
         self._effect("eaten", locust.x, locust.y, 7, locust_id=locust.id,
                      unit_id=unit.id if unit else "flypast", path_distance=distance, eat_at=.55)
 
-    @staticmethod
-    def _stat(unit, name):
+    def _stat(self, unit, name):
         """Basking temporarily boosts every stat, once per accumulated sun turn."""
-        return unit.stats[name] * (1 + .12 * unit.bake if unit.buff else 1)
+        return unit.stats[name] * (1 + self.balance.get("behavior.bake_bonus") * unit.bake if unit.buff else 1)
 
     def _speed(self, unit):
-        return self._stat(unit, "speed") * .055
+        return self.balance.convert_stat("speed", self._stat(unit, "speed"))
 
     def _vision(self, unit):
-        return self._stat(unit, "vision") * .4 * (3 if unit.sentry else 1)
+        return self.balance.convert_stat("vision", self._stat(unit, "vision")) * (self.balance.get("behavior.sentry_vision") if unit.sentry else 1)
 
     def _range(self, unit):
-        return self._stat(unit, "range") * .075
+        return self.balance.convert_stat("range", self._stat(unit, "range"))
 
     def _capacity(self, unit):
-        return max(1, round(self._stat(unit, "capacity") * 3))
+        return self.balance.convert_stat("capacity", self._stat(unit, "capacity"))
 
     def _max_thirst(self, unit):
-        return self._stat(unit, "thirst") * 37.5
+        return self.balance.convert_stat("thirst", self._stat(unit, "thirst"))
+
+    def _roll(self, kind, metric, value):
+        return roll(value, self.balance.get(f"random.{kind}.{metric}", 0), self.rng)
+
+    def _turn_value(self, unit, metric, value):
+        """Roll a behavior once per creature turn, never during a UI query.
+
+        Movement, sensing and state thresholds stay consistent for the whole
+        turn even when a special asks for them several times. Attack reach and
+        quantity are separately rolled at the start of each attack.
+        """
+        if metric not in unit.rolls:
+            unit.rolls[metric] = self._roll(unit.kind, metric, value)
+        return unit.rolls[metric]
+
+    def _movement_speed(self, unit):
+        return self._turn_value(unit, "speed", self._speed(unit))
+
+    def _effective_capacity(self, unit):
+        unrounded = self._stat(unit, "capacity") * self.balance.get("base.capacity")
+        return max(1, round(self._turn_value(unit, "capacity", unrounded)))
+
+    def _attack_radius(self, unit):
+        reach = self._roll(unit.kind, "range", self._range(unit))
+        area = self._roll(unit.kind, "attack_area", self.balance.get(f"creature.{unit.kind}.attack_area"))
+        return reach * area
+
+    def _attack_quantity(self, unit, multiplier=1):
+        return max(0, round(self._roll(unit.kind, "consumption", self._stat(unit, "consumption") * multiplier)))
+
+    def _poop_duration(self, unit):
+        base = self.balance.get(f"creature.{unit.kind}.poop_turns") - int(unit.upgrades.get("poop", 0))
+        return max(1, round(self._roll(unit.kind, "poop", max(1, base))))
+
+    def _enter_pooping(self, unit):
+        unit.status = "pooping"
+        unit.timer = max(1, round(self.balance.get(f"creature.{unit.kind}.poop_pause")))
+
+    def _special_value(self, kind, index, name):
+        return self.balance.special_value(kind, index, name)
+
+    def _special_tier_value(self, kind, index, name, tier):
+        return self.balance.special_value(kind, index, name, tier)
 
     def _visible(self, unit, shared=True):
-        vision = self._vision(unit)
+        vision = self._turn_value(unit, "vision", self._vision(unit))
         fx, fy = unit.facing
         visible = [l for l in self.locusts.values()
                    if _dist(unit, l) <= vision
-                   and ((l.x - unit.x) * fx + (l.y - unit.y) * fy >= -.16)]
+                   and ((l.x - unit.x) * fx + (l.y - unit.y) * fy >= -self.balance.get("behavior.vision_rear_allowance"))]
         if unit.kind == "meerkat" and shared:
             # True communal sight, rather than a radius bonus or omniscience.
             found = {l.id: l for l in visible}
@@ -346,39 +388,44 @@ class Simulation:
     def _target(self, unit, visible):
         if not visible:
             return None
-        intelligence = self._stat(unit, "intelligence")
+        intelligence = self._turn_value(unit, "intelligence", self._stat(unit, "intelligence"))
         # Clever animals assess more of what is visible. Low intelligence can
         # overlook an optimal target, but never sees outside its vision.
-        sample_size = max(1, math.ceil(len(visible) * min(1, .15 + intelligence * .1)))
+        sample_size = max(1, math.ceil(len(visible) * min(1, self.balance.get("behavior.target_sample_base") + intelligence * self.balance.get("behavior.target_intelligence_factor"))))
         choices = self.rng.sample(visible, min(sample_size, len(visible)))
         if unit.kind in ("guinea", "chicken", "starling", "robin", "lark", "bat"):
             return min(choices, key=lambda l: _dist(unit, l))
-        radius = .22 + self._stat(unit, "consumption") * .035
+        radius = (self.balance.get("behavior.density_radius") + self._stat(unit, "consumption") * self.balance.get("behavior.density_consumption_factor")) * self.balance.get(f"creature.{unit.kind}.attack_area")
         return max(choices, key=lambda a: (sum(_dist(a, b) <= radius for b in visible), -_dist(unit, a)))
 
-    def _predator_turn(self, unit):
+    def _predator_turn(self, unit, reset_rolls=True):
+        if reset_rolls:
+            unit.rolls.clear()
         if unit.status == "waiting":
             unit.status = "active"
-        unit.thirst += self.rng.randint(1, 4)
+        unit.thirst += self._roll(unit.kind, "thirst_per_turn", self.balance.get(f"creature.{unit.kind}.thirst_per_turn"))
         unit.sentry = max(0, unit.sentry - 1)
         unit.buff = max(0, unit.buff - 1)
         unit.launch_cooldown = max(0, unit.launch_cooldown - 1)
         specials = list(unit.upgrades.get("specials", []))
         for i in range(3):
             tier = specials[i] if i < len(specials) else 0
-            if tier:
-                unit.charges[i] = min(1, unit.charges[i] + .035 + .012 * tier)
+            if tier and unit.kind in UNITS and i < len(UNITS[unit.kind]["specials"]):
+                unit.charges[i] = min(1, unit.charges[i] + self._special_value(unit.kind, i, "charge_base") + self._special_value(unit.kind, i, "charge_per_tier") * tier)
         if unit.status == "retreating":
-            self._move(unit, unit.x - 1, unit.y + self.rng.uniform(-.6, .6), self._speed(unit))
+            scatter = self.balance.get("behavior.poop_retreat_scatter")
+            self._move(unit, unit.x - 1, unit.y + self.rng.uniform(-scatter, scatter), self._movement_speed(unit))
             unit.timer -= 1
             if unit.timer <= 0:
-                unit.status = "pooping"
+                self._enter_pooping(unit)
             return
         if unit.status == "pooping":
-            unit.fullness = 0
-            unit.status = "active"
-            self._effect("poop", unit.x, unit.y, 6)
-            self._event(unit, "poop")
+            unit.timer -= 1
+            if unit.timer <= 0:
+                unit.fullness = 0
+                unit.status = "active"
+                self._effect("poop", unit.x, unit.y, 6)
+                self._event(unit, "poop")
             return
         if unit.status == "drinking":
             self._effect("water", unit.x, unit.y, 2)
@@ -391,16 +438,17 @@ class Simulation:
         if unit.status == "fetching water":
             self._fetch_water(unit)
             return
-        if unit.fullness >= self._capacity(unit):
+        if unit.fullness >= self._effective_capacity(unit):
             unit.status = "retreating"
-            unit.timer = max(1, 3 - int(unit.upgrades.get("poop", 0)))
+            unit.timer = self._poop_duration(unit)
             # This is the first of the up-to-three retreat turns.
-            self._move(unit, unit.x - 1, unit.y + self.rng.uniform(-.6, .6), self._speed(unit))
+            scatter = self.balance.get("behavior.poop_retreat_scatter")
+            self._move(unit, unit.x - 1, unit.y + self.rng.uniform(-scatter, scatter), self._movement_speed(unit))
             unit.timer -= 1
             if unit.timer <= 0:
-                unit.status = "pooping"
+                self._enter_pooping(unit)
             return
-        if unit.thirst > self._max_thirst(unit):
+        if unit.thirst > self._turn_value(unit, "thirst", self._max_thirst(unit)):
             unit.status = "fetching water"
             unit.water_target = self._choose_water(unit)
             self._fetch_water(unit)
@@ -411,7 +459,7 @@ class Simulation:
             return
         if target is not None:
             unit.bake = 0 if not unit.buff else unit.bake
-            self._move(unit, target.x, target.y, self._speed(unit))
+            self._move(unit, target.x, target.y, self._movement_speed(unit))
             self._attack(unit, target)
         else:
             self._search(unit)
@@ -420,7 +468,8 @@ class Simulation:
         waters = self.natural_water + [a for a in self.apparatus if a["kind"] == "water"]
         ordered = sorted(waters, key=lambda a: math.hypot(a["x"] - unit.x, a["y"] - unit.y))
         # Better intelligence raises the probability of the exact nearest bowl.
-        if self.rng.random() < min(.98, .3 + self._stat(unit, "intelligence") * .075):
+        intelligence = self._turn_value(unit, "intelligence", self._stat(unit, "intelligence"))
+        if self.rng.random() < min(self.balance.get("behavior.water_choice_max"), self.balance.get("behavior.water_choice_base") + intelligence * self.balance.get("behavior.water_choice_intelligence")):
             return ordered[0]
         return self.rng.choice(ordered[:min(3, len(ordered))])
 
@@ -429,27 +478,31 @@ class Simulation:
         unit.water_target = source
         distance = math.hypot(source["x"] - unit.x, source["y"] - unit.y)
         level = source["level"]
-        remote = level >= 4 and distance <= self.config.cols / 3
-        if remote or distance <= .16:
+        reach = self.config.cols * self.balance.get(f"water.{level}.range_fraction")
+        arrival = self.balance.get("behavior.water_arrival")
+        remote = reach > 0 and distance <= reach
+        if remote or distance <= arrival:
             self._begin_drink(unit, level)
             if remote:
                 self._effect("water_jet", source["x"], source["y"], 3,
                              tx=unit.x, ty=unit.y, unit_id=unit.id)
             return
-        self._move(unit, source["x"], source["y"], self._speed(unit))
-        if math.hypot(source["x"] - unit.x, source["y"] - unit.y) <= .16:
+        self._move(unit, source["x"], source["y"], self._movement_speed(unit))
+        if math.hypot(source["x"] - unit.x, source["y"] - unit.y) <= arrival:
             self._begin_drink(unit, level)
 
     def _begin_drink(self, unit, level):
         unit.status = "drinking"
-        unit.timer = max(1, (3 if level == 1 else 2 if level == 2 else 1)
-                         - int(unit.upgrades.get("drink", 0)))
+        # Creature duration is its natural three-turn bowl pace; apparatus
+        # scales that pace, then personal drinking upgrades remove turns.
+        duration = self.balance.drink_duration(unit.kind, level, int(unit.upgrades.get("drink", 0)))
+        unit.timer = max(1, round(self._roll(unit.kind, "drink", duration)))
         self._event(unit, "drink")
 
     def _attack(self, unit, target=None, multiplier=1, radius=None, quantity=None, forward=False):
-        radius = self._range(unit) if radius is None else radius
+        radius = self._attack_radius(unit) if radius is None else radius
         # Small contact allowance lets a beak reach the stalk from the core edge.
-        available = [l for l in self.locusts.values() if _dist(unit, l) <= radius + .04]
+        available = [l for l in self.locusts.values() if _dist(unit, l) <= radius + self.balance.get("behavior.attack_contact")]
         if forward:
             fx, fy = unit.facing
             available = [l for l in available if (l.x-unit.x)*fx+(l.y-unit.y)*fy >= 0]
@@ -457,24 +510,28 @@ class Simulation:
             available.sort(key=lambda l: _dist(l, target))
         else:
             available.sort(key=lambda l: _dist(unit, l))
-        count = max(1, round(self._stat(unit, "consumption") * multiplier)) if quantity is None else quantity
-        count = min(count, self._capacity(unit) - unit.fullness)
+        count = self._attack_quantity(unit, multiplier) if quantity is None else max(0, round(quantity))
+        count = min(count, self._effective_capacity(unit) - unit.fullness)
         for locust in available[:max(0, count)]:
             self._eat(locust, unit)
         return min(max(0, count), len(available))
 
-    def _chain_attack(self, unit, tier, radius):
-        chance = .95
-        for _ in range(3 + tier * 3):
+    def _chain_attack(self, unit, tier, radius, index=None, factor=1):
+        if index is None:
+            index = 1 if unit.kind == "chicken" else 0
+        chance = self._special_value(unit.kind, index, "continue_chance")
+        length = round(self._special_tier_value(unit.kind, index, "chain", tier) * factor)
+        decay = self._special_tier_value(unit.kind, index, "decay", tier)
+        for _ in range(max(0, length)):
             options = [l for l in self.locusts.values() if _dist(unit, l) <= radius]
-            if not options or unit.fullness >= self._capacity(unit):
+            if not options or unit.fullness >= self._effective_capacity(unit):
                 break
             target = min(options, key=lambda l: _dist(unit, l))
             self._move(unit, target.x, target.y, radius)
             self._attack(unit, target, radius=radius, quantity=1)
-            if self.rng.random() > chance:
+            if self.rng.random() >= min(1, chance):
                 break
-            chance *= .65 + .06 * tier
+            chance *= decay
 
     def _swept_attack(self, unit, path, radius, quantity):
         segments = list(zip(path, path[1:])) or [(path[0], path[0])]
@@ -494,112 +551,156 @@ class Simulation:
         prey.sort(key=arrival)
         prefix = max(0., sum(math.dist(a, b) for a, b in zip(unit.motion, unit.motion[1:]))
                      - sum(math.dist(a, b) for a, b in segments))
-        for locust in prey[:min(quantity, self._capacity(unit)-unit.fullness)]:
+        for locust in prey[:max(0, min(round(quantity), self._effective_capacity(unit)-unit.fullness))]:
             self._eat(locust, unit)
             self.effects[-1]["path_distance"] = prefix+arrival(locust)
 
     def _special_turn(self, unit, visible, target, tiers):
-        ready = [i for i in range(min(3, len(tiers))) if tiers[i] and unit.charges[i] >= 1]
+        if unit.kind not in UNITS:
+            return False
+        ready = [i for i in range(min(len(UNITS[unit.kind]["specials"]), len(tiers)))
+                 if tiers[i] and unit.charges[i] >= 1]
         for index in ready:
             tier = int(_clamp(tiers[index], 1, 3))
             used = False
             origin = unit.x, unit.y
             motion_start = max(0, len(unit.motion) - 1)
+            # One power roll is shared by every part of this activation; asking
+            # the preview for the same numbers never consumes the battle RNG.
+            factor = None
+            attack_radius_value = None
+            def attack_radius():
+                nonlocal attack_radius_value
+                if attack_radius_value is None:
+                    attack_radius_value = self._attack_radius(unit)
+                return attack_radius_value
+            def power():
+                nonlocal factor
+                if factor is None:
+                    factor = self._roll(unit.kind, f"special_{index}", 1.)
+                return factor
+            def value(name):
+                return self._special_value(unit.kind, index, name)
+            def tier_value(name):
+                return self._special_tier_value(unit.kind, index, name, tier)
             if unit.kind == "guinea":
                 if index == 0 and target:
-                    self._move(unit, target.x, target.y, self._speed(unit) * (2 + tier))
+                    self._move(unit, target.x, target.y, self._movement_speed(unit) * tier_value("distance") * power())
                     path = unit.motion[motion_start:]
-                    self._swept_attack(unit, path, .18+tier*.07, self._capacity(unit))
+                    self._swept_attack(unit, path, tier_value("radius") * power(),
+                                       self._effective_capacity(unit) * value("capacity_multiplier") * power())
                     used = True
                 elif index == 1 and target:
+                    radius = tier_value("radius") * power()
                     for friend in self.units:
-                        if friend.kind == "guinea" and friend.status == "active" and _dist(friend,unit) <= 1+tier*.5:
-                            self._move(friend,target.x,target.y,self._speed(friend)*1.5)
-                            self._attack(friend,target,multiplier=1+tier)
+                        if friend.kind == "guinea" and friend.status == "active" and _dist(friend, unit) <= radius:
+                            self._move(friend, target.x, target.y, self._movement_speed(friend) * value("speed_multiplier") * power())
+                            self._attack(friend, target, multiplier=tier_value("quantity") * power())
                             if friend.id != unit.id:
-                                self._skill_effect(friend, 1, tier, origin, friend.motion[:])
+                                self._skill_effect(friend, 1, tier, origin, friend.motion[:], power())
                     used = True
                 elif index == 2 and visible:
+                    radius = tier_value("radius") * power()
+                    duration = max(0, round(tier_value("stun") * power()))
                     for locust in visible:
-                        if _dist(unit,locust) <= 1+tier*.25:
-                            locust.stun=max(locust.stun,1+tier)
-                    used=True
+                        if _dist(unit, locust) <= radius:
+                            locust.stun = max(locust.stun, duration)
+                    used = True
             elif unit.kind == "chicken":
-                if index == 0 and target and _dist(unit,target) <= self._range(unit)*2:
-                    self._attack(unit,target,quantity=2+tier*2,radius=self._range(unit)*1.5)
-                    used=True
+                if index == 0 and target and _dist(unit, target) <= self._range(unit) * self.balance.get(f"creature.{unit.kind}.attack_area") * value("trigger_range"):
+                    self._attack(unit, target, quantity=round(tier_value("quantity") * power()),
+                                 radius=attack_radius() * value("radius_multiplier") * power())
+                    used = True
                 elif index == 1 and target:
-                    self._chain_attack(unit,tier,self._range(unit)*1.7)
-                    used=True
+                    self._chain_attack(unit, tier, attack_radius() * value("radius_multiplier") * power(), index, power())
+                    used = True
                 elif index == 2 and visible:
+                    radius = tier_value("radius") * power()
                     for locust in visible:
-                        if _dist(unit,locust) <= 1+tier*.3:
-                            locust.interrupted=True
-                    used=True
+                        if _dist(unit, locust) <= radius:
+                            locust.interrupted = True
+                    used = True
             elif unit.kind == "duck":
                 if index == 0 and target:
-                    self._move(unit,target.x,target.y,self._speed(unit))
-                    self._attack(unit,target,multiplier=1+tier,radius=self._range(unit)*1.8,forward=True)
-                    used=True
-                elif index == 1 and not visible and self.locusts and self.rng.random() < .14+.06*tier:
-                    target=self._densest_global(unit)
-                    self._move(unit,target.x,target.y,self._speed(unit)*(4+tier), airborne=True)
-                    self._attack(unit,target,multiplier=1+tier)
-                    used=True
+                    self._move(unit, target.x, target.y, self._movement_speed(unit) * value("speed_multiplier") * power())
+                    self._attack(unit, target, multiplier=tier_value("quantity") * power(),
+                                 radius=attack_radius() * value("radius_multiplier") * power(), forward=True)
+                    used = True
+                elif index == 1 and not visible and self.locusts and self.rng.random() < tier_value("trigger") * power():
+                    target = self._densest_global(unit)
+                    self._move(unit, target.x, target.y, self._movement_speed(unit) * tier_value("distance") * power(), airborne=True)
+                    self._attack(unit, target, multiplier=tier_value("quantity") * power(), radius=attack_radius())
+                    used = True
             elif unit.kind == "starling":
                 if index == 0 and target:
-                    self._chain_attack(unit,tier,self._range(unit)*(2.5+tier*.2))
-                    used=True
+                    self._chain_attack(unit, tier, attack_radius() * tier_value("radius") * power(), index, power())
+                    used = True
                 elif index == 1 and self.locusts:
-                    self._flypast(3+tier*3,kind="murmuration", owner=unit)
-                    used=True
+                    self._flypast(max(0, round(tier_value("flock") * power())), kind="murmuration", owner=unit)
+                    used = True
             elif unit.kind == "meerkat":
                 if index == 0 and not visible:
-                    unit.sentry=3+tier*2
-                    used=True
+                    unit.sentry = max(0, round(tier_value("duration") * power()))
+                    used = True
                 elif index == 1 and target:
+                    radius = tier_value("radius") * power()
                     for friend in self.units:
-                        if friend.kind == "meerkat" and friend.status == "active" and _dist(friend,unit) <= 1.5+tier*.4:
-                            self._move(friend,target.x,target.y,self._speed(friend)*2)
-                            self._attack(friend,target,multiplier=1+tier*.5)
+                        if friend.kind == "meerkat" and friend.status == "active" and _dist(friend, unit) <= radius:
+                            self._move(friend, target.x, target.y, self._movement_speed(friend) * value("speed_multiplier") * power())
+                            self._attack(friend, target, multiplier=tier_value("quantity") * power())
                             if friend.id != unit.id:
-                                self._skill_effect(friend, 1, tier, origin, friend.motion[:])
-                    used=True
+                                self._skill_effect(friend, 1, tier, origin, friend.motion[:], power())
+                    used = True
             elif unit.kind == "dragon":
                 if index == 0 and target:
-                    self._move(unit,target.x,target.y,self._speed(unit)*(2+tier))
-                    self._swept_attack(unit, unit.motion[motion_start:], self._range(unit)*1.5,
-                                       round(self._stat(unit, "consumption")*(1+tier*.5)))
-                    used=True
+                    self._move(unit, target.x, target.y, self._movement_speed(unit) * tier_value("distance") * power())
+                    self._swept_attack(unit, unit.motion[motion_start:],
+                                       attack_radius() * value("radius_multiplier") * power(),
+                                       self._attack_quantity(unit, tier_value("quantity") * power()))
+                    used = True
                 elif index == 1 and target:
-                    self._attack(unit,target,multiplier=1+tier*.3,radius=self._range(unit)*3)
-                    used=True
-                elif index == 2 and not visible and unit.bake < 3:
-                    unit.bake+=1
-                    unit.buff=12+tier*4
-                    # Bake one turn per charge, at most three consecutive turns.
-                    if unit.bake < 3:
-                        self._skill_effect(unit, index, tier, origin, unit.motion[motion_start:])
+                    self._attack(unit, target, multiplier=tier_value("quantity") * power(),
+                                 radius=attack_radius() * value("radius_multiplier") * power())
+                    used = True
+                elif index == 2 and not visible and unit.bake < round(value("max_turns")):
+                    unit.bake += 1
+                    unit.buff = max(0, round(tier_value("duration") * power()))
+                    if unit.bake < round(value("max_turns")):
+                        self._skill_effect(unit, index, tier, origin, unit.motion[motion_start:], power(), attack_radius_value)
                         return True
-                    used=True
+                    used = True
             if used:
-                unit.charges[index]=0
-                self._skill_effect(unit, index, tier, origin, unit.motion[motion_start:])
+                unit.charges[index] = 0
+                self._skill_effect(unit, index, tier, origin, unit.motion[motion_start:], power(), attack_radius_value)
                 return True
         return False
 
-    def _skill_effect(self, unit, index, tier, origin, path):
+    def _skill_effect(self, unit, index, tier, origin, path, factor=1, attack_radius=None):
         name = UNITS[unit.kind]["specials"][index]
-        shape, radius = "circle", self._range(unit)
-        radii = {"Scratch Storm": self._range(unit) * 1.5,
-                 "Screech": 1 + tier * .25, "Wing Flurry": 1 + tier * .3,
-                 "Bill Sweep": self._range(unit) * 1.8,
-                 "Flock Call": 1 + tier * .5, "Mob": 1.5 + tier * .4,
-                 "Sentry Stance": self._vision(unit), "Tongue Snap": self._range(unit) * 3}
-        radius = radii.get(name, radius)
+        shape = "circle"
+        radius = (self._range(unit) * self.balance.get(f"creature.{unit.kind}.attack_area")
+                  if attack_radius is None else attack_radius)
+        def value(field):
+            return self._special_value(unit.kind, index, field)
+        def tier_value(field):
+            return self._special_tier_value(unit.kind, index, field, tier)
+        if name in ("Scratch Storm", "Bill Sweep", "Tongue Snap", "Dash"):
+            radius *= value("radius_multiplier")
+        elif name in ("Screech", "Wing Flurry", "Flock Call", "Mob", "Running Peck"):
+            radius = tier_value("radius")
+        elif name == "Sentry Stance":
+            radius = self._vision(unit)
+        elif name == "Peck Combo":
+            radius *= value("radius_multiplier")
+        elif name == "Dive Frenzy":
+            radius *= tier_value("radius")
+        elif name == "Murmuration":
+            radius = self.balance.get("behavior.flypast_width")
+            shape = "corridor"
+        if name not in ("Murmuration", "Sentry Stance"):
+            radius *= factor
         if name in ("Running Peck", "Dash", "Flying Dash", "Peck Combo", "Dive Frenzy"):
             shape = "corridor"
-            radius = .18 + tier * .07 if name == "Running Peck" else self._range(unit) * 1.5
             unit.rapid = True
         elif name == "Bill Sweep":
             shape = "semicircle"
@@ -610,43 +711,48 @@ class Simulation:
 
     def _densest_global(self, unit):
         living=list(self.locusts.values())
-        choices=self.rng.sample(living,min(16,len(living)))
-        return max(choices,key=lambda a: sum(_dist(a,b)<.7 for b in living))
+        choices=self.rng.sample(living,min(max(1, round(self.balance.get("behavior.global_samples"))),len(living)))
+        return max(choices,key=lambda a: sum(_dist(a,b)<self.balance.get("behavior.global_density") for b in living))
 
     def _search(self, unit):
         # A catapult is only considered while no prey is visible and it lies
         # within one movement turn, as specified; it is not a global waypoint.
         if not unit.launch_cooldown:
             catapults=[a for a in self.apparatus if a["kind"]=="catapult"
-                       and math.hypot(unit.x-a["x"],unit.y-a["y"]) <= self._speed(unit)+.12]
+                       and math.hypot(unit.x-a["x"],unit.y-a["y"]) <= self._movement_speed(unit)+self.balance.get("behavior.catapult_contact")]
             if catapults:
                 catapult=min(catapults,key=lambda a: math.hypot(unit.x-a["x"],unit.y-a["y"]))
                 self._launch(unit,catapult)
                 return
-        if unit.search_target is None or math.hypot(unit.x-unit.search_target[0],unit.y-unit.search_target[1]) < .22:
+        if unit.search_target is None or math.hypot(unit.x-unit.search_target[0],unit.y-unit.search_target[1]) < self.balance.get("behavior.search_arrival"):
             # Sweep alternates across the board so hidden stragglers are found.
             towards_right = unit.x < self.config.cols / 2
-            unit.search_target = (self.config.cols-.12 if towards_right else .12,
-                                  self.rng.uniform(.12,self.config.rows-.12))
-        self._move(unit,*unit.search_target,self._speed(unit))
-        if self.turn % 7 == unit.id % 7:
+            margin = min(self.balance.get("behavior.search_margin"), self.config.rows / 2, self.config.cols / 2)
+            unit.search_target = (self.config.cols-margin if towards_right else margin,
+                                  self.rng.uniform(margin,self.config.rows-margin))
+        self._move(unit,*unit.search_target,self._movement_speed(unit))
+        interval = max(1, round(self.balance.get("behavior.search_turn_interval")))
+        if self.turn % interval == unit.id % interval:
             angle=self.rng.uniform(-math.pi,math.pi)
             unit.facing=(math.cos(angle),math.sin(angle))
 
     def _launch(self, unit, catapult):
         level=catapult["level"]
-        fraction=(.25,.5,.5,.75,1)[level-1]
-        distance=self.config.cols*fraction*self.rng.uniform(.85,1.12)
+        fraction=self.balance.get(f"catapult.{level}.distance_fraction")
+        jitter = sorted((self.balance.get(f"catapult.{level}.distance_random_min"),
+                         self.balance.get(f"catapult.{level}.distance_random_max")))
+        distance=self.config.cols*fraction*self.rng.uniform(*jitter)
         sx,sy=unit.x,unit.y
-        if level >= 3 and self.locusts:
+        error = self.balance.get(f"catapult.{level}.angle_error")
+        if self.balance.get(f"catapult.{level}.aimed") >= .5 and self.locusts:
             target=self._densest_global(unit)
             # Firing always favours the right; swivel narrows angular error.
-            angle=math.atan2(target.y-unit.y,max(.12,target.x-unit.x))
-            angle+=self.rng.uniform(-.55 if level==3 else -.28,.55 if level==3 else .28)
+            angle=math.atan2(target.y-unit.y,max(self.balance.get("behavior.catapult_contact"),target.x-unit.x,1e-6))
+            angle+=self.rng.uniform(-error,error)
         else:
-            angle=self.rng.uniform(-.16,.16)
+            angle=self.rng.uniform(-error,error)
         self._move(unit,unit.x+math.cos(angle)*distance,unit.y+math.sin(angle)*distance,distance,airborne=True)
-        unit.launch_cooldown=8
+        unit.launch_cooldown=max(0, round(self.balance.get("behavior.catapult_cooldown")))
         unit.search_target=None
         unit.rapid = True
         self._effect("launch",sx,sy,4,tx=unit.x,ty=unit.y, path=[list(p) for p in unit.motion],
@@ -655,25 +761,25 @@ class Simulation:
     def _apparatus_turn(self):
         for apparatus in self.apparatus:
             level=apparatus["level"]
-            if apparatus["kind"]=="water" and level==5:
+            if apparatus["kind"]=="water" and self.balance.get(f"water.{level}.speed") > 0:
                 thirsty=[u for u in self.units if u.status=="fetching water"]
                 if thirsty:
                     target=min(thirsty,key=lambda u: math.hypot(u.x-apparatus["x"],u.y-apparatus["y"]))
                     distance=math.hypot(target.x-apparatus["x"],target.y-apparatus["y"])
-                    if distance>.15:
-                        step=min(.2,distance)
+                    if distance>self.balance.get("behavior.water_arrival"):
+                        step=min(self.balance.get(f"water.{level}.speed"),distance)
                         apparatus["x"]+=(target.x-apparatus["x"])*step/distance
                         apparatus["y"]+=(target.y-apparatus["y"])*step/distance
                     # A nearby robot supersedes an old, far-away bowl target.
-                    if distance <= self.config.cols/3:
+                    if distance <= self.config.cols * self.balance.get(f"water.{level}.range_fraction"):
                         target.water_target=apparatus
             elif apparatus["kind"]=="caller" and self.locusts:
-                chance=.026 if level%2 else .055
+                chance=self.balance.get(f"caller.{level}.chance")
                 if self.rng.random()<chance:
-                    flock=(1,3,6,10,18)[(level-1)//2]
-                    self._flypast(flock,blitz=level>=9)
+                    flock=max(0, round(self.balance.get(f"caller.{level}.flock")))
+                    self._flypast(flock,blitz=self.balance.get(f"caller.{level}.blitz") >= .5)
                     self._effect("call",apparatus["x"],apparatus["y"],5)
-                if len(self.units)<60 and self.rng.random()<.00065*level:
+                if len(self.units)<round(self.balance.get("behavior.reserve_limit")) and self.rng.random()<self.balance.get(f"caller.{level}.reserve_chance"):
                     kind=self.rng.choice(("robin","lark","bat"))
                     unit=self._add_unit(kind,self.rng.uniform(.1,self.config.cols-.1),.05,self.turn)
                     unit.status="active"
@@ -687,16 +793,17 @@ class Simulation:
         for i in range(flock):
             x=self.rng.uniform(0,self.config.cols)
             living=list(self.locusts.values())
-            candidates=[l for l in living if abs(l.x-x)<(.28 if blitz else .18)]
+            width = self.balance.get("behavior.blitz_width" if blitz else "behavior.flypast_width")
+            candidates=[l for l in living if abs(l.x-x)<width]
             if blitz and i%2:
-                candidates=[l for l in living if abs((l.x/self.config.cols)-(l.y/self.config.rows))<.18]
-            for locust in candidates[:4]:
+                candidates=[l for l in living if abs((l.x/self.config.cols)-(l.y/self.config.rows))<self.balance.get("behavior.blitz_diagonal_width")]
+            for locust in candidates[:max(0, round(self.balance.get("behavior.flypast_quantity")))]:
                 self._eat(locust, owner, fills=False)
                 self.effects[-1]["eat_at"] = .85*_clamp(locust.y/self.config.rows, 0, 1)
             endx = self.config.cols if blitz and i % 2 else x
             startx = 0 if blitz and i % 2 else x
-            self._effect(kind,startx,.03,3,tx=endx,ty=self.config.rows,flock=flock,
-                         path=[[startx, .03], [endx, self.config.rows]], radius=.28 if blitz else .18,
+            self._effect(kind,startx,.03,max(1, round(self.balance.get("behavior.flypast_effect_turns"))),tx=endx,ty=self.config.rows,flock=flock,
+                         path=[[startx, .03], [endx, self.config.rows]], radius=width,
                          special="Murmuration" if kind == "murmuration" else "Caller flypast", shape="corridor", label=i == 0)
 
     @staticmethod
@@ -717,25 +824,36 @@ class Simulation:
         # Reserve -> wait a full turn -> bite, then move off that leaf. A second
         # locust may reserve it only after it has actually been vacated.
         if old_leaf is not None:
+            if locust.feeding > 1:
+                locust.feeding -= 1
+                locust.interrupted = False
+                return
             plant=self.plants[old_leaf[0]]
             index=old_leaf[1]
             if not locust.interrupted:
-                if index==24:
+                bites = max(0, round(self._roll("locust", "consumption", self.balance.get("creature.locust.consumption"))))
+                if index==24 and bites:
                     plant.stalk=False
-                elif plant.leaves[index]>0:
-                    plant.leaves[index]-=1
+                elif index < 24 and plant.leaves[index]>0:
+                    plant.leaves[index]=max(0, plant.leaves[index]-bites)
             self._occupancy.pop(old_leaf,None)
             locust.leaf=None
+            locust.feeding=0
         locust.interrupted=False
-        living=[p for p in self.plants if p.stalk]
+        vision = self._roll("locust", "vision", self.balance.get("creature.locust.vision"))
+        living=[p for p in self.plants if p.stalk and _dist(p,locust) <= vision]
         if not living:
             # The last insects remain alive and wandering until predators find
             # them. Losing all plants never fabricates locust kills.
             angle=self.rng.uniform(-math.pi,math.pi)
-            locust.x=_clamp(locust.x+math.cos(angle)*.08,.02,self.config.cols-.02)
-            locust.y=_clamp(locust.y+math.sin(angle)*.08,.02,self.config.rows-.02)
+            speed=self._roll("locust", "wander_speed", self.balance.get("creature.locust.wander_speed"))
+            locust.x=_clamp(locust.x+math.cos(angle)*speed,.02,self.config.cols+PADDING)
+            locust.y=_clamp(locust.y+math.sin(angle)*speed,.02,self.config.rows-.02)
             return
-        nearest=min(living,key=lambda p: _dist(p,locust))
+        intelligence = self._roll("locust", "intelligence", self.balance.get("creature.locust.intelligence"))
+        size=max(1, math.ceil(len(living)*min(1, intelligence/10)))
+        choices=living if size>=len(living) else self.rng.sample(living, size)
+        nearest=min(choices,key=lambda p: _dist(p,locust))
         candidate_indices=[i for i,health in enumerate(nearest.leaves) if health>0]
         if not candidate_indices:
             candidate_indices=[24]
@@ -757,10 +875,12 @@ class Simulation:
         tx,ty=self._leaf_position(nearest,index)
         dx,dy=tx-locust.x,ty-locust.y
         distance=math.hypot(dx,dy)
-        movement=self.rng.uniform(.055,.105)
-        if distance <= movement+.07:
+        movement=self._roll("locust", "speed", self.balance.get("creature.locust.speed"))
+        reach=self._roll("locust", "range", self.balance.get("creature.locust.range"))
+        if distance <= movement+reach:
             locust.x,locust.y=tx,ty
             locust.leaf=(nearest.id,index)
+            locust.feeding=max(1, round(self.balance.get("creature.locust.feeding_turns")))
             self._occupancy[locust.leaf]=locust.id
         else:
             locust.x+=dx*movement/distance
@@ -776,7 +896,7 @@ class Simulation:
         self.frames.append({
             "turn":self.turn,"eaten":self.eaten,"spawned":self.spawned,
             "units":[{"id":u.id,"kind":u.kind,"x":round(u.x,4),"y":round(u.y,4),
-                      "status":u.status,"row":(1,5,10).index(u.release) if u.release in (1,5,10) else 0,"thirst_ratio":round(min(1,u.thirst/self._max_thirst(u)),3),
+                      "status":u.status,"row":u.release_row,"thirst_ratio":round(min(1,u.thirst/self._max_thirst(u)),3),
                       "fullness_ratio":round(min(1,u.fullness/self._capacity(u)),3),
                       "charge1":round(u.charges[0],3),"charge2":round(u.charges[1],3),
                       "charge3":round(u.charges[2],3),"charges":[round(c,3) for c in u.charges],

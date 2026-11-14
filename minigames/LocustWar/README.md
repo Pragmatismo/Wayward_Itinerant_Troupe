@@ -131,8 +131,9 @@ The score favors surviving plants, then fewer elapsed turns.
   area hunters prefer dense clusters. All Meerkats share their sightings.
 - Full animals retreat toward the left at a random angle for up to three turns,
   then spend a turn pooping. The poop marker fades and has no effect on plants.
-- Thirst increases by a random 1–4 each turn. Thirsty predators select a water
-  source and stop to drink. Two natural sources are always available. Water
+- Each turn rolls a uniform thirst increase between 1 and 4 (default 2.5 ± 60%).
+  Thirsty predators select a water source and stop to drink. Two natural sources
+  are always available. Water
   apparatus and drinking upgrades reduce travel or drinking time.
 - Each plant has 24 independently occupied leaves arranged in three offset
   rings. Leaves progress from fresh to bitten to almost eaten to removed. A
@@ -155,6 +156,45 @@ Species use the exact seven base-stat modifiers in the brief, in this order:
 | Starling | 8 | 3 | 6 | 1 | 7 | 4 | 3 |
 | Meerkat | 4 | 4 | 8 | 5 | 5 | 7 | 5 |
 | Bearded Dragon | 2 | 4 | 5 | 9 | 5 | 9 | 9 |
+
+## Dev mode and balancing
+
+Open **Field settings → Dev mode · Balance lab** for the balancing workspace.
+It has one of every predator, including Robin, Lark and Bat reserves, a locust, and examples
+of the three apparatus types. Select a creature or device and choose a stat or
+special ability to inspect its effective values and footprint. Movement uses a
+thick path with markers for each available upgrade tier; vision, attack areas,
+special abilities and apparatus show their corresponding ranges or areas.
+Preview distances are measured in plant spacings, using the same formulas as
+the battle engine. Tier previews show the base stats, three branch tiers, then
+Eating Machine; special previews combine each special tier with the matching
+stat branches.
+
+The editor exposes creature base stats and behaviors, conversion constants,
+upgrade multipliers, special-ability values and individual apparatus tiers.
+These controls include attack quantity and area, thirst, retreat and drinking
+timing, locust movement and feeding, and reinforcement behavior. Randomizer
+controls specify a symmetric percentage around the nominal value for each
+action roll: **20%** means **80–120%**, while **0%** makes that value fixed.
+Random decisions remain reproducible with the same battle seed and settings.
+The diagram shows the nominal value and its possible range rather than rolling
+a new value every time it redraws.
+
+Use **Apply to game** to make edits available to future battles. A running
+calculation or saved replay keeps the settings snapshot it started with;
+exported replay JSON includes that snapshot. Save or load a JSON preset with
+**Save preset** or **Load preset** to compare balancing experiments,
+or choose **Reset defaults**. **Run trial** calculates a seeded battle on a
+6 × 6 field with one of each of the nine predators and all three helper types,
+with a 600-turn limit. Base trials disable specials; tiers I–III enable the
+matching core and special upgrades, and Eating Machine maxes both. Reserves use
+their own editable base stats without permanent upgrades. Trials leave rewards
+and campaign progress unchanged. Applied settings are saved
+separately beside the progression profile as `profile.balance.json` (or the
+chosen profile filename with its suffix replaced by `.balance.json`); choosing
+`--profile` gives that profile its own balancing settings. Editing, previewing
+and running trials do not award manure or advance the campaign. Normal battles
+retain the existing reward and victory rules.
 
 ## Action and replay
 
@@ -263,15 +303,20 @@ From the repository root:
 python -m unittest discover -s minigames/LocustWar/tests -v
 ```
 
-The simulation, progression, and economy are independent of Tkinter and can be
-tested without opening a window. The native desktop smoke test additionally
+The simulation, progression, economy, and balancing model are independent of
+Tkinter and can be tested without opening a window. The native desktop smoke test additionally
 checks cached playback, rapid seeking, speed changes, full-board zoom/pan/resize,
 sidebar layout, reports, image retention and retry controls when a graphical
-`DISPLAY` is available; it is skipped without a display.
+`DISPLAY` is available. The balance-lab desktop test checks editing, persistence,
+scrolled diagram selection and trial isolation. Desktop tests are skipped
+without a display.
 
 ## Source map
 
 - `catalog.py`: species, exact base modifiers, apparatus, and ability labels.
+- `balance.py`: validated tuning registry, upgrade formulas, seeded value variation,
+  previews and JSON presets.
+- `dev_mode.py` and `dev_visuals.py`: balancing editor and board diagrams.
 - `simulation.py`: seeded turns, action footprints, per-animal telemetry and snapshots.
 - `navigation.py`: ground paths around standing plant cores.
 - `replay.py`: intermediate positions, thread-safe compressed turn storage and streaming export.
