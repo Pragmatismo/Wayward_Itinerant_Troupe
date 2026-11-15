@@ -1045,7 +1045,8 @@ class GameApp:
             return
         from .dev_mode import DevMode
         self.dev_window = DevMode(self.root, self.assets, self.balance_settings,
-                                  self._apply_balance, self.balance_path, self.balance_load_error)
+                                  self._apply_balance, self.balance_path, self.balance_load_error,
+                                  field_size=(self.rows, self.cols))
 
     def _apply_balance(self, settings):
         # Save first: failed writes leave both the session and old file intact.

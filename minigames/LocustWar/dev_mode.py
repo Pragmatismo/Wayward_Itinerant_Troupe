@@ -5,6 +5,7 @@ import queue
 import random
 import threading
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
 from .balance import BalanceSettings, CREATURE_KINDS, PARAMS, PREDATOR_KINDS, roll
@@ -43,11 +44,15 @@ def run_trial(settings, seed=42, locusts=120, tier=0, apparatus_level=1, progres
 
 class DevMode(tk.Toplevel):
     """A generic editor for every registered simulation parameter and its preview."""
-    def __init__(self, parent, assets, settings, on_apply, balance_path=None, load_error=None):
+    def __init__(self, parent, assets, settings, on_apply, balance_path=None, load_error=None, field_size=(6, 6)):
         super().__init__(parent)
         self.title("Dev mode · Balance lab")
-        self.geometry("1300x900")
-        self.minsize(1100, 740)
+        self.geometry(f"{min(1500, self.winfo_screenwidth()-40)}x{min(1000, self.winfo_screenheight()-90)}")
+        self.minsize(1100, 760)
+        self.field_size = field_size
+        self.text_size = 14
+        self.ui_font = tkfont.Font(root=self, family="DejaVu Sans", size=self.text_size)
+        self.bold_font = tkfont.Font(root=self, family="DejaVu Sans", size=self.text_size, weight="bold")
         self.configure(bg=BG)
         self.transient(parent)
         self.draft = settings.clone()
@@ -66,7 +71,7 @@ class DevMode(tk.Toplevel):
         self.stat_var = tk.StringVar(value=METRIC_NAMES["speed"])
         self.scope_var = tk.StringVar(value="Selected creature / apparatus")
         self.filter_var = tk.StringVar()
-        self.show_all = tk.BooleanVar(value=True)
+        self.show_all = tk.BooleanVar(value=False)
         self.status_var = tk.StringVar(value=load_error or "Edit a value to update the board. Apply to game saves settings for future battles.")
         self.metric_keys = list(METRIC_NAMES)
         for key in PARAMS:
@@ -83,17 +88,21 @@ class DevMode(tk.Toplevel):
     def _label(self, parent, text=None, **kw):
         kw.setdefault("fg", INK)
         return tk.Label(parent, text=text, bg=parent.cget("bg"),
-                        font=("DejaVu Sans", 10), **kw)
+                        font=self.ui_font, **kw)
 
     def _button(self, parent, text, command, primary=False):
         return tk.Button(parent, text=text, command=command, bg=GREEN if primary else PAPER,
                          fg="white" if primary else INK, activebackground="#d7e8b8", relief="flat",
-                         font=("DejaVu Sans", 10, "bold"), padx=10, pady=7, cursor="hand2")
+                         font=self.bold_font, padx=12, pady=7, cursor="hand2")
+
+    def _combo(self, parent, **kw):
+        return ttk.Combobox(parent, font=self.ui_font, **kw)
 
     def _build(self, assets):
+        self.option_add("*TCombobox*Listbox.font", ("DejaVu Sans", self.text_size))
         header = tk.Frame(self, bg=INK)
         header.pack(fill="x")
-        tk.Label(header, text="BALANCE LAB", bg=INK, fg="#daeeaa", font=("DejaVu Sans", 19, "bold")).pack(side="left", padx=18, pady=15)
+        tk.Label(header, text="BALANCE LAB", bg=INK, fg="#daeeaa", font=("DejaVu Sans", 22, "bold")).pack(side="left", padx=18, pady=12)
         self._button(header, "Close dev mode", self.close).pack(side="right", padx=(4, 14))
         self.apply_button = self._button(header, "Apply to game", self.apply_to_game, True)
         self.apply_button.pack(side="right", padx=4)
@@ -102,29 +111,48 @@ class DevMode(tk.Toplevel):
         for text, callback in (("Save preset", self.save_preset), ("Load preset", self.load_preset),
                                ("Reset defaults", self.reset_defaults)):
             self._button(tools, text, callback).pack(side="left", padx=(0, 6))
-        self._label(tools, "Draft changes update the diagrams; trials use the current draft.").pack(side="left", padx=10)
+        text_controls = tk.Frame(tools, bg=BG)
+        text_controls.pack(side="right")
+        self._button(text_controls, "A−", lambda: self._change_text_size(-1)).pack(side="left")
+        self.text_size_var = tk.StringVar(value="Text 14")
+        self._label(text_controls, textvariable=self.text_size_var).pack(side="left", padx=6)
+        self._button(text_controls, "A+", lambda: self._change_text_size(1)).pack(side="left")
 
-        split = tk.PanedWindow(self, orient="horizontal", bg=BG, sashwidth=7, bd=0)
-        split.pack(fill="both", expand=True, padx=14)
+        self.status_label = self._label(self, textvariable=self.status_var, anchor="w", justify="left", wraplength=1250)
+        self.status_label.pack(side="bottom", fill="x", padx=18, pady=8)
+        self.bind("<Configure>", lambda e: self.status_label.configure(wraplength=max(500, e.width-40)) if e.widget == self else None)
+        split = tk.PanedWindow(self, orient="horizontal", bg=BG, sashwidth=9, bd=0)
+        split.pack(fill="both", expand=True, padx=14, pady=(0, 4))
         editor = tk.Frame(split, bg=PAPER)
         right = tk.Frame(split, bg=BG)
-        split.add(editor, minsize=345, width=390)
-        split.add(right, minsize=600)
-        controls = tk.Frame(editor, bg=PAPER)
+        split.add(editor, minsize=330, width=370)
+        split.add(right, minsize=620)
+        entity_controls = tk.Frame(editor, bg=PAPER)
+        entity_controls.pack(fill="x", padx=12, pady=10)
+        self._label(entity_controls, "Select a piece on the field", anchor="w").pack(fill="x")
+        self.entity_combo = self._combo(entity_controls, textvariable=self.kind_var,
+                                        values=list(ENTITY_NAMES.values()), state="readonly")
+        self.entity_combo.pack(fill="x", pady=(6, 2))
+        self.entity_combo.bind("<<ComboboxSelected>>", self._entity_changed)
+        style = ttk.Style(self)
+        self.notebook_style = f"Balance{id(self)}.TNotebook"
+        style.configure(self.notebook_style+".Tab", font=self.ui_font, padding=(12, 8))
+        book = ttk.Notebook(editor, style=self.notebook_style)
+        book.pack(fill="both", expand=True)
+        parameters, trial = tk.Frame(book, bg=PAPER), tk.Frame(book, bg=PAPER)
+        book.add(parameters, text="Parameters")
+        book.add(trial, text="Trial battle")
+        controls = tk.Frame(parameters, bg=PAPER)
         controls.pack(fill="x", padx=12, pady=10)
-        self._label(controls, "Select a creature or click its card", anchor="w").pack(fill="x")
-        entity = ttk.Combobox(controls, textvariable=self.kind_var, values=list(ENTITY_NAMES.values()), state="readonly")
-        entity.pack(fill="x", pady=(4, 8))
-        entity.bind("<<ComboboxSelected>>", self._entity_changed)
-        self.scope_combo = ttk.Combobox(controls, textvariable=self.scope_var,
+        self.scope_combo = self._combo(controls, textvariable=self.scope_var,
             values=("Selected creature / apparatus", "Upgrade multipliers", "Global constants", "All parameters"), state="readonly")
         self.scope_combo.pack(fill="x")
         self.scope_combo.bind("<<ComboboxSelected>>", lambda _e: self._populate_editor())
-        search = tk.Entry(controls, textvariable=self.filter_var, bg=BG, relief="flat", font=("DejaVu Sans", 10))
-        search.pack(fill="x", pady=(8, 3), ipady=5)
-        self._label(controls, "Filter by name, group or parameter key", fg=MUTED).pack(anchor="w")
+        self._label(controls, "Filter parameters", fg=MUTED).pack(anchor="w", pady=(8, 3))
+        search = tk.Entry(controls, textvariable=self.filter_var, bg=BG, relief="flat", font=self.ui_font)
+        search.pack(fill="x", ipady=5)
         self.filter_var.trace_add("write", lambda *_a: self._populate_editor())
-        holder = tk.Frame(editor, bg=PAPER)
+        holder = tk.Frame(parameters, bg=PAPER)
         holder.pack(fill="both", expand=True)
         self.editor_canvas = tk.Canvas(holder, bg=PAPER, highlightthickness=0, bd=0)
         scroll = ttk.Scrollbar(holder, command=self.editor_canvas.yview)
@@ -138,33 +166,45 @@ class DevMode(tk.Toplevel):
         self.editor_canvas.bind("<MouseWheel>", lambda e: self.editor_canvas.yview_scroll(-int(e.delta / 120), "units"))
         for button, delta in (("<Button-4>", -3), ("<Button-5>", 3)):
             self.editor_canvas.bind(button, lambda _e, d=delta: self.editor_canvas.yview_scroll(d, "units"))
-        self.help_var = tk.StringVar(value="Select an input for its units and allowed range. Distances use plant spacing; chances use 0–1.")
-        self._label(editor, textvariable=self.help_var, wraplength=350, justify="left", anchor="w").pack(fill="x", padx=12, pady=10)
+        self.help_var = tk.StringVar(value="Select an input for its units and allowed range.")
+        self.help_label = self._label(parameters, textvariable=self.help_var, wraplength=315, justify="left", anchor="w")
+        self.help_label.pack(fill="x", padx=12, pady=10)
+        parameters.bind("<Configure>", lambda e: self.help_label.configure(wraplength=max(240, e.width-28)))
 
         visual_controls = tk.Frame(right, bg=BG)
-        visual_controls.pack(fill="x", pady=(0, 8))
+        visual_controls.pack(fill="x", pady=(0, 7))
         self._label(visual_controls, "Visualize").pack(side="left")
-        self.metric_combo = ttk.Combobox(visual_controls, textvariable=self.stat_var,
-                                        values=list(METRIC_NAMES.values()), state="readonly", width=24)
-        self.metric_combo.pack(side="left", padx=8)
+        self.metric_combo = self._combo(visual_controls, textvariable=self.stat_var,
+                                        values=list(METRIC_NAMES.values()), state="readonly", width=20)
+        self.metric_combo.pack(side="left", fill="x", expand=True, padx=8)
         self.metric_combo.bind("<<ComboboxSelected>>", lambda _e: self._metric_changed())
-        tk.Checkbutton(visual_controls, text="Compare all", variable=self.show_all, command=self._schedule_draw,
-                       bg=BG, fg=INK, activebackground=BG, font=("DejaVu Sans", 10)).pack(side="left")
-        self._button(visual_controls, "Reroll", self.reroll).pack(side="right")
+        tk.Checkbutton(visual_controls, text="All overlays", variable=self.show_all, command=self._schedule_draw,
+                       bg=BG, fg=INK, activebackground=BG, font=self.ui_font).pack(side="left")
         random_row = tk.Frame(right, bg=BG)
         random_row.pack(fill="x", pady=(0, 7))
-        self._label(random_row, "Selected behavior variation ±").pack(side="left")
+        self._label(random_row, "Variation ±").pack(side="left")
         self.random_var = tk.StringVar()
-        self.random_spin = tk.Spinbox(random_row, from_=0, to=100, increment=1, width=6,
-                                      textvariable=self.random_var, font=("DejaVu Sans", 10))
+        self.random_spin = tk.Spinbox(random_row, from_=0, to=100, increment=1, width=5,
+                                      textvariable=self.random_var, font=self.ui_font)
         self.random_spin.pack(side="left", padx=6)
-        self._label(random_row, "% · shaded bands show roll bounds").pack(side="left")
+        self._label(random_row, "%").pack(side="left")
         self.random_var.trace_add("write", self._random_edited)
-        self.sample_var = tk.StringVar()
-        self._label(right, textvariable=self.sample_var, anchor="w", wraplength=850).pack(fill="x", pady=(0, 6))
-        diagram_holder = tk.Frame(right, bg=BG)
-        diagram_holder.pack(fill="both", expand=True)
-        self.board_canvas = tk.Canvas(diagram_holder, bg="#e1e8d5", bd=0, highlightthickness=0)
+        self._button(random_row, "Reroll", self.reroll).pack(side="left", padx=12)
+        self._label(random_row, "dashes = roll limits", fg=MUTED).pack(side="left")
+        view_controls = tk.Frame(right, bg=BG)
+        view_controls.pack(fill="x", pady=(0, 7))
+        self._label(view_controls, f"Field {self.field_size[0]} × {self.field_size[1]}").pack(side="left")
+        self._button(view_controls, "Fit", self._fit_field).pack(side="right")
+        self._button(view_controls, "+", lambda: self._zoom_by(1.3)).pack(side="right", padx=3)
+        self.zoom_var = tk.StringVar(value="Fit")
+        self._label(view_controls, textvariable=self.zoom_var, width=6).pack(side="right")
+        self._button(view_controls, "−", lambda: self._zoom_by(1/1.3)).pack(side="right", padx=3)
+
+        field_split = tk.PanedWindow(right, orient="vertical", bg=BG, sashwidth=8, bd=0)
+        field_split.pack(fill="both", expand=True)
+        diagram_holder = tk.Frame(field_split, bg=BG)
+        field_split.add(diagram_holder, minsize=220, stretch="always")
+        self.board_canvas = tk.Canvas(diagram_holder, bg="#1a2d24", bd=0, highlightthickness=0)
         vscroll = ttk.Scrollbar(diagram_holder, command=self.board_canvas.yview)
         hscroll = ttk.Scrollbar(diagram_holder, orient="horizontal", command=self.board_canvas.xview)
         self.board_canvas.grid(row=0, column=0, sticky="nsew")
@@ -173,36 +213,88 @@ class DevMode(tk.Toplevel):
         diagram_holder.grid_columnconfigure(0, weight=1)
         diagram_holder.grid_rowconfigure(0, weight=1)
         self.board_canvas.configure(xscrollcommand=hscroll.set, yscrollcommand=vscroll.set)
-        self.board = BalanceBoard(self.board_canvas, assets)
+        self.board = BalanceBoard(self.board_canvas, assets, *self.field_size)
         self.board_canvas.bind("<Button-1>", self._board_click)
         self.board_canvas.bind("<Configure>", lambda _e: self._schedule_draw())
-        self.board_canvas.bind("<MouseWheel>", lambda e: self.board_canvas.yview_scroll(-int(e.delta / 120), "units"))
-        self.board_canvas.bind("<Button-4>", lambda _e: self.board_canvas.yview_scroll(-3, "units"))
-        self.board_canvas.bind("<Button-5>", lambda _e: self.board_canvas.yview_scroll(3, "units"))
+        self.board_canvas.bind("<MouseWheel>", self._field_wheel)
+        self.board_canvas.bind("<Button-4>", lambda e: self._field_wheel(e, 1))
+        self.board_canvas.bind("<Button-5>", lambda e: self._field_wheel(e, -1))
+        self.board_canvas.bind("<ButtonPress-2>", lambda e: self.board_canvas.scan_mark(e.x, e.y))
+        self.board_canvas.bind("<B2-Motion>", lambda e: self.board_canvas.scan_dragto(e.x, e.y, gain=1))
+        readout = tk.Frame(field_split, bg=INK)
+        field_split.add(readout, minsize=100, height=180, stretch="never")
+        self.sample_var = tk.StringVar()
+        self.readout_heading = self._label(readout, textvariable=self.sample_var, fg="white", anchor="w", justify="left", wraplength=700)
+        self.readout_heading.pack(fill="x", padx=12, pady=(8, 4))
+        self.readout_text = tk.Text(readout, height=5, wrap="word", bg=INK, fg="white", relief="flat",
+                                    font=self.ui_font, padx=12, pady=3, cursor="arrow", state="disabled")
+        readout_scroll = ttk.Scrollbar(readout, command=self.readout_text.yview)
+        readout_scroll.pack(side="right", fill="y")
+        self.readout_text.pack(fill="both", expand=True)
+        self.readout_text.configure(yscrollcommand=readout_scroll.set)
+        readout.bind("<Configure>", lambda e: self.readout_heading.configure(wraplength=max(400, e.width-30)))
+        self._build_trial(trial)
+        self._metric_changed()
 
-        trial = tk.Frame(self, bg=PAPER)
-        trial.pack(fill="x", padx=14, pady=(8, 0))
+    def _build_trial(self, trial):
         trial_controls = tk.Frame(trial, bg=PAPER)
-        trial_controls.pack(fill="x", padx=10, pady=7)
+        trial_controls.pack(fill="x", padx=12, pady=12)
+        trial_controls.grid_columnconfigure(1, weight=1)
         self.trial_seed_var, self.trial_locusts_var = tk.StringVar(value="42"), tk.StringVar(value="120")
         self.trial_tier_var, self.trial_apparatus_var = tk.StringVar(value="Base"), tk.StringVar(value="1")
-        for label, var, lo, hi, width in (("Trial seed", self.trial_seed_var, 0, 999999999, 10),
-                                        ("Locusts", self.trial_locusts_var, 1, 1000, 6)):
-            self._label(trial_controls, label).pack(side="left", padx=(0, 5))
-            tk.Spinbox(trial_controls, from_=lo, to=hi, width=width, textvariable=var).pack(side="left", padx=(0, 12))
-        self._label(trial_controls, "Upgrades").pack(side="left")
-        ttk.Combobox(trial_controls, values=("Base", "I", "II", "III", "Eating Machine"),
-                     textvariable=self.trial_tier_var, state="readonly", width=14).pack(side="left", padx=6)
-        self._label(trial_controls, "Apparatus tier").pack(side="left")
-        tk.Spinbox(trial_controls, from_=1, to=10, width=4, textvariable=self.trial_apparatus_var).pack(side="left", padx=6)
+        for row, (label, var, lo, hi) in enumerate((("Seed", self.trial_seed_var, 0, 999999999),
+                                                   ("Locusts", self.trial_locusts_var, 1, 1000))):
+            self._label(trial_controls, label).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=8)
+            tk.Spinbox(trial_controls, from_=lo, to=hi, width=10, textvariable=var, font=self.ui_font).grid(row=row, column=1, sticky="ew")
+        self._label(trial_controls, "Upgrades").grid(row=2, column=0, sticky="w", pady=8)
+        self._combo(trial_controls, values=("Base", "I", "II", "III", "Eating Machine"),
+                    textvariable=self.trial_tier_var, state="readonly", width=12).grid(row=2, column=1, sticky="ew")
+        self._label(trial_controls, "Helper tier").grid(row=3, column=0, sticky="w", pady=8)
+        tk.Spinbox(trial_controls, from_=1, to=10, width=5, textvariable=self.trial_apparatus_var,
+                   font=self.ui_font).grid(row=3, column=1, sticky="ew")
         self.trial_button = self._button(trial_controls, "Run trial", self.start_trial, True)
-        self.trial_button.pack(side="right")
-        self.trial_text = tk.Text(trial, height=4, wrap="word", bg=PAPER, fg=INK, relief="flat",
-                                  font=("DejaVu Sans", 10), padx=10, pady=3)
-        self.trial_text.pack(fill="x")
-        self._trial_message("Trials use one of every predator, including reserves, on a 6 × 6 field. They award no manure and do not advance the campaign. Base trials disable special abilities; upgrade tiers I–III enable them.")
-        self._label(self, textvariable=self.status_var, anchor="w", wraplength=1250).pack(fill="x", padx=18, pady=8)
-        self._metric_changed()
+        self.trial_button.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        text_holder = tk.Frame(trial, bg=PAPER)
+        text_holder.pack(fill="both", expand=True, padx=8, pady=(0, 10))
+        self.trial_text = tk.Text(text_holder, width=20, height=6, wrap="word", bg=PAPER, fg=INK, relief="flat",
+                                  font=self.ui_font, padx=8, pady=3)
+        scroll = ttk.Scrollbar(text_holder, command=self.trial_text.yview)
+        scroll.pack(side="right", fill="y")
+        self.trial_text.pack(fill="both", expand=True)
+        self.trial_text.configure(yscrollcommand=scroll.set)
+        self._trial_message("Trials use one of every predator and all three helpers on a 6 × 6 field, for up to 600 turns. Base disables specials; upgrades enable them. Trials award no manure and do not advance the campaign.")
+
+    def _change_text_size(self, delta):
+        self.text_size = max(12, min(22, self.text_size+delta))
+        self.ui_font.configure(size=self.text_size)
+        self.bold_font.configure(size=self.text_size)
+        self.option_add("*TCombobox*Listbox.font", ("DejaVu Sans", self.text_size))
+        self.text_size_var.set(f"Text {self.text_size}")
+        self.board.font_size = self.text_size
+        self._schedule_draw()
+
+    def _zoom_by(self, factor):
+        current = self.board.zoom if self.board.zoom is not None else self.board.scale/96
+        self.board.zoom = max(.25, min(3., current*factor))
+        self._draw()
+        x, y = self.board.to_canvas(*self.board.positions[self._kind()])
+        b, c = self.board.layout, self.board_canvas
+        c.xview_moveto(max(0, (x-c.winfo_width()/2)/b['world_width']))
+        c.yview_moveto(max(0, (y-c.winfo_height()/2)/b['world_height']))
+
+    def _fit_field(self):
+        self.board.zoom = None
+        self.board_canvas.xview_moveto(0)
+        self.board_canvas.yview_moveto(0)
+        self._draw()
+
+    def _field_wheel(self, event, direction=None):
+        direction = direction if direction is not None else (1 if event.delta > 0 else -1)
+        if event.state & 4:
+            self._zoom_by(1.3 if direction > 0 else 1/1.3)
+        else:
+            self.board_canvas.yview_scroll(-direction*3, "units")
+        return "break"
 
     def _kind(self):
         return next((k for k, name in ENTITY_NAMES.items() if name == self.kind_var.get()), "chicken")
@@ -250,9 +342,11 @@ class DevMode(tk.Toplevel):
             name = self._label(row, param.name, justify="left", anchor="w", wraplength=205)
             name.grid(row=0, column=0, sticky="ew", padx=(0, 8))
             widget = tk.Spinbox(row, from_=param.minimum, to=param.maximum, increment=param.step,
-                                textvariable=self.editor_vars[key], width=9, font=("DejaVu Sans", 10),
+                                textvariable=self.editor_vars[key], width=9, font=self.ui_font,
                                 bg="#ffe2d5" if key in self.invalid else BG, relief="flat")
             widget.grid(row=0, column=1, sticky="e", ipady=3)
+            row.bind("<Configure>", lambda e, label=name, field=widget:
+                     label.configure(wraplength=max(80, e.width-field.winfo_reqwidth()-14)))
             widget.bind("<FocusIn>", lambda _e, k=key: self._show_help(k))
             widget.bind("<Return>", lambda _e: self._draw())
             name.bind("<Enter>", lambda _e, k=key: self._show_help(k))
@@ -342,11 +436,18 @@ class DevMode(tk.Toplevel):
             except ValueError:
                 continue
         self.board.draw(self.draft, metric, selected_kind=kind, show_all=self.show_all.get(), samples=samples)
+        self.zoom_var.set("Fit" if self.board.zoom is None else f"{self.board.zoom*100:.0f}%")
+        self.readout_text.configure(state="normal")
+        self.readout_text.delete("1.0", "end")
+        for index, (color, text) in enumerate(self.board.details):
+            tag = f"tier_{index}"
+            self.readout_text.tag_configure(tag, foreground=color, spacing3=5)
+            self.readout_text.insert("end", text+"\n", tag)
+        self.readout_text.configure(state="disabled")
         try:
             preview = self.draft.apparatus_preview(kind, 1) if kind in APPARATUS else self.draft.preview(kind, metric, tier)
-            self.sample_var.set(f"{ENTITY_NAMES[kind]} · nominal {preview['value']:.3g} {preview.get('unit', '')}"
-                                f" · roll {preview['low']:.3g}–{preview['high']:.3g}"
-                                + (f" · sample {samples[kind]:.3g} (seed {self.random_seed})" if kind in samples else ""))
+            self.sample_var.set(f"{ENTITY_NAMES[kind]} · {preview.get('label', METRIC_NAMES.get(metric, metric))}"
+                                + (f" · sample {samples[kind]:.3g}" if kind in samples else ""))
         except ValueError as exc:
             self.sample_var.set(str(exc))
 

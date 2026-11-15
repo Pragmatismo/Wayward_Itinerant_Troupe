@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import tkinter as tk
+from tkinter import font as tkfont
 import unittest
 from unittest.mock import patch
 
@@ -103,6 +104,12 @@ class DevModeDesktopTests(unittest.TestCase):
                 lab = app.dev_window
                 self.assertTrue(lab.winfo_exists())
                 self.assertFalse(settings_window.winfo_exists())
+                self.assertEqual((lab.board.rows, lab.board.cols), (app.rows, app.cols))
+                self.assertEqual(tkfont.nametofont(lab.widgets['creature.chicken.speed'].cget('font')).cget('size'), 14)
+                lab._change_text_size(2)
+                self.assertEqual(lab.ui_font.cget('size'), 16)
+                self.assertEqual(lab.board.font_size, 16)
+                lab._change_text_size(-2)
                 key = "creature.chicken.speed"
                 default_speed = app.balance_settings.get(key)
                 lab.editor_vars[key].set("9")
@@ -145,8 +152,11 @@ class DevModeDesktopTests(unittest.TestCase):
                 lab._metric_changed()
                 lab._draw()
                 update()
-                # Converting card coordinates back to the visible viewport
-                # catches selection bugs caused by ignoring canvas scroll.
+                # Zoom in, then select actual pieces after panning the field.
+                original_spacing = lab.board.scale
+                lab._zoom_by(3)
+                self.assertGreater(lab.board.scale, original_spacing)
+                update()
                 for kind in ENTITY_NAMES:
                     with self.subTest(selected=kind):
                         left, top, right, bottom = lab.board.cards[kind]
@@ -162,6 +172,10 @@ class DevModeDesktopTests(unittest.TestCase):
                         self.assertEqual(lab._kind(), kind)
                 update()
                 self.assertGreater(lab.board_canvas.canvasy(0), 0)
+                lab._fit_field()
+                update()
+                self.assertIsNone(lab.board.zoom)
+                self.assertAlmostEqual(lab.board.scale, original_spacing)
 
                 lab.trial_seed_var.set("17")
                 lab.trial_locusts_var.set("12")

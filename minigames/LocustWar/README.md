@@ -160,15 +160,25 @@ Species use the exact seven base-stat modifiers in the brief, in this order:
 ## Dev mode and balancing
 
 Open **Field settings → Dev mode · Balance lab** for the balancing workspace.
-It has one of every predator, including Robin, Lark and Bat reserves, a locust, and examples
-of the three apparatus types. Select a creature or device and choose a stat or
-special ability to inspect its effective values and footprint. Movement uses a
-thick path with markers for each available upgrade tier; vision, attack areas,
-special abilities and apparatus show their corresponding ranges or areas.
-Preview distances are measured in plant spacings, using the same formulas as
-the battle engine. Tier previews show the base stats, three branch tiers, then
-Eating Machine; special previews combine each special tier with the matching
-stat branches.
+It uses the game's planted field, including the current row/column settings,
+soil, water sources, and normal icon sizes. One of every predator (including
+Robin, Lark and Bat reserves), a locust, and all three helpers stand on the
+field. Select a piece or use the creature selector, then choose a stat or
+special. Movement paths, upgrade markers, vision circles and attack footprints
+use the same plant spacing as gameplay; changing a stat never rescales the
+field. A measuring bar spans one plant spacing. Areas extending beyond the
+board are clipped at its edges, with a note when a radius covers the whole crop.
+**All overlays** compares multiple species on this same scale.
+
+Use **+ / −**, **Ctrl+scroll**, and **Fit** to inspect the field; scrollbars and
+middle-drag pan it. The value panel below the field lists the color and exact
+value for each upgrade tier, with roll bounds and ability details. Drag the
+divider above that panel to give the field more space. The lab starts with
+**14-point text**; **A− / A+** changes labels, controls, values and field captions
+independently of field zoom. Tier previews show the base stats, three branch
+tiers, then Eating Machine; special previews combine each special tier with
+the matching stat branches. Units without permanent upgrades show their base
+values only.
 
 The editor exposes creature base stats and behaviors, conversion constants,
 upgrade multipliers, special-ability values and individual apparatus tiers.
@@ -184,7 +194,8 @@ Use **Apply to game** to make edits available to future battles. A running
 calculation or saved replay keeps the settings snapshot it started with;
 exported replay JSON includes that snapshot. Save or load a JSON preset with
 **Save preset** or **Load preset** to compare balancing experiments,
-or choose **Reset defaults**. **Run trial** calculates a seeded battle on a
+or choose **Reset defaults**. The sidebar's **Trial battle** tab contains
+**Run trial**, which calculates a seeded battle on a
 6 × 6 field with one of each of the nine predators and all three helper types,
 with a 600-turn limit. Base trials disable specials; tiers I–III enable the
 matching core and special upgrades, and Eating Machine maxes both. Reserves use
