@@ -136,6 +136,7 @@ class GameApp:
         self.last_draw = 0
         self.closing = False
         self.lab = None
+        self.settings_window = None
         self._build()
         self._apply_campaign()
         self._refresh_library()
@@ -401,8 +402,9 @@ class GameApp:
         self.budget_label.configure(text=f"{self.budget - self._spent():,} / {self.budget:,} flock funds")
         self._draw_fund()
         planning = self.state == "planning"
-        for btn in (self.auto_button, self.clear_button, self.settings_button):
+        for btn in (self.auto_button, self.clear_button):
             btn.configure(state="normal" if planning else "disabled")
+        self.settings_button.configure(state="normal" if self.state in ("planning", "replay") else "disabled")
         passed = self.result is not None and self.result.victory
         self.play_button.configure(text="Release the flock  →" if planning else "Preparing replay…" if self.state in ("calculating", "rendering") else "Next field  →" if passed else "Retry",
                                    state="disabled" if self.state in ("calculating", "rendering") or (planning and not self.placements) else "normal",
@@ -743,7 +745,7 @@ class GameApp:
         self.battle_config = config
         placements = [dict(p) for p in self.placements]
         apparatus = [dict(p) for p in self.apparatus]
-        upgrades = json.loads(json.dumps(self.profile.upgrades))
+        upgrades = self.profile.effective_upgrades()
         balance = self.balance_settings.clone()
         run_id = self.run_id
         cancel = self.simulation_cancel = threading.Event()
@@ -990,9 +992,13 @@ class GameApp:
                 messagebox.showerror("Cannot save replay", str(exc), parent=self.root)
 
     def _settings(self):
-        if self.state != "planning":
+        if self.state not in ("planning", "replay"):
+            return
+        if self.settings_window and self.settings_window.winfo_exists():
+            self.settings_window.lift()
             return
         win = tk.Toplevel(self.root)
+        self.settings_window = win
         win.title("Field settings")
         win.configure(bg=PAPER)
         win.resizable(False, False)
@@ -1012,11 +1018,13 @@ class GameApp:
             widget.grid(row=row, column=1, padx=25, pady=9)
             if key == "render_scale":
                 widget.configure(increment=.25)
-            if self.mode == "campaign" and key == "locust_count":
+            if self.state != "planning" or (self.mode == "campaign" and key == "locust_count"):
                 widget.configure(state="disabled")
             variables[key] = var
         self._label(win, "2× Fit is the default resolution. Zoom reuses the saved board images.", 9, MUTED).grid(row=8, column=0, columnspan=2, padx=25, pady=13)
         def apply():
+            if self.state != "planning":
+                return
             try:
                 values = {key: float(var.get()) if key == "render_scale" else int(var.get()) for key, var in variables.items()}
                 if not 3 <= values["rows"] <= 10 or not 3 <= values["cols"] <= 10 or not 1 <= values["locust_count"] <= 10000 or not 0 <= values["seed"] <= 999999999 or not 0 <= values["intermediate_frames"] <= 20 or not .5 <= values["render_scale"] <= 4 or (self.mode == "sandbox" and values["locust_count"] > 2000):
@@ -1031,11 +1039,60 @@ class GameApp:
                 self.spawn_rate = max(1, min(12, self.locust_count // 35))
             self._refresh()
             win.destroy()
-        self._button(win, "Prepare field  →", apply, True).grid(row=9, column=0, columnspan=2, padx=25, pady=(0, 9), sticky="ew")
+        self._button(win, "Prepare field  →", apply, True,
+                     state="normal" if self.state == "planning" else "disabled").grid(row=9, column=0, columnspan=2, padx=25, pady=(0, 9), sticky="ew")
         def dev_mode():
             win.destroy()
             self._open_dev_mode()
-        self._button(win, "Dev mode · Balance lab", dev_mode).grid(row=10, column=0, columnspan=2, padx=25, pady=(0, 22), sticky="ew")
+        self._button(win, "Dev mode · Balance lab", dev_mode,
+                     state="normal" if self.state == "planning" else "disabled").grid(row=10, column=0, columnspan=2, padx=25, pady=(0, 12), sticky="ew")
+        self._button(win, "Start new game", lambda: self._start_new_game(win)).grid(row=11, column=0, columnspan=2, padx=25, pady=(0, 4), sticky="ew")
+        self._label(win, "Resets campaign, manure, unlocks, upgrades, balance tweaks and field settings.",
+                    10, MUTED, wraplength=520, justify="center").grid(row=12, column=0, columnspan=2, padx=25, pady=(0, 18))
+
+    def _start_new_game(self, parent=None):
+        if self.state not in ("planning", "replay"):
+            return False
+        if not messagebox.askyesno("Start new game?",
+                "Clear all progress and return to the first field?\n\n"
+                "This resets manure, unlocks, flock training, species mastery, helper upgrades, "
+                "balance tweaks, field settings and the current replay.",
+                parent=parent or self.root, default="no"):
+            return False
+        if not self.profile.reset(self.balance_path):
+            messagebox.showerror("Could not start a new game", self.profile.last_error, parent=parent or self.root)
+            return False
+        self.run_id = None  # Late worker results cannot award an old battle again.
+        self._discard_movie()
+        if self.dev_window and self.dev_window.winfo_exists():
+            self.dev_window.close()
+        self.dev_window = None
+        for window in (self.lab, self.report_window, self.settings_window):
+            if window and window.winfo_exists():
+                window.destroy()
+        self.lab = self.report_window = self.settings_window = None
+        if self.cutscene:
+            self.cutscene.destroy()
+            self.cutscene = None
+        self.balance_settings = BalanceSettings()
+        self.balance_load_error = None
+        self.mode = "campaign"
+        self.selected = "chicken"
+        self.intermediate_frames, self.render_scale = 5, 2.
+        self.speed, self.frame_index = 1., 0
+        self.resume_position, self.resume_after_render = 0., True
+        self.last_uploaded, self.requested_frame = -1, -1
+        self.display_request, self.display_deadline = 0, 0.
+        self.pending_result = self.battle_config = None
+        self.battle_level, self.battle_mode, self.reward = 1, "campaign", 0
+        self.speed_button.configure(text="1×")
+        self.pause_button.configure(text="Play", state="normal")
+        self._new_plan()
+        self.timeline.configure(to=1)
+        self.timeline.set(0)
+        self.library_scroll.yview_moveto(0)
+        self._fit_view()
+        return True
 
     def _open_dev_mode(self):
         if self.state != "planning":
@@ -1056,7 +1113,7 @@ class GameApp:
         if self.lab and self.lab.winfo_exists():
             self._lab_draw()
 
-    def _open_lab(self, initial="guinea"):
+    def _open_lab(self, initial="training"):
         if self.state in ("calculating", "rendering"):
             return
         if self.lab and self.lab.winfo_exists():
@@ -1076,9 +1133,10 @@ class GameApp:
         self.lab_money.pack(side="right", padx=24)
         tabs = tk.Frame(self.lab, bg=BG)
         tabs.pack(fill="x", padx=15, pady=13)
-        for kind, data in UNITS.items():
-            self._button(tabs, data["name"], lambda k=kind: self._lab_select(k), padx=9).pack(side="left", padx=2)
-        self._button(tabs, "Helpers", lambda: self._lab_select("helpers")).pack(side="left", padx=2)
+        choices = [("training", "Flock training"), *[(kind, data["name"]) for kind, data in UNITS.items()], ("helpers", "Helpers")]
+        for i, (kind, name) in enumerate(choices):
+            tabs.columnconfigure(i % 4, weight=1, uniform="grove-tabs")
+            self._button(tabs, name, lambda k=kind: self._lab_select(k), padx=9, pady=8).grid(row=i // 4, column=i % 4, sticky="ew", padx=2, pady=2)
         lab_holder = tk.Frame(self.lab, bg=BG)
         lab_holder.pack(fill="both", expand=True, padx=23, pady=(0, 15))
         self.lab_scroll = tk.Canvas(lab_holder, bg=BG, highlightthickness=0, bd=0)
@@ -1104,6 +1162,22 @@ class GameApp:
             child.destroy()
         self.lab_money.configure(text=f"✦  {self.profile.manure:,} manure")
         kind = self.lab_kind
+        if kind == "training":
+            self._label(self.lab_body, "Train once. The whole flock learns.", 20, INK, True).pack(anchor="w", pady=(8, 12))
+            self._label(self.lab_body, "Core training applies to every species, including future unlocks.\nChoose a species tab for its special abilities and personal recovery upgrades.",
+                        12, MUTED, justify="left", wraplength=800).pack(anchor="w", pady=(0, 16))
+            levels = self.profile.training
+            for key, title, description in [("speed", "Speed", "Movement + reach"),
+                    ("appetite", "Appetite", "Consumption + capacity; Chicken and Starling keep one ordinary target"),
+                    ("awareness", "Awareness", "Intelligence + vision")]:
+                multipliers = " → ".join(f"{self.balance_settings.get(f'upgrade.{key}.{tier}'):g}×" for tier in (1, 2, 3))
+                self._upgrade_row("training", key, f'{title}   {"●" * levels[key]}{"○" * (3 - levels[key])}', description + "\n" + multipliers)
+            all_max = all(levels[key] == 3 for key in ("speed", "appetite", "awareness"))
+            machine = self.balance_settings.get("upgrade.machine")
+            self._upgrade_row("training", "machine", "Eating machine" + ("  ●" if levels["machine"] else ""),
+                              f"{machine:g}× all stats for the flock · Opens when all three branches are complete", gate=all_max)
+            self._bind_scroll(self.lab_body, self.lab_scroll)
+            return
         if kind == "helpers":
             self._label(self.lab_body, "A little help goes a long way.", 19, INK, True).pack(anchor="w", pady=(4, 13))
             for key, data in APPARATUS.items():
@@ -1134,8 +1208,10 @@ class GameApp:
         copy = tk.Frame(hero, bg=BG)
         copy.pack(side="left", fill="x", expand=True)
         self._label(copy, data["name"], 20, INK, True).pack(anchor="w")
-        stats = self.balance_settings.raw_stats(kind, self.profile.upgrades.get(kind))
-        self._label(copy, "  ·  ".join(f"{key[:3].upper()} {value:g}" for key, value in stats.items()), 8, MUTED).pack(anchor="w", pady=6)
+        stats = self.balance_settings.raw_stats(kind, self.profile.effective_upgrades()[kind])
+        self._label(copy, "  ·  ".join(f"{key[:3].upper()} {value:g}" for key, value in stats.items()), 10, MUTED, wraplength=720, justify="left").pack(anchor="w", pady=6)
+        self._label(copy, "Inherits shared flock training. Ordinary pecks eat one target." if kind in ("chicken", "starling") else "Inherits shared flock training.",
+                    11, GREEN).pack(anchor="w")
         if kind not in self.profile.unlocked:
             self._label(self.lab_body, "A new ally for the field.", 16, INK, True).pack(anchor="w", pady=12)
             self._label(self.lab_body, data["role"], 12, MUTED).pack(anchor="w")
@@ -1145,14 +1221,7 @@ class GameApp:
             self._bind_scroll(self.lab_body, self.lab_scroll)
             return
         levels = self.profile.upgrades[kind]
-        self._label(self.lab_body, "GROW YOUR STRENGTHS", 9, MUTED, True).pack(anchor="w", pady=(3, 6))
-        for key, title, description in [("speed", "Speed", "Movement + reach"), ("appetite", "Appetite", "Consumption + capacity"), ("awareness", "Awareness", "Intelligence + vision")]:
-            multipliers = " → ".join(f"{self.balance_settings.get(f'upgrade.{key}.{tier}'):g}×" for tier in (1, 2, 3))
-            self._upgrade_row(kind, key, f'{title}   {"●" * levels[key]}{"○" * (3 - levels[key])}', description + "  /  " + multipliers)
-        all_max = all(levels[key] == 3 for key in ("speed", "appetite", "awareness"))
-        machine = self.balance_settings.get("upgrade.machine")
-        self._upgrade_row(kind, "machine", "Eating machine", f"{machine:g}× all stats · Opens when all three branches are complete", gate=all_max)
-        self._label(self.lab_body, "SPECIAL ABILITIES  /  THREE TIERS EACH", 9, MUTED, True).pack(anchor="w", pady=(15, 5))
+        self._label(self.lab_body, "SPECIES MASTERY  /  SPECIAL ABILITIES", 11, MUTED, True).pack(anchor="w", pady=(10, 5))
         for i, name in enumerate(data["specials"]):
             level = levels["specials"][i]
             self._upgrade_row(kind, f"special_{i}", f'{name}   {"●" * level}{"○" * (3 - level)}', SPECIAL_DESCRIPTIONS.get(name, "Unlock, then improve power and recharge"))
@@ -1166,12 +1235,14 @@ class GameApp:
         row = tk.Frame(parent or self.lab_body, bg=PAPER)
         row.pack(fill="x", pady=3)
         text = tk.Frame(row, bg=PAPER)
-        text.pack(side="left", padx=12, pady=7)
-        self._label(text, title, 10, INK, True).pack(anchor="w")
-        self._label(text, description, 8, MUTED, wraplength=630, justify="left").pack(anchor="w", pady=(2, 0))
-        cost = self.profile.upgrade_cost(kind, key)
+        text.pack(side="left", expand=True, fill="x", padx=12, pady=10)
+        self._label(text, title, 12, INK, True).pack(anchor="w")
+        desc = self._label(text, description, 10, MUTED, wraplength=620, justify="left")
+        desc.pack(anchor="w", pady=(4, 0))
+        text.bind("<Configure>", lambda e: desc.configure(wraplength=max(150, e.width)))
+        cost = self.profile.training_cost(key) if kind == "training" else self.profile.upgrade_cost(kind, key)
         label = "Complete" if cost is None and gate else "Locked" if not gate else f"Grow · {cost}"
-        self._button(row, label, lambda: self._purchase("unit", kind, key),
+        self._button(row, label, lambda: self._purchase("training" if kind == "training" else "unit", kind, key),
                      state="normal" if gate and cost is not None and self.profile.manure >= cost else "disabled").pack(side="right", padx=9, pady=3)
 
     def _purchase(self, action, kind, channel=None):
@@ -1185,6 +1256,8 @@ class GameApp:
                 for item in self.apparatus:
                     if item["kind"] == kind:
                         item["level"] = self.profile.apparatus_levels[kind]
+        elif action == "training":
+            ok = self.profile.upgrade_training(channel)
         else:
             ok = self.profile.upgrade_unit(kind, channel)
         self.lab_feedback.configure(text="Your flock just got a little stronger." if ok else self.profile.last_error or "This upgrade is not available yet.")
@@ -1209,9 +1282,9 @@ class GameApp:
                     "3  RELEASE, THEN RELAX\nOnce released, the flock makes every decision. Watch a short field-gate conversation while the battle is calculated, then play, pause, speed up or scrub the complete replay. All action images are prepared before playback; preparation progress is shown. No mid-battle commands.\n\n"
                     "4  EVERY CREATURE HAS NEEDS\nVision and intelligence guide the hunt. Single attackers chase individuals; area attackers seek clusters. Full animals retreat and poop. Thirsty ones seek water. Blue above a token shows thirst; green below shows fullness; purple sides show special charge.\n\n"
                     "5  PROTECT THE PLANTS\nEach plant has 24 leaves in three staggered rings. Locusts must spend a full turn feeding to damage a leaf. Only one locust occupies a leaf at a time; it moves after a bite. Once the leaves are gone, the stalk is vulnerable.\n\n"
-                    "6  GROW BETWEEN BATTLES\nEach eaten locust earns manure, even in a defeat. Victories add a plant-survival bonus. Spend it in the upgrade grove: unlock four new species, improve three stat branches, learn specials, and shorten bathroom and drinking breaks. Max all three branches to open Eating machine.\n\n"
+                    "6  GROW BETWEEN BATTLES\nEach eaten locust earns manure, even in a defeat. Victories add a plant-survival bonus. Buy Speed, Appetite and Awareness once in Flock training: all current and future species inherit them. Max all three branches to open the shared Eating machine boost. Species mastery teaches specials and shortens that species’ bathroom and drinking breaks. Chicken and Starling always eat one target per ordinary attack; named specials can hit several. Each ally can join at most one group-skill activation per turn.\n\n"
                     "7  TWO WAYS TO PLAY\nCampaign increases swarm size and pressure after each victory. Sandbox lets you tune the plant grid, locust count and seed. A round ends when all introduced locusts are eaten or the turn limit is reached. Clear the swarm with at least 40% of the plants left to pass. Save 40%, 60% or 80% for a bronze, silver or gold medal. Below 40%, retry the same field. Score compares turns taken and plants still standing.\n\n"
-                    "Playback speeds range from 0.5× to 8×. Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Zoom and pan reuse the saved full-board images and preserve the current time. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply.")
+                    "Playback speeds range from 0.5× to 8×. Zoom with + / − or Ctrl+scroll. Middle-drag or use scrollbars to pan; Fit restores the whole field. Zoom and pan reuse the saved full-board images and preserve the current time. Field settings lets you choose 0–20 intermediate frames per turn (default 5). Walking animals route around plant cores; Starlings and reserves fly over them. The completion report shows each animal’s cumulative kills, with poop and drink markers.\n\nReplay files contain the complete battle as JSON. Permanent progress is saved locally; flock funds reset each round. In sandbox, progression unlocks still apply. Field settings → Start new game clears progress and balance tweaks and returns to the first field.")
         text.configure(state="disabled")
         self._button(win, "Back to the field", win.destroy, True).pack(anchor="e", padx=27, pady=20)
 

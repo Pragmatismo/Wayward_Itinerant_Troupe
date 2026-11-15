@@ -1,5 +1,11 @@
 # A system for ending Chicken lock-in
 
+Historical report: its measurements and source hashes are retained unchanged.
+The user subsequently approved the shared-training system for the live game.
+See the [live verification](../live_system/README.md) for rechecks through the
+current engine and real save/purchase flow. Statements below about unchanged
+live rules describe the original research stage.
+
 **Recommendation: make core training flock-wide, keep species mastery focused
 on roles, and validate composition diversity before changing the live game.**
 The main problem is the return on buying more copies of the trained species.

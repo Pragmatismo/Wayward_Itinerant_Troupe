@@ -46,6 +46,29 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(len(solution['campaign_prefix']),2)
         self.assertTrue(verify_solution(solution,self.settings,self.report))
 
+    def test_shared_economy_matches_real_profile_across_purchase_paths(self):
+        for path in ('balanced', 'specialist', 'unlock_rush'):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as directory:
+                profile = Profile(Path(directory)/'profile.json')
+                economy = EconomyState()
+                for level in range(1, 13):
+                    economy.spend(path, level)
+                    for entry in economy.ledger:
+                        if entry.get('before_level') != level:
+                            continue
+                        if entry['action'] == 'unlock':
+                            self.assertTrue(profile.unlock(entry['kind']))
+                        else:
+                            self.assertTrue(profile.upgrade_unit(entry['kind'],entry['channel']))
+                    self.assertEqual(profile.manure, economy.manure)
+                    self.assertEqual(profile.training, economy.training)
+                    self.assertEqual(profile.effective_upgrades(), economy.upgrades)
+                    self.assertEqual(profile.unlocked, economy.unlocked)
+                    result = dict(id=f'field-{level}', victory=True, eaten=100+level,
+                                  plants_remaining=36, total_plants=36, config=dict(locusts=100+level))
+                    self.assertEqual(profile.award(result,'campaign',level,result['id']),
+                                     economy.first_clear(level,result))
+
     def test_verification_rejects_free_upgrades_missing_prefix_and_forged_budget(self):
         original = self.report['verified_solutions'][-1]
         solution = copy.deepcopy(original)
@@ -115,7 +138,7 @@ class WorkbenchTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(),before)
             self.assertTrue(Path(paths['csv']).exists())
             loaded = json.loads(Path(paths['report']).read_text())
-            self.assertEqual(loaded['schema_version'],2)
+            self.assertEqual(loaded['schema_version'],3)
             self.assertIn('Initial-cohort',render_markdown(report))
             with self.assertRaises(FileExistsError): write_reports(report,Path(directory)/'study')
             self.assertEqual(source.read_bytes(),before)

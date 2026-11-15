@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from .catalog import APPARATUS, RESERVES, STAT_NAMES, UNITS, UPGRADE_CHANNELS
+from .catalog import APPARATUS, RESERVES, SINGLE_TARGET, STAT_NAMES, UNITS, UPGRADE_CHANNELS
 
 
 PREDATOR_KINDS = tuple(UNITS) + tuple(RESERVES)
@@ -56,7 +56,7 @@ for _kind in PREDATOR_KINDS:
         _add(f"creature.{_kind}.{_metric}", _default, .01, 100, .1, group=_group,
              description="Base stat modifier, before upgrades and the common conversion constant.")
     for _metric, _default, _max, _step in (("thirst_per_turn", 2.5, 100, .1),
-            ("attack_area", 1, 20, .05), ("poop_turns", 3, 30, 1),
+            ("attack_area", {"duck": 1.2, "meerkat": 1.15, "dragon": 1.4}.get(_kind, 1), 20, .05), ("poop_turns", 3, 30, 1),
             ("poop_pause", 1, 30, 1), ("drink_turns", 3, 30, 1)):
         _add(f"creature.{_kind}.{_metric}", _default,
              1 if _metric in ("poop_turns", "poop_pause") else .01 if _metric in ("attack_area", "drink_turns") else 0,
@@ -87,12 +87,12 @@ for _metric, _default in (("speed", .055), ("range", .075), ("vision", .4),
                          ("capacity", 3), ("thirst", 37.5)):
     _add(f"base.{_metric}", _default, .001, 100, .005 if _default < 1 else .1,
          group="Common stat conversions", description="Converts the creature's raw modifier into gameplay units.")
-for _channel in UPGRADE_CHANNELS:
-    for _tier, _default in enumerate((1.25, 1.5, 2), 1):
+for _channel, _definition in UPGRADE_CHANNELS.items():
+    for _tier, _default in enumerate(_definition["multipliers"], 1):
         _add(f"upgrade.{_channel}.{_tier}", _default, .01, 20, .05,
              name=f"{_channel.title()} tier {_tier}", group="Upgrade multipliers",
              description="Absolute multiplier of the base stat, rather than a multiplier of the previous tier.")
-_add("upgrade.machine", 3, .01, 20, .1, group="Upgrade multipliers", name="Eating Machine",
+_add("upgrade.machine", 1.25, .01, 20, .05, group="Upgrade multipliers", name="Eating Machine",
      description="Multiplies all seven stats after all three upgrade branches reach tier three.")
 for _row, _turn in enumerate((1, 5, 10)):
     _add(f"release.{_row}", _turn, 1, 500, 1, name=f"Deployment row {_row + 1}", group="Release timing")
@@ -270,6 +270,11 @@ class BalanceSettings:
             return max(0, round(value))
         return value
 
+    @staticmethod
+    def basic_quantity(kind, quantity):
+        """The ordinary-attack limit; special abilities use their own quantities."""
+        return min(1, quantity) if kind in SINGLE_TARGET else quantity
+
     def stat_value(self, kind, metric, upgrades=None):
         """Nominal gameplay value; this accessor never consumes a random roll."""
         if kind == "locust":
@@ -327,6 +332,8 @@ class BalanceSettings:
             result = self.special_preview(kind, index, max(1, min(3, int(tier))), upgrades)
         else:
             value = self.stat_value(kind, metric, upgrades)
+            if metric == "consumption":
+                value = self.basic_quantity(kind, value)
             unit = {"speed": "spacings / turn", "range": "spacings", "vision": "spacings",
                     "intelligence": "modifier", "consumption": "locusts / attack", "capacity": "locusts",
                     "thirst": "thirst points", "thirst_per_turn": "thirst / turn", "attack_area": "spacings",
@@ -370,6 +377,11 @@ class BalanceSettings:
             minimum = result.get("minimum", 0)
             result["low"] = max(minimum, round(result["low"]))
             result["high"] = max(minimum, round(result["high"]))
+        if metric == "consumption" and kind in SINGLE_TARGET:
+            result["low"] = self.basic_quantity(kind, result["low"])
+            result["high"] = self.basic_quantity(kind, result["high"])
+            result["maximum"] = 1
+            result["label"] = "Ordinary attack (one target; specials have separate limits)"
         result.update(kind=kind, metric=metric, tier=int(tier))
         result.setdefault("roll_value", result["value"])
         result["random_percent"] = self.get(f"random.{kind}.{metric}", 0)

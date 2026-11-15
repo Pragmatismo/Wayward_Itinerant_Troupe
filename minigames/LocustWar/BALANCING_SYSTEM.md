@@ -1,8 +1,16 @@
 # Balancing system: roles, shared training and competitive choices
 
-Status: **design and isolated research prototype**. The live game, existing
-presets and progression profile are unchanged. The prototype is in
-`balance_system.py`; it is deliberately not imported by the desktop game.
+Status: **approved system implemented for playtesting**. Shared flock training,
+personal species mastery, ordinary single-target limits, bounded multipliers,
+the reviewed role preset and pressure curve now run in the live game. Each ally
+can receive one extra coordinated group activation per turn. The research
+controls remain in `balance_system.py`, separate from the desktop game.
+
+See [live verification](balance_reports/live_system/README.md) for 48 retained
+field checks through the live engine and actual profile purchases/reloads.
+Old saves migrate with a backup and duplicate-training refund. Existing custom
+balance presets are preserved. Field settings now includes **Start new game**
+to reset progress, presets and field state after confirmation.
 
 ## What the earlier study did and did not establish
 
@@ -27,18 +35,17 @@ Three mechanisms deserve separate treatment:
    suddenly double the number eaten. Raw modifier percentages do not measure
    the resulting battlefield power accurately.
 
-## Proposed progression architecture
+## Progression architecture
 
 **Flock training is shared.** Buy Speed, Appetite and Awareness once for the
 flock. Every eligible animal uses those tiers; newly unlocked animals inherit
 them. Unlock prices and deployment prices still matter, but switching roles
 does not require rebuilding the core upgrade tree.
 
-The first prototype uses the earlier review candidate's 1.2 / 1.45 / 1.75
+The live defaults use the earlier review candidate's 1.2 / 1.45 / 1.75
 branch multipliers, a 1.25 capstone ceiling, and the existing 35 / 75 / 150
-training prices. These are experimental starting values, not a claim that the
-same prices should ship for both global and species-only training. Global
-training prices must be tested against actual first-clear income.
+training prices. These remain playtest starting values. The retained solutions
+use actual first-clear income; broader mastery-heavy paths still need testing.
 
 **Species mastery stays small and specialized.** Retain separate species
 trees for abilities and modest utility improvements. They should improve a
@@ -53,7 +60,7 @@ species-specific investment. Shared training needs no respec when the roster
 changes. The benchmark assumes no farming, defeat income or sandbox income;
 passing must not depend on grinding out a mistaken purchase path.
 
-### Existing saves, when implementation is approved
+### Existing saves
 
 Keep a backup and migrate transactionally. For each core branch, take the
 highest tier already bought across species as the shared tier. Preserve an
@@ -62,7 +69,9 @@ from the existing price schedule, subtract the cost of the shared tiers once,
 and refund the duplicate expenditure as manure. Keep unlocks, specials and
 personal drink/poop upgrades. For example, Chicken Speed II plus Duck Speed I
 becomes shared Speed II, with the duplicate 35 manure refunded. This is a
-migration proposal; the research tool never reads or rewrites a player's save.
+migration implemented in profile schema 2; research tools never read or rewrite
+a player's save. Failed migration writes preserve the original file and report
+an error rather than losing the old progress.
 
 ## Preserve attack roles
 
@@ -79,14 +88,14 @@ Single-target identity is an **attack-rule constraint**, not a multiplier
 tuned to sit just below a rounding threshold. Appetite can improve the
 capacity of single-target animals; it must not grant extra ordinary targets.
 Chicken/Starling chain attacks and named area specials retain their explicit
-rules. The prototype implements this in a separate simulation subclass; the
-live simulator is not modified.
+rules. The live simulator now enforces this boundary; the historical prototype
+retains an explicit uncapped control for comparisons.
 
 Keep the already implemented forward cones. Tune radius, angle, quantity and
 special recharge separately. Avoid increasing all four to compensate for one
-weakness. Group skills should eventually allow each ally to receive at most
-one extra group activation per turn, preventing quadratic flock effects.
-That group-skill rule is a design recommendation, not part of this prototype.
+weakness. Live group skills allow each ally to receive at most one extra group
+activation per turn, preventing quadratic flock effects. The original prototype
+did not buy special abilities; the new safeguard has separate combat tests.
 
 ## Field design should create demand for roles
 
@@ -132,7 +141,7 @@ different species sets, not merely different arrangements of the same flock.
 Report unreached fields and blocked paths explicitly. An oracle that searches
 eleven formations measures discoverable solutions, not player win probability.
 
-## Prototype experiment
+## Historical prototype experiment
 
 `python -m minigames.LocustWar.balance_system --output work/new-system-study`
 compares three explicit rulesets on the same pressure table and stat preset:
@@ -159,6 +168,8 @@ traces. `--verify report.json` replays those selected traces and reconstructs
 their economy. A numeric preset alone cannot reproduce the experimental
 role-capping rule, so the prototype's rule version is recorded separately.
 
-Study results and any remaining failures must be reviewed before promoting
-this system into the live game. Do not tune the campaign to a Chicken-only
-power curve and then call the other species balanced.
+The user approved promoting this system after reviewing the study. The pilot
+does not establish that every roster or later field is balanced: retain these
+acceptance gates for the next playtest, especially mastery-heavy builds. Do not
+tune the campaign to a Chicken-only power curve and then call the other species
+balanced.

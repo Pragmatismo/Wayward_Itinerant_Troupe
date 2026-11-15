@@ -15,7 +15,7 @@ def _unit(name, role, cost, unlock_cost, stats, specials, description):
 
 UNITS = {
     "guinea": _unit("Guinea Fowl", "Heavy tank", 70, 0,
-                    (3, 3, 4, 1, 2, 5, 2),
+                    (3.5, 4.5, 4, 2, 3.5, 6, 3),
                     ["Running Peck", "Flock Call", "Screech"],
                     "A sturdy, high-capacity defender. Slow feet, steady appetite."),
     "chicken": _unit("Chicken", "Fast single target", 45, 0,
@@ -31,11 +31,11 @@ UNITS = {
                       ["Dive Frenzy", "Murmuration"],
                       "Long sight and darting speed make this bird a straggler specialist."),
     "meerkat": _unit("Meerkat", "Clever pack hunter", 110, 330,
-                     (4, 4, 8, 5, 5, 7, 5),
+                     (4, 4.5, 8, 5, 5, 7, 5),
                      ["Sentry Stance", "Mob"],
                      "Intelligent, economical hunters share everything they can see."),
     "dragon": _unit("Bearded Dragon", "Heavy area attack", 130, 460,
-                    (2, 4, 5, 9, 5, 9, 9),
+                    (2.5, 5.5, 5, 9, 5, 9, 9),
                     ["Dash", "Tongue Snap", "Sun Bake"],
                     "A slow-moving appetite with a huge sweep and exceptional thirst resistance."),
 }
@@ -87,7 +87,7 @@ APPARATUS = {
 
 SPECIAL_DESCRIPTIONS = {
     "Running Peck": "Charge in a straight line, pecking several targets along the path.",
-    "Flock Call": "Gather nearby Guinea Fowl for a coordinated group sweep.",
+    "Flock Call": "Gather nearby Guinea Fowl for a coordinated sweep. Each ally can join one group activation per turn.",
     "Screech": "Stun nearby locusts, delaying movement and feeding.",
     "Scratch Storm": "Pivot through a circle to catch multiple nearby locusts.",
     "Peck Combo": "Chain pecks, with a diminishing chance of each additional attack.",
@@ -97,17 +97,21 @@ SPECIAL_DESCRIPTIONS = {
     "Dive Frenzy": "Chain long-range dives, with a diminishing chance of another attack.",
     "Murmuration": "Call a single sweeping flypast of Starlings.",
     "Sentry Stance": "When no locusts are visible, triple vision; all Meerkats share the view.",
-    "Mob": "Nearby Meerkats converge on a dense group for an extra movement and attack.",
+    "Mob": "Nearby Meerkats converge for an extra movement and attack. Each ally can join one group activation per turn.",
     "Dash": "Dart forward, cutting a swathe through nearby locusts.",
     "Tongue Snap": "Strike at three times normal attack range.",
     "Sun Bake": "When nothing is visible, bask for up to three turns to gain a temporary stat boost.",
 }
 
 UPGRADE_CHANNELS = {
-    "speed": {"name": "Speed", "stats": ("speed", "range"), "multipliers": (1.25, 1.5, 2.0)},
-    "appetite": {"name": "Appetite", "stats": ("consumption", "capacity"), "multipliers": (1.25, 1.5, 2.0)},
-    "awareness": {"name": "Awareness", "stats": ("intelligence", "vision"), "multipliers": (1.25, 1.5, 2.0)},
+    "speed": {"name": "Speed", "stats": ("speed", "range"), "multipliers": (1.2, 1.45, 1.75)},
+    "appetite": {"name": "Appetite", "stats": ("consumption", "capacity"), "multipliers": (1.2, 1.45, 1.75)},
+    "awareness": {"name": "Awareness", "stats": ("intelligence", "vision"), "multipliers": (1.2, 1.45, 1.75)},
 }
+
+# Ordinary attacks retain their role regardless of stat multipliers or rolls.
+# Named specials explicitly supply their own quantities and are not capped.
+SINGLE_TARGET = frozenset(("chicken", "starling", "robin", "lark"))
 
 RESERVES = {
     "robin": {"name": "Robin", "base": "starling", "speed": 1.0, "intelligence": 1.0},

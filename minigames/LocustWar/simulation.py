@@ -115,6 +115,7 @@ class Predator:
     rolls: dict = field(default_factory=dict)
     release_row: int = 0
     activity: str = "waiting"
+    group_turn: int = -1
 
 
 def _dist(a, b):
@@ -574,6 +575,7 @@ class Simulation:
         self._event(unit, "drink")
 
     def _attack(self, unit, target=None, multiplier=1, radius=None, quantity=None, forward=False):
+        ordinary = radius is None and quantity is None and multiplier == 1 and not forward
         radius = self._attack_radius(unit) if radius is None else radius
         # Small contact allowance lets a beak reach the stalk from the core edge.
         angle = self.balance.get(f"creature.{unit.kind}.attack_angle")
@@ -585,6 +587,8 @@ class Simulation:
         else:
             available.sort(key=lambda l: _dist(unit, l))
         count = self._attack_quantity(unit, multiplier) if quantity is None else max(0, round(quantity))
+        if ordinary:
+            count = self.balance.basic_quantity(unit.kind, count)
         count = min(count, self._effective_capacity(unit) - unit.fullness)
         for locust in available[:max(0, count)]:
             self._eat(locust, unit)
@@ -682,12 +686,13 @@ class Simulation:
                 elif index == 1 and target:
                     radius = tier_value("radius") * power()
                     for friend in self.units:
-                        if friend.kind == "guinea" and friend.status == "active" and _dist(friend, unit) <= radius:
+                        if friend.kind == "guinea" and friend.status == "active" and friend.group_turn != self.turn and _dist(friend, unit) <= radius:
+                            friend.group_turn = self.turn
+                            used = True
                             self._move(friend, target.x, target.y, self._movement_speed(friend) * value("speed_multiplier") * power())
                             self._attack(friend, target, multiplier=tier_value("quantity") * power())
                             if friend.id != unit.id:
                                 self._skill_effect(friend, 1, tier, origin, friend.motion[:], power())
-                    used = True
                 elif index == 2 and visible:
                     radius = tier_value("radius") * power()
                     duration = max(0, round(tier_value("stun") * power()))
@@ -736,12 +741,13 @@ class Simulation:
                 elif index == 1 and target:
                     radius = tier_value("radius") * power()
                     for friend in self.units:
-                        if friend.kind == "meerkat" and friend.status == "active" and _dist(friend, unit) <= radius:
+                        if friend.kind == "meerkat" and friend.status == "active" and friend.group_turn != self.turn and _dist(friend, unit) <= radius:
+                            friend.group_turn = self.turn
+                            used = True
                             self._move(friend, target.x, target.y, self._movement_speed(friend) * value("speed_multiplier") * power())
                             self._attack(friend, target, multiplier=tier_value("quantity") * power())
                             if friend.id != unit.id:
                                 self._skill_effect(friend, 1, tier, origin, friend.motion[:], power())
-                    used = True
             elif unit.kind == "dragon":
                 if index == 0 and target:
                     self._move(unit, target.x, target.y, self._movement_speed(unit) * tier_value("distance") * power(), record_motion=True)

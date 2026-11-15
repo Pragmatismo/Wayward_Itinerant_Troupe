@@ -146,16 +146,24 @@ The score favors surviving plants, then fewer elapsed turns.
 - Idle animals can use nearby catapults. Bird callers can summon a flypast or a
   Robin, Lark, or Bat reserve that remains for the rest of the battle.
 
-Species use the exact seven base-stat modifiers in the brief, in this order:
+The revised role preset uses these seven base-stat modifiers, in this order:
 
 | Species | Speed | Range | Intelligence | Consumption | Vision | Capacity | Thirst resistance |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Guinea Fowl | 3 | 3 | 4 | 1 | 2 | 5 | 2 |
+| Guinea Fowl | 3.5 | 4.5 | 4 | 2 | 3.5 | 6 | 3 |
 | Chicken | 5 | 6 | 5 | 1 | 4 | 4 | 2 |
 | Duck | 5 | 5 | 6 | 3 | 5 | 5 | 2 |
 | Starling | 8 | 3 | 6 | 1 | 7 | 4 | 3 |
-| Meerkat | 4 | 4 | 8 | 5 | 5 | 7 | 5 |
-| Bearded Dragon | 2 | 4 | 5 | 9 | 5 | 9 | 9 |
+| Meerkat | 4 | 4.5 | 8 | 5 | 5 | 7 | 5 |
+| Bearded Dragon | 2.5 | 5.5 | 5 | 9 | 5 | 9 | 9 |
+
+Duck, Meerkat and Bearded Dragon attack-radius factors are 1.2, 1.15 and 1.4.
+Ordinary Chicken and Starling attacks always eat at most one target, including
+with Appetite, Eating Machine, temporary buffs or random stat variation. Robin
+and Lark ordinary attacks share this limit. Named specials retain their explicit
+quantities and chains. Flock Call and Mob can give each ally at most one extra
+group activation in a turn; additional callers keep their charge when no ally
+can join. Attacks retain their forward cones.
 
 ## Dev mode and balancing
 
@@ -209,16 +217,19 @@ retain the existing reward and victory rules.
 
 ## Automated balancing workbench
 
-The follow-up [shared-training and role-preservation system](BALANCING_SYSTEM.md)
-has an isolated [tested prototype and comparison report](balance_reports/role_system/README.md).
-It investigates the progression structure behind Chicken dominance, with no
-changes to live saves or combat rules.
+The [shared-training and role-preservation system](BALANCING_SYSTEM.md) is now
+implemented in the game following approval. Its historical
+[prototype comparison](balance_reports/role_system/README.md) investigates the
+progression structure behind Chicken dominance. The
+[live verification](balance_reports/live_system/README.md) rechecks 48 affordable
+field solutions using the actual profile, disk reloads and current engine.
 
 The completed [apparatus-free cone study](balance_reports/cone_study/README.md)
 includes measured results, charts, a review-only stat preset and 12-field
 progression proposal, plus 94 independently verified affordable solutions.
 It identifies remaining Chicken dominance and blocked alternative purchase
-paths; these numerical proposals have not been applied to the live game.
+paths. The approved role preset and twelve-field pressure table now form the
+live defaults; the older reports remain historical records with source hashes.
 
 In the Balance Lab, choose **Automated study**. It copies the current draft,
 runs batches in a background worker and shows a report. Choose the campaign
@@ -232,6 +243,16 @@ For larger reproducible experiments, use the display-free command:
 
 ```sh
 python -m minigames.LocustWar.workbench --propose --levels 1-12 --seeds 11,23,37 --heldout-seeds 101,103,107 --output work/my-cone-study
+```
+
+New studies use shared training, capped ordinary attacks and the group-skill
+limit. Their schema-3 reports identify the combat/economy ruleset. Historical
+species-training workbench reports must be verified at their recorded source
+revision. The separate `balance_system` experiment keeps an explicit uncapped
+control for its historical comparisons. Recheck the promoted campaign witnesses:
+
+```sh
+python -m minigames.LocustWar.validate_live --output work/live-verification.json
 ```
 
 Omitting `--balance` uses shipped defaults. Add `--balance PATH` to study a
@@ -330,22 +351,46 @@ their deployment allowance. To keep calculations within the engine's supported
 limits, campaign fields stop growing at 10×10, deployment supplies cap at 1400,
 and swarms cap at 10,000 locusts. Arrival pressure continues rising after the
 swarm-count cap, up to 60 locusts per turn. Stage numbers continue after the
-final challenge limits are reached at stage 115; later stages repeat that
+final challenge limits are reached at stage 137; later stages repeat that
 difficulty.
 
-Each species has three independent stat channels:
+**Upgrade grove → Flock training** has three shared stat channels. Buy a tier
+once and every current and future unlock inherits it; changing species does
+not require paying for the same core training again. The opening twelve fields
+use the reviewed pressure table: 240–350 deployment points, 100–650 locusts,
+and arrivals rising from 3 to 18 per turn. The first eight fields have retained
+passing witnesses on two purchase priorities and three seeds, including two
+held-out seeds. Later stages extrapolate the curve and are not verified clears.
 
 | Channel | Affected stats | Tier multipliers | Tier costs |
 | --- | --- | --- | --- |
-| Speed | Speed and range | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
-| Appetite | Consumption and capacity | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
-| Awareness | Intelligence and vision | ×1.25, ×1.5, ×2 | 35, 75, 150 manure |
+| Speed | Speed and range | ×1.2, ×1.45, ×1.75 | 35, 75, 150 manure |
+| Appetite | Consumption and capacity (ordinary single-target limits still apply) | ×1.2, ×1.45, ×1.75 | 35, 75, 150 manure |
+| Awareness | Intelligence and vision | ×1.2, ×1.45, ×1.75 | 35, 75, 150 manure |
 
 These multipliers replace the preceding tier rather than compounding with it.
 After all three channels reach tier 3, **Eating Machine** costs 450 manure and
-applies ×3 to all stats. Poop and drink-speed upgrades each have two tiers costing
+applies a shared ×1.25 boost to all stats. **Species mastery** stays personal:
+poop and drink-speed upgrades each have two tiers costing
 40 and 90 manure. Every named special has three tiers costing 65, 125, and 220
 manure; a special's first tier unlocks it.
+
+Version-one saves are migrated automatically. The highest purchased tier in
+each core branch becomes the flock tier; a purchased capstone is preserved.
+Duplicate core/capstone spending is refunded at its original prices. Unlocks,
+campaign progress, rewards, specials, recovery and helper upgrades are retained.
+The exact old save is backed up beside the profile as
+`profile.json.pre-shared-training-<timestamp>` before migration is saved.
+Loading a migrated save again does not refund twice. Saved custom balance
+presets remain in use; use the Balance Lab to inspect or restore the new defaults.
+
+**Field settings → Start new game** is available during planning or replay.
+After confirmation it clears campaign progress, manure, unlocks, all training,
+species mastery, helper upgrades, balance tweaks, placements and replay state.
+It returns to campaign field 1 with 100 manure, Guinea Fowl and Chicken, no
+upgrades, five intermediate frames per turn and 2× Fit replay resolution.
+Both the reset profile and default preset must save successfully before the
+session resets; a failed second write restores the previous profile.
 
 - **Guinea Fowl:** Running Peck, Flock Call, Screech.
 - **Chicken:** Scratch Storm, Peck Combo, Wing Flurry.

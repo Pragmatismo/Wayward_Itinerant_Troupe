@@ -32,7 +32,17 @@ class CropLost(Exception):
 
 
 class ResearchSimulation(Simulation):
-    """A destroyed stalk cannot return; avoid simulating the rest of a lost field."""
+    """Historical uncapped control; skip cleanup after irreversible crop loss.
+
+    Live ordinary attacks now preserve roles. This explicit override keeps the
+    original shared-versus-species experiment reproducible with its recorded
+    numeric snapshot, rather than silently changing its control group.
+    """
+    def _attack(self, unit, target=None, multiplier=1, radius=None, quantity=None, forward=False):
+        if unit.kind in SINGLE_TARGET and radius is None and quantity is None and multiplier == 1 and not forward:
+            radius = self._attack_radius(unit)
+        return super()._attack(unit, target, multiplier, radius, quantity, forward)
+
     def _step(self):
         super()._step()
         if sum(p.stalk for p in self.plants)*100 < len(self.plants)*40:

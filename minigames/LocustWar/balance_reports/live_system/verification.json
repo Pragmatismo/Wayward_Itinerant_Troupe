@@ -1,0 +1,8302 @@
+{
+  "ruleset": "shared-training-forward-cones-single-target-group-limit-v2",
+  "all_verified": true,
+  "campaigns": 6,
+  "fields": 48,
+  "protocol": "Reviewed affordable witnesses; no apparatus; actual Profile purchases, disk reloads and first-clear rewards. No formation search or tuning.",
+  "limits": "Eight fields, two purchase priorities, training seed 31 and validation seeds 701/709. No species mastery purchased; not a new full-roster dominance study.",
+  "archived_report_sha256": "7687ada57e76d36b102b82fbc90261350182234b73f074aafebbb699ff4f67da",
+  "source_sha256": {
+    "simulation.py": "aa6752f984cc3ab7eabdb16dc1bc222c377a4cc9b978aed552caeac59c80a8e5",
+    "balance.py": "aa452551fb84bc8ac66b5520c7c3f90868dac48879afdf8ea808c45df592e0dc",
+    "catalog.py": "792895a3977ec387f1f3a04c37c69fc2d967f7bd3b36edd5f4c559188f4122df",
+    "progression.py": "1f9be67553b61df962093416a11e012a608292947388a2d80da5ef731cdb9ca7",
+    "validate_live.py": "c21e4a94725548c4236cb13a12bca8ceafe2e365bd3a32cab8a6a4e0844a8578",
+    "navigation.py": "b08e6fd8bd3af2fc5ecdcd58f3596162278816bbb740fcad2f9427ebbc4817ba"
+  },
+  "settings": {
+    "creature.guinea.speed": 3.5,
+    "creature.guinea.range": 4.5,
+    "creature.guinea.intelligence": 4.0,
+    "creature.guinea.consumption": 2.0,
+    "creature.guinea.vision": 3.5,
+    "creature.guinea.capacity": 6.0,
+    "creature.guinea.thirst": 3.0,
+    "creature.guinea.thirst_per_turn": 2.5,
+    "creature.guinea.attack_area": 1.0,
+    "creature.guinea.poop_turns": 3.0,
+    "creature.guinea.poop_pause": 1.0,
+    "creature.guinea.drink_turns": 3.0,
+    "creature.guinea.attack_angle": 90.0,
+    "random.guinea.speed": 0.0,
+    "random.guinea.range": 0.0,
+    "random.guinea.intelligence": 0.0,
+    "random.guinea.consumption": 0.0,
+    "random.guinea.vision": 0.0,
+    "random.guinea.capacity": 0.0,
+    "random.guinea.thirst": 0.0,
+    "random.guinea.thirst_per_turn": 60.0,
+    "random.guinea.attack_area": 0.0,
+    "random.guinea.poop": 0.0,
+    "random.guinea.drink": 0.0,
+    "random.guinea.special_0": 0.0,
+    "random.guinea.special_1": 0.0,
+    "random.guinea.special_2": 0.0,
+    "creature.chicken.speed": 5.0,
+    "creature.chicken.range": 6.0,
+    "creature.chicken.intelligence": 5.0,
+    "creature.chicken.consumption": 1.0,
+    "creature.chicken.vision": 4.0,
+    "creature.chicken.capacity": 4.0,
+    "creature.chicken.thirst": 2.0,
+    "creature.chicken.thirst_per_turn": 2.5,
+    "creature.chicken.attack_area": 1.0,
+    "creature.chicken.poop_turns": 3.0,
+    "creature.chicken.poop_pause": 1.0,
+    "creature.chicken.drink_turns": 3.0,
+    "creature.chicken.attack_angle": 90.0,
+    "random.chicken.speed": 0.0,
+    "random.chicken.range": 0.0,
+    "random.chicken.intelligence": 0.0,
+    "random.chicken.consumption": 0.0,
+    "random.chicken.vision": 0.0,
+    "random.chicken.capacity": 0.0,
+    "random.chicken.thirst": 0.0,
+    "random.chicken.thirst_per_turn": 60.0,
+    "random.chicken.attack_area": 0.0,
+    "random.chicken.poop": 0.0,
+    "random.chicken.drink": 0.0,
+    "random.chicken.special_0": 0.0,
+    "random.chicken.special_1": 0.0,
+    "random.chicken.special_2": 0.0,
+    "creature.duck.speed": 5.0,
+    "creature.duck.range": 5.0,
+    "creature.duck.intelligence": 6.0,
+    "creature.duck.consumption": 3.0,
+    "creature.duck.vision": 5.0,
+    "creature.duck.capacity": 5.0,
+    "creature.duck.thirst": 2.0,
+    "creature.duck.thirst_per_turn": 2.5,
+    "creature.duck.attack_area": 1.2,
+    "creature.duck.poop_turns": 3.0,
+    "creature.duck.poop_pause": 1.0,
+    "creature.duck.drink_turns": 3.0,
+    "creature.duck.attack_angle": 90.0,
+    "random.duck.speed": 0.0,
+    "random.duck.range": 0.0,
+    "random.duck.intelligence": 0.0,
+    "random.duck.consumption": 0.0,
+    "random.duck.vision": 0.0,
+    "random.duck.capacity": 0.0,
+    "random.duck.thirst": 0.0,
+    "random.duck.thirst_per_turn": 60.0,
+    "random.duck.attack_area": 0.0,
+    "random.duck.poop": 0.0,
+    "random.duck.drink": 0.0,
+    "random.duck.special_0": 0.0,
+    "random.duck.special_1": 0.0,
+    "creature.starling.speed": 8.0,
+    "creature.starling.range": 3.0,
+    "creature.starling.intelligence": 6.0,
+    "creature.starling.consumption": 1.0,
+    "creature.starling.vision": 7.0,
+    "creature.starling.capacity": 4.0,
+    "creature.starling.thirst": 3.0,
+    "creature.starling.thirst_per_turn": 2.5,
+    "creature.starling.attack_area": 1.0,
+    "creature.starling.poop_turns": 3.0,
+    "creature.starling.poop_pause": 1.0,
+    "creature.starling.drink_turns": 3.0,
+    "creature.starling.attack_angle": 90.0,
+    "random.starling.speed": 0.0,
+    "random.starling.range": 0.0,
+    "random.starling.intelligence": 0.0,
+    "random.starling.consumption": 0.0,
+    "random.starling.vision": 0.0,
+    "random.starling.capacity": 0.0,
+    "random.starling.thirst": 0.0,
+    "random.starling.thirst_per_turn": 60.0,
+    "random.starling.attack_area": 0.0,
+    "random.starling.poop": 0.0,
+    "random.starling.drink": 0.0,
+    "random.starling.special_0": 0.0,
+    "random.starling.special_1": 0.0,
+    "creature.meerkat.speed": 4.0,
+    "creature.meerkat.range": 4.5,
+    "creature.meerkat.intelligence": 8.0,
+    "creature.meerkat.consumption": 5.0,
+    "creature.meerkat.vision": 5.0,
+    "creature.meerkat.capacity": 7.0,
+    "creature.meerkat.thirst": 5.0,
+    "creature.meerkat.thirst_per_turn": 2.5,
+    "creature.meerkat.attack_area": 1.15,
+    "creature.meerkat.poop_turns": 3.0,
+    "creature.meerkat.poop_pause": 1.0,
+    "creature.meerkat.drink_turns": 3.0,
+    "creature.meerkat.attack_angle": 90.0,
+    "random.meerkat.speed": 0.0,
+    "random.meerkat.range": 0.0,
+    "random.meerkat.intelligence": 0.0,
+    "random.meerkat.consumption": 0.0,
+    "random.meerkat.vision": 0.0,
+    "random.meerkat.capacity": 0.0,
+    "random.meerkat.thirst": 0.0,
+    "random.meerkat.thirst_per_turn": 60.0,
+    "random.meerkat.attack_area": 0.0,
+    "random.meerkat.poop": 0.0,
+    "random.meerkat.drink": 0.0,
+    "random.meerkat.special_0": 0.0,
+    "random.meerkat.special_1": 0.0,
+    "creature.dragon.speed": 2.5,
+    "creature.dragon.range": 5.5,
+    "creature.dragon.intelligence": 5.0,
+    "creature.dragon.consumption": 9.0,
+    "creature.dragon.vision": 5.0,
+    "creature.dragon.capacity": 9.0,
+    "creature.dragon.thirst": 9.0,
+    "creature.dragon.thirst_per_turn": 2.5,
+    "creature.dragon.attack_area": 1.4,
+    "creature.dragon.poop_turns": 3.0,
+    "creature.dragon.poop_pause": 1.0,
+    "creature.dragon.drink_turns": 3.0,
+    "creature.dragon.attack_angle": 90.0,
+    "random.dragon.speed": 0.0,
+    "random.dragon.range": 0.0,
+    "random.dragon.intelligence": 0.0,
+    "random.dragon.consumption": 0.0,
+    "random.dragon.vision": 0.0,
+    "random.dragon.capacity": 0.0,
+    "random.dragon.thirst": 0.0,
+    "random.dragon.thirst_per_turn": 60.0,
+    "random.dragon.attack_area": 0.0,
+    "random.dragon.poop": 0.0,
+    "random.dragon.drink": 0.0,
+    "random.dragon.special_0": 0.0,
+    "random.dragon.special_1": 0.0,
+    "random.dragon.special_2": 0.0,
+    "creature.robin.speed": 8.0,
+    "creature.robin.range": 3.0,
+    "creature.robin.intelligence": 6.0,
+    "creature.robin.consumption": 1.0,
+    "creature.robin.vision": 7.0,
+    "creature.robin.capacity": 4.0,
+    "creature.robin.thirst": 3.0,
+    "creature.robin.thirst_per_turn": 2.5,
+    "creature.robin.attack_area": 1.0,
+    "creature.robin.poop_turns": 3.0,
+    "creature.robin.poop_pause": 1.0,
+    "creature.robin.drink_turns": 3.0,
+    "creature.robin.attack_angle": 90.0,
+    "random.robin.speed": 0.0,
+    "random.robin.range": 0.0,
+    "random.robin.intelligence": 0.0,
+    "random.robin.consumption": 0.0,
+    "random.robin.vision": 0.0,
+    "random.robin.capacity": 0.0,
+    "random.robin.thirst": 0.0,
+    "random.robin.thirst_per_turn": 60.0,
+    "random.robin.attack_area": 0.0,
+    "random.robin.poop": 0.0,
+    "random.robin.drink": 0.0,
+    "creature.lark.speed": 6.4,
+    "creature.lark.range": 3.0,
+    "creature.lark.intelligence": 4.5,
+    "creature.lark.consumption": 1.0,
+    "creature.lark.vision": 7.0,
+    "creature.lark.capacity": 4.0,
+    "creature.lark.thirst": 3.0,
+    "creature.lark.thirst_per_turn": 2.5,
+    "creature.lark.attack_area": 1.0,
+    "creature.lark.poop_turns": 3.0,
+    "creature.lark.poop_pause": 1.0,
+    "creature.lark.drink_turns": 3.0,
+    "creature.lark.attack_angle": 90.0,
+    "random.lark.speed": 0.0,
+    "random.lark.range": 0.0,
+    "random.lark.intelligence": 0.0,
+    "random.lark.consumption": 0.0,
+    "random.lark.vision": 0.0,
+    "random.lark.capacity": 0.0,
+    "random.lark.thirst": 0.0,
+    "random.lark.thirst_per_turn": 60.0,
+    "random.lark.attack_area": 0.0,
+    "random.lark.poop": 0.0,
+    "random.lark.drink": 0.0,
+    "creature.bat.speed": 11.6,
+    "creature.bat.range": 3.0,
+    "creature.bat.intelligence": 6.0,
+    "creature.bat.consumption": 3.0,
+    "creature.bat.vision": 7.0,
+    "creature.bat.capacity": 8.0,
+    "creature.bat.thirst": 3.0,
+    "creature.bat.thirst_per_turn": 2.5,
+    "creature.bat.attack_area": 1.0,
+    "creature.bat.poop_turns": 3.0,
+    "creature.bat.poop_pause": 1.0,
+    "creature.bat.drink_turns": 3.0,
+    "creature.bat.attack_angle": 90.0,
+    "random.bat.speed": 0.0,
+    "random.bat.range": 0.0,
+    "random.bat.intelligence": 0.0,
+    "random.bat.consumption": 0.0,
+    "random.bat.vision": 0.0,
+    "random.bat.capacity": 0.0,
+    "random.bat.thirst": 0.0,
+    "random.bat.thirst_per_turn": 60.0,
+    "random.bat.attack_area": 0.0,
+    "random.bat.poop": 0.0,
+    "random.bat.drink": 0.0,
+    "creature.locust.speed": 0.08,
+    "creature.locust.range": 0.07,
+    "creature.locust.vision": 32.0,
+    "creature.locust.intelligence": 10.0,
+    "creature.locust.consumption": 1.0,
+    "creature.locust.feeding_turns": 1.0,
+    "creature.locust.wander_speed": 0.08,
+    "random.locust.speed": 31.25,
+    "random.locust.range": 0.0,
+    "random.locust.vision": 0.0,
+    "random.locust.intelligence": 0.0,
+    "random.locust.consumption": 0.0,
+    "random.locust.wander_speed": 0.0,
+    "base.speed": 0.055,
+    "base.range": 0.075,
+    "base.vision": 0.4,
+    "base.capacity": 3.0,
+    "base.thirst": 37.5,
+    "upgrade.speed.1": 1.2,
+    "upgrade.speed.2": 1.45,
+    "upgrade.speed.3": 1.75,
+    "upgrade.appetite.1": 1.2,
+    "upgrade.appetite.2": 1.45,
+    "upgrade.appetite.3": 1.75,
+    "upgrade.awareness.1": 1.2,
+    "upgrade.awareness.2": 1.45,
+    "upgrade.awareness.3": 1.75,
+    "upgrade.machine": 1.25,
+    "release.0": 1.0,
+    "release.1": 5.0,
+    "release.2": 10.0,
+    "behavior.bake_bonus": 0.12,
+    "behavior.sentry_vision": 3.0,
+    "behavior.vision_rear_allowance": 0.16,
+    "behavior.target_sample_base": 0.15,
+    "behavior.target_intelligence_factor": 0.1,
+    "behavior.density_radius": 0.22,
+    "behavior.density_consumption_factor": 0.035,
+    "behavior.water_choice_base": 0.3,
+    "behavior.water_choice_intelligence": 0.075,
+    "behavior.water_choice_max": 0.98,
+    "behavior.water_arrival": 0.16,
+    "behavior.poop_retreat_scatter": 0.6,
+    "behavior.attack_contact": 0.04,
+    "behavior.global_samples": 16.0,
+    "behavior.global_density": 0.7,
+    "behavior.search_arrival": 0.22,
+    "behavior.search_margin": 0.12,
+    "behavior.search_turn_interval": 7.0,
+    "behavior.catapult_contact": 0.12,
+    "behavior.catapult_cooldown": 8.0,
+    "behavior.reserve_limit": 60.0,
+    "behavior.flypast_quantity": 4.0,
+    "behavior.flypast_width": 0.18,
+    "behavior.blitz_width": 0.28,
+    "behavior.blitz_diagonal_width": 0.18,
+    "behavior.flypast_effect_turns": 3.0,
+    "specials.guinea.0.charge_base": 0.035,
+    "specials.guinea.0.charge_per_tier": 0.012,
+    "specials.guinea.0.distance_base": 2.0,
+    "specials.guinea.0.distance_per_tier": 1.0,
+    "specials.guinea.0.radius_base": 0.18,
+    "specials.guinea.0.radius_per_tier": 0.07,
+    "specials.guinea.0.capacity_multiplier": 1.0,
+    "specials.guinea.1.charge_base": 0.035,
+    "specials.guinea.1.charge_per_tier": 0.012,
+    "specials.guinea.1.radius_base": 1.0,
+    "specials.guinea.1.radius_per_tier": 0.5,
+    "specials.guinea.1.speed_multiplier": 1.5,
+    "specials.guinea.1.quantity_base": 1.0,
+    "specials.guinea.1.quantity_per_tier": 1.0,
+    "specials.guinea.2.charge_base": 0.035,
+    "specials.guinea.2.charge_per_tier": 0.012,
+    "specials.guinea.2.radius_base": 1.0,
+    "specials.guinea.2.radius_per_tier": 0.25,
+    "specials.guinea.2.stun_base": 1.0,
+    "specials.guinea.2.stun_per_tier": 1.0,
+    "specials.chicken.0.charge_base": 0.035,
+    "specials.chicken.0.charge_per_tier": 0.012,
+    "specials.chicken.0.trigger_range": 2.0,
+    "specials.chicken.0.radius_multiplier": 1.5,
+    "specials.chicken.0.quantity_base": 2.0,
+    "specials.chicken.0.quantity_per_tier": 2.0,
+    "specials.chicken.1.charge_base": 0.035,
+    "specials.chicken.1.charge_per_tier": 0.012,
+    "specials.chicken.1.radius_multiplier": 1.7,
+    "specials.chicken.1.chain_base": 3.0,
+    "specials.chicken.1.chain_per_tier": 3.0,
+    "specials.chicken.1.continue_chance": 0.95,
+    "specials.chicken.1.decay_base": 0.65,
+    "specials.chicken.1.decay_per_tier": 0.06,
+    "specials.chicken.2.charge_base": 0.035,
+    "specials.chicken.2.charge_per_tier": 0.012,
+    "specials.chicken.2.radius_base": 1.0,
+    "specials.chicken.2.radius_per_tier": 0.3,
+    "specials.duck.0.charge_base": 0.035,
+    "specials.duck.0.charge_per_tier": 0.012,
+    "specials.duck.0.radius_multiplier": 1.8,
+    "specials.duck.0.speed_multiplier": 1.0,
+    "specials.duck.0.quantity_base": 1.0,
+    "specials.duck.0.quantity_per_tier": 1.0,
+    "specials.duck.1.charge_base": 0.035,
+    "specials.duck.1.charge_per_tier": 0.012,
+    "specials.duck.1.trigger_base": 0.14,
+    "specials.duck.1.trigger_per_tier": 0.06,
+    "specials.duck.1.distance_base": 4.0,
+    "specials.duck.1.distance_per_tier": 1.0,
+    "specials.duck.1.quantity_base": 1.0,
+    "specials.duck.1.quantity_per_tier": 1.0,
+    "specials.starling.0.charge_base": 0.035,
+    "specials.starling.0.charge_per_tier": 0.012,
+    "specials.starling.0.radius_base": 2.5,
+    "specials.starling.0.radius_per_tier": 0.2,
+    "specials.starling.0.chain_base": 3.0,
+    "specials.starling.0.chain_per_tier": 3.0,
+    "specials.starling.0.continue_chance": 0.95,
+    "specials.starling.0.decay_base": 0.65,
+    "specials.starling.0.decay_per_tier": 0.06,
+    "specials.starling.1.charge_base": 0.035,
+    "specials.starling.1.charge_per_tier": 0.012,
+    "specials.starling.1.flock_base": 3.0,
+    "specials.starling.1.flock_per_tier": 3.0,
+    "specials.meerkat.0.charge_base": 0.035,
+    "specials.meerkat.0.charge_per_tier": 0.012,
+    "specials.meerkat.0.duration_base": 3.0,
+    "specials.meerkat.0.duration_per_tier": 2.0,
+    "specials.meerkat.1.charge_base": 0.035,
+    "specials.meerkat.1.charge_per_tier": 0.012,
+    "specials.meerkat.1.radius_base": 1.5,
+    "specials.meerkat.1.radius_per_tier": 0.4,
+    "specials.meerkat.1.speed_multiplier": 2.0,
+    "specials.meerkat.1.quantity_base": 1.0,
+    "specials.meerkat.1.quantity_per_tier": 0.5,
+    "specials.dragon.0.charge_base": 0.035,
+    "specials.dragon.0.charge_per_tier": 0.012,
+    "specials.dragon.0.distance_base": 2.0,
+    "specials.dragon.0.distance_per_tier": 1.0,
+    "specials.dragon.0.radius_multiplier": 1.5,
+    "specials.dragon.0.quantity_base": 1.0,
+    "specials.dragon.0.quantity_per_tier": 0.5,
+    "specials.dragon.1.charge_base": 0.035,
+    "specials.dragon.1.charge_per_tier": 0.012,
+    "specials.dragon.1.radius_multiplier": 3.0,
+    "specials.dragon.1.quantity_base": 1.0,
+    "specials.dragon.1.quantity_per_tier": 0.3,
+    "specials.dragon.2.charge_base": 0.035,
+    "specials.dragon.2.charge_per_tier": 0.012,
+    "specials.dragon.2.max_turns": 3.0,
+    "specials.dragon.2.duration_base": 12.0,
+    "specials.dragon.2.duration_per_tier": 4.0,
+    "water.1.drink_turns": 3.0,
+    "water.1.range_fraction": 0.0,
+    "water.1.speed": 0.0,
+    "catapult.1.distance_fraction": 0.25,
+    "catapult.1.angle_error": 0.16,
+    "catapult.1.distance_random_min": 0.85,
+    "catapult.1.distance_random_max": 1.12,
+    "catapult.1.aimed": 0.0,
+    "water.2.drink_turns": 2.0,
+    "water.2.range_fraction": 0.0,
+    "water.2.speed": 0.0,
+    "catapult.2.distance_fraction": 0.5,
+    "catapult.2.angle_error": 0.16,
+    "catapult.2.distance_random_min": 0.85,
+    "catapult.2.distance_random_max": 1.12,
+    "catapult.2.aimed": 0.0,
+    "water.3.drink_turns": 1.0,
+    "water.3.range_fraction": 0.0,
+    "water.3.speed": 0.0,
+    "catapult.3.distance_fraction": 0.5,
+    "catapult.3.angle_error": 0.55,
+    "catapult.3.distance_random_min": 0.85,
+    "catapult.3.distance_random_max": 1.12,
+    "catapult.3.aimed": 1.0,
+    "water.4.drink_turns": 1.0,
+    "water.4.range_fraction": 0.3333333333333333,
+    "water.4.speed": 0.0,
+    "catapult.4.distance_fraction": 0.75,
+    "catapult.4.angle_error": 0.28,
+    "catapult.4.distance_random_min": 0.85,
+    "catapult.4.distance_random_max": 1.12,
+    "catapult.4.aimed": 1.0,
+    "water.5.drink_turns": 1.0,
+    "water.5.range_fraction": 0.3333333333333333,
+    "water.5.speed": 0.2,
+    "catapult.5.distance_fraction": 1.0,
+    "catapult.5.angle_error": 0.28,
+    "catapult.5.distance_random_min": 0.85,
+    "catapult.5.distance_random_max": 1.12,
+    "catapult.5.aimed": 1.0,
+    "caller.1.chance": 0.026,
+    "caller.1.flock": 1.0,
+    "caller.1.reserve_chance": 0.00065,
+    "caller.1.blitz": 0.0,
+    "caller.2.chance": 0.055,
+    "caller.2.flock": 1.0,
+    "caller.2.reserve_chance": 0.0013,
+    "caller.2.blitz": 0.0,
+    "caller.3.chance": 0.026,
+    "caller.3.flock": 3.0,
+    "caller.3.reserve_chance": 0.00195,
+    "caller.3.blitz": 0.0,
+    "caller.4.chance": 0.055,
+    "caller.4.flock": 3.0,
+    "caller.4.reserve_chance": 0.0026,
+    "caller.4.blitz": 0.0,
+    "caller.5.chance": 0.026,
+    "caller.5.flock": 6.0,
+    "caller.5.reserve_chance": 0.00325,
+    "caller.5.blitz": 0.0,
+    "caller.6.chance": 0.055,
+    "caller.6.flock": 6.0,
+    "caller.6.reserve_chance": 0.0039,
+    "caller.6.blitz": 0.0,
+    "caller.7.chance": 0.026,
+    "caller.7.flock": 10.0,
+    "caller.7.reserve_chance": 0.00455,
+    "caller.7.blitz": 0.0,
+    "caller.8.chance": 0.055,
+    "caller.8.flock": 10.0,
+    "caller.8.reserve_chance": 0.0052,
+    "caller.8.blitz": 0.0,
+    "caller.9.chance": 0.026,
+    "caller.9.flock": 18.0,
+    "caller.9.reserve_chance": 0.005849999999999999,
+    "caller.9.blitz": 1.0,
+    "caller.10.chance": 0.055,
+    "caller.10.flock": 18.0,
+    "caller.10.reserve_chance": 0.0065,
+    "caller.10.blitz": 1.0
+  },
+  "checks": [
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 40455,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 118,
+        "eaten": 100,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 156,
+      "balance_after": 186,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 49631,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 1,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 105,
+        "eaten": 130,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 186,
+      "balance_after": 187,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 58807,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 1,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 2,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 112,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 142,
+        "eaten": 164,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 216,
+      "balance_after": 328,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 67983,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 38,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2",
+          "verification-0-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 93,
+        "eaten": 202,
+        "plants_remaining": 30
+      },
+      "saved_percent": 83.33333333333333,
+      "earned": 262,
+      "balance_after": 300,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 77159,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 0,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2",
+          "verification-0-3",
+          "verification-0-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 96,
+        "eaten": 244,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 300,
+      "balance_after": 300,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 86335,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 80,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2",
+          "verification-0-3",
+          "verification-0-4",
+          "verification-0-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 97,
+        "eaten": 290,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 344,
+      "balance_after": 424,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 95511,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 424,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2",
+          "verification-0-3",
+          "verification-0-4",
+          "verification-0-5",
+          "verification-0-6"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 94,
+        "eaten": 340,
+        "plants_remaining": 24
+      },
+      "saved_percent": 66.66666666666667,
+      "earned": 388,
+      "balance_after": 812,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 104687,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 32,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": true
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-0-1",
+          "verification-0-2",
+          "verification-0-3",
+          "verification-0-4",
+          "verification-0-5",
+          "verification-0-6",
+          "verification-0-7"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "machine",
+          "target": 1,
+          "cost": 450
+        },
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 67,
+        "eaten": 394,
+        "plants_remaining": 31
+      },
+      "saved_percent": 86.11111111111111,
+      "earned": 456,
+      "balance_after": 488,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 40455,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 118,
+        "eaten": 100,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 156,
+      "balance_after": 186,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 49631,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 1,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 2,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 11,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 115,
+        "eaten": 130,
+        "plants_remaining": 24
+      },
+      "saved_percent": 66.66666666666667,
+      "earned": 178,
+      "balance_after": 189,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 58807,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 189,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 124,
+        "eaten": 164,
+        "plants_remaining": 21
+      },
+      "saved_percent": 58.333333333333336,
+      "earned": 206,
+      "balance_after": 395,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 67983,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 25,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2",
+          "verification-1-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 95,
+        "eaten": 202,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 256,
+      "balance_after": 281,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 77159,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 206,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2",
+          "verification-1-3",
+          "verification-1-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 123,
+        "eaten": 244,
+        "plants_remaining": 23
+      },
+      "saved_percent": 63.888888888888886,
+      "earned": 290,
+      "balance_after": 496,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 86335,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 16,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2",
+          "verification-1-3",
+          "verification-1-4",
+          "verification-1-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 113,
+        "eaten": 290,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 344,
+      "balance_after": 360,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 95511,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 60,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2",
+          "verification-1-3",
+          "verification-1-4",
+          "verification-1-5",
+          "verification-1-6"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 103,
+        "eaten": 340,
+        "plants_remaining": 25
+      },
+      "saved_percent": 69.44444444444444,
+      "earned": 390,
+      "balance_after": 450,
+      "verified": true
+    },
+    {
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 104687,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 450,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-1-1",
+          "verification-1-2",
+          "verification-1-3",
+          "verification-1-4",
+          "verification-1-5",
+          "verification-1-6",
+          "verification-1-7"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 96,
+        "eaten": 394,
+        "plants_remaining": 25
+      },
+      "saved_percent": 69.44444444444444,
+      "earned": 444,
+      "balance_after": 894,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 716485,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 105,
+        "eaten": 100,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 154,
+      "balance_after": 184,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 725661,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 74,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 97,
+        "eaten": 130,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 184,
+      "balance_after": 258,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 734837,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 108,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 105,
+        "eaten": 164,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 218,
+      "balance_after": 326,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 744013,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 36,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2",
+          "verification-2-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 92,
+        "eaten": 202,
+        "plants_remaining": 30
+      },
+      "saved_percent": 83.33333333333333,
+      "earned": 262,
+      "balance_after": 298,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 753189,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 148,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2",
+          "verification-2-3",
+          "verification-2-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 102,
+        "eaten": 244,
+        "plants_remaining": 29
+      },
+      "saved_percent": 80.55555555555556,
+      "earned": 302,
+      "balance_after": 450,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 762365,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 80,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2",
+          "verification-2-3",
+          "verification-2-4",
+          "verification-2-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 100,
+        "eaten": 290,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 344,
+      "balance_after": 424,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 771541,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 424,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2",
+          "verification-2-3",
+          "verification-2-4",
+          "verification-2-5",
+          "verification-2-6"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 89,
+        "eaten": 340,
+        "plants_remaining": 25
+      },
+      "saved_percent": 69.44444444444444,
+      "earned": 390,
+      "balance_after": 814,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 780717,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 34,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": true
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-2-1",
+          "verification-2-2",
+          "verification-2-3",
+          "verification-2-4",
+          "verification-2-5",
+          "verification-2-6",
+          "verification-2-7"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "machine",
+          "target": 1,
+          "cost": 450
+        },
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 58,
+        "eaten": 394,
+        "plants_remaining": 31
+      },
+      "saved_percent": 86.11111111111111,
+      "earned": 456,
+      "balance_after": 490,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 716485,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 105,
+        "eaten": 100,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 154,
+      "balance_after": 184,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 725661,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 9,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 118,
+        "eaten": 130,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 182,
+      "balance_after": 191,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 734837,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 191,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 118,
+        "eaten": 164,
+        "plants_remaining": 21
+      },
+      "saved_percent": 58.333333333333336,
+      "earned": 206,
+      "balance_after": 397,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 744013,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 27,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2",
+          "verification-3-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 99,
+        "eaten": 202,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 258,
+      "balance_after": 285,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 753189,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 210,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2",
+          "verification-3-3",
+          "verification-3-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 123,
+        "eaten": 244,
+        "plants_remaining": 25
+      },
+      "saved_percent": 69.44444444444444,
+      "earned": 294,
+      "balance_after": 504,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 762365,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 24,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2",
+          "verification-3-3",
+          "verification-3-4",
+          "verification-3-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 116,
+        "eaten": 290,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 344,
+      "balance_after": 368,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 771541,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 68,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2",
+          "verification-3-3",
+          "verification-3-4",
+          "verification-3-5",
+          "verification-3-6"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 104,
+        "eaten": 340,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 392,
+      "balance_after": 460,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 780717,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "dragon",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 0,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat",
+          "dragon"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-3-1",
+          "verification-3-2",
+          "verification-3-3",
+          "verification-3-4",
+          "verification-3-5",
+          "verification-3-6",
+          "verification-3-7"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "dragon",
+          "target": 1,
+          "cost": 460
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 75,
+        "eaten": 394,
+        "plants_remaining": 28
+      },
+      "saved_percent": 77.77777777777777,
+      "earned": 450,
+      "balance_after": 450,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 724557,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 86,
+        "eaten": 100,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 154,
+      "balance_after": 184,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 733733,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 74,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 105,
+        "eaten": 130,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 184,
+      "balance_after": 258,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 742909,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 108,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 110,
+        "eaten": 164,
+        "plants_remaining": 24
+      },
+      "saved_percent": 66.66666666666667,
+      "earned": 212,
+      "balance_after": 320,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 752085,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 1,
+          "lane": 0
+        },
+        {
+          "kind": "duck",
+          "row": 2,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2",
+          "verification-4-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 87,
+        "eaten": 202,
+        "plants_remaining": 29
+      },
+      "saved_percent": 80.55555555555556,
+      "earned": 260,
+      "balance_after": 290,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 761261,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 140,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2",
+          "verification-4-3",
+          "verification-4-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 97,
+        "eaten": 244,
+        "plants_remaining": 30
+      },
+      "saved_percent": 83.33333333333333,
+      "earned": 304,
+      "balance_after": 444,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 770437,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 74,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2",
+          "verification-4-3",
+          "verification-4-4",
+          "verification-4-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 96,
+        "eaten": 290,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 344,
+      "balance_after": 418,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 779613,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 418,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2",
+          "verification-4-3",
+          "verification-4-4",
+          "verification-4-5",
+          "verification-4-6"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 94,
+        "eaten": 340,
+        "plants_remaining": 24
+      },
+      "saved_percent": 66.66666666666667,
+      "earned": 388,
+      "balance_after": 806,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 788789,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 26,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": true
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": true,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-4-1",
+          "verification-4-2",
+          "verification-4-3",
+          "verification-4-4",
+          "verification-4-5",
+          "verification-4-6",
+          "verification-4-7"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "machine",
+          "target": 1,
+          "cost": 450
+        },
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 67,
+        "eaten": 394,
+        "plants_remaining": 29
+      },
+      "saved_percent": 80.55555555555556,
+      "earned": 452,
+      "balance_after": 478,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 1,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 100,
+        "seed": 724557,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 240,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 30,
+        "campaign_level": 1,
+        "unlocked": [
+          "guinea",
+          "chicken"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 0,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 0,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": []
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 1,
+          "cost": 35
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 86,
+        "eaten": 100,
+        "plants_remaining": 27
+      },
+      "saved_percent": 75.0,
+      "earned": 154,
+      "balance_after": 184,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 2,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 130,
+        "seed": 733733,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 250,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 4
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 9,
+        "campaign_level": 2,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "duck",
+          "target": 1,
+          "cost": 140
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 1,
+          "cost": 35
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 120,
+        "eaten": 130,
+        "plants_remaining": 23
+      },
+      "saved_percent": 63.888888888888886,
+      "earned": 176,
+      "balance_after": 185,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 3,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 164,
+        "seed": 742909,
+        "spawn_per_turn": 3,
+        "max_turns": 600
+      },
+      "budget": 260,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "duck",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 185,
+        "campaign_level": 3,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck"
+        ],
+        "training": {
+          "speed": 1,
+          "appetite": 1,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 1,
+            "appetite": 1,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 124,
+        "eaten": 164,
+        "plants_remaining": 20
+      },
+      "saved_percent": 55.55555555555556,
+      "earned": 204,
+      "balance_after": 389,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 4,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 202,
+        "seed": 752085,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 270,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "starling",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 19,
+        "campaign_level": 4,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 1,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 1,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2",
+          "verification-5-3"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "starling",
+          "target": 1,
+          "cost": 220
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 2,
+          "cost": 75
+        },
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 119,
+        "eaten": 202,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 254,
+      "balance_after": 273,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 5,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 244,
+        "seed": 761261,
+        "spawn_per_turn": 4,
+        "max_turns": 600
+      },
+      "budget": 280,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 198,
+        "campaign_level": 5,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling"
+        ],
+        "training": {
+          "speed": 2,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 2,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2",
+          "verification-5-3",
+          "verification-5-4"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 2,
+          "cost": 75
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 108,
+        "eaten": 244,
+        "plants_remaining": 24
+      },
+      "saved_percent": 66.66666666666667,
+      "earned": 292,
+      "balance_after": 490,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 6,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 290,
+        "seed": 770437,
+        "spawn_per_turn": 5,
+        "max_turns": 600
+      },
+      "budget": 290,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "guinea",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 10,
+        "campaign_level": 6,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 2,
+          "awareness": 2,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 2,
+            "awareness": 2,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2",
+          "verification-5-3",
+          "verification-5-4",
+          "verification-5-5"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "unlock",
+          "key": "meerkat",
+          "target": 1,
+          "cost": 330
+        },
+        {
+          "action": "train",
+          "key": "speed",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 134,
+        "eaten": 290,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 342,
+      "balance_after": 352,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 7,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 340,
+        "seed": 779613,
+        "spawn_per_turn": 8,
+        "max_turns": 600
+      },
+      "budget": 300,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 52,
+        "campaign_level": 7,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2",
+          "verification-5-3",
+          "verification-5-4",
+          "verification-5-5",
+          "verification-5-6"
+        ]
+      },
+      "purchases": [
+        {
+          "action": "train",
+          "key": "appetite",
+          "target": 3,
+          "cost": 150
+        },
+        {
+          "action": "train",
+          "key": "awareness",
+          "target": 3,
+          "cost": 150
+        }
+      ],
+      "expected": {
+        "victory": true,
+        "turns": 104,
+        "eaten": 340,
+        "plants_remaining": 25
+      },
+      "saved_percent": 69.44444444444444,
+      "earned": 390,
+      "balance_after": 442,
+      "verified": true
+    },
+    {
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "level": 8,
+      "config": {
+        "rows": 6,
+        "cols": 6,
+        "locusts": 394,
+        "seed": 788789,
+        "spawn_per_turn": 10,
+        "max_turns": 600
+      },
+      "budget": 310,
+      "apparatus": [],
+      "placements": [
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 0
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 1
+        },
+        {
+          "kind": "meerkat",
+          "row": 0,
+          "lane": 2
+        },
+        {
+          "kind": "chicken",
+          "row": 0,
+          "lane": 3
+        }
+      ],
+      "profile_before": {
+        "version": 2,
+        "manure": 442,
+        "campaign_level": 8,
+        "unlocked": [
+          "guinea",
+          "chicken",
+          "duck",
+          "starling",
+          "meerkat"
+        ],
+        "training": {
+          "speed": 3,
+          "appetite": 3,
+          "awareness": 3,
+          "machine": false
+        },
+        "upgrades": {
+          "guinea": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "chicken": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "duck": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "starling": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "meerkat": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          },
+          "dragon": {
+            "speed": 3,
+            "appetite": 3,
+            "awareness": 3,
+            "machine": false,
+            "specials": [
+              0,
+              0,
+              0
+            ],
+            "poop": 0,
+            "drink": 0
+          }
+        },
+        "apparatus_levels": {
+          "water": 1,
+          "catapult": 1,
+          "caller": 1
+        },
+        "rewarded_runs": [
+          "verification-5-1",
+          "verification-5-2",
+          "verification-5-3",
+          "verification-5-4",
+          "verification-5-5",
+          "verification-5-6",
+          "verification-5-7"
+        ]
+      },
+      "purchases": [],
+      "expected": {
+        "victory": true,
+        "turns": 113,
+        "eaten": 394,
+        "plants_remaining": 26
+      },
+      "saved_percent": 72.22222222222223,
+      "earned": 446,
+      "balance_after": 888,
+      "verified": true
+    }
+  ]
+}

@@ -11,6 +11,8 @@ import unittest
 from uuid import uuid4
 
 from minigames.LocustWar.catalog import UNITS, APPARATUS
+from minigames.LocustWar.balance import BalanceSettings
+from minigames.LocustWar.progression import Profile
 from minigames.LocustWar.simulation import BattleConfig, Simulation
 from minigames.LocustWar.ui import GameApp
 
@@ -65,8 +67,10 @@ class DesktopSmokeTest(unittest.TestCase):
                 self.assertTrue(all('Lv ' not in label for label in labels))
                 self.assertTrue(app.fund_canvas.winfo_manager())
                 app.profile.unlocked = list(UNITS)
-                app.profile.upgrades = {kind: {'speed': 1, 'appetite': 1, 'awareness': 1,
-                    'specials': [3]*len(data['specials'])} for kind,data in UNITS.items()}
+                app.profile.training.update(speed=1, appetite=1, awareness=1)
+                for kind, data in UNITS.items():
+                    app.profile.upgrades[kind]['specials'] = [3]*len(data['specials'])
+                app.profile._sync_training()
                 app.mode = 'sandbox'
                 app.rows, app.cols, app.locust_count, app.spawn_rate, app.budget, app.seed = 6, 6, 180, 4, 2500, 42
                 app.placements = [{'kind': kind, 'row': i%3, 'lane': i%5} for i,kind in enumerate(UNITS)]
@@ -196,6 +200,83 @@ class DesktopSmokeTest(unittest.TestCase):
                 self.assertTrue(any('Intermediate frames' in label for label in field_labels))
                 self.assertTrue(any('Replay resolution' in label for label in field_labels))
                 self.assertEqual(errors, [])
+            finally:
+                for callback in root.tk.call('after', 'info'):
+                    root.after_cancel(callback)
+                app._close()
+
+    def test_shared_grove_and_start_new_game_from_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = tk.Tk()
+            app = GameApp(root, profile_path=Path(directory)/'profile.json')
+            try:
+                root.update()
+                app._open_lab()
+                root.update()
+                self.assertEqual(app.lab_kind, 'training')
+                app._purchase('training', 'training', 'speed')
+                self.assertEqual(app.profile.manure, 65)
+                self.assertTrue(all(u['speed'] == 1 for u in app.profile.effective_upgrades().values()))
+                self.assertEqual(app.profile.training_cost('speed'), 75)
+                app.profile.manure = 1000
+                app._purchase('unlock', 'duck')
+                app._lab_select('duck')
+                root.update()
+                labels = [w.cget('text') for w in descendants(app.lab_body) if isinstance(w, tk.Label)]
+                self.assertTrue(any('SPECIES MASTERY' in label for label in labels))
+                self.assertFalse(any(label.startswith('Speed   ') for label in labels))
+                self.assertEqual(app.profile.upgrades['duck']['speed'], 1)
+                app._purchase('unit', 'duck', 'special_0')
+                app._apply_balance(BalanceSettings({'creature.chicken.speed': 12}))
+                app.profile.campaign_level = 7
+                app.profile.rewarded_runs = ['previous-win']
+                app.profile.save()
+                app.mode = 'sandbox'
+                app.rows, app.cols, app.locust_count = 9, 8, 1000
+                app.intermediate_frames, app.render_scale, app.speed = 1, .5, 8
+                app.placements = [dict(kind='duck', row=0, lane=0)]
+                app.apparatus = [dict(kind='water', level=4, x=-.25, y=1)]
+                app._zoom(1.25)
+                app.state = 'replay'
+                app.run_id = 'old-battle'
+                app.pending_result = object()
+                app._refresh()
+                self.assertEqual(app.settings_button.cget('state'), 'normal')
+                app.settings_button.invoke()
+                root.update()
+                settings = app.settings_window
+                reset = next(b for b in buttons(settings) if b.cget('text') == 'Start new game')
+                before = app.profile._state()
+                with patch('minigames.LocustWar.ui.messagebox.askyesno', return_value=False):
+                    reset.invoke()
+                self.assertEqual(app.profile._state(), before)
+                self.assertTrue(settings.winfo_exists())
+                with patch.object(app.profile, 'reset', return_value=False), \
+                        patch('minigames.LocustWar.ui.messagebox.askyesno', return_value=True), \
+                        patch('minigames.LocustWar.ui.messagebox.showerror') as error:
+                    reset.invoke()
+                self.assertEqual(error.call_count, 1)
+                self.assertEqual(app.profile._state(), before)
+                self.assertEqual(app.state, 'replay')
+                with patch('minigames.LocustWar.ui.messagebox.askyesno', return_value=True):
+                    reset.invoke()
+                root.update()
+                self.assertFalse(settings.winfo_exists())
+                self.assertEqual(app.state, 'planning')
+                self.assertEqual((app.mode, app.level, app.rows, app.cols, app.locust_count), ('campaign',1,6,6,100))
+                self.assertEqual((app.intermediate_frames, app.render_scale, app.speed), (5,2.,1.))
+                self.assertEqual(app.placements, [])
+                self.assertEqual(app.apparatus, [])
+                self.assertIsNone(app.run_id)
+                self.assertIsNone(app.pending_result)
+                self.assertIsNone(app.renderer.zoom)
+                fresh = Profile(Path(directory)/'fresh.json')
+                self.assertEqual(Profile(app.profile.save_path)._state(), fresh._state())
+                self.assertEqual(BalanceSettings.load(app.balance_path).to_dict(), BalanceSettings().to_dict())
+                # A queued result from the old game must never restore a reward.
+                app.events.put(('result', ('old-battle', object())))
+                app._poll()
+                self.assertEqual(app.profile._state(), fresh._state())
             finally:
                 for callback in root.tk.call('after', 'info'):
                     root.after_cancel(callback)

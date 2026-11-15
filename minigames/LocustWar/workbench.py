@@ -25,6 +25,7 @@ from .simulation import BattleConfig, Simulation
 
 DEFAULT_PATHS = ('balanced', 'specialist', 'unlock_rush')
 DEFAULT_FORMATIONS = ('mixed', 'chicken', 'guinea', 'duck', 'starling', 'meerkat', 'dragon', 'staggered')
+LIVE_RULESET = 'shared-training-forward-cones-single-target-group-limit-v2'
 
 
 class WorkbenchCancelled(Exception):
@@ -54,7 +55,7 @@ def propose_candidates(baseline):
     for channel in CORE_CHANNELS:
         for tier, multiplier in enumerate((1.15, 1.32, 1.55), 1):
             smoother.set(f'upgrade.{channel}.{tier}', multiplier)
-    smoother.set('upgrade.machine', 1.5)
+    smoother.set('upgrade.machine', 1.15)
     roles = smoother.clone()
     changes = {
         'guinea': {'speed': 3.5, 'range': 4, 'consumption': 2, 'capacity': 6, 'attack_area': 1.1},
@@ -127,12 +128,23 @@ class EconomyState:
     manure: int = 100
     unlocked: list = field(default_factory=lambda: ['guinea', 'chicken'])
     upgrades: dict = field(default_factory=_fresh_upgrades)
+    training: dict = field(default_factory=lambda: dict(speed=0, appetite=0, awareness=0, machine=False))
     ledger: list = field(default_factory=list)
     purchase_index: int = 0
 
     def snapshot(self):
         return copy.deepcopy({'manure': self.manure, 'unlocked': self.unlocked,
-                              'upgrades': self.upgrades, 'ledger': self.ledger})
+                              'training': self.training, 'upgrades': self.upgrades, 'ledger': self.ledger})
+
+    def apply_upgrade(self, kind, channel):
+        if channel in (*CORE_CHANNELS, 'machine'):
+            self.training[channel] = True if channel == 'machine' else self.training[channel]+1
+            for upgrades in self.upgrades.values():
+                upgrades.update(self.training)
+        elif channel.startswith('special_'):
+            self.upgrades[kind]['specials'][int(channel[-1])] += 1
+        else:
+            self.upgrades[kind][channel] += 1
 
     def spend(self, path, before_level):
         actions = purchase_queue(path)
@@ -156,12 +168,8 @@ class EconomyState:
             self.manure -= cost
             if action == 'unlock':
                 self.unlocked.append(kind)
-            elif channel.startswith('special_'):
-                self.upgrades[kind]['specials'][int(channel[-1])] += 1
-            elif channel == 'machine':
-                self.upgrades[kind][channel] = True
             else:
-                self.upgrades[kind][channel] += 1
+                self.apply_upgrade(kind, channel)
             self.ledger.append({'before_level': before_level, 'action': action, 'kind': kind,
                                 'channel': channel, 'from': previous, 'to': target,
                                 'cost': cost, 'balance_after': self.manure})
@@ -494,7 +502,12 @@ def upgrade_report_proofs(report):
                 witness = witnesses[step['best_run_id']]
                 prefix.append(copy.deepcopy({key:witness[key] for key in
                     ('run_id','level','config','budget','spent','placements','apparatus','upgrades','unlocked','settings_hash','expected')}))
-    report['schema_version'] = 2
+    shared = all('training' in s['economy_before'] for s in report['verified_solutions'])
+    # Adding receipts to an archived study must not relabel its old economy.
+    shared = shared and all('training' in step['profile_before'] for c in report['campaigns'] for step in c['steps'])
+    report['schema_version'] = 3 if shared else 2
+    if shared:
+        report['protocol']['ruleset'] = LIVE_RULESET
     report['protocol']['heldout_policy'] = ('Settings are frozen before held-out seeds, but formations are searched on each held-out field. '
                                            'This is held-out field discovery, not frozen-policy generalization.')
     return report
@@ -502,6 +515,8 @@ def upgrade_report_proofs(report):
 
 def audit_economy(snapshot, runs_by_id=None):
     """Recompute unlock and upgrade affordability using the recorded receipts."""
+    if 'training' not in snapshot:
+        raise ValueError('This report predates shared flock training. Verify it at its archived source revision.')
     state = EconomyState()
     rewards = set()
     for entry in snapshot['ledger']:
@@ -539,18 +554,19 @@ def audit_economy(snapshot, runs_by_id=None):
                 raise ValueError('A purchase is unaffordable or does not match live upgrade prices.')
             state.manure -= cost
             if action == 'unlock': state.unlocked.append(kind)
-            elif channel.startswith('special_'): state.upgrades[kind]['specials'][int(channel[-1])] += 1
-            elif channel == 'machine': state.upgrades[kind][channel] = True
-            else: state.upgrades[kind][channel] += 1
+            else: state.apply_upgrade(kind, channel)
         if entry['balance_after'] != state.manure:
             raise ValueError('A ledger balance is inconsistent.')
-    if state.manure != snapshot['manure'] or state.unlocked != snapshot['unlocked'] or state.upgrades != snapshot['upgrades']:
+    if (state.manure != snapshot['manure'] or state.unlocked != snapshot['unlocked'] or
+            state.training != snapshot['training'] or state.upgrades != snapshot['upgrades']):
         raise ValueError('The final profile is not funded by its purchase and reward ledger.')
     return True
 
 
 def verify_solution(solution, settings, report=None, cache=None):
     """Re-run an exact retained witness and check both legality and outcome."""
+    if report and report['protocol'].get('ruleset') != LIVE_RULESET:
+        raise ValueError('The report uses earlier combat/economy rules. Verify it at its archived source revision.')
     if solution.get('apparatus'):
         raise ValueError('This study excludes placed apparatus.')
     if _hash(settings.to_dict()) != solution['settings_hash']:

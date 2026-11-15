@@ -444,6 +444,8 @@ class DevMode(tk.Toplevel):
                     sample = roll(preview.get("roll_value", preview["value"]), preview.get("random_percent", 0), rng)
                 if preview.get("integer"):
                     sample = max(preview.get("minimum", 0), round(sample))
+                    if "maximum" in preview:
+                        sample = min(preview["maximum"], sample)
                 samples[creature] = sample
             except ValueError:
                 continue

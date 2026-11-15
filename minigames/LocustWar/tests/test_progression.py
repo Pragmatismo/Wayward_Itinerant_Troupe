@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from minigames.LocustWar.catalog import APPARATUS
+from minigames.LocustWar.balance import BalanceSettings
+from minigames.LocustWar.catalog import APPARATUS, UNITS
 from minigames.LocustWar.progression import Profile, campaign_config
 from minigames.LocustWar.simulation import BattleConfig
 
@@ -147,6 +148,110 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("disk unavailable", self.profile.last_error)
         self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
 
+    def test_training_is_paid_once_and_new_species_inherit_it(self):
+        self.assertTrue(self.profile.upgrade_training("speed"))
+        self.assertEqual(self.profile.manure, 65)
+        self.assertEqual(self.profile.training_cost("speed"), 75)
+        self.assertTrue(all(u["speed"] == 1 for u in self.profile.effective_upgrades().values()))
+        self.fund()
+        self.assertTrue(self.profile.unlock("duck"))
+        self.assertEqual(self.profile.upgrades["duck"]["speed"], 1)
+        self.assertTrue(self.profile.upgrade_unit("duck", "special_0"))
+        self.assertEqual(self.profile.upgrades["chicken"]["specials"][0], 0)
+        snapshot = self.profile.effective_upgrades()
+        snapshot["duck"]["speed"] = 3
+        self.assertEqual(self.profile.training["speed"], 1)
+        reloaded = Profile(self.path)
+        self.assertEqual(reloaded.training, self.profile.training)
+        self.assertEqual(reloaded.effective_upgrades(), self.profile.effective_upgrades())
+
+    def test_legacy_save_migrates_highest_tiers_and_refunds_duplicates_once(self):
+        self.path.parent.mkdir()
+        original = json.dumps({"version": 1, "manure": 17, "campaign_level": 7,
+            "unlocked": ["guinea", "chicken", "duck"], "rewarded_runs": ["old-round"],
+            "apparatus_levels": {"water": 4},
+            "upgrades": {"chicken": {"speed": 2, "appetite": 1, "specials": [2, 1, 0], "drink": 1},
+                         "duck": {"speed": 1, "poop": 2}}}).encode()
+        self.path.write_bytes(original)
+        loaded = Profile(self.path)
+        self.assertIsNone(loaded.last_error)
+        self.assertEqual(loaded.manure, 52)  # Duplicate Speed I refunded.
+        self.assertEqual(loaded.training, dict(speed=2, appetite=1, awareness=0, machine=False))
+        self.assertTrue(all(u["speed"] == 2 for u in loaded.effective_upgrades().values()))
+        self.assertEqual(loaded.campaign_level, 7)
+        self.assertEqual(loaded.rewarded_runs, ["old-round"])
+        self.assertIn("duck", loaded.unlocked)
+        self.assertEqual(loaded.apparatus_levels["water"], 4)
+        self.assertEqual(loaded.upgrades["chicken"]["specials"], [2, 1, 0])
+        self.assertEqual(loaded.upgrades["chicken"]["drink"], 1)
+        self.assertEqual(loaded.upgrades["duck"]["poop"], 2)
+        self.assertEqual(loaded.migration_backup.read_bytes(), original)
+        self.assertEqual(json.loads(self.path.read_text())["version"], 2)
+        self.assertEqual(Profile(self.path).manure, 52)
+        self.assertEqual(len(list(self.path.parent.glob("*.pre-shared-training-*"))), 1)
+
+    def test_legacy_duplicate_capstones_refund_and_survive_failed_migration(self):
+        self.path.parent.mkdir()
+        trained = dict(speed=3, appetite=3, awareness=3, machine=True)
+        original = json.dumps({"manure": 5, "upgrades": {"chicken": trained, "guinea": trained}}).encode()
+        self.path.write_bytes(original)
+        with patch("minigames.LocustWar.progression.os.replace", side_effect=OSError("read-only disk")):
+            loaded = Profile(self.path)
+        self.assertIsNotNone(loaded.last_error)
+        self.assertEqual(self.path.read_bytes(), original)
+        self.assertEqual(loaded.migration_backup.read_bytes(), original)
+        self.assertEqual(loaded.manure, 1235)  # 780 duplicate branches + 450 capstone.
+        self.assertTrue(loaded.training["machine"])
+        self.assertTrue(loaded.save())
+        self.assertEqual(Profile(self.path).manure, 1235)
+
+    def test_shared_purchase_rolls_back_every_species_when_save_fails(self):
+        self.assertTrue(self.profile.save())
+        original = self.profile._state()
+        content = self.path.read_bytes()
+        with patch("minigames.LocustWar.progression.os.replace", side_effect=OSError("full disk")):
+            self.assertFalse(self.profile.upgrade_training("appetite"))
+        self.assertEqual(self.profile._state(), original)
+        self.assertEqual(self.path.read_bytes(), content)
+
+    def test_new_game_resets_progress_and_balance_and_persists_after_restart(self):
+        self.fund()
+        self.profile.campaign_level = 8
+        self.profile.rewarded_runs = ["last-win"]
+        self.assertTrue(self.profile.unlock("duck"))
+        self.assertTrue(self.profile.upgrade_training("speed"))
+        self.assertTrue(self.profile.upgrade_unit("duck", "special_0"))
+        self.assertTrue(self.profile.upgrade_apparatus("water"))
+        balance_path = self.path.with_suffix(".balance.json")
+        BalanceSettings({"creature.chicken.speed": 12}).save(balance_path)
+        self.assertTrue(self.profile.reset(balance_path))
+        fresh = Profile(Path(self.temporary.name) / "unwritten.json")
+        self.assertEqual(Profile(self.path)._state(), fresh._state())
+        self.assertEqual(self.profile._state(), fresh._state())
+        self.assertEqual(BalanceSettings.load(balance_path).to_dict(), BalanceSettings().to_dict())
+        self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
+
+    def test_new_game_restores_both_files_if_second_write_fails(self):
+        self.fund()
+        self.assertTrue(self.profile.upgrade_training("speed"))
+        balance_path = self.path.with_suffix(".balance.json")
+        BalanceSettings({"creature.chicken.speed": 12}).save(balance_path)
+        original = self.profile._state()
+        files = {p: p.read_bytes() for p in (self.path, balance_path)}
+        import os
+        replace = os.replace
+        def fail_balance(source, target):
+            if Path(target) == balance_path:
+                raise OSError("balance file locked")
+            return replace(source, target)
+        with patch("minigames.LocustWar.progression.os.replace", side_effect=fail_balance):
+            self.assertFalse(self.profile.reset(balance_path))
+        self.assertEqual(self.profile._state(), original)
+        for path, content in files.items():
+            self.assertEqual(path.read_bytes(), content)
+        self.assertIn("balance file locked", self.profile.last_error)
+        self.assertEqual(list(self.path.parent.glob("*.tmp")), [])
+
 
 class CampaignTests(unittest.TestCase):
     def test_campaign_continues_scaling_beyond_board_size_cap(self):
@@ -165,10 +270,15 @@ class CampaignTests(unittest.TestCase):
                 config = BattleConfig(**{key: value for key, value in settings.items()
                                         if key != "budget"})
                 self.assertLessEqual(config.locusts, 10_000)
-        earlier, later = campaign_config(60), campaign_config(100)
+        earlier, later = campaign_config(120), campaign_config(150)
         self.assertEqual(earlier["locusts"], later["locusts"])
         self.assertEqual(earlier["budget"], later["budget"])
         self.assertGreater(later["spawn_per_turn"], earlier["spawn_per_turn"])
+
+    def test_opening_curve_matches_the_reviewed_pressure_table(self):
+        curve_path = Path(__file__).resolve().parents[1] / "balance_reports" / "cone_study" / "proposed_curve.json"
+        for level, expected in json.loads(curve_path.read_text()).items():
+            self.assertEqual(campaign_config(int(level)), expected)
 
 
 if __name__ == "__main__":

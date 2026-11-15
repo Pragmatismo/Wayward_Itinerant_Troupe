@@ -248,28 +248,34 @@ class TargetingAndApparatusTests(unittest.TestCase):
                              {"chicken": completed}).units[0]
         self.assertEqual(rejected.stats, basic.stats)
         for name in ("speed", "range", "consumption", "capacity", "intelligence", "vision"):
-            self.assertEqual(machine.stats[name], basic.stats[name] * 6)
-        self.assertEqual(machine.stats["thirst"], basic.stats["thirst"] * 3)
+            self.assertAlmostEqual(machine.stats[name], basic.stats[name] * 1.75 * 1.25)
+        self.assertAlmostEqual(machine.stats["thirst"], basic.stats["thirst"] * 1.25)
 
     def test_effective_upgrade_stats_follow_the_advertised_multipliers(self):
         base = Simulation(BattleConfig(), [{"kind": "chicken"}], [], {})
         base_unit = base.units[0]
-        for tier, multiplier in ((1, 1.25), (2, 1.5), (3, 2)):
+        for tier, multiplier in ((1, 1.2), (2, 1.45), (3, 1.75)):
             with self.subTest(tier=tier):
                 upgrades = {"chicken": {"speed": tier, "appetite": tier,
                                          "awareness": tier}}
                 upgraded = Simulation(BattleConfig(), [{"kind": "chicken"}], [], upgrades)
                 unit = upgraded.units[0]
                 for accessor in ("_speed", "_range", "_vision", "_capacity"):
+                    expected = getattr(base, accessor)(base_unit) * multiplier
+                    if accessor == "_capacity":
+                        expected = round(expected)
                     self.assertAlmostEqual(getattr(upgraded, accessor)(unit),
-                                           getattr(base, accessor)(base_unit) * multiplier)
+                                           expected)
         upgraded.upgrades["chicken"]["machine"] = True
         machine = Simulation(BattleConfig(), [{"kind": "chicken"}], [], upgraded.upgrades)
         for accessor in ("_speed", "_range", "_vision", "_capacity"):
+            expected = getattr(upgraded, accessor)(unit) * 1.25
+            if accessor == "_capacity":
+                expected = round(expected)
             self.assertAlmostEqual(getattr(machine, accessor)(machine.units[0]),
-                                   getattr(upgraded, accessor)(unit) * 3)
+                                   expected)
         self.assertAlmostEqual(machine._max_thirst(machine.units[0]),
-                               base._max_thirst(base_unit) * 3)
+                               base._max_thirst(base_unit) * 1.25)
 
     def test_bird_caller_can_add_a_lasting_reserve_from_the_north(self):
         simulation = Simulation(BattleConfig(), [{"kind": "chicken"}],

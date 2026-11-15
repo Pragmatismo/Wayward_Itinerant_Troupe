@@ -1,4 +1,4 @@
-"""The proposed system is isolated, role-preserving and financed explicitly."""
+"""Historical controls remain reproducible after promoting the live role rules."""
 import copy
 import json
 from pathlib import Path
@@ -22,10 +22,11 @@ class BalanceSystemTests(unittest.TestCase):
         return sim._attack(unit,radius=1,quantity=4) if explicit else sim._attack(unit)
 
     def test_single_target_basic_role_survives_maximum_upgrades_but_specials_remain(self):
-        self.assertEqual(self.attack(Simulation),6)
+        self.assertGreater(self.attack(ResearchSimulation),1)
         self.assertEqual(self.attack(RoleSimulation),1)
         self.assertEqual(self.attack(RoleSimulation,explicit=True),4)
-        self.assertEqual(self.attack(Simulation),6)  # Live engine has not changed.
+        self.assertEqual(self.attack(Simulation),1)
+        self.assertEqual(self.attack(Simulation,explicit=True),4)
 
     def test_research_failure_stop_preserves_winning_results(self):
         config=BattleConfig(rows=3,cols=3,locusts=12,seed=31,max_turns=300)

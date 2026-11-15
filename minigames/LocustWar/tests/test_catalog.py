@@ -9,12 +9,12 @@ from minigames.LocustWar.catalog import APPARATUS, STAT_NAMES, UNITS
 class CatalogTests(unittest.TestCase):
     def test_six_unit_stat_modifiers_match_design(self):
         expected = {
-            "guinea": (3, 3, 4, 1, 2, 5, 2),
+            "guinea": (3.5, 4.5, 4, 2, 3.5, 6, 3),
             "chicken": (5, 6, 5, 1, 4, 4, 2),
             "duck": (5, 5, 6, 3, 5, 5, 2),
             "starling": (8, 3, 6, 1, 7, 4, 3),
-            "meerkat": (4, 4, 8, 5, 5, 7, 5),
-            "dragon": (2, 4, 5, 9, 5, 9, 9),
+            "meerkat": (4, 4.5, 8, 5, 5, 7, 5),
+            "dragon": (2.5, 5.5, 5, 9, 5, 9, 9),
         }
         self.assertEqual(set(UNITS), set(expected))
         for kind, stats in expected.items():
