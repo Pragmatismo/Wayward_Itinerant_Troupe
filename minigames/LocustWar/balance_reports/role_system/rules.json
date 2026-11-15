@@ -1,0 +1,30 @@
+{
+  "rule_version": "shared-training-basic-target-roles-v1",
+  "status": "research_only_not_applied",
+  "ordinary_target_caps": {
+    "chicken": 1,
+    "starling": 1
+  },
+  "named_special_rules": "unchanged",
+  "shared_core": [
+    "speed",
+    "appetite",
+    "awareness",
+    "machine"
+  ],
+  "core_tier_multipliers": [
+    1.2,
+    1.45,
+    1.75
+  ],
+  "capstone_multiplier": 1.25,
+  "core_tier_costs": [
+    35,
+    75,
+    150
+  ],
+  "capstone_cost": 450,
+  "unlocks": "paid at existing prices; inherit shared core tiers",
+  "species_mastery": "recommended future work, not purchased in this benchmark",
+  "source_note": "Preset and pressure curve are embedded in report.json.gz"
+}

@@ -1,0 +1,141 @@
+variant,split,seed,path,level,passed,saved_percent,formation,composition,spent,budget
+species_training,training,31,training_first,1,True,63.888888888888886,chicken,"{""chicken"": 5}",225,240
+species_training,training,31,training_first,2,True,72.22222222222223,chicken,"{""chicken"": 5}",225,250
+species_training,training,31,training_first,3,True,61.111111111111114,chicken,"{""chicken"": 5}",225,260
+species_training,training,31,training_first,4,True,75.0,chicken,"{""chicken"": 6}",270,270
+species_training,training,31,training_first,5,True,86.11111111111111,chicken,"{""chicken"": 6}",270,280
+species_training,training,31,training_first,6,True,80.55555555555556,chicken,"{""chicken"": 6}",270,290
+species_training,training,31,training_first,7,True,66.66666666666667,chicken,"{""chicken"": 6}",270,300
+species_training,training,31,training_first,8,True,80.55555555555556,chicken,"{""chicken"": 6}",270,310
+species_training,training,31,exploration,1,True,63.888888888888886,chicken,"{""chicken"": 5}",225,240
+species_training,training,31,exploration,2,True,63.888888888888886,chicken,"{""chicken"": 5}",225,250
+species_training,training,31,exploration,3,True,50.0,chicken,"{""chicken"": 5}",225,260
+species_training,training,31,exploration,4,True,61.111111111111114,chicken,"{""chicken"": 6}",270,270
+species_training,training,31,exploration,5,True,52.77777777777778,chicken,"{""chicken"": 6}",270,280
+species_training,training,31,exploration,6,False,38.888888888888886,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,290
+species_training,heldout,701,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+species_training,heldout,701,training_first,2,True,75.0,chicken,"{""chicken"": 5}",225,250
+species_training,heldout,701,training_first,3,True,69.44444444444444,chicken,"{""chicken"": 5}",225,260
+species_training,heldout,701,training_first,4,True,72.22222222222223,chicken,"{""chicken"": 6}",270,270
+species_training,heldout,701,training_first,5,True,86.11111111111111,chicken,"{""chicken"": 6}",270,280
+species_training,heldout,701,training_first,6,True,77.77777777777777,chicken,"{""chicken"": 6}",270,290
+species_training,heldout,701,training_first,7,True,69.44444444444444,chicken,"{""chicken"": 6}",270,300
+species_training,heldout,701,training_first,8,True,75.0,chicken,"{""chicken"": 6}",270,310
+species_training,heldout,701,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+species_training,heldout,701,exploration,2,True,63.888888888888886,chicken,"{""chicken"": 5}",225,250
+species_training,heldout,701,exploration,3,True,50.0,chicken,"{""chicken"": 5}",225,260
+species_training,heldout,701,exploration,4,True,63.888888888888886,chicken,"{""chicken"": 6}",270,270
+species_training,heldout,701,exploration,5,True,44.44444444444444,chicken,"{""chicken"": 6}",270,280
+species_training,heldout,701,exploration,6,True,41.666666666666664,chicken,"{""chicken"": 6}",270,290
+species_training,heldout,701,exploration,7,True,69.44444444444444,chicken,"{""chicken"": 6}",270,300
+species_training,heldout,701,exploration,8,True,61.111111111111114,chicken,"{""chicken"": 6}",270,310
+species_training,heldout,709,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+species_training,heldout,709,training_first,2,True,75.0,chicken,"{""chicken"": 5}",225,250
+species_training,heldout,709,training_first,3,True,66.66666666666667,chicken,"{""chicken"": 5}",225,260
+species_training,heldout,709,training_first,4,True,75.0,chicken,"{""chicken"": 6}",270,270
+species_training,heldout,709,training_first,5,True,86.11111111111111,chicken,"{""chicken"": 6}",270,280
+species_training,heldout,709,training_first,6,True,77.77777777777777,chicken,"{""chicken"": 6}",270,290
+species_training,heldout,709,training_first,7,True,69.44444444444444,chicken,"{""chicken"": 6}",270,300
+species_training,heldout,709,training_first,8,True,75.0,chicken,"{""chicken"": 6}",270,310
+species_training,heldout,709,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+species_training,heldout,709,exploration,2,True,63.888888888888886,chicken,"{""chicken"": 5}",225,250
+species_training,heldout,709,exploration,3,True,55.55555555555556,chicken,"{""chicken"": 5}",225,260
+species_training,heldout,709,exploration,4,True,61.111111111111114,chicken,"{""chicken"": 6}",270,270
+species_training,heldout,709,exploration,5,True,50.0,chicken,"{""chicken"": 6}",270,280
+species_training,heldout,709,exploration,6,False,38.888888888888886,starling,"{""starling"": 4}",260,290
+shared_training,training,31,training_first,1,True,77.77777777777777,mixed,"{""chicken"": 2, ""guinea"": 2}",230,240
+shared_training,training,31,training_first,2,True,77.77777777777777,chicken,"{""chicken"": 5}",225,250
+shared_training,training,31,training_first,3,True,72.22222222222223,staggered,"{""chicken"": 2, ""guinea"": 2}",230,260
+shared_training,training,31,training_first,4,True,83.33333333333333,mixed,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training,training,31,training_first,5,True,88.88888888888889,chicken,"{""chicken"": 6}",270,280
+shared_training,training,31,training_first,6,True,80.55555555555556,chicken,"{""chicken"": 6}",270,290
+shared_training,training,31,training_first,7,True,72.22222222222223,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,300
+shared_training,training,31,training_first,8,True,91.66666666666667,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training,training,31,exploration,1,True,77.77777777777777,mixed,"{""chicken"": 2, ""guinea"": 2}",230,240
+shared_training,training,31,exploration,2,True,66.66666666666667,staggered,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,250
+shared_training,training,31,exploration,3,True,58.333333333333336,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,260
+shared_training,training,31,exploration,4,True,75.0,starling,"{""starling"": 4}",260,270
+shared_training,training,31,exploration,5,True,63.888888888888886,starling,"{""starling"": 4}",260,280
+shared_training,training,31,exploration,6,True,75.0,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,290
+shared_training,training,31,exploration,7,True,72.22222222222223,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,300
+shared_training,training,31,exploration,8,True,75.0,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training,heldout,701,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training,heldout,701,training_first,2,True,75.0,mixed,"{""chicken"": 2, ""guinea"": 2}",230,250
+shared_training,heldout,701,training_first,3,True,75.0,guinea,"{""guinea"": 3}",210,260
+shared_training,heldout,701,training_first,4,True,83.33333333333333,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training,heldout,701,training_first,5,True,86.11111111111111,chicken,"{""chicken"": 6}",270,280
+shared_training,heldout,701,training_first,6,True,86.11111111111111,starling,"{""starling"": 4}",260,290
+shared_training,heldout,701,training_first,7,True,69.44444444444444,guinea,"{""guinea"": 4}",280,300
+shared_training,heldout,701,training_first,8,True,88.88888888888889,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training,heldout,701,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training,heldout,701,exploration,2,True,72.22222222222223,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,250
+shared_training,heldout,701,exploration,3,True,58.333333333333336,duck,"{""duck"": 3}",255,260
+shared_training,heldout,701,exploration,4,True,77.77777777777777,starling,"{""starling"": 4}",260,270
+shared_training,heldout,701,exploration,5,True,69.44444444444444,starling,"{""starling"": 4}",260,280
+shared_training,heldout,701,exploration,6,True,75.0,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,290
+shared_training,heldout,701,exploration,7,True,75.0,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,300
+shared_training,heldout,701,exploration,8,True,77.77777777777777,heavy,"{""chicken"": 1, ""dragon"": 1, ""meerkat"": 1}",285,310
+shared_training,heldout,709,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training,heldout,709,training_first,2,True,75.0,mixed,"{""chicken"": 2, ""guinea"": 2}",230,250
+shared_training,heldout,709,training_first,3,True,66.66666666666667,mixed,"{""chicken"": 2, ""guinea"": 2}",230,260
+shared_training,heldout,709,training_first,4,True,80.55555555555556,staggered,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training,heldout,709,training_first,5,True,86.11111111111111,chicken,"{""chicken"": 6}",270,280
+shared_training,heldout,709,training_first,6,True,80.55555555555556,starling,"{""starling"": 4}",260,290
+shared_training,heldout,709,training_first,7,True,69.44444444444444,chicken,"{""chicken"": 6}",270,300
+shared_training,heldout,709,training_first,8,True,94.44444444444444,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training,heldout,709,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training,heldout,709,exploration,2,True,63.888888888888886,chicken,"{""chicken"": 5}",225,250
+shared_training,heldout,709,exploration,3,True,55.55555555555556,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,260
+shared_training,heldout,709,exploration,4,True,72.22222222222223,starling,"{""starling"": 4}",260,270
+shared_training,heldout,709,exploration,5,True,66.66666666666667,guinea,"{""guinea"": 4}",280,280
+shared_training,heldout,709,exploration,6,True,72.22222222222223,guinea,"{""guinea"": 4}",280,290
+shared_training,heldout,709,exploration,7,True,77.77777777777777,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,300
+shared_training,heldout,709,exploration,8,True,77.77777777777777,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training_role_caps,training,31,training_first,1,True,77.77777777777777,mixed,"{""chicken"": 2, ""guinea"": 2}",230,240
+shared_training_role_caps,training,31,training_first,2,True,77.77777777777777,chicken,"{""chicken"": 5}",225,250
+shared_training_role_caps,training,31,training_first,3,True,72.22222222222223,staggered,"{""chicken"": 2, ""guinea"": 2}",230,260
+shared_training_role_caps,training,31,training_first,4,True,83.33333333333333,mixed,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training_role_caps,training,31,training_first,5,True,77.77777777777777,guinea,"{""guinea"": 4}",280,280
+shared_training_role_caps,training,31,training_first,6,True,75.0,guinea,"{""guinea"": 4}",280,290
+shared_training_role_caps,training,31,training_first,7,True,66.66666666666667,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,300
+shared_training_role_caps,training,31,training_first,8,True,86.11111111111111,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training_role_caps,training,31,exploration,1,True,77.77777777777777,mixed,"{""chicken"": 2, ""guinea"": 2}",230,240
+shared_training_role_caps,training,31,exploration,2,True,66.66666666666667,staggered,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,250
+shared_training_role_caps,training,31,exploration,3,True,58.333333333333336,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,260
+shared_training_role_caps,training,31,exploration,4,True,75.0,starling,"{""starling"": 4}",260,270
+shared_training_role_caps,training,31,exploration,5,True,63.888888888888886,starling,"{""starling"": 4}",260,280
+shared_training_role_caps,training,31,exploration,6,True,75.0,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,290
+shared_training_role_caps,training,31,exploration,7,True,69.44444444444444,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,300
+shared_training_role_caps,training,31,exploration,8,True,69.44444444444444,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training_role_caps,heldout,701,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training_role_caps,heldout,701,training_first,2,True,75.0,mixed,"{""chicken"": 2, ""guinea"": 2}",230,250
+shared_training_role_caps,heldout,701,training_first,3,True,75.0,guinea,"{""guinea"": 3}",210,260
+shared_training_role_caps,heldout,701,training_first,4,True,83.33333333333333,frontline,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training_role_caps,heldout,701,training_first,5,True,80.55555555555556,duck,"{""duck"": 3}",255,280
+shared_training_role_caps,heldout,701,training_first,6,True,75.0,guinea,"{""guinea"": 4}",280,290
+shared_training_role_caps,heldout,701,training_first,7,True,69.44444444444444,guinea,"{""guinea"": 4}",280,300
+shared_training_role_caps,heldout,701,training_first,8,True,86.11111111111111,guinea,"{""guinea"": 4}",280,310
+shared_training_role_caps,heldout,701,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training_role_caps,heldout,701,exploration,2,True,72.22222222222223,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,250
+shared_training_role_caps,heldout,701,exploration,3,True,58.333333333333336,duck,"{""duck"": 3}",255,260
+shared_training_role_caps,heldout,701,exploration,4,True,77.77777777777777,starling,"{""starling"": 4}",260,270
+shared_training_role_caps,heldout,701,exploration,5,True,69.44444444444444,starling,"{""starling"": 4}",260,280
+shared_training_role_caps,heldout,701,exploration,6,True,75.0,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,290
+shared_training_role_caps,heldout,701,exploration,7,True,72.22222222222223,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,300
+shared_training_role_caps,heldout,701,exploration,8,True,77.77777777777777,heavy,"{""chicken"": 1, ""dragon"": 1, ""meerkat"": 1}",285,310
+shared_training_role_caps,heldout,709,training_first,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training_role_caps,heldout,709,training_first,2,True,75.0,mixed,"{""chicken"": 2, ""guinea"": 2}",230,250
+shared_training_role_caps,heldout,709,training_first,3,True,66.66666666666667,mixed,"{""chicken"": 2, ""guinea"": 2}",230,260
+shared_training_role_caps,heldout,709,training_first,4,True,80.55555555555556,staggered,"{""chicken"": 1, ""duck"": 1, ""guinea"": 2}",270,270
+shared_training_role_caps,heldout,709,training_first,5,True,83.33333333333333,guinea,"{""guinea"": 4}",280,280
+shared_training_role_caps,heldout,709,training_first,6,True,75.0,guinea,"{""guinea"": 4}",280,290
+shared_training_role_caps,heldout,709,training_first,7,True,66.66666666666667,guinea,"{""guinea"": 4}",280,300
+shared_training_role_caps,heldout,709,training_first,8,True,80.55555555555556,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310
+shared_training_role_caps,heldout,709,exploration,1,True,75.0,chicken,"{""chicken"": 5}",225,240
+shared_training_role_caps,heldout,709,exploration,2,True,63.888888888888886,chicken,"{""chicken"": 5}",225,250
+shared_training_role_caps,heldout,709,exploration,3,True,55.55555555555556,mixed,"{""chicken"": 2, ""duck"": 1, ""guinea"": 1}",245,260
+shared_training_role_caps,heldout,709,exploration,4,True,72.22222222222223,starling,"{""starling"": 4}",260,270
+shared_training_role_caps,heldout,709,exploration,5,True,66.66666666666667,guinea,"{""guinea"": 4}",280,280
+shared_training_role_caps,heldout,709,exploration,6,True,72.22222222222223,guinea,"{""guinea"": 4}",280,290
+shared_training_role_caps,heldout,709,exploration,7,True,69.44444444444444,heavy,"{""chicken"": 1, ""meerkat"": 2}",265,300
+shared_training_role_caps,heldout,709,exploration,8,True,72.22222222222223,heavy,"{""chicken"": 2, ""meerkat"": 2}",310,310

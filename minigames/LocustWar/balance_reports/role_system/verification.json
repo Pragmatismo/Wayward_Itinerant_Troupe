@@ -1,0 +1,161 @@
+{
+  "all_verified": true,
+  "campaign_traces": 18,
+  "field_checks": 140,
+  "seconds": 67.57068974999856,
+  "report_sha256": "7687ada57e76d36b102b82fbc90261350182234b73f074aafebbb699ff4f67da",
+  "source_sha256": {
+    "balance_system.py": "1a7d8d1cb74af5a77b88e286408e0b28aa9d1a1fe763c5a8bee7034f57b7f131",
+    "simulation.py": "daa5a21d6527e0be9d1954e4c4b3b48904988c56e5bb124621681b9902fa51e1",
+    "balance.py": "24a80ad49ef6f2e765affe058ba99b3130dde156cc6a40b811cd1ba9fff8a4ff",
+    "catalog.py": "e7790dcaafecf4012db93b902a62d9290c6c4802f6331aece3df6316ba396b46",
+    "navigation.py": "b08e6fd8bd3af2fc5ecdcd58f3596162278816bbb740fcad2f9427ebbc4817ba",
+    "cone_geometry.py": "6dc0e1342dde0cba93548a8fbc6485d309bc7be50f1594ddeff09b7d87471d64"
+  },
+  "checks": [
+    {
+      "variant": "species_training",
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "species_training",
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "verified": true,
+      "fields": 6
+    },
+    {
+      "variant": "species_training",
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "species_training",
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "species_training",
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "species_training",
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "verified": true,
+      "fields": 6
+    },
+    {
+      "variant": "shared_training",
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training",
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training",
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training",
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training",
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training",
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "training",
+      "seed": 31,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "training",
+      "seed": 31,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "heldout",
+      "seed": 701,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "heldout",
+      "seed": 701,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "heldout",
+      "seed": 709,
+      "path": "training_first",
+      "verified": true,
+      "fields": 8
+    },
+    {
+      "variant": "shared_training_role_caps",
+      "split": "heldout",
+      "seed": 709,
+      "path": "exploration",
+      "verified": true,
+      "fields": 8
+    }
+  ]
+}

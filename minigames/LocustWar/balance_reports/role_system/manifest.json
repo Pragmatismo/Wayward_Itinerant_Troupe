@@ -1,0 +1,21 @@
+{
+  "artifact_sha256": {
+    "README.md": "be0f639e453ce89ad25801f1abfdfb0069e785d5cb3e19ad078985666f20368a",
+    "campaigns.csv": "19b4bc28ccd52cedbb12f3c140e171dd970205b46c36cfb0feb480832640661c",
+    "comparison.csv": "cdd38f59a16f490dd1b7228ac0d33f9e370728d72a48a62e7953bbeffac6a264",
+    "report.json.gz": "7687ada57e76d36b102b82fbc90261350182234b73f074aafebbb699ff4f67da",
+    "results.md": "8aff1ea306d568c513680ec0196e1e049850d6cd7e31cc58a50039e57e399c7c",
+    "rules.json": "5e5319527faeaaa42161a7eaa91432d01f487ae85e02f6cb5b62b5b243cc5fcc",
+    "verification.json": "17e00c70f39fcf191f019b85867d6b63798126fb6de4239a6f91e283688d9967"
+  },
+  "source_sha256": {
+    "balance.py": "24a80ad49ef6f2e765affe058ba99b3130dde156cc6a40b811cd1ba9fff8a4ff",
+    "balance_system.py": "1a7d8d1cb74af5a77b88e286408e0b28aa9d1a1fe763c5a8bee7034f57b7f131",
+    "catalog.py": "e7790dcaafecf4012db93b902a62d9290c6c4802f6331aece3df6316ba396b46",
+    "cone_geometry.py": "6dc0e1342dde0cba93548a8fbc6485d309bc7be50f1594ddeff09b7d87471d64",
+    "navigation.py": "b08e6fd8bd3af2fc5ecdcd58f3596162278816bbb740fcad2f9427ebbc4817ba",
+    "simulation.py": "daa5a21d6527e0be9d1954e4c4b3b48904988c56e5bb124621681b9902fa51e1"
+  },
+  "status": "review_only_no_live_rules_or_profiles_changed",
+  "trials": 1006
+}

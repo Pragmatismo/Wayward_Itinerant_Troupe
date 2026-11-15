@@ -209,6 +209,11 @@ retain the existing reward and victory rules.
 
 ## Automated balancing workbench
 
+The follow-up [shared-training and role-preservation system](BALANCING_SYSTEM.md)
+has an isolated [tested prototype and comparison report](balance_reports/role_system/README.md).
+It investigates the progression structure behind Chicken dominance, with no
+changes to live saves or combat rules.
+
 The completed [apparatus-free cone study](balance_reports/cone_study/README.md)
 includes measured results, charts, a review-only stat preset and 12-field
 progression proposal, plus 94 independently verified affordable solutions.
