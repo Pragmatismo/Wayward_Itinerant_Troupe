@@ -3,6 +3,8 @@ import math
 import unittest
 from unittest.mock import patch
 
+from PIL import Image, ImageDraw
+
 from minigames.LocustWar.art import Assets, FieldRenderer
 from minigames.LocustWar.balance import BalanceSettings
 from minigames.LocustWar.dev_visuals import BalanceBoard, CREATURES
@@ -117,11 +119,57 @@ class BalanceFieldTests(unittest.TestCase):
         board = self.board()
         settings = BalanceSettings({'random.chicken.special_0': 20})
         preview = settings.preview('chicken', 'special_0', 1)
-        with patch.object(board, '_circle', wraps=board._circle) as circles:
+        with patch.object(board, '_cone', wraps=board._cone) as circles:
             board.draw(settings, 'special_0', samples={'chicken': preview['high']})
         bounds = [call.args[2] for call in circles.call_args_list if call.kwargs.get('dashed')]
         self.assertTrue(any(math.isclose(radius, preview['radius']*.8) for radius in bounds))
         self.assertTrue(any(math.isclose(radius, preview['radius']*1.2) for radius in bounds))
+
+    def test_attack_cone_pixels_match_the_shared_engine_geometry(self):
+        from minigames.LocustWar.simulation import in_cone
+        board = self.board(zoom=1)
+        board.draw(BalanceSettings(), 'attack_area')
+        origin, facing = (3, 3), (1, 0)
+        for angle in (45, 90):
+            image = Image.new('RGBA', board._overlay_size)
+            board._cone(ImageDraw.Draw(image), origin, 1, angle, '#ffcc55', facing=facing, fill=True)
+            for dx, dy in ((.5,0), (.5,.1), (.5,.35), (-.5,0), (0,-.5)):
+                point = origin[0]+dx, origin[1]+dy
+                x, y = map(round, board.to_canvas(*point))
+                self.assertEqual(image.getpixel((x,y))[3] > 0, in_cone(point, origin, facing, angle, 1),
+                                 (angle, point))
+
+    def test_swept_cone_pixels_follow_the_path_facing_instead_of_a_full_capsule(self):
+        from minigames.LocustWar.simulation import swept_cone_contains
+        board = self.board(zoom=1)
+        board.draw(BalanceSettings(), 'attack_area')
+        path, radius, angle = [(2,3), (4,3)], .8, 60
+        image = Image.new('RGBA', board._overlay_size)
+        board._swept_cone(ImageDraw.Draw(image), path, radius, angle, '#ffcc55')
+        for point in ((1.9,3), (2.2,3), (4.3,3.1), (2.2,3.5), (3.5,3.3), (4.2,3.6)):
+            x, y = map(round, board.to_canvas(*point))
+            self.assertEqual(image.getpixel((x,y))[3] > 0,
+                             swept_cone_contains(point, *path, angle, radius), point)
+
+    def test_angle_edits_change_attack_sectors_but_not_vision_or_scale(self):
+        settings = BalanceSettings({'creature.chicken.attack_angle': 45})
+        board = self.board()
+        board.draw(settings, 'attack_area')
+        cell = board.scale
+        self.assertTrue(all(item['shape'] == 'cone' and item['angle'] == 45 for item in board.geometry))
+        self.assertTrue(any('45° forward' in text for _, text in board.details))
+        board.draw(settings, 'vision')
+        self.assertTrue(all(item['shape'] == 'circle' for item in board.geometry))
+        self.assertEqual(board.scale, cell)
+
+    def test_damaging_specials_are_cones_and_support_effects_stay_radial(self):
+        board, settings = self.board(), BalanceSettings()
+        for kind, metric, shape in (('chicken','special_0','cone'), ('duck','special_0','cone'),
+                                     ('dragon','special_0','swept_cone'), ('chicken','special_1','swept_cone'),
+                                     ('guinea','special_2','cone'), ('chicken','special_2','cone'),
+                                     ('guinea','special_1','circle'), ('meerkat','special_0','vision')):
+            board.draw(settings, metric, selected_kind=kind)
+            self.assertTrue(all(item['shape'] == shape for item in board.geometry), (kind, metric))
 
 
 if __name__ == '__main__':

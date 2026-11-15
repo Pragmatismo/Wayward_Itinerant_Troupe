@@ -63,6 +63,8 @@ for _kind in PREDATOR_KINDS:
              _max, _step, group=_group,
              description="Attack area multiplies attack radius; drink turns scale apparatus drink duration."
              if _metric in ("attack_area", "drink_turns") else "Turns or per-turn amount before upgrades and random variation.")
+    _add(f"creature.{_kind}.attack_angle", 90, 45, 90, 5, group=_group,
+         name="Attack cone aperture", description="Full forward cone aperture in degrees, shared by attacks and damaging specials; support effects remain radial.")
     _random_metrics = list(STAT_NAMES) + ["thirst_per_turn", "attack_area", "poop", "drink"]
     _random_metrics += [f"special_{i}" for i in range(len(UNITS[_kind]["specials"]))] if _kind in UNITS else []
     for _metric in _random_metrics:
@@ -343,6 +345,9 @@ class BalanceSettings:
                     result["radius"] = self.stat_value(kind, "attack_area", upgrades)
             elif metric in ("poop", "drink", "feeding_turns"):
                 result["duration"] = value
+        if kind != "locust" and metric in ("range", "attack_area", "consumption"):
+            angle = self.get(f"creature.{kind}.attack_angle")
+            result.update(shape="cone", angle=angle, attack_angle=angle)
         if metric in ("consumption", "capacity"):
             # The simulator rolls the raw modifier before rounding the number
             # of insects, so bounds must not be taken from an already rounded
@@ -437,6 +442,11 @@ class BalanceSettings:
         if (kind, index) == ("dragon", 2):
             result["value"] = result["duration"]
         result.setdefault("unit", "turns" if (kind, index) == ("dragon", 2) else "spacings")
+        angle = self.get(f"creature.{kind}.attack_angle")
+        if (kind, index) in (("guinea",0), ("chicken",1), ("duck",1), ("starling",0), ("dragon",0)):
+            result.update(shape="swept_cone", angle=angle, attack_angle=angle)
+        elif (kind, index) in (("guinea",2), ("chicken",0), ("chicken",2), ("duck",0), ("dragon",1)):
+            result.update(shape="cone", angle=angle, attack_angle=angle)
         return result
 
     def apparatus_preview(self, kind, level=1):

@@ -1,0 +1,62 @@
+{
+  "artifact_sha256": {
+    "README.md": "0a645da751d287c3c6d2dd7a34b5d7a800b3ffa22a61463e03018e7c957d943d",
+    "baseline.json": "31a2ad4a9a16465a3a4ea85c03101a2b3ee9e05ddbd4403edd756afcb35ab540",
+    "baseline_curve.json": "4cd4d6dbfcf253e715b20e3dcf70b4e7d99492ad8b003cf366de58f82f6fc271",
+    "campaign_results.csv": "d2396a94b453005186eee91af8881936f458b8e52a52ab7ce3a42747e5275467",
+    "candidate.json": "b7f6134710dba42dc10563caca263348e5578713d0bc97d5a5d70c1eac744a03",
+    "factorial_campaigns.csv": "8394786f2c735052a7bc664f6637e274980107291b01760c890a994ddd740c9a",
+    "factorial_runs.csv": "5a4c44d0032b978f862c376c3644e59a20b5ef274be0ac3e4001126bf506ba24",
+    "factorial_summary.json": "fa9c1601a4ff8dbaab75dbb78b8b4f9d1c673740f9fa928d81f942b32482f502",
+    "proposed_curve.csv": "a71809e196c89a400aec2e5cec7311cedbbc1f4e44a0e410f3fa99a787007620",
+    "proposed_curve.json": "e54740457b6afa55797b730166d7fd2b34278a20dd5680700b664a991d512227",
+    "reproduce.py": "6478e368bb533446a0bcaf262f75337d112efb4a07ca4961a8ccea1ea457d52e",
+    "role_probe_protocol.json": "f31f8d1600a9b9eec2cd184a5bf3e55f4bbd36ab1f08e811a09af7cbdb685b08",
+    "role_probe_runs.csv": "bc908bb881e9a9e128ab016de920950bdeb240f24b0fc2ac6fe29b4119996e58",
+    "role_probe_summary.csv": "250729dd039a76d43c97a2c396fd0730f5450dddfd8e345de6e46e2faaf03801",
+    "stat_changes.csv": "cb76459e2b85517b7d1b78bdc0415d7d8f14422fe7160fb4cb3458b51a9e0560",
+    "study_charts.png": "05a9bd37e440d0ddb786dcebd6b90623a1f59a052c4438ceb2b93576e1dcdfd7",
+    "validation_detail.md": "4213738d998bb59922ee8d06bdffa624107e4da97d726d077e026ca967dd9945",
+    "validation_report.json": "c7eb1e69709635399ddbd6847d481456ee07acd727ebba2e643d883a46f1d962",
+    "validation_runs.csv": "5ab00406430c4b6974e11f2a51ac3de484b4d63a29b0f12ce644c3dd0281b173",
+    "verification.json": "a570ace59a679bfc3857353e046b2093a0c4f9ce329d0832d3e255357f065d06"
+  },
+  "baseline": "shipped defaults after authorized90degree cone combat change",
+  "baseline_matches_current_defaults": true,
+  "campaign_curve_applied": false,
+  "csv_line_endings": "Packaged CSV files use LF; raw experiment CSV output uses CRLF. Numeric data are unchanged.",
+  "excluded": "Abandoned broad campaign matrix and exploratory curve probes are not included in published counts.",
+  "experiments": {
+    "factorial_control": {
+      "actual_simulations": 440,
+      "cache_hits": 72,
+      "rows": 512
+    },
+    "final_validation": {
+      "actual_simulations": 244,
+      "rows": 244
+    },
+    "role_probe": {
+      "actual_simulations": 216,
+      "rows": 216
+    }
+  },
+  "natural_water": true,
+  "numerical_defaults_applied": false,
+  "placed_apparatus": [],
+  "recorded_trial_rows": 972,
+  "simulation_executions": 900,
+  "source_sha256": {
+    "minigames/LocustWar/balance.py": "24a80ad49ef6f2e765affe058ba99b3130dde156cc6a40b811cd1ba9fff8a4ff",
+    "minigames/LocustWar/catalog.py": "e7790dcaafecf4012db93b902a62d9290c6c4802f6331aece3df6316ba396b46",
+    "minigames/LocustWar/navigation.py": "b08e6fd8bd3af2fc5ecdcd58f3596162278816bbb740fcad2f9427ebbc4817ba",
+    "minigames/LocustWar/simulation.py": "daa5a21d6527e0be9d1954e4c4b3b48904988c56e5bb124621681b9902fa51e1",
+    "minigames/LocustWar/workbench.py": "997c4de389913b51db40e380086124cd466f5d7ecb80d62d91166f8696918253"
+  },
+  "study": "apparatus-free forward-cone balance study",
+  "verification": {
+    "all_verified": true,
+    "retained_solutions": 94,
+    "unique_replayed_battles": 94
+  }
+}

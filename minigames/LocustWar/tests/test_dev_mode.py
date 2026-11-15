@@ -189,6 +189,8 @@ class DevModeDesktopTests(unittest.TestCase):
                 self.assertEqual(app.profile.save_path.read_bytes(), profile_before)
                 self.assertEqual(callback_errors, [])
             finally:
+                if app.dev_window and app.dev_window.winfo_exists():
+                    app.dev_window.close()
                 for callback in root.tk.call("after", "info"):
                     root.after_cancel(callback)
                 app._close()

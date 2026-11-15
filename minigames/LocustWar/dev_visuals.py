@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 
 from .art import FieldRenderer
 from .catalog import APPARATUS, RESERVES, UNITS
+from .cone_geometry import sector_points, swept_cone_polygons
 from .navigation import FLYING, PADDING, GroundNavigator
 
 CREATURES = tuple(UNITS) + tuple(RESERVES) + ('locust',)
@@ -207,6 +208,45 @@ class BalanceBoard:
         else:
             draw.ellipse(box, fill=_rgba(color, 22) if fill else None, outline=_rgba(color), width=3)
 
+    def _sector_points(self, origin, radius, angle, facing):
+        """A forward sector in pixels; extremely large experiments still clip safely."""
+        return sector_points(self.to_canvas(*origin), radius*self.scale, angle, facing, self._overlay_size)
+
+    @staticmethod
+    def _dashed_line(draw, points, color):
+        phase = 0.
+        for a, b in zip(points, points[1:]):
+            length = math.dist(a, b)
+            start = 0.
+            while start < length-1e-9:
+                ink = phase < 4
+                run = min(length-start, (4 if ink else 9)-phase)
+                if ink:
+                    low, high = start/length, (start+run)/length
+                    draw.line((tuple(x+(y-x)*low for x,y in zip(a,b)),
+                               tuple(x+(y-x)*high for x,y in zip(a,b))), fill=_rgba(color, 210), width=2)
+                start += run
+                phase = (phase+run) % 9
+
+    def _cone(self, draw, origin, radius, angle, color, facing=(1, 0), fill=False, dashed=False):
+        points = self._sector_points(origin, radius, angle, facing)
+        if fill and not dashed:
+            draw.polygon(points, fill=_rgba(color, 25))
+        if dashed:
+            self._dashed_line(draw, [*points, points[0]], color)
+        else:
+            draw.line([*points, points[0]], fill=_rgba(color), width=3, joint='curve')
+
+    def _swept_cone(self, draw, path, radius, angle, color, fill=True, dashed=False):
+        pixels = [self.to_canvas(*p) for p in path]
+        for points in swept_cone_polygons(pixels, radius*self.scale, angle, self._overlay_size):
+            if fill and not dashed:
+                draw.polygon(points, fill=_rgba(color, 25))
+            if dashed:
+                self._dashed_line(draw, [*points, points[0]], color)
+            else:
+                draw.line([*points, points[0]], fill=_rgba(color), width=2, joint='curve')
+
     def _path(self, draw, points, color, radius=0., marker=0):
         pixels = [self.to_canvas(*p) for p in points]
         if len(pixels) < 2:
@@ -251,6 +291,9 @@ class BalanceBoard:
             metric, shape = self.metric, data.get('shape')
             radius = _number(data.get('radius'))
             distance = _number(data.get('distance'))
+            angle = _number(data.get('angle', data.get('attack_angle',
+                            self.settings.get(f'creature.{kind}.attack_angle', 90))), 90)
+            facing = (-1, 0) if kind == 'locust' else (1, 0)
             if metric in ('speed', 'wander_speed'):
                 distance = _number(data['value'])
                 path = self.movement_path(kind, distance)
@@ -265,18 +308,30 @@ class BalanceBoard:
                 if metric == 'consumption' and kind == 'locust':
                     radius = self.settings.get('creature.locust.range')
                 if radius:
-                    self._circle(draw, origin, radius, color, fill=tier == tiers[-1][0])
+                    cone = metric != 'vision' and kind != 'locust'
+                    if cone:
+                        self._cone(draw, origin, radius, angle, color, facing=facing, fill=tier == tiers[-1][0])
+                    else:
+                        self._circle(draw, origin, radius, color, fill=tier == tiers[-1][0])
                     low, high = self._bounds(data, radius)
                     if high-low > 1e-8:
-                        self._circle(draw, origin, low, color, dashed=True)
-                        self._circle(draw, origin, high, color, dashed=True)
-                    self.geometry.append(dict(kind=kind, tier=tier, radius=radius, origin=origin))
+                        for boundary in (low, high):
+                            if cone:
+                                self._cone(draw, origin, boundary, angle, color, facing=facing, dashed=True)
+                            else:
+                                self._circle(draw, origin, boundary, color, dashed=True)
+                    self.geometry.append(dict(kind=kind, tier=tier, radius=radius, origin=origin,
+                                              shape='cone' if cone else 'circle', angle=angle if cone else None,
+                                              facing=facing))
             elif metric.startswith('special_') and shape != 'buff':
                 if data.get('label') == 'Murmuration':
-                    self._path(draw, [(0, origin[1]), (self.cols, origin[1])], color, radius)
-                elif shape == 'corridor' and distance:
+                    path = [(self.cols/2, 0), (self.cols/2, self.rows)]
+                    self._swept_cone(draw, path, radius, angle, color)
+                    self._path(draw, path, color)
+                elif shape in ('swept_cone', 'corridor') and distance:
                     path = self.movement_path(kind, distance, airborne=data.get('label') == 'Flying Dash')
-                    self._path(draw, path, color, radius, tier)
+                    self._swept_cone(draw, path, radius, angle, color)
+                    self._path(draw, path, color, marker=tier)
                     low, high = self._bounds(data, distance)
                     if high > low:
                         for boundary in (low, high):
@@ -285,12 +340,21 @@ class BalanceBoard:
                             for offset in range(-18, 18, 6):
                                 draw.line((px, py+offset, px, py+offset+3), fill=_rgba(color), width=2)
                 elif radius:
-                    self._circle(draw, origin, radius, color, fill=tier == tiers[-1][0], semicircle=shape == 'semicircle')
+                    if shape == 'cone':
+                        self._cone(draw, origin, radius, angle, color, facing=facing, fill=tier == tiers[-1][0])
+                    else:
+                        self._circle(draw, origin, radius, color, fill=tier == tiers[-1][0])
                     low, high = self._bounds(data, radius)
                     if high > low:
                         for boundary in (low, high):
-                            self._circle(draw, origin, boundary, color, dashed=True, semicircle=shape == 'semicircle')
-                self.geometry.append(dict(kind=kind, tier=tier, radius=radius, distance=distance, origin=origin))
+                            if shape == 'cone':
+                                self._cone(draw, origin, boundary, angle, color, facing=facing, dashed=True)
+                            else:
+                                self._circle(draw, origin, boundary, color, dashed=True)
+                self.geometry.append(dict(kind=kind, tier=tier, radius=radius, distance=distance, origin=origin,
+                                          shape='swept_cone' if data.get('label') == 'Murmuration' else shape,
+                                          angle=angle if shape in ('cone', 'swept_cone', 'corridor') else None,
+                                          facing=facing))
         # One gold diamond represents the current sampled action, in world units.
         sample = samples.get(kind)
         if sample is not None and tiers:
@@ -391,6 +455,10 @@ class BalanceBoard:
         for tier, data in tiers:
             unit = data.get('unit', '').replace('spacings', 'plants')
             facts = [f"{TIER_LABELS[tier]}: {_fmt(data['value'])} {unit}"]
+            angle = data.get('angle', data.get('attack_angle', self.settings.get(f'creature.{kind}.attack_angle', 90)))
+            cone = (self.metric in ('range', 'attack_area', 'consumption') and kind != 'locust') or data.get('shape') in ('cone', 'swept_cone')
+            if cone:
+                facts.append(f"{_fmt(angle)}° forward")
             if data.get('high') != data.get('low'):
                 facts.append(f"roll {_fmt(data['low'])}–{_fmt(data['high'])}")
             if self.metric.startswith('special_'):
@@ -407,6 +475,9 @@ class BalanceBoard:
             furthest = max(math.dist(origin, (x,y)) for x in (0,self.cols) for y in (0,self.rows))
             covered = [TIER_LABELS[tier] for tier, data in tiers if data['value'] >= furthest]
             if covered:
-                self.details.append(('#ffffff', f"{', '.join(covered)}: radius extends across the whole crop. Areas stay at true size and clip at the field edge."))
+                if self.metric != 'vision' and kind != 'locust':
+                    self.details.append(('#ffffff', f"{', '.join(covered)}: reach exceeds the field, but only the forward cone can attack."))
+                else:
+                    self.details.append(('#ffffff', f"{', '.join(covered)}: radius extends across the whole crop. Areas stay at true size and clip at the field edge."))
         elif self.metric not in ('speed', 'wander_speed') and not self.metric.startswith('special_'):
             self.details.append(('#ffffff', 'Values use the units above; only distance and area are drawn to field scale.'))

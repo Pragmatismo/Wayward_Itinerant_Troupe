@@ -103,7 +103,8 @@ class VisibleActionTests(unittest.TestCase):
         sim.locusts = {0: prey}
         self.assertTrue(sim._special_turn(unit, [prey], prey, [1, 0]))
         effect = next(e for e in sim.effects if e['kind'] == 'skill')
-        self.assertEqual(effect['shape'], 'semicircle')
+        self.assertEqual(effect['shape'], 'cone')
+        self.assertEqual(effect['attack_angle'], 90)
         self.assertGreater(effect['radius'], 0)
         self.assertEqual(effect['facing'], list(unit.facing))
 

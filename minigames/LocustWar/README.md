@@ -207,7 +207,68 @@ chosen profile filename with its suffix replaced by `.balance.json`); choosing
 and running trials do not award manure or advance the campaign. Normal battles
 retain the existing reward and victory rules.
 
+## Automated balancing workbench
+
+The completed [apparatus-free cone study](balance_reports/cone_study/README.md)
+includes measured results, charts, a review-only stat preset and 12-field
+progression proposal, plus 94 independently verified affordable solutions.
+It identifies remaining Chicken dominance and blocked alternative purchase
+paths; these numerical proposals have not been applied to the live game.
+
+In the Balance Lab, choose **Automated study**. It copies the current draft,
+runs batches in a background worker and shows a report. Choose the campaign
+length, number of seeds in each split and whether to compare numerical
+proposals. **Cancel** stops the study cooperatively. Each run gets a separate
+reports directory. No profile, reward, saved preset, stat default or campaign
+curve is changed by a study. Review its reports before explicitly loading and
+applying a candidate preset.
+
+For larger reproducible experiments, use the display-free command:
+
+```sh
+python -m minigames.LocustWar.workbench --propose --levels 1-12 --seeds 11,23,37 --heldout-seeds 101,103,107 --output work/my-cone-study
+```
+
+Omitting `--balance` uses shipped defaults. Add `--balance PATH` to study a
+saved preset, or `--candidate name=PATH` for additional candidate settings.
+Existing report files are never overwritten. `--paths` selects `balanced`,
+`specialist` and/or `unlock_rush`; `--formations` selects mixed,
+species-focused and staggered formations. See `--help` for the full controls.
+
+This first pass places **no field apparatus**. The two natural water sources
+remain. Fast simulations use `Simulation(..., record_replay=False)` and retain
+metrics without replay frames, visual effects or per-turn graph histories.
+They use the same random decisions and combat rules as replay simulations.
+
+Reports include campaign reach and blocked fields, crop stalk and leaf health,
+locust pressure, kills per deployment point, attack effectiveness, and turns
+spent searching, fetching water, drinking, retreating and pooping. Sequential
+purchase paths start with 100 manure and earn only actual first-clear rewards;
+they stop at an unsolved field. They never assume farming or free unlocks.
+Training and held-out seeds are disjoint. Settings are frozen between those
+splits; formation search on held-out fields is identified as solution
+discovery, rather than a test of a frozen formation.
+
+`report.md`, `report.json`, `runs.csv`, independent settings snapshots and
+`verified_solutions.json` are written together. Retained solutions include the
+exact seed, field configuration, deployment, upgrade state, costs and prior
+economy ledger. They establish passability for those conditions; a failed
+search does not establish impossibility, and untested seeds are not guaranteed.
+The workbench's proposed curve and numerical candidates remain review-only.
+
+To re-run every retained solution, including its preceding clears and purchase
+history, use `python -m minigames.LocustWar.workbench --verify-report PATH/report.json`.
+This verification command writes no files.
+
 ## Action and replay
+
+Predator attacks use a **forward cone**, with an editable **full aperture of
+45–90 degrees** (`creature.<kind>.attack_angle`, default 90). Ordinary bites,
+area attacks, chains, dashes and offensive stun/interrupt abilities use this
+rule. Chains check each next target against the current facing; moving sweeps
+use the union of forward cones along their actual path. Vision, ally calls and
+coordination retain their own ranges. The Balance Lab and replay effects draw
+the same cone geometry as the simulation.
 
 Every simulation turn is retained. Large battles compress individual snapshots
 in memory rather than skipping turns; JSON export streams the full replay.

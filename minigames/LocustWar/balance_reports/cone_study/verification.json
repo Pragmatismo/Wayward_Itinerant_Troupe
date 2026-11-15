@@ -1,0 +1,769 @@
+{
+  "all_verified": true,
+  "checks": [
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-1",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-2",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-5",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-6",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-10",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-12",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-13",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 11,
+      "path": "balanced",
+      "run_id": "run-14",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-21",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-22",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-25",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-26",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-29",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-30",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-33",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-36",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-37",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-38",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-41",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-44",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-45",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-46",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 8,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-49",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 9,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-53",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 10,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-57",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 11,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-61",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 12,
+      "master_seed": 11,
+      "path": "specialist",
+      "run_id": "run-65",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "unlock_rush",
+      "run_id": "run-69",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 11,
+      "path": "unlock_rush",
+      "run_id": "run-70",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 11,
+      "path": "unlock_rush",
+      "run_id": "run-73",
+      "split": "training",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-81",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-84",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-85",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-88",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-89",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-92",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-93",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 809,
+      "path": "balanced",
+      "run_id": "run-94",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-101",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-104",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-105",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-106",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-109",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-110",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-113",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 829,
+      "path": "balanced",
+      "run_id": "run-116",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-121",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-124",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-125",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-128",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-129",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-130",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-133",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-136",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-137",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-138",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-141",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-144",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-145",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-146",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 8,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-149",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 9,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-153",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 10,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-157",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 11,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-161",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 12,
+      "master_seed": 809,
+      "path": "specialist",
+      "run_id": "run-165",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-169",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-172",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-173",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-174",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-177",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-180",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-181",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 4,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-182",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-185",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 5,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-188",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-189",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 6,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-190",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-193",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 7,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-196",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 8,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-197",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 9,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-201",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 10,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-205",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 11,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-209",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 12,
+      "master_seed": 829,
+      "path": "specialist",
+      "run_id": "run-213",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-220",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-217",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-224",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-222",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-228",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 3,
+      "master_seed": 809,
+      "path": "unlock_rush",
+      "run_id": "run-226",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "unlock_rush",
+      "run_id": "run-233",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 1,
+      "master_seed": 829,
+      "path": "unlock_rush",
+      "run_id": "run-236",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "unlock_rush",
+      "run_id": "run-237",
+      "split": "heldout",
+      "verified": true
+    },
+    {
+      "level": 2,
+      "master_seed": 829,
+      "path": "unlock_rush",
+      "run_id": "run-238",
+      "split": "heldout",
+      "verified": true
+    }
+  ],
+  "note": "All retained physics/economy witnesses were re-run; publishing changes only the variant label from baseline to candidate and adds explanatory metadata.",
+  "report_sha256": "c7eb1e69709635399ddbd6847d481456ee07acd727ebba2e643d883a46f1d962",
+  "seconds": 56.56,
+  "source_sha256": {
+    "minigames/LocustWar/balance.py": "24a80ad49ef6f2e765affe058ba99b3130dde156cc6a40b811cd1ba9fff8a4ff",
+    "minigames/LocustWar/catalog.py": "e7790dcaafecf4012db93b902a62d9290c6c4802f6331aece3df6316ba396b46",
+    "minigames/LocustWar/navigation.py": "b08e6fd8bd3af2fc5ecdcd58f3596162278816bbb740fcad2f9427ebbc4817ba",
+    "minigames/LocustWar/simulation.py": "daa5a21d6527e0be9d1954e4c4b3b48904988c56e5bb124621681b9902fa51e1",
+    "minigames/LocustWar/workbench.py": "997c4de389913b51db40e380086124cd466f5d7ecb80d62d91166f8696918253"
+  },
+  "unique_replayed_battles": 94,
+  "verified_solutions": 94
+}

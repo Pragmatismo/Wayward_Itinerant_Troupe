@@ -1,0 +1,86 @@
+{
+  "1": {
+    "budget": 240,
+    "cols": 6,
+    "locusts": 100,
+    "rows": 6,
+    "spawn_per_turn": 3
+  },
+  "2": {
+    "budget": 268,
+    "cols": 6,
+    "locusts": 152,
+    "rows": 6,
+    "spawn_per_turn": 3
+  },
+  "3": {
+    "budget": 296,
+    "cols": 6,
+    "locusts": 212,
+    "rows": 6,
+    "spawn_per_turn": 4
+  },
+  "4": {
+    "budget": 324,
+    "cols": 6,
+    "locusts": 280,
+    "rows": 6,
+    "spawn_per_turn": 4
+  },
+  "5": {
+    "budget": 352,
+    "cols": 6,
+    "locusts": 356,
+    "rows": 6,
+    "spawn_per_turn": 5
+  },
+  "6": {
+    "budget": 380,
+    "cols": 7,
+    "locusts": 440,
+    "rows": 6,
+    "spawn_per_turn": 5
+  },
+  "7": {
+    "budget": 408,
+    "cols": 7,
+    "locusts": 532,
+    "rows": 7,
+    "spawn_per_turn": 6
+  },
+  "8": {
+    "budget": 436,
+    "cols": 7,
+    "locusts": 632,
+    "rows": 7,
+    "spawn_per_turn": 6
+  },
+  "9": {
+    "budget": 464,
+    "cols": 7,
+    "locusts": 740,
+    "rows": 7,
+    "spawn_per_turn": 7
+  },
+  "10": {
+    "budget": 492,
+    "cols": 7,
+    "locusts": 856,
+    "rows": 7,
+    "spawn_per_turn": 7
+  },
+  "11": {
+    "budget": 520,
+    "cols": 8,
+    "locusts": 980,
+    "rows": 7,
+    "spawn_per_turn": 8
+  },
+  "12": {
+    "budget": 548,
+    "cols": 8,
+    "locusts": 1112,
+    "rows": 7,
+    "spawn_per_turn": 8
+  }
+}

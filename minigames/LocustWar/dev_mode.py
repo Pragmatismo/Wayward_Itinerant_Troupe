@@ -66,6 +66,7 @@ class DevMode(tk.Toplevel):
         self.trial_running = False
         self.last_trial = None
         self.closed = False
+        self.study_window = None
         self.random_seed = 42
         self.kind_var = tk.StringVar(value="Chicken")
         self.stat_var = tk.StringVar(value=METRIC_NAMES["speed"])
@@ -109,7 +110,7 @@ class DevMode(tk.Toplevel):
         tools = tk.Frame(self, bg=BG)
         tools.pack(fill="x", padx=14, pady=8)
         for text, callback in (("Save preset", self.save_preset), ("Load preset", self.load_preset),
-                               ("Reset defaults", self.reset_defaults)):
+                               ("Reset defaults", self.reset_defaults), ("Automated study", self.open_study)):
             self._button(tools, text, callback).pack(side="left", padx=(0, 6))
         text_controls = tk.Frame(tools, bg=BG)
         text_controls.pack(side="right")
@@ -298,6 +299,17 @@ class DevMode(tk.Toplevel):
 
     def _kind(self):
         return next((k for k, name in ENTITY_NAMES.items() if name == self.kind_var.get()), "chicken")
+
+    def open_study(self):
+        if not self._valid():
+            return
+        if self.study_window and self.study_window.winfo_exists():
+            self.study_window.lift()
+            return
+        from pathlib import Path
+        from .workbench_ui import WorkbenchWindow
+        output_base = Path(self.balance_path).parent / "balance-studies" if self.balance_path else Path.cwd()/"balance-studies"
+        self.study_window = WorkbenchWindow(self, self.draft, output_base)
 
     def _metric(self):
         return next((k for k, name in METRIC_NAMES.items() if name == self.stat_var.get()), "speed")
@@ -592,6 +604,8 @@ class DevMode(tk.Toplevel):
 
     def close(self):
         self.closed = True
+        if self.study_window and self.study_window.winfo_exists():
+            self.study_window.close(restore_grab=False)
         self.trial_cancel.set()
         for job in (self.preview_after, self.trial_after):
             if job is not None:

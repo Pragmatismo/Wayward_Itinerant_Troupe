@@ -11,6 +11,7 @@ import math
 import random
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageTk
 from .navigation import PADDING
+from .cone_geometry import revealed_path, sector_points, swept_cone_polygons
 from .replay import along_path
 
 HERE = Path(__file__).resolve().parent
@@ -545,17 +546,25 @@ class FieldRenderer:
             fade = min(1., age/.2)*max(0., 1-age/duration)
             color = (126, 198, 239) if effect.get('special') == 'Sentry Stance' else (240, 194, 95)
             fill = (*color, round(66*fade))
-            if effect.get('shape') == 'corridor' and len(path) > 1:
+            shape = effect.get('shape')
+            if shape in ('corridor', 'swept_cone') and len(path) > 1:
                 # The footprint reveals outward from the movement's origin.
                 reveal = min(1., age/.65)
-                previous = along_path(path, 0)
-                for i in range(1, 25):
-                    progress = min(reveal, i/24)
-                    current = along_path(path, progress)
-                    draw.line((previous, current), fill=fill, width=max(2, round(radius*2)))
-                    previous = current
-                    if i/24 >= reveal:
-                        break
+                if shape == 'swept_cone':
+                    visible_path = revealed_path(path, reveal)
+                    angle = effect.get('attack_angle', 90)
+                    for polygon in swept_cone_polygons(visible_path, radius, angle, overlay.size,
+                                                        effect.get('facing', (1, 0))):
+                        draw.polygon(polygon, fill=fill, outline=(*color, round(140*fade)), width=2)
+                else:
+                    previous = along_path(path, 0)
+                    for i in range(1, 25):
+                        progress = min(reveal, i/24)
+                        current = along_path(path, progress)
+                        draw.line((previous, current), fill=fill, width=max(2, round(radius*2)))
+                        previous = current
+                        if i/24 >= reveal:
+                            break
                 if effect.get('rapid') or kind in ('sweep', 'murmuration'):
                     head = min(1., age/.85)
                     previous = along_path(path, 0)
@@ -572,7 +581,11 @@ class FieldRenderer:
                 x, y = point((effect['x'], effect['y']))
                 radius *= min(1., max(.05, age/.5))
                 box = (x-radius, y-radius, x+radius, y+radius)
-                if effect.get('shape') == 'semicircle':
+                if shape in ('cone', 'swept_cone'):
+                    polygon = sector_points((x, y), radius, effect.get('attack_angle', 90),
+                                            effect.get('facing', (1, 0)), overlay.size)
+                    draw.polygon(polygon, fill=fill, outline=(*color, round(140*fade)), width=2)
+                elif shape == 'semicircle':
                     fx, fy = effect.get('facing', (1, 0))
                     angle = math.degrees(math.atan2(fy, fx))
                     draw.pieslice(box, angle-90, angle+90, fill=fill, outline=(*color, round(140*fade)), width=2)
