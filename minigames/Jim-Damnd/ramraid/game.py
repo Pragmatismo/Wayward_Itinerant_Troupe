@@ -6,6 +6,7 @@ import math, random
 from .common import ASSETS, read_json, turn
 from .physics import Ram, Controls
 from .world import World, Piece
+from .throwing import THROWS, launch
 from .campaign import BOONS, Valley
 from .arcade import POWERS, STOCK, arcade_stats
 from .defence import Arrow, TRAPS, advance_missiles, melee_step, release
@@ -13,6 +14,9 @@ from .equipment import BERTHS, Loadout, stats
 from .riders import Riders, DEFENDERS, PEOPLE
 
 STEP = 1 / 120
+CHEER_POINTS = 300
+CHEER_WINDOW = 1.75
+TRAP_GRACE = 2.0
 
 
 @dataclass
@@ -95,7 +99,7 @@ class Note:
 
 
 class Race:
-    def __init__(self, data, catalog=None, kits=None, atlas=None, loadout=None, arcade=None):
+    def __init__(self, data, catalog=None, kits=None, atlas=None, loadout=None, arcade=None, cheer_seed=7237):
         self.data = data
         self.arcade = arcade
         self.world = arcade.world if arcade else World(data, catalog, kits)
@@ -108,6 +112,13 @@ class Race:
             arcade.health = float(self.rig.hull)
             self.ram.reverse_assist = self.rig.drive / STOCK.drive
         self.riders = Riders(self.loadout.riders)
+        self.held_item = None if arcade else "rock"
+        self.throw_ready = 0.0
+        self.throws = []
+        self.trap_safe_until = 0.0
+        self.smash_scores = deque()
+        self.cheer_left = self.cheer_ready = 0.0
+        self.cheer_rng = random.Random(arcade.seed if arcade else cheer_seed)
         self.airborne = []
         self.atlas = atlas or read_json(ASSETS / "sprites" / "index.json")
         self.rng = random.Random(2301)
@@ -279,6 +290,7 @@ class Race:
             self.last_smash = self.time
             points += min(self.combo - 1, 6) * 3
         self.score += points
+        self.count_destruction(points)
         if points >= 15 and not collapse:
             self.notes.append(Note(f"+{points}", p.x, p.y, 0.9, "score"))
         for kind, amount in p.spec.get("drops", {}).items():
@@ -322,7 +334,7 @@ class Race:
                 continue
             depth, nx, ny, lever, closing, mass, nose = hit
             hazard = p.spec.get("hazard")
-            if hazard and self.time >= p.hazard_ready:
+            if hazard and self.time >= max(p.hazard_ready, self.trap_safe_until):
                 damage, recovery = TRAPS[hazard]
                 p.hazard_ready = self.time + recovery
                 self.hostile_hit(damage, "SPIKES" if hazard == "spikes" else "BLADE HIT")
@@ -576,11 +588,40 @@ class Race:
                 remaining.append(v)
         self.loot = remaining
 
+    def count_destruction(self, points):
+        if points <= 0 or self.status != "running" or self.time < self.cheer_ready:
+            return
+        while self.smash_scores and self.time - self.smash_scores[0][0] > CHEER_WINDOW:
+            self.smash_scores.popleft()
+        self.smash_scores.append((self.time, points))
+        if sum(score for _, score in self.smash_scores) < CHEER_POINTS:
+            return
+        self.smash_scores.clear()
+        self.cheer_left = self.cheer_rng.uniform(.5, 1.5)
+        self.cheer_ready = self.time + self.cheer_left + 2.0
+        self.events.append("hazzar")
+        self.notes.append(Note("HAZZAR!", self.ram.x, self.ram.y, 1.25, "loot"))
+        dx, dy = turn(0, -2.1, self.ram.angle)
+        self.puff(self.ram.x + dx, self.ram.y + dy, "dust", 9, speed=2.8)
+
+    def throw(self):
+        if self.status != "running" or self.held_item is None or self.time < self.throw_ready:
+            return False
+        kind = self.held_item
+        self.throws.append(launch(self.ram, kind))
+        self.events.append(THROWS[kind].sound)
+        if self.arcade:
+            self.held_item = None
+        else:
+            self.throw_ready = self.time + .65
+        return True
+
     def shout(self, reverse=False, left_lock=False, right_lock=False):
         """One press of Space, independent of the render and physics tick rates."""
         if self.status != "running" or not self.ram.surge(reverse, left_lock, right_lock):
             return False
         r = self.ram
+        self.trap_safe_until = self.time + TRAP_GRACE
         dust = "water" if self.world.terrain.surface(r.x, r.y) == "ford" else "dust"
         for side, locked in ((-1.7, left_lock), (1.7, right_lock)):
             if not locked:
@@ -610,6 +651,11 @@ class Race:
             r.vx += math.sin(r.angle) * 1.05 * dt
             r.vy += math.cos(r.angle) * 1.05 * dt
         self.breath = max(0, self.breath - dt)
+        if self.cheer_left > 0:
+            burn = min(self.cheer_left, dt)
+            self.cheer_left -= burn
+            impulse = r.drive_force * 2.5 * burn
+            r.impulse(impulse, math.sin(r.angle), math.cos(r.angle), 0)
         r.step(controls, surface, dt, (2.15 if self.arcade else 1.35) if self.boosts["haste"] > 0 else 1.0)
         self.ai_time += dt
         if self.ai_time >= 0.066:
@@ -617,6 +663,8 @@ class Race:
             self.ai_time = 0.0
         self.collisions()
         self.riders.step(self, dt)
+        if self.throws:
+            self.throws = [shot for shot in self.throws if shot.step(self, dt)]
         self.effects(dt)
         self.tread_time += dt
         if self.tread_time >= 0.07:
@@ -678,6 +726,7 @@ class Race:
             self.events.append("finish")
             self.arrows.clear()
             self.riders.shots.clear()
+            self.throws.clear()
         elif v.cross(start, (self.ram.x, self.ram.y)):
             v.cleared += 1
             v.stage_at = self.time
@@ -724,6 +773,7 @@ class Race:
         r.vx = r.vy = r.yaw = 0.0
         self.arrows.clear()
         self.riders.shots.clear()
+        self.throws.clear()
         self.events.extend(["wood", "end"])
 
     def advance_aftermath(self, dt):

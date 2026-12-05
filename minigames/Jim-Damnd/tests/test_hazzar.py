@@ -152,6 +152,55 @@ class DrivingDisplayTests(unittest.TestCase):
             pg.event.Event(pg.KEYDOWN if down else pg.KEYUP, key=key, mod=0, repeat=repeat)
         )
 
+    def test_throw_keys_hud_pause_and_legacy_bindings(self):
+        from ramraid.arcade_map import Token
+        from ramraid.settings import Preferences
+        from ramraid.storage import write_atomic
+        app = self.app
+        self.key(pg.K_RETURN)
+        r = app.race
+        self.addCleanup(r.world.close)
+        self.key(pg.K_RETURN, False)
+        blank = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)
+        slot = pg.Rect(WIDTH//2-100, HEIGHT-50, 200, 50)
+        app.art.hud(blank, r)
+        self.assertFalse(blank.subsurface(slot).get_bounding_rect())
+        for key, kind in ((pg.K_b, "rock"), (pg.K_RETURN, "bomb"), (pg.K_b, "rocket")):
+            r.arcade.collect(r, Token(kind, r.ram.x, r.ram.y))
+            app.art.hud(blank, r)
+            self.assertTrue(blank.subsurface(slot).get_bounding_rect())
+            self.key(key)
+            self.key(key, repeat=True)
+            self.key(key, False)
+            self.assertEqual(app.mode, "race")
+            self.assertIsNone(r.held_item)
+            self.assertEqual(r.throws[-1].kind, kind)
+            app.draw()
+        self.assertEqual(len(r.throws), 3)
+        self.key(pg.K_p)
+        self.assertEqual(app.mode, "pause")
+        self.key(pg.K_RETURN)
+        self.assertEqual(app.mode, "race")
+        old = {k: v.copy() for k, v in app.prefs.keys.items() if k != "throw"}
+        old["boost"][0] = pg.K_b
+        write_atomic(app.prefs.path, {"keys": old})
+        migrated = Preferences(app.prefs.path)
+        self.assertEqual(migrated.keys["boost"], [pg.K_b, None])
+        self.assertEqual(migrated.keys["throw"], [pg.K_RETURN, None])
+        migrated.save()
+        self.assertEqual(Preferences(app.prefs.path).keys, migrated.keys)
+
+    def test_default_window_scales_up_and_fits_the_desktop(self):
+        from ramraid.app import default_window_size
+        self.assertEqual(default_window_size((3840, 2160)), (WIDTH * 2, HEIGHT * 2))
+        for w, h in ((800, 600), (1366, 768), (1920, 1080)):
+            x, y = default_window_size((w, h))
+            self.assertLess(x, w)
+            self.assertLess(y, h)
+            self.assertAlmostEqual(x / y, WIDTH / HEIGHT, places=2)
+        self.assertGreater(default_window_size((1920, 1080))[0], WIDTH)
+        self.assertEqual(self.app.window.get_size(), default_window_size(pg.display.get_desktop_sizes()[0]))
+
     def test_keyboard_edges_locks_reverse_and_arcade_editor_shortcuts(self):
         app = self.app
         self.key(pg.K_SPACE)  # Space starts Timed Arcade from the title.

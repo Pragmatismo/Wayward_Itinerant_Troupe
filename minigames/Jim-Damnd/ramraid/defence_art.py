@@ -118,7 +118,7 @@ def salute(dst, seed, age):
                     pg.draw.line(dst,PALE,(tip[0],tip[1]-3),(tip[0],tip[1]+3))
 
 
-def reward_text(dst, arcade, now, scale, outlined):
+def reward_text(dst, arcade, now, scale, outlined, bottom=HEIGHT - 10):
     """The centre stays free for driving. Stage names can sit above the fitting label."""
     age = now-arcade.salute_at
     if 0 <= age < 2.75:
@@ -133,7 +133,6 @@ def reward_text(dst, arcade, now, scale, outlined):
     title,item = arcade.notices[0]
     elapsed = now-arcade.notice_at
     alpha = max(0,min(255,round(255*(NOTICE_TIME-elapsed)/.55)))
-    bottom = HEIGHT - 10
     for text, size, color in ((item, 26, GILT), (title, 19, PALE)):
         im = outlined(text, round(size * scale), "serif", color, 3)
         if alpha < 255:

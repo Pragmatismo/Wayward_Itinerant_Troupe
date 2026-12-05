@@ -7,6 +7,7 @@ import math
 from .arcade_map import WIDTH, SPAN, FITTINGS, Token, dice, plan, seam
 from .world import World
 from .riders import DEFENDERS
+from .throwing import THROWS
 from .equipment import CHASSIS_KG, ITEMS, PARTS, Loadout, stats
 
 POWERS = {
@@ -289,6 +290,15 @@ class Arcade:
     def collect(self, race, t):
         from .game import Note
         kind = t.kind
+        if kind in THROWS:
+            old = race.held_item
+            if old and THROWS[old].rank >= THROWS[kind].rank:
+                return False
+            race.held_item = kind
+            race.events.append("boon")
+            if old:
+                t.kind = old  # Leave the weaker item on the ground at the swap.
+            return old is None
         if kind in POWERS:
             name, duration, _ = POWERS[kind]
             race.boosts[kind] = duration
@@ -310,12 +320,13 @@ class Arcade:
                 self.refit(race, kind, fitting)
                 race.score += 25
                 race.events.append("boon")
-                return
+                return True
             race.score += 300
             name = "Spare fittings  +300"
         race.score += 25
         race.notes.append(Note(name.upper(), t.x, t.y, 1.45, "loot"))
         race.events.append("coin" if kind == "treasure" else "boon")
+        return True
 
     def arm(self, race):
         fit = race.loadout
@@ -337,8 +348,8 @@ class Arcade:
         for z in self.world.nearby(r.y - 3, r.y + 3):
             for t in tuple(z.tokens):
                 if abs(t.y - r.y) < 3.15 and math.hypot(t.x - r.x, t.y - r.y) < 3.15:
-                    z.tokens.remove(t)
-                    self.collect(race, t)
+                    if self.collect(race, t):
+                        z.tokens.remove(t)
         if self.mode == "timed" and race.remaining <= 1e-7:
             race.status = "timeout"
             race.break_ram()

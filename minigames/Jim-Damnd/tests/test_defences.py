@@ -74,6 +74,80 @@ class DefenceTests(unittest.TestCase):
                 self.assertEqual(r.health,100)
                 break
 
+    def test_hazzar_guards_only_traps_for_two_seconds_after_a_successful_shout(self):
+        for key in ("harrow_spikes", "iron_saw_carousel"):
+            for elapsed, safe in ((0, True), (1.99, True), (2.0, False)):
+                r = self.scene((key, 50, 25))
+                self.assertTrue(r.shout())
+                r.time += elapsed
+                self.impact(r, r.world.pieces[0], 14)
+                self.assertEqual(r.health == 100, safe)
+                if safe:
+                    r.hostile_hit(9, "SPEAR")
+                    self.assertEqual(r.health, 91)
+            r = self.scene((key, 50, 25))
+            r.ram.stamina = 0
+            self.assertFalse(r.shout())
+            self.impact(r, r.world.pieces[0], 14)
+            self.assertLess(r.health, 100)
+
+    def test_destruction_scores_trigger_one_forward_cheer_and_ignore_loot(self):
+        from ramraid.game import CHEER_WINDOW, Pickup, STEP
+        r = self.scene(*[("stone", 15, 40 + 3*i) for i in range(12)], campaign=False)
+        r.ram.stamina = 0
+        r.loot.extend(Pickup("coin", 50, 20, 0, 0, .3) for _ in range(16))
+        r.effects(STEP)
+        self.assertGreaterEqual(r.score, 300)
+        self.assertEqual(r.cheer_left, 0)
+        for p in r.world.pieces[:2]:
+            r.demolish(p)
+        self.assertEqual(r.cheer_left, 0)
+        r.time += CHEER_WINDOW + .1
+        for p in r.world.pieces[2:4]:
+            r.demolish(p)
+        self.assertEqual(r.cheer_left, 0)
+        for p in r.world.pieces[4:]:
+            r.demolish(p)
+        self.assertEqual(r.events.count("hazzar"), 1)
+        self.assertTrue(.5 <= r.cheer_left <= 1.5)
+        ordinary = self.scene(campaign=False)
+        for run in (r, ordinary):
+            run.ram.angle = 1.5707963267948966
+            run.ram.vx, run.ram.vy = -2, 4
+            run.step(Controls())
+        self.assertGreater(r.ram.vx, ordinary.ram.vx)
+        self.assertAlmostEqual(r.ram.vy, ordinary.ram.vy, places=4)
+        for _ in range(181):
+            r.step(Controls())
+        self.assertEqual((r.cheer_left, r.ram.stamina, r.trap_safe_until), (0, 0, 0))
+
+    def test_jims_shots_sweep_the_release_heading_and_scale_in_strength(self):
+        import math
+        for kind in ("rock", "bomb", "rocket"):
+            r = self.scene(("barn_wall", 62, 20), ("barn_wall", 62, 23.5),
+                           ("iron_wall", 62, 25.5), ("archer", 50, 27))
+            r.ram.angle = math.pi / 2
+            r.held_item = kind
+            self.assertTrue(r.throw())
+            r.ram.angle = 0  # Steering after release never redirects a shot.
+            self.assertFalse(r.throws[0].step(r, 2))
+            direct, near, far, other = r.world.pieces[:4]
+            self.assertFalse(direct.alive)
+            self.assertEqual(near.alive, kind == "rock")
+            self.assertTrue(far.alive)
+            self.assertEqual(far.hp < far.spec["strength_kj"], kind == "rocket")
+            self.assertTrue(other.alive)
+        r = self.scene(("barn_wall", 50, 69))
+        self.assertTrue(r.throw())
+        self.assertFalse(r.throw())
+        self.assertFalse(r.throws.pop().step(r, 3))
+        self.assertTrue(r.world.pieces[0].alive)
+        r.time += .7
+        r.held_item = "rocket"
+        self.assertTrue(r.throw())
+        self.assertFalse(r.throws.pop().step(r, 3))
+        self.assertFalse(r.world.pieces[0].alive)
+
     def test_charge_telegraphs_locks_aim_can_miss_and_respects_a_fence(self):
         for key,kind in (("sheaf_swordsman","sword"),("ford_spearman","spear"),("antler_pikeman","pike")):
             for dodge in (False,True):

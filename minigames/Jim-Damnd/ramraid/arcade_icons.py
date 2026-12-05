@@ -3,6 +3,7 @@ from functools import lru_cache
 import math
 import pygame as pg
 from .arcade import POWERS
+from .throwing import THROWS
 
 INK = (41, 37, 49)
 GOLD = (255, 210, 103)
@@ -11,7 +12,10 @@ STEEL = (160, 209, 218)
 WOOD = (190, 130, 75)
 COPPER = (255, 143, 78)
 
-@lru_cache(maxsize=16)
+THROW_COLORS = {"rock": (178, 207, 216), "bomb": (255, 180, 96), "rocket": (255, 119, 113)}
+
+
+@lru_cache(maxsize=24)
 def badge(kind):
     s = pg.Surface((41, 47), pg.SRCALPHA)
     def poly(c, points):
@@ -22,7 +26,12 @@ def badge(kind):
         pg.draw.circle(s, c, p, r)
     upgrade = kind in ("head", "shaft", "bearers", "riders")
     tint = GOLD if upgrade else POWERS[kind][2] if kind in POWERS else (143, 226, 158)
-    if upgrade:
+    if kind in THROWS:
+        tint = THROW_COLORS[kind]
+        poly(INK, [(20, 0), (40, 19), (40, 23), (20, 44), (0, 23), (0, 19)])
+        poly(tint, [(20, 3), (37, 21), (20, 39), (3, 21)])
+        poly((46, 51, 67), [(20, 7), (33, 21), (20, 35), (7, 21)])
+    elif upgrade:
         rim = [(20, 1), (37, 9), (37, 28), (20, 41), (3, 28), (3, 9)]
         poly(INK, rim)
         poly(tint, [(20, 4), (34, 11), (34, 27), (20, 37), (6, 27), (6, 11)])
@@ -33,7 +42,22 @@ def badge(kind):
         circle(tint, (20, 20), 16)
         circle((44, 57, 69), (20, 20), 13)
         line(LIGHT, (11, 9), (17, 6))
-    if kind == "head":
+    if kind == "rock":
+        poly((108, 125, 139), [(10, 23), (14, 15), (22, 12), (28, 18), (25, 26), (17, 28)])
+        poly(STEEL, [(10, 23), (14, 15), (22, 12), (20, 19)])
+        line(LIGHT, (15, 16), (20, 14))
+    elif kind == "bomb":
+        line(WOOD, (20, 16), (23, 11), 3)
+        circle(GOLD, (26, 12), 3)
+        circle(COPPER, (19, 22), 8)
+        circle((58, 67, 80), (19, 21), 7)
+        line(LIGHT, (15, 20), (17, 17))
+    elif kind == "rocket":
+        poly(COPPER, [(10, 30), (13, 20), (20, 26)])
+        poly(GOLD, [(11, 29), (14, 23), (17, 25)])
+        poly(tint, [(12, 24), (12, 19), (21, 14), (29, 10), (26, 20), (21, 28), (17, 28)])
+        poly(LIGHT, [(15, 21), (21, 15), (25, 18), (20, 24)])
+    elif kind == "head":
         line(WOOD, (11, 26), (25, 13), 5)
         poly(STEEL, [(16, 15), (24, 9), (30, 11), (28, 18), (23, 23)])
         line(LIGHT, (21, 15), (28, 11))

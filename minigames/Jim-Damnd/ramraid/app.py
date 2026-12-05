@@ -34,10 +34,19 @@ from .settings import Preferences, Folio
 from . import arcade_ui
 
 
+def default_window_size(desktop):
+    # Leave space for the window manager and desktop panel, including on small laptops.
+    w, h = desktop
+    scale = min(2.0, w * .96 / WIDTH, h * .92 / HEIGHT)
+    return max(1, int(WIDTH * scale)), max(1, int(HEIGHT * scale))
+
+
 class App:
-    def __init__(self, data, window=(WIDTH, HEIGHT), mute=False):
+    def __init__(self, data, window=None, mute=False):
         pg.mixer.pre_init(MIXER_RATE, -16, 2, 512)
         pg.init()
+        if window is None:
+            window = default_window_size(pg.display.get_desktop_sizes()[0])
         self.window = pg.display.set_mode(window, pg.RESIZABLE)
         self.canvas = pg.Surface((WIDTH, HEIGHT)).convert()
         pg.display.set_caption("Jim Damnd’s Battering Ram 2")
@@ -189,6 +198,7 @@ class App:
             self.kits,
             self.assets.meta,
             loadout=self.outfit.loadout if campaign else None,
+            cheer_seed=secrets.randbits(56),
         )
         self.cam = Camera(*data["spawn"])
         self.mode = "race"
@@ -439,6 +449,10 @@ class App:
         if self.mode == "settings":
             self.settings.key(self, k)
             return
+        if self.mode == "race" and k in self.prefs.keys["throw"]:
+            if not repeated:
+                self.race.throw()
+            return
         if self.mode == "race" and k in self.prefs.keys["boost"]:
             if repeated:
                 return
@@ -499,7 +513,7 @@ class App:
                 self.open_campaign()
             elif k == pg.K_F9 or (k == pg.K_RETURN and self.mode == "results"):
                 self.replay()
-            elif k in (pg.K_p, pg.K_RETURN) and self.mode in ("race", "pause"):
+            elif (k == pg.K_p and self.mode in ("race", "pause")) or (k == pg.K_RETURN and self.mode == "pause"):
                 self.back()
             elif k == pg.K_F2 and not self.run_token:
                 self.workshop()
@@ -601,7 +615,9 @@ class App:
                 "Hold to lock the left or right wheels. Release when the nose comes round.",
             ),
             (binding("boost"), "Jim shouts! Hold reverse for a backwards jolt or a wheel lock to pivot."),
-            ("APPLES & ALE", "Break stores and collect food or ale to refill Hazzar."),
+            (binding("throw"), "Jim throws straight ahead. In Arcade, collect a rock, bomb or rocket first."),
+            ("APPLES & ALE", "Refill Hazzar. Each shout protects against traps for two seconds."),
+            ("CREW CHEER", "Smash enough in quick succession and the bearers surge forward."),
             ("GOLD", "Collect the coins. Campaign gold goes home even on a failed run."),
             (
                 "BOOT / HORN / AEGIS",
@@ -619,7 +635,7 @@ class App:
             ("P  /  F9  /  M", "Pause, restart the run or toggle sound."),
         ]
         for i, (a, b) in enumerate(lines):
-            y = 153 + i * 36
+            y = 145 + i * 32
             label(self.canvas, a, (72, y), 16, GOLD)
             label(self.canvas, b, (290, y), 14, PAPER)
         self.click_button((70, 613, 240, 44), "ENTER   Back", self.back)

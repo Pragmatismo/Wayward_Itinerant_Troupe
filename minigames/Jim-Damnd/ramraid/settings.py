@@ -14,6 +14,7 @@ ACTIONS = {
     "lock_left": ("Lock left wheels", pg.K_q, None),
     "lock_right": ("Lock right wheels", pg.K_e, None),
     "boost": ("Hazzar boost", pg.K_SPACE, None),
+    "throw": ("Jim’s throw", pg.K_b, pg.K_RETURN),
 }
 RESERVED = {pg.K_ESCAPE, pg.K_RETURN, pg.K_KP_ENTER, pg.K_BACKSPACE, pg.K_TAB, pg.K_p, pg.K_m,
             pg.K_F1, pg.K_F2, pg.K_F9, pg.K_EQUALS, pg.K_MINUS, pg.K_KP_MINUS, pg.K_KP_PLUS,
@@ -21,6 +22,10 @@ RESERVED = {pg.K_ESCAPE, pg.K_RETURN, pg.K_KP_ENTER, pg.K_BACKSPACE, pg.K_TAB, p
 TABS = ("Sound", "Controls", "Display", "High scores", "Campaign")
 TEAL = (119, 202, 195)
 DARK = (35, 47, 48)
+
+
+def reserved(action, key):
+    return key in RESERVED and (action != "throw" or key != pg.K_RETURN)
 
 
 class Preferences:
@@ -42,12 +47,15 @@ class Preferences:
         if self.text_size not in (85, 100, 115, 130):
             self.text_size = 100
         bindings = raw.get("keys")
+        if isinstance(bindings, dict) and set(bindings) == set(ACTIONS) - {"throw"}:
+            # A player may already use B for another driving action.
+            taken = any(isinstance(row, list) and pg.K_b in row for row in bindings.values())
+            bindings["throw"] = [pg.K_RETURN, None] if taken else self.keys["throw"]
         if isinstance(bindings, dict) and set(bindings) == set(ACTIONS):
-            pairs = list(bindings.values())
             if all(isinstance(row, list) and len(row) == 2 and type(row[0]) is int
-                   and all(v is None or (type(v) is int and v > 0 and v not in RESERVED) for v in row)
-                   for row in pairs):
-                assigned = [k for row in pairs for k in row if k is not None]
+                   and all(v is None or (type(v) is int and v > 0 and not reserved(action, v)) for v in row)
+                   for action, row in bindings.items()):
+                assigned = [k for row in bindings.values() for k in row if k is not None]
                 if len(set(assigned)) == len(assigned):
                     self.keys = bindings
 
@@ -58,7 +66,7 @@ class Preferences:
         if key == pg.K_BACKSPACE and col == 1:
             self.keys[action][1] = None
             return
-        if key in RESERVED or not pg.key.name(key):
+        if reserved(action, key) or not pg.key.name(key):
             raise ValueError("That key operates a menu. Choose another key.")
         for other, row in self.keys.items():
             if key in row and (other != action or row.index(key) != col):
@@ -231,7 +239,7 @@ class Folio:
             label(dst, "Primary", (648, 204), 16, GOLD, "book", "center")
             label(dst, "Alternate", (843, 204), 16, GOLD, "book", "center")
             for i, (action, (name, *_)) in enumerate(ACTIONS.items()):
-                y = 239 + i * 44
+                y = 239 + i * 42
                 label(dst, name, (tx, y + 4), 20, PAPER, "book")
                 for col, x in enumerate((563, 758)):
                     val = p.keys[action][col]
@@ -245,7 +253,7 @@ class Folio:
                 self.capture = None
                 self.message = "Default driving keys restored."
                 self.save(app)
-            control((718, 555, 210, 36), "Restore defaults", defaults)
+            control((718, 576, 210, 36), "Restore defaults", defaults)
         elif title == "Display":
             label(dst, "Driving HUD text", (tx, 248), 24, PAPER, "book")
             for i, value in enumerate((85, 100, 115, 130)):

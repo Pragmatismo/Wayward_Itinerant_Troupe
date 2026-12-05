@@ -334,6 +334,10 @@ def plan(seed, n):
     pickup(prizes[(2 * n + 1) % 6], *side_prize)
     pickup(rng.choice(FITTINGS), lane(113) + side * 2, 113)
     pickup("repair", lane(138), 138)
+    supplies = dice(seed, n, "throwing supplies")
+    pickup("rock" if n == 0 else supplies.choice(("rock", "rock", "bomb")), lane(11), 11)
+    y = supplies.randint(83, 94)
+    pickup("rocket" if fort or n % 3 == 1 else "bomb", lane(y), y)
     return dict(width=WIDTH, length=(n + 1) * SPAN, placements=pieces, roads=roads, fields=fields,
                 ground_patches=patches, streams=water, grass=grass, road_tint=road, soil_tint=soil,
                 theme=theme, name=rng.choice(NAMES[theme]) + " " + FORMS[district], number=n,

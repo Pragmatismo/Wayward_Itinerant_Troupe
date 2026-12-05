@@ -24,7 +24,7 @@ from .terrain import river
 from .campaign import BOONS
 from . import hud_art, defence_art
 from . import arcade_ground
-from .arcade_icons import badge
+from .arcade_icons import badge, THROW_COLORS
 from .rig_art import RigArt
 
 INK = (31, 34, 39)
@@ -326,7 +326,7 @@ class Renderer:
                         queue.append((y + .2, -10, "@treasure", 0, x, y, 255))
                         continue
                     bob = math.sin(race.time * 4 + token.y * .22)
-                    color = race.powers[token.kind][2] if token.kind in race.powers else GOLD
+                    color = race.powers[token.kind][2] if token.kind in race.powers else THROW_COLORS.get(token.kind, GOLD)
                     pg.draw.ellipse(target, (92, 78, 61), (x - 19, y - 7, 38, 14), 3)
                     pg.draw.ellipse(target, color, (x - 18, y - 8, 36, 14), 2)
                     queue.append((y + .3, -9, "@pickup", token.kind, x, y - 8 + bob * 3, 255))
@@ -518,6 +518,21 @@ class Renderer:
             target.blit(img, (x - rad, y - rad))
         for a in race.arrows:
             defence_art.missile(target, a, xy)
+        for shot in race.throws:
+            x, y = xy(shot.tx, shot.ty, shot.height)
+            tail = xy(shot.tx - shot.dx, shot.ty - shot.dy, shot.height)
+            if shot.kind == "rocket":
+                pg.draw.line(target, (214, 99, 55), tail, (x, y), 6)
+                pg.draw.line(target, (255, 219, 126), tail, (x, y), 3)
+                nose = xy(shot.tx + .5 * shot.dx, shot.ty + .5 * shot.dy, shot.height)
+                pg.draw.line(target, (76, 49, 63), (x, y), nose, 7)
+                pg.draw.line(target, (255, 163, 135), (x, y), nose, 4)
+            else:
+                bomb = shot.kind == "bomb"
+                pg.draw.circle(target, (53, 56, 65), (x, y), 7 if bomb else 5)
+                pg.draw.circle(target, (134, 153, 159), (x - 1, y - 1), 4 if bomb else 3)
+                if bomb:
+                    pg.draw.line(target, GOLD, (x + 2, y - 4), (x + 5, y - 9), 2)
         for shot in race.riders.shots:
             f = shot.age / shot.duration
             px, py = xy(*shot.at(f))
@@ -682,10 +697,24 @@ class Renderer:
             quarters=True,
         )
 
+        if race.time < race.trap_safe_until:
+            left = (race.trap_safe_until - race.time) / 2.0
+            pg.draw.line(dst, (255, 228, 138), charge_bar.topleft,
+                         (charge_bar.left + round(charge_bar.width * left), charge_bar.top), 3)
+
         notice_top = None
+        item_top = HEIGHT - 10
+        if race.arcade and race.held_item and race.status == "running":
+            icon = badge(race.held_item)
+            name = hud_text(race.held_item.upper(), round(20 * self.text_scale), "book",
+                            THROW_COLORS[race.held_item])
+            x = (WIDTH - icon.get_width() - 5 - name.get_width()) // 2
+            dst.blit(icon, (x, HEIGHT - 49))
+            dst.blit(name, name.get_rect(midleft=(x + icon.get_width() + 5, HEIGHT - 28)))
+            item_top = HEIGHT - 54
         if race.arcade:
             notice_top = defence_art.reward_text(
-                dst, race.arcade, race.time + race.aftermath, self.text_scale, hud_text
+                dst, race.arcade, race.time + race.aftermath, self.text_scale, hud_text, item_top
             )
         if progress and race.status == "running" and progress.cleared:
             age = race.time - progress.stage_at
@@ -694,7 +723,7 @@ class Renderer:
                 if age > 3:
                     name = name.copy()
                     name.set_alpha(round(255 * (4.2 - age) / 1.2))
-                bottom = notice_top - 4 if notice_top is not None else HEIGHT - 18
+                bottom = notice_top - 4 if notice_top is not None else min(HEIGHT - 18, item_top - 4)
                 dst.blit(name, name.get_rect(midbottom=(WIDTH // 2, bottom)))
         self.boon_displays(dst, race)
 

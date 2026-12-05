@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 python play.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` and use `python play.py`. The window is resizable. Sound switches off automatically on systems without an available audio device.
+On Windows, activate the environment with `.venv\Scripts\activate` and use `python play.py`. The resizable window opens at up to 2304 × 1440, scaled to fit your desktop. Sound switches off automatically on systems without an available audio device.
 
 | Control | Action |
 | --- | --- |
@@ -38,16 +38,21 @@ On Windows, activate the environment with `.venv\Scripts\activate` and use `pyth
 | A/D or ←/→ | Steer the front axle |
 | Q / E while driving | Hold the left / right wheel lock for a sharp skidding turn |
 | Tap Space | Spend Hazzar for a surge. Hold S or ↓ for a reverse jolt. Hold Q or E to throw the ram into a pivot |
+| B or Return | Throw straight ahead. Jim carries stones in campaign and test drives. In Arcade, use the item shown at bottom centre |
 | − / + | Adjust chase distance |
 | P or Esc | Pause or resume |
 | F9 / M | Restart the run / toggle sound |
 | F1 / F2 | Controls at the title or driving guide during a run / map editor outside campaign |
+
+A successful Hazzar shout gives two seconds of protection against spikes and blades. Enemy attacks still deal damage. Score 300 points from destruction within 1.75 seconds and the crew cheers, pushing straight ahead for a random half-second to a second and a half. This push is free and adds to your existing skid.
 
 ### Playing Arcade
 
 Brass hexagons install a better head, shaft, bearer team or rider as soon as the carriage reaches them. The first roadside fitting hires a stone thrower. Ransack a barn or district storehouse and break its strongbox to uncover a second fitting. The visible carriage, its mass, pulling power and mounted weapons change during the run. Repeated fittings progress through the equipment for that slot. A pickup for a fully equipped slot pays a spare-parts bonus. Each fitting preserves or improves the ram’s existing capabilities, and its new part name appears between the two meters.
 
 Round badges last for a few seconds. **Wild Gallop** gives a kick and doubles pulling pace, **Giant’s Grip** multiplies impact strength, **Unbreakable** protects the hull and **Wallbreaker** destroys anything the carriage touches. **Blast Arrows** burst across a group of targets and **Arrow Storm** increases firing cadence. An archer rides along for either weapon bonus if the ram needs one. A green hammer repairs a quarter of the hull. Food and ale still refill Hazzar.
+
+Look for diamond-shaped throwing-item badges on the cart road. A rock strikes one target, a bomb blasts nearby pieces, and a rocket travels furthest and hits hardest. Jim holds one shot. A stronger pickup leaves his old item on the road, and he rides past equal or weaker ones.
 
 Follow the cart road for the quickest gate or take the side road into a yard or castle for a bigger score. Every fourth district contains a citadel. Its throne lies beyond the gatehouses and defenders. Gold piles, treasury chests, masonry and thrones count towards the local arcade table. A smashed throne adds at least 2,400 points. Fireworks burst along the screen edges, several wall bays in that castle collapse, and Hazzar refills. The Queen grants one random permanent fitting for the rest of the run. Once all four categories are fully equipped, each further throne adds striking power or hull capacity. You can carry on driving through the salute. In Timed, crossing a broken boundary adds time, up to a 44-second reserve. Crossing a cleared gate twice pays once.
 

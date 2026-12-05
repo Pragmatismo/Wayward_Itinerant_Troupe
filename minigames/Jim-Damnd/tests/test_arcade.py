@@ -30,6 +30,31 @@ class ArcadeTests(unittest.TestCase):
         self.addCleanup(a.world.close)
         return Race(a.data, self.c, self.k, self.atlas, arcade=a)
 
+    def test_roadside_throwables_swap_only_upward_and_fire_once(self):
+        r = self.race()
+        z = r.world.zones[0]
+        self.assertIsNone(r.held_item)
+        self.assertFalse(r.throw())
+        opening = next(t for t in z.tokens if t.kind == "rock")
+        r.ram.x, r.ram.y = opening.x, opening.y
+        r.arcade.advance(r, (r.ram.x, r.ram.y))
+        self.assertEqual(r.held_item, "rock")
+        self.assertNotIn(opening, z.tokens)
+        # Pick up a better item and revisit the two discarded supplies after firing.
+        bomb = Token("bomb", r.ram.x, r.ram.y)
+        rocket = Token("rocket", r.ram.x, r.ram.y)
+        z.tokens.extend((bomb, rocket))
+        for _ in range(3):
+            r.arcade.advance(r, (r.ram.x, r.ram.y))
+        self.assertEqual((r.held_item, bomb.kind, rocket.kind), ("rocket", "rock", "bomb"))
+        self.assertEqual(r.score, 0)
+        self.assertTrue(r.throw())
+        self.assertFalse(r.throw())
+        self.assertEqual(r.throws[0].kind, "rocket")
+        r.arcade.advance(r, (r.ram.x, r.ram.y))
+        self.assertEqual(r.held_item, "bomb")
+        self.assertTrue(any(t.kind == "rocket" for t in plan(23, 1)["tokens"]))
+
     def test_seeded_patterns_seams_full_gates_and_garrisons(self):
         self.assertEqual(plan(11, 3), plan(11, 3))
         self.assertNotEqual(plan(11, 3)["roads"], plan(12, 3)["roads"])
