@@ -22,7 +22,7 @@ from .render import (
     PINK,
 )
 from .storage import folder, course_id, write_atomic, read_optional
-from .audio import Audio
+from .audio import Audio, MIXER_RATE
 from .editor import Workshop
 from .campaign import Treasury, Record, VALLEYS
 from .valley_ui import SummitMap, checks, honour_icon
@@ -36,7 +36,7 @@ from . import arcade_ui
 
 class App:
     def __init__(self, data, window=(WIDTH, HEIGHT), mute=False):
-        pg.mixer.pre_init(22050, -16, 2, 512)
+        pg.mixer.pre_init(MIXER_RATE, -16, 2, 512)
         pg.init()
         self.window = pg.display.set_mode(window, pg.RESIZABLE)
         self.canvas = pg.Surface((WIDTH, HEIGHT)).convert()
@@ -54,10 +54,8 @@ class App:
             self.scores = {}
         self.audio = Audio()
         self.prefs = Preferences(folder() / "settings.json")
-        self.audio.configure(self.prefs)
         self.session_mute = mute
-        if mute:
-            self.audio.muted = True
+        self.audio.configure(self.prefs, self.session_mute)
         self.art.text_scale = self.prefs.text_size / 100
         self.settings = Folio()
         self.title_focus = 0
@@ -544,6 +542,7 @@ class App:
             self.back()
 
     def advance(self, dt, ctl=None):
+        self.audio.music.update()
         if self.score_queue and pg.time.get_ticks() >= self.score_retry:
             self.flush_scores()
         if self.mode == "editor":

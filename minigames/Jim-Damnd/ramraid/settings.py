@@ -1,6 +1,7 @@
 """Player preferences, rebindable driving actions and the settings folio."""
 import sqlite3
 import pygame as pg
+from .audio import MUSIC_CATEGORIES
 from .storage import read_optional, write_atomic
 from .render import WIDTH, HEIGHT, PAPER, GOLD, MUTED, PINK, BLUE, INK, label, hud_text
 from .workshop import plate, recess
@@ -30,9 +31,13 @@ class Preferences:
         if not isinstance(raw, dict):
             raw = {}
         self.muted = raw.get("muted") is True
-        for key in ("master", "effects", "crew"):
-            v = raw.get(key, 100)
-            setattr(self, key, max(0, min(100, v)) if type(v) is int else 100)
+        for key, default in (("master", 100), ("effects", 100), ("crew", 100), ("music", 40)):
+            v = raw.get(key, default)
+            setattr(self, key, max(0, min(100, v)) if type(v) is int else default)
+        saved_categories = raw.get("music_categories", {})
+        if not isinstance(saved_categories, dict):
+            saved_categories = {}
+        self.music_categories = {key: saved_categories.get(key) is not False for key in MUSIC_CATEGORIES}
         self.text_size = raw.get("text_size", 100)
         if self.text_size not in (85, 100, 115, 130):
             self.text_size = 100
@@ -61,7 +66,8 @@ class Preferences:
         self.keys[action][col] = key
 
     def save(self):
-        write_atomic(self.path, {k: getattr(self, k) for k in ("keys", "muted", "master", "effects", "crew", "text_size")})
+        fields = ("keys", "muted", "master", "effects", "crew", "music", "music_categories", "text_size")
+        write_atomic(self.path, {key: getattr(self, key) for key in fields})
 
 
 class Folio:
@@ -94,9 +100,7 @@ class Folio:
                 self.message = "The score table could not be read."
 
     def save(self, app):
-        app.audio.configure(app.prefs)
-        if app.session_mute:
-            app.audio.muted = True
+        app.audio.configure(app.prefs, app.session_mute)
         app.art.text_scale = app.prefs.text_size / 100
         try:
             app.prefs.save()
@@ -164,12 +168,21 @@ class Folio:
         plate(dst, (108, 54, 936, 615), (36, 45, 47), (169, 136, 86))
         label(dst, "Settings", (153, 79), 38, PAPER, "serif")
         self.controls = []
-        def control(rect, title, action, on=False):
+        def control(rect, title, action, on=False, checkbox=False):
             r = pg.Rect(rect)
             idx = len(self.controls)
             chosen = self.focus == idx or r.collidepoint(app.pointer)
             plate(dst, r, (59, 81, 77) if on else (41, 53, 56), GOLD if chosen else (120, 107, 79))
-            label(dst, title, (r.centerx, r.centery - 11), 17, PAPER if chosen or on else MUTED, "book", "center")
+            if checkbox:
+                box = pg.Rect(r.left + 14, r.centery - 10, 20, 20)
+                pg.draw.rect(dst, INK, box)
+                pg.draw.rect(dst, TEAL if on else MUTED, box, 1)
+                if on:
+                    pg.draw.lines(dst, TEAL, False, [(box.x + 3, box.y + 10),
+                                  (box.x + 8, box.y + 15), (box.x + 17, box.y + 4)], 3)
+                label(dst, title, (box.right + 10, r.centery - 11), 17, PAPER, "book")
+            else:
+                label(dst, title, (r.centerx, r.centery - 11), 17, PAPER if chosen or on else MUTED, "book", "center")
             app.buttons.append((r, action))
             self.controls.append(action)
         for i, title in enumerate(TABS):
@@ -187,8 +200,10 @@ class Folio:
                 self.save(app)
             label(dst, "Game sound", (tx, 225), 22, PAPER, "book")
             control((722, 218, 220, 42), "Off" if app.audio.muted else "On", mute, not app.audio.muted)
-            for i, (key, caption) in enumerate((("master", "Master volume"), ("effects", "Impacts & effects"), ("crew", "Crew & footsteps"))):
-                y = 296 + i * 76
+            levels = (("master", "Master volume"), ("effects", "Impacts & effects"),
+                      ("crew", "Crew & footsteps"), ("music", "Music volume"))
+            for i, (key, caption) in enumerate(levels):
+                y = 278 + i * 50
                 label(dst, caption, (tx, y), 21, PAPER, "book")
                 value = getattr(p, key)
                 pg.draw.rect(dst, (24, 31, 34), (450, y + 12, 231, 12))
@@ -197,9 +212,20 @@ class Folio:
                 def adjust(delta, k=key):
                     setattr(p, k, max(0, min(100, getattr(p, k) + delta)))
                     self.save(app)
-                    app.play_chime("foot" if k == "crew" else "coin")
+                    if k != "music":
+                        app.play_chime("foot" if k == "crew" else "coin")
                 control((799, y - 4, 55, 39), "−", lambda fn=adjust: fn(-10))
                 control((868, y - 4, 55, 39), "+", lambda fn=adjust: fn(10))
+            label(dst, "Music categories", (tx, 485), 20, GOLD, "book")
+            def toggle_category(key):
+                p.music_categories[key] = not p.music_categories[key]
+                self.save(app)
+            x = tx
+            for key, caption in MUSIC_CATEGORIES.items():
+                width = 300 if key == "swears" else 224
+                control((x, 523, width, 44), caption, lambda k=key: toggle_category(k),
+                        on=p.music_categories[key], checkbox=True)
+                x += width + 13
         elif title == "Controls":
             label(dst, "Driving action", (tx, 204), 16, GOLD, "book")
             label(dst, "Primary", (648, 204), 16, GOLD, "book", "center")

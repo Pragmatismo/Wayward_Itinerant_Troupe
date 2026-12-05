@@ -55,6 +55,8 @@ Follow the cart road for the quickest gate or take the side road into a yard or 
 
 **Settings** also stores sound and volume, primary and alternate driving keys and HUD text size. Under **Campaign**, clearing Queen’s Revenge requires a second selection and resets its treasury, fittings, ranks and medals. Arcade scores, custom maps and preferences survive a campaign reset.
 
+The soundtrack shuffles across menus and runs. In **Settings → Sound**, adjust **Music volume** and tick any combination of **Normal**, **Odd** and **Music with swear words**. Clearing all three silences the soundtrack while effects and crew sounds keep their own levels. All categories start enabled, with music at 40%. To add songs, put normal tracks in `assets/music/`, odd tracks in `assets/music/odd/` and explicit tracks in `assets/music/swears/`. The game scans these folders and their subfolders at startup.
+
 For a repeatable course, launch `python3 play.py --arcade timed --seed 6` or `python3 play.py --arcade destruction --seed 6`. Starting a new run from the title or results screen draws a fresh seed.
 
 ### How the endless valley is built

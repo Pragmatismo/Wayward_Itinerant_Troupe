@@ -239,6 +239,31 @@ class ArcadeMenuTests(unittest.TestCase):
     def key(self, key, up=False):
         self.app.handle(pg.event.Event(pg.KEYUP if up else pg.KEYDOWN, key=key, mod=0))
 
+    def test_sound_tab_music_controls_apply_live_and_persist(self):
+        from ramraid.settings import Preferences
+
+        app = self.app
+        self.click(131, 664)
+        self.assertEqual(app.prefs.music, 40)
+        self.assertEqual(app.prefs.music_categories, {"normal": True, "odd": True, "swears": True})
+        self.click(824, 440)  # Music down.
+        self.click(824, 293)  # Master down.
+        self.assertEqual((app.prefs.music, app.prefs.master), (30, 90))
+        self.assertAlmostEqual(pg.mixer.music.get_volume(), .27, delta=1/128)
+        for x in (220, 480, 740):
+            self.click(x, 545)
+        self.assertFalse(any(app.prefs.music_categories.values()))
+        self.assertFalse(pg.mixer.music.get_busy())
+        self.assertFalse(app.audio.muted)
+        # Nine controls precede the first checkbox. Tab to Odd, then tick it.
+        for _ in range(10):
+            self.key(pg.K_TAB)
+            self.key(pg.K_TAB, True)
+        self.key(pg.K_SPACE)
+        restored = Preferences(app.prefs.path)
+        self.assertEqual(restored.music, 30)
+        self.assertEqual(restored.music_categories, {"normal": False, "odd": True, "swears": False})
+
     def test_titles_both_scoreboards_retry_rebinding_and_reset(self):
         app = self.app
         self.click(131, 664)
