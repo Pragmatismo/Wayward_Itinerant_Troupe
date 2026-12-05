@@ -1,0 +1,7415 @@
+{
+  "fence": {
+    "name": "Split-rail fence",
+    "footprint": [
+      4,
+      0.34
+    ],
+    "strength_kj": 1.8,
+    "points": 18,
+    "material": "wood",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/fence.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "wattle": {
+    "name": "Woven hurdle",
+    "footprint": [
+      4,
+      0.34
+    ],
+    "strength_kj": 1.1,
+    "points": 18,
+    "material": "wood",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/wattle.vox",
+        "origin": [
+          -19,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  "gate": {
+    "name": "Field gate",
+    "footprint": [
+      4,
+      0.34
+    ],
+    "strength_kj": 2.3,
+    "points": 18,
+    "material": "wood",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/gate.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "stone": {
+    "name": "Drystone wall",
+    "footprint": [
+      4,
+      0.65
+    ],
+    "strength_kj": 24,
+    "points": 90,
+    "material": "stone",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/stone.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "hedge": {
+    "name": "Fruit hedge",
+    "footprint": [
+      4,
+      1.0
+    ],
+    "strength_kj": 2.6,
+    "points": 20,
+    "material": "leaf",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hedge.vox",
+        "origin": [
+          -24,
+          -7,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 1
+    }
+  },
+  "barn_wall": {
+    "name": "Timber wall",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 10,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/barn_wall.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "barn_window": {
+    "name": "Timber window bay",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 7,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/barn_window.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "barn_doors": {
+    "name": "Timber double doors",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 4,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/barn_doors.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "barn_roof": {
+    "name": "Threshing barn / roof bay",
+    "footprint": [
+      4,
+      8.4
+    ],
+    "strength_kj": 8,
+    "points": 15,
+    "material": "straw",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/barn_roof.vox",
+        "origin": [
+          -21,
+          -43,
+          0
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "barn_gable": {
+    "name": "Threshing barn / gable",
+    "footprint": [
+      0.4,
+      8
+    ],
+    "strength_kj": 4,
+    "points": 10,
+    "material": "wood",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 5,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/barn_gable.vox",
+        "origin": [
+          -3,
+          -40,
+          -1
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "house_wall": {
+    "name": "Plaster wall",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 13.0,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/house_wall.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "house_window": {
+    "name": "Plaster window bay",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 9.1,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/house_window.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "house_doors": {
+    "name": "Plaster double doors",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 5.2,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/house_doors.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "house_roof": {
+    "name": "Crofter’s house / roof bay",
+    "footprint": [
+      4,
+      8.4
+    ],
+    "strength_kj": 8,
+    "points": 15,
+    "material": "tile",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/house_roof.vox",
+        "origin": [
+          -21,
+          -43,
+          0
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "house_gable": {
+    "name": "Crofter’s house / gable",
+    "footprint": [
+      0.4,
+      8
+    ],
+    "strength_kj": 4,
+    "points": 10,
+    "material": "wood",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 5,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/house_gable.vox",
+        "origin": [
+          -3,
+          -40,
+          -1
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "granary_wall": {
+    "name": "Weatherboard wall",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 10,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/granary_wall.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "granary_window": {
+    "name": "Weatherboard window bay",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 7,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/granary_window.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "granary_doors": {
+    "name": "Weatherboard double doors",
+    "footprint": [
+      4,
+      0.45
+    ],
+    "strength_kj": 4,
+    "points": 55,
+    "material": "wood",
+    "group": "Building kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/granary_doors.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "granary_roof": {
+    "name": "Granary / roof bay",
+    "footprint": [
+      4,
+      8.4
+    ],
+    "strength_kj": 8,
+    "points": 15,
+    "material": "tile",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/granary_roof.vox",
+        "origin": [
+          -21,
+          -43,
+          0
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "granary_gable": {
+    "name": "Granary / gable",
+    "footprint": [
+      0.4,
+      8
+    ],
+    "strength_kj": 4,
+    "points": 10,
+    "material": "wood",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 5,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/granary_gable.vox",
+        "origin": [
+          -3,
+          -40,
+          -1
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "apple_tree": {
+    "name": "Apple tree",
+    "footprint": [
+      0.9,
+      0.85
+    ],
+    "strength_kj": 15,
+    "points": 48,
+    "material": "leaf",
+    "group": "Orchard",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/apple_tree.vox",
+        "origin": [
+          -20,
+          -17,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 4
+    }
+  },
+  "wheat": {
+    "name": "Ripe wheat",
+    "footprint": [
+      2,
+      2
+    ],
+    "strength_kj": 0.28,
+    "points": 4,
+    "material": "straw",
+    "group": "Crops",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/wheat.vox",
+        "origin": [
+          -10,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "cabbage": {
+    "name": "Cabbage patch",
+    "footprint": [
+      1.8,
+      1.8
+    ],
+    "strength_kj": 0.3,
+    "points": 4,
+    "material": "leaf",
+    "group": "Crops",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cabbage.vox",
+        "origin": [
+          -10,
+          -10,
+          -1
+        ]
+      }
+    ]
+  },
+  "hay": {
+    "name": "Bound hay bale",
+    "footprint": [
+      2.1,
+      1.6
+    ],
+    "strength_kj": 1.6,
+    "points": 20,
+    "material": "straw",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hay.vox",
+        "origin": [
+          -10,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "barrel": {
+    "name": "Small beer cask",
+    "footprint": [
+      1.1,
+      1.1
+    ],
+    "strength_kj": 1.5,
+    "points": 22,
+    "material": "wood",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/barrel.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "ale": 1
+    }
+  },
+  "crate": {
+    "name": "Orchard apple crate",
+    "footprint": [
+      1.3,
+      1.1
+    ],
+    "strength_kj": 0.9,
+    "points": 16,
+    "material": "wood",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/crate.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 3
+    }
+  },
+  "sacks": {
+    "name": "Tied grain sacks",
+    "footprint": [
+      1.8,
+      1.25
+    ],
+    "strength_kj": 1.2,
+    "points": 18,
+    "material": "straw",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sacks.vox",
+        "origin": [
+          -8,
+          -4,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 2
+    }
+  },
+  "chest": {
+    "name": "Toll chest",
+    "footprint": [
+      1.45,
+      1
+    ],
+    "strength_kj": 2.2,
+    "points": 65,
+    "material": "wood",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/chest.vox",
+        "origin": [
+          -7,
+          -5,
+          1
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 5
+    }
+  },
+  "bench": {
+    "name": "Farm workbench",
+    "footprint": [
+      2,
+      1.15
+    ],
+    "strength_kj": 2.5,
+    "points": 22,
+    "material": "wood",
+    "group": "Interiors",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/bench.vox",
+        "origin": [
+          -10,
+          -5,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "bed": {
+    "name": "Straw pallet",
+    "footprint": [
+      1.1,
+      1.9
+    ],
+    "strength_kj": 1.8,
+    "points": 16,
+    "material": "wood",
+    "group": "Interiors",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/bed.vox",
+        "origin": [
+          -5,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "chimney": {
+    "name": "Fieldstone chimney",
+    "footprint": [
+      0.8,
+      0.8
+    ],
+    "strength_kj": 18,
+    "points": 48,
+    "material": "stone",
+    "group": "Interiors",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/chimney.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "banner": {
+    "name": "Pennon standard",
+    "footprint": [
+      0.4,
+      0.4
+    ],
+    "strength_kj": 2,
+    "points": 12,
+    "material": "wood",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/banner.vox",
+        "origin": [
+          -2,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  "apple_cart": {
+    "name": "Two-wheel apple dray",
+    "footprint": [
+      1.9,
+      3.2
+    ],
+    "strength_kj": 3,
+    "points": 37,
+    "material": "wood",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/apple_cart.vox",
+        "origin": [
+          -11,
+          -10,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 5
+    }
+  },
+  "skeps": {
+    "name": "Woven bee skeps",
+    "footprint": [
+      1.5,
+      1.1
+    ],
+    "strength_kj": 0.8,
+    "points": 14,
+    "material": "straw",
+    "group": "Stores",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/skeps.vox",
+        "origin": [
+          -7,
+          -6,
+          1
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "trough": {
+    "name": "Oak water trough",
+    "footprint": [
+      2,
+      1.0
+    ],
+    "strength_kj": 2,
+    "points": 16,
+    "material": "wood",
+    "group": "Interiors",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/trough.vox",
+        "origin": [
+          -9,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "sign": {
+    "name": "Carved road fingers",
+    "footprint": [
+      0.35,
+      0.35
+    ],
+    "strength_kj": 1.4,
+    "points": 10,
+    "material": "wood",
+    "group": "Boundaries",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sign.vox",
+        "origin": [
+          -9,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "foxglove": {
+    "name": "Foxgloves",
+    "footprint": [
+      0.8,
+      0.65
+    ],
+    "strength_kj": 0.06,
+    "points": 0,
+    "material": "leaf",
+    "group": "Orchard",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/foxglove.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "daisies": {
+    "name": "Meadow daisies",
+    "footprint": [
+      0.8,
+      0.65
+    ],
+    "strength_kj": 0.06,
+    "points": 0,
+    "material": "leaf",
+    "group": "Orchard",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/daisies.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "vent": {
+    "name": "Barn roof lantern",
+    "footprint": [
+      1.2,
+      1.4
+    ],
+    "strength_kj": 2,
+    "points": 5,
+    "material": "wood",
+    "group": "Roof kit",
+    "angles": 4,
+    "fractures": 4,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/vent.vox",
+        "origin": [
+          -5,
+          -6,
+          0
+        ]
+      }
+    ],
+    "roof": true
+  },
+  "farmer": {
+    "name": "Crofter",
+    "footprint": [
+      0.7,
+      0.6
+    ],
+    "strength_kj": 0.9,
+    "points": 8,
+    "material": "cloth",
+    "group": "People",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/farmer.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/farmer_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/farmer_2.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "farmer"
+  },
+  "guard": {
+    "name": "Rural watchman",
+    "footprint": [
+      0.7,
+      0.6
+    ],
+    "strength_kj": 2.1,
+    "points": 28,
+    "material": "cloth",
+    "group": "People",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/guard.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/guard_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/guard_2.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "guard",
+    "melee": "spear"
+  },
+  "soldier": {
+    "name": "Foot soldier",
+    "footprint": [
+      0.7,
+      0.6
+    ],
+    "strength_kj": 3,
+    "points": 42,
+    "material": "cloth",
+    "group": "People",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/soldier.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/soldier_1.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/soldier_2.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "archer": {
+    "name": "Border archer",
+    "footprint": [
+      0.7,
+      0.6
+    ],
+    "strength_kj": 1.6,
+    "points": 36,
+    "material": "cloth",
+    "group": "People",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/archer.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/archer_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/archer_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer"
+  },
+  "sheep": {
+    "name": "Woolly ewe",
+    "footprint": [
+      0.78,
+      1.2
+    ],
+    "strength_kj": 1.5,
+    "points": 0,
+    "material": "cloth",
+    "group": "Livestock",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sheep.vox",
+        "origin": [
+          -5,
+          -6,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sheep_1.vox",
+        "origin": [
+          -5,
+          -6,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sheep_2.vox",
+        "origin": [
+          -5,
+          -6,
+          0
+        ]
+      }
+    ],
+    "behavior": "sheep"
+  },
+  "cow": {
+    "name": "Piebald cow",
+    "footprint": [
+      1.05,
+      1.8
+    ],
+    "strength_kj": 1.5,
+    "points": 0,
+    "material": "cloth",
+    "group": "Livestock",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cow.vox",
+        "origin": [
+          -6,
+          -8,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cow_1.vox",
+        "origin": [
+          -6,
+          -8,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cow_2.vox",
+        "origin": [
+          -6,
+          -8,
+          0
+        ]
+      }
+    ],
+    "behavior": "cow"
+  },
+  "ram": {
+    "name": "Oak ram and four bearers",
+    "footprint": [
+      2.8,
+      5.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ram.vox",
+        "origin": [
+          -22,
+          -26,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ram_1.vox",
+        "origin": [
+          -22,
+          -26,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ram_2.vox",
+        "origin": [
+          -22,
+          -26,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ram_3.vox",
+        "origin": [
+          -22,
+          -26,
+          0
+        ]
+      }
+    ]
+  },
+  "loot_apple": {
+    "name": "Orchard apples",
+    "footprint": [
+      0.5,
+      0.5
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Loot",
+    "angles": 1,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/loot_apple.vox",
+        "origin": [
+          -2,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  "loot_grain": {
+    "name": "Grain ration",
+    "footprint": [
+      0.5,
+      0.5
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Loot",
+    "angles": 1,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/loot_grain.vox",
+        "origin": [
+          -4,
+          -4,
+          -1
+        ]
+      }
+    ]
+  },
+  "loot_ale": {
+    "name": "Crew beer",
+    "footprint": [
+      0.5,
+      0.5
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Loot",
+    "angles": 1,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/loot_ale.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "loot_coin": {
+    "name": "Toll coins",
+    "footprint": [
+      0.5,
+      0.5
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Loot",
+    "angles": 1,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/loot_coin.vox",
+        "origin": [
+          -4,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  "pumpkins": {
+    "name": "Crown pumpkins",
+    "footprint": [
+      2,
+      1.8
+    ],
+    "strength_kj": 0.45,
+    "points": 7,
+    "material": "leaf",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pumpkins.vox",
+        "origin": [
+          -10,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "flax": {
+    "name": "Flowering flax",
+    "footprint": [
+      2,
+      1.8
+    ],
+    "strength_kj": 0.25,
+    "points": 4,
+    "material": "leaf",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/flax.vox",
+        "origin": [
+          -9,
+          -10,
+          0
+        ]
+      }
+    ]
+  },
+  "stooks": {
+    "name": "Barley stooks",
+    "footprint": [
+      1.7,
+      1.6
+    ],
+    "strength_kj": 1.0,
+    "points": 14,
+    "material": "straw",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/stooks.vox",
+        "origin": [
+          -10,
+          -8,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "scarecrow": {
+    "name": "Patchcoat scarecrow",
+    "footprint": [
+      0.55,
+      0.6
+    ],
+    "strength_kj": 0.65,
+    "points": 12,
+    "material": "straw",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/scarecrow.vox",
+        "origin": [
+          -11,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "pear_frame": {
+    "name": "Espalier pears",
+    "footprint": [
+      3.15,
+      0.7
+    ],
+    "strength_kj": 2.3,
+    "points": 24,
+    "material": "leaf",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pear_frame.vox",
+        "origin": [
+          -18,
+          -5,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 2
+    }
+  },
+  "cider_press": {
+    "name": "Screw cider press",
+    "footprint": [
+      2.3,
+      2
+    ],
+    "strength_kj": 3.8,
+    "points": 34,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cider_press.vox",
+        "origin": [
+          -11,
+          -13,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "ale": 2
+    }
+  },
+  "tithe_stall": {
+    "name": "Tithe weigh-house stall",
+    "footprint": [
+      2.8,
+      1.8
+    ],
+    "strength_kj": 3.2,
+    "points": 45,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_stall.vox",
+        "origin": [
+          -14,
+          -8,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 2,
+      "grain": 1
+    }
+  },
+  "balance": {
+    "name": "Tithe scales",
+    "footprint": [
+      1.8,
+      1.1
+    ],
+    "strength_kj": 1.5,
+    "points": 36,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/balance.vox",
+        "origin": [
+          -12,
+          -5,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 2
+    }
+  },
+  "pay_chest": {
+    "name": "Bailiff’s strongbox",
+    "footprint": [
+      1.8,
+      2.2
+    ],
+    "strength_kj": 4.4,
+    "points": 64,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pay_chest.vox",
+        "origin": [
+          -8,
+          -12,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 8
+    }
+  },
+  "barley_bin": {
+    "name": "Conical barley bin",
+    "footprint": [
+      2.4,
+      2.4
+    ],
+    "strength_kj": 9.5,
+    "points": 50,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/barley_bin.vox",
+        "origin": [
+          -13,
+          -13,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 3
+    }
+  },
+  "winnower": {
+    "name": "Hand-cranked winnower",
+    "footprint": [
+      2.8,
+      1.7
+    ],
+    "strength_kj": 3.5,
+    "points": 28,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/winnower.vox",
+        "origin": [
+          -13,
+          -10,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "cordwood": {
+    "name": "Split cordwood",
+    "footprint": [
+      2,
+      2.2
+    ],
+    "strength_kj": 4,
+    "points": 23,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cordwood.vox",
+        "origin": [
+          -9,
+          -12,
+          0
+        ]
+      }
+    ]
+  },
+  "hand_sledge": {
+    "name": "Harvest sledge",
+    "footprint": [
+      1.8,
+      2.6
+    ],
+    "strength_kj": 1.7,
+    "points": 23,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hand_sledge.vox",
+        "origin": [
+          -8,
+          -7,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "apple": 2
+    }
+  },
+  "bullrush": {
+    "name": "Bulrush bed",
+    "footprint": [
+      1.9,
+      1.5
+    ],
+    "strength_kj": 0.25,
+    "points": 3,
+    "material": "leaf",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/bullrush.vox",
+        "origin": [
+          -9,
+          -6,
+          0
+        ]
+      }
+    ]
+  },
+  "lilies": {
+    "name": "Water lilies",
+    "footprint": [
+      1.7,
+      1.6
+    ],
+    "strength_kj": 0.1,
+    "points": 2,
+    "material": "leaf",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 3,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/lilies.vox",
+        "origin": [
+          -8,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "pollard": {
+    "name": "Pollarded willow",
+    "footprint": [
+      1.1,
+      1.1
+    ],
+    "strength_kj": 12,
+    "points": 48,
+    "material": "leaf",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pollard.vox",
+        "origin": [
+          -16,
+          -14,
+          -2
+        ]
+      }
+    ]
+  },
+  "skiff": {
+    "name": "Tarred ferry skiff",
+    "footprint": [
+      1.55,
+      3.55
+    ],
+    "strength_kj": 3,
+    "points": 30,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/skiff.vox",
+        "origin": [
+          -7,
+          -17,
+          0
+        ]
+      }
+    ]
+  },
+  "net_frame": {
+    "name": "Drying seine net",
+    "footprint": [
+      2.1,
+      0.5
+    ],
+    "strength_kj": 1.2,
+    "points": 17,
+    "material": "cloth",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/net_frame.vox",
+        "origin": [
+          -10,
+          -1,
+          0
+        ]
+      }
+    ]
+  },
+  "fish_rack": {
+    "name": "Silver bream rack",
+    "footprint": [
+      2.3,
+      0.9
+    ],
+    "strength_kj": 1.4,
+    "points": 18,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/fish_rack.vox",
+        "origin": [
+          -11,
+          -4,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "eel_pot": {
+    "name": "Woven eel trap",
+    "footprint": [
+      1,
+      1.8
+    ],
+    "strength_kj": 0.7,
+    "points": 13,
+    "material": "straw",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/eel_pot.vox",
+        "origin": [
+          -4,
+          -8,
+          1
+        ]
+      }
+    ]
+  },
+  "mooring": {
+    "name": "Rope bollard",
+    "footprint": [
+      0.8,
+      0.8
+    ],
+    "strength_kj": 2.1,
+    "points": 15,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/mooring.vox",
+        "origin": [
+          -4,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "sluice": {
+    "name": "Screw sluice gate",
+    "footprint": [
+      2.7,
+      1.0
+    ],
+    "strength_kj": 8,
+    "points": 55,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sluice.vox",
+        "origin": [
+          -14,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "millstones": {
+    "name": "Dressed millstone",
+    "footprint": [
+      1.8,
+      1.8
+    ],
+    "strength_kj": 11,
+    "points": 39,
+    "material": "stone",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/millstones.vox",
+        "origin": [
+          -8,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "wheel_mill": {
+    "name": "Overshot waterwheel",
+    "footprint": [
+      3.6,
+      1.5
+    ],
+    "strength_kj": 9,
+    "points": 65,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/wheel_mill.vox",
+        "origin": [
+          -18,
+          -10,
+          1
+        ]
+      },
+      {
+        "path": "vox/poses/wheel_mill_1.vox",
+        "origin": [
+          -18,
+          -10,
+          1
+        ]
+      },
+      {
+        "path": "vox/poses/wheel_mill_2.vox",
+        "origin": [
+          -17,
+          -10,
+          2
+        ]
+      },
+      {
+        "path": "vox/poses/wheel_mill_3.vox",
+        "origin": [
+          -18,
+          -10,
+          1
+        ]
+      }
+    ],
+    "cycle_hz": 5,
+    "mount": {
+      "base": "mill_axle_wall",
+      "height": 0,
+      "offset": 0.95
+    }
+  },
+  "jetty": {
+    "name": "Landing stage",
+    "footprint": [
+      2.6,
+      1.4
+    ],
+    "strength_kj": 2.7,
+    "points": 20,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/jetty.vox",
+        "origin": [
+          -12,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "fish_stall": {
+    "name": "Fishwives’ awning",
+    "footprint": [
+      2.7,
+      1.65
+    ],
+    "strength_kj": 2.8,
+    "points": 32,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/fish_stall.vox",
+        "origin": [
+          -13,
+          -7,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 2
+    }
+  },
+  "dye_vats": {
+    "name": "Woad dyer’s tubs",
+    "footprint": [
+      2.2,
+      1.4
+    ],
+    "strength_kj": 3.1,
+    "points": 27,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/dye_vats.vox",
+        "origin": [
+          -10,
+          -6,
+          0
+        ]
+      }
+    ]
+  },
+  "hemp_rack": {
+    "name": "Ferry ropewalk",
+    "footprint": [
+      2.2,
+      0.7
+    ],
+    "strength_kj": 1.8,
+    "points": 19,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hemp_rack.vox",
+        "origin": [
+          -11,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "stakewall": {
+    "name": "Pointed oak palisade",
+    "footprint": [
+      4,
+      0.65
+    ],
+    "strength_kj": 10,
+    "points": 42,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/stakewall.vox",
+        "origin": [
+          -20,
+          -2,
+          0
+        ]
+      }
+    ]
+  },
+  "stakegate": {
+    "name": "Iron-strapped wicket",
+    "footprint": [
+      4,
+      0.5
+    ],
+    "strength_kj": 5.8,
+    "points": 37,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/stakegate.vox",
+        "origin": [
+          -20,
+          -3,
+          1
+        ]
+      }
+    ]
+  },
+  "roadblock": {
+    "name": "Crossed timber barrier",
+    "footprint": [
+      3.2,
+      1.5
+    ],
+    "strength_kj": 6.2,
+    "points": 35,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/roadblock.vox",
+        "origin": [
+          -15,
+          -7,
+          -1
+        ]
+      }
+    ]
+  },
+  "lookout": {
+    "name": "Timber lookout frame",
+    "footprint": [
+      2.2,
+      2.2
+    ],
+    "strength_kj": 12,
+    "points": 60,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/lookout.vox",
+        "origin": [
+          -11,
+          -11,
+          0
+        ]
+      }
+    ]
+  },
+  "lookout_roof": {
+    "name": "Lookout weather hood",
+    "footprint": [
+      2.6,
+      2.4
+    ],
+    "strength_kj": 1.8,
+    "points": 9,
+    "material": "straw",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/lookout_roof.vox",
+        "origin": [
+          -13,
+          -12,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "lookout",
+      "height": 2.75,
+      "offset": 0
+    }
+  },
+  "pavise": {
+    "name": "Heron pavise",
+    "footprint": [
+      2.7,
+      0.9
+    ],
+    "strength_kj": 7.8,
+    "points": 31,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pavise.vox",
+        "origin": [
+          -13,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "watch_bell": {
+    "name": "Watch bell",
+    "footprint": [
+      1.9,
+      0.7
+    ],
+    "strength_kj": 2.8,
+    "points": 20,
+    "material": "wood",
+    "group": "Field defences",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/watch_bell.vox",
+        "origin": [
+          -9,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_curtain": {
+    "name": "Limestone curtain bay",
+    "footprint": [
+      4,
+      0.84
+    ],
+    "strength_kj": 27,
+    "points": 85,
+    "material": "stone",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_curtain.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_slit": {
+    "name": "Limestone arrow loop",
+    "footprint": [
+      4,
+      0.84
+    ],
+    "strength_kj": 21,
+    "points": 85,
+    "material": "stone",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_slit.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_tower": {
+    "name": "Round tithe tower",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 34,
+    "points": 120,
+    "material": "stone",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_tower.vox",
+        "origin": [
+          -18,
+          -18,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_turret": {
+    "name": "Baron’s crenellated cap",
+    "footprint": [
+      3.4,
+      3.4
+    ],
+    "strength_kj": 3,
+    "points": 20,
+    "material": "tile",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 6,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/tithe_turret.vox",
+        "origin": [
+          -18,
+          -16,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "tithe_tower",
+      "height": 4.4,
+      "offset": 0
+    }
+  },
+  "tithe_gate": {
+    "name": "Copperbound great doors",
+    "footprint": [
+      4,
+      0.55
+    ],
+    "strength_kj": 13,
+    "points": 85,
+    "material": "wood",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_gate.vox",
+        "origin": [
+          -19,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_arch": {
+    "name": "Sheaf gate parapet",
+    "footprint": [
+      4.2,
+      1.1
+    ],
+    "strength_kj": 4,
+    "points": 18,
+    "material": "stone",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/tithe_arch.vox",
+        "origin": [
+          -21,
+          -7,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "tithe_gate",
+      "height": 2.95,
+      "offset": 0
+    }
+  },
+  "tithe_standard": {
+    "name": "Golden sheaf standard",
+    "footprint": [
+      0.55,
+      0.55
+    ],
+    "strength_kj": 1.9,
+    "points": 14,
+    "material": "wood",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_standard.vox",
+        "origin": [
+          -9,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "ford_curtain": {
+    "name": "Riverstone curtain bay",
+    "footprint": [
+      4,
+      0.84
+    ],
+    "strength_kj": 27,
+    "points": 85,
+    "material": "stone",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_curtain.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "ford_slit": {
+    "name": "Riverstone arrow loop",
+    "footprint": [
+      4,
+      0.84
+    ],
+    "strength_kj": 21,
+    "points": 85,
+    "material": "stone",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_slit.vox",
+        "origin": [
+          -20,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "ford_tower": {
+    "name": "Octagonal river tower",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 34,
+    "points": 120,
+    "material": "stone",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_tower.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      }
+    ]
+  },
+  "ford_turret": {
+    "name": "Heron copper spire",
+    "footprint": [
+      3.4,
+      3.4
+    ],
+    "strength_kj": 3,
+    "points": 20,
+    "material": "tile",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 6,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ford_turret.vox",
+        "origin": [
+          -18,
+          -18,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "ford_tower",
+      "height": 4.4,
+      "offset": 0
+    }
+  },
+  "ford_gate": {
+    "name": "Sluice portcullis",
+    "footprint": [
+      4,
+      0.55
+    ],
+    "strength_kj": 16,
+    "points": 85,
+    "material": "metal",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_gate.vox",
+        "origin": [
+          -19,
+          -3,
+          1
+        ]
+      }
+    ]
+  },
+  "ford_arch": {
+    "name": "Heron gate parapet",
+    "footprint": [
+      4.2,
+      1.1
+    ],
+    "strength_kj": 4,
+    "points": 18,
+    "material": "stone",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ford_arch.vox",
+        "origin": [
+          -21,
+          -7,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "ford_gate",
+      "height": 2.95,
+      "offset": 0
+    }
+  },
+  "ford_standard": {
+    "name": "Heron standard",
+    "footprint": [
+      0.55,
+      0.55
+    ],
+    "strength_kj": 1.9,
+    "points": 14,
+    "material": "wood",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_standard.vox",
+        "origin": [
+          -9,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "brazier": {
+    "name": "Brazen fire cup",
+    "footprint": [
+      1.1,
+      1.1
+    ],
+    "strength_kj": 3.4,
+    "points": 20,
+    "material": "metal",
+    "group": "Great hall",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/brazier.vox",
+        "origin": [
+          -7,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "feast_table": {
+    "name": "High table and trenchers",
+    "footprint": [
+      3.1,
+      1.4
+    ],
+    "strength_kj": 3.7,
+    "points": 25,
+    "material": "wood",
+    "group": "Great hall",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/feast_table.vox",
+        "origin": [
+          -15,
+          -7,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 2
+    }
+  },
+  "candle_tree": {
+    "name": "Hall candelabrum",
+    "footprint": [
+      1.25,
+      0.55
+    ],
+    "strength_kj": 1.4,
+    "points": 15,
+    "material": "metal",
+    "group": "Great hall",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/candle_tree.vox",
+        "origin": [
+          -5,
+          -1,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_throne": {
+    "name": "Golden Sheaf throne",
+    "footprint": [
+      2,
+      1.6
+    ],
+    "strength_kj": 16,
+    "points": 400,
+    "material": "wood",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_throne.vox",
+        "origin": [
+          -10,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "tithe_runner": {
+    "name": "Sheaf runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Tithe keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/tithe_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "ford_throne": {
+    "name": "Throne of the Reed Heron",
+    "footprint": [
+      2,
+      1.6
+    ],
+    "strength_kj": 18,
+    "points": 400,
+    "material": "wood",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_throne.vox",
+        "origin": [
+          -12,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "ford_runner": {
+    "name": "Heron runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Heron keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ford_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "royal_plate": {
+    "name": "Tribute plate",
+    "footprint": [
+      1.5,
+      1
+    ],
+    "strength_kj": 1.9,
+    "points": 46,
+    "material": "wood",
+    "group": "Great hall",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/royal_plate.vox",
+        "origin": [
+          -7,
+          -4,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 4
+    }
+  },
+  "boon_haste": {
+    "name": "Winged Boot",
+    "footprint": [
+      1.6,
+      1.6
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Boons",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/boon_haste.vox",
+        "origin": [
+          -7,
+          -7,
+          0
+        ]
+      }
+    ],
+    "boon": "haste"
+  },
+  "boon_might": {
+    "name": "Bull’s Horn",
+    "footprint": [
+      1.6,
+      1.6
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Boons",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/boon_might.vox",
+        "origin": [
+          -7,
+          -7,
+          0
+        ]
+      }
+    ],
+    "boon": "might"
+  },
+  "boon_ward": {
+    "name": "Queen’s Aegis",
+    "footprint": [
+      1.6,
+      1.6
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Boons",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/boon_ward.vox",
+        "origin": [
+          -7,
+          -7,
+          0
+        ]
+      }
+    ],
+    "boon": "ward"
+  },
+  "bailiff": {
+    "name": "Tithe bailiff",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 2.2,
+    "points": 35,
+    "material": "cloth",
+    "group": "Valley folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/bailiff.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/bailiff_1.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/bailiff_2.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "guard"
+  },
+  "reeve": {
+    "name": "Sheaf longbowman",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 2.2,
+    "points": 35,
+    "material": "cloth",
+    "group": "Valley folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/reeve.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/reeve_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/reeve_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer"
+  },
+  "reed_archer": {
+    "name": "Marsh bowman",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 2.2,
+    "points": 35,
+    "material": "cloth",
+    "group": "Valley folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/reed_archer.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/reed_archer_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/reed_archer_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer"
+  },
+  "ferryman": {
+    "name": "Ferryman",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 2.2,
+    "points": 8,
+    "material": "cloth",
+    "group": "Valley folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ferryman.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ferryman_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ferryman_2.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "farmer"
+  },
+  "river_ward": {
+    "name": "River ward",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 2.2,
+    "points": 35,
+    "material": "cloth",
+    "group": "Valley folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/river_ward.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/river_ward_1.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/river_ward_2.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier"
+  },
+  "jim_foot": {
+    "name": "Jim on foot",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Player",
+    "angles": 8,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/jim_foot.vox",
+        "origin": [
+          -8,
+          -7,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/jim_foot_1.vox",
+        "origin": [
+          -8,
+          -7,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/jim_foot_2.vox",
+        "origin": [
+          -8,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "bearer_foot": {
+    "name": "Oak bearer",
+    "footprint": [
+      0.75,
+      0.65
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Player",
+    "angles": 8,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/bearer_foot.vox",
+        "origin": [
+          -4,
+          -2,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/bearer_foot_1.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/bearer_foot_2.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "ram_hull": {
+    "name": "Bare oak carriage",
+    "footprint": [
+      2.8,
+      5.9
+    ],
+    "strength_kj": 12,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 4,
+    "fractures": 10,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ram_hull.vox",
+        "origin": [
+          -22,
+          -26,
+          0
+        ]
+      }
+    ]
+  },
+  "ram_wreck": {
+    "name": "Broken carriage bed",
+    "footprint": [
+      2.6,
+      3.5
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ram_wreck.vox",
+        "origin": [
+          -11,
+          -20,
+          0
+        ]
+      }
+    ]
+  },
+  "windmill_body": {
+    "name": "Barley post mill",
+    "footprint": [
+      2.9,
+      2.9
+    ],
+    "strength_kj": 16,
+    "points": 75,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/windmill_body.vox",
+        "origin": [
+          -14,
+          -16,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 3
+    }
+  },
+  "windmill_sails": {
+    "name": "Linen mill sails",
+    "footprint": [
+      4,
+      0.4
+    ],
+    "strength_kj": 2,
+    "points": 12,
+    "material": "wood",
+    "group": "Harvest & tithe",
+    "angles": 4,
+    "fractures": 5,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/windmill_sails.vox",
+        "origin": [
+          -21,
+          -3,
+          -21
+        ]
+      },
+      {
+        "path": "vox/poses/windmill_sails_1.vox",
+        "origin": [
+          -19,
+          -3,
+          -19
+        ]
+      },
+      {
+        "path": "vox/poses/windmill_sails_2.vox",
+        "origin": [
+          -19,
+          -3,
+          -19
+        ]
+      },
+      {
+        "path": "vox/poses/windmill_sails_3.vox",
+        "origin": [
+          -21,
+          -3,
+          -21
+        ]
+      }
+    ],
+    "cycle_hz": 4,
+    "mount": {
+      "base": "windmill_body",
+      "height": 2.8,
+      "offset": 1.5
+    }
+  },
+  "boat_shelter": {
+    "name": "Reed boat shelter",
+    "footprint": [
+      2.8,
+      1.9
+    ],
+    "strength_kj": 3.3,
+    "points": 21,
+    "material": "straw",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/boat_shelter.vox",
+        "origin": [
+          -16,
+          -11,
+          0
+        ]
+      }
+    ]
+  },
+  "pig": {
+    "name": "Spotted orchard pig",
+    "footprint": [
+      0.9,
+      1.5
+    ],
+    "strength_kj": 1,
+    "points": 0,
+    "material": "cloth",
+    "group": "Livestock",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pig.vox",
+        "origin": [
+          -4,
+          -8,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/pig_1.vox",
+        "origin": [
+          -4,
+          -8,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/pig_2.vox",
+        "origin": [
+          -4,
+          -8,
+          0
+        ]
+      }
+    ],
+    "behavior": "sheep"
+  },
+  "goose": {
+    "name": "White mill goose",
+    "footprint": [
+      0.52,
+      0.8
+    ],
+    "strength_kj": 1,
+    "points": 0,
+    "material": "cloth",
+    "group": "Livestock",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/goose.vox",
+        "origin": [
+          -2,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/goose_1.vox",
+        "origin": [
+          -2,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/goose_2.vox",
+        "origin": [
+          -2,
+          -5,
+          0
+        ]
+      }
+    ],
+    "behavior": "sheep"
+  },
+  "mill_axle_wall": {
+    "name": "Mill axle wall",
+    "footprint": [
+      4,
+      0.65
+    ],
+    "strength_kj": 13,
+    "points": 59,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/mill_axle_wall.vox",
+        "origin": [
+          -20,
+          -12,
+          0
+        ]
+      }
+    ]
+  },
+  "mill_roof": {
+    "name": "River slate roof bay",
+    "footprint": [
+      4.4,
+      8.6
+    ],
+    "strength_kj": 2.8,
+    "points": 25,
+    "material": "tile",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 9,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/mill_roof.vox",
+        "origin": [
+          -22,
+          -43,
+          1
+        ]
+      }
+    ],
+    "roof": true,
+    "placement_z": 3.25
+  },
+  "mill_chute": {
+    "name": "Timber headrace",
+    "footprint": [
+      3.1,
+      1.1
+    ],
+    "strength_kj": 4.3,
+    "points": 26,
+    "material": "wood",
+    "group": "River & mill",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/mill_chute.vox",
+        "origin": [
+          -15,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "golden_apple": {
+    "name": "Golden Apple",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/golden_apple.vox",
+        "origin": [
+          -8,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "silver_horseshoe": {
+    "name": "Silver Horseshoe",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/silver_horseshoe.vox",
+        "origin": [
+          -8,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_frame": {
+    "name": "frame",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_frame.vox",
+        "origin": [
+          -22,
+          -25,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_frame_1.vox",
+        "origin": [
+          -22,
+          -25,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_frame_2.vox",
+        "origin": [
+          -22,
+          -25,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_frame_3.vox",
+        "origin": [
+          -22,
+          -25,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_jim": {
+    "name": "jim",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 32,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_jim.vox",
+        "origin": [
+          -8,
+          -7,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_bronze": {
+    "name": "Bronze Ram",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_bronze.vox",
+        "origin": [
+          -7,
+          -1,
+          -5
+        ]
+      }
+    ]
+  },
+  "rig_wedge": {
+    "name": "Iron Wedge",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_wedge.vox",
+        "origin": [
+          -7,
+          -3,
+          -5
+        ]
+      }
+    ]
+  },
+  "rig_falcon": {
+    "name": "Falcon’s Beak",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_falcon.vox",
+        "origin": [
+          -9,
+          -5,
+          -5
+        ]
+      }
+    ]
+  },
+  "rig_fist": {
+    "name": "Fist of Fury",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_fist.vox",
+        "origin": [
+          -10,
+          -3,
+          -5
+        ]
+      }
+    ]
+  },
+  "rig_maul": {
+    "name": "Queen’s Maul",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_maul.vox",
+        "origin": [
+          -10,
+          -3,
+          -7
+        ]
+      }
+    ]
+  },
+  "rig_oak": {
+    "name": "Seasoned Oak",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_oak.vox",
+        "origin": [
+          -6,
+          -25,
+          9
+        ]
+      }
+    ]
+  },
+  "rig_ash": {
+    "name": "Laminated Ash",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_ash.vox",
+        "origin": [
+          -6,
+          -25,
+          10
+        ]
+      }
+    ]
+  },
+  "rig_thick": {
+    "name": "Thick Oak",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_thick.vox",
+        "origin": [
+          -7,
+          -25,
+          8
+        ]
+      }
+    ]
+  },
+  "rig_ironbound": {
+    "name": "Ironbound Elm",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_ironbound.vox",
+        "origin": [
+          -8,
+          -25,
+          7
+        ]
+      }
+    ]
+  },
+  "rig_heartwood": {
+    "name": "Royal Heartwood",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 64,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_heartwood.vox",
+        "origin": [
+          -7,
+          -25,
+          8
+        ]
+      }
+    ]
+  },
+  "rig_hands": {
+    "name": "Farmhands",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_hands.vox",
+        "origin": [
+          -4,
+          -2,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hands_1.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hands_2.vox",
+        "origin": [
+          -4,
+          -2,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hands_3.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_runners": {
+    "name": "Leather Runners",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_runners.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_runners_1.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_runners_2.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_runners_3.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_porters": {
+    "name": "Brigandine Porters",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_porters.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_porters_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_porters_2.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_porters_3.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_hauliers": {
+    "name": "Guild Hauliers",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_hauliers.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hauliers_1.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hauliers_2.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_hauliers_3.vox",
+        "origin": [
+          -4,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_guard": {
+    "name": "Iron Guard",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_guard.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_guard_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_guard_2.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_guard_3.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_vanguard": {
+    "name": "Queen’s Vanguard",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 16,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_vanguard.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_vanguard_1.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_vanguard_2.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_vanguard_3.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_slinger": {
+    "name": "Stone Thrower",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 32,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_slinger.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_slinger_1.vox",
+        "origin": [
+          -5,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_bow": {
+    "name": "Longbow Archer",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 32,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_bow.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_bow_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_firebow": {
+    "name": "Fire Archer",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 32,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_firebow.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_firebow_1.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "rig_trebuchet": {
+    "name": "Trebuchet Crew",
+    "footprint": [
+      1,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "wood",
+    "group": "Player",
+    "angles": 32,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/rig_trebuchet.vox",
+        "origin": [
+          -7,
+          -10,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rig_trebuchet_1.vox",
+        "origin": [
+          -7,
+          -6,
+          0
+        ]
+      }
+    ]
+  },
+  "briar_wall": {
+    "name": "Rootbound curtain",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 30,
+    "points": 105,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_wall.vox",
+        "origin": [
+          -21,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "briar_window": {
+    "name": "Lattice window",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 23,
+    "points": 91,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_window.vox",
+        "origin": [
+          -21,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "briar_gate": {
+    "name": "Stag gate",
+    "footprint": [
+      4,
+      0.57
+    ],
+    "strength_kj": 15,
+    "points": 75,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_gate.vox",
+        "origin": [
+          -19,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "briar_tower": {
+    "name": "Coppice watchtower",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 48,
+    "points": 141,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 12,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_tower.vox",
+        "origin": [
+          -16,
+          -16,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "briar_throne": {
+    "name": "Bronze Antler throne",
+    "footprint": [
+      2.2,
+      1.9
+    ],
+    "strength_kj": 22,
+    "points": 526,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_throne.vox",
+        "origin": [
+          -12,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "briar_cap": {
+    "name": "Leaf-shingled crown",
+    "footprint": [
+      3.6,
+      3.6
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "tile",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/briar_cap.vox",
+        "origin": [
+          -18,
+          -18,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "briar_tower",
+      "height": 4.0,
+      "offset": 0
+    }
+  },
+  "briar_arch": {
+    "name": "Hartwood gate lintel",
+    "footprint": [
+      4.1,
+      1.1
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/briar_arch.vox",
+        "origin": [
+          -24,
+          -6,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "briar_gate",
+      "height": 3.0,
+      "offset": 0
+    }
+  },
+  "briar_roof": {
+    "name": "Hartwood roof bay",
+    "footprint": [
+      4,
+      8.2
+    ],
+    "strength_kj": 7,
+    "points": 29,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/briar_roof.vox",
+        "origin": [
+          -20,
+          -41,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "placement_z": 3.1,
+    "eave_supports": [
+      "briar_wall",
+      "briar_window",
+      "briar_gate"
+    ]
+  },
+  "briar_runner": {
+    "name": "Woven Hartwood runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/briar_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "briar_standard": {
+    "name": "Hartwood standard",
+    "footprint": [
+      0.85,
+      0.8
+    ],
+    "strength_kj": 2,
+    "points": 22,
+    "material": "wood",
+    "group": "Hartwood keep",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_standard.vox",
+        "origin": [
+          -8,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "bronze_antler": {
+    "name": "The Bronze Antler",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/bronze_antler.vox",
+        "origin": [
+          -7,
+          -2,
+          2
+        ]
+      }
+    ]
+  },
+  "briar_warden": {
+    "name": "Forester",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 2.6,
+    "points": 39,
+    "material": "cloth",
+    "group": "Hartwood folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_warden.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/briar_warden_1.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/briar_warden_2.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "briar_bow": {
+    "name": "Yew bowman",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 2.6,
+    "points": 39,
+    "material": "cloth",
+    "group": "Hartwood folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_bow.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/briar_bow_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/briar_bow_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "bow_reach": 16.5,
+    "bow_reload": 2.56
+  },
+  "iron_wall": {
+    "name": "Clamped slate wall",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 42,
+    "points": 129,
+    "material": "stone",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_wall.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "iron_window": {
+    "name": "Riveted firing slit",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 33,
+    "points": 111,
+    "material": "stone",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_window.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "iron_gate": {
+    "name": "Winch gate",
+    "footprint": [
+      4,
+      0.57
+    ],
+    "strength_kj": 20,
+    "points": 85,
+    "material": "metal",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_gate.vox",
+        "origin": [
+          -19,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "iron_tower": {
+    "name": "Foundry blockhouse",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 67,
+    "points": 179,
+    "material": "stone",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 12,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_tower.vox",
+        "origin": [
+          -18,
+          -18,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "iron_throne": {
+    "name": "Iron Cog throne",
+    "footprint": [
+      2.2,
+      1.9
+    ],
+    "strength_kj": 28,
+    "points": 544,
+    "material": "stone",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_throne.vox",
+        "origin": [
+          -11,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "iron_cap": {
+    "name": "Twin exhausts",
+    "footprint": [
+      3.6,
+      3.6
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "tile",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/iron_cap.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "iron_tower",
+      "height": 4.5,
+      "offset": 0
+    }
+  },
+  "iron_arch": {
+    "name": "Ironfast gate lintel",
+    "footprint": [
+      4.1,
+      1.1
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "stone",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/iron_arch.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "iron_gate",
+      "height": 3.0,
+      "offset": 0
+    }
+  },
+  "iron_roof": {
+    "name": "Ironfast roof bay",
+    "footprint": [
+      4,
+      8.2
+    ],
+    "strength_kj": 7,
+    "points": 29,
+    "material": "tile",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/iron_roof.vox",
+        "origin": [
+          -20,
+          -41,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "placement_z": 3.1,
+    "eave_supports": [
+      "iron_wall",
+      "iron_window",
+      "iron_gate"
+    ]
+  },
+  "iron_runner": {
+    "name": "Woven Ironfast runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/iron_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "iron_standard": {
+    "name": "Ironfast standard",
+    "footprint": [
+      0.85,
+      0.8
+    ],
+    "strength_kj": 2,
+    "points": 22,
+    "material": "wood",
+    "group": "Ironfast keep",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_standard.vox",
+        "origin": [
+          -8,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "iron_cog": {
+    "name": "The Iron Cog",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/iron_cog.vox",
+        "origin": [
+          -7,
+          -2,
+          2
+        ]
+      }
+    ]
+  },
+  "iron_warden": {
+    "name": "Iron warden",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 3.24,
+    "points": 46,
+    "material": "cloth",
+    "group": "Ironfast folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_warden.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_warden_1.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_warden_2.vox",
+        "origin": [
+          -6,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "iron_bow": {
+    "name": "Lamplight bowman",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 3.24,
+    "points": 46,
+    "material": "cloth",
+    "group": "Ironfast folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_bow.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_bow_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_bow_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "bow_reach": 17.5,
+    "bow_reload": 2.41
+  },
+  "ember_wall": {
+    "name": "Fired-clay curtain",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 55,
+    "points": 155,
+    "material": "stone",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_wall.vox",
+        "origin": [
+          -20,
+          -5,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "ember_window": {
+    "name": "Glazed arch window",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 43,
+    "points": 131,
+    "material": "stone",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_window.vox",
+        "origin": [
+          -20,
+          -5,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "ember_gate": {
+    "name": "Copper furnace doors",
+    "footprint": [
+      4,
+      0.57
+    ],
+    "strength_kj": 25,
+    "points": 95,
+    "material": "metal",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_gate.vox",
+        "origin": [
+          -19,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "ember_tower": {
+    "name": "Kiln bastion",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 88,
+    "points": 221,
+    "material": "stone",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 12,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_tower.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "ember_throne": {
+    "name": "Ember Star throne",
+    "footprint": [
+      2.2,
+      1.9
+    ],
+    "strength_kj": 34,
+    "points": 562,
+    "material": "stone",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_throne.vox",
+        "origin": [
+          -11,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_cap": {
+    "name": "Patinated cupola",
+    "footprint": [
+      3.6,
+      3.6
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "tile",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ember_cap.vox",
+        "origin": [
+          -16,
+          -16,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "ember_tower",
+      "height": 4.9,
+      "offset": 0
+    }
+  },
+  "ember_arch": {
+    "name": "Cinder Crown gate lintel",
+    "footprint": [
+      4.1,
+      1.1
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "stone",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ember_arch.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "ember_gate",
+      "height": 3.0,
+      "offset": 0
+    }
+  },
+  "ember_roof": {
+    "name": "Cinder Crown roof bay",
+    "footprint": [
+      4,
+      8.2
+    ],
+    "strength_kj": 7,
+    "points": 29,
+    "material": "tile",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ember_roof.vox",
+        "origin": [
+          -20,
+          -41,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "placement_z": 3.1,
+    "eave_supports": [
+      "ember_wall",
+      "ember_window",
+      "ember_gate"
+    ]
+  },
+  "ember_runner": {
+    "name": "Woven Cinder Crown runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ember_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "ember_standard": {
+    "name": "Cinder Crown standard",
+    "footprint": [
+      0.85,
+      0.8
+    ],
+    "strength_kj": 2,
+    "points": 22,
+    "material": "wood",
+    "group": "Cinder Crown keep",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_standard.vox",
+        "origin": [
+          -8,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_brand": {
+    "name": "The Ember Star",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/ember_brand.vox",
+        "origin": [
+          -7,
+          -2,
+          2
+        ]
+      }
+    ]
+  },
+  "ember_warden": {
+    "name": "Kiln reeve",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 3.88,
+    "points": 53,
+    "material": "cloth",
+    "group": "Cinder Crown folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_warden.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ember_warden_1.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ember_warden_2.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "ember_bow": {
+    "name": "Cinder bowman",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 3.88,
+    "points": 53,
+    "material": "cloth",
+    "group": "Cinder Crown folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_bow.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ember_bow_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ember_bow_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "bow_reach": 18.5,
+    "bow_reload": 2.2600000000000002
+  },
+  "blackthorn_wall": {
+    "name": "Buttressed grey curtain",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 73,
+    "points": 191,
+    "material": "stone",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 9,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_wall.vox",
+        "origin": [
+          -20,
+          -7,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "blackthorn_window": {
+    "name": "Rose lancet bay",
+    "footprint": [
+      4,
+      0.9
+    ],
+    "strength_kj": 57,
+    "points": 159,
+    "material": "stone",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_window.vox",
+        "origin": [
+          -20,
+          -7,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "blackthorn_gate": {
+    "name": "Thorn portcullis",
+    "footprint": [
+      4,
+      0.57
+    ],
+    "strength_kj": 31,
+    "points": 107,
+    "material": "metal",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_gate.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "blackthorn_tower": {
+    "name": "Octagonal bell tower",
+    "footprint": [
+      3.3,
+      3.3
+    ],
+    "strength_kj": 117,
+    "points": 279,
+    "material": "stone",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 12,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_tower.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      }
+    ],
+    "occludes_ram": true
+  },
+  "blackthorn_throne": {
+    "name": "Sable Rose throne",
+    "footprint": [
+      2.2,
+      1.9
+    ],
+    "strength_kj": 42,
+    "points": 586,
+    "material": "stone",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_throne.vox",
+        "origin": [
+          -11,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "blackthorn_cap": {
+    "name": "Four-pinnacle spire",
+    "footprint": [
+      3.6,
+      3.6
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "tile",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/blackthorn_cap.vox",
+        "origin": [
+          -15,
+          -15,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "blackthorn_tower",
+      "height": 5.5,
+      "offset": 0
+    }
+  },
+  "blackthorn_arch": {
+    "name": "Winterthorn gate lintel",
+    "footprint": [
+      4.1,
+      1.1
+    ],
+    "strength_kj": 6,
+    "points": 32,
+    "material": "stone",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 7,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/blackthorn_arch.vox",
+        "origin": [
+          -20,
+          -6,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "mount": {
+      "base": "blackthorn_gate",
+      "height": 3.0,
+      "offset": 0
+    }
+  },
+  "blackthorn_roof": {
+    "name": "Winterthorn roof bay",
+    "footprint": [
+      4,
+      8.2
+    ],
+    "strength_kj": 7,
+    "points": 29,
+    "material": "tile",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 8,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/blackthorn_roof.vox",
+        "origin": [
+          -20,
+          -41,
+          0
+        ]
+      }
+    ],
+    "roof": true,
+    "placement_z": 3.1,
+    "eave_supports": [
+      "blackthorn_wall",
+      "blackthorn_window",
+      "blackthorn_gate"
+    ]
+  },
+  "blackthorn_runner": {
+    "name": "Woven Winterthorn runner",
+    "footprint": [
+      2.9,
+      3.9
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "cloth",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/blackthorn_runner.vox",
+        "origin": [
+          -14,
+          -19,
+          0
+        ]
+      }
+    ],
+    "ground_decor": true
+  },
+  "blackthorn_standard": {
+    "name": "Winterthorn standard",
+    "footprint": [
+      0.85,
+      0.8
+    ],
+    "strength_kj": 2,
+    "points": 22,
+    "material": "wood",
+    "group": "Winterthorn keep",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_standard.vox",
+        "origin": [
+          -8,
+          -4,
+          0
+        ]
+      }
+    ]
+  },
+  "sable_rose": {
+    "name": "The Sable Rose",
+    "footprint": [
+      1.6,
+      1
+    ],
+    "strength_kj": 0,
+    "points": 0,
+    "material": "metal",
+    "group": "Honours",
+    "angles": 4,
+    "fractures": 0,
+    "solid": false,
+    "poses": [
+      {
+        "path": "vox/sable_rose.vox",
+        "origin": [
+          -7,
+          -2,
+          2
+        ]
+      }
+    ]
+  },
+  "blackthorn_warden": {
+    "name": "Thorn knight",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 4.52,
+    "points": 60,
+    "material": "cloth",
+    "group": "Winterthorn folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_warden.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/blackthorn_warden_1.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/blackthorn_warden_2.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "blackthorn_bow": {
+    "name": "Violet bowman",
+    "footprint": [
+      0.78,
+      0.68
+    ],
+    "strength_kj": 4.52,
+    "points": 60,
+    "material": "cloth",
+    "group": "Winterthorn folk",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_bow.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/blackthorn_bow_1.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/blackthorn_bow_2.vox",
+        "origin": [
+          -4,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "bow_reach": 19.5,
+    "bow_reload": 2.1100000000000003
+  },
+  "briar_coppice": {
+    "name": "Coppiced hazel",
+    "footprint": [
+      1.7,
+      1.7
+    ],
+    "strength_kj": 9,
+    "points": 35,
+    "material": "leaf",
+    "group": "Hartwood country",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_coppice.vox",
+        "origin": [
+          -18,
+          -12,
+          -2
+        ]
+      }
+    ]
+  },
+  "briar_sawbuck": {
+    "name": "Cross-legged sawbuck",
+    "footprint": [
+      3.5,
+      1.5
+    ],
+    "strength_kj": 5.8,
+    "points": 25,
+    "material": "wood",
+    "group": "Hartwood country",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_sawbuck.vox",
+        "origin": [
+          -17,
+          -8,
+          -1
+        ]
+      }
+    ]
+  },
+  "briar_hives": {
+    "name": "Heather honey skeps",
+    "footprint": [
+      3,
+      1.8
+    ],
+    "strength_kj": 3.4,
+    "points": 18,
+    "material": "straw",
+    "group": "Hartwood country",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_hives.vox",
+        "origin": [
+          -14,
+          -8,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 2
+    }
+  },
+  "briar_hoops": {
+    "name": "Bent hazel hoops",
+    "footprint": [
+      3.1,
+      1.3
+    ],
+    "strength_kj": 2.1,
+    "points": 14,
+    "material": "wood",
+    "group": "Hartwood country",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_hoops.vox",
+        "origin": [
+          -14,
+          -7,
+          -1
+        ]
+      }
+    ]
+  },
+  "briar_anemones": {
+    "name": "Wood anemones",
+    "footprint": [
+      1.7,
+      1.5
+    ],
+    "strength_kj": 0.45,
+    "points": 9,
+    "material": "leaf",
+    "group": "Hartwood country",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/briar_anemones.vox",
+        "origin": [
+          -8,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "iron_headframe": {
+    "name": "Winding headframe",
+    "footprint": [
+      2.9,
+      3.0
+    ],
+    "strength_kj": 23,
+    "points": 77,
+    "material": "wood",
+    "group": "Ironfast country",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_headframe.vox",
+        "origin": [
+          -13,
+          -12,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 2
+    }
+  },
+  "iron_orecart": {
+    "name": "Ore tram",
+    "footprint": [
+      2,
+      2.6
+    ],
+    "strength_kj": 9,
+    "points": 35,
+    "material": "metal",
+    "group": "Ironfast country",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_orecart.vox",
+        "origin": [
+          -9,
+          -12,
+          1
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 3
+    }
+  },
+  "iron_anvil": {
+    "name": "Riveter’s anvil",
+    "footprint": [
+      2.4,
+      1.5
+    ],
+    "strength_kj": 12,
+    "points": 44,
+    "material": "metal",
+    "group": "Ironfast country",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_anvil.vox",
+        "origin": [
+          -9,
+          -7,
+          -1
+        ]
+      }
+    ]
+  },
+  "iron_seam": {
+    "name": "Hematite outcrop",
+    "footprint": [
+      2.8,
+      1.8
+    ],
+    "strength_kj": 13,
+    "points": 47,
+    "material": "stone",
+    "group": "Ironfast country",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_seam.vox",
+        "origin": [
+          -13,
+          -8,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 2
+    }
+  },
+  "iron_lamp": {
+    "name": "Tramway signal lamp",
+    "footprint": [
+      1.9,
+      2.1
+    ],
+    "strength_kj": 4,
+    "points": 20,
+    "material": "metal",
+    "group": "Ironfast country",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_lamp.vox",
+        "origin": [
+          -9,
+          -9,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_kiln": {
+    "name": "Bottle kiln",
+    "footprint": [
+      2.7,
+      2.7
+    ],
+    "strength_kj": 20,
+    "points": 68,
+    "material": "stone",
+    "group": "Cinder Crown country",
+    "angles": 4,
+    "fractures": 10,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_kiln.vox",
+        "origin": [
+          -14,
+          -14,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_jars": {
+    "name": "Glazed oil jars",
+    "footprint": [
+      2.7,
+      2
+    ],
+    "strength_kj": 2.8,
+    "points": 16,
+    "material": "tile",
+    "group": "Cinder Crown country",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_jars.vox",
+        "origin": [
+          -12,
+          -9,
+          -1
+        ]
+      }
+    ],
+    "drops": {
+      "ale": 2
+    }
+  },
+  "ember_tiles": {
+    "name": "Enamel drying rack",
+    "footprint": [
+      2.8,
+      1.5
+    ],
+    "strength_kj": 4.2,
+    "points": 21,
+    "material": "tile",
+    "group": "Cinder Crown country",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_tiles.vox",
+        "origin": [
+          -13,
+          -6,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_bellows": {
+    "name": "Kiln bellows",
+    "footprint": [
+      3.3,
+      1.7
+    ],
+    "strength_kj": 5.5,
+    "points": 24,
+    "material": "wood",
+    "group": "Cinder Crown country",
+    "angles": 4,
+    "fractures": 6,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_bellows.vox",
+        "origin": [
+          -16,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "ember_sunflax": {
+    "name": "Dyer’s sunflowers",
+    "footprint": [
+      1.9,
+      1.7
+    ],
+    "strength_kj": 0.6,
+    "points": 10,
+    "material": "leaf",
+    "group": "Cinder Crown country",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ember_sunflax.vox",
+        "origin": [
+          -10,
+          -7,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "grain": 1
+    }
+  },
+  "blackthorn_bell": {
+    "name": "Wayside passing bell",
+    "footprint": [
+      2.6,
+      1.5
+    ],
+    "strength_kj": 13,
+    "points": 47,
+    "material": "stone",
+    "group": "Winterthorn country",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_bell.vox",
+        "origin": [
+          -12,
+          -8,
+          0
+        ]
+      }
+    ]
+  },
+  "blackthorn_relic": {
+    "name": "Silver reliquary",
+    "footprint": [
+      1.8,
+      1.4
+    ],
+    "strength_kj": 10,
+    "points": 38,
+    "material": "stone",
+    "group": "Winterthorn country",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_relic.vox",
+        "origin": [
+          -8,
+          -6,
+          0
+        ]
+      }
+    ],
+    "drops": {
+      "coin": 4
+    }
+  },
+  "blackthorn_markers": {
+    "name": "Carved waystones",
+    "footprint": [
+      2.3,
+      1.4
+    ],
+    "strength_kj": 12,
+    "points": 44,
+    "material": "stone",
+    "group": "Winterthorn country",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_markers.vox",
+        "origin": [
+          -10,
+          -8,
+          1
+        ]
+      }
+    ]
+  },
+  "blackthorn_sloe": {
+    "name": "Frosted sloe tree",
+    "footprint": [
+      1.5,
+      1.5
+    ],
+    "strength_kj": 11,
+    "points": 41,
+    "material": "wood",
+    "group": "Winterthorn country",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_sloe.vox",
+        "origin": [
+          -15,
+          -9,
+          -3
+        ]
+      }
+    ]
+  },
+  "blackthorn_heather": {
+    "name": "Winter heather",
+    "footprint": [
+      2.3,
+      1.6
+    ],
+    "strength_kj": 0.6,
+    "points": 10,
+    "material": "leaf",
+    "group": "Winterthorn country",
+    "angles": 4,
+    "fractures": 4,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/blackthorn_heather.vox",
+        "origin": [
+          -9,
+          -7,
+          -1
+        ]
+      }
+    ]
+  },
+  "sheaf_swordsman": {
+    "name": "Sheaf swordsman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 3.0,
+    "points": 38,
+    "material": "cloth",
+    "group": "Crown Tithe defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sheaf_swordsman.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sheaf_swordsman_1.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sheaf_swordsman_2.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sheaf_swordsman_3.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "sword"
+  },
+  "tithe_arbalist": {
+    "name": "Tithe arbalist",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 3.0,
+    "points": 38,
+    "material": "cloth",
+    "group": "Crown Tithe defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/tithe_arbalist.vox",
+        "origin": [
+          -6,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/tithe_arbalist_1.vox",
+        "origin": [
+          -6,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/tithe_arbalist_2.vox",
+        "origin": [
+          -6,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/tithe_arbalist_3.vox",
+        "origin": [
+          -6,
+          -5,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "bolt",
+    "bow_reach": 17,
+    "bow_reload": 3.25
+  },
+  "hayloft_rostrum": {
+    "name": "Sheaf loft",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 20,
+    "points": 96,
+    "material": "wood",
+    "group": "Crown Tithe defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hayloft_rostrum.vox",
+        "origin": [
+          -16,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "sheaf_mantlet": {
+    "name": "Sheaf mantlet",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 6.0,
+    "points": 45,
+    "material": "wood",
+    "group": "Crown Tithe defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sheaf_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "harrow_spikes": {
+    "name": "Harrow teeth",
+    "footprint": [
+      3.15,
+      2.1
+    ],
+    "strength_kj": 14,
+    "points": 82,
+    "material": "wood",
+    "group": "Crown Tithe defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/harrow_spikes.vox",
+        "origin": [
+          -15,
+          -11,
+          0
+        ]
+      }
+    ],
+    "hazard": "spikes"
+  },
+  "ford_spearman": {
+    "name": "Ford spearman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 3.65,
+    "points": 47,
+    "material": "cloth",
+    "group": "Harebell Ford defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/ford_spearman.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ford_spearman_1.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ford_spearman_2.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/ford_spearman_3.vox",
+        "origin": [
+          -7,
+          -5,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "pitchreed_archer": {
+    "name": "Pitchreed archer",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 3.65,
+    "points": 47,
+    "material": "cloth",
+    "group": "Harebell Ford defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/pitchreed_archer.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/pitchreed_archer_1.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/pitchreed_archer_2.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/pitchreed_archer_3.vox",
+        "origin": [
+          -5,
+          -5,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "fire",
+    "bow_reach": 18,
+    "bow_reload": 3.16
+  },
+  "quayside_rostrum": {
+    "name": "Ferry lookout",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 25,
+    "points": 113,
+    "material": "wood",
+    "group": "Harebell Ford defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/quayside_rostrum.vox",
+        "origin": [
+          -16,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "osier_mantlet": {
+    "name": "Osier screen",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 8.3,
+    "points": 52,
+    "material": "wood",
+    "group": "Harebell Ford defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/osier_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "reedbed_spikes": {
+    "name": "Reedbed stakes",
+    "footprint": [
+      3.15,
+      2.1
+    ],
+    "strength_kj": 18,
+    "points": 94,
+    "material": "wood",
+    "group": "Harebell Ford defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/reedbed_spikes.vox",
+        "origin": [
+          -16,
+          -11,
+          -1
+        ]
+      }
+    ],
+    "hazard": "spikes"
+  },
+  "antler_pikeman": {
+    "name": "Antler pikeman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 4.3,
+    "points": 56,
+    "material": "cloth",
+    "group": "Hartwood defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/antler_pikeman.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/antler_pikeman_1.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/antler_pikeman_2.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/antler_pikeman_3.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "pike"
+  },
+  "grove_arbalist": {
+    "name": "Grove arbalist",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 4.3,
+    "points": 56,
+    "material": "cloth",
+    "group": "Hartwood defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/grove_arbalist.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/grove_arbalist_1.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/grove_arbalist_2.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/grove_arbalist_3.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "bolt",
+    "bow_reach": 19,
+    "bow_reload": 3.07
+  },
+  "coppice_rostrum": {
+    "name": "Coppice blind",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 30,
+    "points": 130,
+    "material": "wood",
+    "group": "Hartwood defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/coppice_rostrum.vox",
+        "origin": [
+          -19,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "hurdle_mantlet": {
+    "name": "Woven deer hurdle",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 10.6,
+    "points": 59,
+    "material": "wood",
+    "group": "Hartwood defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/hurdle_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "thorn_spikes": {
+    "name": "Thorn hurdle",
+    "footprint": [
+      3.15,
+      2.1
+    ],
+    "strength_kj": 22,
+    "points": 106,
+    "material": "wood",
+    "group": "Hartwood defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/thorn_spikes.vox",
+        "origin": [
+          -15,
+          -11,
+          0
+        ]
+      }
+    ],
+    "hazard": "spikes"
+  },
+  "iron_swordsman": {
+    "name": "Forge swordsman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 4.95,
+    "points": 65,
+    "material": "cloth",
+    "group": "Ironfast defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_swordsman.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_swordsman_1.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_swordsman_2.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_swordsman_3.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "sword"
+  },
+  "riveter_arbalist": {
+    "name": "Riveter arbalist",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 4.95,
+    "points": 65,
+    "material": "cloth",
+    "group": "Ironfast defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/riveter_arbalist.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/riveter_arbalist_1.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/riveter_arbalist_2.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/riveter_arbalist_3.vox",
+        "origin": [
+          -6,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "bolt",
+    "bow_reach": 20,
+    "bow_reload": 2.98
+  },
+  "foundry_rostrum": {
+    "name": "Foundry gantry",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 35,
+    "points": 147,
+    "material": "stone",
+    "group": "Ironfast defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/foundry_rostrum.vox",
+        "origin": [
+          -17,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "boiler_mantlet": {
+    "name": "Boiler shield",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 12.899999999999999,
+    "points": 66,
+    "material": "metal",
+    "group": "Ironfast defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/boiler_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "iron_saw_carousel": {
+    "name": "Riveter’s saw",
+    "footprint": [
+      3.45,
+      3.4
+    ],
+    "strength_kj": 26,
+    "points": 118,
+    "material": "metal",
+    "group": "Ironfast defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/iron_saw_carousel.vox",
+        "origin": [
+          -16,
+          -16,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_saw_carousel_1.vox",
+        "origin": [
+          -15,
+          -17,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_saw_carousel_2.vox",
+        "origin": [
+          -16,
+          -16,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/iron_saw_carousel_3.vox",
+        "origin": [
+          -17,
+          -15,
+          0
+        ]
+      }
+    ],
+    "hazard": "blade",
+    "cycle_hz": 10
+  },
+  "kiln_pikeman": {
+    "name": "Kiln pikeman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 5.6,
+    "points": 74,
+    "material": "cloth",
+    "group": "Cinder Crown defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/kiln_pikeman.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/kiln_pikeman_1.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/kiln_pikeman_2.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/kiln_pikeman_3.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "pike"
+  },
+  "cinder_firearcher": {
+    "name": "Cinder fire archer",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 5.6,
+    "points": 74,
+    "material": "cloth",
+    "group": "Cinder Crown defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cinder_firearcher.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_firearcher_1.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_firearcher_2.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_firearcher_3.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "fire",
+    "bow_reach": 21,
+    "bow_reload": 2.89
+  },
+  "kiln_rostrum": {
+    "name": "Kiln balcony",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 40,
+    "points": 164,
+    "material": "stone",
+    "group": "Cinder Crown defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/kiln_rostrum.vox",
+        "origin": [
+          -16,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "glazed_mantlet": {
+    "name": "Glazed mantlet",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 15.2,
+    "points": 73,
+    "material": "metal",
+    "group": "Cinder Crown defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/glazed_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "cinder_blade_wheel": {
+    "name": "Cinder wheel",
+    "footprint": [
+      3.45,
+      3.4
+    ],
+    "strength_kj": 30,
+    "points": 130,
+    "material": "metal",
+    "group": "Cinder Crown defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/cinder_blade_wheel.vox",
+        "origin": [
+          -16,
+          -16,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_blade_wheel_1.vox",
+        "origin": [
+          -14,
+          -14,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_blade_wheel_2.vox",
+        "origin": [
+          -14,
+          -14,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/cinder_blade_wheel_3.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      }
+    ],
+    "hazard": "blade",
+    "cycle_hz": 10
+  },
+  "sable_spearman": {
+    "name": "Sable spearman",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 6.25,
+    "points": 83,
+    "material": "cloth",
+    "group": "Winterthorn defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/sable_spearman.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sable_spearman_1.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sable_spearman_2.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/sable_spearman_3.vox",
+        "origin": [
+          -7,
+          -3,
+          0
+        ]
+      }
+    ],
+    "behavior": "soldier",
+    "melee": "spear"
+  },
+  "vesper_firearcher": {
+    "name": "Vesper fire archer",
+    "footprint": [
+      0.8,
+      0.72
+    ],
+    "strength_kj": 6.25,
+    "points": 83,
+    "material": "cloth",
+    "group": "Winterthorn defences",
+    "angles": 8,
+    "fractures": 0,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/vesper_firearcher.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/vesper_firearcher_1.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/vesper_firearcher_2.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/vesper_firearcher_3.vox",
+        "origin": [
+          -5,
+          -4,
+          0
+        ]
+      }
+    ],
+    "behavior": "archer",
+    "projectile": "fire",
+    "bow_reach": 22,
+    "bow_reload": 2.8
+  },
+  "belfry_rostrum": {
+    "name": "Vesper belfry",
+    "footprint": [
+      3.05,
+      2.4
+    ],
+    "strength_kj": 45,
+    "points": 181,
+    "material": "stone",
+    "group": "Winterthorn defences",
+    "angles": 4,
+    "fractures": 8,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/belfry_rostrum.vox",
+        "origin": [
+          -16,
+          -14,
+          0
+        ]
+      }
+    ],
+    "cover_height": 3.2,
+    "occludes_ram": true
+  },
+  "vesper_mantlet": {
+    "name": "Vesper shield",
+    "footprint": [
+      2.6,
+      1.15
+    ],
+    "strength_kj": 17.5,
+    "points": 80,
+    "material": "metal",
+    "group": "Winterthorn defences",
+    "angles": 4,
+    "fractures": 5,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/vesper_mantlet.vox",
+        "origin": [
+          -12,
+          -6,
+          0
+        ]
+      }
+    ],
+    "cover_height": 1.75
+  },
+  "rose_blade_wheel": {
+    "name": "Winter rose blades",
+    "footprint": [
+      3.45,
+      3.4
+    ],
+    "strength_kj": 34,
+    "points": 142,
+    "material": "metal",
+    "group": "Winterthorn defences",
+    "angles": 4,
+    "fractures": 7,
+    "solid": true,
+    "poses": [
+      {
+        "path": "vox/rose_blade_wheel.vox",
+        "origin": [
+          -17,
+          -15,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rose_blade_wheel_1.vox",
+        "origin": [
+          -17,
+          -17,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rose_blade_wheel_2.vox",
+        "origin": [
+          -15,
+          -17,
+          0
+        ]
+      },
+      {
+        "path": "vox/poses/rose_blade_wheel_3.vox",
+        "origin": [
+          -15,
+          -15,
+          0
+        ]
+      }
+    ],
+    "hazard": "blade",
+    "cycle_hz": 10
+  }
+}

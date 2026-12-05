@@ -1,0 +1,10094 @@
+{
+  "barn": {
+    "name": "Threshing barn",
+    "floor": [
+      12,
+      8
+    ],
+    "members": [
+      {
+        "piece": "barn_wall",
+        "x": -4,
+        "y": -4,
+        "r": 0,
+        "id": "front0"
+      },
+      {
+        "piece": "barn_wall",
+        "x": -4,
+        "y": 4,
+        "r": 180,
+        "id": "back0"
+      },
+      {
+        "piece": "barn_roof",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof0",
+        "supports": [
+          "front0",
+          "back0"
+        ]
+      },
+      {
+        "piece": "barn_doors",
+        "x": 0,
+        "y": -4,
+        "r": 0,
+        "id": "front1"
+      },
+      {
+        "piece": "barn_wall",
+        "x": 0,
+        "y": 4,
+        "r": 180,
+        "id": "back1"
+      },
+      {
+        "piece": "barn_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof1",
+        "supports": [
+          "front1",
+          "back1"
+        ]
+      },
+      {
+        "piece": "barn_wall",
+        "x": 4,
+        "y": -4,
+        "r": 0,
+        "id": "front2"
+      },
+      {
+        "piece": "barn_wall",
+        "x": 4,
+        "y": 4,
+        "r": 180,
+        "id": "back2"
+      },
+      {
+        "piece": "barn_roof",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof2",
+        "supports": [
+          "front2",
+          "back2"
+        ]
+      },
+      {
+        "piece": "barn_window",
+        "x": -6,
+        "y": -2,
+        "r": 90,
+        "id": "side-1_0"
+      },
+      {
+        "piece": "barn_wall",
+        "x": -6,
+        "y": 2,
+        "r": 90,
+        "id": "side-1_1"
+      },
+      {
+        "piece": "barn_gable",
+        "x": -6,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side-1_0",
+          "side-1_1"
+        ]
+      },
+      {
+        "piece": "barn_window",
+        "x": 6,
+        "y": -2,
+        "r": 270,
+        "id": "side1_0"
+      },
+      {
+        "piece": "barn_wall",
+        "x": 6,
+        "y": 2,
+        "r": 270,
+        "id": "side1_1"
+      },
+      {
+        "piece": "barn_gable",
+        "x": 6,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side1_0",
+          "side1_1"
+        ]
+      },
+      {
+        "piece": "vent",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 5.51,
+        "supports": [
+          "roof1"
+        ]
+      },
+      {
+        "piece": "hay",
+        "x": -3,
+        "y": -0.8,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 0.3,
+        "y": 0.8,
+        "r": 0
+      },
+      {
+        "piece": "bench",
+        "x": 3,
+        "y": 1.5,
+        "r": 0
+      }
+    ]
+  },
+  "house": {
+    "name": "Farmhouse",
+    "floor": [
+      8,
+      8
+    ],
+    "members": [
+      {
+        "piece": "house_window",
+        "x": -2,
+        "y": -4,
+        "r": 0,
+        "id": "front0"
+      },
+      {
+        "piece": "house_window",
+        "x": -2,
+        "y": 4,
+        "r": 180,
+        "id": "back0"
+      },
+      {
+        "piece": "house_roof",
+        "x": -2,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof0",
+        "supports": [
+          "front0",
+          "back0"
+        ]
+      },
+      {
+        "piece": "house_doors",
+        "x": 2,
+        "y": -4,
+        "r": 0,
+        "id": "front1"
+      },
+      {
+        "piece": "house_wall",
+        "x": 2,
+        "y": 4,
+        "r": 180,
+        "id": "back1"
+      },
+      {
+        "piece": "house_roof",
+        "x": 2,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof1",
+        "supports": [
+          "front1",
+          "back1"
+        ]
+      },
+      {
+        "piece": "house_window",
+        "x": -4,
+        "y": -2,
+        "r": 90,
+        "id": "side-1_0"
+      },
+      {
+        "piece": "house_wall",
+        "x": -4,
+        "y": 2,
+        "r": 90,
+        "id": "side-1_1"
+      },
+      {
+        "piece": "house_gable",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side-1_0",
+          "side-1_1"
+        ]
+      },
+      {
+        "piece": "house_window",
+        "x": 4,
+        "y": -2,
+        "r": 270,
+        "id": "side1_0"
+      },
+      {
+        "piece": "house_wall",
+        "x": 4,
+        "y": 2,
+        "r": 270,
+        "id": "side1_1"
+      },
+      {
+        "piece": "house_gable",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side1_0",
+          "side1_1"
+        ]
+      },
+      {
+        "piece": "chimney",
+        "x": -2.7,
+        "y": 1.3,
+        "r": 0,
+        "z": 3.35,
+        "supports": [
+          "roof0"
+        ]
+      },
+      {
+        "piece": "bed",
+        "x": -2,
+        "y": 1.3,
+        "r": 0
+      },
+      {
+        "piece": "bench",
+        "x": 1.4,
+        "y": 1.8,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": -2.2,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "chimney",
+        "x": -2.7,
+        "y": 2.5,
+        "r": 0
+      }
+    ]
+  },
+  "granary": {
+    "name": "Tithe granary",
+    "floor": [
+      8,
+      8
+    ],
+    "members": [
+      {
+        "piece": "granary_wall",
+        "x": -2,
+        "y": -4,
+        "r": 0,
+        "id": "front0"
+      },
+      {
+        "piece": "granary_window",
+        "x": -2,
+        "y": 4,
+        "r": 180,
+        "id": "back0"
+      },
+      {
+        "piece": "granary_roof",
+        "x": -2,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof0",
+        "supports": [
+          "front0",
+          "back0"
+        ]
+      },
+      {
+        "piece": "granary_doors",
+        "x": 2,
+        "y": -4,
+        "r": 0,
+        "id": "front1"
+      },
+      {
+        "piece": "granary_wall",
+        "x": 2,
+        "y": 4,
+        "r": 180,
+        "id": "back1"
+      },
+      {
+        "piece": "granary_roof",
+        "x": 2,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "id": "roof1",
+        "supports": [
+          "front1",
+          "back1"
+        ]
+      },
+      {
+        "piece": "granary_window",
+        "x": -4,
+        "y": -2,
+        "r": 90,
+        "id": "side-1_0"
+      },
+      {
+        "piece": "granary_wall",
+        "x": -4,
+        "y": 2,
+        "r": 90,
+        "id": "side-1_1"
+      },
+      {
+        "piece": "granary_gable",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side-1_0",
+          "side-1_1"
+        ]
+      },
+      {
+        "piece": "granary_window",
+        "x": 4,
+        "y": -2,
+        "r": 270,
+        "id": "side1_0"
+      },
+      {
+        "piece": "granary_wall",
+        "x": 4,
+        "y": 2,
+        "r": 270,
+        "id": "side1_1"
+      },
+      {
+        "piece": "granary_gable",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "side1_0",
+          "side1_1"
+        ]
+      },
+      {
+        "piece": "sacks",
+        "x": -2,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": 1,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": -1.5,
+        "y": -1,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 2.3,
+        "y": -1.4,
+        "r": 0
+      }
+    ]
+  },
+  "orchard": {
+    "name": "Orchard / six trees",
+    "members": [
+      {
+        "piece": "apple_tree",
+        "x": -5.8,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "apple_tree",
+        "x": -5.8,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "apple_tree",
+        "x": 0.0,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "apple_tree",
+        "x": 0.0,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "apple_tree",
+        "x": 5.8,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "apple_tree",
+        "x": 5.8,
+        "y": 2.6,
+        "r": 0
+      }
+    ]
+  },
+  "wheatbed": {
+    "name": "Wheat / five furrows",
+    "members": [
+      {
+        "piece": "wheat",
+        "x": -4.6,
+        "y": -4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -4.6,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -4.6,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -4.6,
+        "y": 2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -4.6,
+        "y": 4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -2.3,
+        "y": -4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -2.3,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -2.3,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -2.3,
+        "y": 2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": -2.3,
+        "y": 4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 0.0,
+        "y": -4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 0.0,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 0.0,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 0.0,
+        "y": 2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 0.0,
+        "y": 4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 2.3,
+        "y": -4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 2.3,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 2.3,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 2.3,
+        "y": 2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 2.3,
+        "y": 4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 4.6,
+        "y": -4.8,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 4.6,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 4.6,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 4.6,
+        "y": 2.4,
+        "r": 0
+      },
+      {
+        "piece": "wheat",
+        "x": 4.6,
+        "y": 4.8,
+        "r": 0
+      }
+    ]
+  },
+  "kitchenbed": {
+    "name": "Kitchen garden",
+    "members": [
+      {
+        "piece": "cabbage",
+        "x": -3.22,
+        "y": -3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -3.22,
+        "y": -1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -3.22,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -3.22,
+        "y": 3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -1.07,
+        "y": -3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -1.07,
+        "y": -1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -1.07,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": -1.07,
+        "y": 3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 1.07,
+        "y": -3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 1.07,
+        "y": -1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 1.07,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 1.07,
+        "y": 3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 3.22,
+        "y": -3.3,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 3.22,
+        "y": -1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 3.22,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "cabbage",
+        "x": 3.22,
+        "y": 3.3,
+        "r": 0
+      }
+    ]
+  },
+  "pen": {
+    "name": "Sheepfold",
+    "members": [
+      {
+        "piece": "fence",
+        "x": -4.0,
+        "y": -6,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": 0.0,
+        "y": -6,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": 4.0,
+        "y": -6,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": -4,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": 0,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": 4,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "wattle",
+        "x": -6,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "wattle",
+        "x": -6,
+        "y": 0,
+        "r": 90
+      },
+      {
+        "piece": "wattle",
+        "x": -6,
+        "y": 4,
+        "r": 90
+      },
+      {
+        "piece": "wattle",
+        "x": 6,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "gate",
+        "x": 6,
+        "y": 0,
+        "r": 90
+      },
+      {
+        "piece": "wattle",
+        "x": 6,
+        "y": 4,
+        "r": 90
+      },
+      {
+        "piece": "sheep",
+        "x": -2,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "sheep",
+        "x": 1.4,
+        "y": 1.6,
+        "r": 90
+      },
+      {
+        "piece": "sheep",
+        "x": 0,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "hayrick": {
+    "name": "Hay and grain stack",
+    "members": [
+      {
+        "piece": "hay",
+        "x": -1,
+        "y": -0.6,
+        "r": 0
+      },
+      {
+        "piece": "hay",
+        "x": 1.1,
+        "y": -0.6,
+        "r": 0
+      },
+      {
+        "piece": "hay",
+        "x": 0.2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 2.6,
+        "y": 0.5,
+        "r": 0
+      }
+    ]
+  },
+  "checkpoint": {
+    "name": "Toll party",
+    "members": [
+      {
+        "piece": "banner",
+        "x": -5,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "banner",
+        "x": 5,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "wattle",
+        "x": -7,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "stone",
+        "x": 7,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "archer",
+        "x": 6,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "guard",
+        "x": -4,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": 7.2,
+        "y": 2.8,
+        "r": 0
+      }
+    ]
+  },
+  "pumpkin_patch": {
+    "name": "Pumpkin patch",
+    "members": [
+      {
+        "piece": "pumpkins",
+        "x": -2.5,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": -2.5,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": -2.5,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 0.0,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 0.0,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 0.0,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 2.5,
+        "y": -2.6,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 2.5,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "pumpkins",
+        "x": 2.5,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "scarecrow",
+        "x": 3.5,
+        "y": 3.8,
+        "r": 0
+      }
+    ]
+  },
+  "flax_meadow": {
+    "name": "Flax beds",
+    "members": [
+      {
+        "piece": "flax",
+        "x": -3.15,
+        "y": -2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": -3.15,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": -3.15,
+        "y": 2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": -1.05,
+        "y": -2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": -1.05,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": -1.05,
+        "y": 2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 1.05,
+        "y": -2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 1.05,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 1.05,
+        "y": 2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 3.15,
+        "y": -2.3,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 3.15,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "flax",
+        "x": 3.15,
+        "y": 2.3,
+        "r": 0
+      }
+    ]
+  },
+  "stook_yard": {
+    "name": "Cut barley field",
+    "members": [
+      {
+        "piece": "stooks",
+        "x": -2.8,
+        "y": -3.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": -2.8,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": -2.8,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 0.0,
+        "y": -3.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 0.0,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 0.0,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 2.8,
+        "y": -3.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 2.8,
+        "y": 0.0,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": 2.8,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "hand_sledge",
+        "x": 4,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "perry_plot": {
+    "name": "Espalier pears",
+    "members": [
+      {
+        "piece": "pear_frame",
+        "x": -3.6,
+        "y": -2.25,
+        "r": 0
+      },
+      {
+        "piece": "pear_frame",
+        "x": -3.6,
+        "y": 2.25,
+        "r": 0
+      },
+      {
+        "piece": "pear_frame",
+        "x": 0.0,
+        "y": -2.25,
+        "r": 0
+      },
+      {
+        "piece": "pear_frame",
+        "x": 0.0,
+        "y": 2.25,
+        "r": 0
+      },
+      {
+        "piece": "pear_frame",
+        "x": 3.6,
+        "y": -2.25,
+        "r": 0
+      },
+      {
+        "piece": "pear_frame",
+        "x": 3.6,
+        "y": 2.25,
+        "r": 0
+      },
+      {
+        "piece": "crate",
+        "x": 3.7,
+        "y": 0,
+        "r": 0
+      }
+    ]
+  },
+  "press_yard": {
+    "name": "Cider press yard",
+    "members": [
+      {
+        "piece": "cider_press",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 3.4,
+        "y": 0.5,
+        "r": 0
+      },
+      {
+        "piece": "apple_cart",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "crate",
+        "x": 1,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "tithe_exchange": {
+    "name": "Tithe exchange",
+    "members": [
+      {
+        "piece": "tithe_stall",
+        "x": -2,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 1.7,
+        "y": -1,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": 2,
+        "y": 1.5,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": -2,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "bailiff",
+        "x": 3,
+        "y": 2.8,
+        "r": 0
+      }
+    ]
+  },
+  "barley_yard": {
+    "name": "Barley threshers",
+    "members": [
+      {
+        "piece": "winnower",
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "barley_bin",
+        "x": 1,
+        "y": -0.5,
+        "r": 0
+      },
+      {
+        "piece": "stooks",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 3,
+        "y": 1.5,
+        "r": 0
+      },
+      {
+        "piece": "farmer",
+        "x": 1.2,
+        "y": 3.5,
+        "r": 0
+      }
+    ]
+  },
+  "post_mill": {
+    "name": "Barley post mill",
+    "members": [
+      {
+        "piece": "windmill_body",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "body"
+      },
+      {
+        "piece": "windmill_sails",
+        "x": 0,
+        "y": -1.5,
+        "r": 0,
+        "z": 2.8,
+        "supports": [
+          "body"
+        ]
+      },
+      {
+        "piece": "barley_bin",
+        "x": 3,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "hand_sledge",
+        "x": -3,
+        "y": 0,
+        "r": 0
+      }
+    ]
+  },
+  "pig_fold": {
+    "name": "Orchard pig fold",
+    "members": [
+      {
+        "piece": "wattle",
+        "x": -2,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "wattle",
+        "x": -2,
+        "y": 4,
+        "r": 0
+      },
+      {
+        "piece": "wattle",
+        "x": 2,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "wattle",
+        "x": 2,
+        "y": 4,
+        "r": 0
+      },
+      {
+        "piece": "fence",
+        "x": -4,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "fence",
+        "x": -4,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "fence",
+        "x": 4,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "fence",
+        "x": 4,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "pig",
+        "x": -1.5,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "pig",
+        "x": 1.2,
+        "y": -1,
+        "r": 90
+      },
+      {
+        "piece": "trough",
+        "x": -2,
+        "y": -2,
+        "r": 90
+      }
+    ]
+  },
+  "reed_bank": {
+    "name": "Reed bed and lilies",
+    "members": [
+      {
+        "piece": "bullrush",
+        "x": -2,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "bullrush",
+        "x": 0.5,
+        "y": 0.6,
+        "r": 0
+      },
+      {
+        "piece": "lilies",
+        "x": 2.6,
+        "y": 1.6,
+        "r": 0
+      },
+      {
+        "piece": "lilies",
+        "x": -1,
+        "y": 2.5,
+        "r": 0
+      },
+      {
+        "piece": "mooring",
+        "x": 2,
+        "y": -1.5,
+        "r": 0
+      }
+    ]
+  },
+  "goose_bank": {
+    "name": "Willow goose pasture",
+    "members": [
+      {
+        "piece": "pollard",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "goose",
+        "x": 0.8,
+        "y": 0.4,
+        "r": 0
+      },
+      {
+        "piece": "goose",
+        "x": 2,
+        "y": 1.8,
+        "r": 90
+      },
+      {
+        "piece": "goose",
+        "x": -1,
+        "y": -1,
+        "r": 270
+      },
+      {
+        "piece": "trough",
+        "x": 3,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "boat_yard": {
+    "name": "Ferryman’s landing",
+    "members": [
+      {
+        "piece": "jetty",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "skiff",
+        "x": 2.7,
+        "y": 0,
+        "r": 180
+      },
+      {
+        "piece": "mooring",
+        "x": -1.7,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "boat_shelter",
+        "x": -4,
+        "y": -1,
+        "r": 0
+      },
+      {
+        "piece": "eel_pot",
+        "x": -2.2,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "ferryman",
+        "x": -1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "drying_yard": {
+    "name": "Fish drying yard",
+    "members": [
+      {
+        "piece": "fish_rack",
+        "x": -2,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "net_frame",
+        "x": 1,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "eel_pot",
+        "x": 2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "hemp_rack",
+        "x": -2.7,
+        "y": -3,
+        "r": 0
+      },
+      {
+        "piece": "reed_archer",
+        "x": 4,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "fish_quay": {
+    "name": "Ferry fish market",
+    "members": [
+      {
+        "piece": "fish_stall",
+        "x": -2,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "fish_stall",
+        "x": 2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 0,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": 2.7,
+        "y": 2.8,
+        "r": 0
+      },
+      {
+        "piece": "ferryman",
+        "x": -2,
+        "y": -2.6,
+        "r": 0
+      }
+    ]
+  },
+  "fullery": {
+    "name": "Dyer’s fullery",
+    "members": [
+      {
+        "piece": "dye_vats",
+        "x": -1,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "hemp_rack",
+        "x": 2.1,
+        "y": 2.5,
+        "r": 0
+      },
+      {
+        "piece": "net_frame",
+        "x": -3,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 1.6,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "cordwood",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "water_mill": {
+    "name": "Mill wheelhouse",
+    "members": [
+      {
+        "piece": "mill_axle_wall",
+        "x": 0,
+        "y": 0.95,
+        "r": 0,
+        "id": "wheelwall"
+      },
+      {
+        "piece": "wheel_mill",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "supports": [
+          "wheelwall"
+        ]
+      },
+      {
+        "piece": "house_doors",
+        "x": 0,
+        "y": 8.95,
+        "r": 180,
+        "id": "back"
+      },
+      {
+        "piece": "mill_roof",
+        "x": 0,
+        "y": 4.95,
+        "r": 0,
+        "z": 3.25,
+        "supports": [
+          "wheelwall",
+          "back"
+        ]
+      },
+      {
+        "piece": "house_window",
+        "x": -2,
+        "y": 2.95,
+        "r": -90,
+        "id": "s-1_0"
+      },
+      {
+        "piece": "house_wall",
+        "x": -2,
+        "y": 6.95,
+        "r": -90,
+        "id": "s-1_1"
+      },
+      {
+        "piece": "house_gable",
+        "x": -2,
+        "y": 4.95,
+        "r": -90,
+        "z": 3.25,
+        "supports": [
+          "s-1_0",
+          "s-1_1"
+        ]
+      },
+      {
+        "piece": "house_window",
+        "x": 2,
+        "y": 2.95,
+        "r": 90,
+        "id": "s1_0"
+      },
+      {
+        "piece": "house_wall",
+        "x": 2,
+        "y": 6.95,
+        "r": 90,
+        "id": "s1_1"
+      },
+      {
+        "piece": "house_gable",
+        "x": 2,
+        "y": 4.95,
+        "r": 90,
+        "z": 3.25,
+        "supports": [
+          "s1_0",
+          "s1_1"
+        ]
+      },
+      {
+        "piece": "millstones",
+        "x": 3,
+        "y": -0.5,
+        "r": 0
+      },
+      {
+        "piece": "sluice",
+        "x": -3,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "mill_chute",
+        "x": -2.9,
+        "y": -0.3,
+        "r": 0
+      },
+      {
+        "piece": "barley_bin",
+        "x": 2.9,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "piece": "winnower",
+        "x": 5,
+        "y": 2.6,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 0.5,
+        "y": 4,
+        "r": 0
+      }
+    ]
+  },
+  "tithe_watch": {
+    "name": "Sheaf bow tower",
+    "members": [
+      {
+        "piece": "lookout",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "deck"
+      },
+      {
+        "piece": "reeve",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 2.9,
+        "supports": [
+          "deck"
+        ]
+      },
+      {
+        "piece": "lookout_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 2.75,
+        "supports": [
+          "deck"
+        ]
+      },
+      {
+        "piece": "watch_bell",
+        "x": 2.3,
+        "y": -1.5,
+        "r": 0
+      }
+    ]
+  },
+  "tithe_post": {
+    "name": "Sheaf toll post",
+    "members": [
+      {
+        "piece": "stakewall",
+        "x": -4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "stakegate",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "stakewall",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "tithe_standard",
+        "x": -6,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": 6.8,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -4.7,
+        "y": 2.9,
+        "r": 0
+      },
+      {
+        "piece": "bailiff",
+        "x": 3,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "tithe_keep": {
+    "name": "Golden Sheaf Keep",
+    "members": [
+      {
+        "piece": "tithe_curtain",
+        "x": -18,
+        "y": -16,
+        "r": -90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -18,
+        "y": -12,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -18,
+        "y": -8,
+        "r": -90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -18,
+        "y": -4,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -18,
+        "y": 0,
+        "r": -90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -18,
+        "y": 4,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -18,
+        "y": 8,
+        "r": -90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -18,
+        "y": 12,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -18,
+        "y": 16,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 18,
+        "y": -16,
+        "r": 90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 18,
+        "y": -12,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 18,
+        "y": -8,
+        "r": 90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 18,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 18,
+        "y": 0,
+        "r": 90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 18,
+        "y": 4,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 18,
+        "y": 8,
+        "r": 90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 18,
+        "y": 12,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 18,
+        "y": 16,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -16,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -12,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -8,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -4,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_gate",
+        "x": 0,
+        "y": -18,
+        "r": 0,
+        "id": "door"
+      },
+      {
+        "piece": "tithe_arch",
+        "x": 0,
+        "y": -18,
+        "r": 0,
+        "z": 2.95,
+        "supports": [
+          "door"
+        ]
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 4,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 8,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 12,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 16,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -16,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -12,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -8,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -4,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 0,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 4,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 8,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 12,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 16,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "tithe_tower",
+        "x": -18,
+        "y": -18,
+        "r": 0,
+        "id": "t-18_-18"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": -18,
+        "y": -18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t-18_-18"
+        ]
+      },
+      {
+        "piece": "tithe_tower",
+        "x": -18,
+        "y": 18,
+        "r": 0,
+        "id": "t-18_18"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": -18,
+        "y": 18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t-18_18"
+        ]
+      },
+      {
+        "piece": "tithe_tower",
+        "x": 18,
+        "y": -18,
+        "r": 0,
+        "id": "t18_-18"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": 18,
+        "y": -18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t18_-18"
+        ]
+      },
+      {
+        "piece": "tithe_tower",
+        "x": 18,
+        "y": 18,
+        "r": 0,
+        "id": "t18_18"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": 18,
+        "y": 18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t18_18"
+        ]
+      },
+      {
+        "piece": "tithe_tower",
+        "x": -4.1,
+        "y": -18.1,
+        "r": 0,
+        "id": "t-4.1_-18.1"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": -4.1,
+        "y": -18.1,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t-4.1_-18.1"
+        ]
+      },
+      {
+        "piece": "tithe_tower",
+        "x": 4.1,
+        "y": -18.1,
+        "r": 0,
+        "id": "t4.1_-18.1"
+      },
+      {
+        "piece": "tithe_turret",
+        "x": 4.1,
+        "y": -18.1,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t4.1_-18.1"
+        ]
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -10,
+        "y": 3,
+        "r": -90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -10,
+        "y": 7,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -10,
+        "y": 11,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -10,
+        "y": 15,
+        "r": -90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 10,
+        "y": 3,
+        "r": 90
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 10,
+        "y": 7,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 10,
+        "y": 11,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 10,
+        "y": 15,
+        "r": 90
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -8,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": -4,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 0,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 4,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "tithe_curtain",
+        "x": 8,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -8,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": -4,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 4,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "tithe_slit",
+        "x": 8,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "tithe_gate",
+        "x": 0,
+        "y": 1,
+        "r": 0,
+        "id": "hallgate"
+      },
+      {
+        "piece": "tithe_arch",
+        "x": 0,
+        "y": 1,
+        "r": 0,
+        "z": 2.95,
+        "supports": [
+          "hallgate"
+        ]
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": -15.4,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": -11.6,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": -7.8,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": -0.2,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": 3.6,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": 7.4,
+        "r": 0
+      },
+      {
+        "piece": "tithe_runner",
+        "x": 0,
+        "y": 11.2,
+        "r": 0
+      },
+      {
+        "piece": "tithe_throne",
+        "x": 0,
+        "y": 12,
+        "r": 0
+      },
+      {
+        "piece": "tithe_standard",
+        "x": -3.8,
+        "y": 13.8,
+        "r": 0
+      },
+      {
+        "piece": "tithe_standard",
+        "x": -6,
+        "y": -15,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -4.9,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -4.9,
+        "y": 10.8,
+        "r": 0
+      },
+      {
+        "piece": "feast_table",
+        "x": -12,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "candle_tree",
+        "x": -5.7,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": -12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "tithe_standard",
+        "x": 3.8,
+        "y": 13.8,
+        "r": 0
+      },
+      {
+        "piece": "tithe_standard",
+        "x": 6,
+        "y": -15,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 4.9,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 4.9,
+        "y": 10.8,
+        "r": 0
+      },
+      {
+        "piece": "feast_table",
+        "x": 12,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "candle_tree",
+        "x": 5.7,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "hayloft_rostrum",
+        "x": -6.2,
+        "y": -10.0,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "tithe_arbalist",
+        "x": -6.2,
+        "y": -10.0,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "harrow_spikes",
+        "x": 6.2,
+        "y": -10.0,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "sheaf_swordsman",
+        "x": -6.2,
+        "y": 5.6,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "sheaf_mantlet",
+        "x": 6.2,
+        "y": 5.6,
+        "field_garrison": true,
+        "r": 0
+      }
+    ]
+  },
+  "ford_watch": {
+    "name": "Heron bow tower",
+    "members": [
+      {
+        "piece": "lookout",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "deck"
+      },
+      {
+        "piece": "reed_archer",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 2.9,
+        "supports": [
+          "deck"
+        ]
+      },
+      {
+        "piece": "lookout_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 2.75,
+        "supports": [
+          "deck"
+        ]
+      },
+      {
+        "piece": "watch_bell",
+        "x": 2.3,
+        "y": -1.5,
+        "r": 0
+      }
+    ]
+  },
+  "ford_post": {
+    "name": "Heron toll post",
+    "members": [
+      {
+        "piece": "stakewall",
+        "x": -4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "stakegate",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "stakewall",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ford_standard",
+        "x": -6,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": 6.8,
+        "y": 1.1,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -4.7,
+        "y": 2.9,
+        "r": 0
+      },
+      {
+        "piece": "river_ward",
+        "x": 3,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "ford_keep": {
+    "name": "Heron Hall",
+    "members": [
+      {
+        "piece": "ford_curtain",
+        "x": -20,
+        "y": -16,
+        "r": -90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -20,
+        "y": -12,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -20,
+        "y": -8,
+        "r": -90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -20,
+        "y": -4,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -20,
+        "y": 0,
+        "r": -90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -20,
+        "y": 4,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -20,
+        "y": 8,
+        "r": -90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -20,
+        "y": 12,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -20,
+        "y": 16,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 20,
+        "y": -16,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": 20,
+        "y": -12,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 20,
+        "y": -8,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": 20,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 20,
+        "y": 0,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": 20,
+        "y": 4,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 20,
+        "y": 8,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": 20,
+        "y": 12,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 20,
+        "y": 16,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -18,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -14,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -10,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -6,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -2,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": 2,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_gate",
+        "x": 6,
+        "y": -18,
+        "r": 0,
+        "id": "door"
+      },
+      {
+        "piece": "ford_arch",
+        "x": 6,
+        "y": -18,
+        "r": 0,
+        "z": 2.95,
+        "supports": [
+          "door"
+        ]
+      },
+      {
+        "piece": "ford_slit",
+        "x": 10,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": 14,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": 18,
+        "y": -18,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -18,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": -14,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": -10,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": -6,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": -2,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": 2,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": 6,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": 10,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": 14,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_slit",
+        "x": 18,
+        "y": 18,
+        "r": 180
+      },
+      {
+        "piece": "ford_tower",
+        "x": -20,
+        "y": -18,
+        "r": 0,
+        "id": "t-20_-18"
+      },
+      {
+        "piece": "ford_turret",
+        "x": -20,
+        "y": -18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t-20_-18"
+        ]
+      },
+      {
+        "piece": "ford_tower",
+        "x": -20,
+        "y": 18,
+        "r": 0,
+        "id": "t-20_18"
+      },
+      {
+        "piece": "ford_turret",
+        "x": -20,
+        "y": 18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t-20_18"
+        ]
+      },
+      {
+        "piece": "ford_tower",
+        "x": 20,
+        "y": -18,
+        "r": 0,
+        "id": "t20_-18"
+      },
+      {
+        "piece": "ford_turret",
+        "x": 20,
+        "y": -18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t20_-18"
+        ]
+      },
+      {
+        "piece": "ford_tower",
+        "x": 20,
+        "y": 18,
+        "r": 0,
+        "id": "t20_18"
+      },
+      {
+        "piece": "ford_turret",
+        "x": 20,
+        "y": 18,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t20_18"
+        ]
+      },
+      {
+        "piece": "ford_tower",
+        "x": 1.9,
+        "y": -18.1,
+        "r": 0,
+        "id": "t1.9000000000000004_-18.1"
+      },
+      {
+        "piece": "ford_turret",
+        "x": 1.9,
+        "y": -18.1,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t1.9000000000000004_-18.1"
+        ]
+      },
+      {
+        "piece": "ford_tower",
+        "x": 10.1,
+        "y": -18.1,
+        "r": 0,
+        "id": "t10.1_-18.1"
+      },
+      {
+        "piece": "ford_turret",
+        "x": 10.1,
+        "y": -18.1,
+        "r": 0,
+        "z": 4.4,
+        "supports": [
+          "t10.1_-18.1"
+        ]
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -14,
+        "y": 3,
+        "r": -90
+      },
+      {
+        "piece": "ford_slit",
+        "x": -14,
+        "y": 7,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -14,
+        "y": 11,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -14,
+        "y": 15,
+        "r": -90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 6,
+        "y": 3,
+        "r": 90
+      },
+      {
+        "piece": "ford_slit",
+        "x": 6,
+        "y": 7,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 6,
+        "y": 11,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 6,
+        "y": 15,
+        "r": 90
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -12,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -8,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "ford_curtain",
+        "x": -4,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 0,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "ford_curtain",
+        "x": 4,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": -12,
+        "y": 5,
+        "r": 0
+      },
+      {
+        "piece": "ford_slit",
+        "x": 4,
+        "y": 5,
+        "r": 0
+      },
+      {
+        "piece": "stakegate",
+        "x": -4,
+        "y": 5,
+        "r": 0,
+        "id": "hallgate"
+      },
+      {
+        "piece": "ford_arch",
+        "x": -4,
+        "y": 5,
+        "r": 0,
+        "z": 2.95,
+        "supports": [
+          "hallgate"
+        ]
+      },
+      {
+        "piece": "ford_runner",
+        "x": 6,
+        "y": -15,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": 6,
+        "y": -11.2,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": 6,
+        "y": -7.4,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": 3.3,
+        "y": -7.4,
+        "r": 90
+      },
+      {
+        "piece": "ford_runner",
+        "x": -0.5,
+        "y": -7.4,
+        "r": 90
+      },
+      {
+        "piece": "ford_runner",
+        "x": -3.9,
+        "y": -7.4,
+        "r": 90
+      },
+      {
+        "piece": "ford_runner",
+        "x": -4,
+        "y": -4.3,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": -4,
+        "y": -0.5,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": -4,
+        "y": 3.3,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": -4,
+        "y": 7.1,
+        "r": 0
+      },
+      {
+        "piece": "ford_runner",
+        "x": -4,
+        "y": 10.9,
+        "r": 0
+      },
+      {
+        "piece": "ford_throne",
+        "x": -4,
+        "y": 12,
+        "r": 0
+      },
+      {
+        "piece": "ford_standard",
+        "x": -7.8,
+        "y": 13.8,
+        "r": 0
+      },
+      {
+        "piece": "ford_standard",
+        "x": 0,
+        "y": -15,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -8.9,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -8.9,
+        "y": 10.8,
+        "r": 0
+      },
+      {
+        "piece": "feast_table",
+        "x": -12,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "candle_tree",
+        "x": -9.7,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": -12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ford_standard",
+        "x": -0.2,
+        "y": 13.8,
+        "r": 0
+      },
+      {
+        "piece": "ford_standard",
+        "x": 12,
+        "y": -15,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 0.9,
+        "y": 3.5,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 0.9,
+        "y": 10.8,
+        "r": 0
+      },
+      {
+        "piece": "feast_table",
+        "x": 12,
+        "y": -4,
+        "r": 90
+      },
+      {
+        "piece": "candle_tree",
+        "x": 1.7,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "quayside_rostrum",
+        "x": -4.4,
+        "y": -8.3,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "pitchreed_archer",
+        "x": -4.4,
+        "y": -8.3,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "reedbed_spikes",
+        "x": 8.0,
+        "y": -8.3,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "ford_spearman",
+        "x": -10.2,
+        "y": 7.9,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "osier_mantlet",
+        "x": 2.2,
+        "y": 7.9,
+        "field_garrison": true,
+        "r": 0
+      }
+    ]
+  },
+  "briar_beds": {
+    "name": "Wood anemone clearing",
+    "members": [
+      {
+        "piece": "briar_anemones",
+        "x": -2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": -2.6,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": 0.0,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": 0.0,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": 2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": 2.6,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "briar_grove": {
+    "name": "Hazel coppice",
+    "members": [
+      {
+        "piece": "briar_coppice",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "briar_coppice",
+        "x": 2,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "briar_coppice",
+        "x": 3,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "briar_anemones",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "briar_works": {
+    "name": "Sawyers’ camp",
+    "members": [
+      {
+        "piece": "briar_sawbuck",
+        "x": 0,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "briar_hoops",
+        "x": 3.7,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "briar_coppice",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "piece": "cordwood",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "briar_stores": {
+    "name": "Honey croft",
+    "members": [
+      {
+        "piece": "briar_hives",
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "briar_hives",
+        "x": 2,
+        "y": 1,
+        "r": 90
+      },
+      {
+        "piece": "pay_chest",
+        "x": 0,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": -4,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "briar_market": {
+    "name": "Hoopwright’s stall",
+    "members": [
+      {
+        "piece": "briar_hoops",
+        "x": 2.5,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "briar_sawbuck",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 2,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "briar_hives",
+        "x": -2,
+        "y": -1.7,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "briar_hall": {
+    "name": "Keeper’s longhouse",
+    "members": [
+      {
+        "piece": "briar_window",
+        "x": -4,
+        "y": -4,
+        "r": 0,
+        "id": "wall-4_-1"
+      },
+      {
+        "piece": "briar_window",
+        "x": -4,
+        "y": 4,
+        "r": 180,
+        "id": "wall-4_1"
+      },
+      {
+        "piece": "briar_roof",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall-4_-1",
+          "wall-4_1"
+        ]
+      },
+      {
+        "piece": "briar_gate",
+        "x": 0,
+        "y": -4,
+        "r": 0,
+        "id": "wall0_-1"
+      },
+      {
+        "piece": "briar_wall",
+        "x": 0,
+        "y": 4,
+        "r": 180,
+        "id": "wall0_1"
+      },
+      {
+        "piece": "briar_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall0_-1",
+          "wall0_1"
+        ]
+      },
+      {
+        "piece": "briar_window",
+        "x": 4,
+        "y": -4,
+        "r": 0,
+        "id": "wall4_-1"
+      },
+      {
+        "piece": "briar_window",
+        "x": 4,
+        "y": 4,
+        "r": 180,
+        "id": "wall4_1"
+      },
+      {
+        "piece": "briar_roof",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall4_-1",
+          "wall4_1"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": -6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "bench",
+        "x": 3,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -3,
+        "y": 1.2,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": 4.9,
+        "y": -5.3,
+        "r": 0
+      }
+    ]
+  },
+  "briar_watch": {
+    "name": "Deer watch",
+    "members": [
+      {
+        "piece": "briar_tower",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "base"
+      },
+      {
+        "piece": "briar_bow",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 4,
+        "supports": [
+          "base"
+        ]
+      },
+      {
+        "piece": "briar_standard",
+        "x": 2.8,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": -3,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "briar_warden",
+        "x": 2,
+        "y": 2,
+        "r": 0
+      }
+    ]
+  },
+  "briar_keep": {
+    "name": "Hartwood Lodge",
+    "members": [
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 2,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -18,
+        "y": 6,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 10,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 14,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -18,
+        "y": 18,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 22,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -18,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -18,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -18,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "briar_tower",
+        "x": -18,
+        "y": 0,
+        "r": 0,
+        "id": "tower1"
+      },
+      {
+        "piece": "briar_bow",
+        "x": -18,
+        "y": 0,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower1"
+        ]
+      },
+      {
+        "piece": "briar_tower",
+        "x": -18,
+        "y": 52,
+        "r": 0,
+        "id": "tower2"
+      },
+      {
+        "piece": "briar_cap",
+        "x": -18,
+        "y": 52,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower2"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 18,
+        "y": 6,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 10,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 14,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 18,
+        "y": 18,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 22,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 18,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 18,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 18,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "briar_tower",
+        "x": 18,
+        "y": 0,
+        "r": 0,
+        "id": "tower3"
+      },
+      {
+        "piece": "briar_cap",
+        "x": 18,
+        "y": 0,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower3"
+        ]
+      },
+      {
+        "piece": "briar_tower",
+        "x": 18,
+        "y": 52,
+        "r": 0,
+        "id": "tower4"
+      },
+      {
+        "piece": "briar_cap",
+        "x": 18,
+        "y": 52,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower4"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": -16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_window",
+        "x": -12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": -8,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": -4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_gate",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "entry0"
+      },
+      {
+        "piece": "briar_arch",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry0"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": 8,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_window",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": 16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": -16,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_window",
+        "x": -12,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": -8,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": -4,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_window",
+        "x": 0,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": 4,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": 8,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_window",
+        "x": 12,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": 16,
+        "y": 52,
+        "r": 180
+      },
+      {
+        "piece": "briar_tower",
+        "x": -4.8,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower5"
+      },
+      {
+        "piece": "briar_cap",
+        "x": -4.8,
+        "y": -1.2,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower5"
+        ]
+      },
+      {
+        "piece": "briar_tower",
+        "x": 4.8,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower6"
+      },
+      {
+        "piece": "briar_cap",
+        "x": 4.8,
+        "y": -1.2,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower6"
+        ]
+      },
+      {
+        "piece": "briar_standard",
+        "x": -3.2,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": 3.2,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": -6,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -6,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -6,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "briar_wall",
+        "x": -6,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "briar_window",
+        "x": -6,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "briar_tower",
+        "x": -6,
+        "y": 28,
+        "r": 0,
+        "id": "tower7"
+      },
+      {
+        "piece": "briar_cap",
+        "x": -6,
+        "y": 28,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower7"
+        ]
+      },
+      {
+        "piece": "briar_tower",
+        "x": -6,
+        "y": 48,
+        "r": 0,
+        "id": "tower8"
+      },
+      {
+        "piece": "briar_cap",
+        "x": -6,
+        "y": 48,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower8"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": 14,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 14,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 14,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "briar_wall",
+        "x": 14,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "briar_window",
+        "x": 14,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "briar_tower",
+        "x": 14,
+        "y": 28,
+        "r": 0,
+        "id": "tower9"
+      },
+      {
+        "piece": "briar_cap",
+        "x": 14,
+        "y": 28,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower9"
+        ]
+      },
+      {
+        "piece": "briar_tower",
+        "x": 14,
+        "y": 48,
+        "r": 0,
+        "id": "tower10"
+      },
+      {
+        "piece": "briar_cap",
+        "x": 14,
+        "y": 48,
+        "r": 0,
+        "z": 4.0,
+        "supports": [
+          "tower10"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": -4,
+        "y": 28,
+        "r": 0
+      },
+      {
+        "piece": "briar_window",
+        "x": 0,
+        "y": 28,
+        "r": 0
+      },
+      {
+        "piece": "briar_gate",
+        "x": 4,
+        "y": 28,
+        "r": 0,
+        "id": "entry1"
+      },
+      {
+        "piece": "briar_arch",
+        "x": 4,
+        "y": 28,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry1"
+        ]
+      },
+      {
+        "piece": "briar_wall",
+        "x": 8,
+        "y": 28,
+        "r": 0
+      },
+      {
+        "piece": "briar_window",
+        "x": 12,
+        "y": 28,
+        "r": 0
+      },
+      {
+        "piece": "briar_wall",
+        "x": -4,
+        "y": 48,
+        "r": 180
+      },
+      {
+        "piece": "briar_window",
+        "x": 0,
+        "y": 48,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": 4,
+        "y": 48,
+        "r": 180
+      },
+      {
+        "piece": "briar_wall",
+        "x": 8,
+        "y": 48,
+        "r": 180
+      },
+      {
+        "piece": "briar_window",
+        "x": 12,
+        "y": 48,
+        "r": 180
+      },
+      {
+        "piece": "briar_standard",
+        "x": 0.8,
+        "y": 31.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": 7.2,
+        "y": 31.4,
+        "r": 0
+      },
+      {
+        "piece": "briar_throne",
+        "x": 4,
+        "y": 41,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": 1,
+        "y": 43.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 0.4,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "briar_standard",
+        "x": 7,
+        "y": 43.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 7.6,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "briar_hives",
+        "x": -12,
+        "y": 13,
+        "r": 0
+      },
+      {
+        "piece": "briar_coppice",
+        "x": -12,
+        "y": 21,
+        "r": 0
+      },
+      {
+        "piece": "briar_hives",
+        "x": 12,
+        "y": 13,
+        "r": 0
+      },
+      {
+        "piece": "briar_coppice",
+        "x": 12,
+        "y": 21,
+        "r": 0
+      },
+      {
+        "piece": "feast_table",
+        "x": -10,
+        "y": 32,
+        "r": 90
+      },
+      {
+        "piece": "briar_sawbuck",
+        "x": 13,
+        "y": 7,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 0.0,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 0.6,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 1.4,
+        "y": 10,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 2.2,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 3.0,
+        "y": 18,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 3.8,
+        "y": 22,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 4.0,
+        "y": 26,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 4.0,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 4.0,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 4.0,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "briar_runner",
+        "x": 4.0,
+        "y": 42,
+        "r": 0
+      },
+      {
+        "piece": "coppice_rostrum",
+        "x": -4.5,
+        "y": 11.8,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "grove_arbalist",
+        "x": -4.5,
+        "y": 11.8,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "thorn_spikes",
+        "x": 7.9,
+        "y": 11.8,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "antler_pikeman",
+        "x": -2.2,
+        "y": 33.5,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "hurdle_mantlet",
+        "x": 10.2,
+        "y": 33.5,
+        "field_garrison": true,
+        "r": 0
+      }
+    ]
+  },
+  "iron_beds": {
+    "name": "Hematite cut",
+    "members": [
+      {
+        "piece": "iron_seam",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "iron_seam",
+        "x": 2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "iron_seam",
+        "x": 1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "iron_grove": {
+    "name": "Tram junction",
+    "members": [
+      {
+        "piece": "iron_lamp",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "iron_lamp",
+        "x": 2,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "iron_lamp",
+        "x": 3,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "iron_seam",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "iron_works": {
+    "name": "Winding pit",
+    "members": [
+      {
+        "piece": "iron_headframe",
+        "x": 0,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "iron_anvil",
+        "x": 3.7,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "iron_lamp",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "piece": "cordwood",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "iron_stores": {
+    "name": "Ore exchange",
+    "members": [
+      {
+        "piece": "iron_orecart",
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "iron_orecart",
+        "x": 2,
+        "y": 1,
+        "r": 90
+      },
+      {
+        "piece": "pay_chest",
+        "x": 0,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": -4,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "iron_market": {
+    "name": "Riveters’ yard",
+    "members": [
+      {
+        "piece": "iron_anvil",
+        "x": 2.5,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "iron_headframe",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 2,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "iron_orecart",
+        "x": -2,
+        "y": -1.7,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "iron_hall": {
+    "name": "Pithead office",
+    "members": [
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": -4,
+        "r": 0,
+        "id": "wall-4_-1"
+      },
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": 4,
+        "r": 180,
+        "id": "wall-4_1"
+      },
+      {
+        "piece": "iron_roof",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall-4_-1",
+          "wall-4_1"
+        ]
+      },
+      {
+        "piece": "iron_gate",
+        "x": 0,
+        "y": -4,
+        "r": 0,
+        "id": "wall0_-1"
+      },
+      {
+        "piece": "iron_wall",
+        "x": 0,
+        "y": 4,
+        "r": 180,
+        "id": "wall0_1"
+      },
+      {
+        "piece": "iron_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall0_-1",
+          "wall0_1"
+        ]
+      },
+      {
+        "piece": "iron_window",
+        "x": 4,
+        "y": -4,
+        "r": 0,
+        "id": "wall4_-1"
+      },
+      {
+        "piece": "iron_window",
+        "x": 4,
+        "y": 4,
+        "r": 180,
+        "id": "wall4_1"
+      },
+      {
+        "piece": "iron_roof",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall4_-1",
+          "wall4_1"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": -6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "bench",
+        "x": 3,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -3,
+        "y": 1.2,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": 4.9,
+        "y": -5.3,
+        "r": 0
+      }
+    ]
+  },
+  "iron_watch": {
+    "name": "Chain watch",
+    "members": [
+      {
+        "piece": "iron_tower",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "base"
+      },
+      {
+        "piece": "iron_bow",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "base"
+        ]
+      },
+      {
+        "piece": "iron_standard",
+        "x": 2.8,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": -3,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "iron_warden",
+        "x": 2,
+        "y": 2,
+        "r": 0
+      }
+    ]
+  },
+  "iron_keep": {
+    "name": "Ironfast Foundry",
+    "members": [
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 2,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 6,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 10,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 14,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 18,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 22,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -22,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -22,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "iron_tower",
+        "x": -22,
+        "y": 0,
+        "r": 0,
+        "id": "tower1"
+      },
+      {
+        "piece": "iron_bow",
+        "x": -22,
+        "y": 0,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower1"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": -22,
+        "y": 76,
+        "r": 0,
+        "id": "tower2"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -22,
+        "y": 76,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower2"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 6,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 10,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 14,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 18,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 22,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 22,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 22,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "iron_tower",
+        "x": 22,
+        "y": 0,
+        "r": 0,
+        "id": "tower3"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 22,
+        "y": 0,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower3"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": 22,
+        "y": 76,
+        "r": 0,
+        "id": "tower4"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 22,
+        "y": 76,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower4"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": -20,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_window",
+        "x": -16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_gate",
+        "x": -8,
+        "y": 0,
+        "r": 0,
+        "id": "entry0"
+      },
+      {
+        "piece": "iron_arch",
+        "x": -8,
+        "y": 0,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry0"
+        ]
+      },
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_window",
+        "x": 8,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_window",
+        "x": 20,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -20,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": -16,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": -12,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": -8,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 0,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 4,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": 8,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 12,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 16,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": 20,
+        "y": 76,
+        "r": 180
+      },
+      {
+        "piece": "iron_tower",
+        "x": -12.8,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower5"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -12.8,
+        "y": -1.2,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower5"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": -3.2,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower6"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -3.2,
+        "y": -1.2,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower6"
+        ]
+      },
+      {
+        "piece": "iron_standard",
+        "x": -11.2,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": -4.8,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -10,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -10,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -10,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -10,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -10,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "iron_tower",
+        "x": -10,
+        "y": 24,
+        "r": 0,
+        "id": "tower7"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -10,
+        "y": 24,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower7"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": -10,
+        "y": 68,
+        "r": 0,
+        "id": "tower8"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -10,
+        "y": 68,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower8"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 18,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 18,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 18,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 18,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 18,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "iron_tower",
+        "x": 18,
+        "y": 24,
+        "r": 0,
+        "id": "tower9"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 18,
+        "y": 24,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower9"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": 18,
+        "y": 68,
+        "r": 0,
+        "id": "tower10"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 18,
+        "y": 68,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower10"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": -8,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 0,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_gate",
+        "x": 4,
+        "y": 24,
+        "r": 0,
+        "id": "entry1"
+      },
+      {
+        "piece": "iron_arch",
+        "x": 4,
+        "y": 24,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry1"
+        ]
+      },
+      {
+        "piece": "iron_window",
+        "x": 8,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 12,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": 16,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -8,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": -4,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 0,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 4,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": 8,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 12,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 16,
+        "y": 68,
+        "r": 180
+      },
+      {
+        "piece": "iron_tower",
+        "x": -0.8,
+        "y": 22.8,
+        "r": 0,
+        "id": "tower11"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -0.8,
+        "y": 22.8,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower11"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": 8.8,
+        "y": 22.8,
+        "r": 0,
+        "id": "tower12"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 8.8,
+        "y": 22.8,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower12"
+        ]
+      },
+      {
+        "piece": "iron_standard",
+        "x": 0.8,
+        "y": 27.4,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": 7.2,
+        "y": 27.4,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -6,
+        "y": 48,
+        "r": -90
+      },
+      {
+        "piece": "iron_window",
+        "x": -6,
+        "y": 52,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -6,
+        "y": 56,
+        "r": -90
+      },
+      {
+        "piece": "iron_wall",
+        "x": -6,
+        "y": 60,
+        "r": -90
+      },
+      {
+        "piece": "iron_tower",
+        "x": -6,
+        "y": 46,
+        "r": 0,
+        "id": "tower13"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -6,
+        "y": 46,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower13"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": -6,
+        "y": 62,
+        "r": 0,
+        "id": "tower14"
+      },
+      {
+        "piece": "iron_cap",
+        "x": -6,
+        "y": 62,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower14"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": 6,
+        "y": 48,
+        "r": 90
+      },
+      {
+        "piece": "iron_window",
+        "x": 6,
+        "y": 52,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 6,
+        "y": 56,
+        "r": 90
+      },
+      {
+        "piece": "iron_wall",
+        "x": 6,
+        "y": 60,
+        "r": 90
+      },
+      {
+        "piece": "iron_tower",
+        "x": 6,
+        "y": 46,
+        "r": 0,
+        "id": "tower15"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 6,
+        "y": 46,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower15"
+        ]
+      },
+      {
+        "piece": "iron_tower",
+        "x": 6,
+        "y": 62,
+        "r": 0,
+        "id": "tower16"
+      },
+      {
+        "piece": "iron_cap",
+        "x": 6,
+        "y": 62,
+        "r": 0,
+        "z": 4.5,
+        "supports": [
+          "tower16"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": -4,
+        "y": 46,
+        "r": 0
+      },
+      {
+        "piece": "iron_gate",
+        "x": 0,
+        "y": 46,
+        "r": 0,
+        "id": "entry2"
+      },
+      {
+        "piece": "iron_arch",
+        "x": 0,
+        "y": 46,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry2"
+        ]
+      },
+      {
+        "piece": "iron_wall",
+        "x": 4,
+        "y": 46,
+        "r": 0
+      },
+      {
+        "piece": "iron_wall",
+        "x": -4,
+        "y": 62,
+        "r": 180
+      },
+      {
+        "piece": "iron_window",
+        "x": 0,
+        "y": 62,
+        "r": 180
+      },
+      {
+        "piece": "iron_wall",
+        "x": 4,
+        "y": 62,
+        "r": 180
+      },
+      {
+        "piece": "iron_standard",
+        "x": -3.2,
+        "y": 49.4,
+        "r": 0
+      },
+      {
+        "piece": "iron_throne",
+        "x": 0,
+        "y": 56,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": -3,
+        "y": 58.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -3.6,
+        "y": 53,
+        "r": 0
+      },
+      {
+        "piece": "iron_standard",
+        "x": 3,
+        "y": 58.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 3.6,
+        "y": 53,
+        "r": 0
+      },
+      {
+        "piece": "iron_headframe",
+        "x": -16,
+        "y": 15,
+        "r": 0
+      },
+      {
+        "piece": "iron_anvil",
+        "x": -16,
+        "y": 33,
+        "r": 0
+      },
+      {
+        "piece": "iron_orecart",
+        "x": -16,
+        "y": 45,
+        "r": 0
+      },
+      {
+        "piece": "iron_headframe",
+        "x": 16,
+        "y": 15,
+        "r": 0
+      },
+      {
+        "piece": "iron_anvil",
+        "x": 16,
+        "y": 33,
+        "r": 0
+      },
+      {
+        "piece": "iron_orecart",
+        "x": 16,
+        "y": 45,
+        "r": 0
+      },
+      {
+        "piece": "iron_lamp",
+        "x": 9,
+        "y": 37,
+        "r": 0
+      },
+      {
+        "piece": "iron_orecart",
+        "x": -10,
+        "y": 53,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": -8.0,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": -5.8,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": -2.8,
+        "y": 10,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.2,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 3.2,
+        "y": 18,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 4.0,
+        "y": 22,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 4.0,
+        "y": 26,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 3.1,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 2.0,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.9,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.0,
+        "y": 42,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.0,
+        "y": 46,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.0,
+        "y": 50,
+        "r": 0
+      },
+      {
+        "piece": "iron_runner",
+        "x": 0.0,
+        "y": 54,
+        "r": 0
+      },
+      {
+        "piece": "foundry_rostrum",
+        "x": -9.2,
+        "y": 10.1,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "riveter_arbalist",
+        "x": -9.2,
+        "y": 10.1,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "iron_saw_carousel",
+        "x": 3.2,
+        "y": 10.1,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "iron_swordsman",
+        "x": -8.5,
+        "y": 50.2,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "boiler_mantlet",
+        "x": 8.5,
+        "y": 50.2,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "iron_saw_carousel",
+        "x": -3.9,
+        "y": 33.2,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "iron_swordsman",
+        "x": 8.5,
+        "y": 33.2,
+        "field_garrison": true,
+        "r": 180
+      }
+    ]
+  },
+  "ember_beds": {
+    "name": "Sunflax terrace",
+    "members": [
+      {
+        "piece": "ember_sunflax",
+        "x": -2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": -2.6,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": 0.0,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": 0.0,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": 2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": 2.6,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "ember_grove": {
+    "name": "Drying court",
+    "members": [
+      {
+        "piece": "ember_tiles",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "ember_tiles",
+        "x": 2,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "ember_tiles",
+        "x": 3,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "ember_sunflax",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "ember_works": {
+    "name": "Kiln pottery",
+    "members": [
+      {
+        "piece": "ember_kiln",
+        "x": 0,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "ember_bellows",
+        "x": 3.7,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "ember_tiles",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "piece": "cordwood",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "ember_stores": {
+    "name": "Oil merchants",
+    "members": [
+      {
+        "piece": "ember_jars",
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "ember_jars",
+        "x": 2,
+        "y": 1,
+        "r": 90
+      },
+      {
+        "piece": "pay_chest",
+        "x": 0,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": -4,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "ember_market": {
+    "name": "Bellows yard",
+    "members": [
+      {
+        "piece": "ember_bellows",
+        "x": 2.5,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 2,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "ember_jars",
+        "x": -2,
+        "y": -1.7,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "ember_hall": {
+    "name": "Glazewright’s hall",
+    "members": [
+      {
+        "piece": "ember_window",
+        "x": -4,
+        "y": -4,
+        "r": 0,
+        "id": "wall-4_-1"
+      },
+      {
+        "piece": "ember_window",
+        "x": -4,
+        "y": 4,
+        "r": 180,
+        "id": "wall-4_1"
+      },
+      {
+        "piece": "ember_roof",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall-4_-1",
+          "wall-4_1"
+        ]
+      },
+      {
+        "piece": "ember_gate",
+        "x": 0,
+        "y": -4,
+        "r": 0,
+        "id": "wall0_-1"
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 4,
+        "r": 180,
+        "id": "wall0_1"
+      },
+      {
+        "piece": "ember_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall0_-1",
+          "wall0_1"
+        ]
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": -4,
+        "r": 0,
+        "id": "wall4_-1"
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": 4,
+        "r": 180,
+        "id": "wall4_1"
+      },
+      {
+        "piece": "ember_roof",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall4_-1",
+          "wall4_1"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": -6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "bench",
+        "x": 3,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -3,
+        "y": 1.2,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": 4.9,
+        "y": -5.3,
+        "r": 0
+      }
+    ]
+  },
+  "ember_watch": {
+    "name": "Furnace watch",
+    "members": [
+      {
+        "piece": "ember_tower",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "base"
+      },
+      {
+        "piece": "ember_bow",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "base"
+        ]
+      },
+      {
+        "piece": "ember_standard",
+        "x": 2.8,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": -3,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "ember_warden",
+        "x": 2,
+        "y": 2,
+        "r": 0
+      }
+    ]
+  },
+  "ember_keep": {
+    "name": "Cinder Crown",
+    "members": [
+      {
+        "piece": "ember_wall",
+        "x": -2,
+        "y": 2,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -2,
+        "y": 6,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -2,
+        "y": 10,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -2,
+        "y": 14,
+        "r": -90
+      },
+      {
+        "piece": "ember_tower",
+        "x": -2,
+        "y": 0,
+        "r": 0,
+        "id": "tower1"
+      },
+      {
+        "piece": "ember_bow",
+        "x": -2,
+        "y": 0,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower1"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": -2,
+        "y": 16,
+        "r": 0,
+        "id": "tower2"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -2,
+        "y": 16,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower2"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 18,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 18,
+        "y": 6,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 18,
+        "y": 10,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 18,
+        "y": 14,
+        "r": 90
+      },
+      {
+        "piece": "ember_tower",
+        "x": 18,
+        "y": 0,
+        "r": 0,
+        "id": "tower3"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 18,
+        "y": 0,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower3"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 18,
+        "y": 16,
+        "r": 0,
+        "id": "tower4"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 18,
+        "y": 16,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower4"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ember_gate",
+        "x": 8,
+        "y": 0,
+        "r": 0,
+        "id": "entry0"
+      },
+      {
+        "piece": "ember_arch",
+        "x": 8,
+        "y": 0,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry0"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 16,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": 16,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 16,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 16,
+        "y": 16,
+        "r": 180
+      },
+      {
+        "piece": "ember_standard",
+        "x": 4.8,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": 11.2,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 22,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -26,
+        "y": 86,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -26,
+        "y": 90,
+        "r": -90
+      },
+      {
+        "piece": "ember_tower",
+        "x": -26,
+        "y": 20,
+        "r": 0,
+        "id": "tower5"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -26,
+        "y": 20,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower5"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": -26,
+        "y": 92,
+        "r": 0,
+        "id": "tower6"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -26,
+        "y": 92,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower6"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 22,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 26,
+        "y": 86,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 26,
+        "y": 90,
+        "r": 90
+      },
+      {
+        "piece": "ember_tower",
+        "x": 26,
+        "y": 20,
+        "r": 0,
+        "id": "tower7"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 26,
+        "y": 20,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower7"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 26,
+        "y": 92,
+        "r": 0,
+        "id": "tower8"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 26,
+        "y": 92,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower8"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": -24,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": -20,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -16,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -12,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": -8,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -4,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_gate",
+        "x": 8,
+        "y": 20,
+        "r": 0,
+        "id": "entry1"
+      },
+      {
+        "piece": "ember_arch",
+        "x": 8,
+        "y": 20,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry1"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 16,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 20,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 24,
+        "y": 20,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -24,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": -20,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": -16,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": -12,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": -8,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": -4,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 4,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 8,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 16,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 20,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 24,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "ember_tower",
+        "x": 3.2,
+        "y": 18.8,
+        "r": 0,
+        "id": "tower9"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 3.2,
+        "y": 18.8,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower9"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 12.8,
+        "y": 18.8,
+        "r": 0,
+        "id": "tower10"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 12.8,
+        "y": 18.8,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower10"
+        ]
+      },
+      {
+        "piece": "ember_standard",
+        "x": 4.8,
+        "y": 23.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": 11.2,
+        "y": 23.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -22,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -22,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -22,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -22,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -22,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "ember_tower",
+        "x": -22,
+        "y": 40,
+        "r": 0,
+        "id": "tower11"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -22,
+        "y": 40,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower11"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": -22,
+        "y": 84,
+        "r": 0,
+        "id": "tower12"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -22,
+        "y": 84,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower12"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 14,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 14,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 14,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 14,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 14,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "ember_tower",
+        "x": 14,
+        "y": 40,
+        "r": 0,
+        "id": "tower13"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 14,
+        "y": 40,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower13"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 14,
+        "y": 84,
+        "r": 0,
+        "id": "tower14"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 14,
+        "y": 84,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower14"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": -20,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": -16,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -12,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -8,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_gate",
+        "x": -4,
+        "y": 40,
+        "r": 0,
+        "id": "entry2"
+      },
+      {
+        "piece": "ember_arch",
+        "x": -4,
+        "y": 40,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry2"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 4,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 8,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 40,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -20,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": -16,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": -12,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": -8,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": -4,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 4,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 8,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 12,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "ember_tower",
+        "x": -8.8,
+        "y": 38.8,
+        "r": 0,
+        "id": "tower15"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -8.8,
+        "y": 38.8,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower15"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 0.8,
+        "y": 38.8,
+        "r": 0,
+        "id": "tower16"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 0.8,
+        "y": 38.8,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower16"
+        ]
+      },
+      {
+        "piece": "ember_standard",
+        "x": -7.2,
+        "y": 43.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": -0.8,
+        "y": 43.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -10,
+        "y": 64,
+        "r": -90
+      },
+      {
+        "piece": "ember_window",
+        "x": -10,
+        "y": 68,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -10,
+        "y": 72,
+        "r": -90
+      },
+      {
+        "piece": "ember_wall",
+        "x": -10,
+        "y": 76,
+        "r": -90
+      },
+      {
+        "piece": "ember_tower",
+        "x": -10,
+        "y": 62,
+        "r": 0,
+        "id": "tower17"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -10,
+        "y": 62,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower17"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": -10,
+        "y": 80,
+        "r": 0,
+        "id": "tower18"
+      },
+      {
+        "piece": "ember_cap",
+        "x": -10,
+        "y": 80,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower18"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 10,
+        "y": 64,
+        "r": 90
+      },
+      {
+        "piece": "ember_window",
+        "x": 10,
+        "y": 68,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 10,
+        "y": 72,
+        "r": 90
+      },
+      {
+        "piece": "ember_wall",
+        "x": 10,
+        "y": 76,
+        "r": 90
+      },
+      {
+        "piece": "ember_tower",
+        "x": 10,
+        "y": 62,
+        "r": 0,
+        "id": "tower19"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 10,
+        "y": 62,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower19"
+        ]
+      },
+      {
+        "piece": "ember_tower",
+        "x": 10,
+        "y": 80,
+        "r": 0,
+        "id": "tower20"
+      },
+      {
+        "piece": "ember_cap",
+        "x": 10,
+        "y": 80,
+        "r": 0,
+        "z": 4.9,
+        "supports": [
+          "tower20"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": -8,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": -4,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "ember_gate",
+        "x": 0,
+        "y": 62,
+        "r": 0,
+        "id": "entry3"
+      },
+      {
+        "piece": "ember_arch",
+        "x": 0,
+        "y": 62,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry3"
+        ]
+      },
+      {
+        "piece": "ember_wall",
+        "x": 4,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "ember_window",
+        "x": 8,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "ember_wall",
+        "x": -8,
+        "y": 80,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": -4,
+        "y": 80,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 0,
+        "y": 80,
+        "r": 180
+      },
+      {
+        "piece": "ember_wall",
+        "x": 4,
+        "y": 80,
+        "r": 180
+      },
+      {
+        "piece": "ember_window",
+        "x": 8,
+        "y": 80,
+        "r": 180
+      },
+      {
+        "piece": "ember_standard",
+        "x": -3.2,
+        "y": 65.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": 3.2,
+        "y": 65.4,
+        "r": 0
+      },
+      {
+        "piece": "ember_throne",
+        "x": 0,
+        "y": 73,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": -3,
+        "y": 75.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": -3.6,
+        "y": 70,
+        "r": 0
+      },
+      {
+        "piece": "ember_standard",
+        "x": 3,
+        "y": 75.2,
+        "r": 0
+      },
+      {
+        "piece": "brazier",
+        "x": 3.6,
+        "y": 70,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": -18,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": -18,
+        "y": 51,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": -18,
+        "y": 72,
+        "r": 0
+      },
+      {
+        "piece": "ember_tiles",
+        "x": -16,
+        "y": 39,
+        "r": 0
+      },
+      {
+        "piece": "ember_jars",
+        "x": -20,
+        "y": 64,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": 18,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": 18,
+        "y": 51,
+        "r": 0
+      },
+      {
+        "piece": "ember_kiln",
+        "x": 18,
+        "y": 72,
+        "r": 0
+      },
+      {
+        "piece": "ember_tiles",
+        "x": 20,
+        "y": 39,
+        "r": 0
+      },
+      {
+        "piece": "ember_jars",
+        "x": 16,
+        "y": 64,
+        "r": 0
+      },
+      {
+        "piece": "ember_bellows",
+        "x": -11,
+        "y": 55,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": 7,
+        "y": 69,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 10,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 18,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 8.0,
+        "y": 22,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 5.0,
+        "y": 26,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 1.0,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -3.0,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -4.0,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -4.0,
+        "y": 42,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -3.1,
+        "y": 46,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -2.0,
+        "y": 50,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": -0.9,
+        "y": 54,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 0.0,
+        "y": 58,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 0.0,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 0.0,
+        "y": 66,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 0.0,
+        "y": 70,
+        "r": 0
+      },
+      {
+        "piece": "ember_runner",
+        "x": 0.0,
+        "y": 74,
+        "r": 0
+      },
+      {
+        "piece": "kiln_rostrum",
+        "x": 1.8,
+        "y": 8.4,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "cinder_firearcher",
+        "x": 1.8,
+        "y": 8.4,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "cinder_blade_wheel",
+        "x": 14.2,
+        "y": 8.4,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "kiln_pikeman",
+        "x": -6.2,
+        "y": 66.6,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "glazed_mantlet",
+        "x": 6.2,
+        "y": 66.6,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "cinder_blade_wheel",
+        "x": -3.2,
+        "y": 28.4,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "kiln_pikeman",
+        "x": 9.2,
+        "y": 28.4,
+        "field_garrison": true,
+        "r": 180
+      }
+    ]
+  },
+  "blackthorn_beds": {
+    "name": "Heather bank",
+    "members": [
+      {
+        "piece": "blackthorn_heather",
+        "x": -2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": -2.6,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": 0.0,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": 0.0,
+        "y": 1.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": 2.6,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": 2.6,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_grove": {
+    "name": "Sloe thicket",
+    "members": [
+      {
+        "piece": "blackthorn_sloe",
+        "x": -3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_sloe",
+        "x": 2,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_sloe",
+        "x": 3,
+        "y": -4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_heather",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_works": {
+    "name": "Passing bell shrine",
+    "members": [
+      {
+        "piece": "blackthorn_bell",
+        "x": 0,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_markers",
+        "x": 3.7,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_sloe",
+        "x": -4,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "piece": "cordwood",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "barrel",
+        "x": 1,
+        "y": -3,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_stores": {
+    "name": "Pilgrims’ treasury",
+    "members": [
+      {
+        "piece": "blackthorn_relic",
+        "x": -2,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_relic",
+        "x": 2,
+        "y": 1,
+        "r": 90
+      },
+      {
+        "piece": "pay_chest",
+        "x": 0,
+        "y": -2.4,
+        "r": 0
+      },
+      {
+        "piece": "sacks",
+        "x": 3,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": -4,
+        "y": 1.4,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_market": {
+    "name": "Carvers’ close",
+    "members": [
+      {
+        "piece": "blackthorn_markers",
+        "x": 2.5,
+        "y": 1,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": -3,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "balance",
+        "x": 2,
+        "y": -2,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_relic",
+        "x": -2,
+        "y": -1.7,
+        "r": 0
+      },
+      {
+        "piece": "chest",
+        "x": -4,
+        "y": -2,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_hall": {
+    "name": "Cloister hall",
+    "members": [
+      {
+        "piece": "blackthorn_window",
+        "x": -4,
+        "y": -4,
+        "r": 0,
+        "id": "wall-4_-1"
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -4,
+        "y": 4,
+        "r": 180,
+        "id": "wall-4_1"
+      },
+      {
+        "piece": "blackthorn_roof",
+        "x": -4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall-4_-1",
+          "wall-4_1"
+        ]
+      },
+      {
+        "piece": "blackthorn_gate",
+        "x": 0,
+        "y": -4,
+        "r": 0,
+        "id": "wall0_-1"
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 4,
+        "r": 180,
+        "id": "wall0_1"
+      },
+      {
+        "piece": "blackthorn_roof",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall0_-1",
+          "wall0_1"
+        ]
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 4,
+        "y": -4,
+        "r": 0,
+        "id": "wall4_-1"
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 4,
+        "y": 4,
+        "r": 180,
+        "id": "wall4_1"
+      },
+      {
+        "piece": "blackthorn_roof",
+        "x": 4,
+        "y": 0,
+        "r": 0,
+        "z": 3.1,
+        "supports": [
+          "wall4_-1",
+          "wall4_1"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 6,
+        "y": -2,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 6,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "bench",
+        "x": 3,
+        "y": -1.4,
+        "r": 0
+      },
+      {
+        "piece": "pay_chest",
+        "x": -3,
+        "y": 1.2,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 4.9,
+        "y": -5.3,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_watch": {
+    "name": "Rose watch",
+    "members": [
+      {
+        "piece": "blackthorn_tower",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "id": "base"
+      },
+      {
+        "piece": "blackthorn_bow",
+        "x": 0,
+        "y": 0,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "base"
+        ]
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 2.8,
+        "y": -1.8,
+        "r": 0
+      },
+      {
+        "piece": "pavise",
+        "x": -3,
+        "y": -3,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_warden",
+        "x": 2,
+        "y": 2,
+        "r": 0
+      }
+    ]
+  },
+  "blackthorn_keep": {
+    "name": "Winterthorn Citadel",
+    "members": [
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 2,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 6,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 10,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 14,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 18,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 22,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 86,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -30,
+        "y": 90,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 94,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -30,
+        "y": 98,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -30,
+        "y": 0,
+        "r": 0,
+        "id": "tower1"
+      },
+      {
+        "piece": "blackthorn_bow",
+        "x": -30,
+        "y": 0,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower1"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -30,
+        "y": 100,
+        "r": 0,
+        "id": "tower2"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -30,
+        "y": 100,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower2"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 2,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 6,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 10,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 14,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 18,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 22,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 86,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 30,
+        "y": 90,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 94,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 30,
+        "y": 98,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 30,
+        "y": 0,
+        "r": 0,
+        "id": "tower3"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 30,
+        "y": 0,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower3"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 30,
+        "y": 100,
+        "r": 0,
+        "id": "tower4"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 30,
+        "y": 100,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower4"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -28,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -24,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -20,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_gate",
+        "x": -8,
+        "y": 0,
+        "r": 0,
+        "id": "entry0"
+      },
+      {
+        "piece": "blackthorn_arch",
+        "x": -8,
+        "y": 0,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry0"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 4,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 12,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 16,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 20,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 24,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 28,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -28,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -24,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -20,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -16,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -12,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -8,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -4,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 0,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 4,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 12,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 16,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 20,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 24,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 28,
+        "y": 100,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -12.8,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower5"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -12.8,
+        "y": -1.2,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower5"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -3.2,
+        "y": -1.2,
+        "r": 0,
+        "id": "tower6"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -3.2,
+        "y": -1.2,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower6"
+        ]
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": -11.2,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": -4.8,
+        "y": 3.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 26,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 30,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 34,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 38,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 42,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 46,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -22,
+        "y": 86,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -22,
+        "y": 90,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -22,
+        "y": 24,
+        "r": 0,
+        "id": "tower7"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -22,
+        "y": 24,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower7"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -22,
+        "y": 92,
+        "r": 0,
+        "id": "tower8"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -22,
+        "y": 92,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower8"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 26,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 30,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 34,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 38,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 42,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 46,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 22,
+        "y": 86,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 22,
+        "y": 90,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 22,
+        "y": 24,
+        "r": 0,
+        "id": "tower9"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 22,
+        "y": 24,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower9"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 22,
+        "y": 92,
+        "r": 0,
+        "id": "tower10"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 22,
+        "y": 92,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower10"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -20,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -16,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -12,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -8,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -4,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_gate",
+        "x": 4,
+        "y": 24,
+        "r": 0,
+        "id": "entry1"
+      },
+      {
+        "piece": "blackthorn_arch",
+        "x": 4,
+        "y": 24,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry1"
+        ]
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 8,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 12,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 16,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 20,
+        "y": 24,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -20,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -16,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -12,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -8,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -4,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 4,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 8,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 12,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 16,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 20,
+        "y": 92,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -0.8,
+        "y": 22.8,
+        "r": 0,
+        "id": "tower11"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -0.8,
+        "y": 22.8,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower11"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 8.8,
+        "y": 22.8,
+        "r": 0,
+        "id": "tower12"
+      },
+      {
+        "piece": "blackthorn_bow",
+        "x": 8.8,
+        "y": 22.8,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower12"
+        ]
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 0.8,
+        "y": 27.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 7.2,
+        "y": 27.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 50,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -14,
+        "y": 54,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 58,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 62,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -14,
+        "y": 66,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -14,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -14,
+        "y": 86,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -14,
+        "y": 48,
+        "r": 0,
+        "id": "tower13"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -14,
+        "y": 48,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower13"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -14,
+        "y": 88,
+        "r": 0,
+        "id": "tower14"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -14,
+        "y": 88,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower14"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 50,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 14,
+        "y": 54,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 58,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 62,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 14,
+        "y": 66,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 14,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 14,
+        "y": 86,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 14,
+        "y": 48,
+        "r": 0,
+        "id": "tower15"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 14,
+        "y": 48,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower15"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 14,
+        "y": 88,
+        "r": 0,
+        "id": "tower16"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 14,
+        "y": 88,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower16"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -12,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -8,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_gate",
+        "x": -4,
+        "y": 48,
+        "r": 0,
+        "id": "entry2"
+      },
+      {
+        "piece": "blackthorn_arch",
+        "x": -4,
+        "y": 48,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry2"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 4,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 12,
+        "y": 48,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -12,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -8,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -4,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 4,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 12,
+        "y": 88,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -8.8,
+        "y": 46.8,
+        "r": 0,
+        "id": "tower17"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -8.8,
+        "y": 46.8,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower17"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 0.8,
+        "y": 46.8,
+        "r": 0,
+        "id": "tower18"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 0.8,
+        "y": 46.8,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower18"
+        ]
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": -7.2,
+        "y": 51.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": -0.8,
+        "y": 51.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -2,
+        "y": 70,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": -2,
+        "y": 74,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -2,
+        "y": 78,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": -2,
+        "y": 82,
+        "r": -90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -2,
+        "y": 68,
+        "r": 0,
+        "id": "tower19"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -2,
+        "y": 68,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower19"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": -2,
+        "y": 84,
+        "r": 0,
+        "id": "tower20"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": -2,
+        "y": 84,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower20"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 10,
+        "y": 70,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 10,
+        "y": 74,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 10,
+        "y": 78,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 10,
+        "y": 82,
+        "r": 90
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 10,
+        "y": 68,
+        "r": 0,
+        "id": "tower21"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 10,
+        "y": 68,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower21"
+        ]
+      },
+      {
+        "piece": "blackthorn_tower",
+        "x": 10,
+        "y": 84,
+        "r": 0,
+        "id": "tower22"
+      },
+      {
+        "piece": "blackthorn_cap",
+        "x": 10,
+        "y": 84,
+        "r": 0,
+        "z": 5.5,
+        "supports": [
+          "tower22"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 68,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_gate",
+        "x": 4,
+        "y": 68,
+        "r": 0,
+        "id": "entry3"
+      },
+      {
+        "piece": "blackthorn_arch",
+        "x": 4,
+        "y": 68,
+        "r": 0,
+        "z": 3,
+        "supports": [
+          "entry3"
+        ]
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 68,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 0,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_window",
+        "x": 4,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_wall",
+        "x": 8,
+        "y": 84,
+        "r": 180
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 0.8,
+        "y": 71.4,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_throne",
+        "x": 4,
+        "y": 78,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 1,
+        "y": 80.2,
+        "r": 0
+      },
+      {
+        "piece": "candle_tree",
+        "x": 0.4,
+        "y": 75,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_standard",
+        "x": 7,
+        "y": 80.2,
+        "r": 0
+      },
+      {
+        "piece": "candle_tree",
+        "x": 7.6,
+        "y": 75,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": -17,
+        "y": 13,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": 17,
+        "y": 13,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": -17,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": 17,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": -17,
+        "y": 57,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_bell",
+        "x": 17,
+        "y": 57,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_relic",
+        "x": -10,
+        "y": 61,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_markers",
+        "x": -10,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_sloe",
+        "x": -10,
+        "y": 11,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_relic",
+        "x": 11,
+        "y": 61,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_markers",
+        "x": 11,
+        "y": 17,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_sloe",
+        "x": 11,
+        "y": 11,
+        "r": 0
+      },
+      {
+        "piece": "royal_plate",
+        "x": 7,
+        "y": 73,
+        "r": 0
+      },
+      {
+        "piece": "candle_tree",
+        "x": 1,
+        "y": 75,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -8.0,
+        "y": 2,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -5.8,
+        "y": 6,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -2.8,
+        "y": 10,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 0.2,
+        "y": 14,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 3.2,
+        "y": 18,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 22,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 26,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 2.5,
+        "y": 30,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 0.5,
+        "y": 34,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -1.5,
+        "y": 38,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -3.5,
+        "y": 42,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -4.0,
+        "y": 46,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -4.0,
+        "y": 50,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": -2.0,
+        "y": 54,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 0.7,
+        "y": 58,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 3.3,
+        "y": 62,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 66,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 70,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 74,
+        "r": 0
+      },
+      {
+        "piece": "blackthorn_runner",
+        "x": 4.0,
+        "y": 78,
+        "r": 0
+      },
+      {
+        "piece": "belfry_rostrum",
+        "x": -13.0,
+        "y": 10.1,
+        "field_garrison": true,
+        "id": "field_gallery_0"
+      },
+      {
+        "piece": "vesper_firearcher",
+        "x": -13.0,
+        "y": 10.1,
+        "field_garrison": true,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "field_gallery_0"
+        ]
+      },
+      {
+        "piece": "rose_blade_wheel",
+        "x": 3.2,
+        "y": 10.1,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "sable_spearman",
+        "x": -4.5,
+        "y": 72.2,
+        "field_garrison": true,
+        "r": 180
+      },
+      {
+        "piece": "rose_blade_wheel",
+        "x": -5.6,
+        "y": 34.1,
+        "field_garrison": true,
+        "r": 0
+      },
+      {
+        "piece": "sable_spearman",
+        "x": 6.8,
+        "y": 34.1,
+        "field_garrison": true,
+        "r": 180
+      }
+    ]
+  },
+  "crown_sentry_gallery": {
+    "name": "Sheaf loft garrison",
+    "members": [
+      {
+        "piece": "hayloft_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "tithe_arbalist",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "crown_road_picket": {
+    "name": "Sheaf swordsman picket",
+    "members": [
+      {
+        "piece": "sheaf_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "sheaf_swordsman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  },
+  "harebell_sentry_gallery": {
+    "name": "Ferry lookout garrison",
+    "members": [
+      {
+        "piece": "quayside_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "pitchreed_archer",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "harebell_road_picket": {
+    "name": "Ford spearman picket",
+    "members": [
+      {
+        "piece": "osier_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "ford_spearman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  },
+  "briar_sentry_gallery": {
+    "name": "Coppice blind garrison",
+    "members": [
+      {
+        "piece": "coppice_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "grove_arbalist",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "briar_road_picket": {
+    "name": "Antler pikeman picket",
+    "members": [
+      {
+        "piece": "hurdle_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "antler_pikeman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  },
+  "iron_sentry_gallery": {
+    "name": "Foundry gantry garrison",
+    "members": [
+      {
+        "piece": "foundry_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "riveter_arbalist",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "iron_road_picket": {
+    "name": "Forge swordsman picket",
+    "members": [
+      {
+        "piece": "boiler_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "iron_swordsman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  },
+  "ember_sentry_gallery": {
+    "name": "Kiln balcony garrison",
+    "members": [
+      {
+        "piece": "kiln_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "cinder_firearcher",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "ember_road_picket": {
+    "name": "Kiln pikeman picket",
+    "members": [
+      {
+        "piece": "glazed_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "kiln_pikeman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  },
+  "blackthorn_sentry_gallery": {
+    "name": "Vesper belfry garrison",
+    "members": [
+      {
+        "piece": "belfry_rostrum",
+        "x": 0,
+        "y": 0,
+        "id": "gallery"
+      },
+      {
+        "piece": "vesper_firearcher",
+        "x": 0,
+        "y": 0,
+        "z": 2.9,
+        "r": 180,
+        "supports": [
+          "gallery"
+        ]
+      }
+    ]
+  },
+  "blackthorn_road_picket": {
+    "name": "Sable spearman picket",
+    "members": [
+      {
+        "piece": "vesper_mantlet",
+        "x": 0,
+        "y": 0,
+        "r": 0
+      },
+      {
+        "piece": "sable_spearman",
+        "x": -2.3,
+        "y": 0.7,
+        "r": 180
+      }
+    ]
+  }
+}

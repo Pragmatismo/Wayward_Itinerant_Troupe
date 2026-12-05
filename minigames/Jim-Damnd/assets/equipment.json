@@ -1,0 +1,31 @@
+{
+  "head": [
+    {"id":"bronze","name":"Bronze Ram","rank":0,"price":0,"kg":72,"impact":16},
+    {"id":"wedge","name":"Iron Wedge","rank":0,"price":48,"kg":97,"impact":21},
+    {"id":"falcon","name":"Falcon’s Beak","rank":1,"price":145,"kg":62,"impact":25},
+    {"id":"fist","name":"Fist of Fury","rank":1,"price":210,"kg":172,"impact":34},
+    {"id":"maul","name":"Queen’s Maul","rank":2,"price":370,"kg":218,"impact":42}
+  ],
+  "shaft": [
+    {"id":"oak","name":"Seasoned Oak","rank":0,"price":0,"kg":240,"hull":100},
+    {"id":"ash","name":"Laminated Ash","rank":0,"price":68,"kg":194,"hull":108},
+    {"id":"thick","name":"Thick Oak","rank":0,"price":84,"kg":324,"hull":138},
+    {"id":"ironbound","name":"Ironbound Elm","rank":1,"price":175,"kg":362,"hull":169},
+    {"id":"heartwood","name":"Royal Heartwood","rank":2,"price":340,"kg":300,"hull":186}
+  ],
+  "bearers": [
+    {"id":"hands","name":"Farmhands","rank":0,"price":0,"kg":280,"pace":1.0,"pull":1.0,"armour":0},
+    {"id":"runners","name":"Leather Runners","rank":0,"price":56,"kg":272,"pace":1.12,"pull":1.09,"armour":8},
+    {"id":"porters","name":"Brigandine Porters","rank":0,"price":78,"kg":348,"pace":0.95,"pull":1.04,"armour":35},
+    {"id":"hauliers","name":"Guild Hauliers","rank":1,"price":165,"kg":316,"pace":1.08,"pull":1.23,"armour":24},
+    {"id":"guard","name":"Iron Guard","rank":1,"price":190,"kg":392,"pace":0.94,"pull":1.14,"armour":60},
+    {"id":"vanguard","name":"Queen’s Vanguard","rank":2,"price":410,"kg":335,"pace":1.18,"pull":1.32,"armour":62}
+  ],
+  "riders": [
+    {"id":"empty","name":"Empty berth","rank":0,"price":0,"kg":0},
+    {"id":"slinger","name":"Stone Thrower","rank":0,"price":36,"kg":66,"damage":3.2,"reload":1.25,"reach":14,"flight":0.54},
+    {"id":"bow","name":"Longbow Archer","rank":0,"price":92,"kg":75,"damage":5.8,"reload":1.0,"reach":20,"flight":0.44},
+    {"id":"firebow","name":"Fire Archer","rank":1,"price":186,"kg":83,"damage":6.8,"reload":1.45,"reach":21,"flight":0.51,"burn":6},
+    {"id":"trebuchet","name":"Trebuchet Crew","rank":2,"price":325,"kg":206,"damage":24,"reload":3.4,"reach":26,"flight":1.03,"splash":3.1}
+  ]
+}
