@@ -246,6 +246,24 @@ class DrivingDisplayTests(unittest.TestCase):
         self.assertEqual(app.mode, "editor")
         app.draw()
 
+    def test_gold_flash_fades_even_when_the_last_shout_empties_the_bar(self):
+        app = self.app
+        app.start_arcade("destruction", 13)
+        r = app.race
+        self.addCleanup(r.world.close)
+        r.ram.stamina = 1
+        self.assertTrue(r.shout())
+        self.assertEqual(r.ram.stamina, 0)
+        dst = pg.Surface((WIDTH, HEIGHT))
+        samples = []
+        for age in (0, .25, .5, .75):
+            r.time = age
+            app.art.hud(dst, r)
+            samples.append(dst.get_at((WIDTH-49, HEIGHT-34)))
+        self.assertGreater(samples[0].r, samples[1].r)
+        self.assertGreater(samples[1].r, samples[2].r)
+        self.assertEqual(samples[2], samples[3])
+
     def test_health_bands_and_critical_pulse(self):
         for val, tint in (
             (1, hud_art.GREEN),

@@ -85,7 +85,8 @@ class Audio:
         try:
             if not pg.mixer.get_init():
                 pg.mixer.init(frequency=MIXER_RATE, channels=2, buffer=512)
-            pg.mixer.set_num_channels(14)
+            pg.mixer.set_num_channels(16)
+            pg.mixer.set_reserved(2)  # Keep the two driving cues audible during a collapse.
             for p in (ASSETS / "audio").glob("*.wav"):
                 self.clips[p.stem] = pg.mixer.Sound(str(p))
         except pg.error:
@@ -99,7 +100,7 @@ class Audio:
         self.music.configure(prefs.music_categories, music_volume)
         for key, clip in self.clips.items():
             base = 0.10 if key == "foot" else 0.28 if key in ("arrow", "leaf", "straw") else 0.43
-            mix = prefs.crew if key in ("foot", "hazzar", "scatter") else prefs.effects
+            mix = prefs.crew if key in ("foot", "hazzar", "for_the_queen", "scatter") else prefs.effects
             clip.set_volume(base * (prefs.master / 100) * (mix / 100))
 
     def race(self, r):
@@ -109,7 +110,10 @@ class Audio:
                 if key in self.clips and now - self.last.get(key, -10) > (
                     0.20 if key in ("food", "coin") else 0.085
                 ):
-                    self.clips[key].play()
+                    if key in ("for_the_queen", "hazzar"):
+                        pg.mixer.Channel(int(key == "hazzar")).play(self.clips[key])
+                    else:
+                        self.clips[key].play()
                     self.last[key] = now
             speed = r.ram.speed
             if speed > 1 and now >= self.foot_at and r.status == "running" and "foot" in self.clips:

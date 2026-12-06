@@ -108,6 +108,30 @@ def bake(data, grain, seed):
             for j in range(28):
                 yy = y - 5.45 + j * .4
                 stroke(shift((118, 89, 61)), [(x - 3.9, yy), (x + 3.9, yy)])
+    for x, y, rx, ry in data.get("tar", ()):
+        # Mud lip, pitch, oily reflections and broken bubbles, painted once on the worker.
+        def pool(cx, cy, w, h):
+            return [(cx + w * math.cos(i * math.tau / 24), cy + h * math.sin(i * math.tau / 24))
+                    for i in range(24)]
+        phase = rng.random() * math.tau
+        shore = []
+        for i in range(36):
+            a = i * math.tau / 36
+            rad = 1 + .06 * math.sin(3*a+phase) + .04 * math.sin(5*a-phase)
+            shore.append((rx * rad * math.cos(a), ry * rad * math.sin(a)))
+        for factor, ink in ((1.09, (99, 77, 56)), (1.03, (133, 101, 60)),
+                            (1, (42, 34, 46)), (.91, (32, 30, 41))):
+            poly(ink, [(x + dx * factor, y + dy * factor) for dx, dy in shore])
+        for j in range(4):
+            sheen = pool(x + .15 * rx, y, rx * (.7 - .1*j), ry * (.73 - .085*j))
+            stroke((58 + j*3, 47 + j*2, 62 + j*3), sheen[12:21], 2)
+        for j in range(11):
+            angle = rng.random() * math.tau
+            d = rng.uniform(.15, .78)
+            cx, cy = x + rx * d * math.cos(angle), y + ry * d * math.sin(angle)
+            bubble = pool(cx, cy, rng.uniform(.17, .52), .14)
+            stroke((95, 75, 92), bubble[2:12], 2)
+            stroke((167, 124, 95), bubble[6:10])
     u, v = project(0, base)
     gx = round(u / SCALE) + left
     gy = round(v / SCALE) + top

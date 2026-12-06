@@ -20,6 +20,7 @@ from .common import (
     turn,
     read_json,
 )
+from .game import TRAP_GRACE
 from .terrain import river
 from .campaign import BOONS
 from . import hud_art, defence_art
@@ -388,7 +389,7 @@ class Renderer:
                     alpha = 130
             queue.append((depth, p.uid, p.key, frame, x, y, alpha))
         if not editor:
-            wreck = race.status == "wrecked" or ((race.valley or race.arcade) and race.status == "timeout")
+            wreck = race.status in ("wrecked", "quota") or ((race.valley or race.arcade) and race.status == "timeout")
             key = "ram_wreck" if wreck else "ram"
             d = sp.direction(r.angle, race.world.catalog[key]["angles"])
             x, y = xy(r.x, r.y)
@@ -681,6 +682,15 @@ class Renderer:
                 f"{mins}:{seconds:02d}", 4, hud_art.HURRY_INK if hurry else hud_art.TIME_INK
             ))
             dst.blit(clock, clock.get_rect(midtop=(WIDTH // 2, 15)))
+        if race.arcade:
+            left = race.arcade.remaining_points(race.arcade.current)
+            quota = (scaled(hud_art.number(str(left), 3, hud_art.TIME_INK)) if left else
+                     hud_text("CLEAR", round(27 * self.text_scale), "book", (125, 244, 161), 3))
+            dst.blit(quota, quota.get_rect(topright=(WIDTH - 20, 15)))
+            for i in range(len(race.arcade.missed)):
+                cross = hud_text("X", round(29 * self.text_scale), "book", (255, 72, 70), 3)
+                dst.blit(cross, cross.get_rect(topright=(WIDTH - 20 - i * cross.get_width(),
+                                                         16 + quota.get_height())))
         progress = race.valley or race.arcade
         health = race.health / race.rig.hull
         tint, alarm = hud_art.health_style(health, race.time + race.aftermath)
@@ -695,12 +705,8 @@ class Renderer:
             hud_art.CHARGE,
             hud_text("Hazzar", round(17 * self.text_scale)),
             quarters=True,
+            flash=max(0, min(1, (race.trap_safe_until - race.time - race.aftermath) / TRAP_GRACE)),
         )
-
-        if race.time < race.trap_safe_until:
-            left = (race.trap_safe_until - race.time) / 2.0
-            pg.draw.line(dst, (255, 228, 138), charge_bar.topleft,
-                         (charge_bar.left + round(charge_bar.width * left), charge_bar.top), 3)
 
         notice_top = None
         item_top = HEIGHT - 10
@@ -732,7 +738,7 @@ class Renderer:
         for key, (name, duration, tint) in race.powers.items():
             if race.boosts[key] <= 0:
                 continue
-            px, py = WIDTH - 239, 91 + slot * 36
+            px, py = WIDTH - 239, (112 if race.arcade and race.arcade.missed else 91) + slot * 36
             panel(dst, (px, py, 221, 31), tint)
             label(dst, name, (px + 9, py + 5), 14, tint)
             label(dst, f"{race.boosts[key]:.1f}s", (px + 212, py + 5), 13, PAPER, align="right")

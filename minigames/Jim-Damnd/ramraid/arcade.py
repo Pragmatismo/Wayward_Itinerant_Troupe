@@ -78,11 +78,17 @@ def make_zone(seed, n, catalog, kits, grain=None):
                 guard.x, guard.y = guard.home = (x, y)
                 world.index(guard)
                 break
+    # Double wall strength every ten late zones, then grow linearly to keep
+    # very deep districts playable. A gate is always a softer point of entry.
+    decades = max(0, (n - 19) / 10)
+    late_strength = 2 ** min(4, decades) + 4 * max(0, decades - 4)
     for p in world.pieces:
         p.uid += n * STRIDE
         if (p.spec["group"].endswith("keep") or p.spec["group"] == "Field defences"
                 or "cover_height" in p.spec):
             p.hp *= 1 + .12 * math.log2(1 + n)
+            p.hp *= min(3, late_strength) if p.key.endswith("_gate") else late_strength
+    world.initial_hp = tuple(p.hp for p in world.pieces)
     owners = {p.owner: p for p in world.pieces if p.key == "pay_chest"}
     world.secrets = {owners[o].uid: k for o, k in data["hidden"]}
     fence = set(data["fence_ids"])
@@ -116,6 +122,8 @@ class Stream:
         self.warm_art = warm_art
         self.closed = False
         self.position = 0
+        self.archive = {}
+        self.return_floor = 0
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="valley-builder")
         self.refresh()
         self.request(0)
@@ -133,30 +141,59 @@ class Stream:
         return zone
 
     def request(self, n):
-        # At most the current zone, its three successors and one return zone are retained.
-        for i in range(n + 1, n + AHEAD + 1):
+        for i in range(max(self.return_floor, n - 1), n + AHEAD + 1):
             if i not in self.zones and i not in self.pending:
                 self.pending[i] = self.pool.submit(self.build, i)
 
-    def poll(self, n):
+    def retire(self, i):
+        z = self.zones.pop(i)
+        if i < self.return_floor:
+            return
+        # Store just the changes. Rebuild geometry and ground art from the seed on return.
+        damage = [(j, p.hp if p.alive else None, p.chipped)
+                  for j, p in enumerate(z.pieces) if not p.alive or p.hp != z.initial_hp[j]]
+        self.archive[i] = damage, z.tokens, z.secrets
+
+    def restore(self, z):
+        saved = self.archive.pop(z.number, None)
+        if saved is None:
+            return
+        damage, z.tokens, z.secrets = saved
+        for j, hp, chipped in damage:
+            p = z.pieces[j]
+            if hp is None:
+                z.remove(p)
+            else:
+                p.hp, p.chipped = hp, chipped
+
+    def poll(self, n, return_floor=None):
         if self.closed:
             return
+        floor = max(0, n - 1) if return_floor is None else return_floor
+        if floor > self.return_floor:
+            for i in tuple(self.archive):
+                if i < floor:
+                    del self.archive[i]
+        self.return_floor = floor
+        low, high = max(floor, n - 1), n + AHEAD
         changed = False
         if self.pending:
             for i in tuple(self.pending):
                 future = self.pending[i]
                 if not future.done():
                     break
-                self.zones[i] = future.result()
+                zone = future.result()
                 del self.pending[i]
-                changed = True
-        if n != self.position:
-            self.position = n
-            self.request(n)
-            for i in tuple(self.zones):
-                if i < n - 1:
-                    del self.zones[i]
+                if low <= i <= high:
+                    self.restore(zone)
+                    self.zones[i] = zone
                     changed = True
+        self.position = n
+        for i in tuple(self.zones):
+            if i < low or i > high:
+                self.retire(i)
+                changed = True
+        self.request(n)
         if changed:
             self.refresh()
 
@@ -190,7 +227,12 @@ class Stream:
 
     def surface(self, x, y):
         z = self.zones.get(max(0, int(y // SPAN)))
-        return z.terrain.surface(x, y) if z else "meadow"
+        if z:
+            for cx, cy, rx, ry in z.data["tar"]:
+                if ((x-cx)/rx)**2 + ((y-cy)/ry)**2 <= 1:
+                    return "tar"
+            return z.terrain.surface(x, y)
+        return "meadow"
 
 
 class Arcade:
@@ -202,6 +244,11 @@ class Arcade:
         self.data = dict(width=WIDTH, length=SPAN, spawn=[seam(seed, 0), 6], seconds=30.0 if mode == "timed" else 0.0)
         self.health = 100.0
         self.cleared = 0
+        self.current = 0
+        self.earned = {}
+        self.missed = set()
+        self.stashed_loot = {}
+        self.live_range = (0, 0)
         self.stage_at = -10.0
         self.stage_name = self.world.zones[0].data["name"]
         self.coin_points = 75
@@ -211,6 +258,23 @@ class Arcade:
         self.salute_at = -20.0
         self.salute_seed = 0
         self.falling_walls = deque()
+
+    @staticmethod
+    def quota(n):
+        return 450 + min(3000, n * 100)
+
+    def remaining_points(self, n):
+        if n < self.cleared and n not in self.missed:
+            return 0
+        return max(0, self.quota(n) - self.earned.get(n, 0))
+
+    def credit(self, n, points):
+        if self.remaining_points(n) == 0:
+            return
+        self.earned[n] = min(self.quota(n), self.earned.get(n, 0) + points)
+        if n in self.missed and self.earned[n] == self.quota(n):
+            self.missed.remove(n)
+            del self.earned[n]
 
     def value(self, p):
         if p.key.endswith("_throne"):
@@ -299,6 +363,7 @@ class Arcade:
             if old:
                 t.kind = old  # Leave the weaker item on the ground at the swap.
             return old is None
+        zone = max(0, int(t.y // SPAN))
         if kind in POWERS:
             name, duration, _ = POWERS[kind]
             race.boosts[kind] = duration
@@ -309,7 +374,7 @@ class Arcade:
                 race.ram.vy += 4 * math.cos(race.ram.angle)
             self.arm(race)
         elif kind == "treasure":
-            race.score += 225
+            race.award(225, zone)
             name = "+250"
         elif kind == "repair":
             self.health = min(race.rig.hull, self.health + race.rig.hull * .25)
@@ -318,12 +383,12 @@ class Arcade:
             fitting = next_fitting(race.loadout, kind)
             if fitting:
                 self.refit(race, kind, fitting)
-                race.score += 25
+                race.award(25, zone)
                 race.events.append("boon")
                 return True
-            race.score += 300
+            race.award(300, zone)
             name = "Spare fittings  +300"
-        race.score += 25
+        race.award(25, zone)
         race.notes.append(Note(name.upper(), t.x, t.y, 1.45, "loot"))
         race.events.append("coin" if kind == "treasure" else "boon")
         return True
@@ -360,19 +425,44 @@ class Arcade:
             x = start[0] + (r.x - start[0]) * (gate_y - start[1]) / (r.y - start[1])
             bays = [p for p in z.boundary if abs(p.x - x) <= p.spec["footprint"][0] / 2 + 1e-6]
             if bays and all(not p.alive for p in bays):
+                if self.remaining_points(self.cleared):
+                    self.missed.add(self.cleared)
+                else:
+                    self.earned.pop(self.cleared, None)
                 self.cleared += 1
+                if len(self.missed) >= 3:
+                    race.status = "quota"
+                    race.break_ram()
+                    return
                 self.stage_at = race.time
                 self.stage_name = self.world.zones[self.cleared].data["name"] if self.cleared in self.world.zones else ""
                 if self.mode == "timed":
                     race.remaining = min(44, race.remaining + max(15, 23 - min(8, self.cleared // 2)))
                 race.events.append("checkpoint")
-        if self.world.position != self.cleared or self.world.pending:
-            self.world.poll(self.cleared)
-            if not self.stage_name and self.cleared in self.world.zones:
-                self.stage_name = self.world.zones[self.cleared].data["name"]
+        self.current = min(self.cleared, max(0, int((r.y + 4) // SPAN)))
+        floor = min(self.missed, default=max(0, self.cleared - 1))
+        floor = min(floor, max(0, self.cleared - 1))
+        # Let the ram drive back out of a newly cleared old zone.
+        floor = max(self.world.return_floor, min(floor, self.current))
+        if self.world.position != self.current or self.world.pending or floor != self.world.return_floor:
+            self.world.poll(self.current, floor)
+        if self.current in self.world.zones:
+            self.stage_name = self.world.zones[self.current].data["name"]
         race.data["length"] = self.world.high
-        # Swept-up gold, rubble and missed rations from old districts leave with the landscape.
-        if self.world.low > getattr(self, "tidied", 0):
-            self.tidied = self.world.low
-            race.ruins[:] = [v for v in race.ruins if v[1] >= self.tidied]
-            race.loot[:] = [v for v in race.loot if v.y >= self.tidied]
+        bounds = (self.world.low, self.world.high)
+        if self.live_range != bounds:
+            self.live_range = bounds
+            race.ruins[:] = [v for v in race.ruins if bounds[0] <= v[1] < bounds[1]]
+            loose = []
+            for v in race.loot:
+                n = v.zone if v.zone is not None else int(v.y // SPAN)
+                if n in self.world.zones:
+                    loose.append(v)
+                elif n >= floor:
+                    self.stashed_loot.setdefault(n, []).append(v)
+            for n in tuple(self.stashed_loot):
+                if n in self.world.zones:
+                    loose.extend(self.stashed_loot.pop(n))
+                elif n < floor:
+                    del self.stashed_loot[n]
+            race.loot = loose

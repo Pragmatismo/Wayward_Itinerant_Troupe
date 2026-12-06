@@ -21,6 +21,7 @@ SHOUT_IMPULSE_SECONDS = 1.8
 # Peak lateral grip and rolling resistance.
 SURFACES = {
     "road": (0.80, 0.024),
+    "tar": (0.52, 0.07),
     "bridge": (0.68, 0.028),
     "meadow": (0.59, 0.040),
     "soil": (0.46, 0.060),
@@ -71,6 +72,10 @@ class Ram:
         return True
 
     def step(self, ctl, surface, dt, haste=1.0):
+        if surface == "tar" and self.surface != "tar":
+            self.vx *= .06
+            self.vy *= .06
+            self.yaw *= .35
         self.surface = surface
         speed = self.speed
         fwd = self.forward_speed
@@ -135,6 +140,12 @@ class Ram:
         self.vy += fy / self.mass * dt
         self.yaw += (torque / self.inertia - self.yaw * 0.33) * dt
         self.yaw = max(-2.5, min(2.5, self.yaw))
+        if surface == "tar":
+            # A shove can turn the ram in pitch, but cannot skip the pool.
+            limit = 1.85
+            drag = min(math.exp(-1.4 * dt), limit / max(limit, self.speed))
+            self.vx *= drag
+            self.vy *= drag
         self.x += self.vx * dt
         self.y += self.vy * dt
         self.angle = (self.angle + self.yaw * dt) % math.tau

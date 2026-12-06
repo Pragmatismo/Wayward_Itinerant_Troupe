@@ -108,6 +108,89 @@ class ArcadeTests(unittest.TestCase):
         w.close()
         self.assertFalse(w.pending)
 
+    def test_missed_quota_can_be_recovered_after_its_zone_streams_out(self):
+        r = self.race()
+        a, world = r.arcade, r.world
+
+        def wait_for_builds():
+            for future in tuple(world.pending.values()):
+                future.result(timeout=5)
+            a.advance(r, (r.ram.x, r.ram.y))
+
+        def pass_gate(n):
+            wait_for_builds()
+            gate = next(p for p in world.zones[n].boundary if p.key.endswith("gate"))
+            r.demolish(gate)
+            r.ram.x, r.ram.y = gate.x, gate.y + 1
+            a.advance(r, (gate.x, gate.y - 1))
+            return gate.uid
+
+        gate_id = pass_gate(0)
+        remaining = a.remaining_points(0)
+        self.assertGreater(remaining, 0)
+        self.assertEqual(a.missed, {0})
+        for n in (1, 2):
+            r.award(a.quota(n) + 500, n)
+            pass_gate(n)
+        self.assertEqual(a.missed, {0})
+        self.assertNotIn(0, world.zones)
+        paid_time = r.remaining
+        for n in (2, 1, 0):
+            wait_for_builds()
+            r.ram.y = n * SPAN + 50
+            a.advance(r, (r.ram.x, r.ram.y + 1))
+            wait_for_builds()
+        self.assertEqual(a.current, 0)
+        self.assertFalse(next(p for p in world.zones[0].boundary if p.uid == gate_id).alive)
+        self.assertEqual(a.remaining_points(0), remaining)
+        targets = [p for p in world.zones[0].pieces if p.alive and p.key == "fence"]
+        for p in targets:
+            r.demolish(p)
+            if not a.missed:
+                break
+        self.assertEqual((a.missed, a.remaining_points(0), r.remaining), (set(), 0, paid_time))
+
+    def test_three_distinct_misses_end_both_arcade_modes(self):
+        for mode in ("timed", "destruction"):
+            r = self.race(mode)
+            a = r.arcade
+            for future in tuple(r.world.pending.values()):
+                future.result(timeout=5)
+            r.world.poll(0)
+            for n in range(3):
+                gate = next(p for p in r.world.zones[n].boundary if p.key.endswith("gate"))
+                r.world.remove(gate)
+                r.ram.x, r.ram.y = gate.x, gate.y + 1
+                a.advance(r, (gate.x, gate.y - 1))
+                if n < 2:
+                    a.advance(r, (gate.x, gate.y - 1))
+                    self.assertEqual(a.missed, set(range(n+1)))
+                    self.assertEqual(r.status, "running")
+            self.assertEqual((a.missed, r.status), ({0, 1, 2}, "quota"))
+            self.assertGreater(a.health, 0)
+
+    def test_late_forts_tar_and_quota_ceiling(self):
+        from ramraid.physics import Ram
+        a = self.race().arcade
+        self.assertFalse(plan(91, 19)["tar"])
+        z = make_zone(91, 40, self.c, self.k)
+        self.assertEqual(len(z.data["tar"]), 3)
+        self.assertGreater(sum(plan(91, n)["fort"] for n in range(40, 44)), 1)
+        a.world.zones[40] = z
+        x, y, rx, ry = z.data["tar"][0]
+        self.assertEqual(a.world.surface(x, y), "tar")
+        ram = Ram(x, y - ry * .9)
+        ram.vy = 18
+        for _ in range(1200):
+            surface = a.world.surface(ram.x, ram.y)
+            ram.step(Controls(1), surface, STEP)
+            if surface != "tar":
+                break
+            self.assertLessEqual(ram.speed, 1.851)
+        self.assertGreater(ram.y, y + ry)
+        self.assertNotEqual(surface, "tar")
+        self.assertEqual(a.quota(100_000), 3450)
+
     def test_hidden_cache_fittings_and_velocity_survive_on_the_spot(self):
         r = self.race()
         z = r.world.zones[0]

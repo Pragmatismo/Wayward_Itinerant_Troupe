@@ -1,6 +1,6 @@
 # Jim Damnd’s Battering Ram 2
 
-**Arcade Mode** is an endless raid through six kinds of country. **Timed** gives you 30 seconds to reach the first barrier. **Destruction** gives you as long as Jim’s carriage holds together. Both start with the stock ram and let you fit equipment while driving.
+**Arcade Mode** is an endless raid through six kinds of country. **Timed** gives you 30 seconds to reach the first barrier. **Destruction** lets you raid without a timer. Both arcade runs end if the ram breaks or you miss three district quotas. Both start with the stock ram and let you fit equipment while driving.
 
 **Queen’s Revenge** is the six-valley campaign. Each valley has five stages, a throne to smash and its own honour from the Queen. Gold, rank and workshop purchases carry between campaign runs.
 
@@ -44,9 +44,11 @@ On Windows, activate the environment with `.venv\Scripts\activate` and use `pyth
 | F9 / M | Restart the run / toggle sound |
 | F1 / F2 | Controls at the title or driving guide during a run / map editor outside campaign |
 
-A successful Hazzar shout gives two seconds of protection against spikes and blades. Enemy attacks still deal damage. Score 300 points from destruction within 1.75 seconds and the crew cheers, pushing straight ahead for a random half-second to a second and a half. This push is free and adds to your existing skid.
+A successful Hazzar shout flashes the Hazzar bar gold and gives half a second of protection against spikes and blades. Enemy attacks still deal damage. Score 300 points from destruction within 1.75 seconds and the crew shouts “FOR THE QUEEN!”, pushing straight ahead for a random half-second to a second and a half. This push is free and adds to your existing skid.
 
 ### Playing Arcade
+
+The number at the top right counts down the points still needed in your district. It starts at 450 in the first district, rises by 100 each gate and tops out at 3,450. Smashing targets and collecting spoils there brings the number down to **CLEAR**. Cross the gate short of the target and you carry a red X. You can turn back to earn the missing points in that district. Three outstanding crosses end the raid.
 
 Brass hexagons install a better head, shaft, bearer team or rider as soon as the carriage reaches them. The first roadside fitting hires a stone thrower. Ransack a barn or district storehouse and break its strongbox to uncover a second fitting. The visible carriage, its mass, pulling power and mounted weapons change during the run. Repeated fittings progress through the equipment for that slot. A pickup for a fully equipped slot pays a spare-parts bonus. Each fitting preserves or improves the ram’s existing capabilities, and its new part name appears between the two meters.
 
@@ -54,7 +56,7 @@ Round badges last for a few seconds. **Wild Gallop** gives a kick and doubles pu
 
 Look for diamond-shaped throwing-item badges on the cart road. A rock strikes one target, a bomb blasts nearby pieces, and a rocket travels furthest and hits hardest. Jim holds one shot. A stronger pickup leaves his old item on the road, and he rides past equal or weaker ones.
 
-Follow the cart road for the quickest gate or take the side road into a yard or castle for a bigger score. Every fourth district contains a citadel. Its throne lies beyond the gatehouses and defenders. Gold piles, treasury chests, masonry and thrones count towards the local arcade table. A smashed throne adds at least 2,400 points. Fireworks burst along the screen edges, several wall bays in that castle collapse, and Hazzar refills. The Queen grants one random permanent fitting for the rest of the run. Once all four categories are fully equipped, each further throne adds striking power or hull capacity. You can carry on driving through the salute. In Timed, crossing a broken boundary adds time, up to a 44-second reserve. Crossing a cleared gate twice pays once.
+Follow the cart road for the quickest gate or take the side road into a yard or castle for a bigger score. Every fourth district contains a citadel through district 20. Beyond that, citadels appear more often, with additional fortified gun yards and glossy tar pits beside the road. Pitch catches the wheels and slows the ram to a crawl until you steer clear. Late fortification strength roughly doubles every ten districts, until the extra masonry multiplier reaches 16×. Masonry then grows more gradually, while gates retain a 3× cap on the extra strength. Its throne lies beyond the gatehouses and defenders. Gold piles, treasury chests, masonry and thrones count towards the local arcade table. A smashed throne adds at least 2,400 points. Fireworks burst along the screen edges, several wall bays in that castle collapse, and Hazzar refills. The Queen grants one random permanent fitting for the rest of the run. Once all four categories are fully equipped, each further throne adds striking power or hull capacity. You can carry on driving through the salute. In Timed, crossing a broken boundary adds time, up to a 44-second reserve. Crossing a cleared gate twice pays once.
 
 **Timed** and **Destruction** have separate local high-score tables. The end screen gives your position across all completed runs, including positions outside the eight shown under **Settings → High scores**. Earlier entries take precedence on equal scores. A top-three finish earns a rosette and a short fanfare.
 
@@ -68,7 +70,7 @@ For a repeatable course, launch `python3 play.py --arcade timed --seed 6` or `py
 
 Each district is 112 metres wide and 160 metres long. A seed determines its road junctions, side roads, country, settlements, defended sites, loot and defenders. The road crossing at a boundary is shared by both districts. The generator reserves space for the stronghold, roadside defences and farms before scattering smaller props. Each region fields its own melee and ranged specialists, a manned lookout, a mantlet and a marked trap. Lone traps start on the verge. Later districts add crossfire, guarded approaches to valuables and more trap emplacements. The cart road always has a line past the traps. Castle detours follow the actual entrances and throne rooms of the six authored keep assemblies. The main road skirts each keep. Later districts muster more defenders and tougher walls, and their archers reload faster.
 
-The opening district is assembled before the first driving tick. A worker builds, paints and spatially indexes the next three districts, and decodes their scenery ahead of the camera. The driving thread collects finished districts without waiting on the builder. One district behind the current gate stays available for backing up. Older terrain, uncollected spoils and debris are discarded. The generator, streaming and renderer live in `ramraid/arcade_map.py`, `ramraid/arcade.py` and `ramraid/arcade_ground.py`.
+The opening district is assembled before the first driving tick. A worker builds, paints and spatially indexes the next three districts, and decodes their scenery ahead of the camera. The driving thread collects finished districts without waiting on the builder. If a district still has a red X, you can drive all the way back to it. Distant scenery is rebuilt from the seed, with broken walls, collected rewards and uncollected spoils remembered along the return route. The generator, streaming and renderer live in `ramraid/arcade_map.py`, `ramraid/arcade.py` and `ramraid/arcade_ground.py`.
 
 ### The ram workshop
 

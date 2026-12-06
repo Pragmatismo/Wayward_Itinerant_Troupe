@@ -73,7 +73,7 @@ def result(app):
     dst.blit(stamp, stamp.get_rect(midtop=(x, 327)))
     caption = (ordinal(rank) + " place") if rank else "Score save pending"
     label(dst, caption, (x, 382), 25, GOLD, "book", "center")
-    reason = "Time ran out" if r.status == "timeout" else "The ram broke"
+    reason = {"timeout": "Time ran out", "quota": "Three zone quotas missed"}.get(r.status, "The ram broke")
     label(dst,f"{reason}   ·   {r.arcade.cleared} gates   ·   {app.arcade_metres()} m", (x, 435), 18, MUTED, "book", "center")
     app.click_button((x - 205, 496, 199, 45), "Play again", app.replay)
     app.click_button((x + 7, 496, 199, 45), "High scores", lambda: app.open_scores(r.arcade.mode), False)

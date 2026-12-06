@@ -97,11 +97,15 @@ def bevel(rect):
     ]
 
 
-def gauge(dst, rect, fraction, color, caption, *, quarters=False, alarm=None):
+def gauge(dst, rect, fraction, color, caption, *, quarters=False, alarm=None, flash=0.0):
     """The critical pulse also reaches the rim so a nearly empty fill remains visible."""
     fraction = max(0, min(1, fraction))
     rim = (194, 173, 128) if alarm is None else pg.Color(110, 24, 48).lerp((255, 104, 91), alarm)
     trough = (42, 43, 50) if alarm is None else pg.Color(57, 30, 41).lerp((124, 35, 48), alarm)
+    if flash:
+        rim = pg.Color(rim).lerp((255, 246, 179), flash)
+        trough = pg.Color(trough).lerp((177, 113, 29), flash)
+        color = pg.Color(color).lerp((255, 209, 61), flash)
     pg.draw.polygon(dst, EDGE, bevel(rect.move(0, 2)))
     pg.draw.polygon(dst, EDGE, bevel(rect))
     pg.draw.polygon(dst, rim, bevel(rect.inflate(-4, -4)))

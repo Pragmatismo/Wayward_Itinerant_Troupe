@@ -98,6 +98,8 @@ def plan(seed, n):
     theme = theme_at(seed, n)
     beds, works, market, store, watch, family, guard, bow, grass, road, soil = COUNTRY[theme]
     district = 3 if n % 4 == 3 else (0 if n == 0 else rng.choice((0, 1, 2, 1)))
+    if n >= 20 and (n % 4 == 1 or (n >= 40 and n % 4 == 2)):
+        district = 3
     fort = district == 3
     side = rng.choice((-1, 1))
     pocket = 34 if side < 0 else WIDTH - 34
@@ -277,6 +279,43 @@ def plan(seed, n):
     if n >= 8:
         verge(defence.trap, 145, sign, 2.7, 2.2, 8)
 
+    tar = []
+    if n >= 20:
+        siege = dice(seed, n, "outer works")
+        tier = 1 + (n - 20) // 10
+        # Stagger the pools along opposite shoulders. The far wheel track stays open.
+        for j, y in enumerate((38, 89, 118)[:min(3, tier)]):
+            rx, ry = siege.uniform(3.7, 4.4), siege.uniform(2.6, 3.4)
+            flank = side if j % 2 == 0 else -side
+            x = lane(y) + flank * 3.9
+            tar.append((x, offset + y, rx, ry))
+            place("barrel", x + flank * (rx + 1), y + .8)
+            reserved.append((x, y, rx, ry))
+        # Small fortified gun yards watch the cart road between the castle detours.
+        wall = family + ("_curtain" if family in ("tithe", "ford") else "_wall")
+        built = 0
+        for y in (62, 105, 31, 125, 45):
+            if built >= min(3, tier):
+                break
+            for flank in (-side, side):
+                x = lane(y) + flank * 17
+                if not room(x, y, 8, 7):
+                    continue
+                patch(x, y, 14, 12)
+                for dx in (-4, 4):
+                    place(wall, x + dx, y - 5)
+                    place(wall, x + dx, y + 5)
+                place(wall, x, y + 5)
+                for dx in (-6, 6):
+                    for dy in (-2, 2):
+                        place(wall, x + dx, y + dy, 90)
+                place(theme + "_sentry_gallery", x + flank * 3, y + 1)
+                place(defence.melee, x, y - 4)
+                place("pay_chest", x - flank * 2, y + 2)
+                place(defence.trap, x + flank * 4, y - 7)
+                built += 1
+                break
+
     # Each settlement has a purpose: plots grow into workshops and then a trading street.
     for row, base_y in enumerate((13, 34, 55, 78, 101, 122, 141)):
         y = base_y + rng.randint(-3, 3)
@@ -305,7 +344,7 @@ def plan(seed, n):
     if theme == "harebell":
         water.append(dict(base=offset + 136, slope=0, wave=1.1, phase=7,
                           bridges=[lane(136)], ford=max(7, min(WIDTH - 7, lane(136) + side * 23))))
-    for j in range(2 + min(23, n * 2)):
+    for j in range(2 + min(23, n * 2) + min(20, max(0, n - 19) // 2)):
         y = rng.uniform(32, 141)
         x = max(4, min(WIDTH - 4, lane(y) + rng.choice((-1, 1)) * rng.uniform(4.5, 8)))
         ranged = j % max(2, 4-min(2,n//4)) == 1
@@ -341,4 +380,4 @@ def plan(seed, n):
     return dict(width=WIDTH, length=(n + 1) * SPAN, placements=pieces, roads=roads, fields=fields,
                 ground_patches=patches, streams=water, grass=grass, road_tint=road, soil_tint=soil,
                 theme=theme, name=rng.choice(NAMES[theme]) + " " + FORMS[district], number=n,
-                tokens=tokens, hidden=hidden, fence_ids=fence_ids, fort=fort, branch=branch_x)
+                tar=tar, tokens=tokens, hidden=hidden, fence_ids=fence_ids, fort=fort, branch=branch_x)

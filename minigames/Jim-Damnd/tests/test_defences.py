@@ -74,9 +74,9 @@ class DefenceTests(unittest.TestCase):
                 self.assertEqual(r.health,100)
                 break
 
-    def test_hazzar_guards_only_traps_for_two_seconds_after_a_successful_shout(self):
+    def test_hazzar_guards_only_traps_for_half_a_second_after_a_successful_shout(self):
         for key in ("harrow_spikes", "iron_saw_carousel"):
-            for elapsed, safe in ((0, True), (1.99, True), (2.0, False)):
+            for elapsed, safe in ((0, True), (.499, True), (.5, False)):
                 r = self.scene((key, 50, 25))
                 self.assertTrue(r.shout())
                 r.time += elapsed
@@ -108,7 +108,8 @@ class DefenceTests(unittest.TestCase):
         self.assertEqual(r.cheer_left, 0)
         for p in r.world.pieces[4:]:
             r.demolish(p)
-        self.assertEqual(r.events.count("hazzar"), 1)
+        self.assertEqual(r.events.count("for_the_queen"), 1)
+        self.assertNotIn("hazzar", r.events)
         self.assertTrue(.5 <= r.cheer_left <= 1.5)
         ordinary = self.scene(campaign=False)
         for run in (r, ordinary):

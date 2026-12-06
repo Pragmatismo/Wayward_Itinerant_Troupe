@@ -616,8 +616,8 @@ class App:
             ),
             (binding("boost"), "Jim shouts! Hold reverse for a backwards jolt or a wheel lock to pivot."),
             (binding("throw"), "Jim throws straight ahead. In Arcade, collect a rock, bomb or rocket first."),
-            ("APPLES & ALE", "Refill Hazzar. Each shout protects against traps for two seconds."),
-            ("CREW CHEER", "Smash enough in quick succession and the bearers surge forward."),
+            ("APPLES & ALE", "Refill Hazzar. Time a shout within half a second of hitting spikes or blades."),
+            ("CREW CHEER", "Smash enough in quick succession to hear “For the Queen!” and surge forward."),
             ("GOLD", "Collect the coins. Campaign gold goes home even on a failed run."),
             (
                 "BOOT / HORN / AEGIS",
@@ -629,13 +629,14 @@ class App:
             ),
             (
                 "ARCADE",
-                "Fit brass badges on the move. Timed gates add time. Gold scores points.",
+                "Score down to CLEAR before the gate. Three missed quotas end the raid.",
             ),
+            ("RED X", "Return to a missed zone and score there to erase its cross."),
             ("−  /  +", "Adjust the chase distance."),
             ("P  /  F9  /  M", "Pause, restart the run or toggle sound."),
         ]
         for i, (a, b) in enumerate(lines):
-            y = 145 + i * 32
+            y = 142 + i * 30
             label(self.canvas, a, (72, y), 16, GOLD)
             label(self.canvas, b, (290, y), 14, PAPER)
         self.click_button((70, 613, 240, 44), "ENTER   Back", self.back)

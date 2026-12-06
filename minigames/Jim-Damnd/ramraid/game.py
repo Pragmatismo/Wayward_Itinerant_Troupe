@@ -8,7 +8,7 @@ from .physics import Ram, Controls
 from .world import World, Piece
 from .throwing import THROWS, launch
 from .campaign import BOONS, Valley
-from .arcade import POWERS, STOCK, arcade_stats
+from .arcade import POWERS, STOCK, STRIDE, arcade_stats
 from .defence import Arrow, TRAPS, advance_missiles, melee_step, release
 from .equipment import BERTHS, Loadout, stats
 from .riders import Riders, DEFENDERS, PEOPLE
@@ -16,7 +16,7 @@ from .riders import Riders, DEFENDERS, PEOPLE
 STEP = 1 / 120
 CHEER_POINTS = 300
 CHEER_WINDOW = 1.75
-TRAP_GRACE = 2.0
+TRAP_GRACE = .5
 
 
 @dataclass
@@ -58,6 +58,7 @@ class Pickup:
     vx: float
     vy: float
     age: float = 0
+    zone: int | None = None
 
 
 @dataclass
@@ -222,7 +223,9 @@ class Race:
             del self.shards[:-190]
 
     def chip(self, p, source=None):
-        if p.hp < p.spec["strength_kj"] * 0.66 and not p.chipped and p.spec["fractures"]:
+        strength = (self.world.zones[p.uid // STRIDE].initial_hp[p.uid % STRIDE]
+                    if self.arcade else p.spec["strength_kj"])
+        if p.hp < strength * 0.66 and not p.chipped and p.spec["fractures"]:
             self.emit_shards(
                 p, range(max(1, len(self.atlas[p.key]["fragments"]) // 4)), source=source
             )
@@ -289,7 +292,7 @@ class Race:
             self.best_combo = max(self.best_combo, self.combo)
             self.last_smash = self.time
             points += min(self.combo - 1, 6) * 3
-        self.score += points
+        self.award(points, p.uid // STRIDE)
         self.count_destruction(points)
         if points >= 15 and not collapse:
             self.notes.append(Note(f"+{points}", p.x, p.y, 0.9, "score"))
@@ -303,6 +306,7 @@ class Race:
                         p.y + math.cos(angle) * 0.7,
                         math.sin(angle) * 2.1,
                         math.cos(angle) * 2.1,
+                        zone=p.uid // STRIDE,
                     )
                 )
         for roof in p.dependants:
@@ -546,14 +550,14 @@ class Race:
             if v.age > 0.11 and d < 1.9:
                 if v.kind == "coin":
                     if self.arcade:
-                        self.score += self.arcade.coin_points
+                        self.award(self.arcade.coin_points, v.zone)
                     else:
                         self.gold += 4
                         self.score += 25
                 else:
                     boost = {"ale": 12, "apple": 6, "grain": 8}[v.kind]
                     self.food += 1
-                    self.score += 8
+                    self.award(8, v.zone)
                     self.ram.stamina = min(100, self.ram.stamina + boost)
                     self.breath = min(2.8, self.breath + 0.4)
                 if not any(
@@ -588,6 +592,11 @@ class Race:
                 remaining.append(v)
         self.loot = remaining
 
+    def award(self, points, zone=None):
+        self.score += points
+        if self.arcade:
+            self.arcade.credit(self.arcade.current if zone is None else zone, points)
+
     def count_destruction(self, points):
         if points <= 0 or self.status != "running" or self.time < self.cheer_ready:
             return
@@ -599,8 +608,8 @@ class Race:
         self.smash_scores.clear()
         self.cheer_left = self.cheer_rng.uniform(.5, 1.5)
         self.cheer_ready = self.time + self.cheer_left + 2.0
-        self.events.append("hazzar")
-        self.notes.append(Note("HAZZAR!", self.ram.x, self.ram.y, 1.25, "loot"))
+        self.events.append("for_the_queen")
+        self.notes.append(Note("FOR THE QUEEN!", self.ram.x, self.ram.y, 1.25, "loot"))
         dx, dy = turn(0, -2.1, self.ram.angle)
         self.puff(self.ram.x + dx, self.ram.y + dy, "dust", 9, speed=2.8)
 
