@@ -34,6 +34,7 @@ class CampaignMenuTests(unittest.TestCase):
     @staticmethod
     def swipe(app, key):
         app.handle(pg.event.Event(pg.KEYDOWN, key=key, mod=0))
+        app.handle(pg.event.Event(pg.KEYUP, key=key, mod=0))
 
     @staticmethod
     def point(app, logical):
@@ -53,6 +54,8 @@ class CampaignMenuTests(unittest.TestCase):
         ):
             app = App(read_json(ROOT / "maps/outskirts.json"), window=(940, 520), mute=True)
             self.swipe(app, pg.K_v)
+            self.assertEqual(app.mode, "audience")
+            self.swipe(app, pg.K_RETURN)
             self.click(app, (575, 83))
             self.assertEqual(app.mode, "keep")
             with patch.object(armory, "medal", wraps=armory.medal) as icons:
@@ -140,6 +143,8 @@ class CampaignMenuTests(unittest.TestCase):
         ):
             app = App(read_json(ROOT / "maps/outskirts.json"), window=(900, 600), mute=True)
             self.swipe(app, pg.K_v)
+            self.assertEqual(app.mode, "audience")
+            self.swipe(app, pg.K_RETURN)
             visited = []
             for _ in range(len(VALLEYS) + 1):
                 visited.append(app.summit.selected)
@@ -167,6 +172,58 @@ class CampaignMenuTests(unittest.TestCase):
                 self.assertEqual(app.bench.medal_focus, key)
                 self.swipe(app, pg.K_RIGHT)
 
+    def test_audiences_follow_distinct_conquests_and_unlock_enemies(self):
+        from ramraid.campaign import VALLEYS
+
+        with tempfile.TemporaryDirectory() as d, patch.dict(
+            os.environ, {"RAMRAID_DATA": d, "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy"}
+        ):
+            app = App(read_json(ROOT / "maps/outskirts.json"), window=(900, 600), mute=True)
+            self.click(app, (423, 566))
+            self.assertIn("unlock", app.flash_msg)
+            self.swipe(app, pg.K_v)
+            self.assertEqual((app.mode, app.audience), ("audience", 0))
+            self.click(app, (820, 540))
+            # Win out of difficulty order and replay the first castle immediately.
+            order = [VALLEYS[2], VALLEYS[2], VALLEYS[0], VALLEYS[1], *VALLEYS[3:]]
+            visited = set()
+            for key in order:
+                already_won = key in visited
+                visited.add(key)
+                app.inspect_valley(key)
+                self.swipe(app, pg.K_RETURN)
+                r = app.race
+                v = r.valley
+                v.cleared = 4
+                for i, grade in enumerate((1, 2, 3, 4, 1)):
+                    r.award(v.thresholds(i)[grade - 1], i)
+                r.demolish(r.throne)
+                r.update_valley((r.ram.x, r.ram.y))
+                self.assertEqual(r.status, "finished")
+                r.gold = 100
+                app.end()
+                app.draw()
+                self.assertEqual(app.receipt, (90, 10) if already_won else (25, 75))
+                self.swipe(app, pg.K_RETURN)
+                if not already_won:
+                    self.assertEqual((app.mode, app.audience), ("audience", len(visited)))
+                    self.click(app, (820, 540))
+                self.assertEqual(app.mode, "campaign")
+                self.assertEqual(app.records[key].medals[:4], (1, 2, 3, 4))
+                self.assertEqual(app.enemies_unlocked, len(visited) == 6)
+            app.to_title()
+            self.click(app, (423, 566))
+            self.assertIn("coming soon", app.flash_msg)
+            reopened = App(app.original, window=(900, 600), mute=True)
+            self.assertTrue(reopened.enemies_unlocked)
+            reopened.open_campaign()
+            self.assertEqual(reopened.mode, "campaign")
+            reopened.settings.reset(reopened)
+            reopened.settings.reset(reopened)
+            self.assertFalse(reopened.enemies_unlocked)
+            reopened.open_campaign()
+            self.assertEqual((reopened.mode, reopened.audience), ("audience", 0))
+
     def test_gold_survives_real_pickup_retreat_replay_and_quit(self):
         click, swipe = self.click, self.swipe
         with tempfile.TemporaryDirectory() as d, patch.dict(
@@ -175,6 +232,8 @@ class CampaignMenuTests(unittest.TestCase):
             data = read_json(ROOT / "maps/outskirts.json")
             app = App(data, window=(900, 600), mute=True)
             click(app, (178, 566))  # Queen’s Revenge on the painted title.
+            self.assertEqual(app.mode, "audience")
+            self.click(app, (820, 540))
             self.assertEqual(app.mode, "campaign")
             click(app, (1052, 390))
             self.assertEqual(app.mode, "briefing")
@@ -202,7 +261,7 @@ class CampaignMenuTests(unittest.TestCase):
                 app.advance(0.04)
             self.assertEqual(app.mode, "results")
             swipe(app, pg.K_RETURN)
-            self.assertEqual(app.records["harebell"].gold, earned)
+            self.assertEqual(app.records["harebell"].gold, earned // 4)
             swipe(app, pg.K_h)
             self.assertEqual(app.mode, "keep")
             app.draw()
@@ -214,7 +273,7 @@ class CampaignMenuTests(unittest.TestCase):
             app.handle(pg.event.Event(pg.QUIT))
             reopened = App(data, window=(900, 600), mute=True)
             reopened.open_campaign()
-            self.assertEqual(reopened.records["harebell"].gold, earned)
+            self.assertEqual(reopened.records["harebell"].gold, earned // 4)
             self.assertFalse(reopened.records["harebell"].won)
 
 

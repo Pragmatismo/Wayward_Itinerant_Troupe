@@ -91,7 +91,7 @@ Each newly conquered valley earns Jim a promotion. Replaying valleys earns more 
 
 ### Riding the valleys
 
-Pick **Queen’s Revenge** on the title screen, or launch directly with `python3 play.py --campaign`. Choose any of the six gatehouses. The Crown Tithe and Harebell Ford suit the starting ram. Each gatehouse shows the valley’s difficulty, personal best and five stage boxes. A checked box records the furthest stage you have cleared on that route. Each new attempt starts at the bottom of the valley with full ram health.
+Pick **Queen’s Revenge** on the title screen, or launch directly with `python3 play.py --campaign`. Choose any of the six gatehouses. The Crown Tithe and Harebell Ford suit the starting ram. The Queen grants an audience on your first visit and again when you return to the summit after each new conquest. Each gatehouse shows your best destruction medal for each of its five stages. Bronze clears a stage. Silver, Gold and the orange Chrysanthemum crest reward more thorough raids. Existing stage ticks count as Bronze. Each new attempt starts at the bottom of the valley with full ram health.
 
 | Stage | The Crown Tithe · Weak | Harebell Ford · Modest |
 | --- | --- | --- |
@@ -110,9 +110,11 @@ Pick **Queen’s Revenge** on the title screen, or launch directly with `python3
 
 A continuous fence or wall marks each of the first four stage exits. Pick a spot anywhere across the valley, break a section and drive through the hole. Gate leaves on the cart road and side approaches generally take less work than masonry. Riders can open a gap ahead of you. The next clock starts and the stage tick appears when the carriage crosses the opening. Each breach carries forward up to three spare seconds. The fifth stage ends when the ram strikes and destroys the throne.
 
-Each castle has its own honour. The Golden Apple and Silver Horseshoe hang alongside the Bronze Antler, Iron Cog, Ember Star and Sable Rose. Each first conquest promotes Jim one rank. Taking all six castles earns the rank of Duke.
+Earn points in the stage where you smash an object or find its spoils. The upper-right counter shows the points needed for your next medal. Cross a broken boundary below Bronze and the stage earns a red cross. You can return and score there to erase it. Three outstanding crosses end the raid. Conquer a castle by earning at least Bronze in all five stages of the run and destroying its throne.
 
-Driving through a fence, house, gate or castle wall costs momentum. Hull damage comes from enemy arrows, crossbow bolts, fire arrows, an armed defender’s lunge, or contact with marked spikes and spinning blades. Watch for the charge direction on the ground. Intact walls can intercept shots, and smashing the support beneath a lookout dislodges its shooter. If health reaches zero or the bell rings, the carriage shatters and Jim, the four bearers and any hired riders run home. Every coin collected goes into the treasury, including coins from a loss, restart or abandoned run. Treasury, equipment, stage ticks, high scores and honours are saved in `campaign.sqlite3` alongside existing local saves.
+Each castle has its own honour. The Golden Apple and Silver Horseshoe hang alongside the Bronze Antler, Iron Cog, Ember Star and Sable Rose. Each first conquest promotes Jim one rank. Taking all six castles earns the rank of Duke and unlocks **Enemies** on the title screen. That campaign currently displays a coming-soon notice.
+
+Driving through a fence, house, gate or castle wall costs momentum. Hull damage comes from enemy arrows, crossbow bolts, fire arrows, an armed defender’s lunge, or contact with marked spikes and spinning blades. Watch for the charge direction on the ground. Intact walls can intercept shots, and smashing the support beneath a lookout dislodges its shooter. If health reaches zero or the bell rings, the carriage shatters and Jim, the four bearers and any hired riders run home. The treasury banks the gold left after tax, including on retreats and losses. The Queen takes 25% when you clear a new stage or conquer a new castle, 75% when you make no new progress, and 90% in a previously conquered valley. The treasury rounds the payout down to whole gold. Treasury, equipment, stage medals, high scores and honours are saved in `campaign.sqlite3` alongside existing local saves.
 
 | Roadside boon | Effect | Duration |
 | --- | --- | --- |

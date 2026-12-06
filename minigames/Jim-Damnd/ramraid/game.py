@@ -292,7 +292,8 @@ class Race:
             self.best_combo = max(self.best_combo, self.combo)
             self.last_smash = self.time
             points += min(self.combo - 1, 6) * 3
-        self.award(points, p.uid // STRIDE)
+        zone = self.valley.zone(p.y) if self.valley else p.uid // STRIDE
+        self.award(points, zone)
         self.count_destruction(points)
         if points >= 15 and not collapse:
             self.notes.append(Note(f"+{points}", p.x, p.y, 0.9, "score"))
@@ -306,7 +307,7 @@ class Race:
                         p.y + math.cos(angle) * 0.7,
                         math.sin(angle) * 2.1,
                         math.cos(angle) * 2.1,
-                        zone=p.uid // STRIDE,
+                        zone=zone,
                     )
                 )
         for roof in p.dependants:
@@ -553,7 +554,7 @@ class Race:
                         self.award(self.arcade.coin_points, v.zone)
                     else:
                         self.gold += 4
-                        self.score += 25
+                        self.award(25, v.zone)
                 else:
                     boost = {"ale": 12, "apple": 6, "grain": 8}[v.kind]
                     self.food += 1
@@ -594,6 +595,8 @@ class Race:
 
     def award(self, points, zone=None):
         self.score += points
+        if self.valley and self.valley.rated:
+            self.valley.points[self.valley.zone(self.ram.y) if zone is None else zone] += points
         if self.arcade:
             self.arcade.credit(self.arcade.current if zone is None else zone, points)
 
@@ -720,6 +723,13 @@ class Race:
             self.status = "timeout"
             self.events.append("end")
 
+    def campaign_medals(self):
+        valley = self.valley
+        completed = valley.cleared
+        if valley.in_keep and self.throne and not self.throne.alive:
+            completed = len(valley.stages)
+        return tuple((valley.grade(i) or -1) if i < completed else 0 for i in range(len(valley.stages)))
+
     def update_valley(self, start):
         v = self.valley
         if v.health <= 0 or self.remaining <= 1e-7:
@@ -727,7 +737,22 @@ class Race:
             if self.status == "timeout":
                 self.remaining = 0.0
             self.break_ram()
-        elif v.in_keep and self.throne and not self.throne.alive:
+            return
+        throne_down = v.in_keep and self.throne and not self.throne.alive
+        if v.cross(start, (self.ram.x, self.ram.y)):
+            v.cleared += 1
+            v.stage_at = self.time
+            self.remaining = v.stage["seconds"] + min(3.0, self.remaining)
+            self.score += 100
+            self.events.append("checkpoint")
+        elif not throne_down:
+            return
+
+        misses = self.campaign_medals().count(-1) if v.rated else 0
+        if misses >= 3:
+            self.status = "quota"
+            self.break_ram()
+        elif throne_down and misses == 0:
             v.cleared = len(v.stages)
             self.status = "finished"
             self.time_bonus = int(self.remaining * 12)
@@ -736,12 +761,6 @@ class Race:
             self.arrows.clear()
             self.riders.shots.clear()
             self.throws.clear()
-        elif v.cross(start, (self.ram.x, self.ram.y)):
-            v.cleared += 1
-            v.stage_at = self.time
-            self.remaining = v.stage["seconds"] + min(3.0, self.remaining)
-            self.score += 100
-            self.events.append("checkpoint")
 
     def break_ram(self):
         r = self.ram

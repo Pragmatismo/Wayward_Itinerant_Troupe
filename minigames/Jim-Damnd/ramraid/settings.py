@@ -160,7 +160,7 @@ class Folio:
             return
         app.pending.clear()
         app.run_token = None
-        app.saved_mark = None
+        app.receipt = None
         app.records = {}
         app.sync_outfit()
         app.summit.selected = next(iter(app.valleys))

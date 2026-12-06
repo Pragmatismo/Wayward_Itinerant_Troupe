@@ -105,10 +105,13 @@ class App:
         self.treasury = Treasury(folder() / "campaign.sqlite3")
         self.records = {}
         self.run_token = None
-        self.saved_mark = None
         self.pending = {}
         self.first_conquest = False
         self.retry_save_at = 0
+        self.audience = None
+        self.audience_image = None
+        self.receipt = None
+        self.sync_outfit()
 
     def toast(self, msg):
         self.flash_msg = msg
@@ -117,6 +120,7 @@ class App:
     def sync_outfit(self):
         try:
             self.outfit = self.treasury.outfit()
+            self.records = self.treasury.read()
         except (OSError, sqlite3.Error):
             self.toast("The workshop ledger could not be read.")
 
@@ -127,16 +131,27 @@ class App:
 
     def open_campaign(self):
         self.dispose_arcade()
-        self.bank_run(final=True)
+        self.bank_run()
         self.flush_records()
         try:
-            self.records = self.treasury.read()
             self.sync_outfit()
+            self.audience = self.treasury.next_audience()
+            if self.audience is not None:
+                self.audience_image = pg.image.load(str(ASSETS / "audiences" / f"{self.audience}.webp")).convert_alpha()
         except (OSError, sqlite3.Error):
             self.toast("Campaign records could not be read.")
         self.run_token = None
-        self.mode = "campaign"
+        self.mode = "audience" if self.audience is not None else "campaign"
         self.acc = 0.0
+
+    def dismiss_audience(self):
+        try:
+            self.treasury.dismiss(self.audience)
+        except (OSError, sqlite3.Error):
+            self.toast("The royal audience could not be saved.")
+            return
+        self.audience = None
+        self.open_campaign()
 
     def inspect_valley(self, key):
         if key == "home":
@@ -160,7 +175,9 @@ class App:
     def flush_records(self):
         for token, (key, record) in list(self.pending.items()):
             try:
-                self.treasury.save(token, key, record)
+                receipt = self.treasury.save(token, key, record)
+                if token == self.run_token:
+                    self.receipt = receipt
             except (OSError, sqlite3.Error):
                 self.retry_save_at = pg.time.get_ticks() + 2500
                 self.toast("Treasury save pending. Check the save folder is writable.")
@@ -168,25 +185,22 @@ class App:
             else:
                 del self.pending[token]
 
-    def bank_run(self, final=False):
-        if not self.run_token or not self.race:
+    def bank_run(self):
+        if not self.run_token or not self.race or self.receipt is not None:
             return
-        r = self.race
-        mark = (r.gold, r.valley.cleared, r.status)
-        if final or mark != self.saved_mark:
-            self.pending[self.run_token] = (
-                r.valley.rules["id"],
-                Record(r.gold, r.valley.cleared, r.status == "finished", r.score),
-            )
-            self.saved_mark = mark
-        if self.pending and (final or pg.time.get_ticks() >= self.retry_save_at):
-            self.flush_records()
+        race = self.race
+        medals = race.campaign_medals()
+        self.pending[self.run_token] = (
+            race.valley.rules["id"],
+            Record(race.gold, sum(grade > 0 for grade in medals), race.status == "finished", race.score, medals),
+        )
+        self.flush_records()
 
     def start(self, data, testing=False, campaign=False):
         self.dispose_arcade()
-        self.bank_run(final=True)
+        self.bank_run()
         self.run_token = uuid.uuid4().hex if campaign else None
-        self.saved_mark = (0, 0, "running")
+        self.receipt = None
         self.first_conquest = False
         self.active = data
         self.testing = testing
@@ -200,6 +214,8 @@ class App:
             loadout=self.outfit.loadout if campaign else None,
             cheer_seed=secrets.randbits(56),
         )
+        if campaign:
+            self.race.valley.rated = True
         self.cam = Camera(*data["spawn"])
         self.mode = "race"
         self.acc = 0.0
@@ -215,7 +231,7 @@ class App:
             self.race.world.close()
 
     def to_title(self):
-        self.bank_run(final=True)
+        self.bank_run()
         self.dispose_arcade()
         self.run_token = None
         self.testing = False
@@ -228,6 +244,10 @@ class App:
         self.settings.mode = mode
         self.settings.open(self, 3)
 
+    @property
+    def enemies_unlocked(self):
+        return all(self.records.get(key, Record()).won for key in VALLEYS)
+
     def title_action(self, index):
         self.title_focus = index
         if index < 2:
@@ -235,12 +255,14 @@ class App:
         elif index == 2:
             self.open_campaign()
         elif index == 3:
+            self.toast("Enemies — coming soon" if self.enemies_unlocked else "Conquer all six valleys to unlock Enemies.")
+        elif index == 4:
             self.workshop()
         else:
             self.settings.open(self)
 
     def start_arcade(self, mode, seed=None):
-        self.bank_run(final=True)
+        self.bank_run()
         self.dispose_arcade()
         self.run_token = None
         self.arcade_token = uuid.uuid4().hex
@@ -312,12 +334,8 @@ class App:
                 self.play_chime("finish")
             return
         if self.run_token:
-            self.bank_run(final=True)
-            try:
-                self.records = self.treasury.read()
-                self.sync_outfit()
-            except (OSError, sqlite3.Error):
-                self.toast("Campaign records could not be read.")
+            self.bank_run()
+            self.sync_outfit()
             self.archive_notice = "Campaign treasury"
             return
         if self.testing:
@@ -407,7 +425,7 @@ class App:
         if event.type == pg.QUIT:
             self.bank_arcade()
             self.dispose_arcade()
-            self.bank_run(final=True)
+            self.bank_run()
             self.alive = False
             return
         if event.type == getattr(pg, "WINDOWFOCUSLOST", -1):
@@ -446,6 +464,10 @@ class App:
         # Read the modifiers at the instant of Jim's shout.
         repeated = k in self.held_keys or getattr(event, "repeat", False)
         self.held_keys.add(k)
+        if self.mode == "audience":
+            if not repeated and k in (pg.K_RETURN, pg.K_SPACE, pg.K_ESCAPE):
+                self.dismiss_audience()
+            return
         if self.mode == "settings":
             self.settings.key(self, k)
             return
@@ -557,6 +579,8 @@ class App:
 
     def advance(self, dt, ctl=None):
         self.audio.music.update()
+        if self.pending and pg.time.get_ticks() >= self.retry_save_at:
+            self.flush_records()
         if self.score_queue and pg.time.get_ticks() >= self.score_retry:
             self.flush_scores()
         if self.mode == "editor":
@@ -582,7 +606,6 @@ class App:
             self.cam.shake = min(2.3, self.cam.shake + 0.6)
         self.audio.race(self.race)
         self.cam.follow(self.race.ram, dt)
-        self.bank_run()
         if self.race.status != "running":
             self.bank_arcade()
             if self.race.valley or self.race.arcade or self.race.status == "wrecked":
@@ -618,7 +641,7 @@ class App:
             (binding("throw"), "Jim throws straight ahead. In Arcade, collect a rock, bomb or rocket first."),
             ("APPLES & ALE", "Refill Hazzar. Time a shout within half a second of hitting spikes or blades."),
             ("CREW CHEER", "Smash enough in quick succession to hear “For the Queen!” and surge forward."),
-            ("GOLD", "Collect the coins. Campaign gold goes home even on a failed run."),
+            ("GOLD", "Campaign gold goes home after the Queen takes her tax."),
             (
                 "BOOT / HORN / AEGIS",
                 "Temporary speed, impact strength or protection. Ride over the plinth.",
@@ -628,8 +651,8 @@ class App:
                 "Defenders and marked traps hurt the ram. Ordinary walls cost speed.",
             ),
             (
-                "ARCADE",
-                "Score down to CLEAR before the gate. Three missed quotas end the raid.",
+                "ZONE QUOTAS",
+                "Earn Bronze in each campaign stage or CLEAR in Arcade. Three misses end the run.",
             ),
             ("RED X", "Return to a missed zone and score there to erase its cross."),
             ("−  /  +", "Adjust the chase distance."),
@@ -746,16 +769,16 @@ class App:
         headline = (
             (v.stage["name"] + " has fallen")
             if won
-            else ("The crew missed the bell" if r.status == "timeout" else "The carriage gave out")
+            else {"quota": "Three missed destruction quotas", "timeout": "The crew missed the bell"}.get(r.status, "The carriage gave out")
         )
         label(dst, headline, (x, 198), 16, GOLD if won else PINK, align="center")
-        checks(dst, x, 238, v.cleared, 18)
+        checks(dst, x, 238, r.campaign_medals() if v.rated else v.cleared, 18)
         for i, (title, value) in enumerate(
             [
                 ("Valley", r.data["name"]),
                 ("Score", f"{r.score:,}"),
-                ("Gold brought home", f"{r.gold} G"),
-                ("Stages cleared", f"{v.cleared} of 5"),
+                ("Gold after tax", f"{self.receipt[1]} G  ({self.receipt[0]}% of {r.gold} G taxed)" if self.receipt else f"{r.gold} G"),
+                ("Stages cleared", f"{sum(g > 0 for g in r.campaign_medals()) if v.rated else v.cleared} of 5"),
             ]
         ):
             label(dst, title, (x - 195, 289 + 26 * i), 14, MUTED)
@@ -795,6 +818,12 @@ class App:
             self.draw_title()
         elif self.mode == "settings":
             self.settings.draw(self)
+        elif self.mode == "audience":
+            self.summit.draw(self)
+            self.buttons.clear()
+            rect = self.audience_image.get_rect(center=(WIDTH//2, HEIGHT//2))
+            self.canvas.blit(self.audience_image, rect)
+            self.buttons.append((pg.Rect(rect.x+rect.w*.52, rect.y+rect.h*.78, rect.w*.46, rect.h*.20), self.dismiss_audience))
         elif self.mode == "campaign":
             self.summit.draw(self)
         elif self.mode == "briefing":
@@ -898,5 +927,5 @@ def main():
         app.bank_arcade()
         app.flush_scores()
         app.dispose_arcade()
-        app.bank_run(final=True)
+        app.bank_run()
         pg.quit()

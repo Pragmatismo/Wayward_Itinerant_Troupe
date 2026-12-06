@@ -9,6 +9,7 @@ CHOICES = (
     ("Timed", (50, 453, 121, 41)),
     ("Destruction", (181, 453, 160, 41)),
     ("Queen’s Revenge", (52, 546, 259, 41)),
+    ("Enemies", (323, 546, 231, 41)),
     ("Map editor", (30, 603, 194, 38)),
     ("Settings", (30, 650, 194, 38)),
 )
@@ -26,6 +27,8 @@ def title(app):
         plate(dst, r, (68, 55, 64) if active else (41, 45, 52), (255, 206, 113) if active else (177, 145, 106))
         if active:
             pg.draw.polygon(dst, GOLD, [(r.x + 10, r.centery - 4), (r.x + 15, r.centery), (r.x + 10, r.centery + 4)])
+        if name == "Enemies" and not app.enemies_unlocked:
+            name = "Enemies · Locked"
         label(dst, name, (r.centerx + 2, r.centery - 13), 20, PAPER, "book", "center")
         app.buttons.append((r, lambda i=i: app.title_action(i)))
 

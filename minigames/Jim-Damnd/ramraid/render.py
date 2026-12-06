@@ -691,6 +691,21 @@ class Renderer:
                 cross = hud_text("X", round(29 * self.text_scale), "book", (255, 72, 70), 3)
                 dst.blit(cross, cross.get_rect(topright=(WIDTH - 20 - i * cross.get_width(),
                                                          16 + quota.get_height())))
+        if race.valley and race.valley.rated:
+            v = race.valley
+            zone = v.zone(race.ram.y)
+            tier = v.grade(zone)
+            names = ("Fail", "Bronze", "Silver", "Gold", "Chrysanthemum")
+            name = hud_text(names[tier], round(23*self.text_scale), "book", GOLD)
+            dst.blit(name, name.get_rect(topright=(WIDTH-20, 14)))
+            if tier < 4:
+                gap = v.thresholds(zone)[tier] - v.points[zone]
+                hint = hud_text(f"{gap} to {names[tier+1]}", round(16*self.text_scale))
+                dst.blit(hint, hint.get_rect(topright=(WIDTH-20, 19+name.get_height())))
+            missed = race.campaign_medals().count(-1)
+            if missed:
+                cross = hud_text("X" * missed, 20, "book", PINK)
+                dst.blit(cross, cross.get_rect(topright=(WIDTH-20, 66)))
         progress = race.valley or race.arcade
         health = race.health / race.rig.hull
         tint, alarm = hud_art.health_style(health, race.time + race.aftermath)

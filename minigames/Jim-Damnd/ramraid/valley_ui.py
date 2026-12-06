@@ -1,5 +1,6 @@
 """Draw live stone plaques into the painted summit map and its campaign briefing."""
 
+import math
 import pygame as pg
 from .common import ASSETS, WIDTH, HEIGHT
 from .campaign import Record, RANKS
@@ -54,24 +55,34 @@ def pennants(dst, rect, color=(144, 68, 60)):
         pg.draw.line(dst, GOLD, (x - 6, y), (x + 6, y), 2)
 
 
-def checks(dst, cx, y, n, size=11):
-    x = cx - (size * 5 + 4 * 4) // 2
-    for i in range(5):
+def checks(dst, cx, y, grades, size=13):
+    if isinstance(grades, int):
+        grades = [int(i < grades) for i in range(5)]
+    x = cx - (size * 5 + 16) // 2
+    metals = ((187, 112, 65), (195, 209, 217), (251, 197, 66))
+    for i, grade in enumerate(grades):
         rect = pg.Rect(x + i * (size + 4), y, size, size)
-        pg.draw.rect(dst, (45, 45, 40), rect)
-        pg.draw.rect(dst, GREEN if i < n else (148, 132, 101), rect, 1)
-        if i < n:
-            pg.draw.lines(
-                dst,
-                (181, 232, 141),
-                False,
-                [
-                    (rect.x + round(size * 0.18), rect.y + round(size * 0.51)),
-                    (rect.x + round(size * 0.40), rect.y + round(size * 0.75)),
-                    (rect.x + round(size * 0.84), rect.y + round(size * 0.20)),
-                ],
-                2,
-            )
+        if grade < 0:
+            r = rect.inflate(-2, -2)
+            pg.draw.line(dst, (225,91,76), r.topleft, r.bottomright, 2)
+            pg.draw.line(dst, (225,91,76), r.topright, r.bottomleft, 2)
+        elif not grade:
+            pg.draw.rect(dst, (45, 45, 40), rect)
+            pg.draw.rect(dst, (148, 132, 101), rect, 1)
+        elif grade == 4:
+            for petals, radius, ink in ((12, .48, (147,44,31)), (11,.38,(235,91,32)), (9,.26,(255,155,42))):
+                ring = []
+                for j in range(2 * petals):
+                    a = j * math.pi / petals + radius
+                    r = size * radius * (.64 if j % 2 else 1)
+                    ring.append((rect.centerx + r*math.cos(a), rect.centery + r*math.sin(a)))
+                pg.draw.polygon(dst, ink, ring)
+            pg.draw.circle(dst, (255,188,66), rect.center, max(1,size//8))
+        else:
+            pg.draw.polygon(dst, (126,49,54), (rect.bottomleft, rect.midtop, rect.bottomright))
+            pg.draw.circle(dst, metals[grade-1], rect.center, size//2-1)
+            pg.draw.circle(dst, (97,74,54), rect.center, max(2,size//3), 1)
+            pg.draw.circle(dst, (255,232,180), (rect.centerx-1,rect.centery-2), 1)
 
 
 def honour_icon(dst, assets, key, x, y, earned=True):
@@ -113,7 +124,7 @@ class SummitMap:
             label(
                 dst, f'{c["power"]} · Best {rec.best:,}', (x, rect.y + 27), 12, GOLD, align="center"
             )
-            checks(dst, x, rect.y + 46, rec.stages)
+            checks(dst, x, rect.y + 46, rec.medals or rec.stages)
             if rec.won:
                 pg.draw.circle(dst, GOLD, (rect.right - 18, rect.y + 50), 5)
                 pg.draw.circle(dst, (111, 79, 38), (rect.right - 18, rect.y + 50), 3, 1)
@@ -181,6 +192,6 @@ class SummitMap:
         label(dst, f"{rec.best:,}", (x, y + 209), 30, GOLD, "serif")
         check_x = box.right - 200
         label(dst, "Stages", (check_x, y + 181), 15, MUTED)
-        checks(dst, check_x + 68, y + 216, rec.stages, 24)
+        checks(dst, check_x + 68, y + 216, rec.medals or rec.stages, 24)
         app.click_button((x, 534, 278, 43), "Enter   Ride out", app.launch_valley)
         app.click_button((box.right - 215, 534, 175, 43), "Esc   Back", app.back, False)
