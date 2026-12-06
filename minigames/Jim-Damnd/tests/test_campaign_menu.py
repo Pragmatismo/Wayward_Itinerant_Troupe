@@ -194,9 +194,9 @@ class CampaignMenuTests(unittest.TestCase):
                 self.swipe(app, pg.K_RETURN)
                 r = app.race
                 v = r.valley
-                v.cleared = 4
                 for i, grade in enumerate((1, 2, 3, 4, 1)):
-                    r.award(v.thresholds(i)[grade - 1], i)
+                    r.award(v.thresholds(i)[grade - 1], i, destruction=True)
+                v.cleared = 4
                 r.demolish(r.throne)
                 r.update_valley((r.ram.x, r.ram.y))
                 self.assertEqual(r.status, "finished")

@@ -31,6 +31,15 @@ SURFACES = {
 }
 
 
+def bank_width(course_width):
+    return min(12.0, course_width * 0.18)
+
+
+def bank_height(depth):
+    """Compressed display height in metres, measured outwards from the valley floor."""
+    return 0.037 * depth * depth
+
+
 class Ram:
     def __init__(self, x, y, mass=1080.0, drive_force=4500.0, cadence_limit=15.8):
         self.x = x
@@ -47,6 +56,8 @@ class Ram:
         self.surface = "road"
         self.stride = 0.0
         self.odometer = 0.0
+        self.bank_width = 0.0
+        self.course_width = 0.0
 
     @property
     def speed(self):
@@ -87,6 +98,11 @@ class Ram:
         self.steer += (steer_target - self.steer) * (1 - math.exp(-5.6 * dt))
         sa, ca = math.sin(self.angle), math.cos(self.angle)
         grip, rolling = SURFACES[surface]
+        side = -1 if self.x < self.course_width / 2 else 1
+        depth = self.bank_width - min(self.x, self.course_width - self.x) if self.bank_width else 0
+        bank = min(1.0, max(0.0, depth) * 1.3)
+        if surface == "tar":
+            bank = 0.0
         drive = (
             ctl.push
             * self.drive_force
@@ -99,6 +115,39 @@ class Ram:
             drive = 5500 * self.reverse_assist
         fx, fy = drive * sa, drive * ca
         torque = lock_turn * drive * 0.80
+        if bank:
+            # Only the cross-valley component climbs. The curved lip stores energy
+            # progressively faster near the edge, leaving travel along the valley free.
+            gravity = depth * (3.2 + 0.095 * depth * depth)
+            if ctl.push > 0:
+                # Runners ease off while climbing and avoid pushing against a rollback.
+                alignment = max(0.0, fwd / max(0.1, speed))
+                exertion = 1 - bank * (1 - 0.52 * alignment)
+                fx *= exertion
+                fy *= exertion
+            downhill = max(0.0, -side * self.vx)
+            if ctl.push > 0 and downhill:
+                # Work done by the runners in the direction of travel on the return.
+                effort = ctl.push * min(1.0, downhill / 2) * self.drive_force / self.mass
+                taper = max(0.0, 1 - speed / (self.cadence_limit * haste * 1.65))
+                if speed > 0.01:
+                    assist = self.mass * effort * taper * bank * 1.25
+                    fx += assist * self.vx / speed
+                    fy += assist * self.vy / speed
+            fx -= side * gravity * self.mass
+            # At the crest the crew lets the nose follow the carve. Q/E and
+            # deliberate steering take over from this assistance.
+            if not (ctl.left_lock or ctl.right_lock) and ctl.push >= 0:
+                # Look a fraction of a second down the curve so a square-on
+                # approach starts to pivot as its uphill velocity runs out.
+                heading = math.atan2(self.vx - side * gravity * 0.34, self.vy)
+                error = (heading - self.angle + math.pi) % math.tau - math.pi
+                turn = max(-2.4, min(2.4, error * 4))
+                torque += self.inertia * (turn - self.yaw) * 9 * bank * (1 - abs(ctl.steer))
+            # A banked wheel can slide down the face without scrubbing away the
+            # energy of the climb. Keep steer and lock authority while sliding.
+            grip *= 1 - bank * (0.92 - 0.45 * max(abs(ctl.steer), abs(lock_turn)))
+            rolling *= 1 - 0.86 * bank
         slip_max = 0.0
         locks = int(ctl.left_lock) + int(ctl.right_lock)
         for lateral_offset, locked in [
@@ -132,7 +181,7 @@ class Ram:
             fy += ty
             torque += (wy - self.y) * tx - (wx - self.x) * ty
         if speed > 0.001:
-            drag = rolling * self.mass * 9.81 + 3.0 * speed * speed + (900 if ctl.skid else 0)
+            drag = rolling * self.mass * 9.81 + 3.0 * speed * speed * (1 - .85 * bank) + (900 if ctl.skid else 0)
             drag = min(drag, self.mass * speed / dt)
             fx -= self.vx / speed * drag
             fy -= self.vy / speed * drag

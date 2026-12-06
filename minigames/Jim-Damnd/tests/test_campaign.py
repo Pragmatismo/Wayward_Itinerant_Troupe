@@ -60,34 +60,25 @@ class CampaignTests(unittest.TestCase):
             data["placements"] = placements
         return Race(data, self.catalog, self.kits, self.atlas)
 
-    def test_campaign_regrades_backtracked_destruction_and_counts_final_miss(self):
+    def test_campaign_freezes_medals_at_the_gate_and_throne_wins_after_misses(self):
         race = self.create()
-        valley = race.valley
-        valley.rated = True
-        valley.cleared = 4
-        first, second = (valley.thresholds(i)[0] for i in range(2))
-        race.award(first, 0)
-        race.award(second, 1)
-        self.assertEqual(race.campaign_medals(), (1, 1, -1, -1, 0))
-        # The throne can fall while an earlier zone still needs points.
+        v = race.valley
+        v.rated = True
+        for i, expected in enumerate((2, 1, 1, 1)):
+            x, y = v.stage["target"]
+            for piece in v.barriers[i]:
+                if abs(piece.x - x) <= 2:
+                    race.world.remove(piece)
+            if i == 0:
+                race.award(v.thresholds(0)[1], 0, destruction=True)
+            race.ram.x, race.ram.y = x, y + 1
+            race.update_valley((x, y - 1))
+            self.assertEqual((race.multiplier, race.status), (expected, "running"))
+            race.award(v.thresholds(i)[3], i, destruction=True)
         race.demolish(race.throne)
-        race.update_valley((race.ram.x, race.ram.y))
-        self.assertEqual(race.status, "running")
-        race.award(valley.thresholds(2)[2], 2)
-        race.award(valley.thresholds(3)[3], 3)
         race.update_valley((race.ram.x, race.ram.y))
         self.assertEqual(race.status, "finished")
-        self.assertEqual(race.campaign_medals()[2:4], (3, 4))
-
-        race = self.create()
-        race.valley.rated = True
-        race.valley.cleared = 4
-        race.award(first, 0)
-        race.award(second, 1)
-        race.demolish(race.throne)
-        race.valley.points[4] = 0
-        race.update_valley((race.ram.x, race.ram.y))
-        self.assertEqual(race.status, "quota")
+        self.assertEqual(race.campaign_medals()[:4], (2, -1, -1, -1))
 
     def test_settlement_preserves_old_ticks_taxes_once_and_keeps_best_medals(self):
         from ramraid.campaign import Treasury, Record
@@ -95,15 +86,15 @@ class CampaignTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             ledger = Treasury(Path(directory) / "campaign.sqlite3")
             ledger.save("old", "crown", Record(100, 2, False, 500))
-            replay = Record(101, 2, False, 700, (2, 1, -1, 0, 0))
+            replay = Record(101, 2, False, 700, (2, 1, 0, 0, 0))
             self.assertEqual(ledger.save("replay", "crown", replay), (75, 25))
             self.assertEqual(ledger.save("replay", "crown", replay), (75, 25))
-            self.assertEqual(ledger.read()["crown"].medals, (2, 1, -1, 0, 0))
-            new = Record(101, 1, False, 400, (-1, -1, 4, 0, 0))
+            self.assertEqual(ledger.read()["crown"].medals, (2, 1, 0, 0, 0))
+            new = Record(101, 3, False, 400, (-1, -1, -1, 0, 0))
             self.assertEqual(ledger.save("new", "crown", new), (25, 75))
             record = ledger.read()["crown"]
             self.assertEqual((record.gold, record.best, record.stages, record.medals),
-                             (200, 700, 3, (2, 1, 4, 0, 0)))
+                             (200, 700, 3, (2, 1, -1, 0, 0)))
 
     def test_stock_ram_clears_both_valleys_with_and_without_boons(self):
         for key in ["crown", "harebell"]:

@@ -64,7 +64,7 @@ class FrontierTests(unittest.TestCase):
                     r = self.scene(key, empty=True)
                     center, y = r.valley.stage["target"]
                     x = {"west": 1.6, "road": center, "east": r.data["width"] - 1.6}[approach]
-                    r.ram.x, r.ram.y, r.ram.vy = x, y - 12, 14
+                    r.ram.x, r.ram.y, r.ram.vy = x, y - (12 if approach == "road" else 4.5), 14
                     row = r.world.barriers[0]
                     self.assertFalse(r.valley.cross((x, y - 1), (x, y + 1)))
                     first_hit = False

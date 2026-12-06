@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from collections import deque
 import math, random
 from .common import ASSETS, read_json, turn
-from .physics import Ram, Controls
+from .physics import bank_width, Ram, Controls
 from .world import World, Piece
 from .throwing import THROWS, launch
 from .campaign import BOONS, Valley
@@ -109,6 +109,9 @@ class Race:
         self.rig = arcade_stats(self.loadout) if arcade else stats(self.loadout)
         self.course_health = float(self.rig.hull)
         self.ram = Ram(*data["spawn"], self.rig.mass, self.rig.drive, self.rig.cadence_limit)
+        if arcade or "campaign" in data:
+            self.ram.course_width = data["width"]
+            self.ram.bank_width = bank_width(data["width"])
         if arcade:
             arcade.health = float(self.rig.hull)
             self.ram.reverse_assist = self.rig.drive / STOCK.drive
@@ -125,6 +128,7 @@ class Race:
         self.rng = random.Random(2301)
         self.time = 0.0
         self.remaining = float(data["seconds"])
+        self.multiplier = 1
         self.score = self.gold = self.food = self.broken = self.threats = 0
         self.status = "running"
         self.time_bonus = 0
@@ -293,10 +297,10 @@ class Race:
             self.last_smash = self.time
             points += min(self.combo - 1, 6) * 3
         zone = self.valley.zone(p.y) if self.valley else p.uid // STRIDE
-        self.award(points, zone)
+        scored = self.award(points, zone, destruction=True)
         self.count_destruction(points)
         if points >= 15 and not collapse:
-            self.notes.append(Note(f"+{points}", p.x, p.y, 0.9, "score"))
+            self.notes.append(Note(f"+{scored}", p.x, p.y, 0.9, "score"))
         for kind, amount in p.spec.get("drops", {}).items():
             for _ in range(amount):
                 angle = self.rng.random() * math.tau
@@ -377,10 +381,12 @@ class Race:
             correction = min(0.75, max(0, depth - 0.003) * 0.95)
             r.x += nx * correction
             r.y += ny * correction
-        # Soft boundary bank ends at a solid map edge.
+        # The lip catches exceptional impulses that carry the axle to the outer
+        # boundary. Ordinary turns reverse on the curved face before this point.
         half = 1.6
         if r.x < half or r.x > self.data["width"] - half:
-            r.vx *= -0.16 if (r.x < half) == (r.vx < 0) else 1
+            if (r.x < half and r.vx < 0) or (r.x > self.data["width"] - half and r.vx > 0):
+                r.vx *= -0.96 if r.bank_width else -0.16
             r.x = max(half, min(self.data["width"] - half, r.x))
         rear = self.world.low + half if self.arcade else half
         if r.y < rear or r.y > self.data["length"] - half:
@@ -593,12 +599,19 @@ class Race:
                 remaining.append(v)
         self.loot = remaining
 
-    def award(self, points, zone=None):
-        self.score += points
-        if self.valley and self.valley.rated:
-            self.valley.points[self.valley.zone(self.ram.y) if zone is None else zone] += points
-        if self.arcade:
+    def award(self, points, zone=None, *, destruction=False):
+        if destruction and self.valley and self.valley.rated:
+            zone = self.valley.zone(self.ram.y) if zone is None else zone
+            if zone >= self.valley.cleared:
+                self.valley.points[zone] += points
+        elif destruction and self.arcade:
             self.arcade.credit(self.arcade.current if zone is None else zone, points)
+        scored = points * self.multiplier
+        self.score += scored
+        return scored
+
+    def settle_zone(self, qualified):
+        self.multiplier = self.multiplier + 1 if qualified else 1
 
     def count_destruction(self, points):
         if points <= 0 or self.status != "running" or self.time < self.cheer_ready:
@@ -726,8 +739,6 @@ class Race:
     def campaign_medals(self):
         valley = self.valley
         completed = valley.cleared
-        if valley.in_keep and self.throne and not self.throne.alive:
-            completed = len(valley.stages)
         return tuple((valley.grade(i) or -1) if i < completed else 0 for i in range(len(valley.stages)))
 
     def update_valley(self, start):
@@ -738,21 +749,17 @@ class Race:
                 self.remaining = 0.0
             self.break_ram()
             return
-        throne_down = v.in_keep and self.throne and not self.throne.alive
         if v.cross(start, (self.ram.x, self.ram.y)):
+            if v.rated:
+                self.settle_zone(v.grade(v.cleared) > 0)
             v.cleared += 1
             v.stage_at = self.time
             self.remaining = v.stage["seconds"] + min(3.0, self.remaining)
             self.score += 100
             self.events.append("checkpoint")
-        elif not throne_down:
-            return
-
-        misses = self.campaign_medals().count(-1) if v.rated else 0
-        if misses >= 3:
-            self.status = "quota"
-            self.break_ram()
-        elif throne_down and misses == 0:
+        elif v.in_keep and self.throne and not self.throne.alive:
+            if v.rated:
+                self.settle_zone(v.grade(v.cleared) > 0)
             v.cleared = len(v.stages)
             self.status = "finished"
             self.time_bonus = int(self.remaining * 12)

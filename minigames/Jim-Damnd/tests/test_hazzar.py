@@ -23,6 +23,50 @@ except (ImportError, SystemExit):
     pg = None
 
 
+class ValleyBankTests(unittest.TestCase):
+    def carve(self, vx, vy, *, push=0, side=1, lock=0):
+        ram = Ram(50 + 38 * side, 50)
+        ram.course_width, ram.bank_width = 100, 12
+        ram.vx, ram.vy = vx * side, vy
+        ram.angle = math.atan2(ram.vx, vy)
+        highest = 0
+        for tick in range(360):
+            ctl = Controls(push, left_lock=lock < 0 and tick > 36,
+                           right_lock=lock > 0 and tick > 36)
+            ram.step(ctl, "meadow", STEP)
+            depth = ram.bank_width - min(ram.x, ram.course_width - ram.x)
+            highest = max(highest, depth)
+            self.assertLess(depth, ram.bank_width - 1.6)
+            if tick and depth <= 0:
+                return ram, highest
+        self.fail("Ram stayed on the bank")
+
+    def test_shallow_carve_conserves_speed_and_crew_pumps_the_descent(self):
+        entry = math.hypot(4, 12)
+        coast, shallow = self.carve(4, 12)
+        pumped, _ = self.carve(4, 12, push=1)
+        self.assertGreater(coast.vy, 11)
+        self.assertLess(coast.vx, 0)
+        self.assertTrue(.95 * entry < coast.speed < entry)
+        self.assertTrue(entry < pumped.speed < 1.17 * entry)
+        reflected, steep = self.carve(12, 0)
+        self.assertGreater(steep, 2 * shallow)
+        self.assertLess(reflected.vx, -10)
+        self.assertLess(math.sin(reflected.angle), 0)
+        mirror, _ = self.carve(4, 12, side=-1)
+        self.assertAlmostEqual(coast.vx, -mirror.vx, places=7)
+        self.assertAlmostEqual(coast.vy, mirror.vy, places=7)
+
+    def test_lock_choice_controls_the_pivot_without_cancelling_rollback(self):
+        left, _ = self.carve(10, 5, push=1, lock=-1)
+        right, _ = self.carve(10, 5, push=1, lock=1)
+        difference = (right.angle - left.angle + math.pi) % math.tau - math.pi
+        self.assertGreater(difference, math.radians(60))
+        for ram in (left, right):
+            self.assertLess(ram.vx, -8)
+            self.assertGreater(ram.vy, 4)
+
+
 class ShoutTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

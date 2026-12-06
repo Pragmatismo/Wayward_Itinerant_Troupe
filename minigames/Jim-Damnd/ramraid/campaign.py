@@ -151,7 +151,7 @@ class Treasury:
                 best = dict(db.execute("SELECT stage,grade FROM stage_medals WHERE valley=?", (valley,)))
                 if not best:
                     best = {i: 1 for i in range(stages)}
-                new_stage = any(g > 0 and best.get(i, 0) <= 0 for i, g in enumerate(record.medals))
+                new_stage = any(grade != 0 and best.get(i, 0) == 0 for i, grade in enumerate(record.medals))
                 rate = 90 if won else 25 if new_stage or record.won else 75
                 gold = record.gold * (100-rate) // 100
                 receipt = rate, gold
@@ -188,7 +188,7 @@ class Treasury:
                 best = dict(db.execute("SELECT stage,grade FROM stage_medals WHERE valley=?", (key,)))
                 if best:
                     record.medals = tuple(best.get(i,0) for i in range(5))
-                    record.stages = sum(g > 0 for g in record.medals)
+                    record.stages = sum(g != 0 for g in record.medals)
             return records
 
     @staticmethod

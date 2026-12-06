@@ -108,66 +108,32 @@ class ArcadeTests(unittest.TestCase):
         w.close()
         self.assertFalse(w.pending)
 
-    def test_missed_quota_can_be_recovered_after_its_zone_streams_out(self):
-        r = self.race()
-        a, world = r.arcade, r.world
-
-        def wait_for_builds():
-            for future in tuple(world.pending.values()):
-                future.result(timeout=5)
-            a.advance(r, (r.ram.x, r.ram.y))
-
-        def pass_gate(n):
-            wait_for_builds()
-            gate = next(p for p in world.zones[n].boundary if p.key.endswith("gate"))
-            r.demolish(gate)
-            r.ram.x, r.ram.y = gate.x, gate.y + 1
-            a.advance(r, (gate.x, gate.y - 1))
-            return gate.uid
-
-        gate_id = pass_gate(0)
-        remaining = a.remaining_points(0)
-        self.assertGreater(remaining, 0)
-        self.assertEqual(a.missed, {0})
-        for n in (1, 2):
-            r.award(a.quota(n) + 500, n)
-            pass_gate(n)
-        self.assertEqual(a.missed, {0})
-        self.assertNotIn(0, world.zones)
-        paid_time = r.remaining
-        for n in (2, 1, 0):
-            wait_for_builds()
-            r.ram.y = n * SPAN + 50
-            a.advance(r, (r.ram.x, r.ram.y + 1))
-            wait_for_builds()
-        self.assertEqual(a.current, 0)
-        self.assertFalse(next(p for p in world.zones[0].boundary if p.uid == gate_id).alive)
-        self.assertEqual(a.remaining_points(0), remaining)
-        targets = [p for p in world.zones[0].pieces if p.alive and p.key == "fence"]
-        for p in targets:
-            r.demolish(p)
-            if not a.missed:
-                break
-        self.assertEqual((a.missed, a.remaining_points(0), r.remaining), (set(), 0, paid_time))
-
-    def test_three_distinct_misses_end_both_arcade_modes(self):
+    def test_streak_settles_once_and_misses_never_end_an_arcade_run(self):
         for mode in ("timed", "destruction"):
-            r = self.race(mode)
-            a = r.arcade
-            for future in tuple(r.world.pending.values()):
-                future.result(timeout=5)
-            r.world.poll(0)
-            for n in range(3):
-                gate = next(p for p in r.world.zones[n].boundary if p.key.endswith("gate"))
-                r.world.remove(gate)
-                r.ram.x, r.ram.y = gate.x, gate.y + 1
-                a.advance(r, (gate.x, gate.y - 1))
-                if n < 2:
-                    a.advance(r, (gate.x, gate.y - 1))
-                    self.assertEqual(a.missed, set(range(n+1)))
-                    self.assertEqual(r.status, "running")
-            self.assertEqual((a.missed, r.status), ({0, 1, 2}, "quota"))
-            self.assertGreater(a.health, 0)
+            race = self.race(mode)
+            arcade = race.arcade
+            for n, expected in enumerate((2, 3, 1, 1, 1, 2)):
+                for future in tuple(race.world.pending.values()):
+                    future.result(timeout=5)
+                arcade.advance(race, (race.ram.x, race.ram.y))
+                gate = next(p for p in race.world.zones[n].boundary if p.key.endswith("gate"))
+                race.world.remove(gate)
+                if expected > 1:
+                    race.award(arcade.quota(n), n, destruction=True)
+                else:
+                    # Loot and the bonus from a previous zone cannot meet the target.
+                    race.award(arcade.quota(n), n)
+                    race.award(arcade.quota(n) - 1, n, destruction=True)
+                race.ram.x, race.ram.y = gate.x, gate.y + 1
+                arcade.advance(race, (gate.x, gate.y - 1))
+                self.assertEqual((race.multiplier, race.status), (expected, "running"))
+                before = race.score
+                race.award(80, n, destruction=True)
+                self.assertEqual(race.score - before, 80 * expected)
+                self.assertNotIn(n, arcade.earned)
+                arcade.advance(race, (gate.x, gate.y - 1))
+                self.assertEqual(race.multiplier, expected)
+            self.assertEqual((arcade.cleared, race.world.return_floor), (6, 5))
 
     def test_late_forts_tar_and_quota_ceiling(self):
         from ramraid.physics import Ram

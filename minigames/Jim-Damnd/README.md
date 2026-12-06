@@ -1,6 +1,6 @@
 # Jim Damnd’s Battering Ram 2
 
-**Arcade Mode** is an endless raid through six kinds of country. **Timed** gives you 30 seconds to reach the first barrier. **Destruction** lets you raid without a timer. Both arcade runs end if the ram breaks or you miss three district quotas. Both start with the stock ram and let you fit equipment while driving.
+**Arcade Mode** is an endless raid through six kinds of country. **Timed** gives you 30 seconds to reach the first barrier. **Destruction** lets you raid without a timer. A broken ram ends either run. Both start with the stock ram and let you fit equipment while driving.
 
 **Queen’s Revenge** is the six-valley campaign. Each valley has five stages, a throne to smash and its own honour from the Queen. Gold, rank and workshop purchases carry between campaign runs.
 
@@ -46,9 +46,11 @@ On Windows, activate the environment with `.venv\Scripts\activate` and use `pyth
 
 A successful Hazzar shout flashes the Hazzar bar gold and gives half a second of protection against spikes and blades. Enemy attacks still deal damage. Score 300 points from destruction within 1.75 seconds and the crew shouts “FOR THE QUEEN!”, pushing straight ahead for a random half-second to a second and a half. This push is free and adds to your existing skid.
 
+Campaign valleys and Arcade districts have banked sides. Skim one to carve while carrying speed along the valley. A square approach climbs higher and turns you back downhill. Hold forward to let the runners pump the descent, or lock a wheel with Q/E to choose a tighter pivot. The stage barriers still span both banks.
+
 ### Playing Arcade
 
-The number at the top right counts down the points still needed in your district. It starts at 450 in the first district, rises by 100 each gate and tops out at 3,450. Smashing targets and collecting spoils there brings the number down to **CLEAR**. Cross the gate short of the target and you carry a red X. You can turn back to earn the missing points in that district. Three outstanding crosses end the raid.
+The top-right multiplier starts at **×1**. Each district where you smash enough before crossing its gate raises it by one. A miss sends it back to ×1 and the run continues. The target uses the base destruction score, starting at 450 and rising by 100 per district to a maximum of 3,450. Destruction and pickups both earn multiplied score. Crossing the gate settles the district once.
 
 Brass hexagons install a better head, shaft, bearer team or rider as soon as the carriage reaches them. The first roadside fitting hires a stone thrower. Ransack a barn or district storehouse and break its strongbox to uncover a second fitting. The visible carriage, its mass, pulling power and mounted weapons change during the run. Repeated fittings progress through the equipment for that slot. A pickup for a fully equipped slot pays a spare-parts bonus. Each fitting preserves or improves the ram’s existing capabilities, and its new part name appears between the two meters.
 
@@ -70,7 +72,7 @@ For a repeatable course, launch `python3 play.py --arcade timed --seed 6` or `py
 
 Each district is 112 metres wide and 160 metres long. A seed determines its road junctions, side roads, country, settlements, defended sites, loot and defenders. The road crossing at a boundary is shared by both districts. The generator reserves space for the stronghold, roadside defences and farms before scattering smaller props. Each region fields its own melee and ranged specialists, a manned lookout, a mantlet and a marked trap. Lone traps start on the verge. Later districts add crossfire, guarded approaches to valuables and more trap emplacements. The cart road always has a line past the traps. Castle detours follow the actual entrances and throne rooms of the six authored keep assemblies. The main road skirts each keep. Later districts muster more defenders and tougher walls, and their archers reload faster.
 
-The opening district is assembled before the first driving tick. A worker builds, paints and spatially indexes the next three districts, and decodes their scenery ahead of the camera. The driving thread collects finished districts without waiting on the builder. If a district still has a red X, you can drive all the way back to it. Distant scenery is rebuilt from the seed, with broken walls, collected rewards and uncollected spoils remembered along the return route. The generator, streaming and renderer live in `ramraid/arcade_map.py`, `ramraid/arcade.py` and `ramraid/arcade_ground.py`.
+The opening district is assembled before the first driving tick. A worker builds, paints and spatially indexes the next three districts, and decodes their scenery ahead of the camera. The driving thread collects finished districts without waiting on the builder. The previous district stays within driving reach as you cross a gate. Older districts retire as the run advances. The generator, streaming and renderer live in `ramraid/arcade_map.py`, `ramraid/arcade.py` and `ramraid/arcade_ground.py`.
 
 ### The ram workshop
 
@@ -91,7 +93,7 @@ Each newly conquered valley earns Jim a promotion. Replaying valleys earns more 
 
 ### Riding the valleys
 
-Pick **Queen’s Revenge** on the title screen, or launch directly with `python3 play.py --campaign`. Choose any of the six gatehouses. The Crown Tithe and Harebell Ford suit the starting ram. The Queen grants an audience on your first visit and again when you return to the summit after each new conquest. Each gatehouse shows your best destruction medal for each of its five stages. Bronze clears a stage. Silver, Gold and the orange Chrysanthemum crest reward more thorough raids. Existing stage ticks count as Bronze. Each new attempt starts at the bottom of the valley with full ram health.
+Pick **Queen’s Revenge** on the title screen, or launch directly with `python3 play.py --campaign`. Choose any of the six gatehouses. The Crown Tithe and Harebell Ford suit the starting ram. The Queen grants an audience on your first visit and again when you return to the summit after each new conquest. Each gatehouse shows your best destruction medal for each of its five stages. Bronze marks a stage where you met its destruction target. Silver, Gold and the orange Chrysanthemum crest reward more thorough raids. Existing stage ticks count as Bronze. Each new attempt starts at the bottom of the valley with full ram health.
 
 | Stage | The Crown Tithe · Weak | Harebell Ford · Modest |
 | --- | --- | --- |
@@ -108,9 +110,9 @@ Pick **Queen’s Revenge** on the title screen, or launch directly with `python3
 | **Ember Vale · Fierce** | Sunflax Terraces → The Potters’ Road → Glazewright Market → The Furnace Ward | **Cinder Crown** has a projecting barbican and three brick courts. Follow the copper doors past the kilns. |
 | **Blackthorn Pass · Mighty** | Frostflower Moor → The Passing Bells → Pilgrims’ Watch → The Violet March | **Winterthorn Citadel** has four concentric wards. The portcullises zigzag across the approach to the rose throne. |
 
-A continuous fence or wall marks each of the first four stage exits. Pick a spot anywhere across the valley, break a section and drive through the hole. Gate leaves on the cart road and side approaches generally take less work than masonry. Riders can open a gap ahead of you. The next clock starts and the stage tick appears when the carriage crosses the opening. Each breach carries forward up to three spare seconds. The fifth stage ends when the ram strikes and destroys the throne.
+A continuous fence or wall marks each of the first four stage exits. Pick a spot anywhere across the valley, break a section and drive through the hole. Gate leaves on the cart road and side approaches generally take less work than masonry. Riders can open a gap ahead of you. The next clock starts and the previous stage’s destruction grade is recorded when the carriage crosses the opening. Each breach carries forward up to three spare seconds. The fifth stage ends when the ram strikes and destroys the throne.
 
-Earn points in the stage where you smash an object or find its spoils. The upper-right counter shows the points needed for your next medal. Cross a broken boundary below Bronze and the stage earns a red cross. You can return and score there to erase it. Three outstanding crosses end the raid. Conquer a castle by earning at least Bronze in all five stages of the run and destroying its throne.
+Campaign uses the same multiplier. A Bronze or better destruction medal raises it for the next stage. Each medal is settled at the first crossing of its broken barrier, or when the castle throne falls. Even a run with missed medals can conquer the castle. Passing a new barrier still qualifies for the lower tax, even if you missed the medal. The multiplier applies to score. The Queen taxes the actual coins you bring home.
 
 Each castle has its own honour. The Golden Apple and Silver Horseshoe hang alongside the Bronze Antler, Iron Cog, Ember Star and Sable Rose. Each first conquest promotes Jim one rank. Taking all six castles earns the rank of Duke and unlocks **Enemies** on the title screen. That campaign currently displays a coming-soon notice.
 

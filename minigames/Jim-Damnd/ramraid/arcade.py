@@ -246,7 +246,6 @@ class Arcade:
         self.cleared = 0
         self.current = 0
         self.earned = {}
-        self.missed = set()
         self.stashed_loot = {}
         self.live_range = (0, 0)
         self.stage_at = -10.0
@@ -263,18 +262,9 @@ class Arcade:
     def quota(n):
         return 450 + min(3000, n * 100)
 
-    def remaining_points(self, n):
-        if n < self.cleared and n not in self.missed:
-            return 0
-        return max(0, self.quota(n) - self.earned.get(n, 0))
-
     def credit(self, n, points):
-        if self.remaining_points(n) == 0:
-            return
-        self.earned[n] = min(self.quota(n), self.earned.get(n, 0) + points)
-        if n in self.missed and self.earned[n] == self.quota(n):
-            self.missed.remove(n)
-            del self.earned[n]
+        if n >= self.cleared:
+            self.earned[n] = min(self.quota(n), self.earned.get(n, 0) + points)
 
     def value(self, p):
         if p.key.endswith("_throne"):
@@ -425,25 +415,15 @@ class Arcade:
             x = start[0] + (r.x - start[0]) * (gate_y - start[1]) / (r.y - start[1])
             bays = [p for p in z.boundary if abs(p.x - x) <= p.spec["footprint"][0] / 2 + 1e-6]
             if bays and all(not p.alive for p in bays):
-                if self.remaining_points(self.cleared):
-                    self.missed.add(self.cleared)
-                else:
-                    self.earned.pop(self.cleared, None)
+                race.settle_zone(self.earned.pop(self.cleared, 0) >= self.quota(self.cleared))
                 self.cleared += 1
-                if len(self.missed) >= 3:
-                    race.status = "quota"
-                    race.break_ram()
-                    return
                 self.stage_at = race.time
                 self.stage_name = self.world.zones[self.cleared].data["name"] if self.cleared in self.world.zones else ""
                 if self.mode == "timed":
                     race.remaining = min(44, race.remaining + max(15, 23 - min(8, self.cleared // 2)))
                 race.events.append("checkpoint")
         self.current = min(self.cleared, max(0, int((r.y + 4) // SPAN)))
-        floor = min(self.missed, default=max(0, self.cleared - 1))
-        floor = min(floor, max(0, self.cleared - 1))
-        # Let the ram drive back out of a newly cleared old zone.
-        floor = max(self.world.return_floor, min(floor, self.current))
+        floor = max(0, self.cleared - 1)
         if self.world.position != self.current or self.world.pending or floor != self.world.return_floor:
             self.world.poll(self.current, floor)
         if self.current in self.world.zones:

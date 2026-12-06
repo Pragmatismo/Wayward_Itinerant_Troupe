@@ -24,7 +24,8 @@ from .game import TRAP_GRACE
 from .terrain import river
 from .campaign import BOONS
 from . import hud_art, defence_art
-from . import arcade_ground
+from . import arcade_ground, bank_art
+from .physics import bank_height
 from .arcade_icons import badge, THROW_COLORS
 from .rig_art import RigArt
 
@@ -145,8 +146,25 @@ class Sprites:
         surf.set_alpha(alpha)
         return surf, dx, dy
 
-    def blit(self, dst, key, frame, x, y, alpha=255):
+    @lru_cache(maxsize=256)
+    def bank_panel(self, key, frame, slope):
+        # Slide vertical slices so the rails climb with the bank and the
+        # posts stay upright. Adjacent wall bays then meet on the hillside.
+        source, dx, dy = self.get(key, frame)
+        width, height = source.get_size()
+        top = min(0, round((width - 1) * slope))
+        panel = pg.Surface((width, height + abs(round((width - 1) * slope))), pg.SRCALPHA)
+        for col in range(width):
+            panel.blit(source, (col, round(col * slope) - top), (col, 0, 1, height))
+        return panel, dx, dy + top + round(dx * slope)
+
+    def blit(self, dst, key, frame, x, y, alpha=255, slope=0):
         surf, dx, dy = self.get(key, frame) if alpha == 255 else self.translucent(key, frame, alpha)
+        if slope:
+            surf, dx, dy = self.bank_panel(key, frame, slope)
+            if alpha != 255:
+                surf = surf.copy()
+                surf.set_alpha(alpha)
         dst.blit(surf, (round(x) + dx, round(y) + dy))
 
     @staticmethod
@@ -257,7 +275,13 @@ class Renderer:
         else:
             self.ground(target, race.data, off)
 
+        shoulder = 0 if editor else r.bank_width
+        course_width = race.data["width"]
+
         def xy(x, y, z=0):
+            if shoulder and (x < shoulder or x > course_width - shoulder):
+                depth = min(shoulder, shoulder - min(x, course_width - x))
+                z += bank_height(depth)
             u, v = project(x, y, z)
             return u + off[0], v + off[1]
 
@@ -266,6 +290,8 @@ class Renderer:
         ]
         x0, y0 = map(min, zip(*corners))
         x1, y1 = map(max, zip(*corners))
+        if shoulder:
+            bank_art.draw(target, race, off, x0, y0, x1, y1)
         visible = race.world.query(x0, y0, x1, y1)
         for x, y, a, w, h, owner in race.world.floors:
             if not x0 - 9 < x < x1 + 9 or not y0 - 9 < y < y1 + 9:
@@ -331,6 +357,7 @@ class Renderer:
                     pg.draw.ellipse(target, (92, 78, 61), (x - 19, y - 7, 38, 14), 3)
                     pg.draw.ellipse(target, color, (x - 18, y - 8, 36, 14), 2)
                     queue.append((y + .3, -9, "@pickup", token.kind, x, y - 8 + bob * 3, 255))
+        slopes = {}
         for p in visible:
             n = p.spec["angles"]
             d = sp.direction(p.a, n)
@@ -350,9 +377,18 @@ class Renderer:
                 y -= 3 + 4 * pulse
             if p.spec.get("hazard") or p.attack_phase:
                 defence_art.ground_warning(target, p, xy)
+            slope = 0
+            depth = shoulder - min(p.x, course_width - p.x)
+            width, length = p.spec["footprint"]
+            if (shoulder and depth > 0 and width >= 3 and length < 2.5
+                    and abs(math.sin(p.a)) < .03):
+                side = -1 if p.x < shoulder else 1
+                grade = bank_height(min(depth + .5, shoulder)) - bank_height(max(0, min(depth - .5, shoulder)))
+                slope = round(-side * grade * EZ / CA * 32) / 32
+                slopes[p.uid] = slope
             roof = p.spec.get("roof", False)
             if not roof:
-                sp.blit(target, p.key, f"s{d}", x, y)
+                sp.blit(target, p.key, f"s{d}", x, y, slope=slope)
             pose = 0
             if "behavior" in p.spec:
                 pose = [0, 1, 0, 2][int(p.stride * 4) % 4]
@@ -389,7 +425,7 @@ class Renderer:
                     alpha = 130
             queue.append((depth, p.uid, p.key, frame, x, y, alpha))
         if not editor:
-            wreck = race.status in ("wrecked", "quota") or ((race.valley or race.arcade) and race.status == "timeout")
+            wreck = race.status == "wrecked" or ((race.valley or race.arcade) and race.status == "timeout")
             key = "ram_wreck" if wreck else "ram"
             d = sp.direction(r.angle, race.world.catalog[key]["angles"])
             x, y = xy(r.x, r.y)
@@ -478,7 +514,7 @@ class Renderer:
             if v.kind == "coin" and int(v.age * 4 + i) % 5 == 0:
                 pg.draw.line(target, PAPER, (x + 5, y - 8), (x + 5, y - 14))
                 pg.draw.line(target, PAPER, (x + 2, y - 11), (x + 8, y - 11))
-        for _, __, key, frame, x, y, alpha in sorted(queue):
+        for _, uid, key, frame, x, y, alpha in sorted(queue):
             if key == "@treasure":
                 for du, dv in ((-7, 0), (7, 1), (0, -4), (2, -9)):
                     sp.blit(target, "loot_coin", "i0.0", x + du, y + dv)
@@ -510,7 +546,7 @@ class Renderer:
                 im, dx, dy = self.tumbling(*frame)
                 target.blit(im, im.get_rect(center=(round(x + dx), round(y + dy))))
             else:
-                sp.blit(target, key, frame, x, y, alpha)
+                sp.blit(target, key, frame, x, y, alpha, slopes.get(uid, 0))
         for p in race.dust:
             f = 1 - p.life / p.start
             rad = max(2, round((1 + f * 1.8) * p.size * PIXELS * 0.7))
@@ -682,30 +718,9 @@ class Renderer:
                 f"{mins}:{seconds:02d}", 4, hud_art.HURRY_INK if hurry else hud_art.TIME_INK
             ))
             dst.blit(clock, clock.get_rect(midtop=(WIDTH // 2, 15)))
-        if race.arcade:
-            left = race.arcade.remaining_points(race.arcade.current)
-            quota = (scaled(hud_art.number(str(left), 3, hud_art.TIME_INK)) if left else
-                     hud_text("CLEAR", round(27 * self.text_scale), "book", (125, 244, 161), 3))
-            dst.blit(quota, quota.get_rect(topright=(WIDTH - 20, 15)))
-            for i in range(len(race.arcade.missed)):
-                cross = hud_text("X", round(29 * self.text_scale), "book", (255, 72, 70), 3)
-                dst.blit(cross, cross.get_rect(topright=(WIDTH - 20 - i * cross.get_width(),
-                                                         16 + quota.get_height())))
-        if race.valley and race.valley.rated:
-            v = race.valley
-            zone = v.zone(race.ram.y)
-            tier = v.grade(zone)
-            names = ("Fail", "Bronze", "Silver", "Gold", "Chrysanthemum")
-            name = hud_text(names[tier], round(23*self.text_scale), "book", GOLD)
-            dst.blit(name, name.get_rect(topright=(WIDTH-20, 14)))
-            if tier < 4:
-                gap = v.thresholds(zone)[tier] - v.points[zone]
-                hint = hud_text(f"{gap} to {names[tier+1]}", round(16*self.text_scale))
-                dst.blit(hint, hint.get_rect(topright=(WIDTH-20, 19+name.get_height())))
-            missed = race.campaign_medals().count(-1)
-            if missed:
-                cross = hud_text("X" * missed, 20, "book", PINK)
-                dst.blit(cross, cross.get_rect(topright=(WIDTH-20, 66)))
+        if race.arcade or (race.valley and race.valley.rated):
+            streak = hud_text(f"×{race.multiplier}", round(34 * self.text_scale), "book", GOLD, 3)
+            dst.blit(streak, streak.get_rect(topright=(WIDTH - 20, 12)))
         progress = race.valley or race.arcade
         health = race.health / race.rig.hull
         tint, alarm = hud_art.health_style(health, race.time + race.aftermath)
@@ -753,7 +768,7 @@ class Renderer:
         for key, (name, duration, tint) in race.powers.items():
             if race.boosts[key] <= 0:
                 continue
-            px, py = WIDTH - 239, (112 if race.arcade and race.arcade.missed else 91) + slot * 36
+            px, py = WIDTH - 239, 91 + slot * 36
             panel(dst, (px, py, 221, 31), tint)
             label(dst, name, (px + 9, py + 5), 14, tint)
             label(dst, f"{race.boosts[key]:.1f}s", (px + 212, py + 5), 13, PAPER, align="right")

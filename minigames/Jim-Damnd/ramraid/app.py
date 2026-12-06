@@ -192,7 +192,7 @@ class App:
         medals = race.campaign_medals()
         self.pending[self.run_token] = (
             race.valley.rules["id"],
-            Record(race.gold, sum(grade > 0 for grade in medals), race.status == "finished", race.score, medals),
+            Record(race.gold, race.valley.cleared, race.status == "finished", race.score, medals),
         )
         self.flush_records()
 
@@ -651,10 +651,10 @@ class App:
                 "Defenders and marked traps hurt the ram. Ordinary walls cost speed.",
             ),
             (
-                "ZONE QUOTAS",
-                "Earn Bronze in each campaign stage or CLEAR in Arcade. Three misses end the run.",
+                "MULTIPLIER",
+                "Smash enough before the gate to raise the score multiplier. A miss resets it to ×1.",
             ),
-            ("RED X", "Return to a missed zone and score there to erase its cross."),
+            ("VALLEY BANKS", "Carve the slopes at either edge. Hold forward on the descent to build speed."),
             ("−  /  +", "Adjust the chase distance."),
             ("P  /  F9  /  M", "Pause, restart the run or toggle sound."),
         ]
@@ -769,7 +769,7 @@ class App:
         headline = (
             (v.stage["name"] + " has fallen")
             if won
-            else {"quota": "Three missed destruction quotas", "timeout": "The crew missed the bell"}.get(r.status, "The carriage gave out")
+            else {"timeout": "The crew missed the bell"}.get(r.status, "The carriage gave out")
         )
         label(dst, headline, (x, 198), 16, GOLD if won else PINK, align="center")
         checks(dst, x, 238, r.campaign_medals() if v.rated else v.cleared, 18)
@@ -778,7 +778,7 @@ class App:
                 ("Valley", r.data["name"]),
                 ("Score", f"{r.score:,}"),
                 ("Gold after tax", f"{self.receipt[1]} G  ({self.receipt[0]}% of {r.gold} G taxed)" if self.receipt else f"{r.gold} G"),
-                ("Stages cleared", f"{sum(g > 0 for g in r.campaign_medals()) if v.rated else v.cleared} of 5"),
+                ("Stages passed", f"{v.cleared} of 5"),
             ]
         ):
             label(dst, title, (x - 195, 289 + 26 * i), 14, MUTED)
