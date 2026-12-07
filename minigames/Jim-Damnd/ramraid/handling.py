@@ -24,7 +24,7 @@ GROUPS = {
         ("lock_brake", "Locked wheel braking", .49, .01, 2, .02),
     ),
     "Grip": (
-        ("grip", "Surface grip ×", 1, .05, 4, .05),
+        ("grip", "Surface grip ×", 2, .05, 4, .05),
         ("walk_grip", "Extra walking grip ×", .85, 0, 4, .05),
         ("rolling", "Rolling resistance ×", 1, 0, 4, .05),
         ("drag", "High-speed air drag ×", 1, 0, 4, .05),
@@ -42,7 +42,7 @@ GROUPS = {
         ("assist_min", "Crew assist minimum (m/s)", .45, .05, 4, .05),
     ),
     "Boost & impact": (
-        ("shout", "Hazzar impulse (seconds of push)", 1.8, .1, 8, .1),
+        ("shout", "Hazzar impulse (seconds of push)", 2.5, .1, 8, .1),
         ("cost", "Hazzar reserve cost", 25, 1, 100, 1),
         ("shout_pivot", "Hazzar pivot leverage ×", 1, 0, 4, .05),
         ("absorb", "Speed loss on a clean smash ×", 1, 0, 2, .05),
