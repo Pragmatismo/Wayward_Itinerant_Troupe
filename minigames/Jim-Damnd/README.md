@@ -44,11 +44,17 @@ On Windows, activate the environment with `.venv\Scripts\activate` and use `pyth
 | − / + | Adjust chase distance |
 | P or Esc | Pause or resume |
 | F9 / M | Restart the run / toggle sound |
-| F1 / F2 | Controls at the title or driving guide during a run / map editor outside campaign |
+| F1 / F2 | Controls at the title or driving guide during a run / Handling settings |
 
 A successful Hazzar shout flashes the Hazzar bar gold and gives half a second of protection against spikes and blades. Enemy attacks still deal damage. Score 300 points from destruction within 1.75 seconds and the crew shouts “FOR THE QUEEN!”, pushing straight ahead for a random half-second to a second and a half. This push is free and adds to your existing skid.
 
 Campaign valleys and Arcade districts have banked sides. Skim one to carve while carrying speed along the valley. A square approach climbs higher and turns you back downhill. Hold forward to let the runners pump the descent, or lock a wheel with Q/E to choose a tighter pivot. The stage barriers still span both banks.
+
+### Tuning the ram
+
+Press **F2** to pause and open **Settings → Handling**. Use the category arrows to browse the settings. Click a number and type an exact value, or use the −/+ buttons. Return confirms a typed value. Esc or F2 resumes the same session. Values persist between launches and combine with your equipped parts. Factory defaults restores the published handling; Experiment gives forward drive 25% more force, adds 15% to the launch bonus and increases Ctrl correction and response by 30%.
+
+From the title settings, **Test drive · Harebell Ford** starts a stock carriage without defenders or a timer. F9 repeats the course and Esc returns to tuning. Arcade runs driven with adjusted values earn a place on the **Custom handling** scoreboard for their mode.
 
 ### Playing Arcade
 
@@ -157,7 +163,7 @@ Press **E** at the title. Choose **Assemblies** for whole barns, houses, granari
 | Ctrl+S | Save the active custom layout |
 | Ctrl+Shift+S / Ctrl+O | Save a named copy / open a named copy |
 | F5 | Test the draft immediately |
-| F2 during a test | Return to the same draft |
+| Pause → Map workshop | Return to the same draft |
 
 **C** on the title screen plays your last saved custom course for a record. Named copies are ordinary JSON files you can share. On Linux the default save directory is `~/.local/share/jim-damnds-ram/`. Named courses are under `courses/`; the latest layout is `custom-course.json`. Set `RAMRAID_DATA` to choose another directory. To play a shared file, run `python3 play.py --map /path/to/course.json --drive`.
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from collections import deque
 import math, random
 from .common import ASSETS, read_json, turn
+from .handling import DEFAULTS
 from .physics import bank_width, Ram, Controls
 from .world import World, Piece
 from .throwing import THROWS, launch
@@ -14,9 +15,9 @@ from .equipment import BERTHS, Loadout, stats
 from .riders import Riders, DEFENDERS, PEOPLE
 
 STEP = 1 / 120
-CHEER_POINTS = 300
-CHEER_WINDOW = 1.75
-TRAP_GRACE = .5
+CHEER_POINTS = DEFAULTS["cheer_points"]
+CHEER_WINDOW = DEFAULTS["cheer_window"]
+TRAP_GRACE = DEFAULTS["guard"]
 
 
 @dataclass
@@ -130,6 +131,7 @@ class Race:
         self.remaining = float(data["seconds"])
         self.multiplier = 1
         self.score = self.gold = self.food = self.broken = self.threats = 0
+        self.handling_practice = False
         self.status = "running"
         self.time_bonus = 0
         self.events = []
@@ -368,7 +370,7 @@ class Race:
                 if person_hit and energy * leverage < p.hp:
                     absorbed = energy * 0.30
                 if person_hit or energy * leverage >= p.hp:
-                    speed_after = math.sqrt(max(0.0, closing**2 - 2000 * absorbed / mass))
+                    speed_after = math.sqrt(max(0.0, closing**2 - 2000 * absorbed * r.handling["absorb"] / mass))
                     r.impulse((closing - speed_after) * mass, nx, ny, lever)
                     self.demolish(p, launch=(contact_speed, -nx, -ny) if person_hit else None)
                     continue
@@ -616,14 +618,14 @@ class Race:
     def count_destruction(self, points):
         if points <= 0 or self.status != "running" or self.time < self.cheer_ready:
             return
-        while self.smash_scores and self.time - self.smash_scores[0][0] > CHEER_WINDOW:
+        while self.smash_scores and self.time - self.smash_scores[0][0] > self.ram.handling["cheer_window"]:
             self.smash_scores.popleft()
         self.smash_scores.append((self.time, points))
-        if sum(score for _, score in self.smash_scores) < CHEER_POINTS:
+        if sum(score for _, score in self.smash_scores) < self.ram.handling["cheer_points"]:
             return
         self.smash_scores.clear()
         self.cheer_left = self.cheer_rng.uniform(.5, 1.5)
-        self.cheer_ready = self.time + self.cheer_left + 2.0
+        self.cheer_ready = self.time + self.cheer_left + self.ram.handling["cheer_rest"]
         self.events.append("for_the_queen")
         self.notes.append(Note("FOR THE QUEEN!", self.ram.x, self.ram.y, 1.25, "loot"))
         dx, dy = turn(0, -2.1, self.ram.angle)
@@ -646,7 +648,7 @@ class Race:
         if self.status != "running" or not self.ram.surge(reverse, left_lock, right_lock):
             return False
         r = self.ram
-        self.trap_safe_until = self.time + TRAP_GRACE
+        self.trap_safe_until = self.time + self.ram.handling["guard"]
         dust = "water" if self.world.terrain.surface(r.x, r.y) == "ford" else "dust"
         for side, locked in ((-1.7, left_lock), (1.7, right_lock)):
             if not locked:
@@ -660,9 +662,9 @@ class Race:
             return
         self.time += dt
         self.locked = (controls.left_lock, controls.right_lock)
-        if self.valley or (self.arcade and self.arcade.mode == "timed"):
+        if (self.valley and not self.handling_practice) or (self.arcade and self.arcade.mode == "timed"):
             self.remaining = max(0.0, self.remaining - dt)
-        elif not self.arcade:
+        elif not self.arcade and not self.valley:
             self.remaining = max(0, self.data["seconds"] - self.time)
         for kind in self.boosts:
             old = self.boosts[kind]
@@ -679,9 +681,9 @@ class Race:
         if self.cheer_left > 0:
             burn = min(self.cheer_left, dt)
             self.cheer_left -= burn
-            impulse = r.drive_force * 2.5 * burn
+            impulse = r.drive_force * r.handling["cheer"] * burn
             r.impulse(impulse, math.sin(r.angle), math.cos(r.angle), 0)
-        r.step(controls, surface, dt, (2.15 if self.arcade else 1.35) if self.boosts["haste"] > 0 else 1.0)
+        r.step(controls, surface, dt, r.handling["arcade_haste" if self.arcade else "campaign_haste"] if self.boosts["haste"] > 0 else 1.0)
         self.ai_time += dt
         if self.ai_time >= 0.066:
             self.move_actors(self.ai_time)

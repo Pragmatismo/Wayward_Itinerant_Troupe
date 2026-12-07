@@ -2,6 +2,7 @@
 import sqlite3
 import pygame as pg
 from .audio import MUSIC_CATEGORIES
+from .handling import GROUPS, DEFAULTS, load_values
 from .storage import read_optional, write_atomic
 from .render import WIDTH, HEIGHT, PAPER, GOLD, MUTED, PINK, BLUE, INK, label, hud_text
 from .workshop import plate, recess
@@ -21,7 +22,7 @@ ACTIONS = {
 RESERVED = {pg.K_ESCAPE, pg.K_RETURN, pg.K_KP_ENTER, pg.K_BACKSPACE, pg.K_TAB, pg.K_p, pg.K_m,
             pg.K_F1, pg.K_F2, pg.K_F9, pg.K_EQUALS, pg.K_MINUS, pg.K_KP_MINUS, pg.K_KP_PLUS,
             pg.K_LALT, pg.K_RALT, pg.K_LGUI, pg.K_RGUI}
-TABS = ("Sound", "Controls", "Display", "High scores", "Campaign")
+TABS = ("Sound", "Controls", "Display", "High scores", "Campaign", "Handling")
 TEAL = (119, 202, 195)
 DARK = (35, 47, 48)
 
@@ -37,6 +38,7 @@ class Preferences:
         raw = read_optional(path, {})
         if not isinstance(raw, dict):
             raw = {}
+        self.handling = load_values(raw.get("handling"))
         self.muted = raw.get("muted") is True
         for key, default in (("master", 100), ("effects", 100), ("crew", 100), ("music", 40)):
             v = raw.get(key, default)
@@ -85,12 +87,17 @@ class Preferences:
         self.keys[action][col] = key
 
     def save(self):
-        fields = ("keys", "muted", "master", "effects", "crew", "music", "music_categories", "text_size")
+        fields = ("handling", "keys", "muted", "master", "effects", "crew", "music", "music_categories", "text_size")
         write_atomic(self.path, {key: getattr(self, key) for key in fields})
 
 
 class Folio:
     def __init__(self):
+        self.group = 0
+        self.entry = None
+        self.buffer = ""
+        self.origin = "title"
+        self.custom_scores = False
         self.tab = 0
         self.focus = 0
         self.capture = None
@@ -100,11 +107,16 @@ class Folio:
         self.controls = []
         self.message = ""
 
-    def open(self, app, tab=0):
+    def open(self, app, tab=0, origin="title"):
+        app.buttons.clear()
+        self.origin = origin
+        app.acc = 0
+        app.crew_taps.clear()
         self.turn(app, tab)
         app.mode = "settings"
 
     def turn(self, app, n):
+        self.entry = None
         self.tab = n % len(TABS)
         self.focus = 0
         self.capture = None
@@ -113,7 +125,7 @@ class Folio:
         self.message = ""
         if TABS[self.tab] == "High scores":
             try:
-                self.rows = app.board.top(self.mode)
+                self.rows = app.board.top(self.mode + ("_custom" if self.custom_scores else ""))
             except (sqlite3.Error, OSError):
                 self.rows = []
                 self.message = "The score table could not be read."
@@ -126,7 +138,78 @@ class Folio:
         except OSError:
             self.message = "Settings apply for this session. The save folder is unavailable."
 
-    def key(self, app, key):
+    def close(self, app):
+        app.acc = 0
+        app.buttons.clear()
+        if self.origin == "title":
+            app.to_title()
+        else:
+            app.mode = self.origin
+
+    def set_value(self, app, row, value):
+        key, _, _, low, high, _ = row
+        app.prefs.handling[key] = round(max(low, min(high, value)), 6)
+        self.save(app)
+
+    def handling_panel(self, app, control):
+        names = tuple(GROUPS)
+        def page(delta):
+            self.group = (self.group + delta) % len(names)
+            self.entry = None
+            self.focus = 0
+        control((165, 199, 55, 32), "‹", lambda: page(-1))
+        label(app.canvas, names[self.group], (370, 200), 22, GOLD, "book", "center")
+        control((520, 199, 55, 32), "›", lambda: page(1))
+        label(app.canvas, "Select a number to type a value", (622, 204), 15, MUTED, "book")
+        for i, row in enumerate(GROUPS[names[self.group]]):
+            key, name, default, low, high, step = row
+            y = 245 + 40 * i
+            label(app.canvas, name, (167, y + 3), 18, PAPER, "book")
+            label(app.canvas, f"Stock {default:g}", (574, y + 6), 14, MUTED)
+            def edit(row=row):
+                self.entry = row
+                self.buffer = ""
+                self.message = f"Enter {row[3]:g} to {row[4]:g}, then press Return."
+            def change(delta, row=row):
+                self.entry = None
+                self.set_value(app, row, app.prefs.handling[row[0]] + delta)
+            control((707, y, 46, 32), "−", lambda fn=change, d=step: fn(-d))
+            editing = self.entry == row
+            value = self.buffer + "_" if editing else f"{app.prefs.handling[key]:g}"
+            control((763, y, 120, 32), value, edit, editing)
+            control((893, y, 46, 32), "+", lambda fn=change, d=step: fn(d))
+        if self.origin == "title":
+            control((655, 566, 285, 32), "Test drive · Harebell Ford", app.handling_test)
+        def preset(experiment):
+            app.prefs.handling.update(DEFAULTS)
+            if experiment:
+                app.prefs.handling.update(drive=1.25, launch=1.61, plant_rate=2.73, plant_response=6.5)
+            self.entry = None
+            self.message = ""
+            self.save(app)
+        control((168, 566, 190, 32), "Factory defaults", lambda: preset(False))
+        control((369, 566, 170, 32), "Experiment", lambda: preset(True))
+
+    def key(self, app, key, char=""):
+        if self.entry:
+            if key == pg.K_ESCAPE:
+                self.entry = None
+            elif key in (pg.K_RETURN, pg.K_KP_ENTER):
+                try:
+                    value = float(self.buffer)
+                except ValueError:
+                    return
+                if not self.entry[3] <= value <= self.entry[4]:
+                    return
+                self.set_value(app, self.entry, value)
+                self.entry = None
+            elif key == pg.K_BACKSPACE:
+                self.buffer = self.buffer[:-1]
+            elif char and char in "0123456789." and len(self.buffer) < 10:
+                self.buffer += char
+            if self.entry is None:
+                self.message = ""
+            return
         if self.capture:
             if key == pg.K_ESCAPE:
                 self.capture = None
@@ -145,7 +228,7 @@ class Folio:
             if self.confirm:
                 self.confirm = False
             else:
-                app.to_title()
+                self.close(app)
         elif key in (pg.K_LEFT, pg.K_RIGHT):
             self.turn(app, self.tab + (-1 if key == pg.K_LEFT else 1))
         elif self.controls:
@@ -205,14 +288,16 @@ class Folio:
             app.buttons.append((r, action))
             self.controls.append(action)
         for i, title in enumerate(TABS):
-            r = pg.Rect(148 + i * 171, 147, 167, 40)
+            r = pg.Rect(148 + i * 143, 147, 139, 40)
             plate(dst, r, (85, 64, 49) if i == self.tab else (35, 44, 47), GOLD if i == self.tab else (106, 98, 78))
             label(dst, title, (r.centerx, 154), 17, PAPER if i == self.tab else MUTED, "book", "center")
             app.buttons.append((r, lambda i=i: self.turn(app, i)))
         tx = 168
         p = app.prefs
         title = TABS[self.tab]
-        if title == "Sound":
+        if title == "Handling":
+            self.handling_panel(app, control)
+        elif title == "Sound":
             def mute():
                 p.muted = not app.audio.muted
                 app.session_mute = False
@@ -277,6 +362,10 @@ class Folio:
         elif title == "High scores":
             for i, mode in enumerate(("timed", "destruction")):
                 control((tx + i * 191, 209, 182, 37), mode.title(), lambda m=mode: self.choose_mode(app, m), self.mode == mode)
+            def switch_board():
+                self.custom_scores = not self.custom_scores
+                self.turn(app, self.tab)
+            control((715, 209, 242, 37), "Custom handling" if self.custom_scores else "Standard handling", switch_board)
             for caption, x, align in (("Rank", 175, "left"), ("Score", 523, "right"), ("Gates", 657, "right"), ("Distance", 804, "right"), ("Date", 956, "right")):
                 label(dst, caption, (x, 263), 15, GOLD, "book", align)
             if not self.rows:
@@ -289,16 +378,18 @@ class Folio:
         else:
             label(dst, "Queen’s Revenge", (tx, 235), 32, PAPER, "serif")
             label(dst, "Clear the six valleys, gold, honours and workshop fittings.", (tx, 299), 20, MUTED, "book")
-            if self.confirm:
+            if self.origin != "title":
+                label(dst, "Return to the title screen to reset the campaign.", (tx, 408), 18, MUTED)
+            elif self.confirm:
                 label(dst, "Erase this campaign and return Jim to his starting rank?", (tx, 369), 20, PINK, "book")
                 control((tx, 432, 234, 46), "Erase campaign", lambda: self.reset(app))
                 control((tx + 254, 432, 160, 46), "Keep campaign", lambda: setattr(self, "confirm", False))
             else:
                 control((tx, 385, 260, 48), "Clear campaign progress", lambda: self.reset(app))
         if self.message:
-            label(dst, self.message, (tx, 594), 16, TEAL, "book")
+            label(dst, self.message, (tx, 599), 14, TEAL, "book")
         back = pg.Rect(148, 619, 100, 32)
         label(dst, "‹  Back", (back.x + 6, back.y + 1), 18, GOLD, "book")
-        app.buttons.append((back, app.to_title))
+        app.buttons.append((back, lambda: self.close(app)))
         if self.controls:
             self.focus = min(self.focus, len(self.controls) - 1)

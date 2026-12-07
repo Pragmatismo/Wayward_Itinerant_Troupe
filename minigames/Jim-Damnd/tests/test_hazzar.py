@@ -342,8 +342,50 @@ class DrivingDisplayTests(unittest.TestCase):
         self.assertFalse(app.held_keys)
         self.key(pg.K_ESCAPE)
         self.key(pg.K_F2)
-        self.assertEqual(app.mode, "editor")
+        self.assertEqual(app.mode, "settings")
         app.draw()
+        self.assertEqual(app.settings.tab, 5)
+        from ramraid.handling import GROUPS
+        app.settings.set_value(app, GROUPS["Drive"][0], 2.5)
+        before = r.time
+        app.advance(.1)
+        self.assertEqual(r.time, before)
+        self.key(pg.K_ESCAPE)
+        self.assertEqual(app.mode, "race")
+        self.assertIs(app.race, r)
+        self.assertEqual(r.ram.handling["drive"], 2.5)
+        app.advance(STEP)
+        self.assertTrue(app.custom_run)
+
+    def test_handling_numeric_entry_survives_restart_and_test_drive_is_isolated(self):
+        from ramraid.handling import DEFAULTS, GROUPS
+        from ramraid.settings import Preferences
+        from ramraid.riders import DEFENDERS
+        app = self.app
+        self.key(pg.K_F2)
+        app.draw()
+        f = app.settings
+        self.assertEqual(app.prefs.handling, DEFAULTS)
+        # Two page controls, then minus, editable number, plus per row.
+        f.controls[3]()
+        for char in "1.72":
+            f.key(app, ord(char), char)
+        f.key(app, pg.K_RETURN)
+        self.assertEqual(Preferences(app.prefs.path).handling["drive"], 1.72)
+        for i in range(len(GROUPS)):
+            f.group = i
+            app.draw()
+        app.handling_test()
+        race = app.race
+        self.assertFalse(any(p.alive and p.spec.get("behavior") in DEFENDERS for p in race.world.actors))
+        start = race.remaining
+        for _ in range(120):
+            app.advance(STEP, Controls(push=1))
+        self.assertEqual(race.remaining, start)
+        self.assertIsNone(app.run_token)
+        app.draw()
+        app.back()
+        self.assertEqual((app.mode, f.tab), ("settings", 5))
 
     def test_gold_flash_fades_even_when_the_last_shout_empties_the_bar(self):
         app = self.app

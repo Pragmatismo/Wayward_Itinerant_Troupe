@@ -6,6 +6,8 @@ import secrets
 from pathlib import Path
 import pygame as pg
 from .common import ROOT, ASSETS, WIDTH, HEIGHT, read_json
+from .riders import DEFENDERS
+from .handling import DEFAULTS
 from .physics import Controls
 from .game import Race, STEP
 from .render import (
@@ -168,7 +170,22 @@ class App:
     def launch_valley(self):
         self.start(self.valleys[self.summit.selected], campaign=True)
 
+    def handling_test(self):
+        self.start(self.valleys["harebell"])
+        self.race.handling_practice = True
+        for piece in self.race.world.actors:
+            if piece.spec.get("behavior") in DEFENDERS:
+                self.race.world.remove(piece)
+        self.toast("F2   Tune handling     F9   Restart     Esc   Finish test")
+
+    def finish_handling_test(self):
+        self.to_title()
+        self.settings.open(self, 5)
+
     def replay(self):
+        if self.race and self.race.handling_practice:
+            self.handling_test()
+            return
         if self.race and self.race.arcade:
             self.start_arcade(self.race.arcade.mode)
             return
@@ -219,6 +236,7 @@ class App:
         )
         if campaign:
             self.race.valley.rated = True
+        self.race.ram.handling = self.prefs.handling
         self.cam = Camera(*data["spawn"])
         self.mode = "race"
         self.acc = 0.0
@@ -244,6 +262,7 @@ class App:
 
     def open_scores(self, mode):
         self.dispose_arcade()
+        self.settings.custom_scores = self.custom_run
         self.settings.mode = mode
         self.settings.open(self, 3)
 
@@ -273,6 +292,8 @@ class App:
         self.arcade_rank = None
         run = Arcade(mode, secrets.randbits(56) if seed is None else seed, self.catalog, self.kits, self.grain, self.assets.warm)
         self.race = Race(run.data, self.catalog, self.kits, self.assets.meta, arcade=run)
+        self.race.ram.handling = self.prefs.handling
+        self.custom_run = False
         self.active = run.data
         self.cam = Camera(*run.data["spawn"])
         self.testing = self.result_saved = False
@@ -286,7 +307,8 @@ class App:
         r = self.race
         if not (r and r.arcade and r.status != "running" and self.arcade_token and self.arcade_rank is None):
             return
-        self.score_queue[self.arcade_token] = (r.arcade.mode, r.score, r.arcade.cleared, self.arcade_metres())
+        mode = r.arcade.mode + ("_custom" if self.custom_run else "")
+        self.score_queue[self.arcade_token] = (mode, r.score, r.arcade.cleared, self.arcade_metres())
         self.flush_scores()
 
     def flush_scores(self):
@@ -327,6 +349,9 @@ class App:
         self.start(self.editor.data, True)
 
     def end(self):
+        if self.race.handling_practice:
+            self.finish_handling_test()
+            return
         if self.result_saved:
             return
         self.result_saved = True
@@ -367,6 +392,9 @@ class App:
             )
 
     def back(self):
+        if self.mode in ("race", "pause") and self.race.handling_practice:
+            self.finish_handling_test()
+            return
         if self.mode == "editor":
             if self.editor.changes and not self.editor.exit_armed:
                 self.editor.exit_armed = True
@@ -469,6 +497,13 @@ class App:
         # Read the modifiers at the instant of Jim's shout.
         repeated = k in self.held_keys or getattr(event, "repeat", False)
         self.held_keys.add(k)
+        if k == pg.K_F2:
+            if not repeated:
+                if self.mode == "settings":
+                    self.settings.close(self)
+                else:
+                    self.settings.open(self, 5, origin=self.mode)
+            return
         if self.mode == "race" and not repeated:
             for action in ("lift", "plant"):
                 if k in self.prefs.keys[action]:
@@ -478,7 +513,7 @@ class App:
                 self.dismiss_audience()
             return
         if self.mode == "settings":
-            self.settings.key(self, k)
+            self.settings.key(self, k, getattr(event, "unicode", ""))
             return
         if self.mode == "race" and k in self.prefs.keys["throw"]:
             if not repeated:
@@ -516,7 +551,7 @@ class App:
                 self.title_action(self.title_focus)
             elif k in (pg.K_UP, pg.K_LEFT, pg.K_DOWN, pg.K_RIGHT, pg.K_TAB):
                 self.title_focus = (self.title_focus + (-1 if k in (pg.K_UP, pg.K_LEFT) else 1)) % len(arcade_ui.CHOICES)
-            elif k in (pg.K_e, pg.K_F2):
+            elif k == pg.K_e:
                 self.workshop()
             elif k == pg.K_c:
                 self.start_custom()
@@ -546,8 +581,6 @@ class App:
                 self.replay()
             elif (k == pg.K_p and self.mode in ("race", "pause")) or (k == pg.K_RETURN and self.mode == "pause"):
                 self.back()
-            elif k == pg.K_F2 and not self.run_token:
-                self.workshop()
             elif k == pg.K_t and self.mode != "race":
                 if self.run_token:
                     self.open_campaign()
@@ -611,6 +644,8 @@ class App:
                           left_lock=held("lock_left"), right_lock=held("lock_right"),
                           lift=held("lift"), plant=held("plant"))
         self.acc += min(0.15, dt)
+        if self.race.arcade and not self.custom_run and self.acc >= STEP:
+            self.custom_run = self.prefs.handling != DEFAULTS
         while self.acc >= STEP and self.race.status == "running":
             step_controls = ctl
             if self.crew_taps:
@@ -719,7 +754,7 @@ class App:
                 )
             elif not self.race.arcade:
                 self.click_button(
-                    (x - 156, 403, 312, 40), "F2   Map workshop", self.workshop, False
+                    (x - 156, 403, 312, 40), "Map workshop", self.workshop, False
                 )
             if not self.testing and not self.run_token:
                 self.click_button(
@@ -762,7 +797,7 @@ class App:
             )
             if self.testing:
                 self.click_button(
-                    (x - 171, 521, 342, 38), "F2   Back to workshop", self.workshop, False
+                    (x - 171, 521, 342, 38), "Back to workshop", self.workshop, False
                 )
             else:
                 self.click_button(
@@ -822,7 +857,7 @@ class App:
             self.click_button((x - 173, 466, 346, 41), "ENTER   Repeat practice run", self.replay)
             if self.testing:
                 self.click_button(
-                    (x - 173, 522, 346, 38), "F2   Back to workshop", self.workshop, False
+                    (x - 173, 522, 346, 38), "Back to workshop", self.workshop, False
                 )
             return
         self.click_button(

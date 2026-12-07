@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import math
+from .handling import DEFAULTS, SURFACES
 
 
 @dataclass
@@ -16,22 +17,9 @@ class Controls:
 
 
 WHEEL_HALF_TRACK = 1.10  # metres from centre to each line of wheels
-HAZZAR_COST = 25.0
+HAZZAR_COST = DEFAULTS["cost"]
 # One full shout delivers the two crews' ordinary pushing force for 1.8 seconds as an impulse.
-SHOUT_IMPULSE_SECONDS = 1.8
-
-# Peak lateral grip and rolling resistance.
-SURFACES = {
-    "road": (0.80, 0.024),
-    "tar": (0.52, 0.07),
-    "bridge": (0.68, 0.028),
-    "meadow": (0.59, 0.040),
-    "soil": (0.46, 0.060),
-    "ford": (0.34, 0.090),
-    "gravel": (0.55, 0.054),
-    "paving": (0.78, 0.030),
-}
-
+SHOUT_IMPULSE_SECONDS = DEFAULTS["shout"]
 
 def bank_width(course_width):
     return min(12.0, course_width * 0.18)
@@ -59,6 +47,7 @@ class Ram:
         self.stride = 0.0
         self.odometer = 0.0
         self.bank_width = 0.0
+        self.handling = DEFAULTS.copy()
         self.course_width = 0.0
 
     @property
@@ -74,12 +63,13 @@ class Ram:
         free_sides = 2 - int(left_lock) - int(right_lock)
         if free_sides == 0 or self.stamina <= 0:
             return False
-        spent = min(HAZZAR_COST, self.stamina)
-        impulse = self.drive_force * SHOUT_IMPULSE_SECONDS * (spent / HAZZAR_COST) * free_sides / 2
+        cost = self.handling["cost"]
+        spent = min(cost, self.stamina)
+        impulse = self.drive_force * self.handling["shout"] * (spent / cost) * free_sides / 2
         if reverse:
             impulse = -impulse
         # With one side locked the force acts one half-track away from the centre of mass.
-        lever = WHEEL_HALF_TRACK * (int(right_lock) - int(left_lock))
+        lever = WHEEL_HALF_TRACK * self.handling["shout_pivot"] * (int(right_lock) - int(left_lock))
         self.impulse(impulse, math.sin(self.angle), math.cos(self.angle), lever)
         self.stamina -= spent
         return True
@@ -93,15 +83,18 @@ class Ram:
         speed = self.speed
         fwd = self.forward_speed
         lift = ctl.lift and not ctl.plant
-        walking = max(0.0, 1 - speed / 4.0) ** 2
+        h = self.handling
+        walking = max(0.0, 1 - speed / h["walking"]) ** h["falloff"]
         lock_turn = int(ctl.right_lock) - int(ctl.left_lock)
         # The crew pulls the tiller into the locked side and pushes on the free side.
         steer_target = max(
-            -0.78, min(0.78, ctl.steer * (0.65 - 0.22 * min(speed / 12, 1)) + lock_turn * 0.52)
+            -h["max_steer"], min(h["max_steer"], ctl.steer * max(0, h["steer"] - h["fast_reduce"] * min(speed / h["fast"], 1)) + lock_turn * h["lock"])
         )
-        self.steer += (steer_target - self.steer) * (1 - math.exp(-5.6 * dt))
+        self.steer += (steer_target - self.steer) * (1 - math.exp(-h["response"] * dt))
         sa, ca = math.sin(self.angle), math.cos(self.angle)
-        grip, rolling = SURFACES[surface]
+        grip, rolling = h["grip_" + surface], h["roll_" + surface]
+        grip *= h["grip"]
+        rolling *= h["rolling"]
         side = -1 if self.x < self.course_width / 2 else 1
         depth = self.bank_width - min(self.x, self.course_width - self.x) if self.bank_width else 0
         bank = min(1.0, max(0.0, depth) * 1.3)
@@ -109,24 +102,24 @@ class Ram:
             bank = 0.0
         drive = (
             ctl.push
-            * self.drive_force
+            * self.drive_force * h["drive"]
             * haste
-            * max(0, 1 - max(0, fwd) / (self.cadence_limit * haste))
+            * max(0, 1 - max(0, fwd) / (self.cadence_limit * h["pace"] * haste))
         )
         if ctl.push < 0:
-            drive = (-6100 if fwd > 0.3 else -2350 * max(0, 1 - max(0, -fwd) / 3.4)) * self.reverse_assist
-        if ctl.push > 0 and fwd < -0.35:
-            drive = 5500 * self.reverse_assist
-        if ctl.push > 0 and fwd >= -0.35:
-            drive *= 1 + 1.4 * walking
+            drive = (-h["brake"] if fwd > h["brake_cut"] else -h["reverse"] * max(0, 1 - max(0, -fwd) / h["reverse_cap"])) * self.reverse_assist
+        if ctl.push > 0 and fwd < -h["rollback_cut"]:
+            drive = h["rollback"] * h["drive"] * self.reverse_assist
+        if ctl.push > 0 and fwd >= -h["rollback_cut"]:
+            drive *= 1 + h["launch"] * walking
         if lift:
             drive = 0
         fx, fy = drive * sa, drive * ca
-        torque = lock_turn * drive * 0.80
+        torque = lock_turn * drive * h["pivot"]
         if bank:
             # Only the cross-valley component climbs. The curved lip stores energy
             # progressively faster near the edge, leaving travel along the valley free.
-            gravity = depth * (3.2 + 0.095 * depth * depth)
+            gravity = depth * (h["spring"] + h["lip"] * depth * depth)
             if ctl.push > 0:
                 # Runners ease off while climbing and avoid pushing against a rollback.
                 alignment = max(0.0, fwd / max(0.1, speed))
@@ -137,9 +130,9 @@ class Ram:
             if ctl.push > 0 and downhill and not lift:
                 # Work done by the runners in the direction of travel on the return.
                 effort = ctl.push * min(1.0, downhill / 2) * self.drive_force / self.mass
-                taper = max(0.0, 1 - speed / (self.cadence_limit * haste * 1.65))
+                taper = max(0.0, 1 - speed / (self.cadence_limit * h["pace"] * haste * h["pump_cap"]))
                 if speed > 0.01:
-                    assist = self.mass * effort * taper * bank * 1.25
+                    assist = self.mass * effort * taper * bank * h["pump"]
                     fx += assist * self.vx / speed
                     fy += assist * self.vy / speed
             fx -= side * gravity * self.mass
@@ -148,7 +141,7 @@ class Ram:
             if not (ctl.left_lock or ctl.right_lock) and ctl.push >= 0 and not (lift or ctl.plant):
                 # Look a fraction of a second down the curve so a square-on
                 # approach starts to pivot as its uphill velocity runs out.
-                heading = math.atan2(self.vx - side * gravity * 0.34, self.vy)
+                heading = math.atan2(self.vx - side * gravity * h["look"], self.vy)
                 error = (heading - self.angle + math.pi) % math.tau - math.pi
                 turn = max(-2.4, min(2.4, error * 4))
                 torque += self.inertia * (turn - self.yaw) * 9 * bank * (1 - abs(ctl.steer))
@@ -165,7 +158,7 @@ class Ram:
             if not locked:
                 continue
             contact_speed = fwd - lateral_offset * self.yaw
-            brake = -self.mass * 9.81 * grip * 0.49 * math.tanh(contact_speed / 0.48)
+            brake = -self.mass * 9.81 * grip * h["lock_brake"] * math.tanh(contact_speed / 0.48)
             fx += brake * sa
             fy += brake * ca
             torque -= lateral_offset * brake
@@ -179,15 +172,15 @@ class Ram:
             slip_max = max(slip_max, abs(lateral))
             limit = self.mass * 9.81 * grip * weight
             if lift:
-                limit *= 0.08
+                limit *= h["lift_grip"]
             elif ctl.plant:
                 # Most lateral effort is spent redirecting travel below.
-                limit *= 0.35 + 0.65 * walking
+                limit *= h["plant_grip"] + (1 - h["plant_grip"]) * walking
             else:
-                limit *= 1 + 0.85 * walking
+                limit *= 1 + h["walk_grip"] * walking
             if locks:
                 # Sliding wheels spend most of their friction budget on braking.
-                limit *= max(0.12, 1 - locks * (0.38 if offset > 0 else 0.73))
+                limit *= max(h["min_grip"], 1 - locks * (h["lock_front"] if offset > 0 else h["lock_rear"]))
             if offset < 0 and ctl.skid:
                 limit *= 0.24
             lateral_force = -limit * math.tanh(6.0 * lateral / max(2.8, speed))
@@ -196,30 +189,30 @@ class Ram:
             fy += ty
             torque += (wy - self.y) * tx - (wx - self.x) * ty
         if speed > 0.001:
-            drag = rolling * self.mass * 9.81 + 3.0 * speed * speed * (1 - .85 * bank) + (900 if ctl.skid else 0)
+            drag = rolling * self.mass * 9.81 + 3.0 * h["drag"] * speed * speed * (1 - .85 * bank) + (900 if ctl.skid else 0)
             drag = min(drag, self.mass * speed / dt)
             fx -= self.vx / speed * drag
             fy -= self.vy / speed * drag
         self.vx += fx / self.mass * dt
         self.vy += fy / self.mass * dt
-        self.yaw += (torque / self.inertia - self.yaw * 0.33) * dt
-        self.yaw = max(-2.5, min(2.5, self.yaw))
+        self.yaw += (torque / self.inertia - self.yaw * h["yaw_drag"]) * dt
+        self.yaw = max(-self.handling["yaw_cap"], min(self.handling["yaw_cap"], self.yaw))
         assist_turn = 0.0
-        if (lift or ctl.plant) and self.speed > 0.45:
+        if (lift or ctl.plant) and self.speed > h["assist_min"]:
             travel = math.atan2(self.vx, self.vy)
             slip_angle = (travel - self.angle + math.pi) % math.tau - math.pi
             # Preserve an intentional straight reverse. Planted feet can also
             # catch a reversing slide without suddenly flipping forward.
-            if ctl.plant and fwd < 0 and (ctl.push < 0 or abs(slip_angle) > math.radians(150)):
+            if ctl.plant and fwd < 0 and (ctl.push < 0 or abs(slip_angle) > math.radians(h["plant_angle"])):
                 slip_angle = (slip_angle % math.tau) - math.pi
             if ctl.plant:
-                correction = max(-2.1 * dt, min(2.1 * dt, slip_angle * (1 - math.exp(-5 * dt))))
-                retained = self.speed * math.exp(-0.10 * abs(correction))
+                correction = max(-h["plant_rate"] * dt, min(h["plant_rate"] * dt, slip_angle * (1 - math.exp(-h["plant_response"] * dt))))
+                retained = self.speed * math.exp(-h["plant_loss"] * abs(correction))
                 self.vx = retained * math.sin(travel - correction)
                 self.vy = retained * math.cos(travel - correction)
-            elif abs(slip_angle) < math.radians(165):
+            elif abs(slip_angle) < math.radians(h["lift_angle"]):
                 # Apply the crew's turn only this tick so release ends the assist.
-                assist_turn = max(-2.4 * dt, min(2.4 * dt, slip_angle * (1 - math.exp(-5 * dt))))
+                assist_turn = max(-h["lift_rate"] * dt, min(h["lift_rate"] * dt, slip_angle * (1 - math.exp(-h["lift_response"] * dt))))
         if surface == "tar":
             # A shove can turn the ram in pitch, but cannot skip the pool.
             limit = 1.85
@@ -286,4 +279,4 @@ class Ram:
     def impulse(self, magnitude, nx, ny, lever):
         self.vx += magnitude * nx / self.mass
         self.vy += magnitude * ny / self.mass
-        self.yaw = max(-2.5, min(2.5, self.yaw + magnitude * lever / self.inertia))
+        self.yaw = max(-self.handling["yaw_cap"], min(self.handling["yaw_cap"], self.yaw + magnitude * lever / self.inertia))

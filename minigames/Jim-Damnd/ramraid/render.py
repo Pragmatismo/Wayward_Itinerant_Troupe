@@ -20,7 +20,6 @@ from .common import (
     turn,
     read_json,
 )
-from .game import TRAP_GRACE
 from .terrain import river
 from .campaign import BOONS
 from . import hud_art, defence_art
@@ -711,7 +710,10 @@ class Renderer:
         if not race.arcade:
             hud_art.coin(dst, 22, row_y + 3)
             dst.blit(scaled(hud_art.number(str(race.gold), 2, hud_art.SCORE_INK)), (44, row_y))
-        if not race.arcade or race.arcade.mode == "timed":
+        if race.handling_practice:
+            speed = hud_text(f"{race.ram.speed * 3.6:.1f} km/h", 25, "book", GOLD, 3)
+            dst.blit(speed, speed.get_rect(midtop=(WIDTH // 2, 15)))
+        elif not race.arcade or race.arcade.mode == "timed":
             mins, seconds = divmod(max(0, math.ceil(race.remaining)), 60)
             hurry = race.remaining < (6 if race.valley else 15)
             clock = scaled(hud_art.number(
@@ -735,7 +737,7 @@ class Renderer:
             hud_art.CHARGE,
             hud_text("Hazzar", round(17 * self.text_scale)),
             quarters=True,
-            flash=max(0, min(1, (race.trap_safe_until - race.time - race.aftermath) / TRAP_GRACE)),
+            flash=max(0, min(1, (race.trap_safe_until - race.time - race.aftermath) / race.ram.handling["guard"])),
         )
 
         notice_top = None
