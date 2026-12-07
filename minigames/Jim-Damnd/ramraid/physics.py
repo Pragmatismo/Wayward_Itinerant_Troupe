@@ -11,6 +11,8 @@ class Controls:
     skid: bool = False
     left_lock: bool = False
     right_lock: bool = False
+    lift: bool = False
+    plant: bool = False
 
 
 WHEEL_HALF_TRACK = 1.10  # metres from centre to each line of wheels
@@ -90,6 +92,8 @@ class Ram:
         self.surface = surface
         speed = self.speed
         fwd = self.forward_speed
+        lift = ctl.lift and not ctl.plant
+        walking = max(0.0, 1 - speed / 4.0) ** 2
         lock_turn = int(ctl.right_lock) - int(ctl.left_lock)
         # The crew pulls the tiller into the locked side and pushes on the free side.
         steer_target = max(
@@ -113,6 +117,10 @@ class Ram:
             drive = (-6100 if fwd > 0.3 else -2350 * max(0, 1 - max(0, -fwd) / 3.4)) * self.reverse_assist
         if ctl.push > 0 and fwd < -0.35:
             drive = 5500 * self.reverse_assist
+        if ctl.push > 0 and fwd >= -0.35:
+            drive *= 1 + 1.4 * walking
+        if lift:
+            drive = 0
         fx, fy = drive * sa, drive * ca
         torque = lock_turn * drive * 0.80
         if bank:
@@ -126,7 +134,7 @@ class Ram:
                 fx *= exertion
                 fy *= exertion
             downhill = max(0.0, -side * self.vx)
-            if ctl.push > 0 and downhill:
+            if ctl.push > 0 and downhill and not lift:
                 # Work done by the runners in the direction of travel on the return.
                 effort = ctl.push * min(1.0, downhill / 2) * self.drive_force / self.mass
                 taper = max(0.0, 1 - speed / (self.cadence_limit * haste * 1.65))
@@ -137,7 +145,7 @@ class Ram:
             fx -= side * gravity * self.mass
             # At the crest the crew lets the nose follow the carve. Q/E and
             # deliberate steering take over from this assistance.
-            if not (ctl.left_lock or ctl.right_lock) and ctl.push >= 0:
+            if not (ctl.left_lock or ctl.right_lock) and ctl.push >= 0 and not (lift or ctl.plant):
                 # Look a fraction of a second down the curve so a square-on
                 # approach starts to pivot as its uphill velocity runs out.
                 heading = math.atan2(self.vx - side * gravity * 0.34, self.vy)
@@ -170,6 +178,13 @@ class Ram:
             lateral = vx * rx + vy * ry
             slip_max = max(slip_max, abs(lateral))
             limit = self.mass * 9.81 * grip * weight
+            if lift:
+                limit *= 0.08
+            elif ctl.plant:
+                # Most lateral effort is spent redirecting travel below.
+                limit *= 0.35 + 0.65 * walking
+            else:
+                limit *= 1 + 0.85 * walking
             if locks:
                 # Sliding wheels spend most of their friction budget on braking.
                 limit *= max(0.12, 1 - locks * (0.38 if offset > 0 else 0.73))
@@ -189,6 +204,22 @@ class Ram:
         self.vy += fy / self.mass * dt
         self.yaw += (torque / self.inertia - self.yaw * 0.33) * dt
         self.yaw = max(-2.5, min(2.5, self.yaw))
+        assist_turn = 0.0
+        if (lift or ctl.plant) and self.speed > 0.45:
+            travel = math.atan2(self.vx, self.vy)
+            slip_angle = (travel - self.angle + math.pi) % math.tau - math.pi
+            # Preserve an intentional straight reverse. Planted feet can also
+            # catch a reversing slide without suddenly flipping forward.
+            if ctl.plant and fwd < 0 and (ctl.push < 0 or abs(slip_angle) > math.radians(150)):
+                slip_angle = (slip_angle % math.tau) - math.pi
+            if ctl.plant:
+                correction = max(-2.1 * dt, min(2.1 * dt, slip_angle * (1 - math.exp(-5 * dt))))
+                retained = self.speed * math.exp(-0.10 * abs(correction))
+                self.vx = retained * math.sin(travel - correction)
+                self.vy = retained * math.cos(travel - correction)
+            elif abs(slip_angle) < math.radians(165):
+                # Apply the crew's turn only this tick so release ends the assist.
+                assist_turn = max(-2.4 * dt, min(2.4 * dt, slip_angle * (1 - math.exp(-5 * dt))))
         if surface == "tar":
             # A shove can turn the ram in pitch, but cannot skip the pool.
             limit = 1.85
@@ -197,7 +228,7 @@ class Ram:
             self.vy *= drag
         self.x += self.vx * dt
         self.y += self.vy * dt
-        self.angle = (self.angle + self.yaw * dt) % math.tau
+        self.angle = (self.angle + self.yaw * dt + assist_turn) % math.tau
         self.slip += (slip_max - self.slip) * min(1, dt * 14)
         self.stride = (self.stride + speed * dt * 0.69) % 1
         self.odometer += speed * dt

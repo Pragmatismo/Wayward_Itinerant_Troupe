@@ -23,6 +23,40 @@ except (ImportError, SystemExit):
     pg = None
 
 
+class CrewHandlingTests(unittest.TestCase):
+    def skid(self, **moves):
+        ram = Ram(0, 0)
+        ram.vx, ram.vy = 12, 2
+        for _ in range(60):
+            ram.step(Controls(**moves), "road", STEP)
+        return ram
+
+    def test_opposite_recoveries_and_plant_priority(self):
+        lift = self.skid(lift=True)
+        plant = self.skid(plant=True)
+        both = self.skid(lift=True, plant=True)
+        self.assertGreater(lift.angle, math.radians(55))
+        self.assertGreater(lift.speed, 11)
+        self.assertLess(abs(plant.vx), 3.5)
+        self.assertGreater(plant.vy, 9)
+        self.assertLess(plant.speed, lift.speed)
+        self.assertEqual((both.vx, both.vy, both.angle), (plant.vx, plant.vy, plant.angle))
+
+    def test_lift_releases_and_preserves_straight_reverse(self):
+        ram = Ram(0, 0)
+        ram.vy = -3
+        for _ in range(20):
+            ram.step(Controls(lift=True), "road", STEP)
+        self.assertAlmostEqual(math.sin(ram.angle), 0)
+        ram.vx, ram.vy = 10, 4
+        for _ in range(5):
+            ram.step(Controls(lift=True), "road", STEP)
+        angle = ram.angle
+        ram.step(Controls(), "road", STEP)
+        self.assertTrue(0 < angle < .2)
+        self.assertLess(abs(ram.angle - angle), .002)
+
+
 class ValleyBankTests(unittest.TestCase):
     def carve(self, vx, vy, *, push=0, side=1, lock=0):
         ram = Ram(50 + 38 * side, 50)
@@ -196,6 +230,24 @@ class DrivingDisplayTests(unittest.TestCase):
             pg.event.Event(pg.KEYDOWN if down else pg.KEYUP, key=key, mod=0, repeat=repeat)
         )
 
+    def test_crew_key_taps_and_held_keys_reach_the_physics_tick(self):
+        app = self.app
+        self.key(pg.K_RETURN)
+        self.key(pg.K_RETURN, False)
+        self.addCleanup(app.race.world.close)
+        for key, action in ((pg.K_LSHIFT, "lift"), (pg.K_RSHIFT, "lift"),
+                            (pg.K_LCTRL, "plant"), (pg.K_RCTRL, "plant")):
+            with patch.object(app.race, "step", wraps=app.race.step) as step:
+                self.key(key)
+                self.key(key, False)
+                app.advance(2 * STEP)
+                self.assertTrue(getattr(step.call_args_list[0].args[0], action))
+                self.assertFalse(getattr(step.call_args_list[1].args[0], action))
+                self.key(key)
+                app.advance(2 * STEP)
+                self.assertTrue(getattr(step.call_args.args[0], action))
+                self.key(key, False)
+
     def test_throw_keys_hud_pause_and_legacy_bindings(self):
         from ramraid.arcade_map import Token
         from ramraid.settings import Preferences
@@ -225,11 +277,14 @@ class DrivingDisplayTests(unittest.TestCase):
         self.assertEqual(app.mode, "pause")
         self.key(pg.K_RETURN)
         self.assertEqual(app.mode, "race")
-        old = {k: v.copy() for k, v in app.prefs.keys.items() if k != "throw"}
+        old = {k: v.copy() for k, v in app.prefs.keys.items() if k not in ("throw", "lift", "plant")}
+        old["lock_left"][1] = pg.K_LSHIFT
         old["boost"][0] = pg.K_b
         write_atomic(app.prefs.path, {"keys": old})
         migrated = Preferences(app.prefs.path)
         self.assertEqual(migrated.keys["boost"], [pg.K_b, None])
+        self.assertEqual(migrated.keys["lift"], [pg.K_RSHIFT, None])
+        self.assertEqual(migrated.keys["lock_left"], old["lock_left"])
         self.assertEqual(migrated.keys["throw"], [pg.K_RETURN, None])
         migrated.save()
         self.assertEqual(Preferences(app.prefs.path).keys, migrated.keys)

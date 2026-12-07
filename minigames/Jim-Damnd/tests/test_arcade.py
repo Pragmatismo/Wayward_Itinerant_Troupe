@@ -343,7 +343,7 @@ class ArcadeMenuTests(unittest.TestCase):
         self.click(131, 664)
         self.assertEqual(app.mode, "settings")
         self.click(383, 167)
-        self.click(648, 521)  # Primary Hazzar binding.
+        self.click(648, 448)  # Primary Hazzar binding.
         self.key(pg.K_x)
         self.key(pg.K_x, True)
         self.assertTrue(app.prefs.held("boost", {pg.K_x}))

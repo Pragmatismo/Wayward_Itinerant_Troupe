@@ -14,11 +14,13 @@ ACTIONS = {
     "lock_left": ("Lock left wheels", pg.K_q, None),
     "lock_right": ("Lock right wheels", pg.K_e, None),
     "boost": ("Hazzar boost", pg.K_SPACE, None),
+    "lift": ("Lift feet / drift", pg.K_LSHIFT, pg.K_RSHIFT),
+    "plant": ("Plant feet / grip", pg.K_LCTRL, pg.K_RCTRL),
     "throw": ("Jim’s throw", pg.K_b, pg.K_RETURN),
 }
 RESERVED = {pg.K_ESCAPE, pg.K_RETURN, pg.K_KP_ENTER, pg.K_BACKSPACE, pg.K_TAB, pg.K_p, pg.K_m,
             pg.K_F1, pg.K_F2, pg.K_F9, pg.K_EQUALS, pg.K_MINUS, pg.K_KP_MINUS, pg.K_KP_PLUS,
-            pg.K_LCTRL, pg.K_RCTRL, pg.K_LALT, pg.K_RALT, pg.K_LGUI, pg.K_RGUI}
+            pg.K_LALT, pg.K_RALT, pg.K_LGUI, pg.K_RGUI}
 TABS = ("Sound", "Controls", "Display", "High scores", "Campaign")
 TEAL = (119, 202, 195)
 DARK = (35, 47, 48)
@@ -47,10 +49,19 @@ class Preferences:
         if self.text_size not in (85, 100, 115, 130):
             self.text_size = 100
         bindings = raw.get("keys")
-        if isinstance(bindings, dict) and set(bindings) == set(ACTIONS) - {"throw"}:
-            # A player may already use B for another driving action.
-            taken = any(isinstance(row, list) and pg.K_b in row for row in bindings.values())
-            bindings["throw"] = [pg.K_RETURN, None] if taken else self.keys["throw"]
+        additions = ("throw", "lift", "plant")
+        if (isinstance(bindings, dict)
+                and set(ACTIONS).difference(additions) <= bindings.keys() <= ACTIONS.keys()
+                and all(isinstance(row, list) and len(row) == 2 for row in bindings.values())):
+            # Keep older custom bindings, including players already using Shift.
+            used = {k for row in bindings.values() for k in row if type(k) is int}
+            for action in additions:
+                if action not in bindings:
+                    free = [k for k in self.keys[action] if k is not None and k not in used]
+                    if not free:
+                        free = [next(k for k in range(pg.K_a, pg.K_z + 1) if k not in used and not reserved(action, k))]
+                    bindings[action] = (free + [None])[:2]
+                    used.update(free)
         if isinstance(bindings, dict) and set(bindings) == set(ACTIONS):
             if all(isinstance(row, list) and len(row) == 2 and type(row[0]) is int
                    and all(v is None or (type(v) is int and v > 0 and not reserved(action, v)) for v in row)
@@ -239,7 +250,7 @@ class Folio:
             label(dst, "Primary", (648, 204), 16, GOLD, "book", "center")
             label(dst, "Alternate", (843, 204), 16, GOLD, "book", "center")
             for i, (action, (name, *_)) in enumerate(ACTIONS.items()):
-                y = 239 + i * 42
+                y = 228 + i * 34
                 label(dst, name, (tx, y + 4), 20, PAPER, "book")
                 for col, x in enumerate((563, 758)):
                     val = p.keys[action][col]
@@ -247,7 +258,7 @@ class Folio:
                     def listen(a=action, c=col):
                         self.capture = (a, c)
                         self.message = "Press a driving key. Esc cancels."
-                    control((x, y, 170, 36), "Press a key…" if listening else pg.key.name(val).upper() if val else "—", listen, listening)
+                    control((x, y, 170, 31), "Press a key…" if listening else pg.key.name(val).upper() if val else "—", listen, listening)
             def defaults():
                 p.keys = {k: list(v[1:]) for k, v in ACTIONS.items()}
                 self.capture = None

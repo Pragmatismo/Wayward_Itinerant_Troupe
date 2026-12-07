@@ -39,6 +39,8 @@ On Windows, activate the environment with `.venv\Scripts\activate` and use `pyth
 | Q / E while driving | Hold the left / right wheel lock for a sharp skidding turn |
 | Tap Space | Spend Hazzar for a surge. Hold S or ↓ for a reverse jolt. Hold Q or E to throw the ram into a pivot |
 | B or Return | Throw straight ahead. Jim carries stones in campaign and test drives. In Arcade, use the item shown at bottom centre |
+| Either Shift | Lift feet. Hold to turn the nose into the slide, then release |
+| Either Ctrl | Plant feet. Pull the slide towards the nose at a small speed cost. Takes priority over Shift |
 | − / + | Adjust chase distance |
 | P or Esc | Pause or resume |
 | F9 / M | Restart the run / toggle sound |

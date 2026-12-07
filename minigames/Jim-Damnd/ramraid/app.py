@@ -1,4 +1,5 @@
 import argparse
+from dataclasses import replace
 import sqlite3
 import uuid
 import secrets
@@ -84,6 +85,7 @@ class App:
         self.buttons = []
         self.acc = 0.0
         self.held_keys = set()
+        self.crew_taps = set()
         self.testing = False
         self.archive_notice = ""
         self.result_saved = False
@@ -197,6 +199,7 @@ class App:
         self.flush_records()
 
     def start(self, data, testing=False, campaign=False):
+        self.crew_taps.clear()
         self.dispose_arcade()
         self.bank_run()
         self.run_token = uuid.uuid4().hex if campaign else None
@@ -262,6 +265,7 @@ class App:
             self.settings.open(self)
 
     def start_arcade(self, mode, seed=None):
+        self.crew_taps.clear()
         self.bank_run()
         self.dispose_arcade()
         self.run_token = None
@@ -430,6 +434,7 @@ class App:
             return
         if event.type == getattr(pg, "WINDOWFOCUSLOST", -1):
             self.held_keys.clear()
+            self.crew_taps.clear()
             if self.mode == "race":
                 self.mode = "pause"
                 self.acc = 0.0
@@ -464,6 +469,10 @@ class App:
         # Read the modifiers at the instant of Jim's shout.
         repeated = k in self.held_keys or getattr(event, "repeat", False)
         self.held_keys.add(k)
+        if self.mode == "race" and not repeated:
+            for action in ("lift", "plant"):
+                if k in self.prefs.keys[action]:
+                    self.crew_taps.add(action)
         if self.mode == "audience":
             if not repeated and k in (pg.K_RETURN, pg.K_SPACE, pg.K_ESCAPE):
                 self.dismiss_audience()
@@ -591,16 +600,25 @@ class App:
                 self.end()
             return
         if self.mode != "race":
+            self.crew_taps.clear()
             return
-        if ctl is None:
+        keyboard = ctl is None
+        if keyboard:
             def held(action):
                 return self.prefs.held(action, self.held_keys)
             ctl = Controls(push=int(held("forward")) - int(held("reverse")),
                           steer=int(held("right")) - int(held("left")),
-                          left_lock=held("lock_left"), right_lock=held("lock_right"))
+                          left_lock=held("lock_left"), right_lock=held("lock_right"),
+                          lift=held("lift"), plant=held("plant"))
         self.acc += min(0.15, dt)
         while self.acc >= STEP and self.race.status == "running":
-            self.race.step(ctl, STEP)
+            step_controls = ctl
+            if self.crew_taps:
+                if keyboard:
+                    step_controls = replace(ctl, lift=ctl.lift or "lift" in self.crew_taps,
+                                            plant=ctl.plant or "plant" in self.crew_taps)
+                self.crew_taps.clear()
+            self.race.step(step_controls, STEP)
             self.acc -= STEP
         if any(e in ("wood", "tile", "stone", "thud") for e in self.race.events):
             self.cam.shake = min(2.3, self.cam.shake + 0.6)
@@ -637,6 +655,8 @@ class App:
                 binding("lock_left").split(" / ")[0] + " / " + binding("lock_right").split(" / ")[0],
                 "Hold to lock the left or right wheels. Release when the nose comes round.",
             ),
+            (binding("lift"), "Lift feet. Hold to swing the nose into the slide."),
+            (binding("plant"), "Plant feet. Hold to pull the slide towards the nose and shed speed."),
             (binding("boost"), "Jim shouts! Hold reverse for a backwards jolt or a wheel lock to pivot."),
             (binding("throw"), "Jim throws straight ahead. In Arcade, collect a rock, bomb or rocket first."),
             ("APPLES & ALE", "Refill Hazzar. Time a shout within half a second of hitting spikes or blades."),
@@ -659,7 +679,7 @@ class App:
             ("P  /  F9  /  M", "Pause, restart the run or toggle sound."),
         ]
         for i, (a, b) in enumerate(lines):
-            y = 142 + i * 30
+            y = 142 + i * 27
             label(self.canvas, a, (72, y), 16, GOLD)
             label(self.canvas, b, (290, y), 14, PAPER)
         self.click_button((70, 613, 240, 44), "ENTER   Back", self.back)
