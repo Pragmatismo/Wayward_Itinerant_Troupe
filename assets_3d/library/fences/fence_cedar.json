@@ -1,0 +1,21 @@
+{
+  "id": "fence_cedar",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "fences",
+  "model": "fence_cedar.glb",
+  "dimensions_m": [
+    1,
+    1,
+    0.2
+  ],
+  "placement": "edge",
+  "rotation_step": 90,
+  "connections": "edge_200",
+  "collision": "box",
+  "materials": [
+    "cedar",
+    "honey"
+  ],
+  "triangles": 972
+}

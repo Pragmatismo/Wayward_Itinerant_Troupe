@@ -1,0 +1,21 @@
+{
+  "id": "wall_cement_200",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "architecture",
+  "model": "wall_cement_200.glb",
+  "dimensions_m": [
+    1,
+    2,
+    0.2
+  ],
+  "placement": "edge",
+  "rotation_step": 90,
+  "connections": "edge_200",
+  "collision": "box",
+  "materials": [
+    "cement",
+    "stone"
+  ],
+  "triangles": 120
+}

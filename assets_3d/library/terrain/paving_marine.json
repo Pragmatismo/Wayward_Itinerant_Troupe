@@ -1,0 +1,22 @@
+{
+  "id": "paving_marine",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "terrain",
+  "model": "paving_marine.glb",
+  "dimensions_m": [
+    1,
+    0.1,
+    1
+  ],
+  "placement": "surface",
+  "rotation_step": 90,
+  "connections": "square_1000",
+  "collision": "box",
+  "materials": [
+    "foam",
+    "lagoon_deep",
+    "lagoon_mid"
+  ],
+  "triangles": 312
+}

@@ -1,0 +1,21 @@
+{
+  "id": "fence_ivory",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "fences",
+  "model": "fence_ivory.glb",
+  "dimensions_m": [
+    1,
+    1,
+    0.2
+  ],
+  "placement": "edge",
+  "rotation_step": 90,
+  "connections": "edge_200",
+  "collision": "box",
+  "materials": [
+    "cream",
+    "ivory"
+  ],
+  "triangles": 972
+}
