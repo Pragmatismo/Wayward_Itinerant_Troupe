@@ -4,9 +4,9 @@ from math import isfinite
 # Key, display label, factory value, minimum, maximum, step.
 GROUPS = {
     "Drive": (
-        ("drive", "Forward force ×", 1, .1, 5, .05),
+        ("drive", "Forward force ×", 2.5, .1, 5, .05),
         ("pace", "Forward speed limit ×", 1, .2, 4, .05),
-        ("launch", "Extra launch force ×", 1.4, 0, 6, .1),
+        ("launch", "Extra launch force ×", 1.6, 0, 6, .1),
         ("walking", "Launch / walking cutoff (m/s)", 4, .25, 20, .25),
         ("falloff", "Low-speed taper exponent", 2, .25, 6, .25),
         ("brake", "Brake force (N)", 6100, 250, 24000, 250),
