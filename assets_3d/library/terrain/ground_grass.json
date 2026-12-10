@@ -1,0 +1,20 @@
+{
+  "id": "ground_grass",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "terrain",
+  "model": "ground_grass.glb",
+  "dimensions_m": [
+    1,
+    0.1,
+    1
+  ],
+  "placement": "surface",
+  "rotation_step": 90,
+  "connections": "square_1000",
+  "collision": "box",
+  "materials": [
+    "grass"
+  ],
+  "triangles": 12
+}

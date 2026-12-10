@@ -1,0 +1,20 @@
+{
+  "id": "ground_meadow",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "terrain",
+  "model": "ground_meadow.glb",
+  "dimensions_m": [
+    1,
+    0.1,
+    1
+  ],
+  "placement": "surface",
+  "rotation_step": 90,
+  "connections": "square_1000",
+  "collision": "box",
+  "materials": [
+    "meadow"
+  ],
+  "triangles": 12
+}

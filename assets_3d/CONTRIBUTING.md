@@ -1,0 +1,28 @@
+# Add a module from a fork
+
+Work on a branch. Run commands from the repository root. Start with an existing [module](standards/modules.md). The Blender scripts are the editable originals. Run them in a dedicated background process because they clear the Blender scene. Blender 4.3.2 with the bundled glTF exporter was used here.
+
+1. Extend the source or create an independent generator. Existing parts use box centres in X/Y and a base in Z. Call save once per finished module. Alternatively include your own editable .blend under source/blender and export according to the contract.
+2. To rebuild the starter family, run the following command. Skip this step for unrelated families.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/courtyard.py
+```
+
+3. Use Python 3.10+ with the standard library. Running without --sync checks only. Sync copies every module and rewrites the catalogue. It does not delete retired files. If retiring a module, remove obsolete copies and .import sidecars explicitly and update references.
+
+```sh
+python3 assets_3d/tools/build.py --sync
+godot --headless --path godot/asset_test --import
+godot --headless --path godot/asset_test -- --check
+```
+
+Expect three OK lines and no errors. This checks actual vertex extents, identity transform, indexed triangle budget, palette names, metadata and pairing, then loads all three scenes' layouts and probes the courtyard floor, deck and wall with physics rays. It cannot judge appearance. Open F5, Tab to the collection, zoom in and check shadows, cap joins, rotation and scale. To try a new combination edit joins() in tools/layout.py and sync again. A new surface or edge appears in the collection automatically.
+
+4. Optionally refresh the reference image after a layout change. This also rebuilds the starter family.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/courtyard.py -- "$PWD/assets_3d/reference/courtyard.jpg"
+```
+
+5. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
