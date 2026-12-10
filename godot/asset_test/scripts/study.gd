@@ -3,6 +3,7 @@ extends Node3D
 const STUDIES = ["courtyard", "showroom", "joins"]
 const TITLES = ["Pool courtyard", "Module collection", "Connection tests"]
 var catalog: Dictionary
+var lawns := {}
 var modules := Node3D.new()
 var grid := MeshInstance3D.new()
 var boxes := MeshInstance3D.new()
@@ -22,6 +23,16 @@ var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
 
 func _ready():
+	var lawn := StandardMaterial3D.new()
+	lawn.albedo_texture = preload("res://lawn.jpg")
+	lawn.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	lawn.uv1_triplanar = true
+	lawn.uv1_world_triplanar = true
+	lawn.uv1_scale = Vector3.ONE * .25
+	lawn.roughness = .95
+	var meadow := lawn.duplicate() as StandardMaterial3D
+	meadow.albedo_color = Color("#daefd9")
+	lawns = {"ground_grass": lawn, "ground_meadow": meadow}
 	catalog = JSON.parse_string(FileAccess.get_file_as_string("res://assets/catalog.json"))
 	for child in [modules, grid, boxes, cam, sun, walker, hud]:
 		add_child(child)
@@ -103,6 +114,13 @@ func show_study(index):
 		body.rotation_degrees.y = row[4]
 		var packed: PackedScene = load("res://assets/"+spec.model)
 		body.add_child(packed.instantiate())
+		if lawns.has(row[0]):
+			var model := body.get_child(0)
+			var meshes := model.find_children("*", "MeshInstance3D")
+			if model is MeshInstance3D:
+				meshes.append(model)
+			for mesh in meshes:
+				mesh.material_override = lawns[row[0]]
 		var d: Array = spec.dimensions_m
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(d[0],d[1],d[2])
