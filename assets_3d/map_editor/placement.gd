@@ -2,14 +2,18 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 static var faces:={}
-static func support(doc:Dictionary, carried:Dictionary, at:Vector2)->float:
+static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)->float:
 	var highest:=0.0
 	for f in doc.features:
+		if f.kind=="Wall":
+			var hit=shelf_hit(f,Vector3(at.x,minf(f.height+.001,ceiling),at.y),Vector3.DOWN)
+			if hit!=null:highest=maxf(highest,hit.y)
+			continue
 		if f.kind!="Object" or f.id==carried.id or not Plan.footprint(f).has_point(at):continue
 		if f.width*f.depth<carried.width*carried.depth:continue
 		var top:float=f.get("elevation",0)+f.height+1
 		var hit=surface_hit(f,Vector3(at.x,top,at.y),Vector3.DOWN)
-		if hit!=null:highest=maxf(highest,hit.y)
+		if hit!=null and hit.y<=ceiling:highest=maxf(highest,hit.y)
 	return highest
 
 # Shared by the camera picker and vertical support query so both use the same geometry.
@@ -35,3 +39,30 @@ static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3)->Variant:
 		var hit=Geometry3D.ray_intersects_triangle(local,ray,vertices[i],vertices[i+1],vertices[i+2])
 		if hit!=null:distance=minf(distance,local.distance_to(hit))
 	return null if is_inf(distance) else start+direction*distance
+
+# Use the top faces of the authored Shelf boards in their mounted coordinate frame.
+static var boards:Array[AABB]=[]
+static func shelf_hit(wall:Dictionary,start:Vector3,ray:Vector3)->Variant:
+	var nearest:=INF
+	for fitting in wall.inserts:
+		if fitting.asset!="Empty bookshelf":continue
+		if boards.is_empty():
+			var model:=preload("res://wall_kit/empty_bookshelf.tscn").instantiate()
+			for part in model.get_children():
+				if str(part.name).begins_with("Shelf"):
+					boards.append(part.transform*part.get_aabb())
+			model.free()
+		var ends:=Plan.points(wall)
+		var axis:=ends[0].direction_to(ends[1])
+		var sign_side:=1 if fitting.side=="A" else -1
+		var front:=Vector2(-axis.y,axis.x)*sign_side
+		var origin:Vector2=ends[0]+axis*fitting.u+front*wall.width*.5
+		for board in boards:
+			var t:float=(fitting.y+board.end.y-start.y)/ray.y
+			if t<0 or t>=nearest:continue
+			var hit:=start+ray*t
+			var offset:=Vector2(hit.x,hit.z)-origin
+			var x:=offset.dot(axis)*sign_side
+			var z:=offset.dot(front)
+			if x>=board.position.x and x<=board.end.x and z>=board.position.z and z<=board.end.z:nearest=t
+	return null if is_inf(nearest) else start+ray*nearest
