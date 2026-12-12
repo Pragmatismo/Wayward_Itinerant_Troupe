@@ -14,6 +14,7 @@ const HELP = {
 	"Person":"Click to place a 1.75 m scale figure.",
 	"Portal":"Click to place a portal. Enter its destination in Properties."
 }
+var edit_view:=preload("res://edit_view.gd").new()
 var board := Canvas.new()
 var sheet := VBoxContainer.new()
 var property_box := VBoxContainer.new()
@@ -108,12 +109,36 @@ func _ready():
 		b.toggle_mode=true
 	spacer(toolbar)
 	button(toolbar,"3D view",open_preview)
+	var views:=strip(sheet)
+	var layers:=option(views,["Regions","Regions, floors & walls","Everything"],2)
+	var details:=option(views,["Outlines","Surfaces & outlines","Rendered models"],1)
+	var angle:=option(views,["Top down","3D edit"],0)
+	var labels:=CheckButton.new()
+	labels.text="Object labels"
+	labels.button_pressed=true
+	views.add_child(labels)
+	labels.toggled.connect(func(on):board.object_labels=on;board.queue_redraw();edit_view.queue_redraw())
+	layers.item_selected.connect(func(i):
+		board.cancel()
+		board.visibility_level=i
+		if not board.shown(board.item().get("kind","")):board.choose("")
+		update_view_mode())
+	details.item_selected.connect(func(i):board.detail=i;update_view_mode())
+	angle.item_selected.connect(func(i):edit_view.angled=i==1;update_view_mode())
 	var main := HSplitContainer.new()
 	main.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	main.split_offset=920
 	sheet.add_child(main)
 	board.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	main.add_child(board)
+	var workspace:=Control.new()
+	workspace.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	main.add_child(workspace)
+	workspace.add_child(board)
+	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	edit_view.board=board
+	workspace.add_child(edit_view)
+	edit_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	edit_view.hide()
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.x=236
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -157,13 +182,14 @@ func _ready():
 	label(nav,"Snap")
 	nav.add_child(snap)
 	for title in ["Off","0.25 m","0.5 m","1 m","5 m"]: snap.add_item(title)
+	snap.add_item("Wall / object edges")
 	snap.select(3)
-	snap.item_selected.connect(func(i): board.step=[0,.25,.5,1,5][i])
+	snap.item_selected.connect(func(i): board.edge_snap=i==5; board.step=[0,.25,.5,1,5,0][i])
 	undo_btn=button(nav,"Undo",undo)
 	redo_btn=button(nav,"Redo",redo)
-	button(nav,"Fit",board.view_fit)
-	button(nav,"−",func(): board.zoom_by(1/1.2,board.size/2))
-	button(nav,"+",func(): board.zoom_by(1.2,board.size/2))
+	button(nav,"Fit",func():board.view_fit();edit_view.update_camera())
+	button(nav,"−",func(): board.zoom_by(1/1.2,board.size/2);edit_view.update_camera())
+	button(nav,"+",func(): board.zoom_by(1.2,board.size/2);edit_view.update_camera())
 	spacer(nav)
 	nav.add_child(coords)
 	var foot := strip(sheet)
@@ -190,6 +216,20 @@ func _ready():
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
+	update_view_mode()
+
+func option(row:Control,items:Array,index:int)->OptionButton:
+	var box:=OptionButton.new()
+	for title in items:box.add_item(title)
+	box.select(index)
+	row.add_child(box)
+	return box
+
+func update_view_mode():
+	edit_view.visible=edit_view.angled or (board.detail>0 and board.visibility_level>0)
+	board.visible=not edit_view.visible
+	board.queue_redraw()
+	edit_view.invalidate()
 
 func notice(value: String): status.text=value
 
@@ -251,6 +291,7 @@ func pick_style(i: int):
 func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
 	board.doc=doc
+	preload("res://wall_runs.gd").upgrade(doc)
 	board.site_cache.clear()
 	board.active=""
 	path=new_path
@@ -262,6 +303,7 @@ func start_doc(doc: Dictionary, new_path: String):
 	refresh()
 
 func changed():
+	edit_view.invalidate()
 	var current := JSON.stringify(board.doc)
 	if current!=last:
 		previous.append(last)
@@ -298,6 +340,7 @@ func redo():
 	restore(future.pop_back())
 
 func refresh():
+	edit_view.invalidate()
 	update_title()
 	feature_list.clear()
 	for f in board.doc.features:
@@ -340,7 +383,7 @@ func refresh():
 		picker.edit_alpha=false
 		picker.text="Region colour"
 		property_box.add_child(picker)
-		picker.color_changed.connect(func(c):f.colour=c.to_html(false); board.queue_redraw())
+		picker.color_changed.connect(func(c):f.colour=c.to_html(false); board.queue_redraw();edit_view.invalidate())
 		picker.popup_closed.connect(changed)
 	if f.kind=="Object":
 		if f.has("model"):
@@ -363,7 +406,9 @@ func refresh():
 			if models.item_count:
 				button(property_box,"Replace with model",func():
 					var original_name:String=f.name
+					var base_height:float=f.get("elevation",0)
 					board.bind_model(f,models.get_item_metadata(models.selected))
+					f.elevation=base_height
 					f.name=original_name
 					changed()
 					refresh())
@@ -518,7 +563,10 @@ func open_preview():
 	var focus: Vector2=board.centre
 	var f := board.item()
 	if f.get("kind","") in ["Person","Portal"]: focus=Plan.points(f)[0]
-	preview.build(board.doc,focus,board.size.y/board.zoom)
+	var visible_doc:=board.doc.duplicate(false)
+	visible_doc.features=board.ordered()
+	if board.visibility_level==0:visible_doc.floor_tiles={}
+	preview.build(visible_doc,focus,board.size.y/board.zoom)
 	preview.boundaries.visible=region_overlay.button_pressed
 	sheet.hide()
 	preview_ui.show()

@@ -2,6 +2,8 @@ extends Node3D
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 var boundaries:=Node3D.new()
+var footprints_only:=false
+var detail:=2
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
@@ -64,14 +66,18 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 			match kind:
 				"Wall":
 					var d := p[1]-p[0]
-					render_wall(f,at,d,ink)
+					for part in preload("res://wall_runs.gd").pieces(f):
+						var ends:=Plan.points(part)
+						render_wall(part,Vector3(ends[0].x,0,ends[0].y),ends[1]-ends[0],ink)
 				"Object":
+					if footprints_only:continue
 					var model:Mesh=Cat.mesh(f.get("model",""))
-					if model:
+					at.y=f.get("elevation",0)
+					if model and detail==2:
 						at.y=f.get("elevation",0)
 						instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
 						collision(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2)
-					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,ink)
+					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
 				"Person": person(f,at,ink)
 				"Portal": block(Vector3(.3,.04,.3),at,ink)
 				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
@@ -164,7 +170,7 @@ func render_wall(f: Dictionary,at: Vector3,d: Vector2,ink: Color):
 	var mid:=at+Vector3(d.x,0,d.y)/2
 	var yaw:=-d.angle()
 	var dims:=Vector3(d.length(),f.height,f.width)
-	if not model:
+	if not model or detail==0:
 		block(dims,mid+Vector3.UP*f.height/2,ink,yaw)
 		return
 	var spec:Dictionary=Cat.entries[id]
@@ -206,7 +212,7 @@ func draw_floor(tiles: Dictionary):
 		groups[id].append(Plan.cell_at(key))
 	for id in groups:
 		var model:=Cat.mesh(id)
-		if not model:
+		if not model or detail==0:
 			model=BoxMesh.new()
 			model.size=Vector3(1,.01,1)
 		var batch:=MultiMesh.new()
