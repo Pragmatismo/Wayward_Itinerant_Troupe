@@ -29,7 +29,7 @@ void fragment(){
 		float grout=smoothstep(.012,.022+length(fwidth(p)),min(edge.x,edge.y));
 		col=mix(accent.rgb,base.rgb,grout);
 	}
-	if(face && pattern>=7){
+	if(face && (pattern==7 || pattern==8)){
 		vec2 uv=p/.20;
 		vec2 e=.5-abs(fract(uv)-.5);
 		float seam=min(e.x,e.y);
@@ -41,7 +41,21 @@ void fragment(){
 			col=mix(col,vec3(.20,.16,.095),grime);
 		}
 	}
+	if(face && pattern>=9){
+		vec2 blocks=p/vec2(.44,.215);
+		blocks.x+=.5*mod(floor(blocks.y),2.);
+		vec2 edge=.5-abs(fract(blocks)-.5);
+		vec2 grout=smoothstep(vec2(.012,.018),vec2(.021,.028)+fwidth(blocks)*.5,edge);
+		float joint=grout.x*grout.y;
+		float variation=fract(sin(dot(floor(blocks),vec2(14.9,53.2)))*475.3);
+		if(pattern==9)col=mix(accent.rgb,col*(.93+.11*variation),joint);
+		else{
+			col=p.y<1.15?accent.rgb:base.rgb;
+			if(abs(p.y-1.15)<.025)col=base.rgb*.63;
+			col*=mix(.84,1.,joint)*(.97+.045*variation);
+		}
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
-	ROUGHNESS=pattern==8?.58:(pattern>=6?.32:.84);
+	ROUGHNESS=pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);
 }
