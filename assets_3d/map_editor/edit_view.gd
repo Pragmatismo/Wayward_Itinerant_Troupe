@@ -1,0 +1,201 @@
+extends Control
+const Preview=preload("res://preview.gd")
+const Plan=preload("res://plan.gd")
+var board
+var stage:=SubViewport.new()
+var container:=SubViewportContainer.new()
+var scene
+var angled:=false
+var yaw:=35.0
+var pitch:=38.0
+var queued:=false
+
+func _ready():
+	clip_contents=true
+	mouse_filter=MOUSE_FILTER_STOP
+	container.mouse_filter=MOUSE_FILTER_IGNORE
+	container.stretch=true
+	add_child(container)
+	container.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	container.add_child(stage)
+	stage.own_world_3d=true
+	stage.handle_input_locally=false
+	container.show_behind_parent=true
+	resized.connect(update_camera)
+
+func invalidate():
+	if visible and not queued:
+		queued=true
+		rebuild.call_deferred()
+
+func rebuild():
+	queued=false
+	if not visible:return
+	if scene:
+		stage.remove_child(scene)
+		scene.free()
+	scene=Preview.new()
+	scene.process_mode=Node.PROCESS_MODE_DISABLED
+	stage.add_child(scene)
+	var doc=board.doc.duplicate(false)
+	doc.features=board.doc.features.filter(func(f):return board.shown(f.kind))
+	if board.visibility_level==0:doc.floor_tiles={}
+	scene.detail=board.detail
+	scene.footprints_only=board.detail<2
+	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	scene.visible=board.detail!=0
+	update_camera()
+
+func update_camera():
+	if not scene:return
+	scene.centre=Vector3(board.centre.x,0,board.centre.y)
+	scene.span=maxf(1,size.y/board.zoom)
+	scene.spin=yaw if angled else 0.0
+	scene.tilt=pitch if angled else 90.0
+	scene.refresh()
+	queue_redraw()
+
+func project(p:Vector2,h:=0.0)->Vector2:
+	return scene.camera.unproject_position(Vector3(p.x,h,p.y))
+
+func aim(pixel:Vector2, surfaces:bool)->Vector2:
+	var start:Vector3=scene.camera.project_ray_origin(pixel)
+	var dir:Vector3=scene.camera.project_ray_normal(pixel)
+	var ground:=start-dir*(start.y/dir.y)
+	var distance:=start.distance_to(ground)
+	var target:=Vector2(ground.x,ground.z)
+	if not surfaces:return target
+	for f in board.doc.features:
+		if not board.shown(f.kind):continue
+		var pts:=Plan.points(f)
+		if f.kind=="Wall" and board.tool in ["Select","Wall"]:
+			var delta:=pts[1]-pts[0]
+			var basis:=Basis(Vector3.UP,-delta.angle())
+			var mid:=(pts[0]+pts[1])/2
+			var origin:=Vector3(mid.x,0,mid.y)
+			var box:=AABB(Vector3(-delta.length()/2,0,-f.width/2),Vector3(delta.length(),f.height,f.width))
+			var hit=box.intersects_segment(basis.inverse()*(start-origin),basis.inverse()*(ground-origin))
+			if hit!=null:
+				var pos:Vector3=origin+basis*hit
+				if start.distance_to(pos)<distance:
+					distance=start.distance_to(pos)
+					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
+		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
+			if board.dragging and board.active==f.id:continue
+			var r:=Plan.footprint(f)
+			var box:=AABB(Vector3(r.position.x,f.get("elevation",0),r.position.y),Vector3(r.size.x,f.height,r.size.y))
+			var hit=box.intersects_segment(start,ground-Vector3.UP*.01)
+			if hit!=null and start.distance_to(hit)<distance:
+				distance=start.distance_to(hit)
+				target=Vector2(hit.x,hit.z).clamp(r.position+Vector2.ONE*.0001,r.end-Vector2.ONE*.0001)
+	return target
+
+func _gui_input(e):
+	if not scene or not (e is InputEventMouseMotion or e is InputEventMouseButton):return
+	if e is InputEventMouseMotion:
+		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT and angled:
+			yaw-=e.relative.x*.3
+			pitch=clampf(pitch+e.relative.y*.25,12,88)
+			update_camera()
+			return
+		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+			board.centre+=aim(e.position-e.relative,false)-aim(e.position,false)
+			update_camera()
+			return
+	if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		if e.pressed:
+			var anchor:=aim(e.position,false)
+			board.zoom=clampf(board.zoom*(1.2 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.2),.02,240)
+			update_camera()
+			board.centre+=anchor-aim(e.position,false)
+			update_camera()
+		accept_event()
+		return
+	var projected=e.duplicate()
+	projected.position=board.screen(aim(e.position,true))
+	board._gui_input(projected)
+	queue_redraw()
+	accept_event()
+
+func _draw():
+	if not scene:return
+	var font:=ThemeDB.fallback_font
+	if board.detail==0:
+		draw_rect(Rect2(Vector2.ZERO,size),Color("#142027"))
+		for key in board.doc.floor_tiles if board.visibility_level>0 else {}:
+			ring(board.rect_corners(Rect2(Vector2(Plan.cell_at(key)),Vector2.ONE)),0,Color("#617077"))
+	if not angled and board.detail==1:
+		var interval:=1.0
+		while interval*board.zoom<14:interval*=5
+		var a:=aim(Vector2.ZERO,false)
+		var b:=aim(size,false)
+		for i in range(floori(a.x/interval),ceili(b.x/interval)+1):
+			draw_line(project(Vector2(i*interval,a.y)),project(Vector2(i*interval,b.y)),Color("#667f872b"))
+		for i in range(floori(a.y/interval),ceili(b.y/interval)+1):
+			draw_line(project(Vector2(a.x,i*interval)),project(Vector2(b.x,i*interval)),Color("#667f872b"))
+	for f in board.ordered():
+		var pts:=Plan.points(f)
+		var chosen:bool=board.active==f.id
+		if chosen and board.dragging:pts=board.proposal
+		if f.kind=="Object":
+			var r:=Plan.footprint(f)
+			r.position=pts[0]-r.size/2
+			if board.resizing and chosen:r=board.resize_rect
+			var colour:=Color("#51b9f1") if f.has("model") else Color("#8999d8")
+			var corners:PackedVector2Array=board.rect_corners(r)
+			var height:float=f.get("elevation",0)
+			ring(corners,height,colour)
+			if board.detail<2:
+				ring(corners,height+f.height,colour)
+				for p in corners:draw_line(project(p,height),project(p,height+f.height),colour)
+			if chosen and not f.has("model"):
+				for p in corners:draw_rect(Rect2(project(p)-Vector2.ONE*3,Vector2.ONE*6),colour)
+		elif board.detail==0:
+			if f.kind=="Region":ring(pts,0,Color(f.get("colour","63bdaf")))
+			elif f.kind=="Wall":
+				for h in [0,f.height]:draw_line(project(pts[0],h),project(pts[1],h),Color("#dac39c"),2)
+				for p in pts:draw_line(project(p),project(p,f.height),Color("#dac39c"))
+			else:draw_circle(project(pts[0]),5,Color(Plan.COLORS[f.kind]))
+		if chosen:
+			var outline:=pts.duplicate()
+			if f.kind=="Object":
+				var r:=Plan.footprint(f)
+				r.position=pts[0]-r.size/2
+				outline=board.rect_corners(r)
+			if outline.size()>1:
+				var path:=PackedVector2Array()
+				for p in outline:path.append(project(p))
+				if f.kind!="Wall":path.append(path[0])
+				draw_polyline(path,Color("#ffda91"),2,true)
+		if f.kind=="Wall":continue
+		var region:bool=f.kind=="Region"
+		if not region and not board.object_labels:continue
+		var pos:=pts[0]
+		if region:
+			var site:=Plan.label_site(pts)
+			pos=Vector2(site.x,site.y)
+		var pixels:=20 if region else 11
+		if region:
+			var clearance:float=Plan.inner_distance(pts,pos)*board.zoom*(sin(deg_to_rad(pitch)) if angled else 1.0)
+			var extent:=font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels)
+			pixels=mini(pixels,floori(pixels*2*clearance/maxf(1,extent.length()+6)))
+			if pixels<6:continue
+		var at:=project(pos,0 if region else f.get("elevation",0)+f.get("height",0))
+		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
+		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
+		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	if not board.draft.is_empty():
+		var line:=PackedVector2Array()
+		for p in board.draft:line.append(project(p))
+		line.append(project(board.cursor))
+		draw_polyline(line,Color("#ffd289"),2,true)
+	for key in board.pending_tiles:
+		var p:=Vector2(Plan.cell_at(key))
+		draw_colored_polygon(PackedVector2Array([project(p),project(p+Vector2.RIGHT),project(p+Vector2.ONE),project(p+Vector2.DOWN)]),Color("#f6c97888"))
+
+
+func ring(points:PackedVector2Array,height:float,colour:Color):
+	var outline:=PackedVector2Array()
+	for p in points:outline.append(project(p,height))
+	outline.append(outline[0])
+	draw_polyline(outline,colour,1.2,true)

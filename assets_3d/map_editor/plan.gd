@@ -83,6 +83,10 @@ static func valid(doc: Variant) -> bool:
 			if f.has(key) and not f[key] is String: return false
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
+		if f.has("finishes"):
+			if f.kind!="Wall" or not f.finishes is Array or f.finishes.is_empty() or f.finishes.size()>4096:return false
+			for id in f.finishes:
+				if not id is String:return false
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:
 			if not polygon_ok(p): return false

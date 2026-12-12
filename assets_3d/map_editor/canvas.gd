@@ -27,6 +27,15 @@ var resizing := false
 var opposite := Vector2.ZERO
 var resize_rect := Rect2()
 var site_cache := {}
+var visibility_level:=2
+var detail:=1
+var object_labels:=true
+var edge_snap:=false
+const Placement=preload("res://placement.gd")
+const Runs=preload("res://wall_runs.gd")
+func shown(kind:String)->bool:
+	return kind=="Region" or (visibility_level>=1 and kind in ["Wall","Floor"]) or visibility_level==2
+
 var filter_kind := ""
 var wall_painting := false
 var wall_snapshot := []
@@ -55,7 +64,9 @@ func screen(w: Vector2) -> Vector2:
 	return size/2+(w-centre)*zoom
 
 func snap_point(p: Vector2) -> Vector2:
-	if step<=0 or Input.is_key_pressed(KEY_ALT): return p
+	if Input.is_key_pressed(KEY_ALT): return p
+	if edge_snap:return nearest_edge(p)
+	if step<=0:return p
 	var best := 8.0/zoom
 	var result := p.snapped(Vector2.ONE*step)
 	for f in doc.features:
@@ -99,6 +110,7 @@ func add_feature(kind: String, p: PackedVector2Array):
 	if kind=="Region": f.colour=Plan.choose_colour(doc.features,Plan.footprint(f).get_center())
 	if tool=="Object library" and Cat.entries.has(library_id):
 		bind_model(f,library_id)
+	if kind=="Object":f.elevation=Placement.support(doc,f,p[0])
 	doc.features.append(f)
 	cancel()
 	active=f.id
@@ -166,6 +178,9 @@ func _gui_input(e):
 		return
 	if not e is InputEventMouseButton: return
 	if e.pressed: grab_focus()
+	if e.button_index==MOUSE_BUTTON_LEFT and e.pressed and tool!="Select" and not shown("Object" if tool=="Object library" else tool):
+		message.emit("Choose a visibility level that includes "+tool+" to edit it.")
+		return
 	var raw := world(e.position)
 	cursor=snap_point(raw)
 	if not e.pressed:
@@ -201,6 +216,7 @@ func _gui_input(e):
 					message.emit("That edit would collapse or cross the outline.")
 				else:
 					f.points=Plan.point_array(proposal)
+					if f.kind=="Object":f.elevation=Placement.support(doc,f,proposal[0])
 					edited.emit()
 					selected.emit()
 			queue_redraw()
@@ -309,7 +325,7 @@ func ordered() -> Array:
 	var result := []
 	for kind in ["Floor","Region","Wall","Object","Person","Portal"]:
 		for f in doc.features:
-			if f.kind==kind: result.append(f)
+			if f.kind==kind and shown(kind): result.append(f)
 	return result
 
 func _draw():
@@ -350,10 +366,10 @@ func _draw():
 	draw_line(base,base+Vector2(scale_m*zoom,0),Color.WHITE,2)
 	caption(base-Vector2(0,6),"%.2f m"%scale_m)
 
-func caption(pos: Vector2, value: String):
+func caption(pos: Vector2, value: String, pixels:=13, colour:=Color("#dbe9e7")):
 	var font := ThemeDB.fallback_font
-	draw_string_outline(font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,13,4,Color("#152129"))
-	draw_string(font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#dbe9e7"))
+	draw_string_outline(font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#152129"))
+	draw_string(font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,colour)
 
 func draw_feature(f: Dictionary):
 	var p := proposal if dragging and f.id==active else Plan.points(f)
@@ -361,6 +377,7 @@ func draw_feature(f: Dictionary):
 	for v in p: sp.append(screen(v))
 	var ink := Color(f.get("colour",Plan.COLORS[f.kind]))
 	if f.kind=="Wall" and Cat.entries.has(f.get("wall_type","")): ink=Cat.tint(f.wall_type)
+	if f.kind=="Object":ink=Color("#559dc5") if f.has("model") else Color("#8796c4")
 	var chosen: bool = f.id==active
 	var edge := Color("#fff0bf") if chosen else ink
 	var anchor := sp[0]
@@ -372,7 +389,11 @@ func draw_feature(f: Dictionary):
 			draw_polyline(sp,edge,2,true)
 			anchor=(sp[0]+sp[1])/2
 		"Wall":
-			draw_line(sp[0],sp[1],edge,maxf(3,f.width*zoom),true)
+			draw_line(sp[0],sp[1],edge,maxf(3,f.width*zoom)+2,true)
+			var ids:=Runs.finishes(f)
+			for i in ids.size():
+				var colour:=Cat.tint(ids[i]) if detail>0 else ink
+				draw_line(sp[0].lerp(sp[1],float(i)/ids.size()),sp[0].lerp(sp[1],float(i+1)/ids.size()),colour,maxf(1,f.width*zoom),true)
 			anchor=(sp[0]+sp[1])/2
 		"Object":
 			var dims := Vector2(f.width,f.depth)*zoom
@@ -401,21 +422,24 @@ func draw_feature(f: Dictionary):
 		var site:Vector3=Plan.label_site(p) if dragging and chosen else site_cache[f.id][1]
 		var font:=ThemeDB.fallback_font
 		var available:=site.z*zoom
-		var extent:=font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+		var extent:=font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,20)
 		var factor:=minf(1.0,2*available/maxf(1,extent.length()+6))
 		if factor>.3:
 			draw_set_transform(screen(Vector2(site.x,site.y)),0,Vector2.ONE*factor)
-			caption(Vector2(-extent.x/2,(font.get_ascent(13)-font.get_descent(13))/2),f.name)
+			caption(Vector2(-extent.x/2,(font.get_ascent(20)-font.get_descent(20))/2),f.name,20,Color("#ffe4ad"))
 			draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 		return
-	if zoom>=8 or chosen: caption(anchor+Vector2(9,-8),f.name)
+	if f.kind=="Wall" or not object_labels:return
+	if zoom>=8 or chosen: caption(anchor+Vector2(7,-6),f.name,11,Color("#a1b0bb"))
 
 func tile(key: String,id: String,low: Vector2,high: Vector2):
+	if visibility_level==0:return
 	var p:=Vector2(Plan.cell_at(key))
 	if p.x<low.x-1 or p.y<low.y-1 or p.x>high.x or p.y>high.y:return
 	var r:=Rect2(screen(p),Vector2.ONE*zoom)
 	var texture:=Cat.tile_texture(id)
-	if texture:draw_texture_rect(texture,r,false)
+	if detail==0:draw_rect(r,Color("#506069"),false,1)
+	elif texture:draw_texture_rect(texture,r,false)
 	else:draw_rect(r,Cat.tint(id).darkened(.12))
 
 func rect_corners(r: Rect2) -> PackedVector2Array:
@@ -462,13 +486,10 @@ func draw_wall(a: Vector2,b: Vector2):
 	if count>4096:
 		message.emit("Draw wall runs of up to 4096 metres at a time.")
 		return
-	for i in count:
-		var x:=a.lerp(b,float(i)/count)
-		var y:=a.lerp(b,float(i+1)/count)
-		if repaint_at((x+y)/2,(b-a).normalized()):continue
-		var f:=Plan.feature("Wall",[x,y])
-		wall_style(f)
-		doc.features.append(f)
+	var f:=Plan.feature("Wall",[a,b])
+	wall_style(f)
+	f.finishes=Runs.finishes(f)
+	doc.features.append(f)
 
 func repaint_at(raw: Vector2,along:=Vector2.ZERO) -> bool:
 	for i in doc.features.size():
@@ -480,21 +501,38 @@ func repaint_at(raw: Vector2,along:=Vector2.ZERO) -> bool:
 		var slop:=minf(.25,6.0/zoom)
 		if q.distance_to(raw)>maxf(f.width/2,slop):continue
 		if minf(raw.distance_to(p[0]),raw.distance_to(p[1]))<slop*.75:continue
-		if f.get("wall_type","blank")==wall_id:return true
-		var count:=maxi(1,roundi(p[0].distance_to(p[1])))
-		var section:=mini(count-1,floori(count*p[0].distance_to(q)/p[0].distance_to(p[1])))
-		var a:=p[0].lerp(p[1],float(section)/count)
-		var b:=p[0].lerp(p[1],float(section+1)/count)
-		doc.features.remove_at(i)
-		for ends in [[p[0],a],[b,p[1]]]:
-			if ends[0].distance_to(ends[1])>.001:
-				var rest:=f.duplicate(true)
-				rest.id=Plan.uid()
-				rest.points=Plan.point_array(ends)
-				doc.features.append(rest)
+		var ids:=Runs.finishes(f)
+		var index:=clampi(floori(ids.size()*p[0].distance_to(q)/p[0].distance_to(p[1])),0,ids.size()-1)
 		if wall_id!="erase":
-			f.points=Plan.point_array([a,b])
-			wall_style(f)
-			doc.features.append(f)
+			ids[index]=wall_id
+			f.finishes=ids
+			return true
+		doc.features.remove_at(i)
+		for interval in [[0,index],[index+1,ids.size()]]:
+			if interval[1]<=interval[0]:continue
+			var rest:=f.duplicate(true)
+			rest.id=Plan.uid()
+			rest.points=Plan.point_array([p[0].lerp(p[1],float(interval[0])/ids.size()),p[0].lerp(p[1],float(interval[1])/ids.size())])
+			rest.finishes=ids.slice(interval[0],interval[1])
+			doc.features.append(rest)
 		return true
 	return false
+
+func nearest_edge(p:Vector2)->Vector2:
+	var best:=14.0/zoom
+	var result:=p
+	for f in doc.features:
+		if not shown(f.kind) or (dragging and f.id==active):continue
+		var corners:PackedVector2Array
+		if f.kind=="Object":corners=rect_corners(Plan.footprint(f))
+		elif f.kind=="Wall":
+			var pts:=Plan.points(f)
+			var offset:Vector2=(pts[1]-pts[0]).normalized().orthogonal()*f.width/2
+			corners=[pts[0]+offset,pts[1]+offset,pts[1]-offset,pts[0]-offset]
+		else:continue
+		for i in corners.size():
+			var q:=Geometry2D.get_closest_point_to_segment(p,corners[i],corners[(i+1)%corners.size()])
+			if p.distance_to(q)<best:
+				best=p.distance_to(q)
+				result=q
+	return result

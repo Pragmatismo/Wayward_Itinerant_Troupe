@@ -25,3 +25,11 @@ Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt t
 Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates one. Version 2 map files store a sparse floor layer and stable library IDs. When a version 1 map opens, each former floor polygon paints the metre cells whose centres are inside it with generic concrete. The source file changes only on save. Use **Save as** to retain the earlier polygon version.
 
 **Export brief** creates a self-contained HTML plan, dimensions, material coverage, placement notes, counts of outstanding assets by object name, and the JSON map. Replaced objects and library placements appear in the plan as finished models.
+
+### Editing views and placement
+
+Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The Object labels switch controls the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
+
+Select a wall to move or reshape its whole run. Painting a finish or doorway changes one panel within the run. Erasing a panel separates the surviving lengths. On opening older maps, consecutive matching straight sections join into runs.
+
+Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
