@@ -26,6 +26,7 @@ var wall_mode := "Build"
 var wall_id := "Full"
 var whole_wall := false
 var paint_side := "Clicked face"
+var support_ceiling:=INF
 var pointer_wall := ""
 var pointer_side := "A"
 var pointer_height := -1.0
@@ -129,9 +130,9 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 
 func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
 	var location:=snapped
-	var elevation:=Placement.support(doc,f,snapped)
+	var elevation:=Placement.support(doc,f,snapped,support_ceiling)
 	if pointer!=null and not pointer.is_equal_approx(snapped):
-		var aimed:=Placement.support(doc,f,pointer)
+		var aimed:=Placement.support(doc,f,pointer,support_ceiling)
 		if aimed>elevation+.001:
 			location=pointer
 			elevation=aimed

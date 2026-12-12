@@ -66,12 +66,19 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
 	if not surfaces:return target
+	board.support_ceiling=INF
 	board.pointer_wall=""
 	board.pointer_height=-1.0
 	for f in board.doc.features:
 		if not board.shown(f.kind):continue
 		var pts:=Plan.points(f)
-		if f.kind=="Wall" and board.tool in ["Select","Wall"]:
+		if f.kind=="Wall" and board.visibility_level==2 and (board.tool in ["Object","Object library"] or board.dragging):
+			var shelf=board.Placement.shelf_hit(f,start,dir)
+			if shelf!=null and start.distance_to(shelf)<distance:
+				distance=start.distance_to(shelf)
+				target=Vector2(shelf.x,shelf.z)
+				board.support_ceiling=shelf.y+.001
+		elif f.kind=="Wall" and board.tool in ["Select","Wall"]:
 			var delta:=pts[1]-pts[0]
 			var basis:=Basis(Vector3.UP,-delta.angle())
 			var mid:=(pts[0]+pts[1])/2
@@ -91,6 +98,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 			var hit=board.Placement.surface_hit(f,start,dir)
 			if hit!=null and start.distance_to(hit)<distance:
 				distance=start.distance_to(hit)
+				board.support_ceiling=INF
 				target=Vector2(hit.x,hit.z)
 	return target
 
@@ -118,6 +126,7 @@ func _gui_input(e):
 	var projected=e.duplicate()
 	projected.position=board.screen(aim(e.position,true))
 	board._gui_input(projected)
+	board.support_ceiling=INF
 	board.pointer_wall=""
 	board.pointer_height=-1.0
 	queue_redraw()
