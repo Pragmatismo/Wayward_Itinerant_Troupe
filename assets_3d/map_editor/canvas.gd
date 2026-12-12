@@ -50,6 +50,7 @@ var wall_last := Vector2.ZERO
 var dragging := false
 var handle := -1
 var start := Vector2.ZERO
+var grab_point:=Vector2.ZERO
 var original := PackedVector2Array()
 var proposal := PackedVector2Array()
 
@@ -107,7 +108,7 @@ func choose(id: String):
 	selected.emit()
 	queue_redraw()
 
-func add_feature(kind: String, p: PackedVector2Array):
+func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 	var f := Plan.feature(kind,p)
 	var n := 1
 	for other in doc.features:
@@ -116,12 +117,23 @@ func add_feature(kind: String, p: PackedVector2Array):
 	if kind=="Region": f.colour=Plan.choose_colour(doc.features,Plan.footprint(f).get_center())
 	if tool=="Object library" and Cat.entries.has(library_id):
 		bind_model(f,library_id)
-	if kind=="Object":f.elevation=Placement.support(doc,f,p[0])
+	if kind=="Object":settle_object(f,p[0],pointer)
 	doc.features.append(f)
 	cancel()
 	active=f.id
 	edited.emit()
 	selected.emit()
+
+func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
+	var location:=snapped
+	var elevation:=Placement.support(doc,f,snapped)
+	if pointer!=null and not pointer.is_equal_approx(snapped):
+		var aimed:=Placement.support(doc,f,pointer)
+		if aimed>elevation+.001:
+			location=pointer
+			elevation=aimed
+	f.points=Plan.point_array([location])
+	f.elevation=elevation
 
 func finish():
 	if tool in ["Region","Floor"] and Plan.polygon_ok(draft):
@@ -225,7 +237,7 @@ func _gui_input(e):
 						message.emit("That move conflicts with a connected wall or fitting.")
 						return
 					f.points=Plan.point_array(proposal)
-					if f.kind=="Object":f.elevation=Placement.support(doc,f,proposal[0])
+					if f.kind=="Object":settle_object(f,proposal[0],original[0]+raw-grab_point)
 					edited.emit()
 					selected.emit()
 			queue_redraw()
@@ -270,9 +282,9 @@ func _gui_input(e):
 						if not wall_painting:wall_snapshot=[]
 					else:place_insert(raw)
 				"Object":
-					if not begin_resize(raw): add_feature("Object",[cursor])
+					if not begin_resize(raw): add_feature("Object",[cursor],raw)
 				"Object library":
-					if Cat.entries.has(library_id): add_feature("Object",[cursor])
+					if Cat.entries.has(library_id): add_feature("Object",[cursor],raw)
 				_: add_feature(tool,[cursor])
 	queue_redraw()
 	accept_event()
@@ -327,6 +339,7 @@ func begin_move(raw: Vector2):
 	original=Plan.points(f)
 	proposal=original.duplicate()
 	dragging=true
+	grab_point=raw
 	start=snap_point(raw)
 
 func ordered() -> Array:

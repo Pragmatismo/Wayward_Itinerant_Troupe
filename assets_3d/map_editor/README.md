@@ -40,3 +40,5 @@ Choose **Regions**, **Regions, floors & walls** or **Everything** above the canv
 
 
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
+
+Version 3 is the compatibility baseline for authored maps. Future optional per-placement properties should default to inactive when absent. Keep published model IDs stable, and provide a migration if a future change requires a different map format.
