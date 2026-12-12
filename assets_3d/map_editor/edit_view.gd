@@ -88,12 +88,10 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
 		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
 			if board.dragging and board.active==f.id:continue
-			var r:=Plan.footprint(f)
-			var box:=AABB(Vector3(r.position.x,f.get("elevation",0),r.position.y),Vector3(r.size.x,f.height,r.size.y))
-			var hit=box.intersects_segment(start,ground-Vector3.UP*.01)
+			var hit=board.Placement.surface_hit(f,start,dir)
 			if hit!=null and start.distance_to(hit)<distance:
 				distance=start.distance_to(hit)
-				target=Vector2(hit.x,hit.z).clamp(r.position+Vector2.ONE*.0001,r.end-Vector2.ONE*.0001)
+				target=Vector2(hit.x,hit.z)
 	return target
 
 func _gui_input(e):
