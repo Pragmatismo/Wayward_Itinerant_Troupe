@@ -29,6 +29,7 @@ var hook_state:=CheckButton.new()
 var wall_brush:=VBoxContainer.new()
 var paint_tools:=HBoxContainer.new()
 var tab:="Region"
+var lighting_controls:Array[OptionButton]=[]
 var region_overlay:=CheckButton.new()
 var tools_row := HBoxContainer.new()
 var status := Label.new()
@@ -115,6 +116,7 @@ func _ready():
 	spacer(toolbar)
 	button(toolbar,"3D view",open_preview)
 	var views:=strip(sheet)
+	add_lighting_control(views)
 	var layers:=option(views,["Regions","Regions, floors & walls","Everything"],2)
 	var details:=option(views,["Outlines","Surfaces & outlines","Rendered models"],1)
 	var angle:=option(views,["Top down","3D edit"],0)
@@ -244,6 +246,7 @@ func _ready():
 	button(preview_ui,"← Planning",close_preview)
 	button(preview_ui,"Orbit",func(): preview.walk(false))
 	button(preview_ui,"Walk",func(): preview.walk(true))
+	add_lighting_control(preview_ui)
 	region_overlay.text="Regions"
 	region_overlay.button_pressed=true
 	preview_ui.add_child(region_overlay)
@@ -260,6 +263,20 @@ func option(row:Control,items:Array,index:int)->OptionButton:
 	box.select(index)
 	row.add_child(box)
 	return box
+
+func add_lighting_control(row:Control):
+	var control:=option(row,Plan.LIGHTING,0)
+	control.tooltip_text="Map lighting"
+	lighting_controls.append(control)
+	control.item_selected.connect(func(index):
+		board.doc.lighting=Plan.LIGHTING[index]
+		sync_lighting()
+		changed())
+
+func sync_lighting():
+	var preset:String=board.doc.get("lighting","Daylight")
+	for control in lighting_controls:control.select(Plan.LIGHTING.find(preset))
+	if is_instance_valid(preview):preview.set_lighting(preset)
 
 func update_view_mode():
 	edit_view.visible=edit_view.angled or (board.detail>0 and board.visibility_level>0)
@@ -405,6 +422,7 @@ func redo():
 	restore(future.pop_back())
 
 func refresh():
+	sync_lighting()
 	edit_view.invalidate()
 	update_title()
 	feature_list.clear()
