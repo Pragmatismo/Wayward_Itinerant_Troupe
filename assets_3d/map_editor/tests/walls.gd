@@ -28,6 +28,7 @@ func run():
 	b.whole_wall=false
 	b.repaint_at(Vector2(6.1,-.07))
 	check(W.finish(wall,"A",7)=="Trellis wallpaper" and W.finish(wall,"B",6.6)=="Running-bond brick" and W.finish(wall,"B",7)=="Unfinished","Independent finish and one metre brush")
+	b.step=0 # Exercise exact fitting offsets on both wall faces.
 	var x:=1.4
 	for mode in ["Doors","Windows","Wall items"]:
 		app.wall_tab(mode)

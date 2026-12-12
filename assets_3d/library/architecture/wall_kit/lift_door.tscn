@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.37361502464620194, 0.41514809165590655, 0.39929329990267437, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.11926401300504741, 0.20835965596076741, 0.24680041960155044, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.03561436968491877, 0.05284162552287903, 0.06003160713631323, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.4761772653974402, 0.33445780792388924, 0.11657577617857154, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="BoxMesh" id="Jamb0"]
+size = Vector3(0.05, 2.22, 0.22)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Jamb1"]
+size = Vector3(0.05, 2.22, 0.22)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Header"]
+size = Vector3(1.62, 0.07, 0.23)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Slab0"]
+size = Vector3(0.7545000000000001, 2.14, 0.045)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Reed000"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed001"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed002"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed010"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed011"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed012"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Slab1"]
+size = Vector3(0.7545000000000001, 2.14, 0.045)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Reed100"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed101"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed102"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed110"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed111"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Reed112"]
+size = Vector3(0.006, 2.08, 0.003)
+material = SubResource("Dark")
+
+[node name="lift_door" type="Node3D"]
+
+[node name="Jamb0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.785, 1.11, 0)
+mesh = SubResource("Jamb0")
+
+[node name="Jamb1" type="MeshInstance3D" parent="."]
+position = Vector3(0.785, 1.11, 0)
+mesh = SubResource("Jamb1")
+
+[node name="Header" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.185, 0)
+mesh = SubResource("Header")
+
+[node name="Panel0" type="Node3D" parent="."]
+position = Vector3(-0.7575000000000001, 0, 0)
+
+[node name="Slab0" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.37875000000000003, 1.075, 0)
+mesh = SubResource("Slab0")
+
+[node name="Reed000" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.19875000000000004, 1.075, -0.024)
+mesh = SubResource("Reed000")
+
+[node name="Reed001" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.18475000000000003, 1.075, -0.024)
+mesh = SubResource("Reed001")
+
+[node name="Reed002" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.17075000000000004, 1.075, -0.024)
+mesh = SubResource("Reed002")
+
+[node name="Reed010" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.19875000000000004, 1.075, 0.024)
+mesh = SubResource("Reed010")
+
+[node name="Reed011" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.18475000000000003, 1.075, 0.024)
+mesh = SubResource("Reed011")
+
+[node name="Reed012" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.17075000000000004, 1.075, 0.024)
+mesh = SubResource("Reed012")
+
+[node name="Panel1" type="Node3D" parent="."]
+position = Vector3(0.7575000000000001, 0, 0)
+
+[node name="Slab1" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.37875000000000003, 1.075, 0)
+mesh = SubResource("Slab1")
+
+[node name="Reed100" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.19875000000000004, 1.075, -0.024)
+mesh = SubResource("Reed100")
+
+[node name="Reed101" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.18475000000000003, 1.075, -0.024)
+mesh = SubResource("Reed101")
+
+[node name="Reed102" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.17075000000000004, 1.075, -0.024)
+mesh = SubResource("Reed102")
+
+[node name="Reed110" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.19875000000000004, 1.075, 0.024)
+mesh = SubResource("Reed110")
+
+[node name="Reed111" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.18475000000000003, 1.075, 0.024)
+mesh = SubResource("Reed111")
+
+[node name="Reed112" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.17075000000000004, 1.075, 0.024)
+mesh = SubResource("Reed112")

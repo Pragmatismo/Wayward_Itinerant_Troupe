@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.37361502464620194, 0.41514809165590655, 0.39929329990267437, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_color = Color(0.11926401300504741, 0.20835965596076741, 0.24680041960155044, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.03561436968491877, 0.05284162552287903, 0.06003160713631323, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.4761772653974402, 0.33445780792388924, 0.11657577617857154, 1)
+metallic = 0.45
+roughness = 0.43
+
+[sub_resource type="BoxMesh" id="Jamb0"]
+size = Vector3(0.05, 2.22, 0.22)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Jamb1"]
+size = Vector3(0.05, 2.22, 0.22)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Header"]
+size = Vector3(1.9, 0.07, 0.23)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Slab0"]
+size = Vector3(0.8945, 2.14, 0.045)
+material = SubResource("Enamel")
+
+[sub_resource type="BoxMesh" id="Kick00"]
+size = Vector3(0.8514999999999999, 0.36, 0.006)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Handle00"]
+size = Vector3(0.029, 0.24, 0.056)
+material = SubResource("Brass")
+
+[sub_resource type="BoxMesh" id="Kick01"]
+size = Vector3(0.8514999999999999, 0.36, 0.006)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Handle01"]
+size = Vector3(0.029, 0.24, 0.056)
+material = SubResource("Brass")
+
+[sub_resource type="BoxMesh" id="Slab1"]
+size = Vector3(0.8945, 2.14, 0.045)
+material = SubResource("Enamel")
+
+[sub_resource type="BoxMesh" id="Kick10"]
+size = Vector3(0.8514999999999999, 0.36, 0.006)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Handle10"]
+size = Vector3(0.029, 0.24, 0.056)
+material = SubResource("Brass")
+
+[sub_resource type="BoxMesh" id="Kick11"]
+size = Vector3(0.8514999999999999, 0.36, 0.006)
+material = SubResource("Steel")
+
+[sub_resource type="BoxMesh" id="Handle11"]
+size = Vector3(0.029, 0.24, 0.056)
+material = SubResource("Brass")
+
+[node name="workshop_double" type="Node3D"]
+
+[node name="Jamb0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9249999999999999, 1.11, 0)
+mesh = SubResource("Jamb0")
+
+[node name="Jamb1" type="MeshInstance3D" parent="."]
+position = Vector3(0.9249999999999999, 1.11, 0)
+mesh = SubResource("Jamb1")
+
+[node name="Header" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.185, 0)
+mesh = SubResource("Header")
+
+[node name="Panel0" type="Node3D" parent="."]
+position = Vector3(-0.8975, 0, 0)
+
+[node name="Slab0" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.44875, 1.075, 0)
+mesh = SubResource("Slab0")
+
+[node name="Kick00" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.44875, 0.22, -0.025)
+mesh = SubResource("Kick00")
+
+[node name="Handle00" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.8125, 1.04, -0.046)
+mesh = SubResource("Handle00")
+
+[node name="Kick01" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.44875, 0.22, 0.025)
+mesh = SubResource("Kick01")
+
+[node name="Handle01" type="MeshInstance3D" parent="Panel0"]
+position = Vector3(0.8125, 1.04, 0.046)
+mesh = SubResource("Handle01")
+
+[node name="Panel1" type="Node3D" parent="."]
+position = Vector3(0.8975, 0, 0)
+
+[node name="Slab1" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.44875, 1.075, 0)
+mesh = SubResource("Slab1")
+
+[node name="Kick10" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.44875, 0.22, -0.025)
+mesh = SubResource("Kick10")
+
+[node name="Handle10" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.8125, 1.04, -0.046)
+mesh = SubResource("Handle10")
+
+[node name="Kick11" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.44875, 0.22, 0.025)
+mesh = SubResource("Kick11")
+
+[node name="Handle11" type="MeshInstance3D" parent="Panel1"]
+position = Vector3(-0.8125, 1.04, 0.046)
+mesh = SubResource("Handle11")

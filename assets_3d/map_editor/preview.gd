@@ -84,7 +84,10 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 							body.position=at
 							body.rotation.y=deg_to_rad(f.get("rotation",0))
 							add_child(body)
-						else:collision(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2)
+						else:
+							var extent:=model.get_aabb()
+							var yaw:=deg_to_rad(f.get("rotation",0))
+							collision(extent.size,at+extent.get_center().rotated(Vector3.UP,yaw),yaw)
 					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
 				"Person": person(f,at,ink)
 				"Portal": block(Vector3(.3,.04,.3),at,ink)
@@ -126,6 +129,71 @@ func refresh():
 	camera.far=maxf(1000,span*5)
 	camera.position=centre+camera.basis.z*maxf(35,span*2)
 
+var doors:Array=[]
+var use_requested:=false
+
+func register_door(frame:Node3D,it:Dictionary,dim:Array):
+	var panels:=[]
+	var single:=frame.has_node("Leaf")
+	var sliding:bool=it.asset=="Elevator doors"
+	for pivot in frame.get_children():
+		if pivot is MeshInstance3D:continue
+		var hand:float=1 if pivot.position.x<0 else -1
+		var width:float=dim[1]-.118 if single else (dim[1]-.105)/2
+		if single and it.flip:
+			hand=-hand
+			pivot.scale.x=-1
+			pivot.position.x=-pivot.position.x
+		var body:=AnimatableBody3D.new()
+		body.sync_to_physics=false
+		var col:=CollisionShape3D.new()
+		var shape:=BoxShape3D.new()
+		shape.size=Vector3(width,dim[2]-.073,.045)
+		col.shape=shape
+		body.add_child(col)
+		frame.add_child(body)
+		body.set_meta("door_frame",frame)
+		panels.append({"pivot":pivot,"body":body,"x":pivot.position.x,"hand":hand,"width":width,"height":shape.size.y})
+	var door:={"frame":frame,"width":dim[1],"height":dim[2],"open":it.open,"sliding":sliding,"panels":panels,"amount":1.0 if it.open else 0.0}
+	doors.append(door)
+	pose_door(door,door.amount)
+
+func pose_door(door:Dictionary,amount:float):
+	door.amount=amount
+	for panel in door.panels:
+		var pivot:Node3D=panel.pivot
+		pivot.position.x=panel.x-panel.hand*amount*panel.width if door.sliding else panel.x
+		pivot.rotation.y=0 if door.sliding else -panel.hand*amount*deg_to_rad(85)
+		panel.body.rotation.y=pivot.rotation.y
+		var offset:=Vector3(panel.hand*panel.width/2,panel.height/2+.006,0)
+		panel.body.position=pivot.position+offset.rotated(Vector3.UP,pivot.rotation.y)
+
+func use_door():
+	var origin:=eye.global_position
+	var end:=origin-eye.global_basis.z*2.3
+	var query:=PhysicsRayQueryParameters3D.create(origin,end)
+	query.exclude=[walker.get_rid()]
+	var hit:=get_world_3d().direct_space_state.intersect_ray(query)
+	var nearest:=origin.distance_to(end)
+	var choice:Dictionary={}
+	if not hit.is_empty():nearest=origin.distance_to(hit.position)+.01
+	for door in doors:
+		var frame:Node3D=door.frame
+		if not hit.is_empty() and hit.collider.has_meta("door_frame") and hit.collider.get_meta("door_frame")==frame:
+			choice=door
+			break
+		var box:=AABB(Vector3(-door.width/2,0,-.03),Vector3(door.width,door.height,.06))
+		var at=box.intersects_segment(frame.to_local(origin),frame.to_local(end))
+		if at!=null and origin.distance_to(frame.to_global(at))<nearest:
+			nearest=origin.distance_to(frame.to_global(at))
+			choice=door
+	if choice.is_empty():return
+	choice.open=not choice.open
+	if choice.has("motion"):choice.motion.kill()
+	var motion:=create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	choice.motion=motion
+	motion.tween_method(func(t):pose_door(choice,t),float(choice.amount),1.0 if choice.open else 0.0,.28)
+
 func walk(on: bool):
 	walking=on
 	eye.current=on
@@ -133,6 +201,10 @@ func walk(on: bool):
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
 func _input(e):
+	if walking and e is InputEventKey and e.keycode==KEY_SPACE and e.pressed and not e.echo:
+		use_requested=true
+		get_viewport().set_input_as_handled()
+		return
 	if e is InputEventMouseMotion:
 		if walking:
 			walker.rotate_y(-e.relative.x*.004)
@@ -147,6 +219,9 @@ func _input(e):
 			refresh()
 
 func _physics_process(delta):
+	if use_requested:
+		use_requested=false
+		if walking:use_door()
 	var v := Vector3(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),0,int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).normalized()
 	if walking:
 		v=walker.basis*v*3.8

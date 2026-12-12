@@ -53,7 +53,6 @@ var wall_last := Vector2.ZERO
 
 var dragging := false
 var handle := -1
-var start := Vector2.ZERO
 var grab_point:=Vector2.ZERO
 var original := PackedVector2Array()
 var proposal := PackedVector2Array()
@@ -78,22 +77,7 @@ func snap_point(p: Vector2) -> Vector2:
 	if Input.is_key_pressed(KEY_ALT): return p
 	if edge_snap:return nearest_edge(p)
 	if step<=0:return p
-	var best := 8.0/zoom
-	var result := p.snapped(Vector2.ONE*step)
-	for f in doc.features:
-		if dragging and f.id==active: continue
-		var corners := Plan.points(f)
-		for v in corners:
-			if p.distance_to(v)<best:
-				best=p.distance_to(v)
-				result=v
-		if f.kind in ["Region","Floor","Wall"]:
-			for i in (1 if f.kind=="Wall" else corners.size()):
-				var q := Geometry2D.get_closest_point_to_segment(p,corners[i],corners[(i+1)%corners.size()])
-				if p.distance_to(q)<best*.8:
-					best=p.distance_to(q)
-					result=q
-	return result
+	return p.snapped(Vector2.ONE*step)
 
 func cancel():
 	draft.clear()
@@ -131,7 +115,7 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
 	var location:=snapped
 	var elevation:=Placement.support(doc,f,snapped,support_ceiling)
-	if pointer!=null and not pointer.is_equal_approx(snapped):
+	if step<=0 and pointer!=null and not pointer.is_equal_approx(snapped):
 		var aimed:=Placement.support(doc,f,pointer,support_ceiling)
 		if aimed>elevation+.001:
 			location=pointer
@@ -194,7 +178,7 @@ func _gui_input(e):
 				if handle>=0:
 					proposal[handle]=cursor
 				else:
-					var delta := cursor-start
+					var delta := snap_point(original[0]+world(e.position)-grab_point)-original[0]
 					for i in proposal.size(): proposal[i]+=delta
 		queue_redraw()
 		return
@@ -344,7 +328,6 @@ func begin_move(raw: Vector2):
 	proposal=original.duplicate()
 	dragging=true
 	grab_point=raw
-	start=snap_point(raw)
 
 func ordered() -> Array:
 	var result := []
@@ -511,7 +494,7 @@ static func bind_model(f: Dictionary,id: String,variant:="",state:=""):
 	f.name=spec.title
 
 func wall_node(raw:Vector2,fallback:Vector2)->Vector2:
-	if Input.is_key_pressed(KEY_ALT):return raw
+	if Input.is_key_pressed(KEY_ALT) or not edge_snap:return fallback
 	var radius:=minf(.35,10.0/zoom)
 	var best:=fallback
 	for f in doc.features:
@@ -577,6 +560,10 @@ func place_insert(raw:Vector2):
 	if target.is_empty():
 		message.emit("Click an existing wall to place this fitting.")
 		return
+	if step>0 and not Input.is_key_pressed(KEY_ALT):
+		var ends:=Walls.pts(target.wall)
+		var aligned:=Geometry2D.get_closest_point_to_segment(snap_point(raw),ends[0],ends[1])
+		target.u=ends[0].distance_to(aligned)
 	var dim:Array=Walls.ITEMS[wall_id]
 	var y:float=dim[3]
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)

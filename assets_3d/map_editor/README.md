@@ -10,17 +10,17 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
 | Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
 | Object | Click to place a blank footprint. Drag any of its four selected corners to resize, or enter width, depth and height in Properties. The name and notes describe the requested asset. **Replace with model** resolves the selected request at its current position using the model’s real dimensions. |
-| Object library | Choose a finished asset, inspect its studio preview and click to place it. Select a placed item to rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
+| Object library | Choose a finished asset, inspect its studio preview and click to place it. Select a placed item to enter a rotation angle or rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
 | Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
 | Select | Click to select and drag any feature. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
 
 The sidebar follows the selected tab. Select a placed item from the list to edit it, then click the tab or palette again to continue placing. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
-Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Floor paint always uses metre cells.
+Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.
 
 ## Inspect, save and export
 
-**3D view** opens an orthographic preview. Right-drag to orbit, use the wheel to zoom and WASD to pan. Toggle **Regions** to show or hide translucent non-colliding boundary walls. **Walk** enables mouse look and WASD movement with wall collisions. Esc returns to the plan.
+**3D view** opens an orthographic preview. Right-drag to orbit, use the wheel to zoom and WASD to pan. Toggle **Regions** to show or hide translucent non-colliding boundary walls. **Walk** enables mouse look and WASD movement with wall collisions. Look at a nearby doorway and press **Space** to open or close it. Walk-through changes last for that preview session. Esc returns to the plan.
 
 Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates one. The editor opens version 3 maps. Save each map to its own file.
 

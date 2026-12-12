@@ -251,7 +251,7 @@ func _ready():
 	region_overlay.button_pressed=true
 	preview_ui.add_child(region_overlay)
 	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
-	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Esc return")
+	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Space door (Walk)   •   Esc return")
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
@@ -478,12 +478,16 @@ func refresh():
 				if options.size()>1:
 					var picker:=option(property_box,options,options.find(appearance[2]))
 					picker.item_selected.connect(func(i):Cat.set_state(f,options[i]);changed();refresh())
-			label(property_box,"Library model   ·   %d°"%int(f.get("rotation",0)))
+			label(property_box,"Rotation (degrees)",12)
+			var angle:=SpinBox.new()
+			angle.min_value=-360
+			angle.max_value=360
+			angle.step=.1
+			angle.value=f.get("rotation",0)
+			property_box.add_child(angle)
+			angle.value_changed.connect(func(value):Cat.set_rotation(f,value);changed())
 			button(property_box,"Rotate 90°",func():
-				f.rotation=(int(f.get("rotation",0))+90)%360
-				var w:float=f.width
-				f.width=f.depth
-				f.depth=w
+				Cat.set_rotation(f,f.get("rotation",0)+90)
 				changed()
 				refresh())
 		else:
@@ -564,7 +568,7 @@ func wall_fittings(f:Dictionary):
 			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
-			button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
+			if it.asset not in ["Elevator doors","Workshop double doors"]:button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
 		button(property_box,"Remove fitting",func():f.inserts.erase(it);changed();refresh())
 
 func coordinate_field(parent: Control, axis: String, value: float) -> LineEdit:
