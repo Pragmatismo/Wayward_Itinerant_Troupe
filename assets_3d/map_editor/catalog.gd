@@ -1,5 +1,6 @@
 extends RefCounted
 ## The editor runs beside the canonical asset library. Models are loaded once per ID.
+const WallKit=preload("res://wall_kit/catalog.gd")
 static var entries := {}
 static var meshes := {}
 static var swatches := {}
@@ -7,6 +8,11 @@ static var fallback := {"Region":"62bdb0","Floor":"a6a89a","Wall":"d1be9f","Obje
 static func read_library():
 	if not entries.is_empty(): return
 	scan(ProjectSettings.globalize_path("res://").path_join("../library").simplify_path())
+
+	for title in WallKit.GROUPS["Wall items"]:
+		var id:String=WallKit.ITEMS[title][0]
+		var category:="decor/artwork" if "print" in id else "furniture/storage"
+		entries[id]={"id":id,"title":title,"category":category,"placement":"wall","tags":["indoor","wall", "poster" if "print" in id else "storage"]}
 
 static func scan(folder: String):
 	var dir := DirAccess.open(folder)
@@ -21,6 +27,7 @@ static func scan(folder: String):
 		if file.get_extension()!="json": continue
 		var spec: Variant=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
 		if not spec is Dictionary or not spec.has("model") or not spec.has("placement"): continue
+		spec.category=folder.split("/library/")[-1]
 		spec.path=folder.path_join(spec.model)
 		spec.title=spec.get("display_name",str(spec.id).capitalize())
 		spec.tint=spec.get("colour",legacy_tint(spec))
@@ -76,6 +83,19 @@ static func mesh(id: String) -> Mesh:
 		return meshes[id]
 	if not entries.has(id): return null
 	if entries[id].has("variants"):return mesh(appearance({"model":id}))
+	if entries[id].placement=="wall":
+		var node:Node3D=load("res://wall_kit/"+id+".tscn").instantiate()
+		var result:=ArrayMesh.new()
+		for part in node.get_children():
+			if part is MeshInstance3D:
+				var st:=SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				st.set_material(part.mesh.surface_get_material(0))
+				st.append_from(part.mesh,0,part.transform)
+				st.commit(result)
+		node.free()
+		meshes[id]=result
+		return result
 	var gltf:=GLTFDocument.new()
 	var state:=GLTFState.new()
 	if gltf.append_from_file(entries[id].path,state)!=OK or state.get_meshes().is_empty(): return null

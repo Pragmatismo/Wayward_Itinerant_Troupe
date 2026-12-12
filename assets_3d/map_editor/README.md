@@ -36,7 +36,7 @@ Choose **Regions**, **Regions, floors & walls** or **Everything** above the canv
 - **Doors** and **Windows** cut a rectangular opening. The remaining wall, including the area above the opening and below a window, keeps its finish. In the wall properties you can reposition or remove each fitting, change a window sill, open a door or swap its hinge side.
 - **Wall items** includes an empty bookshelf and a framed seaside poster. In 3D edit, click where the centre of the item should sit on the visible wall face. Top-down placement uses its default mounting height. **Base** in the inspector measures from floor to the bottom of the fitting.
 - Select a wall to move the run or drag an endpoint. Branch endpoints follow the host. A fitting stays at its distance from the first endpoint. Placement and edits check fit, intersections and overlaps. Undo reverses a finished stroke or placement.
-- Fences and pool lining are reusable fixed-size pieces in **Object library**.
+- Fence sections are reusable fixed-size pieces in **Object library**.
 
 
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
@@ -50,3 +50,5 @@ In **Object library**, select the parent row for its default design or expand th
 Each new object has a stable model ID. Version 3 placements may also store a variant and state. Game code using the catalogue can call `Cat.set_state(placement, "Full")`, then refresh the rendered object. This updates the measured bounds, retaining variant, position and rotation. The exported brief includes the chosen appearance.
 
 Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. Legacy GLB assets still load through the same catalogue.
+
+The category menu includes descendants. Use the adjacent grid/list and S/M/L controls to browse thumbnails. Wall-mounted items appear in All placements and the Wall Items shortcut. Choosing one arms wall placement.

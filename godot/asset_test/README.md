@@ -4,7 +4,7 @@ Import project.godot in standard Godot 4 and press **F5**. Let the initial impor
 
 | Control | Action |
 |---|---|
-| Tab | Cycle courtyard, collection and joins |
+| Tab | Cycle collection and joins |
 | 1 / 2 / 3 | Isometric, plan or perspective |
 | 4 / Esc | Walk with mouse look or return to orbit |
 | WASD / Q E | Move or rotate |
@@ -12,6 +12,6 @@ Import project.godot in standard Godot 4 and press **F5**. Let the initial impor
 | G / C | Toggle metre grid or pink collision outlines |
 | L / H / R | Cycle sun, hide controls or reset view |
 
-The pool is one metre deep without stairs. Press 4 again to return to the starting point if you walk in. Zoom to read showroom labels. The collision overlay draws through surfaces. Run F6 on any scene to start there.
+Zoom to read showroom labels. The collision overlay draws through surfaces. Run F6 on any scene to start there.
 
 [Kit and rebuild instructions](../../assets_3d/README.md)
