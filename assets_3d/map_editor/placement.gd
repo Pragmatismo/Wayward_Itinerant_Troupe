@@ -19,7 +19,7 @@ static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3)->Variant:
 	var bounds:=AABB(Vector3(-f.width/2,0,-f.depth/2),Vector3(f.width,f.height,f.depth))
 	var offset:=start-origin
 	if bounds.grow(.0001).intersects_ray(offset,direction)==null:return null
-	var model_id:String=f.get("model","")
+	var model_id:=Cat.appearance(f)
 	if not faces.has(model_id):
 		var mesh:=Cat.mesh(model_id)
 		if mesh==null:

@@ -26,7 +26,7 @@ def save(name, hinge=None):
         lines += [f'[node name="{desc}{i}" type="MeshInstance3D" parent="{parent}"]',f'position = Vector3({x}, {y}, {z})',f'rotation = Vector3(0, 0, {angle})',f'mesh = SubResource("p{i}")','']
     (root/(name+'.tscn')).write_text('\n'.join(lines))
     parts.clear()
-for name,mat,w,h,is_window in [('oak_passage','oak',1,2.17,False),('service_door','mint',1.08,2.2,False),('timber_casement','oak',1.24,1.04,True),('clerestory','cream',1.5,.52,True)]:
+for name,mat,w,h,is_window in [('oak_passage','oak',1,2.17,False),('service_door','mint',1.08,2.2,False),('timber_casement','oak',1.24,1.04,True),('clerestory','cream',1.5,.52,True),('louvre_door','cream',.94,2.12,False),('sash_window','mint',.83,1.32,True)]:
     for sign in [-1,1]:
         box('Jamb',sign*(w/2-.0275),h/2,0,.055,h,.22,mat)
         for face in [-1,1]:box('Casing',sign*(w/2-.012),h/2,face*.117,.082,h,.018,mat)
@@ -37,13 +37,18 @@ for name,mat,w,h,is_window in [('oak_passage','oak',1,2.17,False),('service_door
         box('Glass',0,h/2,0,w-.11,h-.11,.008,'glass')
         for i in ([0] if name=='timber_casement' else [-.25,.25]):
             box('Mullion',w*i,h/2,0,.03,h-.08,.05,mat)
+        if name=='sash_window':
+            for y in [.36,.68,.99]:box('Crossbar',0,y,0,w-.11,.03,.055,mat)
         if name=='timber_casement':box('Rail',0,h*.64,0,w-.11,.025,.05,mat)
         box('Latch',.041,.12,.037,.062,.018,.025,'bronze')
     else:
         span=w-.118
         height=h-.073
         box('LeafPanel',span/2,height/2+.006,0,span,height,.045,mat)
-        if name=='oak_passage':
+        if name=='louvre_door':
+            for side in [-1,1]:
+                for i in range(18):box('LeafSlat',span/2,.55+i*.066,side*.027,span-.14,.036,.022,'oak')
+        elif name=='oak_passage':
             for level in [.53,1.57]:
                 for side in [-1,1]:
                     box('LeafField',span/2,level,side*.025,span-.15,.80,.012,'oak')
@@ -73,3 +78,26 @@ for row,w in enumerate([.048,.08,.096,.10,.096,.08,.048]):
 for i in range(5):box('Surf',-.08+i*.026,.211-i*.008,.034,.14-i*.009,.004,.002,'cream')
 for i,w in enumerate([.23,.14,.095]):box('Caption',0,.124-i*.015,.032,w,.005,.002,'ink')
 save('seaside_print')
+
+for key in ['mountain_print','jazz_print']:
+    box('Frame',0,.31,.012,.44,.62,.024,'oak')
+    box('Paper',0,.31,.026,.415,.59,.004,'paper')
+    box('Field',0,.355,.030,.355,.40,.003,'mint' if key=='mountain_print' else 'ink')
+    if key=='mountain_print':
+        for i in range(15):
+            height=.052+.017*(7-abs(i-7))
+            box('Ridge',-.158+i*.022,.16+height/2,.034,.023,height,.002,'pine')
+    else:
+        for i in range(5):box('Keys',-.115+i*.058,.35,.033,.032,.21+.032*(i%3),.003,'sun' if i%2 else 'coral',-.24)
+    for i in range(2):box('Caption',0,.115-i*.017,.034,.19-i*.07,.006,.002,'ink')
+    save(key)
+for occupied in [False,True]:
+    box('Board',0,.62,.018,.56,.09,.036,'oak')
+    for x in [-.19,0,.19]:
+        box('Hook',x,.62,.051,.018,.022,.069,'bronze')
+        box('Lip',x,.64,.082,.018,.046,.017,'bronze')
+    if occupied:
+        box('Coat',-.12,.32,.09,.24,.57,.07,'mint')
+        for x in [-.255,.015]:box('Sleeve',x,.42,.09,.068,.32,.065,'mint',.15 if x<0 else -.15)
+        box('Scarf',.17,.39,.091,.072,.48,.032,'coral')
+    save('hooks_clothes' if occupied else 'hooks')

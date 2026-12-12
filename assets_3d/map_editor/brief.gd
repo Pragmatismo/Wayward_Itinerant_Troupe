@@ -46,6 +46,9 @@ static func make(doc: Dictionary, map_name: String) -> String:
 				_:
 					out+="<rect x='%f' y='%f' width='%f' height='%f' fill='#%s'/>"%[r.position.x,r.position.y,r.size.x,r.size.y,colour]
 					dims="%.2f × %.2f × %.2f m (W/D/H)"%[f.width,f.depth,f.height]
+			if kind=="Object" and f.has("model"):
+				for field in ["variant","state"]:
+					if f.has(field) and f[field]!="Default":dims+=" · "+str(f[field]).xml_escape()
 			if kind=="Object" and not f.has("model"):
 				var key: String=f.name
 				requirements[key]=requirements.get(key,0)+1

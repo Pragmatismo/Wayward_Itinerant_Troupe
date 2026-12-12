@@ -21,6 +21,7 @@ var pending_tiles := {}
 var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
+var hook_occupied:=false
 var wall_mode := "Build"
 var wall_id := "Full"
 var whole_wall := false
@@ -28,6 +29,8 @@ var paint_side := "Clicked face"
 var pointer_wall := ""
 var pointer_side := "A"
 var pointer_height := -1.0
+var library_variant:=""
+var library_state:=""
 var library_id := "staff_single_bed"
 var resizing := false
 var opposite := Vector2.ZERO
@@ -116,7 +119,7 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 	f.name="%s %d"%[kind,n]
 	if kind=="Region": f.colour=Plan.choose_colour(doc.features,Plan.footprint(f).get_center())
 	if tool=="Object library" and Cat.entries.has(library_id):
-		bind_model(f,library_id)
+		bind_model(f,library_id,library_variant,library_state)
 	if kind=="Object":settle_object(f,p[0],pointer)
 	doc.features.append(f)
 	cancel()
@@ -489,12 +492,19 @@ func begin_resize(raw: Vector2) -> bool:
 			return true
 	return false
 
-static func bind_model(f: Dictionary,id: String):
+static func bind_model(f: Dictionary,id: String,variant:="",state:=""):
 	var spec:Dictionary=Cat.entries[id]
 	f.model=id
-	f.width=spec.dimensions_m[0]
-	f.height=spec.dimensions_m[1]
-	f.depth=spec.dimensions_m[2]
+	if spec.has("variants"):
+		var key:=Cat.appearance({"model":id,"variant":variant,"state":state})
+		var fields:=key.split("|")
+		f.variant=fields[1]
+		f.rotation=0
+		Cat.set_state(f,fields[2])
+	else:
+		f.width=spec.dimensions_m[0]
+		f.height=spec.dimensions_m[1]
+		f.depth=spec.dimensions_m[2]
 	f.rotation=0
 	f.elevation=0
 	f.name=spec.title
@@ -570,6 +580,7 @@ func place_insert(raw:Vector2):
 	var y:float=dim[3]
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
 	var it:={"id":Plan.uid(),"asset":wall_id,"u":target.u,"y":y,"side":target.side,"open":false,"flip":false}
+	if wall_id=="Coat hooks":it.occupied=hook_occupied
 	var reason:=Walls.valid_insert(target.wall,it,doc.features)
 	if reason!="":
 		message.emit(reason)

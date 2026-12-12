@@ -252,7 +252,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	var at:Vector2=p[0]+dir*it.u
 	var side:float=1 if it.side=="A" else -1
 	if mounted:at+=n*f.width*.5*side
-	var node:Node3D=load("res://wall_kit/"+dim[0]+".tscn").instantiate()
+	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
+	var node:Node3D=load("res://wall_kit/"+scene+".tscn").instantiate()
 	node.position=Vector3(at.x,it.y,at.y)
 	node.rotation.y=-dir.angle()+(PI if side<0 else 0.)
 	if not mounted:
@@ -272,7 +273,7 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 		var centre:=leaf.to_global(Vector3(w/2,height/2+.006,0))
 		view.collision(Vector3(w,height,.045),centre,node.rotation.y+leaf.rotation.y)
 	if mounted:
-		var depth:=.27 if it.asset=="Empty bookshelf" else .035
+		var depth:=.27 if it.asset=="Empty bookshelf" else (.13 if it.asset=="Coat hooks" else .035)
 		view.collision(Vector3(dim[1],dim[2],depth),node.to_global(Vector3(0,dim[2]/2,depth/2)),node.rotation.y)
 	else:
 		for part in node.get_children():

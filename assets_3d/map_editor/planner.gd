@@ -21,9 +21,11 @@ var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
+var browser:=preload("res://object_browser.gd").new()
 var model_card:=preload("res://model_card.gd").new()
 const Walls=Plan.Walls
 var wall_tabs:=VBoxContainer.new()
+var hook_state:=CheckButton.new()
 var wall_brush:=VBoxContainer.new()
 var paint_tools:=HBoxContainer.new()
 var tab:="Region"
@@ -164,6 +166,9 @@ func _ready():
 			var b:=button(row,mode,wall_tab.bind(mode))
 			b.toggle_mode=true
 			b.add_theme_font_size_override("font_size",12)
+	wall_tabs.add_child(hook_state)
+	hook_state.text="Start with clothes"
+	hook_state.toggled.connect(func(on):board.hook_occupied=on)
 	wall_tabs.add_child(wall_brush)
 	var scope:=option(wall_brush,["Paint metre block","Paint whole wall"],0)
 	scope.item_selected.connect(func(i):board.whole_wall=i==1)
@@ -181,6 +186,15 @@ func _ready():
 	palette.custom_minimum_size.y=220
 	palette.fixed_icon_size=Vector2i(26,26)
 	side.add_child(palette)
+	side.add_child(browser)
+	browser.picked.connect(func(id,v,state):
+		board.cancel()
+		board.tool="Object library"
+		board.library_id=id
+		board.library_variant=v
+		board.library_state=state
+		if model_card.is_node_ready():model_card.display(Cat.appearance(browser.current)))
+	browser.choose([board.library_id,"Default"])
 	side.add_child(model_card)
 	palette.item_selected.connect(pick_style)
 	feature_list.custom_minimum_size.y=130
@@ -270,6 +284,7 @@ func wall_tab(mode:String):
 	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size.","Doors":"Click an existing wall to insert a door.","Windows":"Click an existing wall to insert a window.","Wall items":"Click a wall face in 3D edit to set mounting height."}[mode])
 
 func update_palette():
+	hook_state.visible=board.wall_id=="Coat hooks"
 	wall_tabs.visible=tab=="Wall"
 	wall_brush.visible=board.wall_mode=="Finishes"
 	for row in wall_tabs.get_children():
@@ -277,13 +292,14 @@ func update_palette():
 			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)
 	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
 	paint_tools.visible=tab=="Floor"
-	palette.visible=placement!=""
+	browser.visible=tab=="Object library"
+	palette.visible=placement!="" and not browser.visible
 	model_card.visible=tab=="Object library"
-	if model_card.visible:model_card.display(board.library_id)
+	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	feature_list.visible=tab not in ["Floor","Wall"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
-	if placement=="":return
+	if placement=="" or browser.visible:return
 	var ids:=Cat.options(placement)
 	if tab=="Object library":ids.append_array(Cat.options("edge"))
 	if tab=="Wall":ids.assign(Walls.HEIGHTS.keys() if board.wall_mode=="Build" else (Walls.STYLES.keys() if board.wall_mode=="Finishes" else Walls.GROUPS[board.wall_mode]))
@@ -312,7 +328,9 @@ func pick_style(i: int):
 	board.cancel()
 	board.tool=tab
 	match tab:
-		"Wall":board.wall_id=id
+		"Wall":
+			board.wall_id=id
+			hook_state.visible=id=="Coat hooks"
 		"Floor":board.floor_id=id
 		"Object library":
 			board.library_id=id
@@ -417,6 +435,14 @@ func refresh():
 		picker.popup_closed.connect(changed)
 	if f.kind=="Object":
 		if f.has("model"):
+			var spec:Dictionary=Cat.entries.get(f.model,{})
+			if spec.has("variants"):
+				var appearance:=Cat.appearance(f).split("|")
+				var options:Array=spec.variants[appearance[1]].keys()
+				if appearance[1]!="Default":label(property_box,appearance[1])
+				if options.size()>1:
+					var picker:=option(property_box,options,options.find(appearance[2]))
+					picker.item_selected.connect(func(i):Cat.set_state(f,options[i]);changed();refresh())
 			label(property_box,"Library model   ·   %d°"%int(f.get("rotation",0)))
 			button(property_box,"Rotate 90°",func():
 				f.rotation=(int(f.get("rotation",0))+90)%360
@@ -499,6 +525,8 @@ func wall_fittings(f:Dictionary):
 			it.merge(next,true)
 			changed()
 			refresh())
+		if it.asset=="Coat hooks":
+			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
 			button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
