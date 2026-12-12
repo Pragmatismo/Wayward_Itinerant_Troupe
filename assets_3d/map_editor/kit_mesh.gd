@@ -4,12 +4,14 @@ static func build(parts:Array)->ArrayMesh:
 	var batches:={}
 	for part in parts:
 		var colour:String=part[1]
-		if not batches.has(colour):
+		var roughness:float=part[9] if part.size()>9 else .72
+		var batch_key:=colour+str(roughness)
+		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var mat:=StandardMaterial3D.new()
 			mat.albedo_color=Color(colour)
-			mat.roughness=.72
+			mat.roughness=roughness
 			if colour=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43
@@ -18,9 +20,13 @@ static func build(parts:Array)->ArrayMesh:
 				mat.metallic=.62
 				mat.roughness=.36
 			builder.set_material(mat)
-			batches[colour]=builder
-		var shape:PrimitiveMesh
+			batches[batch_key]=builder
+		var shape:Mesh
+		var dims:=Vector3(part[5],part[6],part[7])
 		match part[0]:
+			"padded":
+				shape=cushion(dims)
+				dims=Vector3.ONE
 			"round":
 				var cylinder:=CylinderMesh.new()
 				cylinder.radial_segments=16
@@ -38,8 +44,31 @@ static func build(parts:Array)->ArrayMesh:
 				var box:=BoxMesh.new()
 				box.size=Vector3.ONE
 				shape=box
-		var basis:=Basis(Vector3.UP,deg_to_rad(part[8])).scaled_local(Vector3(part[5],part[6],part[7]))
-		batches[colour].append_from(shape,0,Transform3D(basis,Vector3(part[2],part[3],part[4])))
+		var basis:=Basis(Vector3.UP,deg_to_rad(part[8])).scaled_local(dims)
+		batches[batch_key].append_from(shape,0,Transform3D(basis,Vector3(part[2],part[3],part[4])))
 	var mesh:=ArrayMesh.new()
 	for builder in batches.values():builder.commit(mesh)
+	return mesh
+
+# Six rounded faces. Stretch the flat centre while retaining a uniform edge radius.
+static func cushion(dims:Vector3)->Mesh:
+	var cube:=BoxMesh.new()
+	cube.size=Vector3.ONE
+	cube.subdivide_width=4
+	cube.subdivide_height=4
+	cube.subdivide_depth=4
+	var arrays:=cube.surface_get_arrays(0)
+	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+	var radius:=minf(.053,dims[dims.min_axis_index()]*.37)
+	for i in vertices.size():
+		var point:=vertices[i]
+		var core:=point.clamp(-Vector3.ONE*.1,Vector3.ONE*.1)
+		var normal:=(point-core).normalized()
+		vertices[i]=core*10*(dims*.5-Vector3.ONE*radius)+normal*radius
+		normals[i]=normal
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh

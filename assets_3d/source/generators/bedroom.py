@@ -24,14 +24,14 @@ def junk(y,z=0):
 def thumbnail(recipe):
     """Orthographic icon of the default state, using the same authored primitives."""
     faces=[]
-    for shape,c,x,y,z,w,h,d,yaw in recipe:
+    for shape,c,x,y,z,w,h,d,yaw,*_ in recipe:
         a=math.radians(yaw)
         def point(i,j,k):
             xx=x+i*w*math.cos(a)+k*d*math.sin(a)
             zz=z-i*w*math.sin(a)+k*d*math.cos(a)
             yy=y+j*h
             return (xx*.84-zz*.54,-yy*.9+(xx*.54+zz*.84)*.43,xx*.54+zz*.84+yy*.48)
-        if shape=='box':
+        if shape in ['box','padded']:
             rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
         else:
             rings=[]
@@ -224,3 +224,86 @@ def plumbing(v,s,key):
         for x in [-.09,.09]:part(x,h,-d/2+.03,.038,.028,.038,metal,'round')
 for key in ['sink','toilet','bathtub']:
     asset(key,key.title(),'architecture/plumbing','indoor bathroom plumbing',lambda v,s,k=key:plumbing(v,s,k))
+
+# Upholstery recipes use the same +Z front and floor pivot as the desks and bed.
+def seating(key, title, seats, pitch, arm, style, palette, tags):
+    frame, fabric, welt, faded = palette
+    inner = seats * pitch
+    width = inner + 2 * arm
+
+    def build(variant, state):
+        worn = variant == 'Tatty and worn'
+        cover = faded if worn else fabric
+        leather = style == 'club'
+        def pad(x, y, z, w, h, d, colour, yaw=0):
+            part(x,y,z,w,h,d,colour,'padded',yaw)
+            parts[-1].append(.45 if leather else .91)
+
+        # Feet, underside and front apron.
+        for side, end in product([-1,1], repeat=2):
+            part(side*(width/2-.09),0,end*.32,.08,.17,.09,frame)
+        part(0,.14,0,width-.08,.18,.79,frame)
+        pad(0,.19,.014,inner+.04,.13,.81,cover)
+        for side in [-1,1]:
+            x = side*(inner+arm)/2
+            if style in ['slatted','reader']:
+                for end in [-1,1]:
+                    part(x,.16,end*.31,.055,.45,.064,frame)
+                part(x,.59,0,arm,.049,.79,frame)
+                if style=='slatted':
+                    for k in range(4):
+                        part(x,.27,-.21+k*.14,.028,.32,.036,frame)
+            elif style=='club':
+                pad(x,.17,0,arm,.44,.83,cover)
+                pad(x,.52,.01,arm+.042,.178,.86,cover)
+                for k in range(5):
+                    part(x,.23+k*.061,.421,.016,.016,.01,gold,'ball')
+            else:
+                pad(x,.17,0,arm,.42 if style=='modular' else .50,.85,cover)
+        high={'slatted':.78,'scallop':.85,'modular':.76,'club':.85,'reader':1.02}[style]
+        pad(0,.32,-.315,width-.07,high-.32,.19,cover)
+        for i in range(seats):
+            x=(i-(seats-1)/2)*pitch
+            sag=.026 if worn and i==0 else 0
+            z=.095+(.024 if sag else 0)
+            y=.322
+            height=.132-sag
+            pad(x,y,z,pitch-.014,height,.62,cover,1.8 if sag else 0)
+            part(x,y+.036,z+.306,pitch-.060,.009,.009,welt)
+            if style=='scallop':
+                for j in range(4):
+                    pad(x+(j-1.5)*pitch/4,.412,-.215,pitch/4-.006,.46-.018*abs(j-1.5),.17,cover)
+            else:
+                pad(x,.413,-.217,pitch-.023,high-.394,.185,cover,-3 if sag else 0)
+                if style=='club':
+                    for dx in [-.13,0,.13]:
+                        part(x+dx,.66,-.121,.024,.026,.012,welt,'ball')
+                if style=='reader':
+                    for side in [-1,1]:
+                        pad(side*(pitch/2-.04),.72,-.15,.113,.28,.28,cover)
+            if worn and i==0:
+                # Sewn repair on the flat cushion top, with contrasting thread.
+                patch_x=x-.10
+                part(patch_x,y+height,.115,.144,.003,.091,welt,'box',-5)
+                for j in range(5):
+                    part(patch_x-.052+j*.025,y+height+.003,.115+.03,.012,.002,.003,paper,'box',-12)
+                for j in range(3):
+                    part(x+.073+j*.025,.25+j*.009,.422,.040,.007,.006,frame,'box')
+        if style=='modular':
+            for i in range(1,seats):part(-inner/2+i*pitch,.15,.408,.012,.154,.009,frame)
+        if worn:
+            part(-width/2+.09,.065,.365,.054,.015,.006,oak)
+
+    asset(key,title,'furniture/seating','indoor lounge seating '+tags,build,
+          ('Smart' if seats==1 else 'Clean','Tatty and worn'))
+
+seating('sofa_slatted','Slatted teak sofa · two seats',2,.65,.11,'slatted',
+        ('926741','618580','adc0a3','829088'),'sofa couch loveseat wood fabric two-seater')
+seating('sofa_scallop','Scallop-back loveseat · two seats',2,.62,.16,'scallop',
+        ('593e36','b66a5d','d5a385','aa8175'),'sofa couch loveseat two-seater fabric')
+seating('sofa_modular','Low modular sofa · three seats',3,.68,.17,'modular',
+        ('403c3a','577089','8ba1ac','78818a'),'sofa couch three-seater fabric')
+seating('armchair_club','Leather club armchair',1,.57,.17,'club',
+        ('513a30','89523a','ba8260','9b745b'),'armchair chair leather club')
+seating('armchair_reader','Wingback reading armchair',1,.57,.09,'reader',
+        ('98774f','788450','c2ad79','929575'),'armchair chair fabric wingback')
