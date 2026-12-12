@@ -1,0 +1,76 @@
+extends SceneTree
+const Plan=preload("res://plan.gd")
+const W=Plan.Walls
+var failed:=false
+func check(ok:bool,title:String):
+	if not ok:
+		failed=true
+		push_error(title)
+	else:print("OK ",title)
+func _initialize():call_deferred("run")
+func run():
+	var app=load("res://planner.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	var b=app.board
+	app.set_tool("Wall")
+	b.draw_wall(Vector2.ZERO,Vector2(16,0))
+	var wall:Dictionary=b.doc.features[0]
+	for segment in [[Vector2.ZERO,Vector2(0,3),"Full"],[Vector2(12,0),Vector2(12,3),"Half"],[Vector2(14,-2),Vector2(14,3),"Low"]]:
+		b.wall_id=segment[2]
+		b.draw_wall(segment[0],segment[1])
+	check(W.joints(wall,b.doc.features).size()==3,"Corner, T and cross connections")
+	app.wall_tab("Finishes")
+	b.wall_id="Trellis wallpaper"
+	b.whole_wall=true
+	b.repaint_at(Vector2(7,.07))
+	b.wall_id="Running-bond brick"
+	b.whole_wall=false
+	b.repaint_at(Vector2(6.1,-.07))
+	check(W.finish(wall,"A",7)=="Trellis wallpaper" and W.finish(wall,"B",6.6)=="Running-bond brick" and W.finish(wall,"B",7)=="Unfinished","Independent finish and one metre brush")
+	var x:=1.4
+	for mode in ["Doors","Windows","Wall items"]:
+		app.wall_tab(mode)
+		for id in W.GROUPS[mode]:
+			b.wall_id=id
+			b.place_insert(Vector2(x,.03))
+			x+=1.65
+	check(wall.inserts.size()==6,"Six hosted fittings")
+	check(b.wall_node(Vector2(11.91,.04),Vector2(12,0)).y==0,"Snap to host centreline")
+	var before_count:int=b.doc.features.size()
+	b.wall_id="Full"
+	b.draw_wall(Vector2(1.4,0),Vector2(1.4,4))
+	check(b.doc.features.size()==before_count,"Junction cannot cut through a door")
+	b.wall_id="Framed seaside print"
+	wall.inserts[0].open=true
+	b.place_insert(Vector2(wall.inserts[-1].u,.03))
+	check(wall.inserts.size()==6,"Overlap refused")
+	var save:=JSON.stringify(b.doc)
+	check(Plan.valid(JSON.parse_string(save)),"Version 3 save and read")
+	var old=JSON.parse_string(save)
+	old.version=2
+	check(not Plan.valid(old),"Old map version rejected")
+	check(preload("res://brief.gd").make(b.doc,"wall test").contains("Framed seaside print"),"Export contains fittings")
+	var p=W.pts(wall)
+	check(W.sync_move(b.doc,wall,p,[Vector2(-1,0),p[1]]),"Move connected corner")
+	check(W.pts(b.doc.features[1])[0]==Vector2(-1,0),"Connected return follows")
+	app.start_doc(JSON.parse_string(save),"")
+	app.set_tool("Wall")
+	app.wall_tab("Wall items")
+	app.edit_view.angled=true
+	app.update_view_mode()
+	await process_frame
+	await process_frame
+	var pixel:Vector2=app.edit_view.project(Vector2(7,.1),1.7)
+	app.edit_view.aim(pixel,true)
+	check(b.pointer_wall==b.doc.features[0].id and absf(b.pointer_height-1.7)<.02 and b.pointer_side=="A","Pick wall face and mounting height in 3D edit")
+	app.open_preview()
+	for i in 4:await physics_frame
+	var space:PhysicsDirectSpaceState3D=app.preview.get_world_3d().direct_space_state
+	for probe in [[1.4,1.5,false,"Open oak door"],[1.4,2.45,true,"Wall above opening"],[3.05,1.5,true,"Closed service door"],[4.7,.58,true,"Wall below window"],[9.65,2.4,true,"Solid wall"]]:
+		var ray:=PhysicsRayQueryParameters3D.create(Vector3(probe[0],probe[1],.8),Vector3(probe[0],probe[1],-.8))
+		check(not space.intersect_ray(ray).is_empty()==probe[2],probe[3])
+	app.close_preview()
+	app.queue_free()
+	await process_frame
+	quit(1 if failed else 0)

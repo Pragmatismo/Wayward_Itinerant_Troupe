@@ -40,6 +40,7 @@ func rebuild():
 	var doc=board.doc.duplicate(false)
 	doc.features=board.doc.features.filter(func(f):return board.shown(f.kind))
 	if board.visibility_level==0:doc.floor_tiles={}
+	scene.show_wall_items=board.visibility_level==2
 	scene.detail=board.detail
 	scene.footprints_only=board.detail<2
 	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
@@ -65,6 +66,8 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
 	if not surfaces:return target
+	board.pointer_wall=""
+	board.pointer_height=-1.0
 	for f in board.doc.features:
 		if not board.shown(f.kind):continue
 		var pts:=Plan.points(f)
@@ -79,6 +82,9 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 				var pos:Vector3=origin+basis*hit
 				if start.distance_to(pos)<distance:
 					distance=start.distance_to(pos)
+					board.pointer_wall=f.id
+					board.pointer_side="A" if hit.z>=0 else "B"
+					if angled:board.pointer_height=pos.y
 					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
 		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
 			if board.dragging and board.active==f.id:continue
@@ -114,6 +120,8 @@ func _gui_input(e):
 	var projected=e.duplicate()
 	projected.position=board.screen(aim(e.position,true))
 	board._gui_input(projected)
+	board.pointer_wall=""
+	board.pointer_height=-1.0
 	queue_redraw()
 	accept_event()
 
@@ -167,7 +175,19 @@ func _draw():
 				for p in outline:path.append(project(p))
 				if f.kind!="Wall":path.append(path[0])
 				draw_polyline(path,Color("#ffda91"),2,true)
-		if f.kind=="Wall":continue
+		if f.kind=="Wall":
+			if board.detail==0:
+				var axis:=pts[0].direction_to(pts[1])
+				for it in f.inserts:
+					if it.asset in Plan.Walls.GROUPS["Wall items"] and board.visibility_level<2:continue
+					var spec:Array=Plan.Walls.ITEMS[it.asset]
+					var centre:Vector2=pts[0]+axis*it.u
+					var ends:Vector2=axis*float(spec[1])*.5
+					var lines:=PackedVector2Array()
+					for corner in [[-1,0],[1,0],[1,1],[-1,1],[-1,0]]:
+						lines.append(project(centre+ends*corner[0],it.y+spec[2]*corner[1]))
+					draw_polyline(lines,Color("#88b9bc"),2)
+			continue
 		var region:bool=f.kind=="Region"
 		if not region and not board.object_labels:continue
 		var pos:=pts[0]

@@ -20,7 +20,7 @@ for path in sorted((root/'library').rglob('*.json')):
     check(s['category']==path.parent.name and s['model']==key+'.glb','path')
     check(s['style']=='wayward_stylised_01' and s['version']>=1,'style/version')
     staff=s.get('family')=='staff_quarters'
-    check(s['collision'] in (['box','doorway'] if staff else ['box']) and s['rotation_step']==90,'placement')
+    check(s['collision']=='box' and s['rotation_step']==90,'placement')
     tile=s['placement']=='surface'
     w,h,d=s['dimensions_m']
     check((staff and s['placement']=='object' and min(w,h,d)>0 and s['connections']=='freestanding') or w==1 and (tile and h==.1 and d==1 and s['connections']=='square_1000' or
@@ -51,6 +51,12 @@ for path in sorted((root/'library').rglob('*.json')):
 check(set(files.values())==set((root/'library').rglob('*.glb')),'missing sidecar')
 print('Verified',len(items),'GLBs')
 if sync:
+    kit=root/'library/architecture/wall_kit'
+    runtime=root/'map_editor/wall_kit'
+    runtime.mkdir(exist_ok=True)
+    for source in kit.iterdir():
+        if source.suffix in ['.tscn','.gdshader','.gd']:
+            shutil.copyfile(source,runtime/source.name)
     from layout import courtyard, joins
     out=project/'assets'
     out.mkdir(exist_ok=True)

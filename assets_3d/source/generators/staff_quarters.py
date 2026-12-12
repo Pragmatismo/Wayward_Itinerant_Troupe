@@ -100,7 +100,7 @@ def save(key,name,kind,colour,placement):
     desc=dict(id=key,display_name=name,model=path.name,version=1,style='wayward_stylised_01',category=kind.split('/')[-1],
               family='staff_quarters',placement=placement,dimensions_m=dims,colour=colour,rotation_step=90,
               connections={'surface':'square_1000','edge':'edge_200','object':'freestanding'}[placement],
-              collision='doorway' if key=='staff_doorway' else 'box',
+              collision='box',
               materials=sorted(m['name'] for m in gltf['materials']),
               triangles=sum(gltf['accessors'][p['indices']]['count']//3 for p in gltf['meshes'][0]['primitives']))
     path.with_suffix('.json').write_text(json.dumps(desc,indent=2)+'\n')
@@ -112,21 +112,6 @@ for key,name,tex,col in [('staff_carpet_weave','Bedroom · sage herringbone','be
                           ('staff_carpet_check','Breakroom · moss check','breakroom_check','75836e')]:
     box(0,0,-.1,1,1,.1,tex)
     save(key,name,'terrain/carpets',col,'surface')
-
-for kind in ['dado','panel']:
-    box(0,0,0,1,.16,2.65,'chalk' if kind=='dado' else 'sage')
-    for sign in [-1,1]:
-        box(0,sign*.084,0,1,.012,1.02,'sage' if kind=='dado' else 'honey_veneer')
-        box(0,sign*.09,1.02,1,.02,.043,'cream' if kind=='dado' else 'ochre',.003)
-        box(0,sign*.09,0,1,.02,.113,'petrol' if kind=='dado' else 'graphite',.004)
-        if kind=='panel':
-            for i in [-.375,-.125,.125,.375]:box(i,sign*.092,.113,.012,.01,.907,'ochre')
-    save('staff_wall_'+kind, 'Painted plaster · sage dado' if kind=='dado' else 'Timber wainscot · moss','architecture/walls','9ead9e' if kind=='dado' else 'aa855e','edge')
-for x in [-.465,.465]:
-    box(x,0,0,.07,.2,2.14,'honey_veneer',.005)
-box(0,0,2.12,1,.2,.075,'honey_veneer',.005)
-box(0,0,2.195,1,.16,.455,'chalk')
-save('staff_doorway','Open doorway · oak frame','architecture/doors','d19c68','edge')
 
 def bed():
     for x in [-.42,.42]:

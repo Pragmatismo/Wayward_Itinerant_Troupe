@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Walls=preload("res://wall_system.gd")
 const KINDS = ["Region", "Floor", "Wall", "Object", "Person", "Portal"]
 const COLORS = {"Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
 
@@ -7,7 +8,7 @@ static func uid() -> String:
 	return Crypto.new().generate_random_bytes(10).hex_encode()
 
 static func blank() -> Dictionary:
-	return {"format":"wayward-plan", "version":2, "floor_tiles":{}, "id":uid(), "features":[]}
+	return {"format":"wayward-plan", "version":3, "floor_tiles":{}, "id":uid(), "features":[]}
 
 static func point_array(points: PackedVector2Array) -> Array:
 	var result := []
@@ -24,7 +25,9 @@ static func points(item: Dictionary) -> PackedVector2Array:
 static func feature(kind: String, coords: PackedVector2Array) -> Dictionary:
 	var f := {"id":uid(), "kind":kind, "name":kind, "points":point_array(coords), "notes":""}
 	match kind:
-		"Wall": f.merge({"width":0.2, "height":2.0})
+		"Wall":
+			f.merge({"width":0.2, "height":Walls.HEIGHTS.Full})
+			Walls.init_wall(f)
 		"Object": f.merge({"width":1.0, "depth":1.0, "height":1.0})
 		"Person": f.merge({"width":0.52, "depth":0.32, "height":1.75})
 		"Portal": f.merge({"target_map":"", "target_point":""})
@@ -57,14 +60,13 @@ static func number(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(v)
 
 static func valid(doc: Variant) -> bool:
-	if not doc is Dictionary or doc.get("format")!="wayward-plan" or (doc.get("version")!=1 and doc.get("version")!=2) or not doc.get("id") is String or not doc.get("features") is Array:
+	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
-	if doc.version==2:
-		if not doc.get("floor_tiles") is Dictionary: return false
-		for key in doc.floor_tiles:
-			if not key is String or not doc.floor_tiles[key] is String: return false
-			var pair:PackedStringArray=key.split(",")
-			if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
+	if not doc.get("floor_tiles") is Dictionary: return false
+	for key in doc.floor_tiles:
+		if not key is String or not doc.floor_tiles[key] is String: return false
+		var pair:PackedStringArray=key.split(",")
+		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:
@@ -78,15 +80,23 @@ static func valid(doc: Variant) -> bool:
 		for xy in f.points:
 			if not xy is Array or xy.size()!=2 or not number(xy[0]) or not number(xy[1]):
 				return false
-		if doc.version==2 and f.kind=="Floor": return false
-		for key in ["model","colour","wall_type","asset"]:
+		if f.kind=="Floor": return false
+		for key in ["model","colour"]:
 			if f.has(key) and not f[key] is String: return false
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
-		if f.has("finishes"):
-			if f.kind!="Wall" or not f.finishes is Array or f.finishes.is_empty() or f.finishes.size()>4096:return false
-			for id in f.finishes:
-				if not id is String:return false
+		if f.kind=="Wall":
+			if not f.get("faces") is Dictionary or not f.get("inserts") is Array:return false
+			for side in ["A","B"]:
+				var face=f.faces.get(side)
+				if not face is Dictionary or not Walls.STYLES.has(face.get("base")) or not face.get("blocks") is Dictionary:return false
+				for key in face.blocks:
+					if not key is String or not key.is_valid_int() or int(key)<0 or not Walls.STYLES.has(face.blocks[key]):return false
+			for it in f.inserts:
+				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
+				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false
+				if not it.get("flip") is bool or not it.get("open") is bool:return false
+				ids[it.id]=true
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:
 			if not polygon_ok(p): return false
@@ -173,28 +183,3 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 		r=r.merge(tile) if found else tile
 		found=true
 	return r
-
-static func upgrade(old: Dictionary) -> Dictionary:
-	if old.version==2: return old
-	var doc:=old.duplicate(true)
-	doc.version=2
-	doc.floor_tiles={}
-	doc.features=[]
-	for f in old.features:
-		if f.kind=="Floor":
-			var box:=footprint(f)
-			if box.get_area()>1000000: return {}
-			var polygon:=points(f)
-			for z in range(floori(box.position.y),ceili(box.end.y)):
-				for x in range(floori(box.position.x),ceili(box.end.x)):
-					if Geometry2D.is_point_in_polygon(Vector2(x+.5,z+.5),polygon):
-						doc.floor_tiles[cell_key(Vector2i(x,z))]="ground_cement"
-			continue
-		var item:Dictionary=f.duplicate(true)
-		if item.kind=="Object":
-			var request:String=item.get("asset","")
-			if request!="" and request!=item.name: item.notes=(item.notes+"\n"+request).strip_edges()
-			item.erase("asset")
-		if item.kind=="Region": item.colour=choose_colour(doc.features,footprint(item).get_center())
-		doc.features.append(item)
-	return doc

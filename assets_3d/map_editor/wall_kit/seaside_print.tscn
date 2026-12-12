@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="cream"]
+albedo_color = Color(0.8307698767746546, 0.7529422167760779, 0.4969329950608704, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="ink"]
+albedo_color = Color(0.018500220128379697, 0.06480326669290577, 0.08650046203654976, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="mint"]
+albedo_color = Color(0.23074004852434915, 0.4072402119017367, 0.35153259950043936, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="oak"]
+albedo_color = Color(0.38132601143253014, 0.20507873639031693, 0.08650046203654976, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="paper"]
+albedo_color = Color(0.8631572134541023, 0.7529422167760779, 0.4851499400560704, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="sun"]
+albedo_color = Color(0.846873231509858, 0.5088813208549338, 0.13286832155381798, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("oak")
+size = Vector3(0.46, 0.64, 0.024)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("paper")
+size = Vector3(0.43, 0.606, 0.003)
+
+[sub_resource type="BoxMesh" id="p2"]
+material = SubResource("mint")
+size = Vector3(0.364, 0.394, 0.002)
+
+[sub_resource type="BoxMesh" id="p3"]
+material = SubResource("ink")
+size = Vector3(0.364, 0.15, 0.002)
+
+[sub_resource type="BoxMesh" id="p4"]
+material = SubResource("sun")
+size = Vector3(0.048, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p5"]
+material = SubResource("sun")
+size = Vector3(0.08, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p6"]
+material = SubResource("sun")
+size = Vector3(0.096, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p7"]
+material = SubResource("sun")
+size = Vector3(0.1, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p8"]
+material = SubResource("sun")
+size = Vector3(0.096, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p9"]
+material = SubResource("sun")
+size = Vector3(0.08, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p10"]
+material = SubResource("sun")
+size = Vector3(0.048, 0.013, 0.002)
+
+[sub_resource type="BoxMesh" id="p11"]
+material = SubResource("cream")
+size = Vector3(0.14, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="p12"]
+material = SubResource("cream")
+size = Vector3(0.131, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="p13"]
+material = SubResource("cream")
+size = Vector3(0.12200000000000001, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="p14"]
+material = SubResource("cream")
+size = Vector3(0.11300000000000002, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="p15"]
+material = SubResource("cream")
+size = Vector3(0.10400000000000001, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="p16"]
+material = SubResource("ink")
+size = Vector3(0.23, 0.005, 0.002)
+
+[sub_resource type="BoxMesh" id="p17"]
+material = SubResource("ink")
+size = Vector3(0.14, 0.005, 0.002)
+
+[sub_resource type="BoxMesh" id="p18"]
+material = SubResource("ink")
+size = Vector3(0.095, 0.005, 0.002)
+
+[node name="seaside_print" type="Node3D"]
+
+[node name="Mount0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0.012)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p0")
+
+[node name="Paper1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0.026)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p1")
+
+[node name="Sky2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.357, 0.029)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p2")
+
+[node name="Sea3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.235, 0.031)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p3")
+
+[node name="Sun4" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.422, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p4")
+
+[node name="Sun5" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.434, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p5")
+
+[node name="Sun6" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.446, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p6")
+
+[node name="Sun7" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.45799999999999996, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p7")
+
+[node name="Sun8" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.47, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p8")
+
+[node name="Sun9" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.482, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p9")
+
+[node name="Sun10" type="MeshInstance3D" parent="."]
+position = Vector3(0.083, 0.494, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p10")
+
+[node name="Surf11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.08, 0.211, 0.034)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p11")
+
+[node name="Surf12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.054000000000000006, 0.20299999999999999, 0.034)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p12")
+
+[node name="Surf13" type="MeshInstance3D" parent="."]
+position = Vector3(-0.028000000000000004, 0.195, 0.034)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p13")
+
+[node name="Surf14" type="MeshInstance3D" parent="."]
+position = Vector3(-0.0020000000000000018, 0.187, 0.034)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p14")
+
+[node name="Surf15" type="MeshInstance3D" parent="."]
+position = Vector3(0.023999999999999994, 0.179, 0.034)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p15")
+
+[node name="Caption16" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.124, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p16")
+
+[node name="Caption17" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.109, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p17")
+
+[node name="Caption18" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.094, 0.032)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p18")

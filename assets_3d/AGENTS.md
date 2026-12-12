@@ -8,4 +8,4 @@
 
 Example request for a fork
 
-> Add a pale limestone low wall to architecture, using the existing 0.6 m edge_200 contract. Use an original block pattern and the shared palette. Include source, GLB, JSON and synced showroom. Keep the courtyard unchanged. Check dimensions and report the Godot results.
+> Add a new window fitting under architecture/wall_kit. Use the bottom centre of its opening as the pivot and +Z for its front. Add its size and sill height to the catalogue, sync the editor and check the opening in a painted wall.

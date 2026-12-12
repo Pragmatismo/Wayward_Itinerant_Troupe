@@ -34,13 +34,13 @@ def courtyard():
             rows.append(['pool_lining',4.1*sign,-1.1,i+.5,270 if sign>0 else 90])
         for i in range(1,12):
             x=sign*(i+.5)
-            rows.append(['wall_stucco_200' if i<8 else 'wall_pink_120',x,0,-9.9,0])
-            rows.append(['fence_ivory' if i<8 else 'wall_brick_60',x,0,9.9,0])
+            rows.append(['fence_cedar',x,0,-9.9,0])
+            rows.append(['fence_ivory' if i<8 else 'fence_cedar',x,0,9.9,0])
         for i in range(1,10):
             for k in [-1,1]:
-                rows.append(['wall_brick_120' if k<0 else 'fence_cedar',11.9*sign,0,k*(i+.3),90])
+                rows.append(['fence_cedar',11.9*sign,0,k*(i+.3),90])
         for i in range(5):
-            rows.append(['wall_stucco_60',8*sign,0,-6.5+i,90])
+            rows.append(['fence_cedar',8*sign,0,-6.5+i,90])
     return rows
 
 def joins():
@@ -49,9 +49,9 @@ def joins():
         for j in range(-5,5):
             rows.append([['ground_grass','ground_cement','paving_terracotta','paving_azure'][(i+7)//4],i+.5,0,j+.5,90*((i+j)%4)])
     for i in range(-6,6):
-        rows.append(['wall_brick_120',i+.5,0,-3,0])
-        rows.append(['wall_stucco_60' if i<0 else 'fence_ivory',i+.5,0,3,180])
+        rows.append(['fence_cedar',i+.5,0,-3,0])
+        rows.append(['fence_cedar' if i<0 else 'fence_ivory',i+.5,0,3,180])
     for x in [-5.9,0,5.9]:
         for i in range(4):
-            rows.append(['wall_brick_120',x,0,i-2.4,90])
+            rows.append(['fence_cedar',x,0,i-2.4,90])
     return rows
