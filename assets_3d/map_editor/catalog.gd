@@ -66,14 +66,17 @@ static func set_state(f:Dictionary,state:String)->bool:
 	var variant:String=appearance(f).split("|")[1]
 	if not spec.variants[variant].has(state):return false
 	f.state=state
-	var bounds:=mesh(appearance(f)).get_aabb()
-	var width:=2*maxf(absf(bounds.position.x),absf(bounds.end.x))
-	var depth:=2*maxf(absf(bounds.position.z),absf(bounds.end.z))
-	var sideways:=int(f.get("rotation",0))%180!=0
-	f.width=depth if sideways else width
-	f.depth=width if sideways else depth
-	f.height=bounds.end.y
+	set_rotation(f,f.get("rotation",0))
 	return true
+
+static func set_rotation(f:Dictionary,degrees:float):
+	var model:=mesh(appearance(f))
+	if model==null:return
+	f.rotation=fposmod(degrees,360)
+	var bounds:=Transform3D(Basis(Vector3.UP,deg_to_rad(f.rotation)),Vector3.ZERO)*model.get_aabb()
+	f.width=2*maxf(absf(bounds.position.x),absf(bounds.end.x))
+	f.depth=2*maxf(absf(bounds.position.z),absf(bounds.end.z))
+	f.height=bounds.end.y
 
 static func mesh(id: String) -> Mesh:
 	if meshes.has(id): return meshes[id]

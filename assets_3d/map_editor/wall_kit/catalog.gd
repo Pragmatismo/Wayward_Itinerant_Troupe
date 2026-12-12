@@ -3,11 +3,13 @@ extends RefCounted
 const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6}
 const STYLES={
 	"Service blockwork":["93988d","6e7269",9], "Plant-room painted dado":["c8c7b2","667c70",10],
-	"Unfinished":["b2ada3","8c8478",0], "Fair-faced concrete":["aaa9a0","827e75",0],
+	"Brushed elevator steel":["a9b3b2","576564",11], "Unfinished":["b2ada3","8c8478",0], "Fair-faced concrete":["aaa9a0","827e75",0],
 	"Running-bond brick":["a85c45","d6b59a",1], "Trellis wallpaper":["dfd3b0","798c76",2],
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const ITEMS={
+	"Workshop double doors":["workshop_double",1.90,2.22,0], "Elevator doors":["lift_door",1.62,2.22,0],
+	"Elevator call buttons":["lift_buttons",.145,.29,1.0], "Shower head":["shower_head",.12,.212,1.65],
 	"Pipe run · half metre":["plant_pipe_short",.5,.13,.85],
 	"Pipe return elbow":["plant_pipe_return",.50,.4,.85],
 	"Pipe run · 1 m":["plant_pipe_straight",1,0.13,0.85],
@@ -25,4 +27,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door"],"Windows":["Timber casement","High ribbon window","Sash window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors"],"Windows":["Timber casement","High ribbon window","Sash window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}

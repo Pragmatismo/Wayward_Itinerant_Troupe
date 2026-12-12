@@ -268,16 +268,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 				frame.position.z*=f.width/.2
 				frame.scale.z=f.width/.2
 	view.add_child(node)
-	var leaf:=node.get_node_or_null("Leaf") as Node3D
-	if leaf:
-		var hand:float=-1 if it.flip else 1
-		leaf.position.x*=hand
-		leaf.scale.x=hand
-		leaf.rotation.y=deg_to_rad(-85*hand if it.open else 0)
-		var w:float=dim[1]-.118
-		var height:float=dim[2]-.073
-		var centre:=leaf.to_global(Vector3(w/2,height/2+.006,0))
-		view.collision(Vector3(w,height,.045),centre,node.rotation.y+leaf.rotation.y)
+	if it.asset in GROUPS.Doors:
+		view.register_door(node,it,dim)
 	if mounted:
 		var depth:=.27 if it.asset=="Empty bookshelf" else (.13 if it.asset=="Coat hooks" else .035)
 		if node is MeshInstance3D:

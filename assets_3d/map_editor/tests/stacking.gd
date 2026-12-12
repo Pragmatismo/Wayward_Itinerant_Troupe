@@ -19,6 +19,7 @@ func run():
 	await process_frame
 	var seat:=float(b.Placement.support(b.doc,{"id":"probe","width":.187,"depth":.104},centre))
 	var aim:Vector2=app.edit_view.aim(app.edit_view.project(centre,seat),true)
+	b.step=0 # Precise placement on a sub-metre seat.
 	b.library_id="staff_vhs"
 	b.add_feature("Object",[b.snap_point(aim)],aim)
 	var tape:Dictionary=b.item()
