@@ -1,0 +1,281 @@
+extends RefCounted
+
+const Catalog=preload("res://wall_kit/catalog.gd")
+const HEIGHTS=Catalog.HEIGHTS
+const STYLES=Catalog.STYLES
+const ITEMS=Catalog.ITEMS
+const GROUPS=Catalog.GROUPS
+const shader=preload("res://wall_kit/finish.gdshader")
+static var materials:={}
+static func pts(f:Dictionary)->PackedVector2Array:
+	return [Vector2(f.points[0][0],f.points[0][1]),Vector2(f.points[1][0],f.points[1][1])]
+static func init_wall(f:Dictionary):
+	f.faces={"A":{"base":"Unfinished","blocks":{}},"B":{"base":"Unfinished","blocks":{}}}
+	f.inserts=[]
+static func finish(f:Dictionary,side:String,u:float)->String:
+	return f.faces[side].blocks.get(str(floori(maxf(0,u))),f.faces[side].base)
+static func material(style:String,is_face:bool)->Material:
+	var key:=style+str(is_face)
+	if not materials.has(key):
+		var m:=ShaderMaterial.new()
+		m.shader=shader
+		var spec:Array=STYLES.get(style,STYLES.Unfinished)
+		m.set_shader_parameter("pattern",spec[2])
+		m.set_shader_parameter("base",Color(spec[0]))
+		m.set_shader_parameter("accent",Color(spec[1]))
+		m.set_shader_parameter("face",is_face)
+		materials[key]=m
+	return materials[key]
+
+static func joints(f:Dictionary,features:Array)->Array:
+	var p:=pts(f)
+	var out:=[]
+	for other in features:
+		if other.kind!="Wall" or other.id==f.id:continue
+		var q:=pts(other)
+		var hit=Geometry2D.segment_intersects_segment(p[0],p[1],q[0],q[1])
+		if hit==null:
+			for v in p:
+				if v.distance_to(Geometry2D.get_closest_point_to_segment(v,q[0],q[1]))<.001:hit=v
+		if hit!=null:out.append([other,hit])
+	return out
+
+static func sync_move(doc:Dictionary,f:Dictionary,from:PackedVector2Array,to:PackedVector2Array)->bool:
+	# Endpoints at a shared node follow it. Branches anchored mid-run keep their fraction along the host.
+	var edits:=[]
+	for other in doc.features:
+		if other.kind!="Wall" or other.id==f.id:continue
+		var q:=pts(other)
+		var moved:=false
+		for i in 2:
+			var on:=Geometry2D.get_closest_point_to_segment(q[i],from[0],from[1])
+			if on.distance_to(q[i])<.001:
+				q[i]=to[0].lerp(to[1],from[0].distance_to(on)/from[0].distance_to(from[1]))
+				moved=true
+		if moved:
+			if q[0].distance_to(q[1])<.02:return false
+			edits.append([other,q])
+	var old:={}
+	for edit in edits+[[f,to]]:
+		var wall:Dictionary=edit[0]
+		old[wall.id]=wall.points
+		var q:PackedVector2Array=edit[1]
+		wall.points=[[q[0].x,q[0].y],[q[1].x,q[1].y]]
+	if layout_conflict(doc.features,old.keys())!="":
+		for wall in doc.features:
+			if old.has(wall.id):wall.points=old[wall.id]
+		return false
+	return true
+
+static func spans_overlap(a:Dictionary,b:Dictionary)->bool:
+	var p:=pts(a)
+	var q:=pts(b)
+	var axis:=p[0].direction_to(p[1])
+	if absf(axis.cross(q[0]-p[0]))>.001 or absf(axis.cross(q[1]-p[0]))>.001:return false
+	var u:=axis.dot(q[0]-p[0])
+	var v:=axis.dot(q[1]-p[0])
+	return minf(p[0].distance_to(p[1]),maxf(u,v))-maxf(0,minf(u,v))>.001
+
+static func layout_conflict(features:Array,changed:Array)->String:
+	for f in features:
+		if f.kind!="Wall":continue
+		if f.id in changed:
+			for other in features:
+				if other.kind=="Wall" and other.id!=f.id and spans_overlap(f,other):return "Walls overlap"
+		for it in f.inserts:
+			var reason:=valid_insert(f,it,features)
+			if reason!="":return it.asset+" · "+reason
+	return ""
+
+static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
+	var spec:Array=ITEMS[it.asset]
+	var left:float=it.u-spec[1]/2
+	var right:float=it.u+spec[1]/2
+	var p:=pts(f)
+	if left<0 or right>p[0].distance_to(p[1])+.0001 or it.y<0 or it.y+spec[2]>f.height+.0001:return "Outside wall bounds"
+	for join in joints(f,others):
+		var along:=p[0].distance_to(join[1])
+		if along>=left-join[0].width/2 and along<=right+join[0].width/2:return "Too close to a junction"
+	for other in f.inserts:
+		if other.id==it.id:continue
+		if it.asset in GROUPS["Wall items"] and other.asset in GROUPS["Wall items"] and it.side!=other.side:continue
+		var dim:Array=ITEMS[other.asset]
+		if absf(other.u-it.u)<(spec[1]+dim[1])/2-.0001 and it.y<other.y+dim[2]-.0001 and it.y+spec[2]>other.y+.0001:return "Overlaps another fitting"
+	return ""
+
+static func footprint(f:Dictionary,h:float,neighbors:Array)->PackedVector2Array:
+	var p:=pts(f)
+	var dir:=p[0].direction_to(p[1])
+	var n:=Vector2(-dir.y,dir.x)
+	var points:=PackedVector2Array()
+	for pair in [[0,1],[1,1],[1,-1],[0,-1]]:
+		var end:int=pair[0]
+		var side:int=pair[1]
+		var corner:Vector2=p[end]+n*f.width*.5*side
+		var inward:=dir if end==0 else -dir
+		var turn_sign:=side if end==0 else -side
+		var nearest_angle:=TAU
+		var rays:=0
+		var original_corner:=corner
+		for join in neighbors:
+			var other:Dictionary=join[0]
+			if other.height<=h or p[end].distance_to(join[1])>.001:continue
+			var q:=pts(other)
+			var which:=0 if q[0].distance_to(p[end])<.001 else 1
+			if q[which].distance_to(p[end])>.001:continue
+			var ray:=q[which].direction_to(q[1-which])
+			var angle:=fposmod(inward.angle_to(ray)*turn_sign,TAU)
+			rays+=1
+			if angle>=nearest_angle:continue
+			nearest_angle=angle
+			var normal:=Vector2(-ray.y,ray.x)*(-turn_sign)
+			var vertex=Geometry2D.line_intersects_line(original_corner,dir,p[end]+normal*other.width*.5,ray)
+			corner=vertex if vertex!=null and vertex.distance_to(p[end])<4*maxf(other.width,f.width) else original_corner
+		points.append(corner)
+		if rays>1 and ((end==1 and side==1) or (end==0 and side==-1)):points.append(p[end])
+	return points
+
+static func interval(a:Vector2,b:Vector2,lo:float,hi:float,radius:float)->PackedVector2Array:
+	var d:=a.direction_to(b)
+	var n:=Vector2(-d.y,d.x)*radius
+	return [a+d*lo+n,a+d*hi+n,a+d*hi-n,a+d*lo-n]
+
+static func triangle(batches:Dictionary,style:String,face:bool,a:Vector3,b:Vector3,c:Vector3,normal:Vector3,origin:Vector2,dir:Vector2):
+	var mat:=material(style,face)
+	if not batches.has(mat):
+		var builder:=SurfaceTool.new()
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		builder.set_material(mat)
+		batches[mat]=builder
+	var st:SurfaceTool=batches[mat]
+	var vertices:=[a,b,c] if (b-a).cross(c-a).dot(normal)<0 else [a,c,b]
+	for v:Vector3 in vertices:
+		var xy:=Vector2(v.x,v.z)
+		st.set_normal(normal)
+		st.set_uv(Vector2((xy-origin).dot(dir),v.y) if face else xy)
+		st.add_vertex(v)
+
+static func prism(batches:Dictionary,poly:PackedVector2Array,bottom:float,top:float,origin:Vector2,dir:Vector2,front:String,back:String):
+	var tris:=Geometry2D.triangulate_polygon(poly)
+	if tris.is_empty():return
+	var winding:=1.0 if Geometry2D.is_polygon_clockwise(poly) else -1.0
+	for i in range(0,tris.size(),3):
+		for y in [bottom,top]:
+			var v:=[]
+			for k in 3:v.append(Vector3(poly[tris[i+k]].x,y,poly[tris[i+k]].y))
+			triangle(batches,front,false,v[0],v[1],v[2],Vector3.UP if y==top else Vector3.DOWN,origin,dir)
+	for i in poly.size():
+		var a:=poly[i]
+		var b:=poly[(i+1)%poly.size()]
+		var n:Vector2=Vector2(-(b-a).y,(b-a).x).normalized()*winding
+		var normal:=Vector3(n.x,0,n.y)
+		var style:=front if dir.cross(n)>0 else back
+		var v:=Vector3(a.x,bottom,a.y)
+		var w:=Vector3(b.x,bottom,b.y)
+		var rise:=Vector3.UP*(top-bottom)
+		triangle(batches,style,true,v,w,w+rise,normal,origin,dir)
+		triangle(batches,style,true,v,w+rise,v+rise,normal,origin,dir)
+
+static func render(view,f:Dictionary,features:Array):
+	var p:=pts(f)
+	var dir:=p[0].direction_to(p[1])
+	var length:=p[0].distance_to(p[1])
+	var neighbors:=joints(f,features)
+	var xs:=[0.,length]
+	var ys:=[0.,f.height]
+	for side in ["A","B"]:
+		for key in f.faces[side].blocks:
+			for x in [float(key),float(key)+1]:
+				if x>0 and x<length and not xs.has(x):xs.append(x)
+	for join in neighbors:
+		var h:float=join[0].height
+		if h>0 and h<f.height and not ys.has(h):ys.append(h)
+	var holes:=[]
+	for it in f.inserts:
+		if valid_insert(f,it,features)!="":continue
+		var dim:Array=ITEMS[it.asset]
+		if it.asset in GROUPS["Wall items"] and not view.show_wall_items:continue
+		if it.asset not in GROUPS["Wall items"]:
+			var r:=Rect2(it.u-dim[1]/2,it.y,dim[1],dim[2])
+			holes.append(r)
+			for x in [r.position.x,r.end.x]:
+				if not xs.has(x):xs.append(x)
+			for y in [r.position.y,r.end.y]:
+				if not ys.has(y):ys.append(y)
+		render_insert(view,f,it)
+	xs.sort()
+	ys.sort()
+	var batches:={}
+	for j in range(ys.size()-1):
+		var mid:float=(ys[j]+ys[j+1])/2
+		var outline:=footprint(f,mid,neighbors)
+		var domains:=[outline]
+		for join in neighbors:
+			var other:Dictionary=join[0]
+			if other.height<=mid:continue
+			var q:=pts(other)
+			var own_end:=minf(p[0].distance_to(join[1]),p[1].distance_to(join[1]))<.001
+			var other_end:=minf(q[0].distance_to(join[1]),q[1].distance_to(join[1]))<.001
+			if other_end or (not own_end and f.id<other.id):continue
+			var cut:=interval(q[0],q[1],0,q[0].distance_to(q[1]),other.width/2)
+			var remain:=[]
+			for polygon in domains:remain.append_array(Geometry2D.clip_polygons(polygon,cut))
+			domains=remain
+		for i in range(xs.size()-1):
+			var u:float=(xs[i]+xs[i+1])/2
+			var skip:=false
+			for hole in holes:
+				if hole.has_point(Vector2(u,mid)):skip=true
+			if skip:continue
+			var span:=interval(p[0],p[1],xs[i]-(10*f.width if i==0 else 0),xs[i+1]+(10*f.width if i==xs.size()-2 else 0),f.width*10)
+			for polygon in domains:
+				for piece in Geometry2D.intersect_polygons(polygon,span):
+					prism(batches,piece,ys[j],ys[j+1],p[0],dir,finish(f,"A",u),finish(f,"B",u))
+	var mesh:=ArrayMesh.new()
+	for builder in batches.values():builder.commit(mesh)
+	if mesh.get_surface_count()>0:
+		view.instance_mesh(mesh,Vector3.ZERO,Vector3.ONE)
+		var body:=StaticBody3D.new()
+		var col:=CollisionShape3D.new()
+		var shape:=mesh.create_trimesh_shape()
+		shape.backface_collision=true
+		col.shape=shape
+		body.add_child(col)
+		view.add_child(body)
+
+static func render_insert(view,f:Dictionary,it:Dictionary):
+	var dim:Array=ITEMS[it.asset]
+	var p:=pts(f)
+	var dir:=p[0].direction_to(p[1])
+	var n:=Vector2(-dir.y,dir.x)
+	var mounted:bool=it.asset in GROUPS["Wall items"]
+	var at:Vector2=p[0]+dir*it.u
+	var side:float=1 if it.side=="A" else -1
+	if mounted:at+=n*f.width*.5*side
+	var node:Node3D=load("res://wall_kit/"+dim[0]+".tscn").instantiate()
+	node.position=Vector3(at.x,it.y,at.y)
+	node.rotation.y=-dir.angle()+(PI if side<0 else 0.)
+	if not mounted:
+		for frame in node.get_children():
+			if frame is MeshInstance3D:
+				frame.position.z*=f.width/.2
+				frame.scale.z=f.width/.2
+	view.add_child(node)
+	var leaf:=node.get_node_or_null("Leaf") as Node3D
+	if leaf:
+		var hand:float=-1 if it.flip else 1
+		leaf.position.x*=hand
+		leaf.scale.x=hand
+		leaf.rotation.y=deg_to_rad(-85*hand if it.open else 0)
+		var w:float=dim[1]-.118
+		var height:float=dim[2]-.073
+		var centre:=leaf.to_global(Vector3(w/2,height/2+.006,0))
+		view.collision(Vector3(w,height,.045),centre,node.rotation.y+leaf.rotation.y)
+	if mounted:
+		var depth:=.27 if it.asset=="Empty bookshelf" else .035
+		view.collision(Vector3(dim[1],dim[2],depth),node.to_global(Vector3(0,dim[2]/2,depth/2)),node.rotation.y)
+	else:
+		for part in node.get_children():
+			if part is MeshInstance3D:
+				var tr:Transform3D=part.global_transform
+				view.collision(part.mesh.size*tr.basis.get_scale().abs(),tr.origin,node.rotation.y)

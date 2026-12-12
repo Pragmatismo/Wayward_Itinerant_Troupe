@@ -4,6 +4,7 @@ const Cat=preload("res://catalog.gd")
 var boundaries:=Node3D.new()
 var footprints_only:=false
 var detail:=2
+var show_wall_items:=true
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
@@ -65,10 +66,7 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 			var ink := Color(Plan.COLORS[kind])
 			match kind:
 				"Wall":
-					var d := p[1]-p[0]
-					for part in preload("res://wall_runs.gd").pieces(f):
-						var ends:=Plan.points(part)
-						render_wall(part,Vector3(ends[0].x,0,ends[0].y),ends[1]-ends[0],ink)
+					Plan.Walls.render(self,f,doc.features)
 				"Object":
 					if footprints_only:continue
 					var model:Mesh=Cat.mesh(f.get("model",""))
@@ -163,27 +161,6 @@ func collision(dims: Vector3,at: Vector3,yaw:=0.0):
 	body.position=at
 	body.rotation.y=yaw
 	add_child(body)
-
-func render_wall(f: Dictionary,at: Vector3,d: Vector2,ink: Color):
-	var id:String=f.get("wall_type","blank")
-	var model:=Cat.mesh(id)
-	var mid:=at+Vector3(d.x,0,d.y)/2
-	var yaw:=-d.angle()
-	var dims:=Vector3(d.length(),f.height,f.width)
-	if not model or detail==0:
-		block(dims,mid+Vector3.UP*f.height/2,ink,yaw)
-		return
-	var spec:Dictionary=Cat.entries[id]
-	var native:Array=spec.dimensions_m
-	var scale_factors:=dims/Vector3(native[0],native[1],native[2])
-	instance_mesh(model,mid,scale_factors,yaw)
-	if spec.collision=="doorway":
-		var along:=Vector3(d.x,0,d.y).normalized()
-		for side in [-1,1]:
-			collision(Vector3(.07*dims.x,dims.y,dims.z),mid+along*.465*dims.x*side+Vector3.UP*dims.y/2,yaw)
-		var clearance:=2.12*scale_factors.y
-		collision(Vector3(dims.x,dims.y-clearance,dims.z),mid+Vector3.UP*(clearance+dims.y)/2,yaw)
-	else:collision(dims,mid+Vector3.UP*dims.y/2,yaw)
 
 func boundary(p: PackedVector2Array,colour: Color):
 	var mat:=StandardMaterial3D.new()

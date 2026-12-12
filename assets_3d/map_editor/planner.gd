@@ -8,7 +8,7 @@ const HELP = {
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"Paint metre tiles. Fill within a region, a wall loop or an existing patch.",
-	"Wall":"Click two endpoints to draw. Brush across existing wall sections to replace them.",
+	"Wall":"Choose a height and click two endpoints. Use the wall tabs to finish or furnish the run.",
 	"Object":"Click to place a placeholder. Drag its corners to resize.",
 	"Object library":"Choose a model and click to place it.",
 	"Person":"Click to place a 1.75 m scale figure.",
@@ -22,6 +22,9 @@ var feature_list := ItemList.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
 var model_card:=preload("res://model_card.gd").new()
+const Walls=Plan.Walls
+var wall_tabs:=VBoxContainer.new()
+var wall_brush:=VBoxContainer.new()
 var paint_tools:=HBoxContainer.new()
 var tab:="Region"
 var region_overlay:=CheckButton.new()
@@ -153,6 +156,19 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
+	side.add_child(wall_tabs)
+	for modes in [["Build","Finishes"],["Doors","Windows","Wall items"]]:
+		var row:=HBoxContainer.new()
+		wall_tabs.add_child(row)
+		for mode in modes:
+			var b:=button(row,mode,wall_tab.bind(mode))
+			b.toggle_mode=true
+			b.add_theme_font_size_override("font_size",12)
+	wall_tabs.add_child(wall_brush)
+	var scope:=option(wall_brush,["Paint metre block","Paint whole wall"],0)
+	scope.item_selected.connect(func(i):board.whole_wall=i==1)
+	var faces:=option(wall_brush,["Clicked face","Both faces","A","B"],0)
+	faces.item_selected.connect(func(i):board.paint_side=faces.get_item_text(i))
 	side.add_child(paint_tools)
 	var brush:=OptionButton.new()
 	for mode in ["Brush","Line","Fill"]:brush.add_item(mode)
@@ -245,30 +261,45 @@ func set_tool(value: String):
 	notice(HELP[value]+"    ·    MMB pan   /   Wheel zoom")
 	board.grab_focus()
 
+func wall_tab(mode:String):
+	board.cancel()
+	board.wall_mode=mode
+	board.tool="Wall"
+	board.wall_id="Full" if mode=="Build" else ("Unfinished" if mode=="Finishes" else Walls.GROUPS[mode][0])
+	update_palette()
+	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size.","Doors":"Click an existing wall to insert a door.","Windows":"Click an existing wall to insert a window.","Wall items":"Click a wall face in 3D edit to set mounting height."}[mode])
+
 func update_palette():
+	wall_tabs.visible=tab=="Wall"
+	wall_brush.visible=board.wall_mode=="Finishes"
+	for row in wall_tabs.get_children():
+		if row is HBoxContainer:
+			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)
 	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
 	paint_tools.visible=tab=="Floor"
 	palette.visible=placement!=""
 	model_card.visible=tab=="Object library"
 	if model_card.visible:model_card.display(board.library_id)
 	feature_list.visible=tab not in ["Floor","Wall"]
-	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Wall modules","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
+	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if placement=="":return
 	var ids:=Cat.options(placement)
-	if tab=="Wall": ids.push_front("blank")
-	if tab in ["Floor","Wall"]: ids.append("erase")
+	if tab=="Object library":ids.append_array(Cat.options("edge"))
+	if tab=="Wall":ids.assign(Walls.HEIGHTS.keys() if board.wall_mode=="Build" else (Walls.STYLES.keys() if board.wall_mode=="Finishes" else Walls.GROUPS[board.wall_mode]))
+	if tab=="Floor": ids.append("erase")
 	var chosen:String={"Wall":board.wall_id,"Floor":board.floor_id,"Object library":board.library_id}[tab]
 	for id in ids:
 		var spec:Dictionary=Cat.entries.get(id,{})
 		var title:String=spec.get("title","Eraser" if id=="erase" else "Blank wall")
-		var icon:Texture2D=Cat.tile_texture(id)
+		if tab=="Wall":title=id+("  ·  %s m"%Walls.HEIGHTS[id] if board.wall_mode=="Build" else "")
+		var icon:Texture2D=Cat.tile_texture(id) if tab!="Wall" else null
 		if not icon:
 			var swatch:=GradientTexture2D.new()
 			swatch.width=16
 			swatch.height=16
 			var grad:=Gradient.new()
-			var colour:=Cat.tint(id)
+			var colour:=Color(Walls.STYLES[id][0]) if Walls.STYLES.has(id) else Cat.tint(id)
 			grad.colors=PackedColorArray([colour.lightened(.08),colour.darkened(.16)])
 			swatch.gradient=grad
 			icon=swatch
@@ -291,7 +322,6 @@ func pick_style(i: int):
 func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
 	board.doc=doc
-	preload("res://wall_runs.gd").upgrade(doc)
 	board.site_cache.clear()
 	board.active=""
 	path=new_path
@@ -360,7 +390,7 @@ func refresh():
 	var f := board.item()
 	if f.is_empty():
 		if tab=="Floor":label(property_box,"%d painted tiles"%board.doc.floor_tiles.size())
-		elif tab=="Wall":label(property_box,"One module per metre of wall.")
+		elif tab=="Wall":label(property_box,"Select a wall to inspect its fittings.")
 		else:label(property_box,"Select a feature to edit it.")
 		return
 	for key in ["name","width","depth","height","elevation","target_map","target_point","notes"]:
@@ -414,6 +444,7 @@ func refresh():
 					refresh())
 	if f.kind=="Wall":
 		label(property_box,"Length   %.2f m"%pts[0].distance_to(pts[1]))
+		wall_fittings(f)
 	var vertex_row := HBoxContainer.new()
 	property_box.add_child(vertex_row)
 	label(vertex_row,"Point" if pts.size()==1 else "Corner")
@@ -438,10 +469,40 @@ func refresh():
 		if (f.kind in ["Region","Floor"] and not Plan.polygon_ok(revised)) or (f.kind=="Wall" and revised[0].distance_to(revised[1])<.001):
 			notice("That position would collapse or cross the outline.")
 			return
+		if f.kind=="Wall" and not Walls.sync_move(board.doc,f,pts,revised):
+			notice("That edit conflicts with a connected wall or fitting.")
+			return
 		f.points=Plan.point_array(revised)
 		changed()
 		refresh())
 	button(property_box,"Delete feature",remove_selected)
+
+func wall_fittings(f:Dictionary):
+	for it in f.inserts:
+		label(property_box,it.asset)
+		var problem:=Walls.valid_insert(f,it,board.doc.features)
+		if problem!="":label(property_box,problem,12)
+		var row:=HBoxContainer.new()
+		property_box.add_child(row)
+		var along:=coordinate_field(row,"Along",it.u)
+		var height:=coordinate_field(row,"Base",it.y)
+		height.editable=it.asset not in Walls.GROUPS.Doors
+		button(property_box,"Apply fitting position",func():
+			if not along.text.is_valid_float() or not height.text.is_valid_float():return
+			var next:Dictionary=it.duplicate()
+			next.u=float(along.text)
+			next.y=float(height.text)
+			var reason:=Walls.valid_insert(f,next,board.doc.features)
+			if reason!="":
+				notice(reason)
+				return
+			it.merge(next,true)
+			changed()
+			refresh())
+		if it.asset in Walls.GROUPS.Doors:
+			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
+			button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
+		button(property_box,"Remove fitting",func():f.inserts.erase(it);changed();refresh())
 
 func coordinate_field(parent: Control, axis: String, value: float) -> LineEdit:
 	label(parent,axis,12)
@@ -463,7 +524,15 @@ func commit_field(f: Dictionary,key: String,input: LineEdit):
 		value=value.to_float()
 	if key=="name" and value=="": value=f.kind
 	if f[key]==value: return
+	var original=f[key]
 	f[key]=value
+	if f.kind=="Wall" and key in ["width","height"]:
+		var reason:=Walls.layout_conflict(board.doc.features,[f.id])
+		if reason!="":
+			f[key]=original
+			input.text=str(original)
+			notice(reason)
+			return
 	if key=="name":
 		input.text=value
 		for i in feature_list.item_count:
@@ -523,14 +592,10 @@ func load_map(source: String):
 		return
 	var parser := JSON.new()
 	if parser.parse(file.get_as_text())!=OK or not Plan.valid(parser.data):
-		notice("Could not open this file as a Wayward map.")
+		notice("A valid version 3 Wayward map is required.")
 		return
-	var upgraded:=Plan.upgrade(parser.data)
-	if upgraded.is_empty():
-		notice("This legacy floor is too large to convert safely in one pass.")
-		return
-	start_doc(upgraded,source)
-	notice("Opened "+source.get_file()+(" · legacy floors converted to metre tiles" if parser.data.version==1 else ""))
+	start_doc(parser.data,source)
+	notice("Opened "+source.get_file())
 
 func write_file(target: String, content: String) -> bool:
 	var temp := target+"."+Plan.uid()+".tmp"

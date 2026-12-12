@@ -19,13 +19,7 @@ godot --headless --path godot/asset_test -- --check
 
 Expect three OK lines and no errors. This checks actual vertex extents, identity transform, indexed triangle budget, palette names, metadata and pairing, then loads all three scenes' layouts and probes the courtyard floor, deck and wall with physics rays. It cannot judge appearance. Open F5, Tab to the collection, zoom in and check shadows, cap joins, rotation and scale. To try a new combination edit joins() in tools/layout.py and sync again. A new surface or edge appears in the collection automatically.
 
-4. Optionally refresh the reference image after a layout change. This also rebuilds the starter family.
-
-```sh
-blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/courtyard.py -- "$PWD/assets_3d/reference/courtyard.jpg"
-```
-
-5. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
+4. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
 
 ### Rebuild staff interiors
 
@@ -38,3 +32,14 @@ python3 assets_3d/tools/build.py --sync
 ```
 
 The library contains the individual models plus a fully dressed media desk. All staff geometry, textile motifs and lettering arrangements were generated for this repository. The map editor reads the shared library directly. Sync refreshes the separate inspection project's copies.
+
+### Rebuild wall fittings
+
+Edit the fixture dimensions, colours and details in `source/generators/wall_kit.py`. The canonical Godot kit is in `library/architecture/wall_kit`. Its catalogue records rough opening dimensions and the default sill or mounting height. Its shader maps finish patterns in metres from the start of the run. Sync copies the kit into the editor project.
+
+```sh
+python3 assets_3d/source/generators/wall_kit.py
+python3 assets_3d/tools/build.py --sync
+godot --headless --path assets_3d/map_editor --import
+godot --headless --path assets_3d/map_editor --script res://tests/walls.gd
+```

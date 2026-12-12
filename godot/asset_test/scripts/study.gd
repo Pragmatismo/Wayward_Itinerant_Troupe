@@ -230,7 +230,7 @@ func check_all():
 		for body in modules.get_children():
 			assert(body.get_child(0).find_children("*","MeshInstance3D").size()>0 or body.get_child(0) is MeshInstance3D)
 		if i==0:
-			for point in [Vector3(.5,-1,.5),Vector3(.5,0,5.5),Vector3(4.5,2,-9.9)]:
+			for point in [Vector3(.5,-1,.5),Vector3(.5,0,5.5),Vector3(4.5,1,-9.9)]:
 				var ray := PhysicsRayQueryParameters3D.create(point+Vector3.UP*4,point-Vector3.UP)
 				var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 				assert(not hit.is_empty() and hit.position.distance_to(point)<.001)

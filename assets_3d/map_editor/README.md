@@ -8,7 +8,7 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 |---|---|
 | Region | Click corners, then press Enter or click the first corner. Name the region in Properties. New regions take a contrasting colour from a palette, accounting for the distance to existing regions. Click **Region colour** to choose your own. |
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
-| Wall | **Blank wall** is the default. Click two endpoints to lay a run. Sections are about one metre long and span the exact drawn distance. Click or brush over the middle of existing sections to replace their finish, insert a passable doorway or erase them. Click near an endpoint to start an adjoining run. |
+| Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
 | Object | Click to place a blank footprint. Drag any of its four selected corners to resize, or enter width, depth and height in Properties. The name and notes describe the requested asset. **Replace with model** resolves the selected request at its current position using the model’s real dimensions. |
 | Object library | Choose a finished asset, inspect its studio preview and click to place it. Select a placed item to rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
 | Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
@@ -22,7 +22,7 @@ Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt t
 
 **3D view** opens an orthographic preview. Right-drag to orbit, use the wheel to zoom and WASD to pan. Toggle **Regions** to show or hide translucent non-colliding boundary walls. **Walk** enables mouse look and WASD movement with wall collisions. Esc returns to the plan.
 
-Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates one. Version 2 map files store a sparse floor layer and stable library IDs. When a version 1 map opens, each former floor polygon paints the metre cells whose centres are inside it with generic concrete. The source file changes only on save. Use **Save as** to retain the earlier polygon version.
+Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates one. The editor opens version 3 maps. Save each map to its own file.
 
 **Export brief** creates a self-contained HTML plan, dimensions, material coverage, placement notes, counts of outstanding assets by object name, and the JSON map. Replaced objects and library placements appear in the plan as finished models.
 
@@ -30,6 +30,13 @@ Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates 
 
 Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The Object labels switch controls the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
 
-Select a wall to move or reshape its whole run. Painting a finish or doorway changes one panel within the run. Erasing a panel separates the surviving lengths. On opening older maps, consecutive matching straight sections join into runs.
+### Wall finishes and fittings
+
+- **Finishes** paints the clicked face, both faces, or a named face. Face A is on the +Z side of a run drawn along +X. Brush metre blocks measured from the first endpoint, or choose **Paint whole wall** to replace the finish and clear its overrides.
+- **Doors** and **Windows** cut a rectangular opening. The remaining wall, including the area above the opening and below a window, keeps its finish. In the wall properties you can reposition or remove each fitting, change a window sill, open a door or swap its hinge side.
+- **Wall items** includes an empty bookshelf and a framed seaside poster. In 3D edit, click where the centre of the item should sit on the visible wall face. Top-down placement uses its default mounting height. **Base** in the inspector measures from floor to the bottom of the fitting.
+- Select a wall to move the run or drag an endpoint. Branch endpoints follow the host. A fitting stays at its distance from the first endpoint. Placement and edits check fit, intersections and overlaps. Undo reverses a finished stroke or placement.
+- Fences and pool lining are reusable fixed-size pieces in **Object library**.
+
 
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.

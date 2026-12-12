@@ -21,7 +21,13 @@ var pending_tiles := {}
 var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
-var wall_id := "blank"
+var wall_mode := "Build"
+var wall_id := "Full"
+var whole_wall := false
+var paint_side := "Clicked face"
+var pointer_wall := ""
+var pointer_side := "A"
+var pointer_height := -1.0
 var library_id := "staff_single_bed"
 var resizing := false
 var opposite := Vector2.ZERO
@@ -32,7 +38,7 @@ var detail:=1
 var object_labels:=true
 var edge_snap:=false
 const Placement=preload("res://placement.gd")
-const Runs=preload("res://wall_runs.gd")
+const Walls=Plan.Walls
 func shown(kind:String)->bool:
 	return kind=="Region" or (visibility_level>=1 and kind in ["Wall","Floor"]) or visibility_level==2
 
@@ -215,6 +221,9 @@ func _gui_input(e):
 				if (f.kind in ["Floor","Region"] and not Plan.polygon_ok(proposal)) or (f.kind=="Wall" and proposal[0].distance_to(proposal[1])<.001):
 					message.emit("That edit would collapse or cross the outline.")
 				else:
+					if f.kind=="Wall" and not Walls.sync_move(doc,f,original,proposal):
+						message.emit("That move conflicts with a connected wall or fitting.")
+						return
 					f.points=Plan.point_array(proposal)
 					if f.kind=="Object":f.elevation=Placement.support(doc,f,proposal[0])
 					edited.emit()
@@ -248,19 +257,18 @@ func _gui_input(e):
 					elif draft.is_empty() or draft[-1]!=cursor:
 						draft.append(cursor)
 				"Wall":
-					if draft.is_empty():
+					if wall_mode=="Build":
+						var node:=wall_node(raw,cursor)
+						if draft.is_empty():draft.append(node)
+						elif draft[0].distance_to(node)>.02:
+							draw_wall(draft[0],node)
+							draft.clear()
+					elif wall_mode=="Finishes":
 						wall_snapshot=doc.features.duplicate(true)
-						if repaint_at(raw):
-							wall_painting=true
-							wall_last=raw
-						else:
-							wall_snapshot=[]
-							if wall_id!="erase": draft.append(cursor)
-					elif draft[0].distance_to(cursor)>.001:
-						draw_wall(draft[0],cursor)
-						draft.clear()
-						edited.emit()
-						selected.emit()
+						wall_painting=repaint_at(raw)
+						wall_last=raw
+						if not wall_painting:wall_snapshot=[]
+					else:place_insert(raw)
 				"Object":
 					if not begin_resize(raw): add_feature("Object",[cursor])
 				"Object library":
@@ -376,7 +384,6 @@ func draw_feature(f: Dictionary):
 	var sp := PackedVector2Array()
 	for v in p: sp.append(screen(v))
 	var ink := Color(f.get("colour",Plan.COLORS[f.kind]))
-	if f.kind=="Wall" and Cat.entries.has(f.get("wall_type","")): ink=Cat.tint(f.wall_type)
 	if f.kind=="Object":ink=Color("#559dc5") if f.has("model") else Color("#8796c4")
 	var chosen: bool = f.id==active
 	var edge := Color("#fff0bf") if chosen else ink
@@ -390,10 +397,21 @@ func draw_feature(f: Dictionary):
 			anchor=(sp[0]+sp[1])/2
 		"Wall":
 			draw_line(sp[0],sp[1],edge,maxf(3,f.width*zoom)+2,true)
-			var ids:=Runs.finishes(f)
-			for i in ids.size():
-				var colour:=Cat.tint(ids[i]) if detail>0 else ink
-				draw_line(sp[0].lerp(sp[1],float(i)/ids.size()),sp[0].lerp(sp[1],float(i+1)/ids.size()),colour,maxf(1,f.width*zoom),true)
+			var length:=p[0].distance_to(p[1])
+			var direction:=sp[0].direction_to(sp[1])
+			var normal:=Vector2(-direction.y,direction.x)
+			for side in ["A","B"]:
+				var offset:=normal*maxf(1,f.width*zoom/4)*(1 if side=="A" else -1)
+				var face:Dictionary=f.faces[side]
+				draw_line(sp[0]+offset,sp[1]+offset,Color(Walls.STYLES[face.base][0]),maxf(1,f.width*zoom/2))
+				for key in face.blocks:
+					var u:=float(key)
+					if u<length:draw_line(sp[0]+direction*u*zoom+offset,sp[0]+direction*minf(u+1,length)*zoom+offset,Color(Walls.STYLES[face.blocks[key]][0]),maxf(2,f.width*zoom/2))
+			for it in f.inserts:
+				if it.asset in Walls.GROUPS["Wall items"] and visibility_level<2:continue
+				var at:=sp[0]+direction*float(it.u)*zoom
+				var half:=direction*float(Walls.ITEMS[it.asset][1])*zoom/2
+				draw_line(at-half,at+half,Color("#7ab7c9") if it.asset in Walls.GROUPS.Windows else Color("#dc965d"),4)
 			anchor=(sp[0]+sp[1])/2
 		"Object":
 			var dims := Vector2(f.width,f.depth)*zoom
@@ -468,55 +486,85 @@ static func bind_model(f: Dictionary,id: String):
 	f.elevation=0
 	f.name=spec.title
 
-func wall_style(f: Dictionary):
-	f.wall_type=wall_id
-	if Cat.entries.has(wall_id):
-		var spec:Dictionary=Cat.entries[wall_id]
-		f.height=spec.dimensions_m[1]
-		f.width=spec.dimensions_m[2]
-		f.name=spec.title
-	else:
-		f.height=2
-		f.width=.2
-		f.name="Blank wall"
-
-func draw_wall(a: Vector2,b: Vector2):
-	var length:=a.distance_to(b)
-	var count:=maxi(1,roundi(length))
-	if count>4096:
-		message.emit("Draw wall runs of up to 4096 metres at a time.")
-		return
-	var f:=Plan.feature("Wall",[a,b])
-	wall_style(f)
-	f.finishes=Runs.finishes(f)
-	doc.features.append(f)
-
-func repaint_at(raw: Vector2,along:=Vector2.ZERO) -> bool:
-	for i in doc.features.size():
-		var f: Dictionary=doc.features[i]
+func wall_node(raw:Vector2,fallback:Vector2)->Vector2:
+	if Input.is_key_pressed(KEY_ALT):return raw
+	var radius:=minf(.35,10.0/zoom)
+	var best:=fallback
+	for f in doc.features:
 		if f.kind!="Wall":continue
-		var p:=Plan.points(f)
-		if along!=Vector2.ZERO and absf(along.dot((p[1]-p[0]).normalized()))<.999:continue
+		var p:=Walls.pts(f)
+		var near:=Geometry2D.get_closest_point_to_segment(raw,p[0],p[1])
+		for end in p:
+			if raw.distance_to(end)<radius:return end
+		if raw.distance_to(near)<radius:
+			radius=raw.distance_to(near)
+			best=near
+	return best
+
+func draw_wall(a:Vector2,b:Vector2):
+	var length:=a.distance_to(b)
+	if length<.02 or length>4096:return
+	var f:=Plan.feature("Wall",[a,b])
+	f.height=Walls.HEIGHTS[wall_id]
+	var reason:=Walls.layout_conflict(doc.features+[f],[f.id])
+	if reason!="":
+		message.emit(reason)
+		return
+	doc.features.append(f)
+	active=f.id
+	edited.emit()
+	selected.emit()
+
+func wall_target(raw:Vector2)->Dictionary:
+	var best:={}
+	var distance:=INF
+	for f in doc.features:
+		if f.kind!="Wall" or (pointer_wall!="" and pointer_wall!=f.id):continue
+		var p:=Walls.pts(f)
 		var q:=Geometry2D.get_closest_point_to_segment(raw,p[0],p[1])
-		var slop:=minf(.25,6.0/zoom)
-		if q.distance_to(raw)>maxf(f.width/2,slop):continue
-		if minf(raw.distance_to(p[0]),raw.distance_to(p[1]))<slop*.75:continue
-		var ids:=Runs.finishes(f)
-		var index:=clampi(floori(ids.size()*p[0].distance_to(q)/p[0].distance_to(p[1])),0,ids.size()-1)
-		if wall_id!="erase":
-			ids[index]=wall_id
-			f.finishes=ids
-			return true
-		doc.features.remove_at(i)
-		for interval in [[0,index],[index+1,ids.size()]]:
-			if interval[1]<=interval[0]:continue
-			var rest:=f.duplicate(true)
-			rest.id=Plan.uid()
-			rest.points=Plan.point_array([p[0].lerp(p[1],float(interval[0])/ids.size()),p[0].lerp(p[1],float(interval[1])/ids.size())])
-			rest.finishes=ids.slice(interval[0],interval[1])
-			doc.features.append(rest)
-		return true
-	return false
+		var dist:=q.distance_to(raw)
+		if dist>=distance or dist>maxf(f.width/2,7/zoom):continue
+		var u:=p[0].distance_to(q)
+		var side:="A" if (p[1]-p[0]).cross(raw-q)>=0 else "B"
+		best={"wall":f,"u":u,"side":pointer_side if pointer_wall!="" else side}
+		distance=dist
+	return best
+
+func repaint_at(raw:Vector2)->bool:
+	var target:=wall_target(raw)
+	if target.is_empty():return false
+	var f:Dictionary=target.wall
+	var sides:Array=["A","B"] if paint_side=="Both faces" else [target.side if paint_side=="Clicked face" else paint_side]
+	for side in sides:
+		var face:Dictionary=f.faces[side]
+		if whole_wall:
+			face.base=wall_id
+			face.blocks.clear()
+		else:
+			var p:=Walls.pts(f)
+			var key:=str(floori(minf(target.u,p[0].distance_to(p[1])-.0001)))
+			if wall_id==face.base:face.blocks.erase(key)
+			else:face.blocks[key]=wall_id
+	active=f.id
+	return true
+
+func place_insert(raw:Vector2):
+	var target:=wall_target(raw)
+	if target.is_empty():
+		message.emit("Click an existing wall to place this fitting.")
+		return
+	var dim:Array=Walls.ITEMS[wall_id]
+	var y:float=dim[3]
+	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
+	var it:={"id":Plan.uid(),"asset":wall_id,"u":target.u,"y":y,"side":target.side,"open":false,"flip":false}
+	var reason:=Walls.valid_insert(target.wall,it,doc.features)
+	if reason!="":
+		message.emit(reason)
+		return
+	target.wall.inserts.append(it)
+	active=target.wall.id
+	edited.emit()
+	selected.emit()
 
 func nearest_edge(p:Vector2)->Vector2:
 	var best:=14.0/zoom

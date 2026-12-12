@@ -99,20 +99,6 @@ for name,n,base,colors in [('terracotta',2,'mortar',['clay','apricot','sunbaked'
             box((i+.5)/n-.5,(j+.5)/n-.5,-.007,1/n-.009,1/n-.009,.007,colors[(i*n+j)%len(colors)])
     save('paving_'+name)
 
-for name,body,top in [('stucco','ivory','coral'),('pink','blush','cream'),('cement','cement','stone')]:
-    for h in [.6,1.2,2]:
-        box(0,0,0,1,.16,h-.09,body)
-        box(0,0,h-.09,1,.2,.09,top,.012)
-        save('wall_'+name+'_'+str(round(h*100)),'architecture',h,.2)
-for h in [.6,1.2]:
-    box(0,0,0,1,.142,h-.1,'mortar')
-    for j in range(round((h-.1)*10)):
-        for i in range(4+j%2):
-            a=max(0,(i-.5*(j%2))*.25)
-            b=min(1,(i+1-.5*(j%2))*.25)
-            box((a+b-1)/2,0,j*.1+.004,b-a-.009,.16,.092,['brick','rust','brick','sunbaked','brick'][(i+2*j)%5])
-    box(0,0,h-.1,1,.2,.1,'cream',.012)
-    save('wall_brick_'+str(round(h*100)),'architecture',h,.2)
 for color,trim in [('cedar','honey'),('ivory','cream')]:
     for x in [-.445,.445]:
         box(x,0,0,.11,.2,1,color,.012)

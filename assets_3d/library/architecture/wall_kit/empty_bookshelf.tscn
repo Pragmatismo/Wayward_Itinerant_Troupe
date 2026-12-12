@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.2961382707983211, 0.1714411007328226, 0.07036009569659588, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="oak"]
+albedo_color = Color(0.38132601143253014, 0.20507873639031693, 0.08650046203654976, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="pine"]
+albedo_color = Color(0.1301364766903643, 0.1589608350608804, 0.09084171118340768, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("pine")
+size = Vector3(0.9, 0.7, 0.028)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("oak")
+size = Vector3(0.03, 0.7, 0.26)
+
+[sub_resource type="BoxMesh" id="p2"]
+material = SubResource("oak")
+size = Vector3(0.03, 0.7, 0.26)
+
+[sub_resource type="BoxMesh" id="p3"]
+material = SubResource("oak")
+size = Vector3(0.86, 0.032, 0.26)
+
+[sub_resource type="BoxMesh" id="p4"]
+material = SubResource("bronze")
+size = Vector3(0.86, 0.038, 0.008)
+
+[sub_resource type="BoxMesh" id="p5"]
+material = SubResource("oak")
+size = Vector3(0.86, 0.032, 0.26)
+
+[sub_resource type="BoxMesh" id="p6"]
+material = SubResource("bronze")
+size = Vector3(0.86, 0.038, 0.008)
+
+[sub_resource type="BoxMesh" id="p7"]
+material = SubResource("oak")
+size = Vector3(0.86, 0.032, 0.26)
+
+[sub_resource type="BoxMesh" id="p8"]
+material = SubResource("bronze")
+size = Vector3(0.86, 0.038, 0.008)
+
+[node name="empty_bookshelf" type="Node3D"]
+
+[node name="Back0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.35, 0.014)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p0")
+
+[node name="Side1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.445, 0.35, 0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p1")
+
+[node name="Side2" type="MeshInstance3D" parent="."]
+position = Vector3(0.445, 0.35, 0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p2")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.019, 0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p3")
+
+[node name="Nosing4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.019, 0.261)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p4")
+
+[node name="Shelf5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.346, 0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p5")
+
+[node name="Nosing6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.346, 0.261)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p6")
+
+[node name="Shelf7" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.681, 0.13)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p7")
+
+[node name="Nosing8" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.681, 0.261)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p8")
