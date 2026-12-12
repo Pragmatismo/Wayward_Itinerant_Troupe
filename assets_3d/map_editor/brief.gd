@@ -1,0 +1,51 @@
+extends RefCounted
+const Plan = preload("res://plan.gd")
+
+static func make(doc: Dictionary, map_name: String) -> String:
+	var bounds := Rect2(-3,-3,6,6)
+	if not doc.features.is_empty():
+		bounds=Plan.footprint(doc.features[0])
+		for f in doc.features: bounds=bounds.merge(Plan.footprint(f))
+	bounds=bounds.grow(maxf(2,bounds.size.length()*.06))
+	var title := map_name.xml_escape()
+	var out := "<!doctype html><meta charset='utf-8'><title>%s</title><style>body{font:16px system-ui;margin:2em;color:#21333a}svg{width:100%%;height:58vh;background:#f0f3ee}td,th{padding:.45em .7em;border-bottom:1px solid #ccc;text-align:left}table{border-collapse:collapse}</style><h1>%s</h1>"%[title,title]
+	out+="<svg xmlns='http://www.w3.org/2000/svg' viewBox='%f %f %f %f'>"%[bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y]
+	var rows := ""
+	var labels := ""
+	var n := 0
+	var requirements := {}
+	for kind in ["Floor","Region","Wall","Object","Person","Portal"]:
+		for f in doc.features:
+			if f.kind!=kind: continue
+			n+=1
+			var p := Plan.points(f)
+			var xy := PackedStringArray()
+			for v in p: xy.append("%f,%f"%[v.x,v.y])
+			var colour: String=Plan.COLORS[kind]
+			var dims := ""
+			var r := Plan.footprint(f)
+			match kind:
+				"Floor","Region":
+					out+="<polygon points='%s' fill='#%s' fill-opacity='.4' stroke='#%s' stroke-width='.05'/>"%[" ".join(xy),colour,colour]
+					dims="%.2f m²"%Plan.area(p)
+				"Wall":
+					out+="<polyline points='%s' stroke='#946637' stroke-width='%f'/>"%[" ".join(xy),f.width]
+					dims="%.2f × %.2f × %.2f m (L/W/H)"%[p[0].distance_to(p[1]),f.width,f.height]
+				"Portal":
+					out+="<circle cx='%f' cy='%f' r='.16' fill='#%s'/>"%[p[0].x,p[0].y,colour]
+					dims=("%s → %s"%[f.target_map,f.target_point]).xml_escape()
+				_:
+					out+="<rect x='%f' y='%f' width='%f' height='%f' fill='#%s'/>"%[r.position.x,r.position.y,r.size.x,r.size.y,colour]
+					dims="%.2f × %.2f × %.2f m (W/D/H)"%[f.width,f.depth,f.height]
+			if kind=="Object":
+				var key: String=f.asset if not f.asset.is_empty() else f.name
+				requirements[key]=requirements.get(key,0)+1
+			var caption: Vector2=(p[0]+p[1])/2 if p.size()>1 else p[0]
+			labels+="<text x='%f' y='%f' font-size='%f' fill='#153239'>%d</text>"%[caption.x,caption.y,maxf(.28,bounds.size.x/125),n]
+			rows+="<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"%[n,f.name.xml_escape(),kind,dims,f.notes.xml_escape()]
+	out+=labels+"</svg><p>Plan width %.2f m · depth %.2f m</p><table><tr><th>Key</th><th>Name</th><th>Type</th><th>Dimensions / destination</th><th>Design notes</th></tr>"%[bounds.size.x,bounds.size.y]+rows+"</table>"
+	if not requirements.is_empty():
+		out+="<h2>Requested objects</h2><ul>"
+		for key in requirements: out+="<li>%s × %d</li>"%[key.xml_escape(),requirements[key]]
+		out+="</ul>"
+	return out+"<details><summary>Map data</summary><pre>"+JSON.stringify(doc,"  ").xml_escape()+"</pre></details>"
