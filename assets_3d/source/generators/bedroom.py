@@ -1,0 +1,191 @@
+"""Metre-scale furniture recipes. Positions are X, base height, Z (+Z faces room)."""
+import json
+import base64
+import io
+import math
+from PIL import Image, ImageDraw
+from pathlib import Path
+from itertools import product
+root=Path(__file__).resolve().parents[2]/'library'
+oak='aa784e'; dark='383c40'; metal='a3aba8'; paper='e9dfc5'; teal='587d80'; red='af6959'; gold='cba667'
+parts=[]
+def part(x,y,z,w,h,d,c,shape='box',yaw=0):
+    parts.append([shape,c,*[round(n,5) for n in (x,y+h/2,z,w,h,d,yaw)]])
+def legs(w,d,h,c):
+    for x,z in product([-.5,.5],repeat=2):part(x*w,0,z*d,.032,h,.032,c,'round')
+def book(x,y,z,w,h,d,c):
+    part(x,y,z,w,h,d,paper)
+    for v in [0,h]:part(x,y+v,z,w+.004,.003,d+.004,c)
+    part(x-w/2,y,z,.006,h,d,c)
+def junk(y,z=0):
+    book(-.10,y,z,.17,.04,.12,teal)
+    part(.10,y,z,.07,.18,.07,red,'round')
+    part(.1,y+.18,z,.035,.027,.035,paper,'round')
+def thumbnail(recipe):
+    """Orthographic icon of the default state, using the same authored primitives."""
+    faces=[]
+    for shape,c,x,y,z,w,h,d,yaw in recipe:
+        a=math.radians(yaw)
+        def point(i,j,k):
+            xx=x+i*w*math.cos(a)+k*d*math.sin(a)
+            zz=z-i*w*math.sin(a)+k*d*math.cos(a)
+            yy=y+j*h
+            return (xx*.84-zz*.54,-yy*.9+(xx*.54+zz*.84)*.43,xx*.54+zz*.84+yy*.48)
+        if shape=='box':
+            rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
+        else:
+            rings=[]
+            for level in (range(7) if shape=='ball' else [0,6]):
+                angle=math.pi*level/6
+                radius=.5*math.sin(angle) if shape=='ball' else .5
+                rings.append([point(radius*math.cos(i*math.tau/12),-.5*math.cos(angle),radius*math.sin(i*math.tau/12)) for i in range(12)])
+        rgb=bytes.fromhex(c)
+        def face(vertices,light):
+            faces.append((sum(v[2] for v in vertices)/len(vertices),vertices,tuple(min(255,int(n*light)) for n in rgb)))
+        face(rings[-1],1.10)
+        for bottom,top in zip(rings,rings[1:]):
+            for i in range(len(top)):
+                face([bottom[i-1],bottom[i],top[i],top[i-1]],.76+.17*math.cos(i*math.tau/len(top)))
+    pts=[p for _,poly,_ in faces for p in poly]
+    xs,ys=zip(*[(p[0],p[1]) for p in pts])
+    scale=112/max(max(xs)-min(xs),max(ys)-min(ys))
+    image=Image.new('RGBA',(128,128))
+    draw=ImageDraw.Draw(image)
+    for _,poly,col in sorted(faces,key=lambda f:f[0]):
+        draw.polygon([(64+(x-(max(xs)+min(xs))/2)*scale,64+(y-(max(ys)+min(ys))/2)*scale) for x,y,_ in poly],fill=col)
+    out=io.BytesIO()
+    image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
+    return base64.b64encode(out.getvalue()).decode()
+
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object'):
+    folder=root/category
+    folder.mkdir(parents=True,exist_ok=True)
+    data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
+    for variant in variants:
+        data['variants'][variant]={}
+        for state in states:
+            parts.clear()
+            make(variant,state)
+            data['variants'][variant][state]=parts.copy()
+    data['icons']={v:thumbnail(next(iter(states.values()))) for v,states in data['variants'].items()}
+    (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')
+def wardrobe(v,s):
+    for x in [-.56,.56]:part(x,0,0,.035,1.94,.54,oak)
+    for y in [0,.31,1.65,1.91]:part(0,y,0,1.12,.03,.54,oak)
+    part(0,0,-.25,1.12,1.94,.025,'7c573e')
+    for i in range(6):
+        x=-.40+i*.15
+        part(x,1.47,0,.012,.16,.015,metal)
+        part(x,.81-(.22 if 'messy' in s and i%2 else 0),0,.105,.68,.27,[teal,red,paper,dark][i%4],'ball',i*8)
+    for i in range(3):book(.1+i*.07,.35+.038*i,.03,.32,.036,.24,[red,teal,dark][i])
+    for sign in [-1,1]:
+        opened=s.startswith('Open')
+        x=sign*(.55 if opened else .28);z=.54 if opened else .28
+        part(x,.02,z,.55,1.88,.028,oak,'box',90 if opened else 0)
+        part(x+sign*(.027 if opened else -.20),.93,z+(.20 if opened else .026),.024,.14,.025,gold)
+asset('wardrobe','Wardrobe','furniture/storage','indoor bedroom staff-quarters clothes',wardrobe,states=('Closed tidy','Open tidy','Open messy','Closed messy'))
+def night(v,s):
+    c={'Wood':oak,'Black laminate':dark,'Glass and metal':'9cbfc1'}[v]
+    legs(.39,.32,.49,metal if v=='Glass and metal' else c)
+    part(0,.49,0,.46,.025,.40,c)
+    part(0,.10,0,.42,.023,.35,c)
+    if v!='Glass and metal':
+        part(0,.32,0,.43,.16,.36,c)
+        part(0,.38,.19,.11,.018,.022,metal)
+asset('bedside','Bedside cabinet','furniture/storage','indoor bedroom nightstand',night,('Wood','Black laminate','Glass and metal'))
+def pile(v,s):
+    cut=v.startswith('Mens');style=v.split()[-1]
+    for i in range(4):
+        w={'casual':.32,'uniform':.28,'underwear':.16}[style]*(1 if cut else .86)
+        c=({'casual':[teal,red,dark],'uniform':[dark,teal,paper],'underwear':[paper,red,teal]}[style])[i%3]
+        part(.024*(i%2),i*.025,0,w,.045,w*.73,c,'ball',i*25)
+        part(-w*.27,i*.025+.018,.028,w*.45,.024,w*.36,c,'ball',-25)
+    if style=='uniform':
+        for sign in [-1,1]:
+            part(sign*.026,.116,-.055,.046,.012,.035,paper,'box',sign*27)
+        part(.05,.113,.018,.043,.008,.045,teal)
+        for i in range(3):part(0,.118,-.026+i*.023,.008,.003,.008,gold,'round')
+    elif style=='underwear':
+        part(0,.106,-.031,.136,.013,.019,dark)
+        for sign in [-1,1]:part(sign*.040,.105,.018,.059,.011,.014,paper,'box',sign*30)
+    else:
+        part(.01,.113,-.009,.19,.013,.065,teal,'ball',13)
+        part(.071,.120,.003,.046,.009,.042,red,'box',13)
+asset('clothes_pile','Pile of clothes','props/clothing','indoor laundry bedroom',pile,[a+' '+b for a,b in product(['Mens','Womens'],['casual','uniform','underwear'])])
+def bin(v,s):
+    for i in range(20):
+        import math
+        a=i*math.tau/20
+        part(.13*math.sin(a),0,.13*math.cos(a),.006 if v=="Wire mesh" else .022,.31,.007,metal if v=='Wire mesh' else oak,'box',i*18)
+    part(0,0,0,.26,.014,.26,dark,'round')
+    for y in ([.012,.06,.11,.16,.21,.26,.29] if v=="Wire mesh" else [i*.021+.01 for i in range(14)]):
+        for i in range(20):
+            a=i*math.tau/20
+            part(.133*math.sin(a),y,.133*math.cos(a),.043,.007 if v=='Wire mesh' else .014,.009,metal if v=='Wire mesh' else gold,'box',i*18)
+    if s=='Full':
+        for i in range(7):part(.076*math.sin(i),.24+.024*(i%3),.075*math.cos(i),.11,.09,.095,[paper,teal,gold][i%3],'ball',i*22)
+asset('wastebasket','Waste bin','furniture/storage','indoor wastebasket trash rubbish',bin,('Wire mesh','Wicker'),('Empty','Full'))
+def crate(v,s,plastic=False):
+    c=teal if plastic else 'bc955d'
+    part(0,0,0,.49,.02,.35,c)
+    for sign in [-1,1]:
+        part(sign*.24,0,0,.012,.24,.35,c)
+        part(0,0,sign*.17,.49,.24,.012,c)
+        if not plastic:part(sign*.28,.23,0,.09,.012,.34,gold)
+        else:part(0,.22,sign*.176,.50,.026,.023,dark)
+    junk(.16)
+asset('moving_box','Unpacked cardboard box','props/containers','indoor storage moving junk',crate)
+asset('plastic_tote','Plastic tote','props/containers','storage plastic junk',lambda v,s:crate(v,s,True))
+def shelves(v,s):
+    legs(.77,.32,1.48,dark)
+    for y in [.08,.53,.99,1.45]:
+        part(0,y,0,.84,.043,.40,teal)
+        if s=='Cluttered':junk(y+.043)
+asset('plastic_shelves','Freestanding plastic shelves','furniture/storage','indoor shelving utility',shelves,states=('Clear','Cluttered'))
+def file(v,s):
+    part(0,0,-.20,.40,.64,.04,teal)
+    for sign in [-1,1]:part(sign*.19,0,0,.023,.64,.44,teal)
+    part(0,.62,0,.40,.025,.44,teal)
+    for i in range(2):
+        z=.2+(.23 if i and s=='Open' else 0)
+        part(0,.025+.30*i,z,.36,.28,.025,teal)
+        part(0,.18+.30*i,z+.022,.10,.025,.035,metal)
+        if i and s=='Open':
+            part(0,.33,.24,.35,.03,.36,dark)
+            for j in range(9):part(0,.35,.1+j*.033,.33,.23+(j%3)*.018,.025,[paper,gold][j%2])
+asset('filing_cabinet','Two-drawer filing cabinet','furniture/storage','indoor office filing papers',file,states=('Closed','Open'))
+def small(v,s,key):
+    if key in ['book','magazine']:
+        h=.034 if key=='book' else .005
+        book(0,0,0,.16,h,.23,red if key=='book' else teal)
+        for i in range(3):part(-.014,h+.003,-.066+i*.016,.096-i*.015,.001,.007,paper)
+    elif key=='camera':
+        part(0,0,0,.135,.078,.049,dark)
+        part(-.026,.078,0,.039,.012,.032,metal)
+        part(.014,.017,.033,.062,.047,.034,metal,'ball')
+        part(.014,.022,.05,.044,.038,.01,'334d57','ball')
+    elif key=='water_bottle':
+        for y,w,h,c in [(0,.072,.19,'99bbba'),(.065,.073,.068,teal),(.19,.05,.024,'99bbba'),(.214,.033,.026,dark)]:part(0,y,0,w,h,w,c,'round')
+    elif key=='walkman':
+        part(0,0,0,.078,.027,.116,'536c87')
+        part(0,.027,0,.058,.002,.056,dark)
+        for x in [-.016,.016]:part(x,.029,0,.018,.002,.018,paper,'round')
+        for i in range(4):part(-.027+i*.016,.018,.060,.012,.01,.009,metal)
+    else:
+        for sign in [-1,1]:
+            if key=='headphones':
+                part(sign*.075,0,0,.044,.043,.063,dark,'ball')
+                part(sign*.079,.021,-.053,.014,.016,.11,metal)
+            else:
+                part(sign*.035,0,0,.065,.012,.042,'334952','ball')
+                part(sign*.064,.006,-.045,.005,.006,.09,oak)
+        part(0,.021 if key=='headphones' else .006,-.103 if key=='headphones' else 0,.16 if key=='headphones' else .025,.012,.012,dark)
+for key in ['magazine','book','walkman','headphones','sunglasses','water_bottle','camera']:
+    asset(key,key.replace('_',' ').title(),'props/personal','bedroom portable '+('electronics' if key in ['walkman','camera','headphones'] else 'personal'),lambda v,s,k=key:small(v,s,k))
+def carpet(v,s,c,accent):
+    part(0,-.1,0,1,.099,1,c)
+    for i in range(12):
+        part(0,-.001,-.48+i/12,1,.001,.012,accent)
+        if c==teal:part(-.48+i/12,-.001,0,.01,.001,1,accent)
+for key,c,a in [('harbour_plaid',teal,'789491'),('rust_pinstripe',red,'d19a77')]:
+    asset(key,key.replace('_',' ').title(),'terrain/carpets','indoor carpet',lambda v,s:carpet(v,s,c,a),placement='surface')

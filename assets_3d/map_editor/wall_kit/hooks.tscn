@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.2961382707983211, 0.1714411007328226, 0.07036009569659588, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="oak"]
+albedo_color = Color(0.38132601143253014, 0.20507873639031693, 0.08650046203654976, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("oak")
+size = Vector3(0.56, 0.09, 0.036)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.022, 0.069)
+
+[sub_resource type="BoxMesh" id="p2"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.046, 0.017)
+
+[sub_resource type="BoxMesh" id="p3"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.022, 0.069)
+
+[sub_resource type="BoxMesh" id="p4"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.046, 0.017)
+
+[sub_resource type="BoxMesh" id="p5"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.022, 0.069)
+
+[sub_resource type="BoxMesh" id="p6"]
+material = SubResource("bronze")
+size = Vector3(0.018, 0.046, 0.017)
+
+[node name="hooks" type="Node3D"]
+
+[node name="Board0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.62, 0.018)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p0")
+
+[node name="Hook1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19, 0.62, 0.051)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p1")
+
+[node name="Lip2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19, 0.64, 0.082)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p2")
+
+[node name="Hook3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.62, 0.051)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p3")
+
+[node name="Lip4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.64, 0.082)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p4")
+
+[node name="Hook5" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.62, 0.051)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p5")
+
+[node name="Lip6" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.64, 0.082)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p6")

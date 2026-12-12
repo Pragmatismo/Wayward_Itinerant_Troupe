@@ -18,6 +18,8 @@ void fragment(){
 		float line=1.-smoothstep(.018,.045+fwidth(q.x),abs(q.x+q.y-.48));
 		col=mix(col,accent.rgb,line*.58);
 	}
+	if(face && pattern==4)col=mix(col,accent.rgb,step(.82,fract(p.x/.12))*.65);
+	if(face && pattern==5)col=mix(col,accent.rgb,(1.-smoothstep(.09,.14,length(fract(p/.12)-.5)))*.7);
 	if(face && pattern>=2 && p.y<.105)col=accent.rgb*.64;
 	if(face && pattern==3 && p.y<1.04)col=accent.rgb*(p.y<.095?.61:1.);
 	if(face && pattern==3 && abs(p.y-1.04)<.022)col=base.rgb*.78;

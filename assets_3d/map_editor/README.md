@@ -42,3 +42,11 @@ Choose **Regions**, **Regions, floors & walls** or **Everything** above the canv
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
 
 Version 3 is the compatibility baseline for authored maps. Future optional per-placement properties should default to inactive when absent. Keep published model IDs stable, and provide a migration if a future change requires a different map format.
+
+### Browsing and placing bedroom assets
+
+In **Object library**, select the parent row for its default design or expand the arrow to choose a variant. Search across names, variant names, categories and tags. For example, enter `glass cabinet #indoor -outdoor`. **Recent** recalls combinations used in the current session. The preview and **Placing** controls show what the next click will place. Cycle starting state with the button or **]**. The wardrobe has separate door and contents controls. Under **Properties**, change the state of a placed object independently. Find carpets under Floor, wallpaper under Finishes, and hooks and posters under Wall items.
+
+Each new object has a stable model ID. Version 3 placements may also store a variant and state. Game code using the catalogue can call `Cat.set_state(placement, "Full")`, then refresh the rendered object. This updates the measured bounds, retaining variant, position and rotation. The exported brief includes the chosen appearance.
+
+Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. Legacy GLB assets still load through the same catalogue.

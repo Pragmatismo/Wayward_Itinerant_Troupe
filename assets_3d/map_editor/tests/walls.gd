@@ -31,7 +31,7 @@ func run():
 	var x:=1.4
 	for mode in ["Doors","Windows","Wall items"]:
 		app.wall_tab(mode)
-		for id in W.GROUPS[mode]:
+		for id in W.GROUPS[mode].slice(0,2):
 			b.wall_id=id
 			b.place_insert(Vector2(x,.03))
 			x+=1.65

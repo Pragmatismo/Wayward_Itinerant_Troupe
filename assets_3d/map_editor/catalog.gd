@@ -13,6 +13,11 @@ static func scan(folder: String):
 	if dir==null: return
 	for sub in dir.get_directories(): scan(folder.path_join(sub))
 	for file in dir.get_files():
+		if file.get_extension()=="kit":
+			var kit:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+			kit.tint=kit.variants.values()[0].values()[0][0][1]
+			entries[kit.id]=kit
+			continue
 		if file.get_extension()!="json": continue
 		var spec: Variant=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
 		if not spec is Dictionary or not spec.has("model") or not spec.has("placement"): continue
@@ -35,9 +40,42 @@ static func options(placement: String) -> Array:
 		return entries[a].title<entries[b].title)
 	return result
 
+static func appearance(f:Dictionary)->String:
+	var id:String=f.get("model","")
+	var spec:Dictionary=entries.get(id,{})
+	if not spec.has("variants"):return id
+	var variant:String=f.get("variant","")
+	if not spec.variants.has(variant):variant=spec.variants.keys()[0]
+	var states:Dictionary=spec.variants[variant]
+	var state:String=f.get("state","")
+	if not states.has(state):state=states.keys()[0]
+	return "|".join([id,variant,state])
+
+# Runtime and inspector share this operation. Position, variant, rotation and notes survive.
+static func set_state(f:Dictionary,state:String)->bool:
+	var spec:Dictionary=entries.get(f.get("model",""),{})
+	if not spec.has("variants"):return false
+	var variant:String=appearance(f).split("|")[1]
+	if not spec.variants[variant].has(state):return false
+	f.state=state
+	var bounds:=mesh(appearance(f)).get_aabb()
+	var width:=2*maxf(absf(bounds.position.x),absf(bounds.end.x))
+	var depth:=2*maxf(absf(bounds.position.z),absf(bounds.end.z))
+	var sideways:=int(f.get("rotation",0))%180!=0
+	f.width=depth if sideways else width
+	f.depth=width if sideways else depth
+	f.height=bounds.end.y
+	return true
+
 static func mesh(id: String) -> Mesh:
 	if meshes.has(id): return meshes[id]
+	var keys:=id.split("|")
+	if keys.size()==3:
+		var parts:Array=entries[keys[0]].variants[keys[1]][keys[2]]
+		meshes[id]=preload("res://kit_mesh.gd").build(parts)
+		return meshes[id]
 	if not entries.has(id): return null
+	if entries[id].has("variants"):return mesh(appearance({"model":id}))
 	var gltf:=GLTFDocument.new()
 	var state:=GLTFState.new()
 	if gltf.append_from_file(entries[id].path,state)!=OK or state.get_meshes().is_empty(): return null

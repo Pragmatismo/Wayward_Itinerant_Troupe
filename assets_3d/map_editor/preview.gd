@@ -69,12 +69,20 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 					Plan.Walls.render(self,f,doc.features)
 				"Object":
 					if footprints_only:continue
-					var model:Mesh=Cat.mesh(f.get("model",""))
+					var model:Mesh=Cat.mesh(Cat.appearance(f))
 					at.y=f.get("elevation",0)
 					if model and detail==2:
 						at.y=f.get("elevation",0)
 						instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
-						collision(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2)
+						if Cat.entries.get(f.model,{}).has("variants"):
+							var body:=StaticBody3D.new()
+							var collider:=CollisionShape3D.new()
+							collider.shape=model.create_trimesh_shape()
+							body.add_child(collider)
+							body.position=at
+							body.rotation.y=deg_to_rad(f.get("rotation",0))
+							add_child(body)
+						else:collision(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2)
 					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
 				"Person": person(f,at,ink)
 				"Portal": block(Vector3(.3,.04,.3),at,ink)
