@@ -2,13 +2,14 @@ extends RefCounted
 
 const Walls=preload("res://wall_system.gd")
 const KINDS = ["Region", "Floor", "Wall", "Object", "Person", "Portal"]
+const LIGHTING=["Indoor","Daylight"]
 const COLORS = {"Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
 
 static func uid() -> String:
 	return Crypto.new().generate_random_bytes(10).hex_encode()
 
 static func blank() -> Dictionary:
-	return {"format":"wayward-plan", "version":3, "floor_tiles":{}, "id":uid(), "features":[]}
+	return {"format":"wayward-plan", "version":3, "lighting":"Indoor", "floor_tiles":{}, "id":uid(), "features":[]}
 
 static func point_array(points: PackedVector2Array) -> Array:
 	var result := []
@@ -62,6 +63,7 @@ static func number(v: Variant) -> bool:
 static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
+	if doc.get("lighting","Daylight") not in LIGHTING:return false
 	if not doc.get("floor_tiles") is Dictionary: return false
 	for key in doc.floor_tiles:
 		if not key is String or not doc.floor_tiles[key] is String: return false
