@@ -4,7 +4,7 @@ const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6}
 const STYLES={
 	"Unfinished":["b2ada3","8c8478",0], "Fair-faced concrete":["aaa9a0","827e75",0],
 	"Running-bond brick":["a85c45","d6b59a",1], "Trellis wallpaper":["dfd3b0","798c76",2],
-	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
+	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const ITEMS={
 	"Louvred bedroom door":["louvre_door",.94,2.12,0.0], "Sash window":["sash_window",.83,1.32,.85],

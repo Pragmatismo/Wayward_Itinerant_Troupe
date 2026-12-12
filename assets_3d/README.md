@@ -1,12 +1,12 @@
 # Wayward 3D • Asset library
 
-[Open the Godot test project](../godot/asset_test/README.md) to compare pieces and examine joins. Import the **project.godot** file and press **F5**. The viewer includes 23 GLB models. Open the [map editor](map_editor/README.md) to build and furnish walls. Both projects run in standard Godot 4.
+[Open the Godot test project](../godot/asset_test/README.md) to compare pieces and examine joins. Import the **project.godot** file and press **F5**. The viewer includes 21 GLB models. Open the [map editor](map_editor/README.md) to build and furnish walls. Both projects run in standard Godot 4.
 
 ## Where things live
 
 | Folder | Purpose |
 |---|---|
-| library/terrain | Grass, meadow, sand, cement and stone slabs, terracotta, limestone, azure and marine paving, straight and corner coping |
+| library/terrain | Grass, meadow, sand, cement and stone slabs, terracotta, limestone, azure and marine paving |
 | library/architecture | Plumbing fixtures and the reusable wall finish and fitting kit |
 | library/architecture/fences | Cedar and painted pickets with end posts |
 | reference | Shared sRGB palette used by the courtyard generator |

@@ -107,10 +107,4 @@ for color,trim in [('cedar','honey'),('ivory','cream')]:
     for i in range(5):
         box((i-2)*.15,-.058,.11,.116,.046,.8,color,.009)
     save('fence_'+color,'architecture/fences',1,.2)
-for corner in [False,True]:
-    box(0,0,-.1,1,1,.08,"cream")
-    box(0,.38,-.02,1,.24,.02,"ivory",.009)
-    if corner:
-        box(.38,-.12,-.02,.24,.76,.02,"ivory",.009)
-    save("coping_corner" if corner else "coping_straight","terrain",.1)
 (root/'reference/palette.json').write_text(json.dumps(palette,indent=2)+'\n')
