@@ -26,3 +26,15 @@ blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators
 ```
 
 5. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
+
+### Rebuild staff interiors
+
+The carpet, fabric and laminate designs are authored procedurally. From the repository root, bake them to a temporary directory using Python with NumPy and Pillow, then build the GLBs in Blender.
+
+```sh
+python3 assets_3d/source/generators/staff_surfaces.py /tmp/wayward-staff-textures
+blender -b --python-exit-code 1 -P assets_3d/source/generators/staff_quarters.py -- /tmp/wayward-staff-textures
+python3 assets_3d/tools/build.py --sync
+```
+
+The library contains the individual models plus a fully dressed media desk. All staff geometry, textile motifs and lettering arrangements were generated for this repository. The map editor reads the shared library directly. Sync refreshes the separate inspection project's copies.

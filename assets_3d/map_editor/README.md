@@ -1,29 +1,27 @@
 # Wayward Map Editor
 
-Open this directory’s **project.godot** in standard Godot 4 and press **F5**, or run `godot --path assets_3d/map_editor` from the repository root. Tested on Godot 4.7.2. The Planning tab opens on a blank metre grid. A saved map or a design brief can live anywhere on your filesystem.
+Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5**. From the repository root you can also run `godot --path assets_3d/map_editor`. Tested on Godot 4.7.2. Keep the editor beside the **library** directory. It reads the shared catalogue and loads the original GLBs on demand.
 
-## Draw and edit
+## Drawing and painting
 
-| Tool | Use |
+| Tab | How to use it |
 |---|---|
-| Region | Click corners and click the first corner again, double-click, or press Enter. Give the polygon a name and notes in Properties. Its area appears in square metres. |
-| Floor | Drag a rectangle, outline a polygon with clicks, or select a region and use **Create matching floor**. The floor and region can then be edited separately. |
-| Wall | Click two endpoints. Set height and thickness in Properties. Use separate runs either side of a doorway. |
-| Person | Place a human-shaped scale figure. Its default dimensions are 1.75 m tall, 0.52 m wide and 0.32 m deep. |
-| Object | Place a generic footprint, set its dimensions and enter the requested asset name and design notes. Reuse the same requested name to group placements in the brief. |
-| Portal | Name a point and enter a destination map and point, e.g. basement.map and E3. Version 1 records links for planning. |
-| Select | Drag a feature to move it. Drag a selected corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner. Shift-click a corner to remove it. Use the corner selector and X/Z fields to set exact coordinates in metres. The feature list lets you select overlapping items. |
+| Region | Click corners, then press Enter or click the first corner. Name the region in Properties. New regions take a contrasting colour from a palette, accounting for the distance to existing regions. Click **Region colour** to choose your own. |
+| Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
+| Wall | **Blank wall** is the default. Click two endpoints to lay a run. Sections are about one metre long and span the exact drawn distance. Click or brush over the middle of existing sections to replace their finish, insert a passable doorway or erase them. Click near an endpoint to start an adjoining run. |
+| Object | Click to place a blank footprint. Drag any of its four selected corners to resize, or enter width, depth and height in Properties. The name and notes describe the requested asset. **Replace with model** resolves the selected request at its current position using the model’s real dimensions. |
+| Object library | Choose a finished asset, inspect its studio preview and click to place it. Select a placed item to rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
+| Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
+| Select | Click to select and drag any feature. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
 
-**Esc** or right-click cancels the current drawing. **Delete** removes the selection. Use **Ctrl+Z** and **Ctrl+Shift+Z** for undo and redo (up to 100 edits). Press Enter or leave a property field to apply it.
+The sidebar follows the selected tab. Select a placed item from the list to edit it, then click the tab or palette again to continue placing. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
-Use the wheel to zoom around the pointer and middle drag to pan. **Fit** frames the entire map. Snap offers free placement and four grid intervals. Nearby vertices and edges attract the pointer when snapping is active. Hold **Alt** to draw freely.
+Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Floor paint always uses metre cells.
 
-## Check scale in 3D
+## Inspect, save and export
 
-**3D view** opens an orthographic preview with blockout walls, human figures, floors, markers and object volumes. Right-drag to orbit, use the wheel to zoom, and use WASD to pan. Choose **Walk** for mouse look and WASD movement with wall and object collisions. The viewpoint starts at the plan centre or at a selected person or portal. **Esc** returns to the same plan. Regions are lightly coloured planning surfaces.
+**3D view** opens an orthographic preview. Right-drag to orbit, use the wheel to zoom and WASD to pan. Toggle **Regions** to show or hide translucent non-colliding boundary walls. **Walk** enables mouse look and WASD movement with wall collisions. Esc returns to the plan.
 
-## Save and share
+Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates one. Version 2 map files store a sparse floor layer and stable library IDs. When a version 1 map opens, each former floor polygon paints the metre cells whose centres are inside it with generic concrete. The source file changes only on save. Use **Save as** to retain the earlier polygon version.
 
-Use **Ctrl+S** to save, **Ctrl+Shift+S** for Save as, **Ctrl+O** to open and **Ctrl+N** for a new map. The editor prompts before discarding unsaved edits. Each UTF-8 JSON .map file contains a format version, map ID and ordered features with stable IDs. Coordinate pairs are X and Z in metres. There is one level per document.
-
-**Export brief** writes a self-contained HTML file with a numbered vector plan, names, dimensions, destination links, object counts, notes and the complete map data. Open it in a browser, print it, or share it for asset planning. Game maps belong with the game using them. The editor itself uses procedural placeholders.
+**Export brief** creates a self-contained HTML plan, dimensions, material coverage, placement notes, counts of outstanding assets by object name, and the JSON map. Replaced objects and library placements appear in the plan as finished models.

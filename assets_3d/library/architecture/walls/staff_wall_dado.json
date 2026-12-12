@@ -1,0 +1,26 @@
+{
+  "id": "staff_wall_dado",
+  "display_name": "Painted plaster \u00b7 sage dado",
+  "model": "staff_wall_dado.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "walls",
+  "family": "staff_quarters",
+  "placement": "edge",
+  "dimensions_m": [
+    1.0,
+    2.65,
+    0.2
+  ],
+  "colour": "9ead9e",
+  "rotation_step": 90,
+  "connections": "edge_200",
+  "collision": "box",
+  "materials": [
+    "chalk",
+    "cream",
+    "petrol",
+    "sage"
+  ],
+  "triangles": 788
+}

@@ -1,0 +1,26 @@
+{
+  "id": "staff_single_bed",
+  "display_name": "Single bed \u00b7 sea-green quilt",
+  "model": "staff_single_bed.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "beds",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    0.96,
+    0.79,
+    1.9975
+  ],
+  "colour": "638a89",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "honey_veneer",
+    "linen",
+    "quilt",
+    "seam"
+  ],
+  "triangles": 2256
+}

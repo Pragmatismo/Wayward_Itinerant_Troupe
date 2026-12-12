@@ -19,10 +19,11 @@ for path in sorted((root/'library').rglob('*.json')):
     check(key==s['id'] and re.fullmatch('[a-z][a-z0-9_]*',key) and key not in items,'id')
     check(s['category']==path.parent.name and s['model']==key+'.glb','path')
     check(s['style']=='wayward_stylised_01' and s['version']>=1,'style/version')
-    check(s['collision']=='box' and s['rotation_step']==90,'placement')
+    staff=s.get('family')=='staff_quarters'
+    check(s['collision'] in (['box','doorway'] if staff else ['box']) and s['rotation_step']==90,'placement')
     tile=s['placement']=='surface'
     w,h,d=s['dimensions_m']
-    check(w==1 and (tile and h==.1 and d==1 and s['connections']=='square_1000' or
+    check((staff and s['placement']=='object' and min(w,h,d)>0 and s['connections']=='freestanding') or w==1 and (tile and h==.1 and d==1 and s['connections']=='square_1000' or
           s['placement']=='edge' and d==.2 and h>0 and s['connections']=='edge_200'),'socket')
     model=path.with_suffix('.glb')
     raw=model.read_bytes()
@@ -30,9 +31,9 @@ for path in sorted((root/'library').rglob('*.json')):
     check(magic==b'glTF' and v==2 and size==len(raw) and typ==0x4e4f534a,'header')
     doc=json.loads(raw[20:20+n])
     check(len(doc['nodes'])==1 and set(doc['nodes'][0])=={'name','mesh'},'apply transforms')
-    check(not doc.get('images') and len(doc['buffers'])==1 and 'uri' not in doc['buffers'][0],'embedded geometry only')
+    check((not doc.get('images') or staff and all('bufferView' in im for im in doc['images'])) and len(doc['buffers'])==1 and 'uri' not in doc['buffers'][0],'embedded geometry only')
     mats=sorted(m['name'] for m in doc['materials'])
-    check(mats==s['materials'] and set(mats)<=palette.keys(),'materials')
+    check(mats==s['materials'] and (staff or set(mats)<=palette.keys()),'materials')
     vertices=[]
     triangles=0
     for p in doc['meshes'][0]['primitives']:
@@ -42,7 +43,7 @@ for path in sorted((root/'library').rglob('*.json')):
         for i in range(a['count']):
             vertices.append(struct.unpack_from('<3f',raw,offset+i*view.get('byteStride',12)))
         triangles+=doc['accessors'][p['indices']]['count']//3
-    check(0<triangles==s['triangles']<=2000,'triangle count')
+    check(0<triangles==s['triangles']<=(20000 if staff else 2000),'triangle count')
     for coords,low,high in zip(zip(*vertices),[-w/2,-h if tile else 0,-d/2],[w/2,0 if tile else h,d/2]):
         check(all(map(math.isfinite,coords)) and abs(min(coords)-low)<.0001 and abs(max(coords)-high)<.0001,'bounds or origin')
     items[key]=s

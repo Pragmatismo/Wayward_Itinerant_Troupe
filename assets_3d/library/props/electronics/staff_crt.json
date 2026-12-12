@@ -1,0 +1,29 @@
+{
+  "id": "staff_crt",
+  "display_name": "Portable CRT television",
+  "model": "staff_crt.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "electronics",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    0.463,
+    0.54922,
+    0.391
+  ],
+  "colour": "506766",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "charcoal",
+    "graphite",
+    "red",
+    "rubber",
+    "screen",
+    "steel",
+    "warmgrey"
+  ],
+  "triangles": 3905
+}

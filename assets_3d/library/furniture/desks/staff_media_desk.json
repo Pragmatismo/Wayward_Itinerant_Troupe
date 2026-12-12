@@ -1,0 +1,37 @@
+{
+  "id": "staff_media_desk",
+  "display_name": "Staff media desk \u00b7 CRT, tapes and fax",
+  "model": "staff_media_desk.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "desks",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    1.65,
+    1.29622,
+    0.73
+  ],
+  "colour": "a77853",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "blue",
+    "chalk",
+    "charcoal",
+    "cream",
+    "graphite",
+    "green",
+    "honey_veneer",
+    "ochre",
+    "paper",
+    "red",
+    "rubber",
+    "screen",
+    "shell",
+    "steel",
+    "warmgrey"
+  ],
+  "triangles": 14789
+}

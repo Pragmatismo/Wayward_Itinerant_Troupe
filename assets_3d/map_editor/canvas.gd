@@ -1,5 +1,7 @@
 extends Control
 const Plan = preload("res://plan.gd")
+const Cat=preload("res://catalog.gd")
+const Paint=preload("res://paint.gd")
 signal selected
 signal edited
 signal message(text: String)
@@ -13,7 +15,23 @@ var zoom := 32.0
 var cursor := Vector2.ZERO
 var draft := PackedVector2Array()
 var floor_stroke := false
-var floor_start := Vector2.ZERO
+var floor_start := Vector2i.ZERO
+var last_cell := Vector2i.ZERO
+var pending_tiles := {}
+var floor_id := "staff_carpet_weave"
+var brush := "Brush"
+var brush_size := 1
+var wall_id := "blank"
+var library_id := "staff_single_bed"
+var resizing := false
+var opposite := Vector2.ZERO
+var resize_rect := Rect2()
+var site_cache := {}
+var filter_kind := ""
+var wall_painting := false
+var wall_snapshot := []
+var wall_last := Vector2.ZERO
+
 var dragging := false
 var handle := -1
 var start := Vector2.ZERO
@@ -58,6 +76,12 @@ func snap_point(p: Vector2) -> Vector2:
 func cancel():
 	draft.clear()
 	floor_stroke=false
+	pending_tiles.clear()
+	resizing=false
+	if wall_painting:
+		doc.features=wall_snapshot
+		wall_painting=false
+		wall_snapshot=[]
 	dragging=false
 	queue_redraw()
 
@@ -72,6 +96,9 @@ func add_feature(kind: String, p: PackedVector2Array):
 	for other in doc.features:
 		if other.kind==kind: n+=1
 	f.name="%s %d"%[kind,n]
+	if kind=="Region": f.colour=Plan.choose_colour(doc.features,Plan.footprint(f).get_center())
+	if tool=="Object library" and Cat.entries.has(library_id):
+		bind_model(f,library_id)
 	doc.features.append(f)
 	cancel()
 	active=f.id
@@ -85,12 +112,11 @@ func finish():
 		message.emit("Use at least three corners and keep the outline from crossing itself.")
 
 func view_fit():
-	if doc.features.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty():
 		centre=Vector2.ZERO
 		zoom=32
 	else:
-		var r := Plan.footprint(doc.features[0])
-		for f in doc.features: r=r.merge(Plan.footprint(f))
+		var r := Plan.bounds(doc)
 		centre=r.get_center()
 		zoom=clampf(minf(size.x/(r.size.x+4),size.y/(r.size.y+4)),.02,160)
 	queue_redraw()
@@ -114,7 +140,19 @@ func _gui_input(e):
 			centre-=e.relative/zoom
 		cursor=snap_point(world(e.position))
 		position_changed.emit(cursor)
-		if dragging:
+		if resizing:
+			resize_rect=Rect2(opposite,cursor-opposite).abs()
+		elif wall_painting:
+			var end:=world(e.position)
+			var steps:=clampi(ceili(wall_last.distance_to(end)*4),1,4096)
+			for i in range(1,steps+1): repaint_at(wall_last.lerp(end,float(i)/steps))
+			wall_last=end
+		elif floor_stroke:
+			var cell:=Vector2i(world(e.position).floor())
+			if brush=="Line": pending_tiles=Paint.stroke(floor_start,cell,brush_size)
+			else: pending_tiles.merge(Paint.stroke(last_cell,cell,brush_size))
+			last_cell=cell
+		elif dragging:
 			if not (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
 				dragging=false
 			else:
@@ -131,11 +169,28 @@ func _gui_input(e):
 	var raw := world(e.position)
 	cursor=snap_point(raw)
 	if not e.pressed:
+		if e.button_index==MOUSE_BUTTON_LEFT and resizing:
+			resizing=false
+			var f:=item()
+			if not f.is_empty() and minf(resize_rect.size.x,resize_rect.size.y)>=.05:
+				f.points=Plan.point_array([resize_rect.get_center()])
+				f.width=resize_rect.size.x
+				f.depth=resize_rect.size.y
+				edited.emit()
+				selected.emit()
+			queue_redraw()
+			return
+		if e.button_index==MOUSE_BUTTON_LEFT and wall_painting:
+			wall_painting=false
+			wall_snapshot=[]
+			edited.emit()
+			selected.emit()
+			return
 		if e.button_index==MOUSE_BUTTON_LEFT and floor_stroke:
 			floor_stroke=false
-			var end := snap_point(raw)
-			if absf(end.x-floor_start.x)>.005 and absf(end.y-floor_start.y)>.005:
-				add_feature("Floor",[floor_start,Vector2(end.x,floor_start.y),end,Vector2(floor_start.x,end.y)])
+			Paint.apply_tiles(doc,pending_tiles,floor_id)
+			pending_tiles={}
+			edited.emit()
 			queue_redraw()
 			return
 		if e.button_index==MOUSE_BUTTON_LEFT and dragging:
@@ -159,17 +214,41 @@ func _gui_input(e):
 				"Select":
 					if (e.double_click or e.shift_pressed) and edit_corner(raw,e.shift_pressed): return
 					begin_move(raw)
-				"Region","Floor":
-					if tool=="Floor" and draft.is_empty():
-						floor_start=cursor
+				"Floor":
+					floor_start=Vector2i(raw.floor())
+					last_cell=floor_start
+					if brush=="Fill":
+						var cells:=Paint.flood(doc,floor_start)
+						if cells.is_empty(): message.emit("Fill needs a region, a closed wall loop or a connected painted area (up to 65,536 tiles).")
+						else:
+							Paint.apply_tiles(doc,cells,floor_id)
+							edited.emit()
+					else:
 						floor_stroke=true
+						pending_tiles=Paint.stroke(floor_start,floor_start,brush_size)
+				"Region":
 					if (draft.size()>=3 and screen(draft[0]).distance_to(e.position)<9) or e.double_click:
 						finish()
 					elif draft.is_empty() or draft[-1]!=cursor:
 						draft.append(cursor)
 				"Wall":
-					if draft.is_empty(): draft.append(cursor)
-					elif draft[0].distance_to(cursor)>.001: add_feature(tool,[draft[0],cursor])
+					if draft.is_empty():
+						wall_snapshot=doc.features.duplicate(true)
+						if repaint_at(raw):
+							wall_painting=true
+							wall_last=raw
+						else:
+							wall_snapshot=[]
+							if wall_id!="erase": draft.append(cursor)
+					elif draft[0].distance_to(cursor)>.001:
+						draw_wall(draft[0],cursor)
+						draft.clear()
+						edited.emit()
+						selected.emit()
+				"Object":
+					if not begin_resize(raw): add_feature("Object",[cursor])
+				"Object library":
+					if Cat.entries.has(library_id): add_feature("Object",[cursor])
 				_: add_feature(tool,[cursor])
 	queue_redraw()
 	accept_event()
@@ -200,6 +279,7 @@ func edit_corner(raw: Vector2, remove: bool) -> bool:
 	return true
 
 func begin_move(raw: Vector2):
+	if begin_resize(raw): return
 	handle=-1
 	var f := item()
 	if not f.is_empty():
@@ -214,6 +294,7 @@ func begin_move(raw: Vector2):
 		var layers := ordered()
 		layers.reverse()
 		for candidate in layers:
+			if filter_kind!="" and candidate.kind!=filter_kind: continue
 			if hit(candidate,raw):
 				f=candidate
 				break
@@ -243,9 +324,16 @@ func _draw():
 			var a := Vector2(pos,0) if axis==0 else Vector2(0,pos)
 			var b := Vector2(pos,size.y) if axis==0 else Vector2(size.x,pos)
 			draw_line(a,b,Color("#496064") if i==0 else (Color("#31434a") if i%5==0 else Color("#213139")))
+	for key in doc.floor_tiles:
+		if not pending_tiles.has(key): tile(key,doc.floor_tiles[key],low,high)
+	for key in pending_tiles:
+		if floor_id!="erase": tile(key,floor_id,low,high)
 	for f in ordered(): draw_feature(f)
-	if floor_stroke:
-		draw_rect(Rect2(screen(floor_start),screen(cursor)-screen(floor_start)).abs(),Color("#cab58e55"))
+	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
+		var under:=world(get_local_mouse_position()).floor()
+		var width:=1 if brush=="Fill" else brush_size
+		var brush_rect:=Rect2(screen(under-Vector2.ONE*floori(width/2.0)),Vector2.ONE*width*zoom)
+		draw_rect(brush_rect,Color("#fff0bf"),false,1.5)
 	if not draft.is_empty():
 		var line := PackedVector2Array()
 		for v in draft: line.append(screen(v))
@@ -254,7 +342,7 @@ func _draw():
 		draw_circle(line[0],5,Color("#ffcf85"))
 		var length := draft[-1].distance_to(cursor)
 		caption(screen(cursor)+Vector2(12,-12),"%.2f m"%length)
-	if doc.features.is_empty() and draft.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and draft.is_empty():
 		caption(size/2+Vector2(14,-12),"Choose a tool to start drawing")
 	var scale_m := unit
 	while scale_m*zoom < 45: scale_m*=2
@@ -271,7 +359,8 @@ func draw_feature(f: Dictionary):
 	var p := proposal if dragging and f.id==active else Plan.points(f)
 	var sp := PackedVector2Array()
 	for v in p: sp.append(screen(v))
-	var ink := Color(Plan.COLORS[f.kind])
+	var ink := Color(f.get("colour",Plan.COLORS[f.kind]))
+	if f.kind=="Wall" and Cat.entries.has(f.get("wall_type","")): ink=Cat.tint(f.wall_type)
 	var chosen: bool = f.id==active
 	var edge := Color("#fff0bf") if chosen else ink
 	var anchor := sp[0]
@@ -287,8 +376,14 @@ func draw_feature(f: Dictionary):
 			anchor=(sp[0]+sp[1])/2
 		"Object":
 			var dims := Vector2(f.width,f.depth)*zoom
+			if resizing and chosen:
+				anchor=screen(resize_rect.get_center())
+				dims=resize_rect.size*zoom
 			draw_rect(Rect2(anchor-dims/2,dims),Color(ink,.65))
 			draw_rect(Rect2(anchor-dims/2,dims),edge,false,2)
+			if chosen and not f.has("model"):
+				for corner in rect_corners(Rect2(anchor-dims/2,dims)):
+					draw_rect(Rect2(corner-Vector2.ONE*4,Vector2.ONE*8),edge)
 		"Person":
 			var w := maxf(8,f.width*zoom)
 			draw_set_transform(anchor,0,Vector2(1,f.depth/f.width))
@@ -299,4 +394,107 @@ func draw_feature(f: Dictionary):
 			draw_polyline(PackedVector2Array([anchor+Vector2.UP*8,anchor+Vector2.RIGHT*8,anchor+Vector2.DOWN*8,anchor+Vector2.LEFT*8,anchor+Vector2.UP*8]),edge,2)
 	if chosen and p.size()>1:
 		for v in p: draw_rect(Rect2(screen(v)-Vector2.ONE*4,Vector2.ONE*8),edge)
+	if f.kind=="Region":
+		var coords:Array=f.points
+		if not site_cache.has(f.id) or site_cache[f.id][0]!=coords:
+			site_cache[f.id]=[coords.duplicate(true),Plan.label_site(Plan.points(f))]
+		var site:Vector3=Plan.label_site(p) if dragging and chosen else site_cache[f.id][1]
+		var font:=ThemeDB.fallback_font
+		var available:=site.z*zoom
+		var extent:=font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+		var factor:=minf(1.0,2*available/maxf(1,extent.length()+6))
+		if factor>.3:
+			draw_set_transform(screen(Vector2(site.x,site.y)),0,Vector2.ONE*factor)
+			caption(Vector2(-extent.x/2,(font.get_ascent(13)-font.get_descent(13))/2),f.name)
+			draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+		return
 	if zoom>=8 or chosen: caption(anchor+Vector2(9,-8),f.name)
+
+func tile(key: String,id: String,low: Vector2,high: Vector2):
+	var p:=Vector2(Plan.cell_at(key))
+	if p.x<low.x-1 or p.y<low.y-1 or p.x>high.x or p.y>high.y:return
+	var r:=Rect2(screen(p),Vector2.ONE*zoom)
+	var texture:=Cat.tile_texture(id)
+	if texture:draw_texture_rect(texture,r,false)
+	else:draw_rect(r,Cat.tint(id).darkened(.12))
+
+func rect_corners(r: Rect2) -> PackedVector2Array:
+	return [r.position,Vector2(r.end.x,r.position.y),r.end,Vector2(r.position.x,r.end.y)]
+
+func begin_resize(raw: Vector2) -> bool:
+	var f:=item()
+	if f.get("kind")!="Object" or f.has("model"):return false
+	var rect:=Plan.footprint(f)
+	var corners:=rect_corners(rect)
+	for i in 4:
+		if corners[i].distance_to(raw)*zoom<=8:
+			opposite=corners[(i+2)%4]
+			resize_rect=rect
+			resizing=true
+			return true
+	return false
+
+static func bind_model(f: Dictionary,id: String):
+	var spec:Dictionary=Cat.entries[id]
+	f.model=id
+	f.width=spec.dimensions_m[0]
+	f.height=spec.dimensions_m[1]
+	f.depth=spec.dimensions_m[2]
+	f.rotation=0
+	f.elevation=0
+	f.name=spec.title
+
+func wall_style(f: Dictionary):
+	f.wall_type=wall_id
+	if Cat.entries.has(wall_id):
+		var spec:Dictionary=Cat.entries[wall_id]
+		f.height=spec.dimensions_m[1]
+		f.width=spec.dimensions_m[2]
+		f.name=spec.title
+	else:
+		f.height=2
+		f.width=.2
+		f.name="Blank wall"
+
+func draw_wall(a: Vector2,b: Vector2):
+	var length:=a.distance_to(b)
+	var count:=maxi(1,roundi(length))
+	if count>4096:
+		message.emit("Draw wall runs of up to 4096 metres at a time.")
+		return
+	for i in count:
+		var x:=a.lerp(b,float(i)/count)
+		var y:=a.lerp(b,float(i+1)/count)
+		if repaint_at((x+y)/2,(b-a).normalized()):continue
+		var f:=Plan.feature("Wall",[x,y])
+		wall_style(f)
+		doc.features.append(f)
+
+func repaint_at(raw: Vector2,along:=Vector2.ZERO) -> bool:
+	for i in doc.features.size():
+		var f: Dictionary=doc.features[i]
+		if f.kind!="Wall":continue
+		var p:=Plan.points(f)
+		if along!=Vector2.ZERO and absf(along.dot((p[1]-p[0]).normalized()))<.999:continue
+		var q:=Geometry2D.get_closest_point_to_segment(raw,p[0],p[1])
+		var slop:=minf(.25,6.0/zoom)
+		if q.distance_to(raw)>maxf(f.width/2,slop):continue
+		if minf(raw.distance_to(p[0]),raw.distance_to(p[1]))<slop*.75:continue
+		if f.get("wall_type","blank")==wall_id:return true
+		var count:=maxi(1,roundi(p[0].distance_to(p[1])))
+		var section:=mini(count-1,floori(count*p[0].distance_to(q)/p[0].distance_to(p[1])))
+		var a:=p[0].lerp(p[1],float(section)/count)
+		var b:=p[0].lerp(p[1],float(section+1)/count)
+		doc.features.remove_at(i)
+		for ends in [[p[0],a],[b,p[1]]]:
+			if ends[0].distance_to(ends[1])>.001:
+				var rest:=f.duplicate(true)
+				rest.id=Plan.uid()
+				rest.points=Plan.point_array(ends)
+				doc.features.append(rest)
+		if wall_id!="erase":
+			f.points=Plan.point_array([a,b])
+			wall_style(f)
+			doc.features.append(f)
+		return true
+	return false
