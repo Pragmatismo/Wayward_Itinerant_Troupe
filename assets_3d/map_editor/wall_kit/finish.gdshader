@@ -29,7 +29,19 @@ void fragment(){
 		float grout=smoothstep(.012,.022+length(fwidth(p)),min(edge.x,edge.y));
 		col=mix(accent.rgb,base.rgb,grout);
 	}
+	if(face && pattern>=7){
+		vec2 uv=p/.20;
+		vec2 e=.5-abs(fract(uv)-.5);
+		float seam=min(e.x,e.y);
+		float glaze=smoothstep(.009,.018+length(fwidth(uv))*.4,seam);
+		col=mix(accent.rgb,base.rgb,glaze);
+		if(pattern==8){
+			float patch=.5+.25*sin(p.x*9.+sin(p.y*5.))+.25*cos(p.y*14.-p.x*5.);
+			float grime=(.12+.68*exp(-seam*16.))*smoothstep(.15,.85,patch);
+			col=mix(col,vec3(.20,.16,.095),grime);
+		}
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
-	ROUGHNESS=pattern==6?.32:.84;
+	ROUGHNESS=pattern==8?.58:(pattern>=6?.32:.84);
 }

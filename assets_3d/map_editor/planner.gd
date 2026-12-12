@@ -325,6 +325,8 @@ func update_palette():
 		var title:String=spec.get("title","Eraser" if id=="erase" else "Blank wall")
 		if tab=="Wall":title=id+("  ·  %s m"%Walls.HEIGHTS[id] if board.wall_mode=="Build" else "")
 		var icon:Texture2D=Cat.tile_texture(id) if tab!="Wall" else null
+		if tab=="Wall" and board.wall_mode in ["Doors","Windows"]:
+			icon=load("res://object_icons/"+Walls.ITEMS[id][0]+".svg")
 		if not icon:
 			var swatch:=GradientTexture2D.new()
 			swatch.width=16
