@@ -1,8 +1,8 @@
 config_version=5
 
 [application]
-config/name="Wayward • Courtyard studies"
-run/main_scene="res://scenes/courtyard.tscn"
+config/name="Wayward • Module studies"
+run/main_scene="res://scenes/showroom.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [display]

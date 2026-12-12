@@ -193,6 +193,12 @@ func _ready():
 		board.library_id=id
 		board.library_variant=v
 		board.library_state=state
+		if Cat.entries[id].placement=="wall":
+			board.tool="Wall"
+			board.wall_mode="Wall items"
+			board.wall_id=Cat.entries[id].title
+			board.hook_occupied=state=="Occupied"
+		hook_state.visible=false
 		if model_card.is_node_ready():model_card.display(Cat.appearance(browser.current)))
 	browser.choose([board.library_id,"Default"])
 	side.add_child(model_card)
@@ -284,7 +290,7 @@ func wall_tab(mode:String):
 	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size.","Doors":"Click an existing wall to insert a door.","Windows":"Click an existing wall to insert a window.","Wall items":"Click a wall face in 3D edit to set mounting height."}[mode])
 
 func update_palette():
-	hook_state.visible=board.wall_id=="Coat hooks"
+	hook_state.visible=false
 	wall_tabs.visible=tab=="Wall"
 	wall_brush.visible=board.wall_mode=="Finishes"
 	for row in wall_tabs.get_children():
@@ -292,9 +298,18 @@ func update_palette():
 			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)
 	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
 	paint_tools.visible=tab=="Floor"
-	browser.visible=tab=="Object library"
+	browser.wall_only=tab=="Wall" and board.wall_mode=="Wall items"
+	browser.visible=tab=="Object library" or browser.wall_only
+	browser.mounts.visible=not browser.wall_only
+	if browser.visible:browser.populate()
+	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
+		browser.choose([Walls.ITEMS[board.wall_id][0],"Default"])
+	if tab=="Object library" and Cat.entries.get(board.library_id,{}).get("placement")=="wall":
+		board.tool="Wall"
+		board.wall_id=Cat.entries[board.library_id].title
+		board.wall_mode="Wall items"
 	palette.visible=placement!="" and not browser.visible
-	model_card.visible=tab=="Object library"
+	model_card.visible=browser.visible
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	feature_list.visible=tab not in ["Floor","Wall"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)

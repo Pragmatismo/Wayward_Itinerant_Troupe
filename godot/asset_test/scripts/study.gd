@@ -1,7 +1,7 @@
 extends Node3D
 
-const STUDIES = ["courtyard", "showroom", "joins"]
-const TITLES = ["Pool courtyard", "Module collection", "Connection tests"]
+const STUDIES = ["showroom", "joins"]
+const TITLES = ["Module collection", "Connection tests"]
 var catalog: Dictionary
 var lawns := {}
 var modules := Node3D.new()
@@ -98,7 +98,7 @@ func show_study(index):
 		modules.remove_child(node)
 		node.queue_free()
 	var rows := []
-	if study == 1:
+	if study == 0:
 		var i := 0
 		for id in catalog.items:
 			rows.append([id,(i%5-2)*3.5,0,(floori(i/5.0)-(ceilf(catalog.items.size()/5.0)-1)*.5)*3.5,0])
@@ -134,7 +134,7 @@ func show_study(index):
 					var mid: Vector3 = Vector3(axis.y,axis.z,axis.x)*a+Vector3(axis.z,axis.x,axis.y)*b
 					for t in [-.5,.5]:
 						lines.append(col.global_transform*((mid+axis*t)*shape.size))
-		if study == 1:
+		if study == 0:
 			var label := Label3D.new()
 			label.text = "%s\n%.1f × %.1f × %.1f m   ·   %d tris\n%s" % [row[0],d[0],d[1],d[2],spec.triangles,", ".join(spec.materials)]
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -155,12 +155,12 @@ func reset_view(which):
 	walking = mode==4
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if walking else Input.MOUSE_MODE_VISIBLE
 	yaw = [0,35,0,35,0][mode]
-	if study==1 and mode==1:
+	if study==0 and mode==1:
 		yaw = 0
 	pitch = [0,30,90,35,10][mode]
-	span = [22,22,15][study] if mode!=2 else [24,21,14][study]
+	span = [22,15][study] if mode!=2 else [21,14][study]
 	target = Vector3.ZERO
-	walker.position = [Vector3(0,.12,5),Vector3(1.6,.12,6),Vector3(2,.12,2)][study]
+	walker.position = [Vector3(1.6,.12,6),Vector3(2,.12,2)][study]
 	walker.velocity = Vector3.ZERO
 	eye.current = walking
 	cam.current = not walking
@@ -182,7 +182,7 @@ func update_view():
 func _unhandled_input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_TAB: show_study((study+1)%3)
+			KEY_TAB: show_study((study+1)%STUDIES.size())
 			KEY_1,KEY_2,KEY_3,KEY_4: reset_view(event.keycode-KEY_0)
 			KEY_ESCAPE,KEY_R: reset_view(1)
 			KEY_G: grid.visible = not grid.visible
@@ -222,18 +222,13 @@ func _physics_process(delta):
 		update_view()
 
 func check_all():
-	for i in range(3):
+	for i in range(STUDIES.size()):
 		show_study(i)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-		assert(modules.get_child_count()==(catalog.items.size() if i==1 else catalog[STUDIES[i]].size()))
+		assert(modules.get_child_count()==(catalog.items.size() if i==0 else catalog[STUDIES[i]].size()))
 		for body in modules.get_children():
 			assert(body.get_child(0).find_children("*","MeshInstance3D").size()>0 or body.get_child(0) is MeshInstance3D)
-		if i==0:
-			for point in [Vector3(.5,-1,.5),Vector3(.5,0,5.5),Vector3(4.5,1,-9.9)]:
-				var ray := PhysicsRayQueryParameters3D.create(point+Vector3.UP*4,point-Vector3.UP)
-				var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-				assert(not hit.is_empty() and hit.position.distance_to(point)<.001)
 		for view in range(1,5):
 			reset_view(view)
 		print(TITLES[i]," OK ",modules.get_child_count())

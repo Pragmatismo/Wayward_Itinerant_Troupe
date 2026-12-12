@@ -123,7 +123,8 @@ def bin(v,s):
             a=i*math.tau/20
             part(.133*math.sin(a),y,.133*math.cos(a),.043,.007 if v=='Wire mesh' else .014,.009,metal if v=='Wire mesh' else gold,'box',i*18)
     if s=='Full':
-        for i in range(7):part(.076*math.sin(i),.24+.024*(i%3),.075*math.cos(i),.11,.09,.095,[paper,teal,gold][i%3],'ball',i*22)
+        part(0,.014,0,.246,.25,.246,paper,'round')
+        for i in range(7):part(.076*math.sin(i),.237+.010*(i%3),.075*math.cos(i),.11,.09,.095,[paper,teal,gold][i%3],'ball',i*22)
 asset('wastebasket','Waste bin','furniture/storage','indoor wastebasket trash rubbish',bin,('Wire mesh','Wicker'),('Empty','Full'))
 def crate(v,s,plastic=False):
     c=teal if plastic else 'bc955d'
@@ -131,11 +132,17 @@ def crate(v,s,plastic=False):
     for sign in [-1,1]:
         part(sign*.24,0,0,.012,.24,.35,c)
         part(0,0,sign*.17,.49,.24,.012,c)
-        if not plastic:part(sign*.28,.23,0,.09,.012,.34,gold)
+        if not plastic and s!="Closed":part(sign*.28,.23,0,.09,.012,.34,gold)
         else:part(0,.22,sign*.176,.50,.026,.023,dark)
-    junk(.16)
-asset('moving_box','Unpacked cardboard box','props/containers','indoor storage moving junk',crate)
-asset('plastic_tote','Plastic tote','props/containers','storage plastic junk',lambda v,s:crate(v,s,True))
+    if s=='Closed':
+        part(0,.24,0,.50,.018,.36,c)
+        part(0,.258,0,.044,.002,.36,gold if not plastic else dark)
+    elif s=='Open full':
+        part(0,.02,0,.46,.16,.32,paper)
+        for i in range(12):
+            part(-.171+(i%4)*.115,.172,-.098+(i//4)*.098,.129,.056+.009*(i%3),.115,[paper,gold,'dbccb1'][i%3],'ball',i*19)
+asset('moving_box','Unpacked cardboard box','props/containers','indoor storage moving junk',crate,states=('Open full','Open empty','Closed'))
+asset('plastic_tote','Plastic tote','props/containers','storage plastic junk',lambda v,s:crate(v,s,True),states=('Open full','Open empty','Closed'))
 def shelves(v,s):
     legs(.77,.32,1.48,dark)
     for y in [.08,.53,.99,1.45]:
@@ -181,7 +188,7 @@ def small(v,s,key):
                 part(sign*.064,.006,-.045,.005,.006,.09,oak)
         part(0,.021 if key=='headphones' else .006,-.103 if key=='headphones' else 0,.16 if key=='headphones' else .025,.012,.012,dark)
 for key in ['magazine','book','walkman','headphones','sunglasses','water_bottle','camera']:
-    asset(key,key.replace('_',' ').title(),'props/personal','bedroom portable '+('electronics' if key in ['walkman','camera','headphones'] else 'personal'),lambda v,s,k=key:small(v,s,k))
+    asset(key,key.replace('_',' ').title(),'electronics/personal' if key in ['camera','walkman','headphones'] else 'props/personal','bedroom portable '+('electronics' if key in ['walkman','camera','headphones'] else 'personal'),lambda v,s,k=key:small(v,s,k))
 def carpet(v,s,c,accent):
     part(0,-.1,0,1,.099,1,c)
     for i in range(12):
@@ -189,3 +196,31 @@ def carpet(v,s,c,accent):
         if c==teal:part(-.48+i/12,-.001,0,.01,.001,1,accent)
 for key,c,a in [('harbour_plaid',teal,'789491'),('rust_pinstripe',red,'d19a77')]:
     asset(key,key.replace('_',' ').title(),'terrain/carpets','indoor carpet',lambda v,s:carpet(v,s,c,a),placement='surface')
+
+def plumbing(v,s,key):
+    ceramic='eee8d5'
+    if key=='sink':
+        part(0,0,0,.22,.77,.23,ceramic,'ball')
+        w,d,h=.56,.42,.78
+    elif key=='toilet':
+        part(0,0,0,.29,.28,.38,ceramic,'ball')
+        part(0,.36,-.24,.38,.38,.17,ceramic)
+        part(.1,.742,-.24,.05,.008,.026,metal)
+        part(0,.18,.018,.37,.166,.49,ceramic,'ball')
+        for i in range(28):
+            a=i*math.tau/28
+            part(.171*math.sin(a),.334,.018+.221*math.cos(a),.071,.033,.045,ceramic,'ball',i*360/28)
+        return
+    else:
+        w,d,h=.74,1.6,.47
+    part(0,h-.12,0,w-.05,.055,d-.05,ceramic)
+    for sign in [-1,1]:
+        part(sign*(w/2-.025),h-(h if key=='bathtub' else .13),0,.05,h if key=='bathtub' else .13,d,ceramic)
+        part(0,h-(h if key=='bathtub' else .13),sign*(d/2-.027),w-.09,h if key=='bathtub' else .13,.055,ceramic)
+    part(0,h-.064,-d*.2,.037,.003,.037,metal,'round')
+    if key!='toilet':
+        part(0,h,-d/2+.03,.034,.12,.034,metal,'round')
+        part(0,h+.10,-d/2+.075,.035,.025,.12,metal)
+        for x in [-.09,.09]:part(x,h,-d/2+.03,.038,.028,.038,metal,'round')
+for key in ['sink','toilet','bathtub']:
+    asset(key,key.title(),'architecture/plumbing','indoor bathroom plumbing',lambda v,s,k=key:plumbing(v,s,k))

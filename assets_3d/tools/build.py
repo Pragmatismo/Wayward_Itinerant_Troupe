@@ -57,11 +57,11 @@ if sync:
     for source in kit.iterdir():
         if source.suffix in ['.tscn','.gdshader','.gd']:
             shutil.copyfile(source,runtime/source.name)
-    from layout import courtyard, joins
+    from layout import joins
     out=project/'assets'
     out.mkdir(exist_ok=True)
-    data=dict(items=items,courtyard=courtyard(),joins=joins())
-    for row in data['courtyard']+data['joins']:
+    data=dict(items=items,joins=joins())
+    for row in data['joins']:
         assert row[0] in items and row[4]%90==0
     for name,model in files.items():
         shutil.copyfile(model,out/model.name)

@@ -17,7 +17,7 @@ godot --headless --path godot/asset_test --import
 godot --headless --path godot/asset_test -- --check
 ```
 
-Expect three OK lines and no errors. This checks actual vertex extents, identity transform, indexed triangle budget, palette names, metadata and pairing, then loads all three scenes' layouts and probes the courtyard floor, deck and wall with physics rays. It cannot judge appearance. Open F5, Tab to the collection, zoom in and check shadows, cap joins, rotation and scale. To try a new combination edit joins() in tools/layout.py and sync again. A new surface or edge appears in the collection automatically.
+Expect OK for the collection and join study. Open F5, Tab to the collection, zoom in and check shadows, cap joins, rotation and scale. To try a new combination edit joins() in tools/layout.py and sync again. A new surface or edge appears in the collection automatically.
 
 4. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
 

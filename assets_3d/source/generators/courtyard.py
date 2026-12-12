@@ -76,7 +76,7 @@ def save(name,kind='terrain',h=.1,d=1):
     bpy.ops.export_scene.gltf(filepath=str(target),use_selection=True,export_animations=False,
                               export_yup=True,export_cameras=False,export_lights=False)
     tile = kind=='terrain'
-    spec = dict(id=name,version=1,style='wayward_stylised_01',category=kind,
+    spec = dict(id=name,version=1,style='wayward_stylised_01',category=Path(kind).name,
                 model=target.name,dimensions_m=[1,h,d],placement='surface' if tile else 'edge',
                 rotation_step=90,connections='square_1000' if tile else 'edge_200',
                 collision='box',materials=sorted(m.name for m in ob.data.materials),
@@ -106,19 +106,11 @@ for color,trim in [('cedar','honey'),('ivory','cream')]:
         box(0,0,z,1,.07,.11,trim,.009)
     for i in range(5):
         box((i-2)*.15,-.058,.11,.116,.046,.8,color,.009)
-    save('fence_'+color,'fences',1,.2)
+    save('fence_'+color,'architecture/fences',1,.2)
 for corner in [False,True]:
     box(0,0,-.1,1,1,.08,"cream")
     box(0,.38,-.02,1,.24,.02,"ivory",.009)
     if corner:
         box(.38,-.12,-.02,.24,.76,.02,"ivory",.009)
     save("coping_corner" if corner else "coping_straight","terrain",.1)
-# Wet face points towards Blender -Y (Godot +Z)
-box(0,.005,0,1,.19,1,'foam')
-for i in range(5):
-    for j in range(5):
-        box((i-2)*.2,-.095,j*.2+.004,.192,.01,.192,'lagoon_deep' if j==4 else 'lagoon_mid')
-save('pool_lining','architecture',1,.2)
 (root/'reference/palette.json').write_text(json.dumps(palette,indent=2)+'\n')
-if '--' in sys.argv:
-    exec((root/'source/generators/preview.py').read_text())

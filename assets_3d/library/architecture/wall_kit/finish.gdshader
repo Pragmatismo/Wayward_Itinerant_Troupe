@@ -20,10 +20,16 @@ void fragment(){
 	}
 	if(face && pattern==4)col=mix(col,accent.rgb,step(.82,fract(p.x/.12))*.65);
 	if(face && pattern==5)col=mix(col,accent.rgb,(1.-smoothstep(.09,.14,length(fract(p/.12)-.5)))*.7);
-	if(face && pattern>=2 && p.y<.105)col=accent.rgb*.64;
+	if(face && pattern>=2 && pattern<=5 && p.y<.105)col=accent.rgb*.64;
 	if(face && pattern==3 && p.y<1.04)col=accent.rgb*(p.y<.095?.61:1.);
 	if(face && pattern==3 && abs(p.y-1.04)<.022)col=base.rgb*.78;
+	if(face && pattern==6){
+		vec2 tile=fract(p/.15);
+		vec2 edge=min(tile,1.-tile);
+		float grout=smoothstep(.012,.022+length(fwidth(p)),min(edge.x,edge.y));
+		col=mix(accent.rgb,base.rgb,grout);
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
-	ROUGHNESS=.84;
+	ROUGHNESS=pattern==6?.32:.84;
 }
