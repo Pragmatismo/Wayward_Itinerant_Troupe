@@ -1,0 +1,27 @@
+{
+  "id": "staff_chair",
+  "display_name": "Tubular chair \u00b7 upholstered seat",
+  "model": "staff_chair.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "seating",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    0.4787,
+    0.85108,
+    0.47113
+  ],
+  "colour": "669293",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "graphite",
+    "honey_veneer",
+    "quilt",
+    "rubber",
+    "steel"
+  ],
+  "triangles": 1192
+}

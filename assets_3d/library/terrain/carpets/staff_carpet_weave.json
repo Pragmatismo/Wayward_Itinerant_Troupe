@@ -1,0 +1,23 @@
+{
+  "id": "staff_carpet_weave",
+  "display_name": "Bedroom \u00b7 sage herringbone",
+  "model": "staff_carpet_weave.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "carpets",
+  "family": "staff_quarters",
+  "placement": "surface",
+  "dimensions_m": [
+    1.0,
+    0.1,
+    1.0
+  ],
+  "colour": "74897c",
+  "rotation_step": 90,
+  "connections": "square_1000",
+  "collision": "box",
+  "materials": [
+    "bedroom_weave"
+  ],
+  "triangles": 12
+}

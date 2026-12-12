@@ -28,3 +28,7 @@ Keep shapes recognisable at 30° elevation. Use warm plaster, coral caps, deep b
 Use a unique lowercase snake_case stem across categories. Pair stem.glb with stem.json. See [a working example](../library/architecture/wall_stucco_120.json). Preserve published IDs. Increment version when changing an existing asset. Introduce a new ID for incompatible geometry. Keep the category equal to the immediate folder name. dimensions_m records full X,Y,Z lengths. materials lists every embedded material by palette key. triangles is the indexed triangle count after export, at most 2000 per module. Export indexed triangles with float32 positions and a single mesh node. No textures in v1.
 
 Use one box for collisions, including the gaps in a fence and shallow grout. Offset by half the height down for floors, up for boundaries. This is a gameplay approximation. Each consuming game owns its physics and navigation.
+
+## Staff interiors
+
+The staff_quarters family adds reusable freestanding objects with a floor-centred pivot and native W/H/D metadata. Surfaces and wall modules retain the metre sockets. The open door frame uses jamb and lintel collisions. Original GLBs may contain embedded JPEG material maps and up to 20,000 triangles for furnished assemblies. The editor reads the canonical sidecars recursively, including the display name, footprint, dimensions and planning swatch. Stable IDs travel with maps.

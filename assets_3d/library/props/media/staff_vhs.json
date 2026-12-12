@@ -1,0 +1,27 @@
+{
+  "id": "staff_vhs",
+  "display_name": "VHS cassette \u00b7 handwritten label",
+  "model": "staff_vhs.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "media",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    0.187,
+    0.028,
+    0.104
+  ],
+  "colour": "58584f",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "chalk",
+    "charcoal",
+    "graphite",
+    "paper",
+    "screen"
+  ],
+  "triangles": 1000
+}

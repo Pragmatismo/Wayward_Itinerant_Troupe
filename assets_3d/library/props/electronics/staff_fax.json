@@ -1,0 +1,31 @@
+{
+  "id": "staff_fax",
+  "display_name": "Thermal fax with handset",
+  "model": "staff_fax.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "electronics",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    0.307,
+    0.23961,
+    0.2788
+  ],
+  "colour": "c7c3ad",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "charcoal",
+    "cream",
+    "graphite",
+    "green",
+    "paper",
+    "red",
+    "rubber",
+    "shell",
+    "warmgrey"
+  ],
+  "triangles": 5428
+}

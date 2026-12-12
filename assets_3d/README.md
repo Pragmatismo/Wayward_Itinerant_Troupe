@@ -21,3 +21,5 @@ Blender reference render of the same placement list. Colours and shadows will di
 Each module travels as a self-contained GLB with a JSON description. Copy just the pairs a game needs. No Godot-specific materials or scripts are required to see the art. Animations, characters, water, furnishings and game rules are outside this first kit.
 
 For a first contribution, read [the checklist](CONTRIBUTING.md) and [agent instructions](AGENTS.md). The source of truth is here. The test project's assets folder is a generated snapshot committed for immediate use.
+
+The [map editor](map_editor/README.md) now reads these modules and the staff-quarters collection. The expanded showroom contains 38 models. Staff quarters adds three patterned carpets, two interior wall finishes, an open door frame and seven furnishing and equipment models, including a dressed media desk.

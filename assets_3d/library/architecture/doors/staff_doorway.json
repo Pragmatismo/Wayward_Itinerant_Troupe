@@ -1,0 +1,24 @@
+{
+  "id": "staff_doorway",
+  "display_name": "Open doorway \u00b7 oak frame",
+  "model": "staff_doorway.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "doors",
+  "family": "staff_quarters",
+  "placement": "edge",
+  "dimensions_m": [
+    1.0,
+    2.65,
+    0.2
+  ],
+  "colour": "d19c68",
+  "rotation_step": 90,
+  "connections": "edge_200",
+  "collision": "doorway",
+  "materials": [
+    "chalk",
+    "honey_veneer"
+  ],
+  "triangles": 576
+}

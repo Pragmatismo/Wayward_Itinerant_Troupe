@@ -1,0 +1,26 @@
+{
+  "id": "staff_desk",
+  "display_name": "Laminate desk \u00b7 three drawers",
+  "model": "staff_desk.glb",
+  "version": 1,
+  "style": "wayward_stylised_01",
+  "category": "desks",
+  "family": "staff_quarters",
+  "placement": "object",
+  "dimensions_m": [
+    1.65,
+    0.747,
+    0.73
+  ],
+  "colour": "ad835d",
+  "rotation_step": 90,
+  "connections": "freestanding",
+  "collision": "box",
+  "materials": [
+    "graphite",
+    "honey_veneer",
+    "steel",
+    "warmgrey"
+  ],
+  "triangles": 2456
+}

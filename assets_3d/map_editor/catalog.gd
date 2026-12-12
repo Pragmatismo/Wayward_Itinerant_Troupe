@@ -1,0 +1,60 @@
+extends RefCounted
+## The editor runs beside the canonical asset library. Models are loaded once per ID.
+static var entries := {}
+static var meshes := {}
+static var swatches := {}
+static var fallback := {"Region":"62bdb0","Floor":"a6a89a","Wall":"d1be9f","Object":"a5a3e1"}
+static func read_library():
+	if not entries.is_empty(): return
+	scan(ProjectSettings.globalize_path("res://").path_join("../library").simplify_path())
+
+static func scan(folder: String):
+	var dir := DirAccess.open(folder)
+	if dir==null: return
+	for sub in dir.get_directories(): scan(folder.path_join(sub))
+	for file in dir.get_files():
+		if file.get_extension()!="json": continue
+		var spec: Variant=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+		if not spec is Dictionary or not spec.has("model") or not spec.has("placement"): continue
+		spec.path=folder.path_join(spec.model)
+		spec.title=spec.get("display_name",str(spec.id).capitalize())
+		spec.tint=spec.get("colour",legacy_tint(spec))
+		entries[spec.id]=spec
+
+static func legacy_tint(spec: Dictionary) -> String:
+	var colours={"grass":"8fba61","meadow":"79ab53","sand":"eac586","cement":"c4beb2","stone":"e4ceaa","lagoon":"51b7ce","lagoon_deep":"297da9","clay":"dc8965","cream":"ffe5bd","brick":"b85b43","ivory":"fff2d9","blush":"f9ba9e","cedar":"a96741"}
+	for mat in spec.materials:
+		if colours.has(mat): return colours[mat]
+	return "b7aa93"
+
+static func options(placement: String) -> Array:
+	var result := entries.keys().filter(func(k):return entries[k].placement==placement)
+	result.sort_custom(func(a,b):
+		var a_staff:bool=entries[a].has("family")
+		if a_staff!=entries[b].has("family"): return a_staff
+		return entries[a].title<entries[b].title)
+	return result
+
+static func mesh(id: String) -> Mesh:
+	if meshes.has(id): return meshes[id]
+	if not entries.has(id): return null
+	var gltf:=GLTFDocument.new()
+	var state:=GLTFState.new()
+	if gltf.append_from_file(entries[id].path,state)!=OK or state.get_meshes().is_empty(): return null
+	var imported: ImporterMesh=state.get_meshes()[0].mesh
+	meshes[id]=imported.get_mesh()
+	return meshes[id]
+
+static func tint(id: String) -> Color:
+	return Color(entries.get(id,{}).get("tint","a5ac9e"))
+
+static func tile_texture(id: String) -> Texture2D:
+	if swatches.has(id):return swatches[id]
+	var result:Texture2D
+	if id.begins_with("staff_carpet"):
+		var m:=mesh(id)
+		if m!=null:
+			var mat:=m.surface_get_material(0) as BaseMaterial3D
+			if mat: result=mat.albedo_texture
+	swatches[id]=result
+	return result

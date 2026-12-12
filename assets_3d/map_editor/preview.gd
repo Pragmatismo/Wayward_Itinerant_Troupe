@@ -1,5 +1,7 @@
 extends Node3D
 const Plan = preload("res://plan.gd")
+const Cat=preload("res://catalog.gd")
+var boundaries:=Node3D.new()
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
@@ -48,12 +50,11 @@ func person(f: Dictionary, at: Vector3, ink: Color):
 func build(doc: Dictionary, focus: Vector2, view_span: float):
 	centre=Vector3(focus.x,0,focus.y)
 	span=clampf(view_span,4,10000)
-	var bounds := Rect2(focus,Vector2.ZERO)
-	for f in doc.features:
-		bounds=bounds.merge(Plan.footprint(f))
+	var bounds := Plan.bounds(doc,focus)
 	bounds=bounds.grow(maxf(40,span))
 	block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
-	var layer_index := 0
+	add_child(boundaries)
+	draw_floor(doc.floor_tiles)
 	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
@@ -63,25 +64,17 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 			match kind:
 				"Wall":
 					var d := p[1]-p[0]
-					block(Vector3(d.length(),f.height,f.width),at+Vector3(d.x,f.height,d.y)/2,ink,-d.angle())
-				"Object": block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,ink)
+					render_wall(f,at,d,ink)
+				"Object":
+					var model:Mesh=Cat.mesh(f.get("model",""))
+					if model:
+						at.y=f.get("elevation",0)
+						instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
+						collision(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2)
+					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,ink)
 				"Person": person(f,at,ink)
 				"Portal": block(Vector3(.3,.04,.3),at,ink)
-				_:
-					var indices := Geometry2D.triangulate_polygon(p)
-					var poly := ImmediateMesh.new()
-					var m := StandardMaterial3D.new()
-					m.albedo_color=ink.darkened(.28)
-					m.cull_mode=BaseMaterial3D.CULL_DISABLED
-					poly.surface_begin(Mesh.PRIMITIVE_TRIANGLES,m)
-					for idx in indices:
-						poly.surface_set_normal(Vector3.UP)
-						poly.surface_add_vertex(Vector3(p[idx].x,.002+layer_index*.00003,p[idx].y))
-					poly.surface_end()
-					var node := MeshInstance3D.new()
-					node.mesh=poly
-					add_child(node)
-					layer_index+=1
+				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees=Vector3(-54,-35,0)
 	sun.light_energy=.8
@@ -147,3 +140,82 @@ func _physics_process(delta):
 	else:
 		centre+=v.rotated(Vector3.UP,deg_to_rad(spin))*span*.5*delta
 		refresh()
+
+func instance_mesh(mesh: Mesh,at: Vector3,dimensions: Vector3,yaw:=0.0):
+	var node:=MeshInstance3D.new()
+	node.mesh=mesh
+	node.transform=Transform3D(Basis(Vector3.UP,yaw).scaled_local(dimensions),at)
+	add_child(node)
+
+func collision(dims: Vector3,at: Vector3,yaw:=0.0):
+	var body:=StaticBody3D.new()
+	var col:=CollisionShape3D.new()
+	var shape:=BoxShape3D.new()
+	shape.size=dims
+	col.shape=shape
+	body.add_child(col)
+	body.position=at
+	body.rotation.y=yaw
+	add_child(body)
+
+func render_wall(f: Dictionary,at: Vector3,d: Vector2,ink: Color):
+	var id:String=f.get("wall_type","blank")
+	var model:=Cat.mesh(id)
+	var mid:=at+Vector3(d.x,0,d.y)/2
+	var yaw:=-d.angle()
+	var dims:=Vector3(d.length(),f.height,f.width)
+	if not model:
+		block(dims,mid+Vector3.UP*f.height/2,ink,yaw)
+		return
+	var spec:Dictionary=Cat.entries[id]
+	var native:Array=spec.dimensions_m
+	var scale_factors:=dims/Vector3(native[0],native[1],native[2])
+	instance_mesh(model,mid,scale_factors,yaw)
+	if spec.collision=="doorway":
+		var along:=Vector3(d.x,0,d.y).normalized()
+		for side in [-1,1]:
+			collision(Vector3(.07*dims.x,dims.y,dims.z),mid+along*.465*dims.x*side+Vector3.UP*dims.y/2,yaw)
+		var clearance:=2.12*scale_factors.y
+		collision(Vector3(dims.x,dims.y-clearance,dims.z),mid+Vector3.UP*(clearance+dims.y)/2,yaw)
+	else:collision(dims,mid+Vector3.UP*dims.y/2,yaw)
+
+func boundary(p: PackedVector2Array,colour: Color):
+	var mat:=StandardMaterial3D.new()
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color=Color(colour,.22)
+	var outline:=ImmediateMesh.new()
+	outline.surface_begin(Mesh.PRIMITIVE_TRIANGLES,mat)
+	for i in p.size():
+		var start:=Vector3(p[i].x,.012,p[i].y)
+		var end_point:=Vector3(p[(i+1)%p.size()].x,.012,p[(i+1)%p.size()].y)
+		for v in [start,end_point,end_point+Vector3.UP*1.8,start,end_point+Vector3.UP*1.8,start+Vector3.UP*1.8]:
+			outline.surface_add_vertex(v)
+	outline.surface_end()
+	var node:=MeshInstance3D.new()
+	node.mesh=outline
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	boundaries.add_child(node)
+
+func draw_floor(tiles: Dictionary):
+	var groups:={}
+	for key in tiles:
+		var id:String=tiles[key]
+		if not groups.has(id):groups[id]=[]
+		groups[id].append(Plan.cell_at(key))
+	for id in groups:
+		var model:=Cat.mesh(id)
+		if not model:
+			model=BoxMesh.new()
+			model.size=Vector3(1,.01,1)
+		var batch:=MultiMesh.new()
+		batch.transform_format=MultiMesh.TRANSFORM_3D
+		batch.mesh=model
+		batch.instance_count=groups[id].size()
+		for i in batch.instance_count:
+			var p:Vector2i=groups[id][i]
+			batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(p.x+.5,0,p.y+.5)))
+		var node:=MultiMeshInstance3D.new()
+		node.multimesh=batch
+		add_child(node)

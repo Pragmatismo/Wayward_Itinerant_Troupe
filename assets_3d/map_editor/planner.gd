@@ -3,12 +3,14 @@ const Plan = preload("res://plan.gd")
 const Canvas = preload("res://canvas.gd")
 const Brief = preload("res://brief.gd")
 const Preview = preload("res://preview.gd")
+const Cat=preload("res://catalog.gd")
 const HELP = {
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
-	"Floor":"Drag a rectangular patch, or click corners and press Enter.",
-	"Wall":"Click the two ends of a wall. Leave a gap for an opening.",
-	"Object":"Click to place an object footprint. Set its dimensions in Properties.",
+	"Floor":"Paint metre tiles. Fill within a region, a wall loop or an existing patch.",
+	"Wall":"Click two endpoints to draw. Brush across existing wall sections to replace them.",
+	"Object":"Click to place a placeholder. Drag its corners to resize.",
+	"Object library":"Choose a model and click to place it.",
 	"Person":"Click to place a 1.75 m scale figure.",
 	"Portal":"Click to place a portal. Enter its destination in Properties."
 }
@@ -16,6 +18,12 @@ var board := Canvas.new()
 var sheet := VBoxContainer.new()
 var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
+var list_title:=Label.new()
+var palette:=ItemList.new()
+var model_card:=preload("res://model_card.gd").new()
+var paint_tools:=HBoxContainer.new()
+var tab:="Region"
+var region_overlay:=CheckButton.new()
 var tools_row := HBoxContainer.new()
 var status := Label.new()
 var coords := Label.new()
@@ -76,6 +84,7 @@ func spacer(parent: Control):
 func _ready():
 	get_window().min_size=Vector2i(900,590)
 	get_tree().auto_accept_quit=false
+	Cat.read_library()
 	var theme_new := Theme.new()
 	theme_new.default_font_size=14
 	for cls in ["Button","OptionButton"]:
@@ -94,7 +103,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select"]+Plan.KINDS:
+	for tool in ["Select","Region","Floor","Wall","Object","Object library","Person","Portal"]:
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
@@ -117,11 +126,29 @@ func _ready():
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation",8)
 	margin.add_child(side)
-	label(side,"Map features",17)
+	list_title.add_theme_font_size_override("font_size",17)
+	side.add_child(list_title)
+	side.add_child(paint_tools)
+	var brush:=OptionButton.new()
+	for mode in ["Brush","Line","Fill"]:brush.add_item(mode)
+	paint_tools.add_child(brush)
+	brush.item_selected.connect(func(i):board.brush=brush.get_item_text(i))
+	var sizes:=OptionButton.new()
+	for size_m in [1,3,5]:sizes.add_item("%d × %d"%[size_m,size_m],size_m)
+	paint_tools.add_child(sizes)
+	sizes.item_selected.connect(func(i):board.brush_size=sizes.get_item_id(i))
+	palette.custom_minimum_size.y=220
+	palette.fixed_icon_size=Vector2i(26,26)
+	side.add_child(palette)
+	side.add_child(model_card)
+	palette.item_selected.connect(pick_style)
 	feature_list.custom_minimum_size.y=130
 	side.add_child(feature_list)
 	feature_list.item_selected.connect(func(i):
-		set_tool("Select")
+		board.cancel()
+		board.tool="Select"
+		board.filter_kind="Object" if tab=="Object library" else tab
+		notice("Drag to move or reshape. Click the tab again to place another.")
 		board.choose(feature_list.get_item_metadata(i)))
 	side.add_child(HSeparator.new())
 	label(side,"Properties",17)
@@ -155,6 +182,10 @@ func _ready():
 	button(preview_ui,"← Planning",close_preview)
 	button(preview_ui,"Orbit",func(): preview.walk(false))
 	button(preview_ui,"Walk",func(): preview.walk(true))
+	region_overlay.text="Regions"
+	region_overlay.button_pressed=true
+	preview_ui.add_child(region_overlay)
+	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
 	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Esc return")
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
@@ -164,14 +195,63 @@ func notice(value: String): status.text=value
 
 func set_tool(value: String):
 	board.cancel()
+	tab=value
 	board.tool=value
+	board.filter_kind=""
+	board.active=""
+	update_palette()
+	refresh()
 	for b in tools_row.get_children(): b.set_pressed_no_signal(b.text==value)
 	notice(HELP[value]+"    ·    MMB pan   /   Wheel zoom")
+	board.grab_focus()
+
+func update_palette():
+	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
+	paint_tools.visible=tab=="Floor"
+	palette.visible=placement!=""
+	model_card.visible=tab=="Object library"
+	if model_card.visible:model_card.display(board.library_id)
+	feature_list.visible=tab not in ["Floor","Wall"]
+	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Wall modules","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
+	palette.clear()
+	if placement=="":return
+	var ids:=Cat.options(placement)
+	if tab=="Wall": ids.push_front("blank")
+	if tab in ["Floor","Wall"]: ids.append("erase")
+	var chosen:String={"Wall":board.wall_id,"Floor":board.floor_id,"Object library":board.library_id}[tab]
+	for id in ids:
+		var spec:Dictionary=Cat.entries.get(id,{})
+		var title:String=spec.get("title","Eraser" if id=="erase" else "Blank wall")
+		var icon:Texture2D=Cat.tile_texture(id)
+		if not icon:
+			var swatch:=GradientTexture2D.new()
+			swatch.width=16
+			swatch.height=16
+			var grad:=Gradient.new()
+			var colour:=Cat.tint(id)
+			grad.colors=PackedColorArray([colour.lightened(.08),colour.darkened(.16)])
+			swatch.gradient=grad
+			icon=swatch
+		var i:=palette.add_item(title,icon)
+		palette.set_item_metadata(i,id)
+		if id==chosen:palette.select(i)
+
+func pick_style(i: int):
+	var id:String=palette.get_item_metadata(i)
+	board.cancel()
+	board.tool=tab
+	match tab:
+		"Wall":board.wall_id=id
+		"Floor":board.floor_id=id
+		"Object library":
+			board.library_id=id
+			model_card.display(id)
 	board.grab_focus()
 
 func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
 	board.doc=doc
+	board.site_cache.clear()
 	board.active=""
 	path=new_path
 	last=JSON.stringify(doc)
@@ -189,6 +269,7 @@ func changed():
 		future.clear()
 		last=current
 	update_title()
+	if tab=="Floor":refresh()
 	board.queue_redraw()
 
 func update_title():
@@ -220,6 +301,11 @@ func refresh():
 	update_title()
 	feature_list.clear()
 	for f in board.doc.features:
+		var kind:String="Object" if tab=="Object library" else tab
+		if tab=="Select":kind=board.item().get("kind","")
+		if f.kind!=kind:continue
+		if tab=="Object library" and not f.has("model"):continue
+		if tab=="Object" and f.has("model"):continue
 		var i := feature_list.add_item("%s   ·   %s"%[f.name,f.kind])
 		feature_list.set_item_metadata(i,f.id)
 		if f.id==board.active:
@@ -230,12 +316,14 @@ func refresh():
 		c.queue_free()
 	var f := board.item()
 	if f.is_empty():
-		label(property_box,"Select a feature to edit it.")
+		if tab=="Floor":label(property_box,"%d painted tiles"%board.doc.floor_tiles.size())
+		elif tab=="Wall":label(property_box,"One module per metre of wall.")
+		else:label(property_box,"Select a feature to edit it.")
 		return
-	for key in ["name","width","depth","height","asset","target_map","target_point","notes"]:
-		if not f.has(key): continue
+	for key in ["name","width","depth","height","elevation","target_map","target_point","notes"]:
+		if not f.has(key) or (f.has("model") and key in ["width","depth","height"]): continue
 		var title: String={"asset":"Requested asset","target_map":"Destination map","target_point":"Destination point"}.get(key,key.capitalize())
-		if key in ["width","depth","height"]: title+=" (m)"
+		if key in ["width","depth","height","elevation"]: title+=" (m)"
 		label(property_box,title,12)
 		var input := LineEdit.new()
 		input.text=str(f[key])
@@ -247,7 +335,38 @@ func refresh():
 	if f.kind in ["Region","Floor"]:
 		label(property_box,"Area   %.2f m²"%Plan.area(pts))
 	if f.kind=="Region":
-		button(property_box,"Create matching floor",func(): board.add_feature("Floor",Plan.points(f)))
+		var picker:=ColorPickerButton.new()
+		picker.color=Color(f.get("colour",Plan.REGION_PALETTE[0]))
+		picker.edit_alpha=false
+		picker.text="Region colour"
+		property_box.add_child(picker)
+		picker.color_changed.connect(func(c):f.colour=c.to_html(false); board.queue_redraw())
+		picker.popup_closed.connect(changed)
+	if f.kind=="Object":
+		if f.has("model"):
+			label(property_box,"Library model   ·   %d°"%int(f.get("rotation",0)))
+			button(property_box,"Rotate 90°",func():
+				f.rotation=(int(f.get("rotation",0))+90)%360
+				var w:float=f.width
+				f.width=f.depth
+				f.depth=w
+				changed()
+				refresh())
+		else:
+			label(property_box,"Requested asset · awaiting model",12)
+			var models:=OptionButton.new()
+			models.fit_to_longest_item=false
+			for id in Cat.options("object"):
+				models.add_item(Cat.entries[id].title)
+				models.set_item_metadata(models.item_count-1,id)
+			property_box.add_child(models)
+			if models.item_count:
+				button(property_box,"Replace with model",func():
+					var original_name:String=f.name
+					board.bind_model(f,models.get_item_metadata(models.selected))
+					f.name=original_name
+					changed()
+					refresh())
 	if f.kind=="Wall":
 		label(property_box,"Length   %.2f m"%pts[0].distance_to(pts[1]))
 	var vertex_row := HBoxContainer.new()
@@ -291,8 +410,8 @@ func coordinate_field(parent: Control, axis: String, value: float) -> LineEdit:
 func commit_field(f: Dictionary,key: String,input: LineEdit):
 	if f!=board.item(): return
 	var value: Variant=input.text.strip_edges()
-	if key in ["width","depth","height"]:
-		if not value.is_valid_float() or not is_finite(value.to_float()) or value.to_float()<=0 or value.to_float()>10000:
+	if key in ["width","depth","height","elevation"]:
+		if not value.is_valid_float() or not is_finite(value.to_float()) or (key!="elevation" and value.to_float()<=0) or absf(value.to_float())>10000:
 			input.text=str(f[key])
 			notice("Enter a dimension greater than zero and at most 10,000 m.")
 			return
@@ -359,10 +478,14 @@ func load_map(source: String):
 		return
 	var parser := JSON.new()
 	if parser.parse(file.get_as_text())!=OK or not Plan.valid(parser.data):
-		notice("Could not open this file as a version 1 Wayward map.")
+		notice("Could not open this file as a Wayward map.")
 		return
-	start_doc(parser.data,source)
-	notice("Opened "+source.get_file())
+	var upgraded:=Plan.upgrade(parser.data)
+	if upgraded.is_empty():
+		notice("This legacy floor is too large to convert safely in one pass.")
+		return
+	start_doc(upgraded,source)
+	notice("Opened "+source.get_file()+(" · legacy floors converted to metre tiles" if parser.data.version==1 else ""))
 
 func write_file(target: String, content: String) -> bool:
 	var temp := target+"."+Plan.uid()+".tmp"
@@ -396,6 +519,7 @@ func open_preview():
 	var f := board.item()
 	if f.get("kind","") in ["Person","Portal"]: focus=Plan.points(f)[0]
 	preview.build(board.doc,focus,board.size.y/board.zoom)
+	preview.boundaries.visible=region_overlay.button_pressed
 	sheet.hide()
 	preview_ui.show()
 
