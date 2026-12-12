@@ -1,17 +1,19 @@
 extends RefCounted
 
-static func build(parts:Array)->ArrayMesh:
+static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	var batches:={}
 	for part in parts:
 		var colour:String=part[1]
 		var roughness:float=part[9] if part.size()>9 else .72
-		var batch_key:=colour+str(roughness)
+		var printed:bool=part[0] in ["print","floor_print"]
+		var batch_key:=colour+str(roughness)+str(printed)
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 			var mat:=StandardMaterial3D.new()
 			mat.albedo_color=Color(colour)
 			mat.roughness=roughness
+			if printed:mat.albedo_texture=texture
 			if colour=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43
@@ -23,7 +25,16 @@ static func build(parts:Array)->ArrayMesh:
 			batches[batch_key]=builder
 		var shape:Mesh
 		var dims:=Vector3(part[5],part[6],part[7])
+		var tilt:float=deg_to_rad(part[10]) if part.size()>10 else 0.0
+		var pitch:=0.0
 		match part[0]:
+			"floor_print","print":
+				var quad:=QuadMesh.new()
+				quad.size=Vector2.ONE
+				shape=quad
+				if part[0]=="floor_print":
+					dims=Vector3(dims.x,dims.z,1)
+					pitch=-PI/2
 			"padded":
 				shape=cushion(dims)
 				dims=Vector3.ONE
@@ -44,7 +55,7 @@ static func build(parts:Array)->ArrayMesh:
 				var box:=BoxMesh.new()
 				box.size=Vector3.ONE
 				shape=box
-		var basis:=Basis(Vector3.UP,deg_to_rad(part[8])).scaled_local(dims)
+		var basis:=(Basis(Vector3.UP,deg_to_rad(part[8]))*Basis(Vector3.BACK,tilt)*Basis(Vector3.RIGHT,pitch)).scaled_local(dims)
 		batches[batch_key].append_from(shape,0,Transform3D(basis,Vector3(part[2],part[3],part[4])))
 	var mesh:=ArrayMesh.new()
 	for builder in batches.values():builder.commit(mesh)

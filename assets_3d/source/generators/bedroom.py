@@ -1,16 +1,10 @@
 """Metre-scale furniture recipes. Positions are X, base height, Z (+Z faces room)."""
-import json
-import base64
-import io
 import math
-from PIL import Image, ImageDraw
-from pathlib import Path
 from itertools import product
-root=Path(__file__).resolve().parents[2]/'library'
+from kit_recipe import asset, part, parts
 oak='aa784e'; dark='383c40'; metal='a3aba8'; paper='e9dfc5'; teal='587d80'; red='af6959'; gold='cba667'
-parts=[]
-def part(x,y,z,w,h,d,c,shape='box',yaw=0):
-    parts.append([shape,c,*[round(n,5) for n in (x,y+h/2,z,w,h,d,yaw)]])
+
+
 def legs(w,d,h,c):
     for x,z in product([-.5,.5],repeat=2):part(x*w,0,z*d,.032,h,.032,c,'round')
 def book(x,y,z,w,h,d,c):
@@ -21,54 +15,6 @@ def junk(y,z=0):
     book(-.10,y,z,.17,.04,.12,teal)
     part(.10,y,z,.07,.18,.07,red,'round')
     part(.1,y+.18,z,.035,.027,.035,paper,'round')
-def thumbnail(recipe):
-    """Orthographic icon of the default state, using the same authored primitives."""
-    faces=[]
-    for shape,c,x,y,z,w,h,d,yaw,*_ in recipe:
-        a=math.radians(yaw)
-        def point(i,j,k):
-            xx=x+i*w*math.cos(a)+k*d*math.sin(a)
-            zz=z-i*w*math.sin(a)+k*d*math.cos(a)
-            yy=y+j*h
-            return (xx*.84-zz*.54,-yy*.9+(xx*.54+zz*.84)*.43,xx*.54+zz*.84+yy*.48)
-        if shape in ['box','padded']:
-            rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
-        else:
-            rings=[]
-            for level in (range(7) if shape=='ball' else [0,6]):
-                angle=math.pi*level/6
-                radius=.5*math.sin(angle) if shape=='ball' else .5
-                rings.append([point(radius*math.cos(i*math.tau/12),-.5*math.cos(angle),radius*math.sin(i*math.tau/12)) for i in range(12)])
-        rgb=bytes.fromhex(c)
-        def face(vertices,light):
-            faces.append((sum(v[2] for v in vertices)/len(vertices),vertices,tuple(min(255,int(n*light)) for n in rgb)))
-        face(rings[-1],1.10)
-        for bottom,top in zip(rings,rings[1:]):
-            for i in range(len(top)):
-                face([bottom[i-1],bottom[i],top[i],top[i-1]],.76+.17*math.cos(i*math.tau/len(top)))
-    pts=[p for _,poly,_ in faces for p in poly]
-    xs,ys=zip(*[(p[0],p[1]) for p in pts])
-    scale=112/max(max(xs)-min(xs),max(ys)-min(ys))
-    image=Image.new('RGBA',(128,128))
-    draw=ImageDraw.Draw(image)
-    for _,poly,col in sorted(faces,key=lambda f:f[0]):
-        draw.polygon([(64+(x-(max(xs)+min(xs))/2)*scale,64+(y-(max(ys)+min(ys))/2)*scale) for x,y,_ in poly],fill=col)
-    out=io.BytesIO()
-    image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
-    return base64.b64encode(out.getvalue()).decode()
-
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object'):
-    folder=root/category
-    folder.mkdir(parents=True,exist_ok=True)
-    data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
-    for variant in variants:
-        data['variants'][variant]={}
-        for state in states:
-            parts.clear()
-            make(variant,state)
-            data['variants'][variant][state]=parts.copy()
-    data['icons']={v:thumbnail(next(iter(states.values()))) for v,states in data['variants'].items()}
-    (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')
 def wardrobe(v,s):
     for x in [-.56,.56]:part(x,0,0,.035,1.94,.54,oak)
     for y in [0,.31,1.65,1.91]:part(0,y,0,1.12,.03,.54,oak)

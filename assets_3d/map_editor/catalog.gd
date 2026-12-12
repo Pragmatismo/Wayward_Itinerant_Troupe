@@ -11,6 +11,7 @@ static func read_library():
 
 	for title in WallKit.GROUPS["Wall items"]:
 		var id:String=WallKit.ITEMS[title][0]
+		if entries.has(id):continue
 		var category:="decor/artwork" if "print" in id else "furniture/storage"
 		entries[id]={"id":id,"title":title,"category":category,"placement":"wall","tags":["indoor","wall", "poster" if "print" in id else "storage"]}
 
@@ -79,7 +80,7 @@ static func mesh(id: String) -> Mesh:
 	var keys:=id.split("|")
 	if keys.size()==3:
 		var parts:Array=entries[keys[0]].variants[keys[1]][keys[2]]
-		meshes[id]=preload("res://kit_mesh.gd").build(parts)
+		meshes[id]=preload("res://kit_mesh.gd").build(parts,kit_texture(keys[0]))
 		return meshes[id]
 	if not entries.has(id): return null
 	if entries[id].has("variants"):return mesh(appearance({"model":id}))
@@ -106,10 +107,24 @@ static func mesh(id: String) -> Mesh:
 static func tint(id: String) -> Color:
 	return Color(entries.get(id,{}).get("tint","a5ac9e"))
 
+static var kit_textures:={}
+static func kit_texture(id:String)->Texture2D:
+	if not entries[id].has("texture"):return null
+	if not kit_textures.has(id):
+		var image:=Image.new()
+		var data:=Marshalls.base64_to_raw(entries[id].texture)
+		var err:=image.load_png_from_buffer(data) if data[0]==137 else image.load_jpg_from_buffer(data)
+		if err!=OK:return null
+		image.generate_mipmaps()
+		kit_textures[id]=ImageTexture.create_from_image(image)
+	return kit_textures[id]
+
 static func tile_texture(id: String) -> Texture2D:
 	if swatches.has(id):return swatches[id]
 	var result:Texture2D
-	if id.begins_with("staff_carpet"):
+	if entries.has(id) and entries[id].get("placement")=="surface" and entries[id].has("texture"):
+		result=kit_texture(id)
+	elif id.begins_with("staff_carpet"):
 		var m:=mesh(id)
 		if m!=null:
 			var mat:=m.surface_get_material(0) as BaseMaterial3D

@@ -52,3 +52,9 @@ Each new object has a stable model ID. Version 3 placements may also store a var
 Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. Legacy GLB assets still load through the same catalogue.
 
 The category menu includes descendants. Use the adjacent grid/list and S/M/L controls to browse thumbnails. Wall-mounted items appear in All placements and the Wall Items shortcut. Choosing one arms wall placement.
+
+### Boiler room
+
+Search `#boiler-room` in Object library for the plant equipment, pipe modules, panels and signs. Wall-mounted pieces also appear in the Wall Items palette. Use Floors → Plant-room aggregate screed and Wall → Finishes → Service blockwork or Plant-room painted dado for the room itself.
+
+Horizontal pipe runs, tees and valves share a centreline 0.08 m above the fitting base and 0.105 m out from the wall. Set their **Base** values equal and abut their ends using **Along**. For example, a 1 m straight at 2 m meets a 0.5 m straight at 2.75 m. Pipe risers are 1 m tall. The elbow and return elbow turn up on opposite ends.
