@@ -123,6 +123,40 @@ void fragment(){
 		if(abs(p.y-1.04)<.032)col=accent.rgb*.74;
 		if(abs(p.y-1.062)<.008)col=base.rgb*.75;
 	}
+	// Tongue-and-groove panelling with a profiled rail and skirting.
+	if(face && pattern==18 && p.y<1.09){
+		float groove=abs(fract(p.x/.106)-.5);
+		float seam=1.-smoothstep(.012,.047+fwidth(p.x)*3.,groove);
+		col=accent.rgb*(1.-.34*seam);
+		if(p.y<.104 || p.y>1.015)col=accent.rgb*.92;
+		if(abs(p.y-.105)<.011 || abs(p.y-1.021)<.009)col=accent.rgb*.66;
+		if(abs(p.y-1.075)<.009)col=accent.rgb;
+	}
+	if(face && pattern>=19 && pattern<=21){
+		float fade=1.-smoothstep(.024,.10,length(fwidth(p)));
+		float motif=0.;
+		if(pattern==19){
+			float u=abs(fract(p.x/.18)-.5);
+			motif=.44*(1.-smoothstep(.12,.14,u))+.56*(1.-smoothstep(.01,.034,abs(u-.18)));
+		}
+		if(pattern==20){
+			vec2 q=p/vec2(.22,.27);
+			q.x+=.5*mod(floor(q.y),2.);
+			vec2 sprig=fract(q)-.5;
+			float stalk=abs(sprig.x)+max(abs(sprig.y)-.21,0.);
+			sprig.y+=.05*sign(sprig.x);
+			vec2 leaf=vec2(abs(sprig.x)-.09,abs(sprig.y)-.10);
+			float blade=length(vec2(leaf.x+leaf.y,2.35*(leaf.x-leaf.y)));
+			motif=max(1.-smoothstep(.006,.019,stalk),1.-smoothstep(.138,.16,blade));
+		}
+		if(pattern==21){
+			vec2 cell=abs(fract(p/vec2(.24,.31))-.5);
+			float diamond=abs(cell.x+cell.y-.5);
+			motif=max(1.-smoothstep(.006,.022,diamond),1.-smoothstep(.042,.061,length(cell)));
+		}
+		col=mix(base.rgb,accent.rgb,motif*fade*.78);
+		if(p.y<.107)col=vec3(.79,.75,.68);
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
 	ROUGHNESS=pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);

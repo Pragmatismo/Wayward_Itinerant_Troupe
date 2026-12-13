@@ -57,7 +57,16 @@ static func flood(doc: Dictionary,start: Vector2i) -> Dictionary:
 			if queue.size()>LIMIT:return {}
 	return seen
 
-static func apply_tiles(doc: Dictionary,cells: Dictionary,material: String):
+# Sparse clockwise quarter turns keep material IDs and flood-fill boundaries independent.
+static func apply_tiles(doc:Dictionary,cells:Dictionary,material:String,turns:=0):
+	var angles:Dictionary=doc.get("floor_turns",{})
 	for key in cells:
-		if material=="erase":doc.floor_tiles.erase(key)
-		else:doc.floor_tiles[key]=material
+		if material=="erase":
+			doc.floor_tiles.erase(key)
+			angles.erase(key)
+		else:
+			doc.floor_tiles[key]=material
+			if turns==0:angles.erase(key)
+			else:angles[key]=turns
+	if angles.is_empty():doc.erase("floor_turns")
+	else:doc.floor_turns=angles

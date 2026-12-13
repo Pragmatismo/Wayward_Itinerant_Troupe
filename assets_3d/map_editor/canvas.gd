@@ -20,6 +20,7 @@ var floor_stroke := false
 var floor_start := Vector2i.ZERO
 var last_cell := Vector2i.ZERO
 var pending_tiles := {}
+var floor_turns:=0
 var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
@@ -232,7 +233,7 @@ func _gui_input(e):
 			return
 		if e.button_index==MOUSE_BUTTON_LEFT and floor_stroke:
 			floor_stroke=false
-			Paint.apply_tiles(doc,pending_tiles,floor_id)
+			Paint.apply_tiles(doc,pending_tiles,floor_id,floor_turns)
 			pending_tiles={}
 			edited.emit()
 			queue_redraw()
@@ -266,11 +267,18 @@ func _gui_input(e):
 				"Floor":
 					floor_start=Vector2i(raw.floor())
 					last_cell=floor_start
-					if brush=="Fill":
+					if brush=="Rotate":
+						var key:=Plan.cell_key(floor_start)
+						if doc.floor_tiles.has(key):
+							var turns:=int(doc.get("floor_turns",{}).get(key,0))
+							Paint.apply_tiles(doc,{key:true},doc.floor_tiles[key],(turns+1)%4)
+							edited.emit()
+							queue_redraw()
+					elif brush=="Fill":
 						var cells:=Paint.flood(doc,floor_start)
 						if cells.is_empty(): message.emit("Fill needs a region, a closed wall loop or a connected painted area (up to 65,536 tiles).")
 						else:
-							Paint.apply_tiles(doc,cells,floor_id)
+							Paint.apply_tiles(doc,cells,floor_id,floor_turns)
 							edited.emit()
 					else:
 						floor_stroke=true
@@ -379,7 +387,7 @@ func _draw():
 	for f in ordered(): draw_feature(f)
 	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
 		var under:=world(get_local_mouse_position()).floor()
-		var width:=1 if brush=="Fill" else brush_size
+		var width:=1 if brush in ["Fill","Rotate"] else brush_size
 		var brush_rect:=Rect2(screen(under-Vector2.ONE*floori(width/2.0)),Vector2.ONE*width*zoom)
 		draw_rect(brush_rect,Color("#fff0bf"),false,1.5)
 	if not draft.is_empty():
@@ -490,7 +498,11 @@ func tile(key: String,id: String,low: Vector2,high: Vector2):
 	var r:=Rect2(screen(p),Vector2.ONE*zoom)
 	var texture:=Cat.tile_texture(id)
 	if detail==0:draw_rect(r,Color("#506069"),false,1)
-	elif texture:draw_texture_rect(texture,r,false)
+	elif texture:
+		var turns:int=floor_turns if pending_tiles.has(key) else doc.get("floor_turns",{}).get(key,0)
+		draw_set_transform(r.get_center(),turns*PI/2)
+		draw_texture_rect(texture,Rect2(-r.size/2,r.size),false)
+		draw_set_transform(Vector2.ZERO)
 	else:draw_rect(r,Cat.tint(id).darkened(.12))
 
 func rect_corners(r: Rect2) -> PackedVector2Array:

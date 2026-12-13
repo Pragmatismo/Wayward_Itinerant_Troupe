@@ -2,6 +2,15 @@ extends RefCounted
 
 const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6}
 const STYLES={
+	"Mint and white wainscot":["bfdac9","f1eadb",17],
+	"Powder blue wainscot":["b4d1e2","eeece2",18],
+	"Blush and ivory wainscot":["eac6bc","f4e9d7",18],
+	"Lilac and white wainscot":["d0c7df","efede7",17],
+	"White coastal panelling":["eeeae0","d6e5df",18],
+	"Pearl stripe wallpaper":["f2ebdb","cfbea4",19],
+	"Willow sprig wallpaper":["dde6ce","779976",20],
+	"Blue lattice wallpaper":["d6e4e7","7699ad",21],
+	"Peach sprig wallpaper":["edd5c1","bb786c",20],
 	"Coastal limestone":["d6c4a6","9c886f",12],
 	"Apricot stucco":["dc9c7b","eedab2",13],
 	"Fluted facade":["d4cbb6","49716c",14],

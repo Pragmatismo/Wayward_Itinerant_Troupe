@@ -85,6 +85,10 @@ static func valid(doc: Variant) -> bool:
 		if not key is String or not doc.floor_tiles[key] is String: return false
 		var pair:PackedStringArray=key.split(",")
 		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
+	var turns=doc.get("floor_turns",{})
+	if not turns is Dictionary:return false
+	for key in turns:
+		if not doc.floor_tiles.has(key) or not number(turns[key]) or turns[key]!=int(turns[key]) or turns[key]<0 or turns[key]>3:return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:

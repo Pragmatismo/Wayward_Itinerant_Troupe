@@ -59,7 +59,7 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	bounds=bounds.grow(maxf(40,span))
 	block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
 	add_child(boundaries)
-	draw_floor(doc.floor_tiles)
+	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}))
 	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
@@ -294,12 +294,12 @@ func boundary(p: PackedVector2Array,colour: Color):
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boundaries.add_child(node)
 
-func draw_floor(tiles: Dictionary):
+func draw_floor(tiles:Dictionary,turns:Dictionary):
 	var groups:={}
 	for key in tiles:
 		var id:String=tiles[key]
 		if not groups.has(id):groups[id]=[]
-		groups[id].append(Plan.cell_at(key))
+		groups[id].append(key)
 	for id in groups:
 		var model:=Cat.mesh(id)
 		if not model or detail==0:
@@ -310,8 +310,10 @@ func draw_floor(tiles: Dictionary):
 		batch.mesh=model
 		batch.instance_count=groups[id].size()
 		for i in batch.instance_count:
-			var p:Vector2i=groups[id][i]
-			batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(p.x+.5,0,p.y+.5)))
+			var key:String=groups[id][i]
+			var p:=Plan.cell_at(key)
+			var basis:=Basis(Vector3.UP,-int(turns.get(key,0))*PI/2)
+			batch.set_instance_transform(i,Transform3D(basis,Vector3(p.x+.5,0,p.y+.5)))
 		var node:=MultiMeshInstance3D.new()
 		node.multimesh=batch
 		add_child(node)
