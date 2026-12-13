@@ -364,7 +364,7 @@ func update_palette():
 	browser.mounts.visible=not browser.wall_only
 	if browser.visible:browser.populate()
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
-		browser.choose([Walls.ITEMS[board.wall_id][0],"Default"])
+		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
 	if tab=="Object library" and Cat.entries.get(board.library_id,{}).get("placement")=="wall":
 		board.tool="Wall"
 		board.wall_id=Cat.entries[board.library_id].title
