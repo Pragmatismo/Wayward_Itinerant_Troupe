@@ -15,6 +15,11 @@ const STYLES={
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const ITEMS={
+	"Walk-in freezer door":["freezer_door",1.30,2.22,0],
+	"Pots and pans rack":["pots_rail",1.19,.59,1.27],
+	"Hand washing sign":["wash_hands",.35,.25,1.48],
+	"Wet floor sign":["wet_floor",.35,.25,1.48],
+	"Oven gloves sign":["oven_gloves",.35,.25,1.48],
 	"Hotel entrance pane":["hotel_front_pane",1.2,2.22,0],
 	"Hotel entrance bay":["hotel_front_bay",2.4,2.22,0],
 	"Garden casement":["hotel_garden_window",1.6,1.44,.78],
@@ -46,4 +51,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door","Walk-in freezer door"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning","Pots and pans rack","Hand washing sign","Wet floor sign","Oven gloves sign"]}
