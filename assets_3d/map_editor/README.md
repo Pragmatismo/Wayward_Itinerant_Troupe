@@ -14,6 +14,8 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 | Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
 | Select | Click to select and drag any feature. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
 
+On **Floor**, press **R** or click the angle button to turn the brush clockwise by 90°. The icon previews the direction for Brush, Line and Fill. Choose **Rotate** from the brush menu to turn an existing tile with each click. Fill follows connected tiles of the same material regardless of direction and applies the brush angle throughout. Maps without rotation data open at 0°.
+
 The sidebar follows the selected tab. Select a placed item from the list to edit it, then click the tab or palette again to continue placing. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
 Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.

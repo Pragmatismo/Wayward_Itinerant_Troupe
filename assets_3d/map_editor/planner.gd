@@ -7,7 +7,7 @@ const Cat=preload("res://catalog.gd")
 const HELP = {
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
-	"Floor":"Paint metre tiles. Fill within a region, a wall loop or an existing patch.",
+	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
 	"Wall":"Choose a height and click two endpoints. Use the wall tabs to finish or furnish the run.",
 	"Object":"Click to place a placeholder. Drag its corners to resize.",
 	"Object library":"Choose a model and click to place it.",
@@ -32,6 +32,7 @@ var wall_tabs:=VBoxContainer.new()
 var hook_state:=CheckButton.new()
 var wall_brush:=VBoxContainer.new()
 var paint_tools:=HBoxContainer.new()
+var turn_button:=Button.new()
 var tab:="Region"
 var lighting_controls:Array[OptionButton]=[]
 var region_overlay:=CheckButton.new()
@@ -189,15 +190,24 @@ func _ready():
 	faces.item_selected.connect(func(i):board.paint_side=faces.get_item_text(i))
 	side.add_child(paint_tools)
 	var brush:=OptionButton.new()
-	for mode in ["Brush","Line","Fill"]:brush.add_item(mode)
+	for mode in ["Brush","Line","Fill","Rotate"]:brush.add_item(mode)
 	paint_tools.add_child(brush)
-	brush.item_selected.connect(func(i):board.brush=brush.get_item_text(i))
+
 	var sizes:=OptionButton.new()
 	for size_m in [1,3,5]:sizes.add_item("%d × %d"%[size_m,size_m],size_m)
 	paint_tools.add_child(sizes)
 	sizes.item_selected.connect(func(i):board.brush_size=sizes.get_item_id(i))
 	palette.custom_minimum_size.y=220
 	palette.fixed_icon_size=Vector2i(26,26)
+	paint_tools.add_child(turn_button)
+	turn_button.tooltip_text="Rotate floor brush clockwise (R)"
+	turn_button.pressed.connect(rotate_floor)
+	brush.item_selected.connect(func(i):
+		board.cancel()
+		board.brush=brush.get_item_text(i)
+		sizes.disabled=board.brush in ["Fill","Rotate"]
+		update_floor_button()
+		notice("Click a painted tile to turn it 90° clockwise." if board.brush=="Rotate" else "Press R to rotate the floor brush."))
 	side.add_child(palette)
 	side.add_child(browser)
 	browser.picked.connect(func(id,v,state):
@@ -318,6 +328,27 @@ func wall_tab(mode:String):
 	update_palette()
 	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size.","Doors":"Click an existing wall to insert a door.","Windows":"Click an existing wall to insert a window.","Wall items":"Click a wall face in 3D edit to set mounting height."}[mode])
 
+func rotate_floor():
+	if turn_button.disabled:return
+	board.floor_turns=(board.floor_turns+1)%4
+	update_floor_button()
+	board.queue_redraw()
+	edit_view.queue_redraw()
+
+func update_floor_button():
+	turn_button.disabled=board.floor_id=="erase" or board.brush=="Rotate"
+	turn_button.text="↻ %d°"%(90*board.floor_turns)
+	turn_button.icon=null
+	if turn_button.disabled:return
+	var texture:=Cat.tile_texture(board.floor_id)
+	if texture:
+		var image:=texture.get_image()
+		if image.is_compressed() and image.decompress()!=OK:return
+		image.clear_mipmaps()
+		image.resize(26,26,Image.INTERPOLATE_LANCZOS)
+		for i in board.floor_turns:image.rotate_90(CLOCKWISE)
+		turn_button.icon=ImageTexture.create_from_image(image)
+
 func update_palette():
 	hook_state.visible=false
 	wall_tabs.visible=tab=="Wall"
@@ -327,6 +358,7 @@ func update_palette():
 			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)
 	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
 	paint_tools.visible=tab=="Floor"
+	if tab=="Floor":update_floor_button()
 	browser.wall_only=tab=="Wall" and board.wall_mode=="Wall items"
 	browser.visible=tab=="Object library" or browser.wall_only
 	browser.mounts.visible=not browser.wall_only
@@ -377,7 +409,9 @@ func pick_style(i: int):
 		"Wall":
 			board.wall_id=id
 			hook_state.visible=id=="Coat hooks"
-		"Floor":board.floor_id=id
+		"Floor":
+			board.floor_id=id
+			update_floor_button()
 		"Object library":
 			board.library_id=id
 			model_card.display(id)
@@ -851,6 +885,7 @@ func _input(e):
 			KEY_O: request_open()
 			KEY_N: request_new()
 	elif editing: return
+	elif not ctrl and e.keycode==KEY_R and board.tool=="Floor":rotate_floor()
 	elif ctrl and e.keycode==KEY_Z:
 		if e.shift_pressed: redo()
 		else: undo()
