@@ -65,12 +65,78 @@ func run():
 	var pixel:Vector2=app.edit_view.project(Vector2(7,.1),1.7)
 	app.edit_view.aim(pixel,true)
 	check(b.pointer_wall==b.doc.features[0].id and absf(b.pointer_height-1.7)<.02 and b.pointer_side=="A","Pick wall face and mounting height in 3D edit")
+	# Exercise old-map precision, picking, keyboard edits and cancellable pointer motion.
+	var host:Dictionary=b.doc.features[0]
+	var shelf:Dictionary=host.inserts[4]
+	shelf.y=1.19980514526367
+	var map_path:="user://wall-position-"+Plan.uid()+".map"
+	var file:=FileAccess.open(map_path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(b.doc))
+	file.close()
+	app.load_map(map_path)
+	host=b.doc.features[0]
+	shelf=host.inserts[4]
+	check(shelf.y==1.2,"Load long fitting coordinates at millimetre precision")
+	app.set_tool("Select")
+	await process_frame
+	await process_frame
+	var other_face:=shelf.duplicate()
+	other_face.id=Plan.uid()
+	other_face.side="B"
+	host.inserts.append(other_face)
+	for fixture in [shelf,other_face]:
+		var frame:=W.fitting_transform(host,fixture)
+		var face_target:Vector3=frame*W.fitting_box(host,fixture).get_center()
+		check(b.pick_fitting(face_target+frame.basis.z,-frame.basis.z) and b.fitting_id==fixture.id,"Pick nearest fitting on face "+fixture.side)
+	host.inserts.erase(other_face)
+	var tr:=W.fitting_transform(host,shelf)
+	var centre:Vector3=tr*W.fitting_box(host,shelf).get_center()
+	var click:=InputEventMouseButton.new()
+	click.position=app.edit_view.scene.camera.unproject_position(centre)
+	click.button_index=MOUSE_BUTTON_LEFT
+	click.pressed=true
+	app.edit_view._gui_input(click)
+	check(b.fitting_id==shelf.id and app.fitting_buttons[shelf.id].button_pressed,"Scene click selects and reveals the mounted shelf")
+	var heading:Control=app.fitting_buttons[shelf.id].get_parent()
+	var fields=heading.get_parent().get_child(heading.get_index()+1)
+	var along:LineEdit=fields.get_child(1)
+	var base:LineEdit=fields.get_child(3)
+	along.text=str(shelf.u)
+	base.text="1.34567891"
+	base.text_submitted.emit(base.text)
+	check(shelf.y==1.346,"Return commits rounded Along and Base")
+	var motion:=InputEventMouseMotion.new()
+	motion.relative=Vector2(3,-8)
+	app.begin_position(host,shelf)
+	app.position_input(motion)
+	var ghost_height:float=b.fitting_preview.y
+	check(ghost_height>shelf.y,"Moving previews a new height")
+	click.button_index=MOUSE_BUTTON_RIGHT
+	app.position_input(click)
+	check(shelf.y==1.346 and app.moving.is_empty(),"Right click discards preview")
+	app.begin_position(host,shelf)
+	app.position_input(motion)
+	click.button_index=MOUSE_BUTTON_LEFT
+	app.position_input(click)
+	check(shelf.y==ghost_height and app.moving.is_empty(),"Left click commits preview")
+	app.undo()
+	check(b.doc.features[0].inserts[4].y==1.346,"Movement is one undo step")
+	app.write_map(map_path)
+	var stored:=FileAccess.get_file_as_string(map_path)
+	check(stored.contains("1.346") and not stored.contains("1.199805"),"Save rounded positions")
+	DirAccess.remove_absolute(map_path)
 	app.open_preview()
 	for i in 4:await physics_frame
 	var space:PhysicsDirectSpaceState3D=app.preview.get_world_3d().direct_space_state
 	for probe in [[1.4,1.5,false,"Open oak door"],[1.4,2.45,true,"Wall above opening"],[3.05,1.5,true,"Closed service door"],[4.7,.58,true,"Wall below window"],[9.65,2.4,true,"Solid wall"]]:
 		var ray:=PhysicsRayQueryParameters3D.create(Vector3(probe[0],probe[1],.8),Vector3(probe[0],probe[1],-.8))
 		check(not space.intersect_ray(ray).is_empty()==probe[2],probe[3])
+	var door:Dictionary=app.preview.doors[0]
+	app.preview.pose_door(door,1)
+	var swing:float=door.panels[0].pivot.rotation.y
+	door.reverse_swing=true
+	app.preview.pose_door(door,1)
+	check(is_equal_approx(door.panels[0].pivot.rotation.y,-swing) and is_equal_approx(door.panels[0].body.rotation.y,-swing),"Reverse swing moves the door leaf and collision together")
 	app.close_preview()
 	app.queue_free()
 	await process_frame

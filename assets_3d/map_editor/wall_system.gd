@@ -243,8 +243,29 @@ static func render(view,f:Dictionary,features:Array):
 		body.add_child(col)
 		view.add_child(body)
 
-static func render_insert(view,f:Dictionary,it:Dictionary):
+# The box uses the fitting's local axes. Positive Z projects out of the host face.
+static var mounted_boxes:={}
+static func fitting_box(f:Dictionary,it:Dictionary)->AABB:
 	var dim:Array=ITEMS[it.asset]
+	if it.asset not in GROUPS["Wall items"]:
+		return AABB(Vector3(-dim[1]/2,0,-f.width*.55),Vector3(dim[1],dim[2],f.width*1.1))
+	var asset:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
+	if not mounted_boxes.has(asset):
+		var library=preload("res://catalog.gd")
+		if library.entries.get(asset,{}).has("variants"):
+			mounted_boxes[asset]=library.mesh(asset).get_aabb()
+		else:
+			var node:Node3D=load("res://wall_kit/"+asset+".tscn").instantiate()
+			var box:=AABB()
+			for child in node.get_children():
+				if child is MeshInstance3D:
+					var part:AABB=child.transform*child.get_aabb()
+					box=part if not box.has_volume() else box.merge(part)
+			node.free()
+			mounted_boxes[asset]=box
+	return mounted_boxes[asset]
+
+static func fitting_transform(f:Dictionary,it:Dictionary)->Transform3D:
 	var p:=pts(f)
 	var dir:=p[0].direction_to(p[1])
 	var n:=Vector2(-dir.y,dir.x)
@@ -252,6 +273,11 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	var at:Vector2=p[0]+dir*it.u
 	var side:float=1 if it.side=="A" else -1
 	if mounted:at+=n*f.width*.5*side
+	return Transform3D(Basis(Vector3.UP,-dir.angle()+(PI if side<0 else 0.)),Vector3(at.x,it.y,at.y))
+
+static func render_insert(view,f:Dictionary,it:Dictionary):
+	var dim:Array=ITEMS[it.asset]
+	var mounted:bool=it.asset in GROUPS["Wall items"]
 	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
 	var node:Node3D
 	var library=preload("res://catalog.gd")
@@ -260,8 +286,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 		fixture.mesh=library.mesh(scene)
 		node=fixture
 	else:node=load("res://wall_kit/"+scene+".tscn").instantiate()
-	node.position=Vector3(at.x,it.y,at.y)
-	node.rotation.y=-dir.angle()+(PI if side<0 else 0.)
+	node.transform=fitting_transform(f,it)
+	node.set_meta("fitting_id",it.id)
 	if not mounted:
 		for frame in node.get_children():
 			if frame is MeshInstance3D:

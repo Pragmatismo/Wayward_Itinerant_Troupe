@@ -9,6 +9,7 @@ var angled:=false
 var yaw:=35.0
 var pitch:=38.0
 var queued:=false
+var aim_distance:=INF
 
 func _ready():
 	clip_contents=true
@@ -100,6 +101,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 				distance=start.distance_to(hit)
 				board.support_ceiling=INF
 				target=Vector2(hit.x,hit.z)
+	aim_distance=distance
 	return target
 
 func _gui_input(e):
@@ -124,7 +126,14 @@ func _gui_input(e):
 		accept_event()
 		return
 	var projected=e.duplicate()
-	projected.position=board.screen(aim(e.position,true))
+	var target:=aim(e.position,true)
+	if board.tool=="Select" and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		var start:Vector3=scene.camera.project_ray_origin(e.position)
+		var ray:Vector3=scene.camera.project_ray_normal(e.position)
+		if board.pick_fitting(start,ray,aim_distance+.02 if angled else INF):
+			accept_event()
+			return
+	projected.position=board.screen(target)
 	board._gui_input(projected)
 	board.support_ceiling=INF
 	board.pointer_wall=""
@@ -159,7 +168,7 @@ func _draw():
 			var colour:=Color("#51b9f1") if f.has("model") else Color("#8999d8")
 			var corners:PackedVector2Array=board.rect_corners(r)
 			var height:float=f.get("elevation",0)
-			ring(corners,height,colour)
+			if board.detail<2 or chosen:ring(corners,height,colour)
 			if board.detail<2:
 				ring(corners,height+f.height,colour)
 				for p in corners:draw_line(project(p,height),project(p,height+f.height),colour)
@@ -171,7 +180,7 @@ func _draw():
 				for h in [0,f.height]:draw_line(project(pts[0],h),project(pts[1],h),Color("#dac39c"),2)
 				for p in pts:draw_line(project(p),project(p,f.height),Color("#dac39c"))
 			else:draw_circle(project(pts[0]),5,Color(Plan.COLORS[f.kind]))
-		if chosen:
+		if chosen and not (f.kind=="Object" and board.detail==2):
 			var outline:=pts.duplicate()
 			if f.kind=="Object":
 				var r:=Plan.footprint(f)
@@ -183,6 +192,12 @@ func _draw():
 				if f.kind!="Wall":path.append(path[0])
 				draw_polyline(path,Color("#ffda91"),2,true)
 		if f.kind=="Wall":
+			if chosen and not board.fitting_id.is_empty():
+				for it in f.inserts:
+					if it.id!=board.fitting_id:continue
+					if board.visibility_level<2 and it.asset in Plan.Walls.GROUPS["Wall items"]:continue
+					var candidate:Dictionary=it if board.fitting_preview.is_empty() else board.fitting_preview
+					draw_fitting_box(f,candidate)
 			if board.detail==0:
 				var axis:=pts[0].direction_to(pts[1])
 				for it in f.inserts:
@@ -226,3 +241,20 @@ func ring(points:PackedVector2Array,height:float,colour:Color):
 	for p in points:outline.append(project(p,height))
 	outline.append(outline[0])
 	draw_polyline(outline,colour,1.2,true)
+
+func draw_fitting_box(wall:Dictionary,it:Dictionary):
+	var tr:=Plan.Walls.fitting_transform(wall,it)
+	var box:=Plan.Walls.fitting_box(wall,it)
+	var colour:=Color("#ffda91")
+	if not board.fitting_preview.is_empty():
+		if Plan.Walls.valid_insert(wall,it,board.doc.features)!="":colour=Color("#ff716c")
+		if it.asset in Plan.Walls.GROUPS["Wall items"]:
+			for child in scene.get_children():
+				if child.get_meta("fitting_id","")==it.id:
+					child.transform=tr
+					break
+	var pixels:=PackedVector2Array()
+	for i in 8:pixels.append(scene.camera.unproject_position(tr*box.get_endpoint(i)))
+	for i in 8:
+		for bit in [1,2,4]:
+			if (i & bit)==0:draw_line(pixels[i],pixels[i|bit],colour,2,true)

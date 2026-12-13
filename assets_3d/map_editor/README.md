@@ -35,6 +35,9 @@ Choose **Regions**, **Regions, floors & walls** or **Everything** above the canv
 - **Finishes** paints the clicked face, both faces, or a named face. Face A is on the +Z side of a run drawn along +X. Brush metre blocks measured from the first endpoint, or choose **Paint whole wall** to replace the finish and clear its overrides.
 - **Doors** and **Windows** cut a rectangular opening. The remaining wall, including the area above the opening and below a window, keeps its finish. In the wall properties you can reposition or remove each fitting, change a window sill, open a door or swap its hinge side.
 - **Wall items** includes an empty bookshelf and a framed seaside poster. In 3D edit, click where the centre of the item should sit on the visible wall face. Top-down placement uses its default mounting height. **Base** in the inspector measures from floor to the bottom of the fitting.
+- In **Select**, click a fitting to highlight it and reveal its properties. Click its name or position field to highlight it from the inspector. Enter **Along** and **Base** in metres and press Return, or choose **Move position** and move the mouse horizontally and vertically. Left-click to confirm, right-click or Escape to cancel. The × beside the name removes that fitting.
+- Hinged doors have a **Reverse swing** control independent of the hinge side. Sliding elevator doors keep their sideways travel. Map positions use millimetre precision, including when opening older version 3 maps.
+
 - Select a wall to move the run or drag an endpoint. Branch endpoints follow the host. A fitting stays at its distance from the first endpoint. Placement and edits check fit, intersections and overlaps. Undo reverses a finished stroke or placement.
 - Fence sections are reusable fixed-size pieces in **Object library**.
 

@@ -17,6 +17,10 @@ const HELP = {
 var edit_view:=preload("res://edit_view.gd").new()
 var board := Canvas.new()
 var sheet := VBoxContainer.new()
+var scroll:ScrollContainer
+var fitting_buttons:Dictionary={}
+var moving:Dictionary={}
+var move_offset:=Vector2.ZERO
 var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
 var list_title:=Label.new()
@@ -119,7 +123,11 @@ func _ready():
 	add_lighting_control(views)
 	var layers:=option(views,["Regions","Regions, floors & walls","Everything"],2)
 	var details:=option(views,["Outlines","Surfaces & outlines","Rendered models"],1)
-	var angle:=option(views,["Top down","3D edit"],0)
+	var angle:=Button.new()
+	angle.text="Top down"
+	angle.tooltip_text="Switch between top down and 3D edit"
+	angle.toggle_mode=true
+	views.add_child(angle)
 	var labels:=CheckButton.new()
 	labels.text="Object labels"
 	labels.button_pressed=true
@@ -131,7 +139,10 @@ func _ready():
 		if not board.shown(board.item().get("kind","")):board.choose("")
 		update_view_mode())
 	details.item_selected.connect(func(i):board.detail=i;update_view_mode())
-	angle.item_selected.connect(func(i):edit_view.angled=i==1;update_view_mode())
+	angle.toggled.connect(func(on):
+		edit_view.angled=on
+		angle.text="3D edit" if on else "Top down"
+		update_view_mode())
 	var main := HSplitContainer.new()
 	main.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	main.split_offset=920
@@ -146,7 +157,7 @@ func _ready():
 	workspace.add_child(edit_view)
 	edit_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	edit_view.hide()
-	var scroll := ScrollContainer.new()
+	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size.x=236
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	main.add_child(scroll)
@@ -292,6 +303,7 @@ func set_tool(value: String):
 	board.tool=value
 	board.filter_kind=""
 	board.active=""
+	board.fitting_id=""
 	update_palette()
 	refresh()
 	for b in tools_row.get_children(): b.set_pressed_no_signal(b.text==value)
@@ -373,9 +385,11 @@ func pick_style(i: int):
 
 func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
+	Plan.normalize_positions(doc)
 	board.doc=doc
 	board.site_cache.clear()
 	board.active=""
+	board.fitting_id=""
 	path=new_path
 	last=JSON.stringify(doc)
 	saved=last
@@ -385,6 +399,7 @@ func start_doc(doc: Dictionary, new_path: String):
 	refresh()
 
 func changed():
+	Plan.normalize_positions(board.doc)
 	edit_view.invalidate()
 	var current := JSON.stringify(board.doc)
 	if current!=last:
@@ -422,6 +437,7 @@ func redo():
 	restore(future.pop_back())
 
 func refresh():
+	fitting_buttons.clear()
 	sync_lighting()
 	edit_view.invalidate()
 	update_title()
@@ -521,8 +537,8 @@ func refresh():
 	var x_field := coordinate_field(fields,"X",pts[0].x)
 	var z_field := coordinate_field(fields,"Z",pts[0].y)
 	point_choice.item_selected.connect(func(i):
-		x_field.text=str(pts[i].x)
-		z_field.text=str(pts[i].y))
+		x_field.text=String.num(pts[i].x,3)
+		z_field.text=String.num(pts[i].y,3))
 	button(property_box,"Set point position",func():
 		if not x_field.text.is_valid_float() or not z_field.text.is_valid_float():
 			notice("Enter two coordinates in metres.")
@@ -544,7 +560,26 @@ func refresh():
 
 func wall_fittings(f:Dictionary):
 	for it in f.inserts:
-		label(property_box,it.asset)
+		var heading:=HBoxContainer.new()
+		property_box.add_child(heading)
+		var name_button:=button(heading,it.asset,select_fitting.bind(it.id))
+		name_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		name_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		name_button.toggle_mode=true
+		name_button.set_pressed_no_signal(board.fitting_id==it.id)
+		fitting_buttons[it.id]=name_button
+		var remove:=button(heading,"×",func():
+			f.inserts.erase(it)
+			if board.fitting_id==it.id:board.fitting_id=""
+			changed()
+			refresh())
+		remove.tooltip_text="Remove "+it.asset
+		remove.custom_minimum_size=Vector2(26,26)
+		remove.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+		for state in ["normal","hover","pressed"]:
+			var circle:=style("#684348" if state=="hover" else "#38494e",14)
+			for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:circle.set_content_margin(side,0)
+			remove.add_theme_stylebox_override(state,circle)
 		var problem:=Walls.valid_insert(f,it,board.doc.features)
 		if problem!="":label(property_box,problem,12)
 		var row:=HBoxContainer.new()
@@ -552,31 +587,94 @@ func wall_fittings(f:Dictionary):
 		var along:=coordinate_field(row,"Along",it.u)
 		var height:=coordinate_field(row,"Base",it.y)
 		height.editable=it.asset not in Walls.GROUPS.Doors
-		button(property_box,"Apply fitting position",func():
-			if not along.text.is_valid_float() or not height.text.is_valid_float():return
-			var next:Dictionary=it.duplicate()
-			next.u=float(along.text)
-			next.y=float(height.text)
-			var reason:=Walls.valid_insert(f,next,board.doc.features)
-			if reason!="":
-				notice(reason)
-				return
-			it.merge(next,true)
-			changed()
-			refresh())
+		for field in [along,height]:
+			field.focus_entered.connect(select_fitting.bind(it.id))
+			field.text_submitted.connect(func(_text):
+				if not along.text.is_valid_float() or not height.text.is_valid_float():
+					notice("Enter a number in metres.")
+					return
+				apply_position(f,it,float(along.text),float(height.text)))
+		button(property_box,"Move position",begin_position.bind(f,it))
+
 		if it.asset=="Coat hooks":
 			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
 			if it.asset not in ["Elevator doors","Workshop double doors"]:button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
-		button(property_box,"Remove fitting",func():f.inserts.erase(it);changed();refresh())
+			if it.asset!="Elevator doors":
+				button(property_box,"Reverse swing" if not it.get("reverse_swing",false) else "Restore swing",func():
+					it.reverse_swing=not it.get("reverse_swing",false)
+					changed()
+					refresh())
+	if fitting_buttons.has(board.fitting_id):
+		reveal_fitting.call_deferred(board.fitting_id)
+
+func reveal_fitting(id:String):
+	if board.fitting_id==id and fitting_buttons.has(id):scroll.ensure_control_visible(fitting_buttons[id])
+
+func select_fitting(id:String):
+	board.fitting_id=id
+	for key in fitting_buttons:fitting_buttons[key].set_pressed_no_signal(key==id)
+	board.queue_redraw()
+	edit_view.queue_redraw()
+
+func apply_position(wall:Dictionary,it:Dictionary,u:float,y:float)->bool:
+	if not is_finite(u) or not is_finite(y):return false
+	var candidate:=it.duplicate()
+	candidate.u=Plan.metres(u)
+	candidate.y=Plan.metres(y)
+	var reason:=Walls.valid_insert(wall,candidate,board.doc.features)
+	if reason!="":
+		notice(reason)
+		return false
+	it.merge(candidate,true)
+	changed()
+	refresh()
+	return true
+
+func begin_position(wall:Dictionary,it:Dictionary):
+	select_fitting(it.id)
+	moving={"wall":wall,"it":it}
+	move_offset=Vector2.ZERO
+	board.fitting_preview=it.duplicate()
+	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+	notice("Move the mouse along the wall or vertically. Left click to place, right click to cancel.")
+
+func end_position(commit:bool):
+	var candidate:=board.fitting_preview
+	if commit and not apply_position(moving.wall,moving.it,candidate.u,candidate.y):return
+	moving={}
+	board.fitting_preview={}
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	edit_view.invalidate()
+	board.queue_redraw()
+	notice("Fitting positioned." if commit else "Move cancelled.")
+
+func position_input(event):
+	if event is InputEventMouseMotion:
+		var ends:=Plan.points(moving.wall)
+		var direction:=ends[0].direction_to(ends[1])
+		var screen_axis:=direction
+		if edit_view.visible and edit_view.scene:
+			screen_axis=edit_view.project(ends[0]+direction)-edit_view.project(ends[0])
+		move_offset+=Vector2(event.relative.x*(-1 if screen_axis.x<0 else 1),-event.relative.y)/board.zoom
+		var it:Dictionary=moving.it
+		board.fitting_preview.u=Plan.metres(it.u+move_offset.x)
+		if it.asset not in Walls.GROUPS.Doors:board.fitting_preview.y=Plan.metres(it.y+move_offset.y)
+		edit_view.queue_redraw()
+		board.queue_redraw()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index==MOUSE_BUTTON_LEFT:end_position(true)
+		elif event.button_index==MOUSE_BUTTON_RIGHT:end_position(false)
+	elif event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:end_position(false)
+
 
 func coordinate_field(parent: Control, axis: String, value: float) -> LineEdit:
 	label(parent,axis,12)
 	var field := LineEdit.new()
 	field.custom_minimum_size.x=52
 	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	field.text=str(value)
+	field.text=String.num(value,3)
 	parent.add_child(field)
 	return field
 
@@ -588,7 +686,9 @@ func commit_field(f: Dictionary,key: String,input: LineEdit):
 			input.text=str(f[key])
 			notice("Enter a dimension greater than zero and at most 10,000 m.")
 			return
-		value=value.to_float()
+		value=Plan.metres(value.to_float())
+		if key!="elevation" and value<=0:return
+		input.text=String.num(value,3)
 	if key=="name" and value=="": value=f.kind
 	if f[key]==value: return
 	var original=f[key]
@@ -682,6 +782,7 @@ func write_file(target: String, content: String) -> bool:
 	return true
 
 func write_map(target: String):
+	Plan.normalize_positions(board.doc)
 	if write_file(target,JSON.stringify(board.doc,"  ")+"\n"):
 		path=target
 		saved=last
@@ -714,6 +815,10 @@ func close_preview():
 	board.grab_focus()
 
 func _input(e):
+	if not moving.is_empty():
+		position_input(e)
+		get_viewport().set_input_as_handled()
+		return
 	if not e is InputEventKey or not e.pressed or e.echo: return
 	if is_instance_valid(preview):
 		if e.keycode==KEY_ESCAPE:
@@ -743,6 +848,7 @@ func _input(e):
 	get_viewport().set_input_as_handled()
 
 func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not moving.is_empty():end_position(false)
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus: focus.release_focus()
