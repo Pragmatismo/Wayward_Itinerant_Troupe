@@ -115,6 +115,8 @@ static func valid(doc: Variant) -> bool:
 				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false
 				if not it.get("flip") is bool or not it.get("open") is bool:return false
 				if not it.get("reverse_swing",false) is bool:return false
+				for field in ["variant","state"]:
+					if it.has(field) and not it[field] is String:return false
 				ids[it.id]=true
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:

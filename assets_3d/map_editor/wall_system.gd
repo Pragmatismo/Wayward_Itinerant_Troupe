@@ -87,8 +87,20 @@ static func layout_conflict(features:Array,changed:Array)->String:
 			if reason!="":return it.asset+" · "+reason
 	return ""
 
-static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
+static func dimensions(it:Dictionary)->Array:
 	var spec:Array=ITEMS[it.asset]
+	if spec.size()>4 and spec[4].has(it.get("variant","")):
+		var size:Array=spec[4][it.variant]
+		return [spec[0],size[0],size[1],spec[3]]
+	return spec
+
+static func fitting_appearance(it:Dictionary)->String:
+	var model:String=ITEMS[it.asset][0]
+	return preload("res://catalog.gd").appearance({
+		"model":model,"variant":it.get("variant",""),"state":it.get("state","")})
+
+static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
+	var spec:Array=dimensions(it)
 	var left:float=it.u-spec[1]/2
 	var right:float=it.u+spec[1]/2
 	var p:=pts(f)
@@ -99,7 +111,7 @@ static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
 	for other in f.inserts:
 		if other.id==it.id:continue
 		if it.asset in GROUPS["Wall items"] and other.asset in GROUPS["Wall items"] and it.side!=other.side:continue
-		var dim:Array=ITEMS[other.asset]
+		var dim:Array=dimensions(other)
 		if absf(other.u-it.u)<(spec[1]+dim[1])/2-.0001 and it.y<other.y+dim[2]-.0001 and it.y+spec[2]>other.y+.0001:return "Overlaps another fitting"
 	return ""
 
@@ -193,7 +205,7 @@ static func render(view,f:Dictionary,features:Array):
 	var holes:=[]
 	for it in f.inserts:
 		if valid_insert(f,it,features)!="":continue
-		var dim:Array=ITEMS[it.asset]
+		var dim:Array=dimensions(it)
 		if it.asset in GROUPS["Wall items"] and not view.show_wall_items:continue
 		if it.asset not in GROUPS["Wall items"]:
 			var r:=Rect2(it.u-dim[1]/2,it.y,dim[1],dim[2])
@@ -246,23 +258,22 @@ static func render(view,f:Dictionary,features:Array):
 # The box uses the fitting's local axes. Positive Z projects out of the host face.
 static var mounted_boxes:={}
 static func fitting_box(f:Dictionary,it:Dictionary)->AABB:
-	var dim:Array=ITEMS[it.asset]
+	var dim:Array=dimensions(it)
 	if it.asset not in GROUPS["Wall items"]:
 		return AABB(Vector3(-dim[1]/2,0,-f.width*.55),Vector3(dim[1],dim[2],f.width*1.1))
 	var asset:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
+	var library=preload("res://catalog.gd")
+	if library.entries.get(asset,{}).has("variants"):
+		return library.mesh(fitting_appearance(it)).get_aabb()
 	if not mounted_boxes.has(asset):
-		var library=preload("res://catalog.gd")
-		if library.entries.get(asset,{}).has("variants"):
-			mounted_boxes[asset]=library.mesh(asset).get_aabb()
-		else:
-			var node:Node3D=load("res://wall_kit/"+asset+".tscn").instantiate()
-			var box:=AABB()
-			for child in node.get_children():
-				if child is MeshInstance3D:
-					var part:AABB=child.transform*child.get_aabb()
-					box=part if not box.has_volume() else box.merge(part)
-			node.free()
-			mounted_boxes[asset]=box
+		var node:Node3D=load("res://wall_kit/"+asset+".tscn").instantiate()
+		var box:=AABB()
+		for child in node.get_children():
+			if child is MeshInstance3D:
+				var part:AABB=child.transform*child.get_aabb()
+				box=part if not box.has_volume() else box.merge(part)
+		node.free()
+		mounted_boxes[asset]=box
 	return mounted_boxes[asset]
 
 static func fitting_transform(f:Dictionary,it:Dictionary)->Transform3D:
@@ -276,14 +287,14 @@ static func fitting_transform(f:Dictionary,it:Dictionary)->Transform3D:
 	return Transform3D(Basis(Vector3.UP,-dir.angle()+(PI if side<0 else 0.)),Vector3(at.x,it.y,at.y))
 
 static func render_insert(view,f:Dictionary,it:Dictionary):
-	var dim:Array=ITEMS[it.asset]
+	var dim:Array=dimensions(it)
 	var mounted:bool=it.asset in GROUPS["Wall items"]
 	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
 	var node:Node3D
 	var library=preload("res://catalog.gd")
 	if library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
-		fixture.mesh=library.mesh(scene)
+		fixture.mesh=library.mesh(fitting_appearance(it))
 		node=fixture
 	else:node=load("res://wall_kit/"+scene+".tscn").instantiate()
 	node.transform=fitting_transform(f,it)

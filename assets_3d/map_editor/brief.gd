@@ -39,7 +39,11 @@ static func make(doc: Dictionary, map_name: String) -> String:
 						var face:Dictionary=f.faces[side]
 						dims+="<br>Face %s · %s"%[side,face.base.xml_escape()]
 						for key in face.blocks:dims+=" · %s m: %s"%[key.xml_escape(),face.blocks[key].xml_escape()]
-					for it in f.inserts:dims+="<br>%s · %.2f m along · %.2f m above floor"%[it.asset.xml_escape(),it.u,it.y]
+					for it in f.inserts:
+						dims+="<br>"+it.asset.xml_escape()
+						for field in ["variant","state"]:
+							if it.has(field):dims+=" · "+it[field].xml_escape()
+						dims+=" · %.2f m along · %.2f m above floor"%[it.u,it.y]
 				"Portal":
 					out+="<circle cx='%f' cy='%f' r='.16' fill='#%s'/>"%[p[0].x,p[0].y,colour]
 					dims=("%s → %s"%[f.target_map,f.target_point]).xml_escape()

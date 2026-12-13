@@ -387,6 +387,8 @@ func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
 	Plan.normalize_positions(doc)
 	board.doc=doc
+	board.pointer_wall=""
+	board.pointer_height=-1.0
 	board.site_cache.clear()
 	board.active=""
 	board.fitting_id=""
@@ -596,6 +598,18 @@ func wall_fittings(f:Dictionary):
 				apply_position(f,it,float(along.text),float(height.text)))
 		button(property_box,"Move position",begin_position.bind(f,it))
 
+		var spec:Dictionary=Cat.entries.get(Walls.ITEMS[it.asset][0],{})
+		if spec.has("variants"):
+			var look:=Walls.fitting_appearance(it).split("|")
+			if look[1]!="Default":label(property_box,look[1],12)
+			var states:Array=spec.variants[look[1]].keys()
+			if states.size()>1:
+				var picker:=option(property_box,states,states.find(look[2]))
+				picker.item_selected.connect(func(i):
+					it.state=states[i]
+					board.fitting_id=it.id
+					changed()
+					refresh())
 		if it.asset=="Coat hooks":
 			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
