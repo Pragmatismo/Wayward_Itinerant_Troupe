@@ -8,6 +8,8 @@ signal message(text: String)
 signal position_changed(at: Vector2)
 var doc := Plan.blank()
 var active := ""
+var fitting_id:=""
+var fitting_preview:Dictionary={}
 var tool := "Select"
 var step := 1.0
 var centre := Vector2.ZERO
@@ -91,7 +93,8 @@ func cancel():
 	dragging=false
 	queue_redraw()
 
-func choose(id: String):
+func choose(id: String, fitting:=""):
+	fitting_id=fitting
 	active=id
 	selected.emit()
 	queue_redraw()
@@ -151,6 +154,26 @@ func hit(f: Dictionary,p: Vector2) -> bool:
 		"Region","Floor": return Geometry2D.is_point_in_polygon(p,pts)
 		"Wall": return p.distance_to(Geometry2D.get_closest_point_to_segment(p,pts[0],pts[1]))<maxf(f.width/2,7/zoom)
 		_: return Plan.footprint(f).grow(7/zoom).has_point(p)
+
+func pick_fitting(origin:Vector3,ray:Vector3,limit:=INF)->bool:
+	var chosen_wall:=""
+	var chosen_id:=""
+	for wall in doc.features:
+		if wall.kind!="Wall" or not shown("Wall"):continue
+		for it in wall.inserts:
+			if visibility_level<2 and it.asset in Walls.GROUPS["Wall items"]:continue
+			var local:=Walls.fitting_transform(wall,it).affine_inverse()
+			var box:=Walls.fitting_box(wall,it)
+			var hit=box.intersects_ray(local*origin,local.basis*ray)
+			if hit==null:continue
+			var distance:=Vector3(hit).distance_to(local*origin)
+			if distance<limit:
+				limit=distance
+				chosen_wall=wall.id
+				chosen_id=it.id
+	if chosen_id.is_empty():return false
+	choose(chosen_wall,chosen_id)
+	return true
 
 func _gui_input(e):
 	if e is InputEventMouseMotion:
@@ -237,6 +260,7 @@ func _gui_input(e):
 		MOUSE_BUTTON_LEFT:
 			match tool:
 				"Select":
+					if visible and pick_fitting(Vector3(raw.x,10001,raw.y),Vector3.DOWN):return
 					if (e.double_click or e.shift_pressed) and edit_corner(raw,e.shift_pressed): return
 					begin_move(raw)
 				"Floor":
@@ -409,6 +433,15 @@ func draw_feature(f: Dictionary):
 					if u<length:draw_line(sp[0]+direction*u*zoom+offset,sp[0]+direction*minf(u+1,length)*zoom+offset,Color(Walls.STYLES[face.blocks[key]][0]),maxf(2,f.width*zoom/2))
 			for it in f.inserts:
 				if it.asset in Walls.GROUPS["Wall items"] and visibility_level<2:continue
+				if chosen and it.id==fitting_id:
+					var ghost:Dictionary=fitting_preview if not fitting_preview.is_empty() else it
+					var tr:=Walls.fitting_transform(f,ghost)
+					var box:=Walls.fitting_box(f,ghost)
+					var outline:=PackedVector2Array()
+					for index in [0,1,5,4,0]:
+						var v:=tr*box.get_endpoint(index)
+						outline.append(screen(Vector2(v.x,v.z)))
+					draw_polyline(outline,Color("#ffda91"),3)
 				var at:=sp[0]+direction*float(it.u)*zoom
 				var half:=direction*float(Walls.ITEMS[it.asset][1])*zoom/2
 				draw_line(at-half,at+half,Color("#7ab7c9") if it.asset in Walls.GROUPS.Windows else Color("#dc965d"),4)
@@ -567,13 +600,14 @@ func place_insert(raw:Vector2):
 	var dim:Array=Walls.ITEMS[wall_id]
 	var y:float=dim[3]
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
-	var it:={"id":Plan.uid(),"asset":wall_id,"u":target.u,"y":y,"side":target.side,"open":false,"flip":false}
+	var it:={"id":Plan.uid(),"asset":wall_id,"u":Plan.metres(target.u),"y":Plan.metres(y),"side":target.side,"open":false,"flip":false}
 	if wall_id=="Coat hooks":it.occupied=hook_occupied
 	var reason:=Walls.valid_insert(target.wall,it,doc.features)
 	if reason!="":
 		message.emit(reason)
 		return
 	target.wall.inserts.append(it)
+	fitting_id=it.id
 	active=target.wall.id
 	edited.emit()
 	selected.emit()

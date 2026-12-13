@@ -154,7 +154,7 @@ func register_door(frame:Node3D,it:Dictionary,dim:Array):
 		frame.add_child(body)
 		body.set_meta("door_frame",frame)
 		panels.append({"pivot":pivot,"body":body,"x":pivot.position.x,"hand":hand,"width":width,"height":shape.size.y})
-	var door:={"frame":frame,"width":dim[1],"height":dim[2],"open":it.open,"sliding":sliding,"panels":panels,"amount":1.0 if it.open else 0.0}
+	var door:={"frame":frame,"width":dim[1],"height":dim[2],"open":it.open,"reverse_swing":it.get("reverse_swing",false),"sliding":sliding,"panels":panels,"amount":1.0 if it.open else 0.0}
 	doors.append(door)
 	pose_door(door,door.amount)
 
@@ -163,7 +163,7 @@ func pose_door(door:Dictionary,amount:float):
 	for panel in door.panels:
 		var pivot:Node3D=panel.pivot
 		pivot.position.x=panel.x-panel.hand*amount*panel.width if door.sliding else panel.x
-		pivot.rotation.y=0 if door.sliding else -panel.hand*amount*deg_to_rad(85)
+		pivot.rotation.y=0 if door.sliding else -panel.hand*amount*deg_to_rad(85)*(-1 if door.reverse_swing else 1)
 		panel.body.rotation.y=pivot.rotation.y
 		var offset:=Vector3(panel.hand*panel.width/2,panel.height/2+.006,0)
 		panel.body.position=pivot.position+offset.rotated(Vector3.UP,pivot.rotation.y)

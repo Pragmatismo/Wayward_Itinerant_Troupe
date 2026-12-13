@@ -11,10 +11,26 @@ static func uid() -> String:
 static func blank() -> Dictionary:
 	return {"format":"wayward-plan", "version":3, "lighting":"Indoor", "floor_tiles":{}, "id":uid(), "features":[]}
 
+static func metres(value:float)->float:
+	return round(value*1000.0)/1000.0
+
+static func normalize_positions(doc:Dictionary):
+	for feature in doc.features:
+		for point in feature.points:
+			point[0]=metres(point[0])
+			point[1]=metres(point[1])
+		for key in ["width","height","depth","elevation"]:
+			if feature.has(key):
+				var rounded:=metres(feature[key])
+				feature[key]=rounded if key=="elevation" else maxf(.001,rounded)
+		for fitting in feature.get("inserts",[]):
+			fitting.u=metres(fitting.u)
+			fitting.y=metres(fitting.y)
+
 static func point_array(points: PackedVector2Array) -> Array:
 	var result := []
 	for p in points:
-		result.append([p.x, p.y])
+		result.append([metres(p.x), metres(p.y)])
 	return result
 
 static func points(item: Dictionary) -> PackedVector2Array:
@@ -98,6 +114,7 @@ static func valid(doc: Variant) -> bool:
 				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
 				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false
 				if not it.get("flip") is bool or not it.get("open") is bool:return false
+				if not it.get("reverse_swing",false) is bool:return false
 				ids[it.id]=true
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:
