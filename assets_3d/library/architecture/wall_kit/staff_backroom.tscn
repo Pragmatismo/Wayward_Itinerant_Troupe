@@ -1,0 +1,284 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="black"]
+albedo_color = Color(0.01699, 0.02899, 0.03026, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.05112, 0.03423, 0.03026, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.30213, 0.57316, 0.60548, 0.28)
+transparency = 1
+roughness = 0.12
+
+[sub_resource type="StandardMaterial3D" id="grey"]
+albedo_color = Color(0.13902, 0.2011, 0.19397, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.37362, 0.41515, 0.39929, 1)
+metallic = 0.58
+roughness = 0.34
+
+[sub_resource type="BoxMesh" id="Box0"]
+size = Vector3(0.05, 2.22, 0.215)
+material = SubResource("frame")
+
+[sub_resource type="BoxMesh" id="Box1"]
+size = Vector3(0.05, 2.22, 0.215)
+material = SubResource("frame")
+
+[sub_resource type="BoxMesh" id="Box2"]
+size = Vector3(1.04, 0.07, 0.218)
+material = SubResource("frame")
+
+[sub_resource type="BoxMesh" id="Box3"]
+size = Vector3(0.918, 1.37, 0.045)
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="Box4"]
+size = Vector3(0.918, 0.375, 0.045)
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="Box5"]
+size = Vector3(0.226, 0.4, 0.045)
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="Box6"]
+size = Vector3(0.226, 0.4, 0.045)
+material = SubResource("grey")
+
+[sub_resource type="BoxMesh" id="Box7"]
+size = Vector3(0.462, 0.4, 0.011)
+material = SubResource("glass")
+
+[sub_resource type="BoxMesh" id="Box8"]
+size = Vector3(0.015, 0.4, 0.05)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box9"]
+size = Vector3(0.015, 0.4, 0.05)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box10"]
+size = Vector3(0.462, 0.018, 0.05)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box11"]
+size = Vector3(0.462, 0.018, 0.05)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box12"]
+size = Vector3(0.876, 0.15, 0.006)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box13"]
+size = Vector3(0.057, 0.215, 0.014)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box14"]
+size = Vector3(0.032, 0.032, 0.053)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box15"]
+size = Vector3(0.15, 0.028, 0.028)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box16"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box17"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box18"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box19"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box20"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box21"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box22"]
+size = Vector3(0.876, 0.15, 0.006)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box23"]
+size = Vector3(0.057, 0.215, 0.014)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box24"]
+size = Vector3(0.032, 0.032, 0.053)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box25"]
+size = Vector3(0.15, 0.028, 0.028)
+material = SubResource("steel")
+
+[sub_resource type="BoxMesh" id="Box26"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box27"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box28"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box29"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box30"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[sub_resource type="BoxMesh" id="Box31"]
+size = Vector3(0.602, 0.015, 0.01)
+material = SubResource("black")
+
+[node name="staff_backroom" type="Node3D"]
+
+[node name="JambBox0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.495, 1.11, 0)
+mesh = SubResource("Box0")
+
+[node name="JambBox1" type="MeshInstance3D" parent="."]
+position = Vector3(0.495, 1.11, 0)
+mesh = SubResource("Box1")
+
+[node name="LintelBox2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.185, 0)
+mesh = SubResource("Box2")
+
+[node name="Leaf" type="Node3D" parent="."]
+position = Vector3(-0.461, 0, 0)
+
+[node name="LowerBox3" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.691, 0)
+mesh = SubResource("Box3")
+
+[node name="CrownBox4" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 1.9575, 0)
+mesh = SubResource("Box4")
+
+[node name="StileBox5" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.115, 1.57, 0)
+mesh = SubResource("Box5")
+
+[node name="StileBox6" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.807, 1.57, 0)
+mesh = SubResource("Box6")
+
+[node name="PaneBox7" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 1.57, 0)
+mesh = SubResource("Box7")
+
+[node name="BeadBox8" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.23, 1.57, 0)
+mesh = SubResource("Box8")
+
+[node name="BeadBox9" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.692, 1.57, 0)
+mesh = SubResource("Box9")
+
+[node name="BeadBox10" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 1.37, 0)
+mesh = SubResource("Box10")
+
+[node name="BeadBox11" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 1.77, 0)
+mesh = SubResource("Box11")
+
+[node name="KickBox12" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.099, -0.025)
+mesh = SubResource("Box12")
+
+[node name="LockBox13" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.818, 1, -0.029)
+mesh = SubResource("Box13")
+
+[node name="SpindleBox14" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.818, 1.037, -0.052)
+mesh = SubResource("Box14")
+
+[node name="LeverBox15" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.761, 1.037, -0.079)
+mesh = SubResource("Box15")
+
+[node name="VentBox16" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.345, -0.026)
+mesh = SubResource("Box16")
+
+[node name="VentBox17" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.381, -0.026)
+mesh = SubResource("Box17")
+
+[node name="VentBox18" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.417, -0.026)
+mesh = SubResource("Box18")
+
+[node name="VentBox19" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.453, -0.026)
+mesh = SubResource("Box19")
+
+[node name="VentBox20" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.489, -0.026)
+mesh = SubResource("Box20")
+
+[node name="VentBox21" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.525, -0.026)
+mesh = SubResource("Box21")
+
+[node name="KickBox22" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.099, 0.025)
+mesh = SubResource("Box22")
+
+[node name="LockBox23" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.818, 1, 0.029)
+mesh = SubResource("Box23")
+
+[node name="SpindleBox24" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.818, 1.037, 0.052)
+mesh = SubResource("Box24")
+
+[node name="LeverBox25" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.761, 1.037, 0.079)
+mesh = SubResource("Box25")
+
+[node name="VentBox26" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.345, 0.026)
+mesh = SubResource("Box26")
+
+[node name="VentBox27" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.381, 0.026)
+mesh = SubResource("Box27")
+
+[node name="VentBox28" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.417, 0.026)
+mesh = SubResource("Box28")
+
+[node name="VentBox29" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.453, 0.026)
+mesh = SubResource("Box29")
+
+[node name="VentBox30" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.489, 0.026)
+mesh = SubResource("Box30")
+
+[node name="VentBox31" type="MeshInstance3D" parent="Leaf"]
+position = Vector3(0.461, 0.525, 0.026)
+mesh = SubResource("Box31")

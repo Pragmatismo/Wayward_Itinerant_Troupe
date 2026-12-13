@@ -600,7 +600,7 @@ func wall_fittings(f:Dictionary):
 			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
-			if it.asset not in ["Elevator doors","Workshop double doors"]:button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
+			if it.asset!="Elevator doors" and not it.asset.ends_with("double doors"):button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
 			if it.asset!="Elevator doors":
 				button(property_box,"Reverse swing" if not it.get("reverse_swing",false) else "Restore swing",func():
 					it.reverse_swing=not it.get("reverse_swing",false)

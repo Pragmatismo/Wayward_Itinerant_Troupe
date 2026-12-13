@@ -8,6 +8,14 @@ const STYLES={
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const ITEMS={
+	"Fire exit":["fire_exit",1.12,2.22,0],
+	"Fire exit double doors":["fire_exit_double",2.06,2.22,0],
+	"Glass hotel door":["hotel_glass",1.18,2.22,0],
+	"Glass hotel double doors":["hotel_glass_double",2.16,2.22,0],
+	"Restaurant double doors":["restaurant_double",1.96,2.22,0],
+	"Hotel staff door":["staff_smart",1.06,2.22,0],
+	"Backroom staff door":["staff_backroom",1.04,2.22,0],
+	"Stairwell door":["stairwell_door",1.14,2.22,0],
 	"Workshop double doors":["workshop_double",1.90,2.22,0], "Elevator doors":["lift_door",1.62,2.22,0],
 	"Elevator call buttons":["lift_buttons",.145,.29,1.0], "Shower head":["shower_head",.12,.212,1.65],
 	"Pipe run · half metre":["plant_pipe_short",.5,.13,.85],
@@ -27,4 +35,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors"],"Windows":["Timber casement","High ribbon window","Sash window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door"],"Windows":["Timber casement","High ribbon window","Sash window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}
