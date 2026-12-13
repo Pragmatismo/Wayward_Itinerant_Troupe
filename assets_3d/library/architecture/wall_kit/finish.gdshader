@@ -36,8 +36,8 @@ void fragment(){
 		float glaze=smoothstep(.009,.018+length(fwidth(uv))*.4,seam);
 		col=mix(accent.rgb,base.rgb,glaze);
 		if(pattern==8){
-			float patch=.5+.25*sin(p.x*9.+sin(p.y*5.))+.25*cos(p.y*14.-p.x*5.);
-			float grime=(.12+.68*exp(-seam*16.))*smoothstep(.15,.85,patch);
+			float stain_patch=.5+.25*sin(p.x*9.+sin(p.y*5.))+.25*cos(p.y*14.-p.x*5.);
+			float grime=(.12+.68*exp(-seam*16.))*smoothstep(.15,.85,stain_patch);
 			col=mix(col,vec3(.20,.16,.095),grime);
 		}
 	}
@@ -60,6 +60,68 @@ void fragment(){
 		float joint=smoothstep(.002,.008+fwidth(p.x),min(u,1.-u));
 		col=mix(accent.rgb,base.rgb*(.92+.08*cos(u*6.283)+.019*sin(p.y*410.)),joint);
 		METALLIC=.38;
+	}
+	// Hotel finishes use metre coordinates shared across the whole wall run.
+	if(face && pattern==12){
+		vec2 slab=p/vec2(.92,.39);
+		slab.x+=.5*mod(floor(slab.y),2.);
+		vec2 edge=(.5-abs(fract(slab)-.5))*vec2(.92,.39);
+		float seam=smoothstep(.002,.007+fwidth(p.x)*.5,min(edge.x,edge.y));
+		float tone=fract(sin(dot(floor(slab),vec2(71.7,22.3)))*831.3);
+		float strata=sin(p.y*87.+sin(p.x*6.)+tone*12.);
+		col=mix(accent.rgb,col*(.92+.12*tone+.019*strata),seam);
+		if(p.y<.18)col=accent.rgb*.85;
+	}
+	if(face && pattern==13){
+		float ripple=sin(19.*p.x+sin(9.*p.y))*cos(15.*p.y);
+		col*=1.+.023*ripple;
+		if(p.y<.34 || abs(p.y-2.34)<.06)col=accent.rgb;
+		if(abs(p.y-.34)<.014 || abs(p.y-2.28)<.012)col*=.64;
+		if(abs(p.y-2.45)<.016)col=accent.rgb;
+	}
+	if(face && pattern==14){
+		float rib=.5+.5*cos(p.x*62.83185);
+		float fade=1.-smoothstep(.018,.084,fwidth(p.x));
+		col*=1.-.28*rib*rib*fade;
+		if(p.y<.26 || abs(p.y-2.36)<.085)col=accent.rgb;
+		if(abs(p.y-.26)<.015 || abs(p.y-2.26)<.014)col=base.rgb*.57;
+	}
+	if(face && pattern==15){
+		vec2 q=p/vec2(.37,.27);
+		q.x+=.5*mod(floor(q.y),2.);
+		vec2 fan=vec2(fract(q.x)-.5,fract(q.y)*.73);
+		float r=length(fan);
+		float rays=cos(16.*atan(fan.x,fan.y+.001));
+		float line=1.-smoothstep(.007,.015+length(fwidth(p))*1.4,min(abs(r-.59),abs(r-.65)));
+		float foil=max(line,step(.87,rays)*step(r,.59)*.63);
+		foil=max(foil,1.-smoothstep(.045,.06,r));
+		col=mix(col,accent.rgb,foil*(1.-smoothstep(.025,.08,length(fwidth(p)))));
+	}
+	if(face && pattern==16){
+		vec2 q=p/vec2(.32,.36);
+		q.x+=.5*mod(floor(q.y),2.);
+		vec2 flower=fract(q)-.5;
+		float r=length(flower);
+		float petals=cos(6.*atan(flower.y,flower.x+.0001));
+		float bloom=1.-smoothstep(.156,.17+fwidth(r),r-.077*petals);
+		float vine=abs(flower.x)-.38+.054*cos(flower.y*6.283);
+		float motif=max(bloom,.57*(1.-smoothstep(.006,.013+fwidth(r),abs(vine))));
+		col=mix(col,accent.rgb,motif*(1.-smoothstep(.025,.08,length(fwidth(p)))));
+		if(r<.047)col=base.rgb*.82;
+	}
+	if(face && (pattern==15 || pattern==16) && p.y<.12)col=accent.rgb*.47;
+	if(face && pattern==17){
+		if(p.y<1.04){
+			vec2 margin=vec2((.5-abs(fract(p.x/.68)-.5))*.68,.46-abs(p.y-.55));
+			float inset=min(margin.x,margin.y);
+			col=accent.rgb;
+			if(inset>.05)col*=.6;
+			if(inset>.062)col*=2.04;
+			if(inset>.078)col*=.70;
+			if(p.y<.095)col=accent.rgb*.53;
+		}
+		if(abs(p.y-1.04)<.032)col=accent.rgb*.74;
+		if(abs(p.y-1.062)<.008)col=base.rgb*.75;
 	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
