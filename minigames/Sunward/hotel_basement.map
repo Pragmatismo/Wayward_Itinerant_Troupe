@@ -1,0 +1,6719 @@
+{
+  "features": [
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Tiles",
+            "3": "Tiles",
+            "4": "Tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "3360ca93058de4a64160",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          0.0,
+          -5.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles",
+            "3": "Dirty tiles",
+            "4": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "52cd0634ca4bffc3620d",
+      "inserts": [
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "ddae1767bb0275733bd4",
+          "open": true,
+          "side": "B",
+          "u": 2.75,
+          "y": 0.0
+        },
+        {
+          "asset": "High ribbon window",
+          "flip": false,
+          "id": "8c6b462ef842856264ab",
+          "open": false,
+          "side": "B",
+          "u": 1.2,
+          "y": 1.68
+        },
+        {
+          "asset": "Framed seaside print",
+          "flip": false,
+          "id": "6605f6073ff700278718",
+          "open": false,
+          "side": "B",
+          "u": 1.75,
+          "y": 0.905
+        },
+        {
+          "asset": "Jazz print",
+          "flip": false,
+          "id": "22b3b915d0a98352a52f",
+          "open": false,
+          "side": "B",
+          "u": 0.65,
+          "y": 0.916
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          -4.0,
+          -5.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.421,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "6f983808d43c737e3721",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          -1.2,
+          -4.694
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.56
+    },
+    {
+      "depth": 0.386,
+      "elevation": 0.0,
+      "height": 0.75,
+      "id": "253b8131c923a457f91d",
+      "kind": "Object",
+      "model": "toilet",
+      "name": "Toilet",
+      "notes": "",
+      "points": [
+        [
+          -0.422,
+          -4.225
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.74,
+      "elevation": 0.0,
+      "height": 0.595,
+      "id": "122929e0262905c25946",
+      "kind": "Object",
+      "model": "bathtub",
+      "name": "Bathtub",
+      "notes": "",
+      "points": [
+        [
+          -0.895,
+          -3.467
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.601
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles",
+            "3": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles",
+            "3": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "0b5297f98ebddde27a8b",
+      "inserts": [
+        {
+          "asset": "Empty bookshelf",
+          "flip": false,
+          "id": "141e280d1e6603c54115",
+          "open": false,
+          "side": "A",
+          "u": 2.5,
+          "y": 0.822
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -3.0
+        ],
+        [
+          -3.99,
+          -2.995
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "8e1e862aa2d8b3b91f59",
+      "inserts": [
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "2b99005ad1f086300b38",
+          "occupied": false,
+          "open": false,
+          "side": "B",
+          "u": 1.486,
+          "y": 0.642
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          -5.0
+        ],
+        [
+          -3.99,
+          -2.995
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.166,
+      "elevation": 0.47,
+      "height": 0.009,
+      "id": "5e00883f550055e7f6dd",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -0.452,
+          -3.81
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.234
+    },
+    {
+      "depth": 0.104,
+      "elevation": 1.184,
+      "height": 0.028,
+      "id": "e3b685fe133515100291",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -2.419,
+          -3.235
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.073,
+      "elevation": 1.184,
+      "height": 0.24,
+      "id": "4efb21b0f1fb175f7f45",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -2.784,
+          -3.187
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.857,
+      "height": 0.24,
+      "id": "24533db3f35d7f1f8fb5",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -2.15,
+          -3.187
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.18,
+      "elevation": 0.857,
+      "height": 0.018,
+      "id": "06ca566c094a01d7aa69",
+      "kind": "Object",
+      "model": "sunglasses",
+      "name": "Sunglasses",
+      "notes": "",
+      "points": [
+        [
+          -2.379,
+          -3.214
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.133
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.857,
+      "height": 0.009,
+      "id": "5efa048c3408c2eff92f",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -2.702,
+          -3.273
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.857,
+      "height": 0.038,
+      "id": "34c8cdb8b87cb5b1f1a1",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          -2.808,
+          -3.238
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint",
+            "4": "Coral paint",
+            "5": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Trellis wallpaper",
+            "1": "Trellis wallpaper",
+            "2": "Trellis wallpaper",
+            "3": "Trellis wallpaper",
+            "4": "Trellis wallpaper",
+            "5": "Trellis wallpaper"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "317b73f214d2b484062f",
+      "inserts": [
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "5e25b348b9261da72276",
+          "open": false,
+          "side": "A",
+          "u": 2.984,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Trellis wallpaper",
+            "1": "Trellis wallpaper",
+            "2": "Trellis wallpaper",
+            "3": "Trellis wallpaper"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles",
+            "3": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "ead037d8e71c1681439b",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -3.99,
+          -2.995
+        ],
+        [
+          -8.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Trellis wallpaper",
+            "1": "Trellis wallpaper",
+            "2": "Trellis wallpaper",
+            "3": "Trellis wallpaper",
+            "4": "Trellis wallpaper",
+            "5": "Trellis wallpaper",
+            "6": "Trellis wallpaper",
+            "7": "Trellis wallpaper"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "d4bd643eaede75edda40",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -3.0
+        ],
+        [
+          -8.0,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Trellis wallpaper",
+            "1": "Trellis wallpaper",
+            "2": "Trellis wallpaper",
+            "3": "Trellis wallpaper",
+            "4": "Trellis wallpaper",
+            "5": "Trellis wallpaper",
+            "6": "Trellis wallpaper",
+            "7": "Trellis wallpaper"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Sage dado",
+            "4": "Sage dado",
+            "5": "Sage dado",
+            "6": "Sage dado",
+            "7": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "c207b5a428d6a0297604",
+      "inserts": [
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "17f8f9bc1b81afe9fc75",
+          "occupied": false,
+          "open": false,
+          "side": "A",
+          "u": 7.405,
+          "y": 1.127
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "a17761d6b8743fdbdd05",
+          "occupied": true,
+          "open": false,
+          "side": "A",
+          "u": 6.477,
+          "y": 1.39
+        },
+        {
+          "asset": "Empty bookshelf",
+          "flip": false,
+          "id": "7728482f3687a0f1bdcb",
+          "open": false,
+          "side": "A",
+          "u": 6.509,
+          "y": 0.425
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "c999d74e8fb5afa5846c",
+          "open": false,
+          "side": "B",
+          "u": 2.5,
+          "y": 0.0
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "5a0031c2c9873fc4b170",
+          "open": false,
+          "side": "B",
+          "u": 2.5,
+          "y": 1.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.84,
+      "elevation": 0.0,
+      "height": 1.7,
+      "id": "ad2188e4c70d2762c0b3",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -4.313,
+          -3.58
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Cluttered",
+      "variant": "Default",
+      "width": 0.4
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "bd647baf22e10fb624cb",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -5.589,
+          -3.339
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.84,
+      "elevation": 0.0,
+      "height": 1.7,
+      "id": "e8b3a633790445f7fa8c",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -4.321,
+          -4.466
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Cluttered",
+      "variant": "Default",
+      "width": 0.4
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "8fcdd1f4eb06cd28624d",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -6.503,
+          -3.329
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "f6e4c7e128fef16c4ed4",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          -7.678,
+          -3.361
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.403
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "319c4dd28443412e4252",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          -7.221,
+          -3.354
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.403
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "c201ac5342b59f614e27",
+      "kind": "Object",
+      "model": "staff_desk",
+      "name": "Laminate desk · three drawers",
+      "notes": "",
+      "points": [
+        [
+          -5.578,
+          -7.84
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 1.65
+    },
+    {
+      "depth": 0.391,
+      "elevation": 0.747,
+      "height": 0.549,
+      "id": "bd208b1f70775f4b5e13",
+      "kind": "Object",
+      "model": "staff_crt",
+      "name": "Portable CRT television",
+      "notes": "",
+      "points": [
+        [
+          -5.615,
+          -7.693
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.463
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "b4ef69571b60bcd5c29b",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -5.177,
+          -7.715
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "a2cfa12e34ddfc1a1eef",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -6.114,
+          -7.664
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.187,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "3b7d77e77fdb9e6593cb",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -6.3,
+          -7.855
+        ]
+      ],
+      "rotation": 90.0,
+      "width": 0.104
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.863,
+      "id": "f3affde67aa86c57f182",
+      "kind": "Object",
+      "model": "sofa_scallop",
+      "name": "Scallop-back loveseat · two seats",
+      "notes": "",
+      "points": [
+        [
+          -5.988,
+          -5.376
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Clean",
+      "width": 1.56
+    },
+    {
+      "depth": 1.295,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "4c18e7a5af622affbb8f",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -7.314,
+          -6.079
+        ]
+      ],
+      "rotation": 130.0,
+      "state": "Default",
+      "variant": "Tatty and worn",
+      "width": 1.286
+    },
+    {
+      "depth": 1.153,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "ebf7f0851a12cbfcfec7",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -4.122,
+          -5.696
+        ]
+      ],
+      "rotation": 200.0,
+      "state": "Default",
+      "variant": "Tatty and worn",
+      "width": 1.196
+    },
+    {
+      "depth": 0.375,
+      "elevation": 1.493,
+      "height": 0.26,
+      "id": "1faa79836665a3164d61",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -6.501,
+          -3.353
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.645,
+      "height": 0.26,
+      "id": "29328a73c78e0b75c002",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -7.605,
+          -3.386
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.352,
+      "elevation": 1.493,
+      "height": 0.246,
+      "id": "58b3a703cc0c38295023",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -5.581,
+          -3.296
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.903,
+      "height": 0.246,
+      "id": "0e106efbc70f78cd2231",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -7.549,
+          -3.342
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.645,
+      "height": 0.038,
+      "id": "ad2a143ce178760ac80b",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          -7.169,
+          -3.479
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.682,
+      "height": 0.24,
+      "id": "91b67dd017fbe52b96aa",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -7.158,
+          -3.363
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.65,
+      "elevation": 0.0,
+      "height": 0.242,
+      "id": "e5c711bdc0af2658f151",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -7.717,
+          -4.241
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Open empty",
+      "variant": "Default",
+      "width": 0.352
+    },
+    {
+      "depth": 0.352,
+      "elevation": 0.0,
+      "height": 0.242,
+      "id": "21a8dd7ecc89ec4741b7",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -4.831,
+          -3.351
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Open empty",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.875,
+      "elevation": 0.0,
+      "height": 0.799,
+      "id": "8a55514ed204b15fcde1",
+      "kind": "Object",
+      "model": "sofa_slatted",
+      "name": "Slatted teak sofa · two seats",
+      "notes": "",
+      "points": [
+        [
+          -3.979,
+          -8.364
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Tatty and worn",
+      "width": 1.52
+    },
+    {
+      "depth": 0.471,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "9260da1af9ef83e2ac5c",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -2.597,
+          -8.417
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.479
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "215cabc1633c00517061",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -0.505,
+          -5.519
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.471
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "eb1e34fba305d47e01ea",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -0.399,
+          -6.2
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.471
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "b0151fc16dd1a9e84cb1",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -0.365,
+          -7.008
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.471
+    },
+    {
+      "depth": 0.264,
+      "elevation": 0.49,
+      "height": 0.128,
+      "id": "be2699e84b775618f545",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -0.41,
+          -6.179
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens uniform",
+      "width": 0.309
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.0,
+      "height": 0.24,
+      "id": "0964a2f54cf3364ca6a6",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -0.63,
+          -5.194
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.18,
+      "elevation": 0.49,
+      "height": 0.018,
+      "id": "5a21dca0b5623b980089",
+      "kind": "Object",
+      "model": "sunglasses",
+      "name": "Sunglasses",
+      "notes": "",
+      "points": [
+        [
+          -0.555,
+          -6.346
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.133
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.0,
+      "height": 0.009,
+      "id": "5d535676986e4ab26d80",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -0.951,
+          -5.232
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.347,
+      "id": "cde2208fc18d28d94a14",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -1.285,
+          -5.237
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Full",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.166,
+      "elevation": 0.787,
+      "height": 0.038,
+      "id": "efe45fcbcea998d9bdfc",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          -1.256,
+          -8.736
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.234
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.46,
+      "height": 0.038,
+      "id": "ebcd825f584d39499b83",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          -1.7,
+          -8.764
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.166,
+      "elevation": 1.122,
+      "height": 0.038,
+      "id": "6978abb4eaa8692b1994",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          -1.332,
+          -8.769
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.234
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.46,
+      "height": 0.24,
+      "id": "e341c7fb6c1d7a844791",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -1.442,
+          -8.766
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "a557230dfa954eb0a6a1",
+      "inserts": [
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "19c4e01af2607c15f8ba",
+          "open": true,
+          "side": "A",
+          "u": 2.939,
+          "y": 0.0
+        },
+        {
+          "asset": "Framed seaside print",
+          "flip": false,
+          "id": "0fce80f591bb13a5c5b8",
+          "open": false,
+          "side": "B",
+          "u": 0.61,
+          "y": 0.923
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "5165f6be30e23f87e912",
+      "inserts": [
+        {
+          "asset": "Jazz print",
+          "flip": false,
+          "id": "6dc13c83d8026e1e4745",
+          "open": false,
+          "side": "B",
+          "u": 2.301,
+          "y": 1.169
+        },
+        {
+          "asset": "Empty bookshelf",
+          "flip": false,
+          "id": "103d3e579dbc86348ddc",
+          "open": false,
+          "side": "A",
+          "u": 1.104,
+          "y": 0.693
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -13.0
+        ],
+        [
+          -5.0,
+          -13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "c15804233a56174bc5fc",
+      "inserts": [
+        {
+          "asset": "Mountain print",
+          "flip": false,
+          "id": "37e3a947b4a968e6b1b9",
+          "open": false,
+          "side": "B",
+          "u": 0.747,
+          "y": 0.796
+        },
+        {
+          "asset": "Distribution breaker cabinet",
+          "flip": false,
+          "id": "a86efcc36a8dc816f36a",
+          "open": false,
+          "side": "A",
+          "u": 1.236,
+          "y": 1.211
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "e71fbf316ad6e5bc59ec",
+          "occupied": false,
+          "open": false,
+          "side": "A",
+          "u": 3.177,
+          "y": 1.143
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          -13.0
+        ],
+        [
+          -5.003,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "2aecf40b33c516f57185",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          -13.0
+        ],
+        [
+          -5.0,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "3cb3d632d77ee2066fd3",
+      "inserts": [
+        {
+          "asset": "High voltage warning",
+          "flip": false,
+          "id": "ce4078c3ea95f4c01a87",
+          "open": false,
+          "side": "B",
+          "u": 4.0,
+          "y": 1.2
+        },
+        {
+          "asset": "Jazz print",
+          "flip": false,
+          "id": "6c3e4fca89d980e93832",
+          "open": false,
+          "side": "A",
+          "u": 3.98,
+          "y": 1.219
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          -17.0
+        ],
+        [
+          0.0,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "a9082678b43616dee595",
+      "inserts": [
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "e2533ff7ed7b3289f09f",
+          "open": false,
+          "side": "B",
+          "u": 1.128,
+          "y": 0.0
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "6768ec10dced3d973ac6",
+          "occupied": false,
+          "open": false,
+          "side": "A",
+          "u": 2.384,
+          "y": 1.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -17.0
+        ],
+        [
+          0.0,
+          -13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.96,
+      "elevation": 0.0,
+      "height": 0.79,
+      "id": "a3792cdfd6422c8b3abc",
+      "kind": "Object",
+      "model": "staff_single_bed",
+      "name": "Single bed · sea-green quilt",
+      "notes": "",
+      "points": [
+        [
+          -3.8,
+          -12.318
+        ]
+      ],
+      "rotation": 90.0,
+      "width": 1.998
+    },
+    {
+      "depth": 1.998,
+      "elevation": 0.0,
+      "height": 0.79,
+      "id": "8041859743c221a75e5e",
+      "kind": "Object",
+      "model": "staff_single_bed",
+      "name": "Single bed · sea-green quilt",
+      "notes": "",
+      "points": [
+        [
+          -4.323,
+          -14.222
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.96
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "da47376170ea8aaadb0b",
+      "kind": "Object",
+      "model": "staff_desk",
+      "name": "Laminate desk · three drawers",
+      "notes": "",
+      "points": [
+        [
+          -0.997,
+          -9.531
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 1.65
+    },
+    {
+      "depth": 0.279,
+      "elevation": 0.747,
+      "height": 0.24,
+      "id": "a3145c27b83882771664",
+      "kind": "Object",
+      "model": "staff_fax",
+      "name": "Thermal fax with handset",
+      "notes": "",
+      "points": [
+        [
+          -0.45,
+          -9.46
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.307
+    },
+    {
+      "depth": 0.352,
+      "elevation": 0.747,
+      "height": 0.246,
+      "id": "db10fe39f23733a1394e",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -1.448,
+          -9.397
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.747,
+      "height": 0.009,
+      "id": "77620d4bfb1582dffd4e",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -0.817,
+          -9.422
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.18,
+      "elevation": 0.747,
+      "height": 0.018,
+      "id": "06aecef62a63f677c47f",
+      "kind": "Object",
+      "model": "sunglasses",
+      "name": "Sunglasses",
+      "notes": "",
+      "points": [
+        [
+          -1.658,
+          -9.712
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.133
+    },
+    {
+      "depth": 0.11,
+      "elevation": 0.755,
+      "height": 0.09,
+      "id": "9e51c23d779b7c900b35",
+      "kind": "Object",
+      "model": "camera",
+      "name": "Camera",
+      "notes": "",
+      "points": [
+        [
+          -0.766,
+          -9.363
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.135
+    },
+    {
+      "depth": 0.46,
+      "elevation": 0.0,
+      "height": 0.515,
+      "id": "7bbf8b9a90369ba61d3b",
+      "kind": "Object",
+      "model": "bedside",
+      "name": "Bedside cabinet",
+      "notes": "",
+      "points": [
+        [
+          -4.677,
+          -11.612
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Wood",
+      "width": 0.402
+    },
+    {
+      "depth": 1.63,
+      "elevation": 0.0,
+      "height": 1.94,
+      "id": "f37341b647873f725416",
+      "kind": "Object",
+      "model": "wardrobe",
+      "name": "Wardrobe",
+      "notes": "",
+      "points": [
+        [
+          -4.276,
+          -9.38
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Open tidy",
+      "variant": "Default",
+      "width": 1.178
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "c6c8e9e83089866d7917",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -3.427,
+          -9.443
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wicker",
+      "width": 0.275
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "4a2e8f3bf724c7c2342e",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -4.673,
+          -16.693
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wicker",
+      "width": 0.275
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "9594e5d78a23662ba592",
+      "kind": "Object",
+      "model": "staff_desk",
+      "name": "Laminate desk · three drawers",
+      "notes": "",
+      "points": [
+        [
+          -1.707,
+          -12.519
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 1.65
+    },
+    {
+      "depth": 0.463,
+      "elevation": 0.747,
+      "height": 0.549,
+      "id": "264554c99d4d25a898c3",
+      "kind": "Object",
+      "model": "staff_crt",
+      "name": "Portable CRT television",
+      "notes": "",
+      "points": [
+        [
+          -2.337,
+          -12.489
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.391
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "0396be4d6506a94d195e",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -1.986,
+          -12.758
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "b150b1d284188241cf44",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -1.82,
+          -12.775
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.747,
+      "height": 0.028,
+      "id": "922317b10ee45008e614",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -1.896,
+          -12.706
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 0.187
+    },
+    {
+      "depth": 0.259,
+      "elevation": 0.0,
+      "height": 0.129,
+      "id": "d1552b8885dabd5aca59",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -2.536,
+          -11.967
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens casual",
+      "width": 0.304
+    },
+    {
+      "depth": 0.259,
+      "elevation": 0.515,
+      "height": 0.129,
+      "id": "58270f6878a980b1156c",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -4.64,
+          -11.626
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens casual",
+      "width": 0.304
+    },
+    {
+      "depth": 0.227,
+      "elevation": 0.573,
+      "height": 0.128,
+      "id": "ff04d3012033bf19ce78",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -3.071,
+          -12.608
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens uniform",
+      "width": 0.272
+    },
+    {
+      "depth": 0.13,
+      "elevation": 0.0,
+      "height": 0.12,
+      "id": "9bc84b382c32a3521258",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -4.67,
+          -11.159
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens underwear",
+      "width": 0.176
+    },
+    {
+      "depth": 0.13,
+      "elevation": 0.747,
+      "height": 0.12,
+      "id": "237a3aaf9a705bb2cb3e",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -1.982,
+          -12.547
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens underwear",
+      "width": 0.176
+    },
+    {
+      "depth": 0.13,
+      "elevation": 0.0,
+      "height": 0.12,
+      "id": "e13c986a37c796bf98ed",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -3.556,
+          -9.69
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens underwear",
+      "width": 0.176
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "a692020ef273b8638640",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -2.145,
+          -9.417
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.471
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.0,
+      "height": 0.246,
+      "id": "7c18b40a1f9f9aa13422",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -2.721,
+          -9.404
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.5,
+      "elevation": 0.0,
+      "height": 0.26,
+      "id": "fcd59162c27549983cf0",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -0.373,
+          -10.868
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.375
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.26,
+      "height": 0.26,
+      "id": "98b8ac629cdedff15e42",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -0.356,
+          -10.88
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.129,
+      "elevation": 0.518,
+      "height": 0.031,
+      "id": "a65a475ca270e79a9e85",
+      "kind": "Object",
+      "model": "walkman",
+      "name": "Walkman",
+      "notes": "",
+      "points": [
+        [
+          -0.299,
+          -10.84
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.078
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.518,
+      "height": 0.24,
+      "id": "584efb413868737ef5fe",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -0.295,
+          -10.979
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.218,
+      "elevation": 0.518,
+      "height": 0.043,
+      "id": "620e796fd33832471436",
+      "kind": "Object",
+      "model": "headphones",
+      "name": "Headphones",
+      "notes": "",
+      "points": [
+        [
+          -0.439,
+          -10.916
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.193
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "10": "Coral paint",
+            "11": "Coral paint",
+            "12": "Coral paint",
+            "13": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint",
+            "4": "Coral paint",
+            "5": "Coral paint",
+            "6": "Coral paint",
+            "7": "Coral paint",
+            "8": "Coral paint",
+            "9": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Marina stripe",
+            "1": "Marina stripe",
+            "10": "Terracotta dots",
+            "11": "Terracotta dots",
+            "12": "Plant-room painted dado",
+            "13": "Plant-room painted dado",
+            "2": "Marina stripe",
+            "3": "Marina stripe",
+            "4": "Sage dado",
+            "5": "Sage dado",
+            "6": "Sage dado",
+            "7": "Sage dado",
+            "8": "Terracotta dots",
+            "9": "Terracotta dots"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "e93abb2f9baf188a23d0",
+      "inserts": [
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "e09a5b740874e1e9759f",
+          "open": false,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 2.608,
+          "y": 0.0
+        },
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "7868209e2cc7beb0c062",
+          "open": false,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 6.559,
+          "y": 0.0
+        },
+        {
+          "asset": "Oak passage",
+          "flip": false,
+          "id": "04579b40a66165dc9497",
+          "open": false,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 10.82,
+          "y": 0.0
+        },
+        {
+          "asset": "Louvred bedroom door",
+          "flip": false,
+          "id": "ef01c3f666e0d8ae59dd",
+          "open": false,
+          "side": "A",
+          "u": 13.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "5f240d54194b5db6c1ab",
+          "occupied": true,
+          "open": false,
+          "side": "B",
+          "u": 9.946,
+          "y": 1.315
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "7941c97228f3c9003977",
+          "occupied": false,
+          "open": false,
+          "side": "B",
+          "u": 5.682,
+          "y": 1.288
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "47d442599eb45a17ce8f",
+          "occupied": false,
+          "open": false,
+          "side": "B",
+          "u": 1.657,
+          "y": 1.208
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -17.0
+        ],
+        [
+          2.048,
+          -2.992
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Marina stripe",
+            "1": "Marina stripe",
+            "2": "Marina stripe",
+            "3": "Marina stripe",
+            "4": "Marina stripe"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "757a70dd7ef945372c94",
+      "inserts": [
+        {
+          "asset": "High voltage warning",
+          "flip": false,
+          "id": "5e23371d6441f08b2533",
+          "open": false,
+          "side": "B",
+          "u": 1.0,
+          "y": 1.452
+        },
+        {
+          "asset": "Branch breaker box",
+          "flip": false,
+          "id": "57a0f96572be8e452b0e",
+          "open": false,
+          "side": "B",
+          "u": 2.0,
+          "y": 1.34
+        },
+        {
+          "asset": "Distribution breaker cabinet",
+          "flip": false,
+          "id": "72639ae68100a9eda614",
+          "open": false,
+          "side": "B",
+          "u": 3.25,
+          "y": 1.197
+        },
+        {
+          "asset": "Distribution breaker cabinet",
+          "flip": false,
+          "id": "83bfd03e20104c71d7c5",
+          "open": false,
+          "side": "B",
+          "u": 0.459,
+          "y": 0.161
+        },
+        {
+          "asset": "Branch breaker box",
+          "flip": false,
+          "id": "3bd85e1c0c5db7809452",
+          "open": false,
+          "side": "B",
+          "u": 0.452,
+          "y": 1.076
+        },
+        {
+          "asset": "High voltage warning",
+          "flip": false,
+          "id": "61b15921ab3544944c0b",
+          "open": false,
+          "side": "B",
+          "u": 3.809,
+          "y": 1.552
+        },
+        {
+          "asset": "High voltage warning",
+          "flip": false,
+          "id": "fe2941db45cd17f4e9bc",
+          "open": false,
+          "side": "B",
+          "u": 3.207,
+          "y": 0.852
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -17.0
+        ],
+        [
+          7.0,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Marina stripe",
+            "1": "Marina stripe",
+            "2": "Marina stripe",
+            "3": "Marina stripe",
+            "4": "Sage dado",
+            "5": "Sage dado",
+            "6": "Sage dado",
+            "7": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "a4c7c29f13852a3fb7fc",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -17.0
+        ],
+        [
+          7.0,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Terracotta dots",
+            "1": "Terracotta dots",
+            "2": "Terracotta dots",
+            "3": "Terracotta dots",
+            "4": "Terracotta dots"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "9b1f96a1d3b476a24ba4",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -9.0
+        ],
+        [
+          7.0,
+          -9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Marina stripe",
+            "1": "Marina stripe",
+            "2": "Marina stripe",
+            "3": "Marina stripe",
+            "4": "Marina stripe"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "13011bae2a49ec48d7ad",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -13.0
+        ],
+        [
+          7.0,
+          -13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Terracotta dots",
+            "1": "Terracotta dots",
+            "2": "Terracotta dots",
+            "3": "Terracotta dots"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "e591d3540b089d1426ca",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -9.0
+        ],
+        [
+          7.0,
+          -5.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Terracotta dots",
+            "1": "Terracotta dots",
+            "2": "Terracotta dots",
+            "3": "Terracotta dots",
+            "4": "Terracotta dots"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "1": "Terracotta dots",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "3b52bd350be5b7df2491",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -5.0
+        ],
+        [
+          2.0,
+          -5.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "10": "Plant-room painted dado",
+            "11": "Plant-room painted dado",
+            "12": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado",
+            "5": "Plant-room painted dado",
+            "6": "Plant-room painted dado",
+            "7": "Plant-room painted dado",
+            "8": "Plant-room painted dado",
+            "9": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "7155c115ad73b4bad218",
+      "inserts": [
+        {
+          "asset": "Hot surface warning",
+          "flip": false,
+          "id": "ed1892256a7920014056",
+          "open": false,
+          "side": "A",
+          "u": 7.0,
+          "y": 0.809
+        },
+        {
+          "asset": "Hot surface warning",
+          "flip": false,
+          "id": "d5886799c29972a538da",
+          "open": false,
+          "side": "A",
+          "u": 5.0,
+          "y": 0.702
+        },
+        {
+          "asset": "Empty bookshelf",
+          "flip": false,
+          "id": "07d87ebc4a5635e626c2",
+          "open": false,
+          "side": "A",
+          "u": 11.547,
+          "y": 0.839
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -9.0
+        ],
+        [
+          -8.0,
+          -22.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "10": "Plant-room painted dado",
+            "11": "Plant-room painted dado",
+            "12": "Plant-room painted dado",
+            "13": "Plant-room painted dado",
+            "14": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado",
+            "5": "Plant-room painted dado",
+            "6": "Plant-room painted dado",
+            "7": "Plant-room painted dado",
+            "8": "Plant-room painted dado",
+            "9": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "877386b85be037d37276",
+      "inserts": [
+        {
+          "asset": "Pipe with handwheel valve",
+          "flip": false,
+          "id": "4c1b473e99c89f1e2bc3",
+          "open": false,
+          "side": "A",
+          "u": 13.4,
+          "y": 1.1
+        },
+        {
+          "asset": "Pipe return elbow",
+          "flip": false,
+          "id": "5fac0e1ae3c3a6efa854",
+          "open": false,
+          "side": "A",
+          "u": 12.65,
+          "y": 1.1
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "3ae5bbe8cab929b5caab",
+          "open": false,
+          "side": "A",
+          "u": 12.45,
+          "y": 1.5
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "d42e3f6c3364b2b202e2",
+          "open": false,
+          "side": "A",
+          "u": 9.531,
+          "y": 1.644
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "8e81e5674abe65ce2e3c",
+          "open": false,
+          "side": "A",
+          "u": 6.25,
+          "y": 0.0
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "a13914f1ff9fa95023d1",
+          "open": false,
+          "side": "A",
+          "u": 6.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "0477ec2e8578300ce297",
+          "open": false,
+          "side": "A",
+          "u": 6.0,
+          "y": 1.0
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "0b70194e74de12fb8613",
+          "open": false,
+          "side": "A",
+          "u": 6.25,
+          "y": 1.0
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "7e94629c6298da572e83",
+          "open": false,
+          "side": "A",
+          "u": 6.5,
+          "y": 1.647
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "bfb7489d2a91fe609cef",
+          "open": false,
+          "side": "A",
+          "u": 6.5,
+          "y": 0.64
+        },
+        {
+          "asset": "Hot surface warning",
+          "flip": false,
+          "id": "3a718d9124fd37cf79f7",
+          "open": false,
+          "side": "A",
+          "u": 7.793,
+          "y": 1.254
+        },
+        {
+          "asset": "Hot surface warning",
+          "flip": false,
+          "id": "5dcdf64681a46af45d8b",
+          "open": false,
+          "side": "A",
+          "u": 6.848,
+          "y": 1.235
+        },
+        {
+          "asset": "Hot surface warning",
+          "flip": false,
+          "id": "33903c59c231e1d865fa",
+          "open": false,
+          "side": "A",
+          "u": 13.0,
+          "y": 1.605
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -22.0
+        ],
+        [
+          7.0,
+          -22.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Fair-faced concrete",
+            "1": "Fair-faced concrete",
+            "2": "Fair-faced concrete",
+            "3": "Fair-faced concrete",
+            "4": "Fair-faced concrete"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "bbdd19b4f41be1dc9efb",
+      "inserts": [
+        {
+          "asset": "Workshop double doors",
+          "flip": false,
+          "id": "d3525a245705a517ff59",
+          "open": false,
+          "reverse_swing": false,
+          "side": "A",
+          "u": 3.5,
+          "y": 0.0
+        },
+        {
+          "asset": "High voltage warning",
+          "flip": false,
+          "id": "63f9a0e23999b4617600",
+          "open": false,
+          "side": "A",
+          "u": 2.0,
+          "y": 1.019
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -22.0
+        ],
+        [
+          7.0,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "d3dc7f426cfa17ec1c4d",
+      "inserts": [
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "ad4c46c0bb87e7d88d09",
+          "open": false,
+          "side": "A",
+          "u": 1.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -17.0
+        ],
+        [
+          2.0,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "6d28c5f4dec2a87a4e13",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.048,
+          -2.992
+        ],
+        [
+          5.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "1632fc3f0baa084ee85b",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          -3.0
+        ],
+        [
+          5.0,
+          -5.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "53aefd18d42febf555aa",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -3.0
+        ],
+        [
+          -8.0,
+          -1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado",
+            "5": "Sage dado",
+            "6": "Sage dado",
+            "7": "Sage dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles",
+            "3": "Dirty tiles",
+            "4": "Dirty tiles",
+            "5": "Dirty tiles",
+            "6": "Dirty tiles",
+            "7": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "12b7c7a49b20917345ee",
+      "inserts": [
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "e342c8e53273603c0216",
+          "open": false,
+          "side": "A",
+          "u": 3.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "79be1821c4651852ecde",
+          "open": false,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 5.179,
+          "y": 0.0
+        },
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "8c2914fff1fbbde6e0b8",
+          "open": false,
+          "side": "A",
+          "u": 1.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Coat hooks",
+          "flip": false,
+          "id": "e4bc9ff56da30b4a479a",
+          "occupied": true,
+          "open": false,
+          "side": "B",
+          "u": 6.25,
+          "y": 0.973
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -1.0
+        ],
+        [
+          0.0,
+          -1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "b8df22164476d57fc5ae",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles",
+            "2": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "4f319b0b8490ca658a37",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          -1.0
+        ],
+        [
+          -3.99,
+          -2.995
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "9a08b7d7c6f5e2a2cb3d",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -1.0
+        ],
+        [
+          -8.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Sage dado",
+            "1": "Sage dado",
+            "2": "Sage dado",
+            "3": "Sage dado",
+            "4": "Sage dado",
+            "5": "Sage dado",
+            "6": "Sage dado",
+            "7": "Sage dado",
+            "8": "Sage dado",
+            "9": "Sage dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "3fd44a590debc522e49b",
+      "inserts": [
+        {
+          "asset": "Louvred bedroom door",
+          "flip": false,
+          "id": "fcd957e183a371a4ca4b",
+          "open": false,
+          "side": "B",
+          "u": 7.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Louvred bedroom door",
+          "flip": false,
+          "id": "e8d629100c3422d6ae03",
+          "open": false,
+          "side": "B",
+          "u": 2.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          1.0
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.56,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "193f1f49d7098f140bc5",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          -3.697,
+          -1.613
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.421
+    },
+    {
+      "depth": 0.845,
+      "elevation": 0.0,
+      "height": 1.51,
+      "id": "ef91c57cf98baa34933e",
+      "kind": "Object",
+      "model": "cabinet_boiler",
+      "name": "Twin-panel heating boiler",
+      "notes": "",
+      "points": [
+        [
+          6.25,
+          -21.458
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.14
+    },
+    {
+      "depth": 0.845,
+      "elevation": 0.0,
+      "height": 1.51,
+      "id": "0d15fc3a7bd1ecfc0197",
+      "kind": "Object",
+      "model": "cabinet_boiler",
+      "name": "Twin-panel heating boiler",
+      "notes": "",
+      "points": [
+        [
+          3.768,
+          -21.411
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.14
+    },
+    {
+      "depth": 0.968,
+      "elevation": 0.0,
+      "height": 1.88,
+      "id": "a9061b9517e006e99119",
+      "kind": "Object",
+      "model": "jacket_boiler",
+      "name": "Jacketed vertical boiler",
+      "notes": "",
+      "points": [
+        [
+          2.546,
+          -21.38
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.968,
+      "elevation": 0.0,
+      "height": 1.88,
+      "id": "09bc5109e48231c0a462",
+      "kind": "Object",
+      "model": "jacket_boiler",
+      "name": "Jacketed vertical boiler",
+      "notes": "",
+      "points": [
+        [
+          1.598,
+          -21.364
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.968,
+      "elevation": 0.0,
+      "height": 1.88,
+      "id": "9c595648e69eb74a7459",
+      "kind": "Object",
+      "model": "jacket_boiler",
+      "name": "Jacketed vertical boiler",
+      "notes": "",
+      "points": [
+        [
+          0.662,
+          -21.359
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "bc08737c5ef7a441b677",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          6.422,
+          -20.059
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "9a7b424e3397f10cce66",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          3.5,
+          -20.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "8094dfdc843839bdbee0",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          -0.216,
+          -21.605
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.42,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "bf567d497dad8bbe54c5",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          4.521,
+          -19.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.81
+    },
+    {
+      "depth": 0.42,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "6a613803f8e6b0a167a9",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          -1.15,
+          -21.56
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.81
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "f099c02e1555f2f7902e",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          -21.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "620bf11294c7b4dd2730",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          -0.661,
+          -20.658
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "de903f293957fb7dcce5",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          -2.75,
+          -1.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "4f908dcb880f29fe9381",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          -1.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "accc2ba10fd592a0032c",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          -1.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "36d8ced82b3637458877",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          -7.507,
+          -12.659
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "8ceda2f3434679c6c5a0",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          -6.776,
+          -12.668
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "4c070b7be1bb7597a2ee",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          -6.761,
+          -13.409
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.28,
+      "id": "32e34b397e0a4ef82faf",
+      "kind": "Object",
+      "model": "expansion_vessel",
+      "name": "Expansion vessel",
+      "notes": "",
+      "points": [
+        [
+          -7.491,
+          -13.417
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.678
+    },
+    {
+      "depth": 0.968,
+      "elevation": 0.0,
+      "height": 1.88,
+      "id": "7e3c23850bf1c68f63fe",
+      "kind": "Object",
+      "model": "jacket_boiler",
+      "name": "Jacketed vertical boiler",
+      "notes": "",
+      "points": [
+        [
+          -7.4,
+          -15.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.42,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "586973b1e49d911d486e",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          -6.5,
+          -14.75
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.81
+    },
+    {
+      "depth": 0.42,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "1e30b2d9fda6619b65c7",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          -6.5,
+          -15.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.81
+    },
+    {
+      "depth": 0.874,
+      "elevation": 0.0,
+      "height": 0.863,
+      "id": "25a7f560fe4dff13d1b7",
+      "kind": "Object",
+      "model": "sofa_scallop",
+      "name": "Scallop-back loveseat · two seats",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          -11.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Tatty and worn",
+      "width": 1.56
+    },
+    {
+      "depth": 0.751,
+      "elevation": 0.0,
+      "height": 0.357,
+      "id": "7e791de5b026d7a7222e",
+      "kind": "Object",
+      "model": "engine_crate",
+      "name": "Crate of engine parts",
+      "notes": "",
+      "points": [
+        [
+          -6.89,
+          -20.773
+        ]
+      ],
+      "rotation": 98.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.581
+    },
+    {
+      "depth": 0.49,
+      "elevation": 0.0,
+      "height": 0.357,
+      "id": "af70f665d71ab8f5dba1",
+      "kind": "Object",
+      "model": "engine_crate",
+      "name": "Crate of engine parts",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          -20.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.69
+    },
+    {
+      "depth": 0.823,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "ed9db924eb516a5961ec",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          -6.064,
+          -20.189
+        ]
+      ],
+      "rotation": 37.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "0f579fd7eb82027b0552",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -2.564,
+          -21.644
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "559d5fcddf077c0ea997",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -3.513,
+          -21.629
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "d817917a47ebd96da611",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -4.464,
+          -21.624
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 1.102,
+      "elevation": 0.0,
+      "height": 0.36,
+      "id": "8063da8d54d70626b597",
+      "kind": "Object",
+      "model": "timber_stack",
+      "name": "Timber on pallet",
+      "notes": "",
+      "points": [
+        [
+          -7.098,
+          -19.223
+        ]
+      ],
+      "rotation": 338.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.538
+    },
+    {
+      "depth": 0.245,
+      "elevation": 0.0,
+      "height": 0.303,
+      "id": "df693717bf5690b6c35e",
+      "kind": "Object",
+      "model": "tool_case",
+      "name": "Steel toolbox",
+      "notes": "",
+      "points": [
+        [
+          2.827,
+          -17.762
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.475
+    },
+    {
+      "depth": 0.53,
+      "elevation": 0.0,
+      "height": 0.303,
+      "id": "7faa96612f55dee7920b",
+      "kind": "Object",
+      "model": "tool_case",
+      "name": "Steel toolbox",
+      "notes": "",
+      "points": [
+        [
+          -6.004,
+          -11.461
+        ]
+      ],
+      "rotation": 110.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.393
+    },
+    {
+      "depth": 0.798,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "9975c15bfd0219b15fea",
+      "kind": "Object",
+      "model": "work_table",
+      "name": "Wooden table",
+      "notes": "",
+      "points": [
+        [
+          -7.073,
+          -9.586
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Tatty",
+      "width": 1.38
+    },
+    {
+      "depth": 0.798,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "cf66fbc86541793994b5",
+      "kind": "Object",
+      "model": "work_table",
+      "name": "Wooden table",
+      "notes": "",
+      "points": [
+        [
+          -3.567,
+          -20.135
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Tatty",
+      "width": 1.38
+    },
+    {
+      "depth": 0.2,
+      "elevation": 0.0,
+      "height": 1.0,
+      "id": "c2de8a0df08de1698a85",
+      "kind": "Object",
+      "model": "fence_ivory",
+      "name": "Fence Ivory",
+      "notes": "",
+      "points": [
+        [
+          -7.311,
+          -21.73
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 1.0
+    },
+    {
+      "depth": 0.452,
+      "elevation": 0.0,
+      "height": 1.0,
+      "id": "2f7b6a3659f18983f669",
+      "kind": "Object",
+      "model": "fence_ivory",
+      "name": "Fence Ivory",
+      "notes": "",
+      "points": [
+        [
+          -7.053,
+          -21.488
+        ]
+      ],
+      "rotation": 15.0,
+      "width": 1.018
+    },
+    {
+      "depth": 0.62,
+      "elevation": 0.0,
+      "height": 0.455,
+      "id": "bc72fb42ee40f302385c",
+      "kind": "Object",
+      "model": "brick_stack",
+      "name": "Bricks on pallet",
+      "notes": "",
+      "points": [
+        [
+          -7.183,
+          -18.221
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.12
+    },
+    {
+      "depth": 0.62,
+      "elevation": 0.0,
+      "height": 0.455,
+      "id": "bf40483ae3fec1bddbd6",
+      "kind": "Object",
+      "model": "brick_stack",
+      "name": "Bricks on pallet",
+      "notes": "",
+      "points": [
+        [
+          -7.18,
+          -17.393
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.12
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Fair-faced concrete",
+            "1": "Fair-faced concrete",
+            "2": "Fair-faced concrete"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "20545065fde21bfd7987",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -17.0
+        ],
+        [
+          9.5,
+          -17.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Fair-faced concrete",
+            "1": "Fair-faced concrete",
+            "2": "Fair-faced concrete",
+            "3": "Fair-faced concrete",
+            "4": "Fair-faced concrete"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "f8c5015207a627ed8e05",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          9.5,
+          -17.0
+        ],
+        [
+          9.5,
+          -22.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Fair-faced concrete",
+            "1": "Fair-faced concrete",
+            "2": "Fair-faced concrete"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "fc7396397a319b392438",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          9.5,
+          -22.0
+        ],
+        [
+          7.0,
+          -22.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.89,
+      "elevation": 0.0,
+      "height": 2.02,
+      "id": "f9856eeb6612b91c75b1",
+      "kind": "Object",
+      "model": "shower_double",
+      "name": "Double shower cubicle",
+      "notes": "",
+      "points": [
+        [
+          -3.0,
+          -2.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.65
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "42e60e7a63b0d596451e",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -6.0,
+          -3.0
+        ],
+        [
+          -6.0,
+          -1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.65,
+      "elevation": 0.0,
+      "height": 0.75,
+      "id": "9c11ce878ca8fd1acf4a",
+      "kind": "Object",
+      "model": "toilet",
+      "name": "Toilet",
+      "notes": "",
+      "points": [
+        [
+          -6.502,
+          -2.564
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.386
+    },
+    {
+      "depth": 0.65,
+      "elevation": 0.0,
+      "height": 0.75,
+      "id": "b780a3db59ebabe662a0",
+      "kind": "Object",
+      "model": "toilet",
+      "name": "Toilet",
+      "notes": "",
+      "points": [
+        [
+          -4.504,
+          -2.575
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.386
+    },
+    {
+      "depth": 0.56,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "c0146a47c9d5e12cf9d5",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          -5.688,
+          -1.744
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.421
+    },
+    {
+      "depth": 0.56,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "6ab3fe1fcb9d8c840757",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          -7.679,
+          -1.748
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.421
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "927c1b03cb11211b56a4",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -7.732,
+          -2.684
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "fb386b10792169c14148",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -5.707,
+          -2.708
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "f25b6ae7f016b10b9923",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -1.917,
+          -2.757
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.525,
+      "elevation": 0.0,
+      "height": 1.69,
+      "id": "8f70051217d79e5f2cf0",
+      "kind": "Object",
+      "model": "gym_locker",
+      "name": "Steel changing-room locker",
+      "notes": "",
+      "points": [
+        [
+          -1.445,
+          -2.636
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.428
+    },
+    {
+      "depth": 0.525,
+      "elevation": 0.0,
+      "height": 1.69,
+      "id": "e0a3f0b6d14a063d5a1d",
+      "kind": "Object",
+      "model": "gym_locker",
+      "name": "Steel changing-room locker",
+      "notes": "",
+      "points": [
+        [
+          -0.965,
+          -2.633
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.428
+    },
+    {
+      "depth": 0.525,
+      "elevation": 0.0,
+      "height": 1.69,
+      "id": "b69ad7b933e19a43280e",
+      "kind": "Object",
+      "model": "gym_locker",
+      "name": "Steel changing-room locker",
+      "notes": "",
+      "points": [
+        [
+          -0.48,
+          -2.633
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.428
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Brushed elevator steel",
+            "3": "Brushed elevator steel"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "49d7d0d910313648cd4f",
+      "inserts": [
+        {
+          "asset": "Elevator doors",
+          "flip": false,
+          "id": "9d5c46cf9c69de777f36",
+          "open": false,
+          "side": "B",
+          "u": 3.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Stairwell door",
+          "flip": true,
+          "id": "0a8f7d2d9b3c473621e6",
+          "open": false,
+          "side": "B",
+          "u": 1.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          1.0
+        ],
+        [
+          2.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "dbd0dc3222109b29fb3d",
+      "inserts": [
+        {
+          "asset": "Elevator call buttons",
+          "flip": false,
+          "id": "f514bc62639ed9f79d4b",
+          "open": false,
+          "side": "B",
+          "u": 1.0,
+          "y": 1.237
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -1.0
+        ],
+        [
+          5.0,
+          -1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "2a446ec82db4f9ae5a21",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          -1.0
+        ],
+        [
+          5.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.149,
+      "elevation": 0.746,
+      "height": 0.09,
+      "id": "560d1a85abb4c769889d",
+      "kind": "Object",
+      "model": "camera",
+      "name": "Camera",
+      "notes": "",
+      "points": [
+        [
+          -7.642,
+          -9.793
+        ]
+      ],
+      "rotation": 200.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.164
+    },
+    {
+      "depth": 0.478,
+      "elevation": 0.746,
+      "height": 0.079,
+      "id": "e42ad77f59273ef7704a",
+      "kind": "Object",
+      "model": "vhs_deck",
+      "name": "VHS video cassette recorder",
+      "notes": "",
+      "points": [
+        [
+          -6.752,
+          -9.463
+        ]
+      ],
+      "rotation": 146.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.512
+    },
+    {
+      "depth": 0.293,
+      "elevation": 0.747,
+      "height": 0.079,
+      "id": "44f25f1d5abd28b6b66f",
+      "kind": "Object",
+      "model": "vhs_deck",
+      "name": "VHS video cassette recorder",
+      "notes": "",
+      "points": [
+        [
+          -1.555,
+          -12.467
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.42
+    },
+    {
+      "depth": 0.391,
+      "elevation": 0.746,
+      "height": 0.549,
+      "id": "76fcd69e5ea9711cea50",
+      "kind": "Object",
+      "model": "staff_crt",
+      "name": "Portable CRT television",
+      "notes": "",
+      "points": [
+        [
+          -7.197,
+          -9.799
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.463
+    },
+    {
+      "depth": 0.637,
+      "elevation": 0.0,
+      "height": 1.94,
+      "id": "44cfa0a008c7560e26b1",
+      "kind": "Object",
+      "model": "wardrobe",
+      "name": "Wardrobe",
+      "notes": "",
+      "points": [
+        [
+          -2.684,
+          -13.438
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed tidy",
+      "variant": "Default",
+      "width": 1.155
+    },
+    {
+      "depth": 0.256,
+      "elevation": 1.055,
+      "height": 0.009,
+      "id": "24b2b15f4edc7125e21d",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -0.968,
+          -13.276
+        ]
+      ],
+      "rotation": 62.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.285
+    },
+    {
+      "depth": 0.195,
+      "elevation": 1.39,
+      "height": 0.018,
+      "id": "752b116b787ef9a77e2f",
+      "kind": "Object",
+      "model": "sunglasses",
+      "name": "Sunglasses",
+      "notes": "",
+      "points": [
+        [
+          -1.363,
+          -13.261
+        ]
+      ],
+      "rotation": 66.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.219
+    },
+    {
+      "depth": 0.264,
+      "elevation": 0.0,
+      "height": 0.128,
+      "id": "4acc3740b69982fb4e4b",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -0.289,
+          -13.281
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens uniform",
+      "width": 0.309
+    },
+    {
+      "depth": 0.669,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "e4be322fad4bb0fef30b",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          -0.771,
+          -14.488
+        ]
+      ],
+      "rotation": 140.0,
+      "width": 0.67
+    },
+    {
+      "depth": 0.449,
+      "elevation": 0.0,
+      "height": 0.246,
+      "id": "46b7abb60b838d7d903a",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -3.58,
+          -16.62
+        ]
+      ],
+      "rotation": 9.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.553
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.0,
+      "height": 0.26,
+      "id": "5eba6f01a35c7c19097c",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -2.987,
+          -16.61
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.511,
+      "elevation": 0.0,
+      "height": 0.26,
+      "id": "8b1254aa440908efae7f",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -2.242,
+          -16.621
+        ]
+      ],
+      "rotation": 342.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.591
+    },
+    {
+      "depth": 0.47,
+      "elevation": 0.0,
+      "height": 0.246,
+      "id": "34516f9b8f9aa6f6cb03",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          -2.743,
+          -16.173
+        ]
+      ],
+      "rotation": 11.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.705
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "970fadd5a4449a2aa395",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          2.951,
+          -4.663
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "7dde243f6b7a149514ca",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          4.017,
+          -4.66
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "e4bc44e0f24a14ede3a5",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          2.921,
+          -3.329
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "130f4c56065859f649e1",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          3.999,
+          -3.314
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.84,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "a8e079a484859a34c332",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          4.674,
+          -3.976
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.4
+    },
+    {
+      "depth": 0.301,
+      "elevation": 1.493,
+      "height": 0.129,
+      "id": "4e0a1ce5988b06c35fae",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          4.682,
+          -3.977
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens casual",
+      "width": 0.346
+    },
+    {
+      "depth": 0.151,
+      "elevation": 1.493,
+      "height": 0.12,
+      "id": "203116e668b0a9936981",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          4.041,
+          -4.691
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens underwear",
+      "width": 0.197
+    },
+    {
+      "depth": 0.151,
+      "elevation": 1.493,
+      "height": 0.12,
+      "id": "b307f48f296dcf525e34",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          4.673,
+          -4.223
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens underwear",
+      "width": 0.197
+    },
+    {
+      "depth": 0.13,
+      "elevation": 1.493,
+      "height": 0.12,
+      "id": "782dee2cf6a8f947bad0",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          3.685,
+          -3.365
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens underwear",
+      "width": 0.176
+    },
+    {
+      "depth": 0.13,
+      "elevation": 1.493,
+      "height": 0.12,
+      "id": "a0e92d91aa3848620f95",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          3.997,
+          -3.289
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Womens underwear",
+      "width": 0.176
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.0,
+      "height": 0.26,
+      "id": "b36476d3ef2c25fef4be",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          4.734,
+          -3.266
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 1.998,
+      "elevation": 0.0,
+      "height": 0.79,
+      "id": "e76182a8a6759b80566d",
+      "kind": "Object",
+      "model": "staff_single_bed",
+      "name": "Single bed · sea-green quilt",
+      "notes": "",
+      "points": [
+        [
+          6.386,
+          -14.123
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.96
+    },
+    {
+      "depth": 1.998,
+      "elevation": 0.0,
+      "height": 0.79,
+      "id": "b943b85636581a56e414",
+      "kind": "Object",
+      "model": "staff_single_bed",
+      "name": "Single bed · sea-green quilt",
+      "notes": "",
+      "points": [
+        [
+          6.4,
+          -10.129
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.96
+    },
+    {
+      "depth": 1.998,
+      "elevation": 0.0,
+      "height": 0.79,
+      "id": "db5f3fa4936763b92f3b",
+      "kind": "Object",
+      "model": "staff_single_bed",
+      "name": "Single bed · sea-green quilt",
+      "notes": "",
+      "points": [
+        [
+          6.345,
+          -6.149
+        ]
+      ],
+      "rotation": 180.0,
+      "width": 0.96
+    },
+    {
+      "depth": 1.155,
+      "elevation": 0.0,
+      "height": 1.94,
+      "id": "3b4538da11ff76b38c1d",
+      "kind": "Object",
+      "model": "wardrobe",
+      "name": "Wardrobe",
+      "notes": "",
+      "points": [
+        [
+          6.591,
+          -16.231
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Closed tidy",
+      "variant": "Default",
+      "width": 0.637
+    },
+    {
+      "depth": 1.155,
+      "elevation": 0.0,
+      "height": 1.94,
+      "id": "69fb50421dbe4d0602c8",
+      "kind": "Object",
+      "model": "wardrobe",
+      "name": "Wardrobe",
+      "notes": "",
+      "points": [
+        [
+          6.604,
+          -12.264
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Closed tidy",
+      "variant": "Default",
+      "width": 0.637
+    },
+    {
+      "depth": 0.637,
+      "elevation": 0.0,
+      "height": 1.94,
+      "id": "ec21595c46f7012f7998",
+      "kind": "Object",
+      "model": "wardrobe",
+      "name": "Wardrobe",
+      "notes": "",
+      "points": [
+        [
+          6.296,
+          -8.584
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Closed tidy",
+      "variant": "Default",
+      "width": 1.155
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "50033106a5452d5149a1",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          5.48,
+          -8.679
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wicker",
+      "width": 0.275
+    },
+    {
+      "depth": 0.402,
+      "elevation": 0.0,
+      "height": 0.515,
+      "id": "e8bd195cf97e78561e0d",
+      "kind": "Object",
+      "model": "bedside",
+      "name": "Bedside cabinet",
+      "notes": "",
+      "points": [
+        [
+          5.654,
+          -9.32
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Black laminate",
+      "width": 0.46
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.515,
+      "height": 0.038,
+      "id": "4b1d1c4573549a5d93d6",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          5.709,
+          -9.37
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.515,
+      "height": 0.24,
+      "id": "152bd161c119197ec722",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          5.53,
+          -9.226
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.264,
+      "elevation": 1.94,
+      "height": 0.128,
+      "id": "f2ddd0d437248b015c49",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          6.557,
+          -12.128
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens uniform",
+      "width": 0.309
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "6ada94ee00a9b7c20c8a",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          4.02,
+          -5.346
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.403
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "f2ce49b39b550486a04c",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          3.57,
+          -5.344
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.403
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.645,
+      "height": 0.246,
+      "id": "af6e4a0fc300dbc5f265",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          3.853,
+          -5.307
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 1.38,
+      "elevation": 0.0,
+      "height": 0.746,
+      "id": "f432508b7febc4ce84e1",
+      "kind": "Object",
+      "model": "work_table",
+      "name": "Wooden table",
+      "notes": "",
+      "points": [
+        [
+          4.651,
+          -5.798
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Clean",
+      "width": 0.798
+    },
+    {
+      "depth": 0.463,
+      "elevation": 0.746,
+      "height": 0.549,
+      "id": "af4394a16a634580eda7",
+      "kind": "Object",
+      "model": "staff_crt",
+      "name": "Portable CRT television",
+      "notes": "",
+      "points": [
+        [
+          4.756,
+          -5.479
+        ]
+      ],
+      "rotation": 90.0,
+      "width": 0.391
+    },
+    {
+      "depth": 0.129,
+      "elevation": 0.746,
+      "height": 0.031,
+      "id": "5a12ca0022f624d23e82",
+      "kind": "Object",
+      "model": "walkman",
+      "name": "Walkman",
+      "notes": "",
+      "points": [
+        [
+          4.463,
+          -6.156
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.078
+    },
+    {
+      "depth": 0.218,
+      "elevation": 0.746,
+      "height": 0.043,
+      "id": "42c240c6586909b5050d",
+      "kind": "Object",
+      "model": "headphones",
+      "name": "Headphones",
+      "notes": "",
+      "points": [
+        [
+          4.514,
+          -6.239
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.193
+    },
+    {
+      "depth": 0.23,
+      "elevation": 0.746,
+      "height": 0.009,
+      "id": "b4675ec8b696cd823113",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          4.897,
+          -5.918
+        ]
+      ],
+      "rotation": 72.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.274
+    },
+    {
+      "depth": 0.736,
+      "elevation": 0.0,
+      "height": 0.357,
+      "id": "c0aa04ad96545ac71030",
+      "kind": "Object",
+      "model": "engine_crate",
+      "name": "Crate of engine parts",
+      "notes": "",
+      "points": [
+        [
+          2.463,
+          -16.379
+        ]
+      ],
+      "rotation": 25.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.832
+    },
+    {
+      "depth": 0.352,
+      "elevation": 0.0,
+      "height": 0.246,
+      "id": "c1163946bfa0690c5dae",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          2.46,
+          -15.64
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.587,
+      "elevation": 0.25,
+      "height": 0.26,
+      "id": "2af4417b3843860ad0d4",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          2.473,
+          -15.631
+        ]
+      ],
+      "rotation": 33.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.624
+    },
+    {
+      "depth": 0.735,
+      "elevation": 0.5,
+      "height": 0.246,
+      "id": "6d85f652b2a2cfa95faf",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          2.505,
+          -15.585
+        ]
+      ],
+      "rotation": 292.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.57
+    },
+    {
+      "depth": 0.65,
+      "elevation": 0.747,
+      "height": 0.851,
+      "id": "e6f9a08f804fc86398a7",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          3.903,
+          -16.55
+        ]
+      ],
+      "rotation": 300.0,
+      "width": 0.647
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "80254e5915e13f2daa47",
+      "kind": "Object",
+      "model": "staff_desk",
+      "name": "Laminate desk · three drawers",
+      "notes": "",
+      "points": [
+        [
+          3.91,
+          -16.491
+        ]
+      ],
+      "rotation": 0.0,
+      "width": 1.65
+    },
+    {
+      "depth": 0.63,
+      "elevation": 0.747,
+      "height": 0.242,
+      "id": "7681343195ce13e5adca",
+      "kind": "Object",
+      "model": "moving_box",
+      "name": "Unpacked cardboard box",
+      "notes": "",
+      "points": [
+        [
+          3.247,
+          -16.422
+        ]
+      ],
+      "rotation": 30.0,
+      "state": "Open empty",
+      "variant": "Default",
+      "width": 0.739
+    },
+    {
+      "depth": 0.402,
+      "elevation": 0.0,
+      "height": 0.515,
+      "id": "fba301a9e612a23cb5db",
+      "kind": "Object",
+      "model": "bedside",
+      "name": "Bedside cabinet",
+      "notes": "",
+      "points": [
+        [
+          5.596,
+          -13.328
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Wood",
+      "width": 0.46
+    },
+    {
+      "depth": 1.85,
+      "elevation": 0.0,
+      "height": 3.768,
+      "id": "7767f0d24889cd39b800",
+      "kind": "Object",
+      "model": "hotel_stairs",
+      "name": "Hotel stairs with landing",
+      "notes": "",
+      "points": [
+        [
+          5.89,
+          0.038
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 6.018
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "01df581588fb38207269",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          -1.0
+        ],
+        [
+          9.0,
+          -1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "5b9ef10be774f27cb6f4",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          9.0,
+          -1.0
+        ],
+        [
+          9.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint",
+            "1": "Coral paint",
+            "2": "Coral paint",
+            "3": "Coral paint",
+            "4": "Coral paint",
+            "5": "Coral paint",
+            "6": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "dfe023798a2c33868c8e",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          9.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coral paint"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "47a507a4495e452ffd69",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "colour": "63bdaf",
+      "id": "deb85387e2e5e7b66b41",
+      "kind": "Region",
+      "name": "Elevator",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -3.0
+        ],
+        [
+          5.0,
+          -3.0
+        ],
+        [
+          5.0,
+          -1.0
+        ],
+        [
+          2.0,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "colour": "e2a16b",
+      "id": "ef035646cf2f978e214e",
+      "kind": "Region",
+      "name": "Stairs",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -1.0
+        ],
+        [
+          9.0,
+          -1.0
+        ],
+        [
+          9.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "colour": "a99bdc",
+      "id": "fceded7e9953f6b95634",
+      "kind": "Region",
+      "name": "Bathrooms",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -1.0
+        ],
+        [
+          -8.0,
+          -3.0
+        ],
+        [
+          -4.0,
+          -3.0
+        ],
+        [
+          -4.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          0.0,
+          -1.0
+        ]
+      ]
+    },
+    {
+      "colour": "83b36d",
+      "id": "ab3136d4fad52d1808a6",
+      "kind": "Region",
+      "name": "Break room",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -5.0
+        ],
+        [
+          -4.0,
+          -5.0
+        ],
+        [
+          -4.0,
+          -3.0
+        ],
+        [
+          -8.0,
+          -3.0
+        ]
+      ]
+    },
+    {
+      "colour": "d27f98",
+      "id": "92d775d85fc4605cb087",
+      "kind": "Region",
+      "name": "staff bedrooms",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          -5.0
+        ],
+        [
+          7.0,
+          -5.0
+        ],
+        [
+          7.0,
+          -17.0
+        ],
+        [
+          -5.0,
+          -17.0
+        ],
+        [
+          -5.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -9.0
+        ],
+        [
+          0.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "colour": "76abc9",
+      "id": "1ea6cbe416e7e0f669bb",
+      "kind": "Region",
+      "name": "Storage",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          -5.0
+        ],
+        [
+          5.0,
+          -3.0
+        ],
+        [
+          2.0,
+          -3.0
+        ],
+        [
+          2.0,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "colour": "d3c96e",
+      "id": "ae9ca10048658666f5e2",
+      "kind": "Region",
+      "name": "Coridor",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -1.0
+        ],
+        [
+          0.0,
+          -1.0
+        ],
+        [
+          0.0,
+          -17.0
+        ],
+        [
+          2.0,
+          -17.0
+        ],
+        [
+          2.0,
+          1.0
+        ],
+        [
+          -8.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "colour": "b98d72",
+      "id": "07572d9f4a43afed026b",
+      "kind": "Region",
+      "name": "Boiler Room",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          -9.0
+        ],
+        [
+          -5.0,
+          -9.0
+        ],
+        [
+          -5.0,
+          -17.0
+        ],
+        [
+          7.0,
+          -17.0
+        ],
+        [
+          7.0,
+          -22.0
+        ],
+        [
+          -8.0,
+          -22.0
+        ]
+      ]
+    },
+    {
+      "colour": "a99bdc",
+      "id": "b2d1af51a07498169d06",
+      "kind": "Region",
+      "name": "Exit Ramp",
+      "notes": "",
+      "points": [
+        [
+          7.0,
+          -22.0
+        ],
+        [
+          10.0,
+          -22.0
+        ],
+        [
+          10.0,
+          -17.0
+        ],
+        [
+          7.0,
+          -17.0
+        ]
+      ]
+    },
+    {
+      "colour": "b98d72",
+      "id": "93117a0024da1137bafd",
+      "kind": "Region",
+      "name": "storage",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          1.0
+        ],
+        [
+          -8.0,
+          2.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          2.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "8479e3a4dc8d607b5e4d",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -8.0,
+          1.0
+        ],
+        [
+          -8.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "cd5f08819079fb77e69f",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          -8.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "8e67ddd3d1d739b8e310",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "b33e60359fc361296241",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -3.0,
+          1.0
+        ],
+        [
+          -3.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "f0c35a93ccd39f80e8d9",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          1.0
+        ],
+        [
+          -5.0,
+          2.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "c1464e9b557cde7003d7",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -2.055,
+          1.684
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.84,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "56f58343e7866c7a39f1",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -2.695,
+          1.518
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.4
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "17f6e403f138fe4b1a14",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          -6.028,
+          1.63
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.075,
+      "elevation": 0.747,
+      "height": 0.162,
+      "id": "44d74303975f66dadd7a",
+      "kind": "Object",
+      "model": "dining_glass",
+      "name": "Stemmed glass",
+      "notes": "",
+      "points": [
+        [
+          -4.885,
+          -8.065
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.075
+    }
+  ],
+  "floor_tiles": {
+    "-1,-1": "staff_carpet_runner",
+    "-1,-10": "staff_carpet_weave",
+    "-1,-11": "staff_carpet_weave",
+    "-1,-12": "staff_carpet_weave",
+    "-1,-13": "staff_carpet_weave",
+    "-1,-14": "staff_carpet_weave",
+    "-1,-15": "staff_carpet_weave",
+    "-1,-16": "staff_carpet_weave",
+    "-1,-17": "staff_carpet_weave",
+    "-1,-18": "ground_cement",
+    "-1,-19": "plant_screed",
+    "-1,-2": "floor_tile_dirty",
+    "-1,-20": "plant_screed",
+    "-1,-21": "plant_screed",
+    "-1,-22": "plant_screed",
+    "-1,-3": "floor_tile_dirty",
+    "-1,-4": "ground_stone",
+    "-1,-5": "ground_stone",
+    "-1,-6": "staff_carpet_check",
+    "-1,-7": "staff_carpet_check",
+    "-1,-8": "staff_carpet_check",
+    "-1,-9": "staff_carpet_check",
+    "-1,0": "staff_carpet_runner",
+    "-1,1": "plant_screed",
+    "-2,-1": "staff_carpet_runner",
+    "-2,-10": "staff_carpet_weave",
+    "-2,-11": "staff_carpet_weave",
+    "-2,-12": "staff_carpet_weave",
+    "-2,-13": "staff_carpet_weave",
+    "-2,-14": "staff_carpet_weave",
+    "-2,-15": "staff_carpet_weave",
+    "-2,-16": "staff_carpet_weave",
+    "-2,-17": "staff_carpet_weave",
+    "-2,-18": "plant_screed",
+    "-2,-19": "plant_screed",
+    "-2,-2": "floor_tile_dirty",
+    "-2,-20": "plant_screed",
+    "-2,-21": "plant_screed",
+    "-2,-22": "plant_screed",
+    "-2,-3": "floor_tile_dirty",
+    "-2,-4": "ground_stone",
+    "-2,-5": "ground_stone",
+    "-2,-6": "staff_carpet_check",
+    "-2,-7": "staff_carpet_check",
+    "-2,-8": "staff_carpet_check",
+    "-2,-9": "staff_carpet_check",
+    "-2,0": "staff_carpet_runner",
+    "-2,1": "plant_screed",
+    "-3,-1": "staff_carpet_runner",
+    "-3,-10": "staff_carpet_weave",
+    "-3,-11": "staff_carpet_weave",
+    "-3,-12": "staff_carpet_weave",
+    "-3,-13": "staff_carpet_weave",
+    "-3,-14": "staff_carpet_weave",
+    "-3,-15": "staff_carpet_weave",
+    "-3,-16": "staff_carpet_weave",
+    "-3,-17": "staff_carpet_weave",
+    "-3,-18": "plant_screed",
+    "-3,-19": "plant_screed",
+    "-3,-2": "floor_tile_dirty",
+    "-3,-20": "plant_screed",
+    "-3,-21": "plant_screed",
+    "-3,-22": "plant_screed",
+    "-3,-3": "floor_tile_dirty",
+    "-3,-4": "ground_stone",
+    "-3,-5": "ground_stone",
+    "-3,-6": "staff_carpet_check",
+    "-3,-7": "staff_carpet_check",
+    "-3,-8": "staff_carpet_check",
+    "-3,-9": "staff_carpet_check",
+    "-3,0": "staff_carpet_runner",
+    "-3,1": "plant_screed",
+    "-4,-1": "staff_carpet_runner",
+    "-4,-10": "staff_carpet_weave",
+    "-4,-11": "staff_carpet_weave",
+    "-4,-12": "staff_carpet_weave",
+    "-4,-13": "staff_carpet_weave",
+    "-4,-14": "staff_carpet_weave",
+    "-4,-15": "staff_carpet_weave",
+    "-4,-16": "staff_carpet_weave",
+    "-4,-17": "staff_carpet_weave",
+    "-4,-18": "plant_screed",
+    "-4,-19": "plant_screed",
+    "-4,-2": "floor_tile_dirty",
+    "-4,-20": "plant_screed",
+    "-4,-21": "plant_screed",
+    "-4,-22": "plant_screed",
+    "-4,-3": "floor_tile_dirty",
+    "-4,-4": "ground_stone",
+    "-4,-5": "ground_stone",
+    "-4,-6": "staff_carpet_check",
+    "-4,-7": "staff_carpet_check",
+    "-4,-8": "staff_carpet_check",
+    "-4,-9": "staff_carpet_check",
+    "-4,0": "staff_carpet_runner",
+    "-4,1": "plant_screed",
+    "-5,-1": "staff_carpet_runner",
+    "-5,-10": "staff_carpet_weave",
+    "-5,-11": "staff_carpet_weave",
+    "-5,-12": "staff_carpet_weave",
+    "-5,-13": "staff_carpet_weave",
+    "-5,-14": "staff_carpet_weave",
+    "-5,-15": "staff_carpet_weave",
+    "-5,-16": "staff_carpet_weave",
+    "-5,-17": "staff_carpet_weave",
+    "-5,-18": "plant_screed",
+    "-5,-19": "plant_screed",
+    "-5,-2": "floor_tile_clean",
+    "-5,-20": "plant_screed",
+    "-5,-21": "plant_screed",
+    "-5,-22": "plant_screed",
+    "-5,-3": "floor_tile_dirty",
+    "-5,-4": "staff_carpet_check",
+    "-5,-5": "staff_carpet_check",
+    "-5,-6": "staff_carpet_check",
+    "-5,-7": "staff_carpet_check",
+    "-5,-8": "staff_carpet_check",
+    "-5,-9": "staff_carpet_check",
+    "-5,0": "staff_carpet_runner",
+    "-5,1": "plant_screed",
+    "-6,-1": "staff_carpet_runner",
+    "-6,-10": "plant_screed",
+    "-6,-11": "plant_screed",
+    "-6,-12": "plant_screed",
+    "-6,-13": "plant_screed",
+    "-6,-14": "plant_screed",
+    "-6,-15": "plant_screed",
+    "-6,-16": "plant_screed",
+    "-6,-17": "plant_screed",
+    "-6,-18": "plant_screed",
+    "-6,-19": "plant_screed",
+    "-6,-2": "floor_tile_dirty",
+    "-6,-20": "plant_screed",
+    "-6,-21": "plant_screed",
+    "-6,-22": "plant_screed",
+    "-6,-3": "floor_tile_dirty",
+    "-6,-4": "staff_carpet_check",
+    "-6,-5": "staff_carpet_check",
+    "-6,-6": "staff_carpet_check",
+    "-6,-7": "staff_carpet_check",
+    "-6,-8": "staff_carpet_check",
+    "-6,-9": "staff_carpet_check",
+    "-6,0": "staff_carpet_runner",
+    "-6,1": "plant_screed",
+    "-7,-1": "staff_carpet_runner",
+    "-7,-10": "plant_screed",
+    "-7,-11": "plant_screed",
+    "-7,-12": "plant_screed",
+    "-7,-13": "plant_screed",
+    "-7,-14": "plant_screed",
+    "-7,-15": "plant_screed",
+    "-7,-16": "plant_screed",
+    "-7,-17": "plant_screed",
+    "-7,-18": "plant_screed",
+    "-7,-19": "plant_screed",
+    "-7,-2": "floor_tile_dirty",
+    "-7,-20": "plant_screed",
+    "-7,-21": "plant_screed",
+    "-7,-22": "plant_screed",
+    "-7,-3": "floor_tile_dirty",
+    "-7,-4": "staff_carpet_check",
+    "-7,-5": "staff_carpet_check",
+    "-7,-6": "staff_carpet_check",
+    "-7,-7": "staff_carpet_check",
+    "-7,-8": "staff_carpet_check",
+    "-7,-9": "staff_carpet_check",
+    "-7,0": "staff_carpet_runner",
+    "-7,1": "plant_screed",
+    "-8,-1": "staff_carpet_runner",
+    "-8,-10": "plant_screed",
+    "-8,-11": "plant_screed",
+    "-8,-12": "plant_screed",
+    "-8,-13": "plant_screed",
+    "-8,-14": "plant_screed",
+    "-8,-15": "plant_screed",
+    "-8,-16": "plant_screed",
+    "-8,-17": "plant_screed",
+    "-8,-18": "plant_screed",
+    "-8,-19": "plant_screed",
+    "-8,-2": "floor_tile_dirty",
+    "-8,-20": "plant_screed",
+    "-8,-21": "plant_screed",
+    "-8,-22": "plant_screed",
+    "-8,-3": "floor_tile_dirty",
+    "-8,-4": "staff_carpet_check",
+    "-8,-5": "staff_carpet_check",
+    "-8,-6": "staff_carpet_check",
+    "-8,-7": "staff_carpet_check",
+    "-8,-8": "staff_carpet_check",
+    "-8,-9": "staff_carpet_check",
+    "-8,0": "staff_carpet_runner",
+    "-8,1": "plant_screed",
+    "0,-1": "staff_carpet_runner",
+    "0,-10": "staff_carpet_runner",
+    "0,-11": "staff_carpet_runner",
+    "0,-12": "staff_carpet_runner",
+    "0,-13": "staff_carpet_runner",
+    "0,-14": "staff_carpet_runner",
+    "0,-15": "staff_carpet_runner",
+    "0,-16": "staff_carpet_runner",
+    "0,-17": "staff_carpet_runner",
+    "0,-18": "plant_screed",
+    "0,-19": "plant_screed",
+    "0,-2": "staff_carpet_runner",
+    "0,-20": "plant_screed",
+    "0,-21": "plant_screed",
+    "0,-22": "plant_screed",
+    "0,-3": "staff_carpet_runner",
+    "0,-4": "staff_carpet_runner",
+    "0,-5": "staff_carpet_runner",
+    "0,-6": "staff_carpet_runner",
+    "0,-7": "staff_carpet_runner",
+    "0,-8": "staff_carpet_runner",
+    "0,-9": "staff_carpet_runner",
+    "0,0": "staff_carpet_runner",
+    "0,1": "plant_screed",
+    "1,-1": "staff_carpet_runner",
+    "1,-10": "staff_carpet_runner",
+    "1,-11": "staff_carpet_runner",
+    "1,-12": "staff_carpet_runner",
+    "1,-13": "staff_carpet_runner",
+    "1,-14": "staff_carpet_runner",
+    "1,-15": "staff_carpet_runner",
+    "1,-16": "staff_carpet_runner",
+    "1,-17": "staff_carpet_runner",
+    "1,-18": "plant_screed",
+    "1,-19": "plant_screed",
+    "1,-2": "staff_carpet_runner",
+    "1,-20": "plant_screed",
+    "1,-21": "plant_screed",
+    "1,-22": "plant_screed",
+    "1,-3": "staff_carpet_runner",
+    "1,-4": "staff_carpet_runner",
+    "1,-5": "staff_carpet_runner",
+    "1,-6": "staff_carpet_runner",
+    "1,-7": "staff_carpet_runner",
+    "1,-8": "staff_carpet_runner",
+    "1,-9": "staff_carpet_runner",
+    "1,0": "staff_carpet_runner",
+    "1,1": "plant_screed",
+    "2,-1": "lobby_rosette",
+    "2,-10": "staff_carpet_weave",
+    "2,-11": "staff_carpet_weave",
+    "2,-12": "staff_carpet_weave",
+    "2,-13": "staff_carpet_weave",
+    "2,-14": "staff_carpet_weave",
+    "2,-15": "staff_carpet_weave",
+    "2,-16": "staff_carpet_weave",
+    "2,-17": "staff_carpet_weave",
+    "2,-18": "plant_screed",
+    "2,-19": "plant_screed",
+    "2,-2": "rust_pinstripe",
+    "2,-20": "plant_screed",
+    "2,-21": "plant_screed",
+    "2,-22": "plant_screed",
+    "2,-3": "rust_pinstripe",
+    "2,-4": "plant_screed",
+    "2,-5": "plant_screed",
+    "2,-6": "staff_carpet_weave",
+    "2,-7": "staff_carpet_weave",
+    "2,-8": "staff_carpet_weave",
+    "2,-9": "staff_carpet_weave",
+    "2,0": "lobby_rosette",
+    "2,1": "lobby_rosette",
+    "3,-1": "lobby_rosette",
+    "3,-10": "staff_carpet_weave",
+    "3,-11": "staff_carpet_weave",
+    "3,-12": "staff_carpet_weave",
+    "3,-13": "staff_carpet_weave",
+    "3,-14": "staff_carpet_weave",
+    "3,-15": "staff_carpet_weave",
+    "3,-16": "staff_carpet_weave",
+    "3,-17": "staff_carpet_weave",
+    "3,-18": "plant_screed",
+    "3,-19": "plant_screed",
+    "3,-2": "rust_pinstripe",
+    "3,-20": "plant_screed",
+    "3,-21": "plant_screed",
+    "3,-22": "plant_screed",
+    "3,-3": "rust_pinstripe",
+    "3,-4": "plant_screed",
+    "3,-5": "plant_screed",
+    "3,-6": "staff_carpet_weave",
+    "3,-7": "staff_carpet_weave",
+    "3,-8": "staff_carpet_weave",
+    "3,-9": "staff_carpet_weave",
+    "3,0": "lobby_rosette",
+    "3,1": "lobby_rosette",
+    "4,-1": "lobby_rosette",
+    "4,-10": "staff_carpet_weave",
+    "4,-11": "staff_carpet_weave",
+    "4,-12": "staff_carpet_weave",
+    "4,-13": "staff_carpet_weave",
+    "4,-14": "staff_carpet_weave",
+    "4,-15": "staff_carpet_weave",
+    "4,-16": "staff_carpet_weave",
+    "4,-17": "staff_carpet_weave",
+    "4,-18": "plant_screed",
+    "4,-19": "plant_screed",
+    "4,-2": "rust_pinstripe",
+    "4,-20": "plant_screed",
+    "4,-21": "plant_screed",
+    "4,-22": "plant_screed",
+    "4,-3": "rust_pinstripe",
+    "4,-4": "plant_screed",
+    "4,-5": "plant_screed",
+    "4,-6": "staff_carpet_weave",
+    "4,-7": "staff_carpet_weave",
+    "4,-8": "staff_carpet_weave",
+    "4,-9": "staff_carpet_weave",
+    "4,0": "lobby_rosette",
+    "4,1": "lobby_rosette",
+    "5,-1": "lobby_rosette",
+    "5,-10": "staff_carpet_weave",
+    "5,-11": "staff_carpet_weave",
+    "5,-12": "staff_carpet_weave",
+    "5,-13": "staff_carpet_weave",
+    "5,-14": "staff_carpet_weave",
+    "5,-15": "staff_carpet_weave",
+    "5,-16": "staff_carpet_weave",
+    "5,-17": "staff_carpet_weave",
+    "5,-18": "plant_screed",
+    "5,-19": "plant_screed",
+    "5,-20": "plant_screed",
+    "5,-21": "plant_screed",
+    "5,-22": "plant_screed",
+    "5,-6": "staff_carpet_weave",
+    "5,-7": "staff_carpet_weave",
+    "5,-8": "staff_carpet_weave",
+    "5,-9": "staff_carpet_weave",
+    "5,0": "lobby_rosette",
+    "5,1": "lobby_rosette",
+    "6,-1": "lobby_rosette",
+    "6,-10": "staff_carpet_weave",
+    "6,-11": "staff_carpet_weave",
+    "6,-12": "staff_carpet_weave",
+    "6,-13": "staff_carpet_weave",
+    "6,-14": "staff_carpet_weave",
+    "6,-15": "staff_carpet_weave",
+    "6,-16": "staff_carpet_weave",
+    "6,-17": "staff_carpet_weave",
+    "6,-18": "plant_screed",
+    "6,-19": "plant_screed",
+    "6,-20": "plant_screed",
+    "6,-21": "plant_screed",
+    "6,-22": "plant_screed",
+    "6,-6": "staff_carpet_weave",
+    "6,-7": "staff_carpet_weave",
+    "6,-8": "staff_carpet_weave",
+    "6,-9": "staff_carpet_weave",
+    "6,0": "lobby_rosette",
+    "6,1": "lobby_rosette",
+    "7,-1": "lobby_rosette",
+    "7,-18": "ground_cement",
+    "7,-19": "ground_cement",
+    "7,-20": "ground_cement",
+    "7,-21": "ground_cement",
+    "7,-22": "ground_cement",
+    "7,0": "lobby_rosette",
+    "7,1": "lobby_rosette",
+    "8,-1": "lobby_rosette",
+    "8,-18": "ground_cement",
+    "8,-19": "ground_cement",
+    "8,-20": "ground_cement",
+    "8,-21": "ground_cement",
+    "8,-22": "ground_cement",
+    "8,0": "lobby_rosette",
+    "8,1": "lobby_rosette",
+    "9,-18": "ground_cement",
+    "9,-19": "ground_cement",
+    "9,-20": "ground_cement",
+    "9,-21": "ground_cement",
+    "9,-22": "ground_cement"
+  },
+  "format": "wayward-plan",
+  "id": "db133d8a55822da61318",
+  "lighting": "Indoor",
+  "version": 3.0
+}
