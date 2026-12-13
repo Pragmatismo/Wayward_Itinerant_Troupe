@@ -61,3 +61,9 @@ The category menu includes descendants. Use the adjacent grid/list and S/M/L con
 Search `#boiler-room` in Object library for the plant equipment, pipe modules, panels and signs. Wall-mounted pieces also appear in the Wall Items palette. Use Floors → Plant-room aggregate screed and Wall → Finishes → Service blockwork or Plant-room painted dado for the room itself.
 
 Horizontal pipe runs, tees and valves share a centreline 0.08 m above the fitting base and 0.105 m out from the wall. Set their **Base** values equal and abut their ends using **Along**. For example, a 1 m straight at 2 m meets a 0.5 m straight at 2.75 m. Pipe risers are 1 m tall. The elbow and return elbow turn up on opposite ends.
+
+### Hotel interiors
+
+Search `#hotel` for the furniture, dining props and stairs. Expand either restaurant table to choose **Unset** or **Set**. Place chairs separately. The four-seat table has seat centres 0.36 m either side of its centre along the long edge.
+
+**Hotel stairs with landing** occupies 1.8 × 6 m and rises 2.72 m. At zero rotation enter from +Z. The 1.2 m landing sits at the object's X/Z centre, 1.36 m above its base. Use that centre for a Portal with a matching destination on the other map. Walk mode previews the climb. The game controls map loading and arrival.

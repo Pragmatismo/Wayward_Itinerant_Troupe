@@ -3,7 +3,7 @@ import json
 import base64
 import io
 import math
-from PIL import Image, ImageDraw
+from PIL import Image
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]/'library'
 parts=[]
@@ -40,9 +40,27 @@ def thumbnail(recipe):
     xs,ys=zip(*[(p[0],p[1]) for p in pts])
     scale=112/max(max(xs)-min(xs),max(ys)-min(ys))
     image=Image.new('RGBA',(128,128))
-    draw=ImageDraw.Draw(image)
-    for _,poly,col in sorted(faces,key=lambda f:f[0]):
-        draw.polygon([(64+(x-(max(xs)+min(xs))/2)*scale,64+(y-(max(ys)+min(ys))/2)*scale) for x,y,_ in poly],fill=col)
+    # Interpolate depth across each convex face. Sorting whole faces hides small
+    # props on the far side of a long countertop and details under overhangs.
+    cx, cy = (max(xs)+min(xs))/2, (max(ys)+min(ys))/2
+    depth = [[-math.inf]*128 for _ in range(128)]
+    pixels = image.load()
+    for _, poly, colour in faces:
+        vertices = [(64+(x-cx)*scale,64+(y-cy)*scale,z) for x,y,z in poly]
+        spans = {}
+        for i, end in enumerate(vertices):
+            (x0,y0,z0),(x1,y1,z1) = sorted((vertices[i-1],end), key=lambda p:p[1])
+            for row in range(math.ceil(y0),math.ceil(y1)):
+                t = (row-y0)/(y1-y0)
+                spans.setdefault(row,[]).append((x0+t*(x1-x0),z0+t*(z1-z0)))
+        for row, span in spans.items():
+            left, near = min(span)
+            right, far = max(span)
+            for col in range(math.ceil(left),math.ceil(right)):
+                z = near+(far-near)*(col-left)/(right-left)
+                if z > depth[row][col]:
+                    depth[row][col] = z
+                    pixels[col,row] = colour
     out=io.BytesIO()
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()

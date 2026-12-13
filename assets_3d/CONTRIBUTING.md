@@ -45,3 +45,7 @@ godot --headless --path assets_3d/map_editor --script res://tests/walls.gd
 ```
 
 The boiler-room collection is original procedural art for reuse in Wayward and forks. Regenerate its mesh recipes, sign artwork, seamless screed and thumbnails with `python3 assets_3d/source/generators/plant_room.py` (Pillow, NumPy and DejaVu Sans Bold). Wall finish and fitting definitions live in the canonical wall kit. Sync those with `python3 assets_3d/tools/build.py --sync`.
+
+### Hotel lobby and restaurant
+
+Run `python3 assets_3d/source/generators/hotel.py` with NumPy and Pillow for the furniture, stair flight, dining props and tiled materials. Run `python3 assets_3d/source/generators/hotel_doors.py` for the door scenes and icons, then run the wall kit sync and editor import above. These are original procedural designs for reuse, modification and distribution in Wayward and its forks.

@@ -76,7 +76,9 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 					if model and detail==2:
 						at.y=f.get("elevation",0)
 						instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
-						if Cat.entries.get(f.model,{}).has("variants"):
+						if f.model=="hotel_stairs":
+							stair_collision(at,deg_to_rad(f.get("rotation",0)))
+						elif Cat.entries.get(f.model,{}).has("variants"):
 							var body:=StaticBody3D.new()
 							var collider:=CollisionShape3D.new()
 							collider.shape=model.create_trimesh_shape()
@@ -114,6 +116,30 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	refresh()
 	camera.current=true
+
+# The two sloped walk surfaces meet the transfer landing at the object's origin.
+# A capsule can climb these continuously without catching on each 17 cm riser.
+func stair_collision(at:Vector3,yaw:float):
+	var body:=StaticBody3D.new()
+	body.position=at
+	body.rotation.y=yaw
+	add_child(body)
+	for span in [[3.0,.6,0.0,1.36],[.6,-.6,1.36,1.36],[-.6,-3.0,1.36,2.72]]:
+		for side in [-1,0,1]:
+			var points:=PackedVector3Array()
+			var rail_height:=.9 if side!=0 else 0.0
+			var half_width:=.04 if side!=0 else .82
+			for end in 2:
+				for edge in [-1,1]:
+					var x:float=side*.86+edge*half_width
+					points.append(Vector3(x,-.01,span[end]))
+					points.append(Vector3(x,span[end+2]+rail_height,span[end]))
+			var hull:=ConvexPolygonShape3D.new()
+			hull.points=points
+			hull.margin=.001
+			var collider:=CollisionShape3D.new()
+			collider.shape=hull
+			body.add_child(collider)
 
 func set_lighting(preset:String):
 	var indoor:=preset=="Indoor"
