@@ -63,3 +63,7 @@ Run `python3 assets_3d/source/generators/reception.py` with Pillow and DejaVu Sa
 ### Guest rooms and grounds
 
 Run `python assets_3d/source/generators/grounds_surfaces.py`, `garden.py` or `guest_room.py` from the same generator directory to rebuild the respective kits. These original procedural designs are reusable in Wayward and forks. Install Pillow and NumPy and make DejaVu Sans and Serif available to Pillow for the newspaper. Keep path exits centred on metre edges. Use the editor's quarter turns for alternate orientations. Test with `godot --headless --path assets_3d/map_editor --script res://tests/floors.gd`.
+
+### Gym, laundry and poolside
+
+Run `python3 assets_3d/source/generators/leisure.py` and `python3 assets_3d/source/generators/gym_prints.py` with Pillow and DejaVu Sans Condensed Bold Oblique. The editor discovers these kits directly. If the mounting sizes change, update the wall catalogue and run the sync command above. These original models and illustrations may be reused, modified and distributed in Wayward and forks.
