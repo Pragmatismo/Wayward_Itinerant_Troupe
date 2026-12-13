@@ -1,0 +1,8619 @@
+{
+  "features": [
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coastal limestone",
+            "1": "Coastal limestone",
+            "10": "Coastal limestone",
+            "11": "Coastal limestone",
+            "12": "Coastal limestone",
+            "13": "Coastal limestone",
+            "14": "Coastal limestone",
+            "15": "Coastal limestone",
+            "2": "Coastal limestone",
+            "3": "Coastal limestone",
+            "4": "Coastal limestone",
+            "5": "Coastal limestone",
+            "6": "Coastal limestone",
+            "7": "Coastal limestone",
+            "8": "Coastal limestone",
+            "9": "Coastal limestone"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "10": "Walnut wainscot",
+            "11": "Walnut wainscot",
+            "12": "Walnut wainscot",
+            "13": "Walnut wainscot",
+            "14": "Walnut wainscot",
+            "15": "Walnut wainscot",
+            "2": "Walnut wainscot",
+            "3": "Walnut wainscot",
+            "4": "Walnut wainscot",
+            "5": "Walnut wainscot",
+            "6": "Walnut wainscot",
+            "7": "Walnut wainscot",
+            "8": "Walnut wainscot",
+            "9": "Walnut wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "510ce03c8ab3884d17e8",
+      "inserts": [
+        {
+          "asset": "Glass hotel double doors",
+          "flip": false,
+          "id": "f9f72fe7bd44d3774d95",
+          "open": false,
+          "reverse_swing": false,
+          "side": "A",
+          "u": 8.512,
+          "y": 0.0
+        },
+        {
+          "asset": "Glass hotel door",
+          "flip": false,
+          "id": "96135574b9185e586d70",
+          "open": true,
+          "side": "A",
+          "u": 6.56,
+          "y": 0.0
+        },
+        {
+          "asset": "Glass hotel door",
+          "flip": true,
+          "id": "f14ebf40eb01346e2aa3",
+          "open": true,
+          "side": "A",
+          "u": 10.436,
+          "y": 0.0
+        },
+        {
+          "asset": "Hotel entrance bay",
+          "flip": false,
+          "id": "c0eca5e6b92226d331fc",
+          "open": false,
+          "side": "A",
+          "u": 12.67,
+          "y": 0.008
+        },
+        {
+          "asset": "Hotel entrance bay",
+          "flip": false,
+          "id": "9b723c0404c3ed4f5740",
+          "open": false,
+          "side": "A",
+          "u": 4.383,
+          "y": 0.004
+        },
+        {
+          "asset": "Hotel entrance pane",
+          "flip": false,
+          "id": "7d115c7c30655a19e343",
+          "open": false,
+          "side": "A",
+          "u": 15.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Hotel entrance pane",
+          "flip": false,
+          "id": "75fb3034ecc2821d81a2",
+          "open": false,
+          "side": "A",
+          "u": 1.69,
+          "y": 0.065
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -9.0,
+          -3.0
+        ],
+        [
+          -9.0,
+          13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 3.64,
+      "elevation": 0.0,
+      "height": 1.224,
+      "id": "d54fe3013a8a6e173a44",
+      "kind": "Object",
+      "model": "lobby_desk",
+      "name": "Lobby desk",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          5.0
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.08
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "d92a6e6de96a947efa28",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          -3.0,
+          4.0
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "9d49185aebcb3f468906",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          -3.25,
+          5.75
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.8,
+      "height": 0.24,
+      "id": "20c8d99a70b0f3c1320e",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          5.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.8,
+      "height": 0.009,
+      "id": "311debc894ef9da4c661",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -3.75,
+          4.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.425,
+      "id": "24a03f4bb59fb2c248d6",
+      "kind": "Object",
+      "model": "lobby_coffee",
+      "name": "Lobby coffee table",
+      "notes": "",
+      "points": [
+        [
+          -6.75,
+          10.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round travertine",
+      "width": 0.73
+    },
+    {
+      "depth": 0.73,
+      "elevation": 0.0,
+      "height": 0.425,
+      "id": "745ab65f4671f79a8c61",
+      "kind": "Object",
+      "model": "lobby_coffee",
+      "name": "Lobby coffee table",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          10.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round travertine",
+      "width": 0.73
+    },
+    {
+      "depth": 0.952,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "1e980af23802f6a6a417",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -8.25,
+          10.75
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Smart",
+      "width": 0.88
+    },
+    {
+      "depth": 0.88,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "e738d60b0acb6697c4a3",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          12.0
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Smart",
+      "width": 0.952
+    },
+    {
+      "depth": 0.838,
+      "elevation": 0.0,
+      "height": 0.799,
+      "id": "9a72bf0953af8cac4d55",
+      "kind": "Object",
+      "model": "sofa_slatted",
+      "name": "Slatted teak sofa · two seats",
+      "notes": "",
+      "points": [
+        [
+          -5.0,
+          12.0
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Clean",
+      "width": 1.52
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Service blockwork",
+            "1": "Service blockwork",
+            "10": "Brushed elevator steel",
+            "11": "Brushed elevator steel",
+            "12": "Brushed elevator steel",
+            "2": "Service blockwork",
+            "3": "Service blockwork",
+            "4": "Service blockwork",
+            "5": "Service blockwork",
+            "6": "Apricot stucco",
+            "7": "Apricot stucco",
+            "8": "Apricot stucco",
+            "9": "Apricot stucco"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "10": "Walnut wainscot",
+            "11": "Walnut wainscot",
+            "12": "Walnut wainscot",
+            "2": "Walnut wainscot",
+            "3": "Walnut wainscot",
+            "4": "Walnut wainscot",
+            "5": "Walnut wainscot",
+            "6": "Walnut wainscot",
+            "7": "Walnut wainscot",
+            "8": "Walnut wainscot",
+            "9": "Walnut wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "7a11c61a321362e7466b",
+      "inserts": [
+        {
+          "asset": "Elevator doors",
+          "flip": false,
+          "id": "4409fcaf33649bc9d37a",
+          "open": false,
+          "side": "B",
+          "u": 11.622,
+          "y": 0.0
+        },
+        {
+          "asset": "Stairwell door",
+          "flip": false,
+          "id": "2b8bd7b61a2f61f5f643",
+          "open": false,
+          "side": "B",
+          "u": 8.369,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -9.0,
+          13.0
+        ],
+        [
+          4.0,
+          13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Deco fan wallpaper",
+            "1": "Deco fan wallpaper",
+            "2": "Deco fan wallpaper",
+            "3": "Deco fan wallpaper",
+            "4": "Deco fan wallpaper",
+            "5": "Deco fan wallpaper",
+            "6": "Deco fan wallpaper"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "24cb806fe730c9c33322",
+      "inserts": [
+        {
+          "asset": "Sunward Hotel lettering",
+          "flip": false,
+          "id": "7ec4e581ca6aeffdb2b7",
+          "open": false,
+          "side": "B",
+          "u": 3.005,
+          "variant": "Neon",
+          "y": 1.357
+        },
+        {
+          "asset": "Room key rack",
+          "flip": false,
+          "id": "83e0f205927fd9b9d317",
+          "open": false,
+          "side": "B",
+          "state": "Full",
+          "u": 4.139,
+          "variant": "Large",
+          "y": 0.361
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -2.0,
+          8.0
+        ],
+        [
+          -2.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Deco fan wallpaper",
+            "1": "Deco fan wallpaper",
+            "2": "Deco fan wallpaper",
+            "3": "Deco fan wallpaper",
+            "4": "Deco fan wallpaper",
+            "5": "Deco fan wallpaper"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "d5abbf0bcbeb7b8dc265",
+      "inserts": [
+        {
+          "asset": "Empty bookshelf",
+          "flip": false,
+          "id": "bffa7221a9c0fbecd264",
+          "open": false,
+          "side": "A",
+          "u": 4.599,
+          "y": 1.083
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -2.0,
+          1.0
+        ],
+        [
+          4.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "2": "Mint and white wainscot",
+            "3": "Mint and white wainscot",
+            "4": "Mint and white wainscot",
+            "5": "Mint and white wainscot",
+            "6": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "13841ffc17cf2eca9c89",
+      "inserts": [
+        {
+          "asset": "Cork noticeboard",
+          "flip": false,
+          "id": "595d2a485bdf6e0d0dac",
+          "open": false,
+          "side": "A",
+          "state": "Staff memos",
+          "u": 4.654,
+          "y": 0.791
+        },
+        {
+          "asset": "Room key rack",
+          "flip": false,
+          "id": "d753e90bc753ab92d24b",
+          "open": false,
+          "side": "A",
+          "state": "Full",
+          "u": 2.967,
+          "variant": "Small",
+          "y": 0.939
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          4.0,
+          1.0
+        ],
+        [
+          4.0,
+          8.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Deco fan wallpaper",
+            "1": "Deco fan wallpaper",
+            "2": "Deco fan wallpaper",
+            "3": "Deco fan wallpaper",
+            "4": "Deco fan wallpaper",
+            "5": "Deco fan wallpaper"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "23e2881ae0b86b838cf1",
+      "inserts": [
+        {
+          "asset": "Hotel staff door",
+          "flip": false,
+          "id": "a90f5bef0ee30ce931cd",
+          "open": false,
+          "side": "B",
+          "u": 5.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Cork noticeboard",
+          "flip": false,
+          "id": "c8c3d87262bb508dc519",
+          "open": false,
+          "side": "B",
+          "state": "Taxis and excursions",
+          "u": 3.549,
+          "y": 0.869
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          4.0,
+          8.0
+        ],
+        [
+          -2.0,
+          8.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "2": "Walnut wainscot",
+            "3": "Walnut wainscot",
+            "4": "Walnut wainscot"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "2": "Mint and white wainscot",
+            "3": "Mint and white wainscot",
+            "4": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "7a3b3a5407cf94b0fbd7",
+      "inserts": [
+        {
+          "asset": "Restaurant double doors",
+          "flip": false,
+          "id": "863fb55bb6890748653a",
+          "open": true,
+          "reverse_swing": true,
+          "side": "A",
+          "u": 1.536,
+          "y": 0.0
+        },
+        {
+          "asset": "Restaurant double doors",
+          "flip": false,
+          "id": "4288c61d63d2020f70e6",
+          "open": true,
+          "reverse_swing": true,
+          "side": "A",
+          "u": 3.602,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          4.0,
+          8.0
+        ],
+        [
+          4.0,
+          13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.616,
+      "elevation": 0.0,
+      "height": 1.09,
+      "id": "a873b923b61eb6c83581",
+      "kind": "Object",
+      "model": "potted_snake_plant",
+      "name": "Potted snake plant",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          3.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.71
+    },
+    {
+      "depth": 1.439,
+      "elevation": 0.0,
+      "height": 2.022,
+      "id": "c42dc09f6da805549e58",
+      "kind": "Object",
+      "model": "potted_banana_plant",
+      "name": "Potted banana plant",
+      "notes": "",
+      "points": [
+        [
+          -3.5,
+          2.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.206
+    },
+    {
+      "depth": 1.393,
+      "elevation": 0.0,
+      "height": 2.061,
+      "id": "7dfd1bab0ffdd3f5675c",
+      "kind": "Object",
+      "model": "potted_fan_palm",
+      "name": "Potted fan palm",
+      "notes": "",
+      "points": [
+        [
+          -3.329,
+          7.012
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.438
+    },
+    {
+      "depth": 1.439,
+      "elevation": 0.0,
+      "height": 2.022,
+      "id": "3fec3aaa744afe25acb9",
+      "kind": "Object",
+      "model": "potted_banana_plant",
+      "name": "Potted banana plant",
+      "notes": "",
+      "points": [
+        [
+          -8.5,
+          12.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.206
+    },
+    {
+      "depth": 1.393,
+      "elevation": 0.0,
+      "height": 2.061,
+      "id": "79763012fe30be6c3cb2",
+      "kind": "Object",
+      "model": "potted_fan_palm",
+      "name": "Potted fan palm",
+      "notes": "",
+      "points": [
+        [
+          -8.5,
+          -0.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.438
+    },
+    {
+      "depth": 1.393,
+      "elevation": 0.0,
+      "height": 2.061,
+      "id": "fa17e70abc838cabc0d8",
+      "kind": "Object",
+      "model": "potted_fan_palm",
+      "name": "Potted fan palm",
+      "notes": "",
+      "points": [
+        [
+          -8.75,
+          -2.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.438
+    },
+    {
+      "depth": 0.859,
+      "elevation": 0.0,
+      "height": 1.84,
+      "id": "1f21d8c9d91ed1f2535d",
+      "kind": "Object",
+      "model": "vending_drinks",
+      "name": "Drinks vending machine",
+      "notes": "",
+      "points": [
+        [
+          -3.5,
+          12.5
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.98
+    },
+    {
+      "depth": 0.859,
+      "elevation": 0.0,
+      "height": 1.84,
+      "id": "1e84698857b3a4c18396",
+      "kind": "Object",
+      "model": "vending_snacks",
+      "name": "Snacks vending machine",
+      "notes": "",
+      "points": [
+        [
+          -2.5,
+          12.5
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.98
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "4c1dc9031647fed7c29c",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          0.764,
+          7.694
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "ec2888395dd7c896822a",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          1.641,
+          7.7
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.0,
+      "height": 1.493,
+      "id": "ddc89704417c996788b8",
+      "kind": "Object",
+      "model": "plastic_shelves",
+      "name": "Freestanding plastic shelves",
+      "notes": "",
+      "points": [
+        [
+          2.502,
+          7.694
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Clear",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 0.525,
+      "elevation": 0.0,
+      "height": 1.69,
+      "id": "79284344b628e5793310",
+      "kind": "Object",
+      "model": "gym_locker",
+      "name": "Steel changing-room locker",
+      "notes": "",
+      "points": [
+        [
+          3.16,
+          7.664
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.428
+    },
+    {
+      "depth": 0.525,
+      "elevation": 0.0,
+      "height": 1.69,
+      "id": "7bd9ee615df1f294ac2d",
+      "kind": "Object",
+      "model": "gym_locker",
+      "name": "Steel changing-room locker",
+      "notes": "",
+      "points": [
+        [
+          3.608,
+          7.663
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.428
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.347,
+      "id": "20824e35e3b3ee63ea2c",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          -0.199,
+          7.716
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Full",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.428,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "c05ea627b9148e8c2e30",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          3.649,
+          6.064
+        ]
+      ],
+      "rotation": 273.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.499
+    },
+    {
+      "depth": 0.403,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "b1522e5808b09043a4f2",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          3.637,
+          5.615
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.479
+    },
+    {
+      "depth": 0.451,
+      "elevation": 0.0,
+      "height": 0.645,
+      "id": "ec99ca6a62cc0596de7a",
+      "kind": "Object",
+      "model": "filing_cabinet",
+      "name": "Two-drawer filing cabinet",
+      "notes": "",
+      "points": [
+        [
+          3.653,
+          5.184
+        ]
+      ],
+      "rotation": 264.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.519
+    },
+    {
+      "depth": 1.65,
+      "elevation": 0.0,
+      "height": 0.747,
+      "id": "02cdb677d4ca88d5d762",
+      "kind": "Object",
+      "model": "staff_desk",
+      "name": "Laminate desk · three drawers",
+      "notes": "",
+      "points": [
+        [
+          3.546,
+          4.099
+        ]
+      ],
+      "rotation": 270.0,
+      "width": 0.73
+    },
+    {
+      "depth": 0.4,
+      "elevation": 0.747,
+      "height": 0.569,
+      "id": "08a4a919a3e42a9cf37b",
+      "kind": "Object",
+      "model": "coffee_machine",
+      "name": "Coffee machine",
+      "notes": "",
+      "points": [
+        [
+          3.587,
+          4.68
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.512
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.747,
+      "height": 0.009,
+      "id": "a7986411086c9fb9334e",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          3.418,
+          4.266
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.287,
+      "elevation": 0.755,
+      "height": 0.009,
+      "id": "6da018b21498b81457a1",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          3.378,
+          4.246
+        ]
+      ],
+      "rotation": 34.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.268
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "10": "Walnut wainscot",
+            "11": "Walnut wainscot",
+            "12": "Walnut wainscot",
+            "2": "Walnut wainscot",
+            "3": "Walnut wainscot",
+            "4": "Walnut wainscot",
+            "5": "Walnut wainscot",
+            "6": "Walnut wainscot",
+            "7": "Walnut wainscot",
+            "8": "Walnut wainscot",
+            "9": "Walnut wainscot"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coastal limestone",
+            "1": "Coastal limestone",
+            "10": "Coastal limestone",
+            "11": "Coastal limestone",
+            "12": "Coastal limestone",
+            "2": "Coastal limestone",
+            "3": "Coastal limestone",
+            "4": "Coastal limestone",
+            "5": "Coastal limestone",
+            "6": "Coastal limestone",
+            "7": "Coastal limestone",
+            "8": "Coastal limestone",
+            "9": "Coastal limestone"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "2802f40957588869a0d8",
+      "inserts": [
+        {
+          "asset": "Excursion leaflet rack",
+          "flip": false,
+          "id": "c879e7b704c03234b18b",
+          "open": false,
+          "side": "A",
+          "state": "Full",
+          "u": 5.15,
+          "y": 1.208
+        },
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "82035aca5ff7375025bf",
+          "open": false,
+          "side": "B",
+          "u": 1.94,
+          "y": 1.132
+        },
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "930e22aa738f94f2b466",
+          "open": false,
+          "side": "A",
+          "u": 6.905,
+          "y": 1.072
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "0393681c6081919a271c",
+          "open": false,
+          "side": "B",
+          "u": 4.0,
+          "y": 0.2
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "d5bba3c8bf7cfe513a41",
+          "open": false,
+          "side": "B",
+          "u": 4.0,
+          "y": 1.2
+        },
+        {
+          "asset": "Pipe return elbow",
+          "flip": false,
+          "id": "b0d000692b34fbd7b841",
+          "open": false,
+          "side": "B",
+          "u": 4.6,
+          "y": 0.23
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "6dded711fffe7ce7e8be",
+          "open": false,
+          "side": "B",
+          "u": 4.8,
+          "y": 0.63
+        },
+        {
+          "asset": "Pipe riser · 1 m",
+          "flip": false,
+          "id": "b3b3afcf791249e8e23d",
+          "open": false,
+          "side": "B",
+          "u": 4.8,
+          "y": 1.63
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -9.0,
+          -3.0
+        ],
+        [
+          4.0,
+          -3.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 1.153,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "add8059b2bc27ed37cd5",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -7.25,
+          -2.25
+        ]
+      ],
+      "rotation": 20.0,
+      "state": "Default",
+      "variant": "Smart",
+      "width": 1.196
+    },
+    {
+      "depth": 0.88,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "17c45fcd324566d4f55b",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          -5.25,
+          -2.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Smart",
+      "width": 0.952
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "7520e32cce575e4f40bd",
+      "kind": "Object",
+      "model": "restaurant_table_2",
+      "name": "Restaurant table for 2",
+      "notes": "",
+      "points": [
+        [
+          8.75,
+          1.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 0.82
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "890a3a085241ccddc205",
+      "kind": "Object",
+      "model": "restaurant_table_2",
+      "name": "Restaurant table for 2",
+      "notes": "",
+      "points": [
+        [
+          7.5,
+          3.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 0.82
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "a0cd60b46bd81f18b5dc",
+      "kind": "Object",
+      "model": "restaurant_table_2",
+      "name": "Restaurant table for 2",
+      "notes": "",
+      "points": [
+        [
+          8.889,
+          4.263
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 0.82
+    },
+    {
+      "depth": 0.82,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "f14aa558ca474ca01069",
+      "kind": "Object",
+      "model": "restaurant_table_2",
+      "name": "Restaurant table for 2",
+      "notes": "",
+      "points": [
+        [
+          7.5,
+          7.25
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 0.85
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "d3ccc811b2cebf926131",
+      "kind": "Object",
+      "model": "restaurant_table_4",
+      "name": "Restaurant table for 4",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          6.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 1.5
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "25d4cb33fc73378e8716",
+      "kind": "Object",
+      "model": "restaurant_table_4",
+      "name": "Restaurant table for 4",
+      "notes": "",
+      "points": [
+        [
+          5.0,
+          4.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 1.5
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "8e1c8c37e87436093923",
+      "kind": "Object",
+      "model": "restaurant_table_4",
+      "name": "Restaurant table for 4",
+      "notes": "",
+      "points": [
+        [
+          4.993,
+          2.029
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 1.5
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "f0c6fc170e6f05ff2994",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.75,
+          3.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "eb8a43427cc5e4daa13d",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.5,
+          3.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "cb5cbc7f2d48b9bd87c4",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.5,
+          7.25
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "6f9676b078d3a531fbca",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.25,
+          7.25
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "f7d3cadf40a66e8911b5",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.5,
+          5.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "e4cd8bd93b8546630393",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.25,
+          5.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "48f6ae983b3d2fac8a8a",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.75,
+          5.0
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "8ee7177009cd0deb0abf",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.5,
+          5.0
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "2": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "4cf1f76947e60dc12cc8",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          4.0,
+          13.0
+        ],
+        [
+          4.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "2": "Mint and white wainscot",
+            "3": "Mint and white wainscot",
+            "4": "Mint and white wainscot",
+            "5": "Mint and white wainscot",
+            "6": "Mint and white wainscot",
+            "7": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "0c627d66aeb4e5301ea0",
+      "inserts": [
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "c6ca7b46d91c4dfa222a",
+          "open": false,
+          "side": "A",
+          "u": 2.236,
+          "variant": "Lifter",
+          "y": 0.867
+        },
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "98b83391be1e23e49498",
+          "open": false,
+          "side": "A",
+          "u": 4.204,
+          "variant": "Lifter",
+          "y": 0.901
+        },
+        {
+          "asset": "Gym sign",
+          "flip": false,
+          "id": "d4dcb8db8786bf866e1c",
+          "open": false,
+          "side": "A",
+          "u": 6.25,
+          "variant": "Advertisement",
+          "y": 1.028
+        },
+        {
+          "asset": "Large gym poster",
+          "flip": false,
+          "id": "93b86065bccf9176c985",
+          "open": false,
+          "side": "A",
+          "u": 3.25,
+          "variant": "Lifter",
+          "y": 0.897
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          4.0,
+          16.0
+        ],
+        [
+          12.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado",
+            "5": "Plant-room painted dado",
+            "6": "Plant-room painted dado",
+            "7": "Walnut wainscot",
+            "8": "Walnut wainscot",
+            "9": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "10": "Mint and white wainscot",
+            "11": "Mint and white wainscot",
+            "12": "Mint and white wainscot",
+            "13": "Mint and white wainscot",
+            "14": "Mint and white wainscot",
+            "2": "Mint and white wainscot",
+            "3": "Mint and white wainscot",
+            "4": "Mint and white wainscot",
+            "5": "Mint and white wainscot",
+            "6": "Mint and white wainscot",
+            "7": "Mint and white wainscot",
+            "8": "Mint and white wainscot",
+            "9": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "bacde1effb195550fe11",
+      "inserts": [
+        {
+          "asset": "Restaurant double doors",
+          "flip": false,
+          "id": "757ac33644089732c2e2",
+          "open": false,
+          "side": "B",
+          "u": 4.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Hotel staff door",
+          "flip": false,
+          "id": "71460e8f4ee9094765a4",
+          "open": false,
+          "side": "B",
+          "u": 8.132,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          12.0,
+          16.0
+        ],
+        [
+          12.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Mint and white wainscot",
+            "1": "Mint and white wainscot",
+            "2": "Mint and white wainscot",
+            "3": "Mint and white wainscot",
+            "4": "Mint and white wainscot",
+            "5": "Mint and white wainscot",
+            "6": "Mint and white wainscot",
+            "7": "Mint and white wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "5adcb41a63ebbb6e089a",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          12.0,
+          1.0
+        ],
+        [
+          4.0,
+          1.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.82,
+      "elevation": 0.0,
+      "height": 0.932,
+      "id": "590d0951a2e7076ed418",
+      "kind": "Object",
+      "model": "restaurant_table_2",
+      "name": "Restaurant table for 2",
+      "notes": "",
+      "points": [
+        [
+          7.25,
+          5.25
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Set",
+      "width": 0.85
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "f8e1f9e8ebfec8a6a15b",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          8.25,
+          7.25
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "e9676e77dfa19e9455e0",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          6.75,
+          7.25
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "a105282860d53585c974",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          8.0,
+          5.25
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "9ce01bd2dd2867c10a09",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          6.5,
+          5.25
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "f2f7eb3d5b9c9673d511",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.735,
+          1.395
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "d26aa29d96dff3f2f167",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.395,
+          1.383
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "e954f26113e3dafe6200",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          4.652,
+          2.746
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "0a3c4f443831506d1ae3",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          5.391,
+          2.745
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "286740b8b01475d75d9d",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          6.81,
+          2.986
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "fe0110fa1cdaab61be8d",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          8.171,
+          2.965
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "70f774eacd9cd59bb3f4",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          8.047,
+          1.699
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "b835b2a055d8b14676b6",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          9.447,
+          1.722
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "17ce2b78dd13f3121c43",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          8.161,
+          4.276
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.464,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "df7ec86f39eae41a0ce5",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          9.59,
+          4.233
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.455
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "f6443052fa90fdafff4c",
+      "kind": "Object",
+      "model": "restaurant_table_4",
+      "name": "Restaurant table for 4",
+      "notes": "",
+      "points": [
+        [
+          11.066,
+          2.818
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 1.5
+    },
+    {
+      "depth": 0.85,
+      "elevation": 0.0,
+      "height": 0.774,
+      "id": "f898ac5994307b8aace2",
+      "kind": "Object",
+      "model": "restaurant_table_4",
+      "name": "Restaurant table for 4",
+      "notes": "",
+      "points": [
+        [
+          11.05,
+          5.564
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Unset",
+      "width": 1.5
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "3c0b8bae8ea6a5a88193",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          10.635,
+          1.939
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "4f6373fd36997d3ec2af",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          11.539,
+          1.934
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "981bd13f99eec04a279c",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          11.404,
+          3.619
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "222f3f492623f75d58aa",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          10.688,
+          3.62
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "9ea3b2c37cef4c7bdd56",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          10.698,
+          4.807
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "8893717f79b9d0945333",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          11.466,
+          4.781
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "2db6720167670d886350",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          10.62,
+          6.529
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 0.455,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "552e46425ef525ce819b",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          11.367,
+          6.485
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.464
+    },
+    {
+      "depth": 1.647,
+      "elevation": 0.0,
+      "height": 1.879,
+      "id": "0abf08b6fb925a7ff0e1",
+      "kind": "Object",
+      "model": "planter_rectangular",
+      "name": "Rectangular planter",
+      "notes": "",
+      "points": [
+        [
+          -2.382,
+          1.395
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Paradise flowers",
+      "width": 0.546
+    },
+    {
+      "depth": 0.244,
+      "elevation": 1.115,
+      "height": 0.332,
+      "id": "bd4976e95f8407a8d3bf",
+      "kind": "Object",
+      "model": "desk_plant",
+      "name": "Desk plant",
+      "notes": "",
+      "points": [
+        [
+          -4.417,
+          4.959
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Aloe",
+      "width": 0.247
+    },
+    {
+      "depth": 1.32,
+      "elevation": 0.0,
+      "height": 0.951,
+      "id": "989aa7faa324079061bf",
+      "kind": "Object",
+      "model": "bain_marie",
+      "name": "Bain-marie",
+      "notes": "",
+      "points": [
+        [
+          9.976,
+          12.351
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Breakfast",
+      "variant": "Stainless stand",
+      "width": 0.84
+    },
+    {
+      "depth": 1.32,
+      "elevation": 0.0,
+      "height": 0.951,
+      "id": "a03b3791fbe94e34faaf",
+      "kind": "Object",
+      "model": "bain_marie",
+      "name": "Bain-marie",
+      "notes": "",
+      "points": [
+        [
+          9.992,
+          10.969
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Dinner",
+      "variant": "Stainless stand",
+      "width": 0.84
+    },
+    {
+      "depth": 0.343,
+      "elevation": 0.0,
+      "height": 1.447,
+      "id": "b7d718d974815b413024",
+      "kind": "Object",
+      "model": "water_cooler",
+      "name": "Water cooler",
+      "notes": "",
+      "points": [
+        [
+          4.294,
+          13.048
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.408
+    },
+    {
+      "depth": 0.408,
+      "elevation": 0.0,
+      "height": 1.447,
+      "id": "4b4345de473b257ec20a",
+      "kind": "Object",
+      "model": "water_cooler",
+      "name": "Water cooler",
+      "notes": "",
+      "points": [
+        [
+          -1.648,
+          12.658
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.343
+    },
+    {
+      "depth": 0.262,
+      "elevation": 1.493,
+      "height": 0.494,
+      "id": "15b4db8801e46091831c",
+      "kind": "Object",
+      "model": "water_cooler_refill",
+      "name": "Spare water cooler bottle",
+      "notes": "",
+      "points": [
+        [
+          0.953,
+          7.667
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.262
+    },
+    {
+      "depth": 0.262,
+      "elevation": 1.493,
+      "height": 0.494,
+      "id": "0ecd50587ae4a0168f61",
+      "kind": "Object",
+      "model": "water_cooler_refill",
+      "name": "Spare water cooler bottle",
+      "notes": "",
+      "points": [
+        [
+          0.555,
+          7.63
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.262
+    },
+    {
+      "depth": 0.262,
+      "elevation": 0.0,
+      "height": 0.494,
+      "id": "efb9337b627690c9aca3",
+      "kind": "Object",
+      "model": "water_cooler_refill",
+      "name": "Spare water cooler bottle",
+      "notes": "",
+      "points": [
+        [
+          0.127,
+          7.711
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.262
+    },
+    {
+      "depth": 0.226,
+      "elevation": 0.747,
+      "height": 0.008,
+      "id": "11176da314e4a3efc42d",
+      "kind": "Object",
+      "model": "dining_knife",
+      "name": "Table knife",
+      "notes": "",
+      "points": [
+        [
+          3.708,
+          4.332
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.026
+    },
+    {
+      "depth": 0.075,
+      "elevation": 0.747,
+      "height": 0.162,
+      "id": "9d914dfc36435528d0e1",
+      "kind": "Object",
+      "model": "dining_glass",
+      "name": "Stemmed glass",
+      "notes": "",
+      "points": [
+        [
+          3.784,
+          4.403
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.075
+    },
+    {
+      "depth": 1.038,
+      "elevation": 0.0,
+      "height": 1.216,
+      "id": "7f239e0161778e5514f5",
+      "kind": "Object",
+      "model": "cutlery_station",
+      "name": "Cutlery island",
+      "notes": "",
+      "points": [
+        [
+          4.541,
+          14.054
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.708
+    },
+    {
+      "depth": 0.87,
+      "elevation": 0.0,
+      "height": 1.324,
+      "id": "ab85f1eeffafb1846d8e",
+      "kind": "Object",
+      "model": "buffet_table",
+      "name": "Wooden buffet table",
+      "notes": "",
+      "points": [
+        [
+          5.755,
+          15.347
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Breakfast",
+      "variant": "Default",
+      "width": 1.996
+    },
+    {
+      "depth": 0.87,
+      "elevation": 0.0,
+      "height": 1.35,
+      "id": "5d03f85c40cbe84e3457",
+      "kind": "Object",
+      "model": "buffet_table",
+      "name": "Wooden buffet table",
+      "notes": "",
+      "points": [
+        [
+          7.825,
+          15.359
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Drinks",
+      "variant": "Default",
+      "width": 1.996
+    },
+    {
+      "depth": 1.996,
+      "elevation": 0.0,
+      "height": 1.086,
+      "id": "3ad8e4a85c920dce2dd3",
+      "kind": "Object",
+      "model": "buffet_table",
+      "name": "Wooden buffet table",
+      "notes": "",
+      "points": [
+        [
+          9.972,
+          14.091
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Dinner",
+      "variant": "Default",
+      "width": 0.87
+    },
+    {
+      "depth": 0.764,
+      "elevation": 0.0,
+      "height": 2.053,
+      "id": "fc4e0aa4ed89f8cc5077",
+      "kind": "Object",
+      "model": "planter_square",
+      "name": "Square planter",
+      "notes": "",
+      "points": [
+        [
+          7.314,
+          13.242
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Dragon tree",
+      "width": 0.838
+    },
+    {
+      "depth": 0.764,
+      "elevation": 0.0,
+      "height": 2.053,
+      "id": "7cd2d56147d293aa0089",
+      "kind": "Object",
+      "model": "planter_square",
+      "name": "Square planter",
+      "notes": "",
+      "points": [
+        [
+          7.33,
+          12.611
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Dragon tree",
+      "width": 0.838
+    },
+    {
+      "depth": 1.996,
+      "elevation": 0.0,
+      "height": 1.35,
+      "id": "2cc7ee4b99b78b152022",
+      "kind": "Object",
+      "model": "buffet_table",
+      "name": "Wooden buffet table",
+      "notes": "",
+      "points": [
+        [
+          11.428,
+          9.483
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Drinks",
+      "variant": "Default",
+      "width": 0.87
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "f4e97a292ae694818bc8",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          13.879,
+          13.591
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "3643ec61b1dd73541903",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          12.725,
+          15.56
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "725b7ab314156ae588f4",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          15.822,
+          15.534
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "depth": 1.72,
+      "elevation": 0.0,
+      "height": 1.343,
+      "id": "6ca2ac08269f31c9625a",
+      "kind": "Object",
+      "model": "washup_sink",
+      "name": "Dishwashing sink",
+      "notes": "",
+      "points": [
+        [
+          20.5,
+          9.986
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.74
+    },
+    {
+      "depth": 1.027,
+      "elevation": 0.0,
+      "height": 1.021,
+      "id": "cab4d52b13ff7f826a05",
+      "kind": "Object",
+      "model": "four_hob_range",
+      "name": "Four-hob cooker",
+      "notes": "",
+      "points": [
+        [
+          14.723,
+          15.482
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 1.027,
+      "elevation": 0.0,
+      "height": 1.021,
+      "id": "5e612059845e00f85d43",
+      "kind": "Object",
+      "model": "four_hob_range",
+      "name": "Four-hob cooker",
+      "notes": "",
+      "points": [
+        [
+          13.809,
+          15.483
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.9
+    },
+    {
+      "depth": 0.818,
+      "elevation": 0.0,
+      "height": 1.576,
+      "id": "542833c2206a211974e6",
+      "kind": "Object",
+      "model": "hood_dishwasher",
+      "name": "Industrial dishwasher",
+      "notes": "",
+      "points": [
+        [
+          20.463,
+          11.325
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.984
+    },
+    {
+      "depth": 0.555,
+      "elevation": 0.0,
+      "height": 0.659,
+      "id": "6dd63df725127d84341a",
+      "kind": "Object",
+      "model": "pedal_bin",
+      "name": "Kitchen pedal bin",
+      "notes": "",
+      "points": [
+        [
+          18.891,
+          14.328
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "General",
+      "width": 0.396
+    },
+    {
+      "depth": 0.396,
+      "elevation": 0.0,
+      "height": 0.659,
+      "id": "723563bc98b490a1af61",
+      "kind": "Object",
+      "model": "pedal_bin",
+      "name": "Kitchen pedal bin",
+      "notes": "",
+      "points": [
+        [
+          12.347,
+          13.899
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "General",
+      "width": 0.555
+    },
+    {
+      "depth": 0.555,
+      "elevation": 0.0,
+      "height": 0.659,
+      "id": "86f2af1493da8e2b0976",
+      "kind": "Object",
+      "model": "pedal_bin",
+      "name": "Kitchen pedal bin",
+      "notes": "",
+      "points": [
+        [
+          18.971,
+          9.318
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Food waste",
+      "width": 0.396
+    },
+    {
+      "depth": 0.555,
+      "elevation": 0.0,
+      "height": 0.659,
+      "id": "504767c2efe5eb90b43f",
+      "kind": "Object",
+      "model": "pedal_bin",
+      "name": "Kitchen pedal bin",
+      "notes": "",
+      "points": [
+        [
+          19.384,
+          9.334
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Recycling",
+      "width": 0.396
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "66cf28e603077a3d382a",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          17.747,
+          7.405
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Wide",
+      "width": 1.25
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "d814d85e49e5a02b2a53",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          18.774,
+          7.425
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Narrow",
+      "width": 0.75
+    },
+    {
+      "depth": 0.75,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "0a8d955293edb6bce2a4",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          19.593,
+          7.521
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Narrow",
+      "width": 0.531
+    },
+    {
+      "depth": 0.532,
+      "elevation": 0.0,
+      "height": 0.355,
+      "id": "daf56a269318d1097188",
+      "kind": "Object",
+      "model": "microwave",
+      "name": "Microwave",
+      "notes": "",
+      "points": [
+        [
+          18.346,
+          13.736
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.571
+    },
+    {
+      "depth": 0.412,
+      "elevation": 0.9,
+      "height": 0.596,
+      "id": "83ce225bf138831c2f20",
+      "kind": "Object",
+      "model": "rice_sack",
+      "name": "Sack of rice",
+      "notes": "",
+      "points": [
+        [
+          15.768,
+          15.605
+        ]
+      ],
+      "rotation": 200.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.47
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "a5136f4196fba634a178",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          13.068,
+          9.606
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Long",
+      "width": 1.8
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Tiles",
+            "1": "Tiles",
+            "2": "Tiles",
+            "3": "Tiles",
+            "4": "Tiles"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "eb708a592c0404a1b96c",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          12.0,
+          16.0
+        ],
+        [
+          17.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "2": "Walnut wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "9b82e1d2a1aab65b2665",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          12.0,
+          9.0
+        ],
+        [
+          15.0,
+          9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "0f6583d1c41631472fa5",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          15.0,
+          9.0
+        ],
+        [
+          15.0,
+          7.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Walnut wainscot",
+            "1": "Walnut wainscot",
+            "2": "Walnut wainscot"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "30695d4befb27108f5e3",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          15.0,
+          7.0
+        ],
+        [
+          12.0,
+          7.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.421,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "385888d9d2a43dddcdc4",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          13.091,
+          8.689
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.56
+    },
+    {
+      "depth": 0.386,
+      "elevation": 0.0,
+      "height": 0.75,
+      "id": "48bf08a8e9c158ab5d3c",
+      "kind": "Object",
+      "model": "toilet",
+      "name": "Toilet",
+      "notes": "",
+      "points": [
+        [
+          14.581,
+          7.78
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.275,
+      "elevation": 0.0,
+      "height": 0.31,
+      "id": "8e81a3df3f037d338dea",
+      "kind": "Object",
+      "model": "wastebasket",
+      "name": "Waste bin",
+      "notes": "",
+      "points": [
+        [
+          14.652,
+          8.7
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Wire mesh",
+      "width": 0.275
+    },
+    {
+      "depth": 0.386,
+      "elevation": 0.0,
+      "height": 0.75,
+      "id": "21a659a2547a78746231",
+      "kind": "Object",
+      "model": "toilet",
+      "name": "Toilet",
+      "notes": "",
+      "points": [
+        [
+          15.417,
+          7.776
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.65
+    },
+    {
+      "depth": 0.56,
+      "elevation": 0.0,
+      "height": 0.905,
+      "id": "ae7bb074c3ff2cbf9f50",
+      "kind": "Object",
+      "model": "sink",
+      "name": "Sink",
+      "notes": "",
+      "points": [
+        [
+          15.308,
+          8.506
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.421
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "94bc9220fb09837ae926",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          15.0,
+          7.0
+        ],
+        [
+          17.0,
+          7.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "bf89ce1e12949e64f0d2",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          17.0,
+          7.0
+        ],
+        [
+          17.0,
+          9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Dirty tiles",
+            "1": "Dirty tiles"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "f6e143e6298d1e0705e1",
+      "inserts": [
+        {
+          "asset": "Painted service door",
+          "flip": false,
+          "id": "2718ff5f0e5a7e7d9bdf",
+          "open": false,
+          "side": "B",
+          "u": 1.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          17.0,
+          9.0
+        ],
+        [
+          15.0,
+          9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.62,
+      "elevation": 0.0,
+      "height": 0.659,
+      "id": "6e783f027ee691615cc1",
+      "kind": "Object",
+      "model": "pedal_bin",
+      "name": "Kitchen pedal bin",
+      "notes": "",
+      "points": [
+        [
+          16.673,
+          7.398
+        ]
+      ],
+      "rotation": 300.0,
+      "state": "Default",
+      "variant": "General",
+      "width": 0.679
+    },
+    {
+      "depth": 0.696,
+      "elevation": 0.9,
+      "height": 0.265,
+      "id": "5303fb0943e2b36c4a3d",
+      "kind": "Object",
+      "model": "vegetable_crate",
+      "name": "Box of vegetables",
+      "notes": "",
+      "points": [
+        [
+          12.52,
+          15.505
+        ]
+      ],
+      "rotation": 40.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.721
+    },
+    {
+      "depth": 0.159,
+      "elevation": 0.9,
+      "height": 0.344,
+      "id": "1585d2f240ca0d9f796b",
+      "kind": "Object",
+      "model": "knife_block",
+      "name": "Wooden knife block",
+      "notes": "",
+      "points": [
+        [
+          13.109,
+          15.705
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.233
+    },
+    {
+      "depth": 0.265,
+      "elevation": 0.9,
+      "height": 0.174,
+      "id": "a5e91cc918eb41bf7d60",
+      "kind": "Object",
+      "model": "plate_stack",
+      "name": "Stack of plates",
+      "notes": "",
+      "points": [
+        [
+          16.156,
+          15.65
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.265
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "bac536e5c477a8b52f76",
+      "inserts": [
+        {
+          "asset": "Walk-in freezer door",
+          "flip": false,
+          "id": "2ca6ac4e22a8f5628c69",
+          "open": false,
+          "side": "A",
+          "u": 1.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          17.0,
+          9.0
+        ],
+        [
+          20.0,
+          9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "afe80e2d9075f455a17f",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          20.0,
+          9.0
+        ],
+        [
+          20.0,
+          7.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "c18d7e27e7877b868511",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          20.0,
+          7.0
+        ],
+        [
+          17.0,
+          7.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.616,
+      "elevation": 0.0,
+      "height": 1.09,
+      "id": "31ffddce8f019547e817",
+      "kind": "Object",
+      "model": "potted_snake_plant",
+      "name": "Potted snake plant",
+      "notes": "",
+      "points": [
+        [
+          3.616,
+          8.379
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.71
+    },
+    {
+      "depth": 0.689,
+      "elevation": 0.0,
+      "height": 1.751,
+      "id": "07276da874b4a6514d41",
+      "kind": "Object",
+      "model": "bellhop_trolley",
+      "name": "Bellhop luggage trolley",
+      "notes": "",
+      "points": [
+        [
+          -3.298,
+          -1.947
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.116
+    },
+    {
+      "depth": 0.462,
+      "elevation": 0.0,
+      "height": 1.475,
+      "id": "c27139ac93e83c6d9e1b",
+      "kind": "Object",
+      "model": "floor_leaflets",
+      "name": "Freestanding leaflet rack",
+      "notes": "",
+      "points": [
+        [
+          -6.199,
+          -2.616
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Half-full",
+      "variant": "Default",
+      "width": 0.68
+    },
+    {
+      "depth": 0.61,
+      "elevation": 0.0,
+      "height": 0.446,
+      "id": "ef86a389904aa44d080f",
+      "kind": "Object",
+      "model": "lobby_coffee",
+      "name": "Lobby coffee table",
+      "notes": "",
+      "points": [
+        [
+          -6.457,
+          -0.932
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Slatted walnut",
+      "width": 1.06
+    },
+    {
+      "depth": 0.54,
+      "elevation": 0.0,
+      "height": 1.031,
+      "id": "9fc6676eb81aa91466d8",
+      "kind": "Object",
+      "model": "suitcase",
+      "name": "Suitcase",
+      "notes": "",
+      "points": [
+        [
+          1.813,
+          5.141
+        ]
+      ],
+      "rotation": 25.0,
+      "state": "Default",
+      "variant": "Ocean ribbed",
+      "width": 0.617
+    },
+    {
+      "depth": 0.414,
+      "elevation": 0.0,
+      "height": 0.882,
+      "id": "70d6c9551f098f946cf5",
+      "kind": "Object",
+      "model": "suitcase",
+      "name": "Suitcase",
+      "notes": "",
+      "points": [
+        [
+          1.431,
+          4.858
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Plum weekender",
+      "width": 0.447
+    },
+    {
+      "depth": 0.683,
+      "elevation": 0.0,
+      "height": 0.459,
+      "id": "0c30ff94ea9c593ab2a7",
+      "kind": "Object",
+      "model": "suitcase",
+      "name": "Suitcase",
+      "notes": "",
+      "points": [
+        [
+          1.002,
+          5.119
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Vintage leather",
+      "width": 0.259
+    },
+    {
+      "depth": 0.479,
+      "elevation": 0.0,
+      "height": 0.851,
+      "id": "a1bbf83dbcc3b45699f7",
+      "kind": "Object",
+      "model": "staff_chair",
+      "name": "Tubular chair · upholstered seat",
+      "notes": "",
+      "points": [
+        [
+          3.1,
+          4.056
+        ]
+      ],
+      "rotation": 90.0,
+      "width": 0.471
+    },
+    {
+      "depth": 1.264,
+      "elevation": 0.0,
+      "height": 0.869,
+      "id": "381f8cfa4f9679160fb7",
+      "kind": "Object",
+      "model": "armchair_club",
+      "name": "Leather club armchair",
+      "notes": "",
+      "points": [
+        [
+          3.243,
+          1.819
+        ]
+      ],
+      "rotation": 300.0,
+      "state": "Default",
+      "variant": "Tatty and worn",
+      "width": 1.238
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.301,
+      "id": "5e954dcb7fbbf050400a",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -12.228,
+          8.832
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Marigolds",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.301,
+      "id": "60d2405ce2dd4364c23b",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -11.247,
+          9.815
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Marigolds",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.371,
+      "id": "6e65ae1e87c4bde4503f",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -11.234,
+          8.843
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "White daisies",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.371,
+      "id": "c368753375adfbf9c056",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -12.229,
+          9.819
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "White daisies",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.301,
+      "id": "98ca382375daf76c2e26",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -12.196,
+          1.438
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Marigolds",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.301,
+      "id": "a9f1b533fbab26a99cd7",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -11.22,
+          2.421
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Marigolds",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.371,
+      "id": "4344b5d7eaa94063214e",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -11.229,
+          1.44
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "White daisies",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.371,
+      "id": "ec82c12eba0a3395f5dd",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -12.203,
+          2.425
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "White daisies",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.392,
+      "id": "920185c7eeb8d8115da8",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.613,
+          2.466
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Violet asters",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.392,
+      "id": "a814881ef6ee4ca70fd0",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.619,
+          8.532
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Violet asters",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": -0.04,
+      "height": 0.437,
+      "id": "314369f02ef9ed25626d",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.602,
+          1.558
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": -0.04,
+      "height": 0.437,
+      "id": "90dcffb4856a041e6d66",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.629,
+          9.441
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": -0.06,
+      "height": 0.327,
+      "id": "7108ed4fec714dae2b24",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.612,
+          0.645
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Coral geraniums",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": -0.06,
+      "height": 0.327,
+      "id": "f97974c39b31191a31cf",
+      "kind": "Object",
+      "model": "flowerbed_square",
+      "name": "Flowerbed · square",
+      "notes": "",
+      "points": [
+        [
+          -9.628,
+          10.344
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Coral geraniums",
+      "width": 1.0
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "84286b063cd57362b2b9",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -13.983,
+          -1.025
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "7d7996a1f1d732358a91",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -14.0,
+          -0.076
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "30a4f5ce18a5706a0bc5",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -14.766,
+          -0.573
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "e891425dc7631587c31f",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -13.993,
+          10.976
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "446349e0e0170b1b74a5",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -13.998,
+          11.817
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.741,
+      "elevation": 0.0,
+      "height": 1.222,
+      "id": "1a1ee3e325e69b900ca4",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -14.763,
+          11.379
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cone",
+      "width": 0.741
+    },
+    {
+      "depth": 0.54,
+      "elevation": 0.0,
+      "height": 0.71,
+      "id": "ac866429451877078503",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -4.975,
+          -4.099
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Box hedge",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.71,
+      "id": "24a07255369c1ffe79fc",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -8.813,
+          -3.618
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Box hedge",
+      "width": 0.54
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.71,
+      "id": "67e595074a8433a27cb7",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -8.83,
+          -4.619
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Box hedge",
+      "width": 0.54
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.71,
+      "id": "58638749b6f7908a80ae",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -8.844,
+          -5.592
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Box hedge",
+      "width": 0.54
+    },
+    {
+      "depth": 0.587,
+      "elevation": 0.0,
+      "height": 1.301,
+      "id": "c21bdeb1b522ea950889",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -12.137,
+          -5.281
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Three balls",
+      "width": 0.587
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "ef0a387c7d04487eab83",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -10.382,
+          -5.776
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "05567e8c487fd39a6c48",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -15.807,
+          -5.836
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.42,
+      "elevation": 0.0,
+      "height": 0.503,
+      "id": "f1ed9f8ae1fb2174f6c5",
+      "kind": "Object",
+      "model": "circulation_pump",
+      "name": "Flanged circulation pump",
+      "notes": "",
+      "points": [
+        [
+          -4.877,
+          -3.311
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.81
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "1a10f829a058e777ac78",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -5.87,
+          -3.619
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.587,
+      "elevation": 0.0,
+      "height": 1.301,
+      "id": "46fb8b20ac9dfd3ff410",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -15.298,
+          -3.381
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Three balls",
+      "width": 0.587
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "1c9322b62c8987ab2ad2",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -9.721,
+          -3.35
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "ae9872b1f4263aec5bf4",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -3.581,
+          -4.478
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "6d6db9554856d45d1135",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -3.992,
+          -4.86
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.582,
+      "elevation": 0.0,
+      "height": 0.625,
+      "id": "363299b0281dd8033575",
+      "kind": "Object",
+      "model": "small_fridge",
+      "name": "Small fridge",
+      "notes": "",
+      "points": [
+        [
+          1.869,
+          1.308
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Glass minibar",
+      "width": 0.49
+    },
+    {
+      "depth": 0.5,
+      "elevation": 0.625,
+      "height": 0.009,
+      "id": "f2c316f72a05f444c758",
+      "kind": "Object",
+      "model": "island_newspaper",
+      "name": "Newspaper · The Island Post",
+      "notes": "",
+      "points": [
+        [
+          1.834,
+          1.228
+        ]
+      ],
+      "rotation": 30.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.463
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.633,
+      "height": 0.038,
+      "id": "091c119cf62a5c1726a0",
+      "kind": "Object",
+      "model": "book",
+      "name": "Book",
+      "notes": "",
+      "points": [
+        [
+          1.937,
+          1.343
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.375,
+      "elevation": 0.26,
+      "height": 0.246,
+      "id": "0fbbaf9e86d7f9bc740d",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          1.339,
+          1.351
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.5
+    },
+    {
+      "depth": 0.471,
+      "elevation": 0.0,
+      "height": 0.26,
+      "id": "3209693fca9394c10b64",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          1.319,
+          1.362
+        ]
+      ],
+      "rotation": 12.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.567
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Apricot stucco",
+            "1": "Apricot stucco",
+            "2": "Apricot stucco"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "3b86d3327ba5e1c0d72c",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          1.0,
+          13.0
+        ],
+        [
+          1.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Brushed elevator steel",
+            "1": "Brushed elevator steel",
+            "2": "Brushed elevator steel"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "7e353a1f92524d9fa86d",
+      "inserts": [
+        {
+          "asset": "Large gym poster",
+          "flip": false,
+          "id": "ac7f93713b0701af42e0",
+          "open": false,
+          "side": "A",
+          "u": 1.75,
+          "variant": "Runner",
+          "y": 0.663
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          1.0,
+          16.0
+        ],
+        [
+          4.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Apricot stucco",
+            "1": "Apricot stucco",
+            "2": "Apricot stucco",
+            "3": "Apricot stucco"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "60ab3a2aee5e9590c32e",
+      "inserts": [
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "06a0733995642479f316",
+          "open": false,
+          "side": "B",
+          "u": 3.25,
+          "variant": "Runner",
+          "y": 1.019
+        },
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "0bc5daa1a6e7a8a0c3fe",
+          "open": false,
+          "side": "B",
+          "u": 1.5,
+          "variant": "Runner",
+          "y": 0.885
+        },
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "82705cb3800d22f3201c",
+          "open": false,
+          "side": "B",
+          "u": 2.5,
+          "variant": "Lifter",
+          "y": 1.005
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          1.0,
+          16.0
+        ],
+        [
+          1.0,
+          20.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Apricot stucco",
+            "1": "Apricot stucco",
+            "2": "Apricot stucco",
+            "3": "Apricot stucco"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "0373c1c3a768beef548c",
+      "inserts": [
+        {
+          "asset": "Hotel staff door",
+          "flip": false,
+          "id": "d2bdfa0baef2e89a5e82",
+          "open": false,
+          "side": "A",
+          "u": 3.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          1.0,
+          20.0
+        ],
+        [
+          -3.0,
+          20.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Apricot stucco",
+            "1": "Apricot stucco",
+            "2": "Apricot stucco",
+            "3": "Apricot stucco",
+            "4": "Apricot stucco",
+            "5": "Apricot stucco",
+            "6": "Apricot stucco"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Plant-room painted dado",
+            "1": "Plant-room painted dado",
+            "2": "Plant-room painted dado",
+            "3": "Plant-room painted dado",
+            "4": "Plant-room painted dado",
+            "5": "Plant-room painted dado",
+            "6": "Plant-room painted dado"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "f44b1c568739a0a299d5",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -3.0,
+          20.0
+        ],
+        [
+          -3.0,
+          13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 6.018,
+      "elevation": 0.0,
+      "height": 3.768,
+      "id": "35ead3e2e53c949416c1",
+      "kind": "Object",
+      "model": "hotel_stairs",
+      "name": "Hotel stairs with landing",
+      "notes": "",
+      "points": [
+        [
+          -0.129,
+          16.971
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.85
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coastal limestone",
+            "1": "Coastal limestone",
+            "2": "Coastal limestone",
+            "3": "Coastal limestone",
+            "4": "Coastal limestone",
+            "5": "Coastal limestone",
+            "6": "Coastal limestone",
+            "7": "Coastal limestone"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Service blockwork",
+            "1": "Service blockwork",
+            "2": "Service blockwork",
+            "3": "Service blockwork",
+            "4": "Service blockwork",
+            "5": "Service blockwork",
+            "6": "Service blockwork",
+            "7": "Service blockwork"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "cb92a4c6d32937d183f1",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -9.0,
+          13.0
+        ],
+        [
+          -6.0,
+          20.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coastal limestone",
+            "1": "Coastal limestone",
+            "2": "Coastal limestone"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Service blockwork",
+            "1": "Service blockwork",
+            "2": "Service blockwork"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "e10bbeebe0783382518f",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -6.0,
+          20.0
+        ],
+        [
+          -6.0,
+          23.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Coastal limestone",
+            "1": "Coastal limestone",
+            "10": "Coastal limestone",
+            "11": "Coastal limestone",
+            "12": "Coastal limestone",
+            "13": "Coastal limestone",
+            "14": "Coastal limestone",
+            "15": "Coastal limestone",
+            "16": "Coastal limestone",
+            "17": "Coastal limestone",
+            "18": "Coastal limestone",
+            "19": "Coastal limestone",
+            "2": "Coastal limestone",
+            "20": "Coastal limestone",
+            "21": "Running-bond brick",
+            "22": "Running-bond brick",
+            "3": "Coastal limestone",
+            "4": "Coastal limestone",
+            "5": "Coastal limestone",
+            "6": "Coastal limestone",
+            "7": "Coastal limestone",
+            "8": "Coastal limestone",
+            "9": "Coastal limestone"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Service blockwork",
+            "1": "Service blockwork",
+            "2": "Service blockwork",
+            "3": "Service blockwork",
+            "4": "Service blockwork",
+            "5": "Service blockwork",
+            "6": "Service blockwork"
+          }
+        }
+      },
+      "height": 2.65,
+      "id": "fcae2295bd8d1aae9913",
+      "inserts": [
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "2049184ecdd6c05c900a",
+          "open": false,
+          "side": "A",
+          "u": 8.646,
+          "y": 0.75
+        },
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "a94daf21bbd7335d311b",
+          "open": false,
+          "side": "A",
+          "u": 10.959,
+          "y": 0.75
+        },
+        {
+          "asset": "Glass hotel door",
+          "flip": false,
+          "id": "ae15ed2eb3a846ba1090",
+          "open": false,
+          "side": "A",
+          "u": 13.0,
+          "y": 0.0
+        },
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "7a49b945304fa47bb8e9",
+          "open": false,
+          "side": "A",
+          "u": 14.96,
+          "y": 0.75
+        },
+        {
+          "asset": "Lounge window",
+          "flip": false,
+          "id": "81d44ceb49b302c392c6",
+          "open": false,
+          "side": "A",
+          "u": 17.3,
+          "y": 0.75
+        },
+        {
+          "asset": "Gym sign",
+          "flip": false,
+          "id": "01f942581d8f27c2bf10",
+          "open": false,
+          "side": "A",
+          "u": 13.0,
+          "variant": "Entrance",
+          "y": 2.303
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          -6.0,
+          23.0
+        ],
+        [
+          17.0,
+          23.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 1.629,
+      "elevation": 0.0,
+      "height": 2.389,
+      "id": "6c8db760367019bed0e8",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -10.516,
+          21.309
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Pink blossom",
+      "width": 1.685
+    },
+    {
+      "depth": 1.629,
+      "elevation": 0.0,
+      "height": 2.389,
+      "id": "e0e112b0162d93333ad1",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -8.637,
+          20.467
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Orange tree",
+      "width": 1.685
+    },
+    {
+      "depth": 1.685,
+      "elevation": 0.0,
+      "height": 2.389,
+      "id": "b46b18daf0078f76e6c8",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -10.529,
+          19.223
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Orange tree",
+      "width": 1.629
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "3cc5cc2ce5f69a2247e8",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -7.986,
+          22.401
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "58c62529acf9e47f4bb5",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -6.735,
+          20.913
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.799,
+      "elevation": 0.0,
+      "height": 2.851,
+      "id": "d1922270e30bc820487f",
+      "kind": "Object",
+      "model": "ornamental_tree",
+      "name": "Ornamental tree",
+      "notes": "",
+      "points": [
+        [
+          -6.96,
+          21.902
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Cypress",
+      "width": 0.822
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "1f46680aeeab87c7d0ce",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -7.033,
+          19.382
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "3b35e53889a46b01cf3c",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -7.498,
+          18.216
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "f6c3225e98cc6397dfd6",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -7.906,
+          17.203
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 0.785,
+      "elevation": 0.0,
+      "height": 0.82,
+      "id": "5cf8df6a87100abaded8",
+      "kind": "Object",
+      "model": "clipped_bush",
+      "name": "Clipped bush",
+      "notes": "",
+      "points": [
+        [
+          -8.403,
+          16.095
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Round box",
+      "width": 0.785
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.436,
+      "id": "037a4f9a4994abcf390a",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -14.792,
+          13.432
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.436,
+      "id": "dfeec4e69fb1360c5bf3",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -13.823,
+          14.4
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.436,
+      "id": "3c627b4234d9f3caeebe",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -14.774,
+          14.409
+        ]
+      ],
+      "rotation": 270.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "depth": 1.0,
+      "elevation": 0.0,
+      "height": 0.436,
+      "id": "ba4f86d726d2fc131871",
+      "kind": "Object",
+      "model": "flowerbed_corner",
+      "name": "Flowerbed · curved corner",
+      "notes": "",
+      "points": [
+        [
+          -13.837,
+          13.425
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Pink cosmos",
+      "width": 1.0
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "723fcb2f371f083b07f6",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          20.0,
+          9.0
+        ],
+        [
+          21.0,
+          9.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "156dc97b44685225e48d",
+      "inserts": [],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          21.0,
+          9.0
+        ],
+        [
+          21.0,
+          13.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "61844cf4cb3322386fba",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          18.665,
+          10.924
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Wide",
+      "width": 1.25
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "67df14a59dc0683f410d",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          18.538,
+          11.52
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Wide",
+      "width": 1.25
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "38b52b96798ef1d95140",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          16.606,
+          10.854
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Wide",
+      "width": 1.25
+    },
+    {
+      "depth": 0.531,
+      "elevation": 0.0,
+      "height": 1.878,
+      "id": "a5233c656ca952059e0b",
+      "kind": "Object",
+      "model": "kitchen_rack",
+      "name": "Metal shelving rack",
+      "notes": "",
+      "points": [
+        [
+          17.108,
+          11.459
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Wide",
+      "width": 1.25
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "98171c589aa000c0a95b",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          17.246,
+          13.544
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "25063ffab141ba07ca47",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          19.734,
+          13.476
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "depth": 0.705,
+      "elevation": 0.0,
+      "height": 1.028,
+      "id": "cc8b22e6a87a2206aee8",
+      "kind": "Object",
+      "model": "prep_bench",
+      "name": "Stainless prep bench",
+      "notes": "",
+      "points": [
+        [
+          18.488,
+          15.369
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Standard",
+      "width": 1.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "8c03164f3c6c8f38e582",
+      "inserts": [
+        {
+          "asset": "Workshop double doors",
+          "flip": false,
+          "id": "8a399bcddf7548163bbb",
+          "open": true,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 3.0,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          17.0,
+          16.0
+        ],
+        [
+          21.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Running-bond brick",
+            "1": "Running-bond brick",
+            "2": "Running-bond brick",
+            "3": "Running-bond brick"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "67a945a7f1d5bc6bd3b3",
+      "inserts": [
+        {
+          "asset": "Fire exit double doors",
+          "flip": false,
+          "id": "6a7f3be6033c7fef6be7",
+          "open": true,
+          "reverse_swing": true,
+          "side": "B",
+          "u": 2.91,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          17.0,
+          23.0
+        ],
+        [
+          21.0,
+          23.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.689,
+      "elevation": 0.0,
+      "height": 1.751,
+      "id": "901834694281d09ef7e6",
+      "kind": "Object",
+      "model": "bellhop_trolley",
+      "name": "Bellhop luggage trolley",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          14.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.116
+    },
+    {
+      "depth": 0.906,
+      "elevation": 0.0,
+      "height": 1.751,
+      "id": "def265f75b9cce4102aa",
+      "kind": "Object",
+      "model": "bellhop_trolley",
+      "name": "Bellhop luggage trolley",
+      "notes": "",
+      "points": [
+        [
+          -4.0,
+          15.0
+        ]
+      ],
+      "rotation": 12.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.235
+    },
+    {
+      "depth": 1.309,
+      "elevation": 0.0,
+      "height": 1.751,
+      "id": "38925724394f539f8364",
+      "kind": "Object",
+      "model": "bellhop_trolley",
+      "name": "Bellhop luggage trolley",
+      "notes": "",
+      "points": [
+        [
+          -5.288,
+          13.905
+        ]
+      ],
+      "rotation": 62.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.132
+    },
+    {
+      "depth": 0.52,
+      "elevation": 0.0,
+      "height": 1.475,
+      "id": "43667e220533d0e9973b",
+      "kind": "Object",
+      "model": "floor_leaflets",
+      "name": "Freestanding leaflet rack",
+      "notes": "",
+      "points": [
+        [
+          -7.589,
+          13.481
+        ]
+      ],
+      "rotation": 355.0,
+      "state": "Empty",
+      "variant": "Default",
+      "width": 0.718
+    },
+    {
+      "depth": 0.234,
+      "elevation": 0.0,
+      "height": 0.009,
+      "id": "dcde2fb40fac50db25a4",
+      "kind": "Object",
+      "model": "magazine",
+      "name": "Magazine",
+      "notes": "",
+      "points": [
+        [
+          -7.047,
+          13.449
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.166
+    },
+    {
+      "depth": 0.264,
+      "elevation": 0.0,
+      "height": 0.128,
+      "id": "08af81c7c924ed6c088e",
+      "kind": "Object",
+      "model": "clothes_pile",
+      "name": "Pile of clothes",
+      "notes": "",
+      "points": [
+        [
+          -8.268,
+          13.327
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Mens uniform",
+      "width": 0.309
+    },
+    {
+      "depth": 0.505,
+      "elevation": 0.0,
+      "height": 0.246,
+      "id": "d9e43c9650c280b57b5c",
+      "kind": "Object",
+      "model": "plastic_tote",
+      "name": "Plastic tote",
+      "notes": "",
+      "points": [
+        [
+          -6.44,
+          13.42
+        ]
+      ],
+      "rotation": 17.0,
+      "state": "Open full",
+      "variant": "Default",
+      "width": 0.588
+    },
+    {
+      "depth": 0.548,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "16e47c9be15ca098ec76",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          -8.038,
+          14.026
+        ]
+      ],
+      "rotation": 78.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.542
+    },
+    {
+      "depth": 0.581,
+      "elevation": 0.0,
+      "height": 0.942,
+      "id": "be3d8ca4fdd0ba95c14f",
+      "kind": "Object",
+      "model": "restaurant_chair",
+      "name": "Restaurant chair",
+      "notes": "",
+      "points": [
+        [
+          -7.334,
+          13.988
+        ]
+      ],
+      "rotation": 19.0,
+      "state": "Default",
+      "variant": "Peacock",
+      "width": 0.587
+    },
+    {
+      "depth": 0.262,
+      "elevation": 0.0,
+      "height": 0.494,
+      "id": "d12204dca5b97253dc0d",
+      "kind": "Object",
+      "model": "water_cooler_refill",
+      "name": "Spare water cooler bottle",
+      "notes": "",
+      "points": [
+        [
+          -5.897,
+          13.38
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.262
+    },
+    {
+      "depth": 0.353,
+      "elevation": 0.0,
+      "height": 0.303,
+      "id": "de55d0cfd1a15b0fadb0",
+      "kind": "Object",
+      "model": "tool_case",
+      "name": "Steel toolbox",
+      "notes": "",
+      "points": [
+        [
+          -4.15,
+          13.368
+        ]
+      ],
+      "rotation": 14.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.52
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {
+            "0": "Service blockwork",
+            "1": "Service blockwork",
+            "2": "Service blockwork"
+          }
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "337f6d60f1b4808e3001",
+      "inserts": [
+        {
+          "asset": "Hotel staff door",
+          "flip": false,
+          "id": "44b9ba747d603b2ca5ae",
+          "open": false,
+          "side": "B",
+          "u": 1.477,
+          "y": 0.0
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          1.0,
+          20.0
+        ],
+        [
+          1.0,
+          23.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.62,
+      "elevation": 0.0,
+      "height": 0.916,
+      "id": "c0c7722a8635a9c63cf1",
+      "kind": "Object",
+      "model": "dumbbell_rack",
+      "name": "Dumbbell rack",
+      "notes": "",
+      "points": [
+        [
+          4.5,
+          16.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.487
+    },
+    {
+      "depth": 0.443,
+      "elevation": 0.0,
+      "height": 0.665,
+      "id": "de969a3e3ac9a529a7c3",
+      "kind": "Object",
+      "model": "laundry_hamper",
+      "name": "Laundry hamper",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          15.0
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Default",
+      "width": 0.553
+    },
+    {
+      "depth": 0.618,
+      "elevation": 0.0,
+      "height": 0.759,
+      "id": "f35a03bda48a64b10154",
+      "kind": "Object",
+      "model": "laundry_hamper",
+      "name": "Laundry hamper",
+      "notes": "",
+      "points": [
+        [
+          -7.0,
+          16.0
+        ]
+      ],
+      "rotation": 22.0,
+      "state": "Full",
+      "variant": "Default",
+      "width": 0.679
+    },
+    {
+      "depth": 0.443,
+      "elevation": 0.0,
+      "height": 0.665,
+      "id": "3b2bd2c2548ef40a8aec",
+      "kind": "Object",
+      "model": "laundry_hamper",
+      "name": "Laundry hamper",
+      "notes": "",
+      "points": [
+        [
+          1.5,
+          22.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Empty",
+      "variant": "Default",
+      "width": 0.553
+    },
+    {
+      "depth": 1.032,
+      "elevation": 0.0,
+      "height": 0.256,
+      "id": "867e5809a0138ad3a5bd",
+      "kind": "Object",
+      "model": "mini_trampoline",
+      "name": "Small trampoline",
+      "notes": "",
+      "points": [
+        [
+          2.5,
+          16.75
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.032
+    },
+    {
+      "depth": 0.526,
+      "elevation": 0.0,
+      "height": 1.109,
+      "id": "0819f1b383e22667ac22",
+      "kind": "Object",
+      "model": "towel_trolley",
+      "name": "Towel trolley",
+      "notes": "",
+      "points": [
+        [
+          8.254,
+          22.39
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.86
+    },
+    {
+      "depth": 1.958,
+      "elevation": 0.0,
+      "height": 1.415,
+      "id": "8652aac8250cbb3ec476",
+      "kind": "Object",
+      "model": "treadmill",
+      "name": "Treadmill",
+      "notes": "",
+      "points": [
+        [
+          3.25,
+          21.75
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 1.958,
+      "elevation": 0.0,
+      "height": 1.415,
+      "id": "d5d0a97cfc20fdedaf37",
+      "kind": "Object",
+      "model": "treadmill",
+      "name": "Treadmill",
+      "notes": "",
+      "points": [
+        [
+          4.5,
+          21.75
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 1.958,
+      "elevation": 0.0,
+      "height": 1.415,
+      "id": "05261c35cf899a751ccc",
+      "kind": "Object",
+      "model": "treadmill",
+      "name": "Treadmill",
+      "notes": "",
+      "points": [
+        [
+          5.5,
+          21.75
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 1.298,
+      "elevation": 0.0,
+      "height": 1.263,
+      "id": "d79640ce070f4e051a21",
+      "kind": "Object",
+      "model": "weight_bench",
+      "name": "Weight bench with barbell",
+      "notes": "",
+      "points": [
+        [
+          7.922,
+          16.909
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.478
+    },
+    {
+      "depth": 1.298,
+      "elevation": 0.0,
+      "height": 1.263,
+      "id": "8d444fcf89287282ef62",
+      "kind": "Object",
+      "model": "weight_bench",
+      "name": "Weight bench with barbell",
+      "notes": "",
+      "points": [
+        [
+          6.247,
+          16.957
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.478
+    },
+    {
+      "depth": 0.659,
+      "elevation": 0.0,
+      "height": 0.657,
+      "id": "c91864c4b879da1495ed",
+      "kind": "Object",
+      "model": "yoga_ball",
+      "name": "Yoga ball",
+      "notes": "",
+      "points": [
+        [
+          1.5,
+          16.5
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.659
+    },
+    {
+      "depth": 1.82,
+      "elevation": 0.0,
+      "height": 0.013,
+      "id": "a1f2d3ff14d7379a927a",
+      "kind": "Object",
+      "model": "yoga_mat",
+      "name": "Yoga mat",
+      "notes": "",
+      "points": [
+        [
+          1.75,
+          17.25
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.64
+    },
+    {
+      "depth": 1.06,
+      "elevation": 0.0,
+      "height": 0.446,
+      "id": "bcb0efe0fc91ecf8530a",
+      "kind": "Object",
+      "model": "lobby_coffee",
+      "name": "Lobby coffee table",
+      "notes": "",
+      "points": [
+        [
+          1.595,
+          19.062
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Slatted walnut",
+      "width": 0.61
+    },
+    {
+      "depth": 0.948,
+      "elevation": 0.446,
+      "height": 0.449,
+      "id": "40c13a83f78bf866c019",
+      "kind": "Object",
+      "model": "hifi_system",
+      "name": "Hi-fi with speakers",
+      "notes": "",
+      "points": [
+        [
+          1.516,
+          19.041
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.364
+    },
+    {
+      "depth": 0.343,
+      "elevation": 0.0,
+      "height": 1.447,
+      "id": "ac5c6705f3dad31f3f75",
+      "kind": "Object",
+      "model": "water_cooler",
+      "name": "Water cooler",
+      "notes": "",
+      "points": [
+        [
+          1.288,
+          19.783
+        ]
+      ],
+      "rotation": 90.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.408
+    },
+    {
+      "depth": 0.073,
+      "elevation": 0.446,
+      "height": 0.24,
+      "id": "ea0446af122b95636f9c",
+      "kind": "Object",
+      "model": "water_bottle",
+      "name": "Water Bottle",
+      "notes": "",
+      "points": [
+        [
+          1.787,
+          18.649
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.073
+    },
+    {
+      "depth": 0.18,
+      "elevation": 0.446,
+      "height": 0.018,
+      "id": "356a55b580989e377aa4",
+      "kind": "Object",
+      "model": "sunglasses",
+      "name": "Sunglasses",
+      "notes": "",
+      "points": [
+        [
+          1.797,
+          19.456
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.133
+    },
+    {
+      "depth": 0.34,
+      "elevation": 0.254,
+      "height": 0.154,
+      "id": "51a93af69c21c8f4a907",
+      "kind": "Object",
+      "model": "towel",
+      "name": "Towel",
+      "notes": "",
+      "points": [
+        [
+          2.787,
+          16.865
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Rolled",
+      "width": 0.154
+    },
+    {
+      "depth": 0.305,
+      "elevation": 0.182,
+      "height": 0.082,
+      "id": "6c4c8dfb07ba250663ab",
+      "kind": "Object",
+      "model": "towel",
+      "name": "Towel",
+      "notes": "",
+      "points": [
+        [
+          5.58,
+          21.256
+        ]
+      ],
+      "rotation": 0.0,
+      "state": "Default",
+      "variant": "Crumpled",
+      "width": 0.403
+    },
+    {
+      "depth": 1.958,
+      "elevation": 0.0,
+      "height": 1.415,
+      "id": "39bd9888be39f88f372c",
+      "kind": "Object",
+      "model": "treadmill",
+      "name": "Treadmill",
+      "notes": "",
+      "points": [
+        [
+          9.424,
+          21.808
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.84
+    },
+    {
+      "depth": 2.035,
+      "elevation": 0.0,
+      "height": 1.415,
+      "id": "0642855d864c35b281dd",
+      "kind": "Object",
+      "model": "treadmill",
+      "name": "Treadmill",
+      "notes": "",
+      "points": [
+        [
+          10.886,
+          21.785
+        ]
+      ],
+      "rotation": 186.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 1.04
+    },
+    {
+      "faces": {
+        "A": {
+          "base": "Unfinished",
+          "blocks": {}
+        },
+        "B": {
+          "base": "Unfinished",
+          "blocks": {}
+        }
+      },
+      "height": 2.65,
+      "id": "35a7aec6d09eb8321864",
+      "inserts": [
+        {
+          "asset": "Hotel entrance pane",
+          "flip": false,
+          "id": "6f94f6dee5ed56ca234e",
+          "open": false,
+          "side": "A",
+          "u": 5.017,
+          "y": 0.008
+        },
+        {
+          "asset": "Glass hotel double doors",
+          "flip": false,
+          "id": "a960befa9401951b720a",
+          "open": false,
+          "side": "A",
+          "u": 3.331,
+          "y": 0.0
+        },
+        {
+          "asset": "Hotel entrance pane",
+          "flip": false,
+          "id": "26141f31769d84124c6a",
+          "open": false,
+          "side": "A",
+          "u": 1.621,
+          "y": 0.0
+        },
+        {
+          "asset": "Gym sign",
+          "flip": false,
+          "id": "dc1667730130f51ee762",
+          "open": false,
+          "side": "A",
+          "u": 2.805,
+          "variant": "Entrance",
+          "y": 2.267
+        },
+        {
+          "asset": "Gym sign",
+          "flip": false,
+          "id": "a71f2816079eded402f3",
+          "open": false,
+          "side": "A",
+          "u": 3.842,
+          "variant": "Entrance",
+          "y": 2.275
+        },
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "ebe8525f6baf613e4b44",
+          "open": false,
+          "side": "A",
+          "u": 6.198,
+          "variant": "Runner",
+          "y": 0.389
+        },
+        {
+          "asset": "Gym poster",
+          "flip": false,
+          "id": "4587d23522b400b7f6a6",
+          "open": false,
+          "side": "A",
+          "u": 6.181,
+          "variant": "Lifter",
+          "y": 1.594
+        },
+        {
+          "asset": "Gym sign",
+          "flip": false,
+          "id": "8a696bc50db99e9a98b4",
+          "open": false,
+          "side": "A",
+          "u": 6.184,
+          "variant": "Advertisement",
+          "y": 1.204
+        }
+      ],
+      "kind": "Wall",
+      "name": "Wall",
+      "notes": "",
+      "points": [
+        [
+          13.0,
+          23.0
+        ],
+        [
+          13.0,
+          16.0
+        ]
+      ],
+      "width": 0.2
+    },
+    {
+      "depth": 0.693,
+      "elevation": 0.0,
+      "height": 1.109,
+      "id": "68413bf71081df965d01",
+      "kind": "Object",
+      "model": "towel_trolley",
+      "name": "Towel trolley",
+      "notes": "",
+      "points": [
+        [
+          11.094,
+          16.757
+        ]
+      ],
+      "rotation": 348.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.951
+    },
+    {
+      "depth": 0.305,
+      "elevation": 0.0,
+      "height": 0.082,
+      "id": "da82f5e09056f0887b42",
+      "kind": "Object",
+      "model": "towel",
+      "name": "Towel",
+      "notes": "",
+      "points": [
+        [
+          11.977,
+          17.091
+        ]
+      ],
+      "rotation": 0,
+      "state": "Default",
+      "variant": "Crumpled",
+      "width": 0.403
+    },
+    {
+      "depth": 0.443,
+      "elevation": 0.0,
+      "height": 0.665,
+      "id": "d5d3bd436c2020aab08e",
+      "kind": "Object",
+      "model": "laundry_hamper",
+      "name": "Laundry hamper",
+      "notes": "",
+      "points": [
+        [
+          12.501,
+          17.068
+        ]
+      ],
+      "rotation": 0,
+      "state": "Empty",
+      "variant": "Default",
+      "width": 0.553
+    }
+  ],
+  "floor_tiles": {
+    "-1,-1": "carpet_fern",
+    "-1,-2": "carpet_fern",
+    "-1,-3": "carpet_fern",
+    "-1,-4": "lawn_stripe",
+    "-1,-5": "lawn_stripe",
+    "-1,-6": "lawn_stripe",
+    "-1,-7": "path_brick_straight",
+    "-1,0": "carpet_fern",
+    "-1,1": "staff_carpet_check",
+    "-1,10": "carpet_fern",
+    "-1,11": "carpet_fern",
+    "-1,12": "carpet_fern",
+    "-1,13": "carpet_clay",
+    "-1,14": "carpet_clay",
+    "-1,17": "carpet_clay",
+    "-1,18": "carpet_clay",
+    "-1,19": "carpet_clay",
+    "-1,2": "staff_carpet_check",
+    "-1,20": "staff_carpet_check",
+    "-1,21": "staff_carpet_check",
+    "-1,22": "staff_carpet_check",
+    "-1,23": "lawn_stripe",
+    "-1,24": "lawn_stripe",
+    "-1,25": "lawn_stripe",
+    "-1,26": "lawn_stripe",
+    "-1,27": "lawn_stripe",
+    "-1,3": "staff_carpet_check",
+    "-1,4": "staff_carpet_check",
+    "-1,5": "staff_carpet_check",
+    "-1,6": "staff_carpet_check",
+    "-1,7": "staff_carpet_check",
+    "-1,8": "carpet_fern",
+    "-1,9": "carpet_fern",
+    "-10,-1": "lawn_spring",
+    "-10,-2": "lawn_spring",
+    "-10,-3": "lawn_spring",
+    "-10,-4": "lawn_spring",
+    "-10,-5": "lawn_spring",
+    "-10,-6": "lawn_spring",
+    "-10,-7": "path_brick_straight",
+    "-10,0": "lawn_spring",
+    "-10,1": "lawn_spring",
+    "-10,10": "lawn_spring",
+    "-10,11": "lawn_spring",
+    "-10,12": "lawn_spring",
+    "-10,13": "lawn_spring",
+    "-10,14": "lawn_spring",
+    "-10,15": "lawn_spring",
+    "-10,16": "lawn_spring",
+    "-10,17": "lawn_spring",
+    "-10,18": "lawn_spring",
+    "-10,19": "lawn_spring",
+    "-10,2": "lawn_spring",
+    "-10,20": "lawn_spring",
+    "-10,21": "lawn_spring",
+    "-10,22": "lawn_spring",
+    "-10,23": "lawn_spring",
+    "-10,24": "lawn_spring",
+    "-10,25": "lawn_spring",
+    "-10,26": "lawn_spring",
+    "-10,27": "lawn_spring",
+    "-10,3": "plant_screed",
+    "-10,4": "plant_screed",
+    "-10,5": "plant_screed",
+    "-10,6": "plant_screed",
+    "-10,7": "plant_screed",
+    "-10,8": "lawn_spring",
+    "-10,9": "lawn_spring",
+    "-11,-1": "lawn_spring",
+    "-11,-2": "lawn_spring",
+    "-11,-3": "lawn_spring",
+    "-11,-4": "lawn_spring",
+    "-11,-5": "lawn_spring",
+    "-11,-6": "lawn_spring",
+    "-11,-7": "path_brick_straight",
+    "-11,0": "lawn_spring",
+    "-11,1": "lawn_spring",
+    "-11,10": "lawn_spring",
+    "-11,11": "lawn_spring",
+    "-11,12": "lawn_spring",
+    "-11,13": "lawn_spring",
+    "-11,14": "lawn_spring",
+    "-11,15": "lawn_spring",
+    "-11,16": "lawn_spring",
+    "-11,17": "lawn_spring",
+    "-11,18": "lawn_spring",
+    "-11,19": "lawn_spring",
+    "-11,2": "lawn_spring",
+    "-11,20": "lawn_spring",
+    "-11,21": "lawn_spring",
+    "-11,22": "lawn_spring",
+    "-11,23": "lawn_spring",
+    "-11,24": "lawn_spring",
+    "-11,25": "lawn_spring",
+    "-11,26": "lawn_spring",
+    "-11,27": "lawn_spring",
+    "-11,3": "plant_screed",
+    "-11,4": "plant_screed",
+    "-11,5": "plant_screed",
+    "-11,6": "plant_screed",
+    "-11,7": "plant_screed",
+    "-11,8": "lawn_spring",
+    "-11,9": "lawn_spring",
+    "-12,-1": "lawn_spring",
+    "-12,-2": "lawn_spring",
+    "-12,-3": "lawn_spring",
+    "-12,-4": "lawn_spring",
+    "-12,-5": "lawn_spring",
+    "-12,-6": "lawn_spring",
+    "-12,-7": "path_brick_straight",
+    "-12,0": "lawn_spring",
+    "-12,1": "lawn_spring",
+    "-12,10": "lawn_spring",
+    "-12,11": "lawn_spring",
+    "-12,12": "lawn_spring",
+    "-12,13": "lawn_spring",
+    "-12,14": "lawn_spring",
+    "-12,15": "lawn_spring",
+    "-12,16": "lawn_spring",
+    "-12,17": "lawn_spring",
+    "-12,18": "lawn_spring",
+    "-12,19": "lawn_spring",
+    "-12,2": "lawn_spring",
+    "-12,20": "lawn_spring",
+    "-12,21": "lawn_spring",
+    "-12,22": "lawn_spring",
+    "-12,23": "lawn_spring",
+    "-12,24": "lawn_spring",
+    "-12,25": "lawn_spring",
+    "-12,26": "lawn_spring",
+    "-12,27": "lawn_spring",
+    "-12,3": "plant_screed",
+    "-12,4": "plant_screed",
+    "-12,5": "plant_screed",
+    "-12,6": "plant_screed",
+    "-12,7": "plant_screed",
+    "-12,8": "lawn_spring",
+    "-12,9": "lawn_spring",
+    "-13,-1": "lawn_spring",
+    "-13,-2": "lawn_spring",
+    "-13,-3": "lawn_spring",
+    "-13,-4": "lawn_spring",
+    "-13,-5": "lawn_spring",
+    "-13,-6": "lawn_spring",
+    "-13,-7": "path_brick_straight",
+    "-13,0": "lawn_spring",
+    "-13,1": "lawn_spring",
+    "-13,10": "lawn_spring",
+    "-13,11": "lawn_spring",
+    "-13,12": "lawn_spring",
+    "-13,13": "lawn_spring",
+    "-13,14": "lawn_spring",
+    "-13,15": "lawn_spring",
+    "-13,16": "lawn_spring",
+    "-13,17": "lawn_spring",
+    "-13,18": "lawn_spring",
+    "-13,19": "lawn_spring",
+    "-13,2": "lawn_spring",
+    "-13,20": "lawn_spring",
+    "-13,21": "lawn_spring",
+    "-13,22": "lawn_spring",
+    "-13,23": "lawn_spring",
+    "-13,24": "lawn_spring",
+    "-13,25": "lawn_spring",
+    "-13,26": "lawn_spring",
+    "-13,27": "lawn_spring",
+    "-13,3": "plant_screed",
+    "-13,4": "plant_screed",
+    "-13,5": "plant_screed",
+    "-13,6": "plant_screed",
+    "-13,7": "plant_screed",
+    "-13,8": "lawn_spring",
+    "-13,9": "lawn_spring",
+    "-14,-1": "lawn_spring",
+    "-14,-2": "lawn_spring",
+    "-14,-3": "lawn_spring",
+    "-14,-4": "lawn_spring",
+    "-14,-5": "lawn_spring",
+    "-14,-6": "lawn_spring",
+    "-14,-7": "path_brick_straight",
+    "-14,0": "lawn_spring",
+    "-14,1": "lawn_spring",
+    "-14,10": "lawn_spring",
+    "-14,11": "lawn_spring",
+    "-14,12": "lawn_spring",
+    "-14,13": "lawn_spring",
+    "-14,14": "lawn_spring",
+    "-14,15": "lawn_spring",
+    "-14,16": "lawn_spring",
+    "-14,17": "lawn_spring",
+    "-14,18": "lawn_spring",
+    "-14,19": "lawn_spring",
+    "-14,2": "lawn_spring",
+    "-14,20": "lawn_spring",
+    "-14,21": "lawn_spring",
+    "-14,22": "lawn_spring",
+    "-14,23": "lawn_spring",
+    "-14,24": "lawn_spring",
+    "-14,25": "lawn_spring",
+    "-14,26": "lawn_spring",
+    "-14,27": "lawn_spring",
+    "-14,3": "plant_screed",
+    "-14,4": "plant_screed",
+    "-14,5": "plant_screed",
+    "-14,6": "plant_screed",
+    "-14,7": "plant_screed",
+    "-14,8": "lawn_spring",
+    "-14,9": "lawn_spring",
+    "-15,-1": "lawn_spring",
+    "-15,-2": "lawn_spring",
+    "-15,-3": "lawn_spring",
+    "-15,-4": "lawn_spring",
+    "-15,-5": "lawn_spring",
+    "-15,-6": "lawn_spring",
+    "-15,-7": "path_brick_straight",
+    "-15,0": "lawn_spring",
+    "-15,1": "lawn_spring",
+    "-15,10": "lawn_spring",
+    "-15,11": "lawn_spring",
+    "-15,12": "lawn_spring",
+    "-15,13": "lawn_spring",
+    "-15,14": "lawn_spring",
+    "-15,15": "lawn_spring",
+    "-15,16": "lawn_spring",
+    "-15,17": "lawn_spring",
+    "-15,18": "lawn_spring",
+    "-15,19": "lawn_spring",
+    "-15,2": "lawn_spring",
+    "-15,20": "lawn_spring",
+    "-15,21": "lawn_spring",
+    "-15,22": "lawn_spring",
+    "-15,23": "lawn_spring",
+    "-15,24": "lawn_spring",
+    "-15,25": "lawn_spring",
+    "-15,26": "lawn_spring",
+    "-15,27": "lawn_spring",
+    "-15,3": "plant_screed",
+    "-15,4": "plant_screed",
+    "-15,5": "plant_screed",
+    "-15,6": "plant_screed",
+    "-15,7": "plant_screed",
+    "-15,8": "lawn_spring",
+    "-15,9": "lawn_spring",
+    "-16,-1": "lawn_spring",
+    "-16,-2": "lawn_spring",
+    "-16,-3": "lawn_spring",
+    "-16,-4": "lawn_spring",
+    "-16,-5": "lawn_spring",
+    "-16,-6": "lawn_spring",
+    "-16,-7": "path_brick_straight",
+    "-16,0": "lawn_spring",
+    "-16,1": "lawn_spring",
+    "-16,10": "lawn_spring",
+    "-16,11": "lawn_spring",
+    "-16,12": "lawn_spring",
+    "-16,13": "lawn_spring",
+    "-16,14": "lawn_spring",
+    "-16,15": "lawn_spring",
+    "-16,16": "lawn_spring",
+    "-16,17": "lawn_spring",
+    "-16,18": "lawn_spring",
+    "-16,19": "lawn_spring",
+    "-16,2": "lawn_spring",
+    "-16,20": "lawn_spring",
+    "-16,21": "lawn_spring",
+    "-16,22": "lawn_spring",
+    "-16,23": "lawn_spring",
+    "-16,24": "lawn_spring",
+    "-16,25": "lawn_spring",
+    "-16,26": "lawn_spring",
+    "-16,27": "lawn_spring",
+    "-16,3": "plant_screed",
+    "-16,4": "plant_screed",
+    "-16,5": "plant_screed",
+    "-16,6": "plant_screed",
+    "-16,7": "plant_screed",
+    "-16,8": "lawn_spring",
+    "-16,9": "lawn_spring",
+    "-17,-1": "path_brick_straight",
+    "-17,-2": "path_brick_straight",
+    "-17,-3": "path_brick_straight",
+    "-17,-4": "path_brick_straight",
+    "-17,-5": "path_brick_straight",
+    "-17,-6": "path_brick_straight",
+    "-17,-7": "path_brick_curve",
+    "-17,0": "path_brick_straight",
+    "-17,1": "path_brick_straight",
+    "-17,10": "lawn_spring",
+    "-17,11": "lawn_spring",
+    "-17,12": "lawn_spring",
+    "-17,13": "lawn_spring",
+    "-17,14": "lawn_spring",
+    "-17,15": "lawn_spring",
+    "-17,16": "lawn_spring",
+    "-17,17": "lawn_spring",
+    "-17,18": "lawn_spring",
+    "-17,19": "lawn_spring",
+    "-17,2": "path_brick_straight",
+    "-17,20": "lawn_spring",
+    "-17,21": "lawn_spring",
+    "-17,22": "lawn_spring",
+    "-17,23": "lawn_spring",
+    "-17,24": "lawn_spring",
+    "-17,25": "lawn_spring",
+    "-17,26": "lawn_spring",
+    "-17,27": "lawn_spring",
+    "-17,3": "plant_screed",
+    "-17,4": "plant_screed",
+    "-17,5": "plant_screed",
+    "-17,6": "plant_screed",
+    "-17,7": "plant_screed",
+    "-17,8": "lawn_spring",
+    "-17,9": "lawn_spring",
+    "-18,-1": "lawn_shade",
+    "-18,-2": "lawn_shade",
+    "-18,-3": "lawn_shade",
+    "-18,-4": "lawn_shade",
+    "-18,-5": "lawn_shade",
+    "-18,-6": "lawn_shade",
+    "-18,-7": "lawn_shade",
+    "-18,0": "lawn_shade",
+    "-18,1": "lawn_shade",
+    "-18,10": "lawn_shade",
+    "-18,11": "lawn_shade",
+    "-18,12": "lawn_shade",
+    "-18,13": "lawn_shade",
+    "-18,14": "lawn_shade",
+    "-18,15": "lawn_shade",
+    "-18,16": "lawn_shade",
+    "-18,17": "lawn_shade",
+    "-18,18": "lawn_shade",
+    "-18,19": "lawn_shade",
+    "-18,2": "lawn_shade",
+    "-18,20": "lawn_shade",
+    "-18,21": "lawn_shade",
+    "-18,22": "lawn_shade",
+    "-18,8": "lawn_shade",
+    "-18,9": "lawn_shade",
+    "-19,-1": "lawn_shade",
+    "-19,-2": "lawn_shade",
+    "-19,-3": "lawn_shade",
+    "-19,-4": "lawn_shade",
+    "-19,-5": "lawn_shade",
+    "-19,-6": "lawn_shade",
+    "-19,-7": "lawn_shade",
+    "-19,0": "lawn_shade",
+    "-19,1": "lawn_shade",
+    "-19,10": "lawn_shade",
+    "-19,11": "lawn_shade",
+    "-19,12": "lawn_shade",
+    "-19,13": "lawn_shade",
+    "-19,14": "lawn_shade",
+    "-19,15": "lawn_shade",
+    "-19,16": "lawn_shade",
+    "-19,17": "lawn_shade",
+    "-19,18": "lawn_shade",
+    "-19,19": "lawn_shade",
+    "-19,2": "lawn_shade",
+    "-19,20": "lawn_shade",
+    "-19,21": "lawn_shade",
+    "-19,22": "lawn_shade",
+    "-19,8": "lawn_shade",
+    "-19,9": "lawn_shade",
+    "-2,-1": "carpet_fern",
+    "-2,-2": "carpet_fern",
+    "-2,-3": "carpet_fern",
+    "-2,-4": "lawn_stripe",
+    "-2,-5": "lawn_stripe",
+    "-2,-6": "lawn_stripe",
+    "-2,-7": "path_brick_straight",
+    "-2,0": "carpet_fern",
+    "-2,1": "staff_carpet_check",
+    "-2,10": "carpet_fern",
+    "-2,11": "carpet_fern",
+    "-2,12": "carpet_fern",
+    "-2,13": "carpet_clay",
+    "-2,14": "carpet_clay",
+    "-2,15": "carpet_clay",
+    "-2,16": "carpet_clay",
+    "-2,17": "carpet_clay",
+    "-2,18": "carpet_clay",
+    "-2,19": "carpet_clay",
+    "-2,2": "staff_carpet_check",
+    "-2,20": "staff_carpet_check",
+    "-2,21": "staff_carpet_check",
+    "-2,22": "staff_carpet_check",
+    "-2,23": "lawn_stripe",
+    "-2,24": "lawn_stripe",
+    "-2,25": "lawn_stripe",
+    "-2,26": "lawn_stripe",
+    "-2,27": "lawn_stripe",
+    "-2,3": "staff_carpet_check",
+    "-2,4": "staff_carpet_check",
+    "-2,5": "staff_carpet_check",
+    "-2,6": "staff_carpet_check",
+    "-2,7": "staff_carpet_check",
+    "-2,8": "carpet_fern",
+    "-2,9": "carpet_fern",
+    "-3,-1": "carpet_fern",
+    "-3,-2": "carpet_fern",
+    "-3,-3": "carpet_fern",
+    "-3,-4": "lawn_stripe",
+    "-3,-5": "lawn_stripe",
+    "-3,-6": "lawn_stripe",
+    "-3,-7": "path_brick_straight",
+    "-3,0": "carpet_fern",
+    "-3,1": "carpet_fern",
+    "-3,10": "carpet_fern",
+    "-3,11": "carpet_fern",
+    "-3,12": "carpet_fern",
+    "-3,13": "carpet_clay",
+    "-3,14": "carpet_clay",
+    "-3,15": "carpet_clay",
+    "-3,16": "carpet_clay",
+    "-3,17": "carpet_clay",
+    "-3,18": "carpet_clay",
+    "-3,19": "carpet_clay",
+    "-3,2": "carpet_fern",
+    "-3,20": "staff_carpet_check",
+    "-3,21": "staff_carpet_check",
+    "-3,22": "staff_carpet_check",
+    "-3,23": "lawn_stripe",
+    "-3,24": "lawn_stripe",
+    "-3,25": "lawn_stripe",
+    "-3,26": "lawn_stripe",
+    "-3,27": "lawn_stripe",
+    "-3,3": "carpet_fern",
+    "-3,4": "carpet_fern",
+    "-3,5": "carpet_fern",
+    "-3,6": "carpet_fern",
+    "-3,7": "carpet_fern",
+    "-3,8": "carpet_fern",
+    "-3,9": "carpet_fern",
+    "-4,-1": "carpet_fern",
+    "-4,-2": "carpet_fern",
+    "-4,-3": "carpet_fern",
+    "-4,-4": "lawn_stripe",
+    "-4,-5": "lawn_stripe",
+    "-4,-6": "lawn_stripe",
+    "-4,-7": "path_brick_straight",
+    "-4,0": "carpet_fern",
+    "-4,1": "carpet_fern",
+    "-4,10": "carpet_fern",
+    "-4,11": "carpet_fern",
+    "-4,12": "carpet_fern",
+    "-4,13": "staff_carpet_check",
+    "-4,14": "staff_carpet_check",
+    "-4,15": "staff_carpet_check",
+    "-4,16": "staff_carpet_check",
+    "-4,17": "staff_carpet_check",
+    "-4,18": "staff_carpet_check",
+    "-4,19": "staff_carpet_check",
+    "-4,2": "carpet_fern",
+    "-4,20": "staff_carpet_check",
+    "-4,21": "staff_carpet_check",
+    "-4,22": "staff_carpet_check",
+    "-4,23": "lawn_stripe",
+    "-4,24": "lawn_stripe",
+    "-4,25": "lawn_stripe",
+    "-4,26": "lawn_stripe",
+    "-4,27": "lawn_stripe",
+    "-4,3": "carpet_fern",
+    "-4,4": "carpet_fern",
+    "-4,5": "carpet_fern",
+    "-4,6": "carpet_fern",
+    "-4,7": "carpet_fern",
+    "-4,8": "carpet_fern",
+    "-4,9": "carpet_fern",
+    "-5,-1": "carpet_fern",
+    "-5,-2": "carpet_fern",
+    "-5,-3": "carpet_fern",
+    "-5,-4": "lawn_stripe",
+    "-5,-5": "lawn_stripe",
+    "-5,-6": "lawn_stripe",
+    "-5,-7": "path_brick_straight",
+    "-5,0": "carpet_fern",
+    "-5,1": "carpet_fern",
+    "-5,10": "carpet_fern",
+    "-5,11": "carpet_fern",
+    "-5,12": "carpet_fern",
+    "-5,13": "staff_carpet_check",
+    "-5,14": "staff_carpet_check",
+    "-5,15": "staff_carpet_check",
+    "-5,16": "staff_carpet_check",
+    "-5,17": "staff_carpet_check",
+    "-5,18": "staff_carpet_check",
+    "-5,19": "staff_carpet_check",
+    "-5,2": "carpet_fern",
+    "-5,20": "staff_carpet_check",
+    "-5,21": "staff_carpet_check",
+    "-5,22": "staff_carpet_check",
+    "-5,23": "lawn_stripe",
+    "-5,24": "lawn_stripe",
+    "-5,25": "lawn_stripe",
+    "-5,26": "lawn_stripe",
+    "-5,27": "lawn_stripe",
+    "-5,3": "carpet_fern",
+    "-5,4": "carpet_fern",
+    "-5,5": "carpet_fern",
+    "-5,6": "carpet_fern",
+    "-5,7": "carpet_fern",
+    "-5,8": "carpet_fern",
+    "-5,9": "carpet_fern",
+    "-6,-1": "carpet_fern",
+    "-6,-2": "carpet_fern",
+    "-6,-3": "carpet_fern",
+    "-6,-4": "lawn_stripe",
+    "-6,-5": "lawn_stripe",
+    "-6,-6": "lawn_stripe",
+    "-6,-7": "path_brick_straight",
+    "-6,0": "carpet_fern",
+    "-6,1": "carpet_fern",
+    "-6,10": "carpet_fern",
+    "-6,11": "carpet_fern",
+    "-6,12": "carpet_fern",
+    "-6,13": "staff_carpet_check",
+    "-6,14": "staff_carpet_check",
+    "-6,15": "staff_carpet_check",
+    "-6,16": "staff_carpet_check",
+    "-6,17": "staff_carpet_check",
+    "-6,18": "staff_carpet_check",
+    "-6,19": "staff_carpet_check",
+    "-6,2": "carpet_fern",
+    "-6,20": "staff_carpet_check",
+    "-6,21": "staff_carpet_check",
+    "-6,22": "staff_carpet_check",
+    "-6,23": "lawn_spring",
+    "-6,24": "lawn_spring",
+    "-6,25": "lawn_spring",
+    "-6,26": "lawn_spring",
+    "-6,27": "lawn_spring",
+    "-6,3": "carpet_fern",
+    "-6,4": "carpet_fern",
+    "-6,5": "carpet_fern",
+    "-6,6": "carpet_fern",
+    "-6,7": "carpet_fern",
+    "-6,8": "carpet_fern",
+    "-6,9": "carpet_fern",
+    "-7,-1": "carpet_fern",
+    "-7,-2": "carpet_fern",
+    "-7,-3": "carpet_fern",
+    "-7,-4": "lawn_stripe",
+    "-7,-5": "lawn_stripe",
+    "-7,-6": "lawn_stripe",
+    "-7,-7": "path_brick_straight",
+    "-7,0": "carpet_fern",
+    "-7,1": "carpet_fern",
+    "-7,10": "carpet_fern",
+    "-7,11": "carpet_fern",
+    "-7,12": "carpet_fern",
+    "-7,13": "staff_carpet_check",
+    "-7,14": "staff_carpet_check",
+    "-7,15": "staff_carpet_check",
+    "-7,16": "staff_carpet_check",
+    "-7,17": "staff_carpet_check",
+    "-7,18": "lawn_spring",
+    "-7,19": "lawn_spring",
+    "-7,2": "carpet_fern",
+    "-7,20": "lawn_spring",
+    "-7,21": "lawn_spring",
+    "-7,22": "lawn_spring",
+    "-7,23": "lawn_spring",
+    "-7,24": "lawn_spring",
+    "-7,25": "lawn_spring",
+    "-7,26": "lawn_spring",
+    "-7,27": "lawn_spring",
+    "-7,3": "carpet_fern",
+    "-7,4": "carpet_fern",
+    "-7,5": "carpet_fern",
+    "-7,6": "carpet_fern",
+    "-7,7": "carpet_fern",
+    "-7,8": "carpet_fern",
+    "-7,9": "carpet_fern",
+    "-8,-1": "carpet_fern",
+    "-8,-2": "carpet_fern",
+    "-8,-3": "carpet_fern",
+    "-8,-4": "lawn_stripe",
+    "-8,-5": "lawn_stripe",
+    "-8,-6": "lawn_stripe",
+    "-8,-7": "path_brick_straight",
+    "-8,0": "carpet_fern",
+    "-8,1": "carpet_fern",
+    "-8,10": "carpet_fern",
+    "-8,11": "carpet_fern",
+    "-8,12": "carpet_fern",
+    "-8,13": "staff_carpet_check",
+    "-8,14": "staff_carpet_check",
+    "-8,15": "lawn_spring",
+    "-8,16": "lawn_spring",
+    "-8,17": "lawn_spring",
+    "-8,18": "lawn_spring",
+    "-8,19": "lawn_spring",
+    "-8,2": "carpet_fern",
+    "-8,20": "lawn_spring",
+    "-8,21": "lawn_spring",
+    "-8,22": "lawn_spring",
+    "-8,23": "lawn_spring",
+    "-8,24": "lawn_spring",
+    "-8,25": "lawn_spring",
+    "-8,26": "lawn_spring",
+    "-8,27": "lawn_spring",
+    "-8,3": "carpet_fern",
+    "-8,4": "carpet_fern",
+    "-8,5": "carpet_fern",
+    "-8,6": "carpet_fern",
+    "-8,7": "carpet_fern",
+    "-8,8": "carpet_fern",
+    "-8,9": "carpet_fern",
+    "-9,-1": "carpet_fern",
+    "-9,-2": "carpet_fern",
+    "-9,-3": "carpet_fern",
+    "-9,-4": "lawn_stripe",
+    "-9,-5": "lawn_stripe",
+    "-9,-6": "lawn_stripe",
+    "-9,-7": "path_brick_straight",
+    "-9,0": "carpet_fern",
+    "-9,1": "carpet_fern",
+    "-9,10": "carpet_fern",
+    "-9,11": "carpet_fern",
+    "-9,12": "carpet_fern",
+    "-9,13": "lawn_spring",
+    "-9,14": "lawn_spring",
+    "-9,15": "lawn_spring",
+    "-9,16": "lawn_spring",
+    "-9,17": "lawn_spring",
+    "-9,18": "lawn_spring",
+    "-9,19": "lawn_spring",
+    "-9,2": "carpet_fern",
+    "-9,20": "lawn_spring",
+    "-9,21": "lawn_spring",
+    "-9,22": "lawn_spring",
+    "-9,23": "lawn_spring",
+    "-9,24": "lawn_spring",
+    "-9,25": "lawn_spring",
+    "-9,26": "lawn_spring",
+    "-9,27": "lawn_spring",
+    "-9,3": "carpet_fern",
+    "-9,4": "carpet_fern",
+    "-9,5": "carpet_fern",
+    "-9,6": "carpet_fern",
+    "-9,7": "carpet_fern",
+    "-9,8": "carpet_fern",
+    "-9,9": "carpet_fern",
+    "0,-1": "carpet_fern",
+    "0,-2": "carpet_fern",
+    "0,-3": "carpet_fern",
+    "0,-4": "lawn_stripe",
+    "0,-5": "lawn_stripe",
+    "0,-6": "lawn_stripe",
+    "0,0": "carpet_fern",
+    "0,1": "staff_carpet_check",
+    "0,10": "carpet_fern",
+    "0,11": "carpet_fern",
+    "0,12": "carpet_fern",
+    "0,13": "carpet_clay",
+    "0,14": "carpet_clay",
+    "0,15": "carpet_clay",
+    "0,16": "carpet_clay",
+    "0,17": "carpet_clay",
+    "0,18": "carpet_clay",
+    "0,19": "carpet_clay",
+    "0,2": "staff_carpet_check",
+    "0,20": "staff_carpet_check",
+    "0,21": "staff_carpet_check",
+    "0,22": "staff_carpet_check",
+    "0,23": "lawn_stripe",
+    "0,24": "lawn_stripe",
+    "0,25": "lawn_stripe",
+    "0,26": "lawn_stripe",
+    "0,27": "lawn_stripe",
+    "0,3": "staff_carpet_check",
+    "0,4": "staff_carpet_check",
+    "0,5": "staff_carpet_check",
+    "0,6": "staff_carpet_check",
+    "0,7": "staff_carpet_check",
+    "0,8": "carpet_fern",
+    "0,9": "carpet_fern",
+    "1,-1": "carpet_fern",
+    "1,-2": "carpet_fern",
+    "1,-3": "carpet_fern",
+    "1,0": "carpet_fern",
+    "1,1": "staff_carpet_check",
+    "1,10": "carpet_fern",
+    "1,11": "carpet_fern",
+    "1,12": "carpet_fern",
+    "1,16": "harbour_plaid",
+    "1,17": "harbour_plaid",
+    "1,18": "harbour_plaid",
+    "1,19": "harbour_plaid",
+    "1,2": "staff_carpet_check",
+    "1,20": "harbour_plaid",
+    "1,21": "harbour_plaid",
+    "1,22": "harbour_plaid",
+    "1,23": "garden_soil",
+    "1,24": "garden_soil",
+    "1,25": "lawn_stripe",
+    "1,26": "lawn_stripe",
+    "1,27": "lawn_stripe",
+    "1,3": "staff_carpet_check",
+    "1,4": "staff_carpet_check",
+    "1,5": "staff_carpet_check",
+    "1,6": "staff_carpet_check",
+    "1,7": "staff_carpet_check",
+    "1,8": "carpet_fern",
+    "1,9": "carpet_fern",
+    "10,1": "lobby_fan",
+    "10,10": "lobby_fan",
+    "10,11": "lobby_fan",
+    "10,12": "lobby_fan",
+    "10,13": "lobby_fan",
+    "10,14": "lobby_fan",
+    "10,15": "lobby_fan",
+    "10,16": "harbour_plaid",
+    "10,17": "harbour_plaid",
+    "10,18": "harbour_plaid",
+    "10,19": "harbour_plaid",
+    "10,2": "lobby_fan",
+    "10,20": "harbour_plaid",
+    "10,21": "harbour_plaid",
+    "10,22": "harbour_plaid",
+    "10,23": "garden_soil",
+    "10,24": "garden_soil",
+    "10,25": "lawn_stripe",
+    "10,26": "lawn_stripe",
+    "10,27": "lawn_stripe",
+    "10,3": "lobby_fan",
+    "10,4": "lobby_fan",
+    "10,5": "lobby_fan",
+    "10,6": "lobby_fan",
+    "10,7": "lobby_fan",
+    "10,8": "lobby_fan",
+    "10,9": "lobby_fan",
+    "11,1": "lobby_fan",
+    "11,10": "lobby_fan",
+    "11,11": "lobby_fan",
+    "11,12": "lobby_fan",
+    "11,13": "lobby_fan",
+    "11,14": "lobby_fan",
+    "11,15": "lobby_fan",
+    "11,16": "harbour_plaid",
+    "11,17": "harbour_plaid",
+    "11,18": "harbour_plaid",
+    "11,19": "harbour_plaid",
+    "11,2": "lobby_fan",
+    "11,20": "harbour_plaid",
+    "11,21": "harbour_plaid",
+    "11,22": "harbour_plaid",
+    "11,23": "garden_soil",
+    "11,24": "lawn_stripe",
+    "11,25": "lawn_stripe",
+    "11,26": "lawn_stripe",
+    "11,27": "lawn_stripe",
+    "11,3": "lobby_fan",
+    "11,4": "lobby_fan",
+    "11,5": "lobby_fan",
+    "11,6": "lobby_fan",
+    "11,7": "lobby_fan",
+    "11,8": "lobby_fan",
+    "11,9": "lobby_fan",
+    "12,10": "kitchen_quarry",
+    "12,11": "kitchen_quarry",
+    "12,12": "kitchen_quarry",
+    "12,13": "kitchen_quarry",
+    "12,14": "kitchen_quarry",
+    "12,15": "kitchen_quarry",
+    "12,16": "harbour_plaid",
+    "12,17": "harbour_plaid",
+    "12,18": "harbour_plaid",
+    "12,19": "harbour_plaid",
+    "12,20": "harbour_plaid",
+    "12,21": "harbour_plaid",
+    "12,22": "harbour_plaid",
+    "12,23": "garden_soil",
+    "12,24": "garden_soil",
+    "12,25": "lawn_stripe",
+    "12,26": "lawn_stripe",
+    "12,27": "lawn_stripe",
+    "12,7": "marble_ivory",
+    "12,8": "marble_ivory",
+    "12,9": "kitchen_quarry",
+    "13,10": "kitchen_quarry",
+    "13,11": "kitchen_quarry",
+    "13,12": "kitchen_quarry",
+    "13,13": "kitchen_quarry",
+    "13,14": "kitchen_quarry",
+    "13,15": "kitchen_quarry",
+    "13,16": "harbour_plaid",
+    "13,17": "harbour_plaid",
+    "13,18": "harbour_plaid",
+    "13,19": "harbour_plaid",
+    "13,20": "harbour_plaid",
+    "13,21": "harbour_plaid",
+    "13,22": "harbour_plaid",
+    "13,23": "lawn_stripe",
+    "13,24": "lawn_stripe",
+    "13,25": "lawn_stripe",
+    "13,26": "lawn_stripe",
+    "13,27": "lawn_stripe",
+    "13,7": "marble_ivory",
+    "13,8": "marble_ivory",
+    "13,9": "kitchen_quarry",
+    "14,10": "kitchen_quarry",
+    "14,11": "kitchen_quarry",
+    "14,12": "kitchen_quarry",
+    "14,13": "kitchen_quarry",
+    "14,14": "kitchen_quarry",
+    "14,15": "kitchen_quarry",
+    "14,16": "harbour_plaid",
+    "14,17": "harbour_plaid",
+    "14,18": "harbour_plaid",
+    "14,19": "harbour_plaid",
+    "14,20": "harbour_plaid",
+    "14,21": "harbour_plaid",
+    "14,22": "harbour_plaid",
+    "14,23": "lawn_stripe",
+    "14,24": "lawn_stripe",
+    "14,25": "lawn_stripe",
+    "14,26": "lawn_stripe",
+    "14,27": "lawn_stripe",
+    "14,7": "marble_ivory",
+    "14,8": "marble_ivory",
+    "14,9": "kitchen_quarry",
+    "15,10": "kitchen_quarry",
+    "15,11": "kitchen_quarry",
+    "15,12": "kitchen_quarry",
+    "15,13": "kitchen_quarry",
+    "15,14": "kitchen_quarry",
+    "15,15": "kitchen_quarry",
+    "15,16": "harbour_plaid",
+    "15,17": "harbour_plaid",
+    "15,18": "harbour_plaid",
+    "15,19": "harbour_plaid",
+    "15,20": "harbour_plaid",
+    "15,21": "harbour_plaid",
+    "15,22": "harbour_plaid",
+    "15,23": "lawn_stripe",
+    "15,24": "lawn_stripe",
+    "15,25": "lawn_stripe",
+    "15,26": "lawn_stripe",
+    "15,27": "lawn_stripe",
+    "15,7": "floor_tile_dirty",
+    "15,8": "floor_tile_dirty",
+    "15,9": "kitchen_quarry",
+    "16,10": "kitchen_quarry",
+    "16,11": "kitchen_quarry",
+    "16,12": "kitchen_quarry",
+    "16,13": "kitchen_quarry",
+    "16,14": "kitchen_quarry",
+    "16,15": "kitchen_quarry",
+    "16,16": "harbour_plaid",
+    "16,17": "harbour_plaid",
+    "16,18": "harbour_plaid",
+    "16,19": "harbour_plaid",
+    "16,20": "harbour_plaid",
+    "16,21": "harbour_plaid",
+    "16,22": "harbour_plaid",
+    "16,23": "lawn_stripe",
+    "16,24": "lawn_stripe",
+    "16,25": "lawn_stripe",
+    "16,26": "lawn_stripe",
+    "16,27": "lawn_stripe",
+    "16,7": "floor_tile_dirty",
+    "16,8": "floor_tile_dirty",
+    "16,9": "kitchen_quarry",
+    "17,10": "kitchen_quarry",
+    "17,11": "kitchen_quarry",
+    "17,12": "kitchen_quarry",
+    "17,13": "kitchen_quarry",
+    "17,14": "kitchen_quarry",
+    "17,15": "kitchen_quarry",
+    "17,16": "harbour_plaid",
+    "17,17": "harbour_plaid",
+    "17,18": "harbour_plaid",
+    "17,19": "harbour_plaid",
+    "17,20": "harbour_plaid",
+    "17,21": "harbour_plaid",
+    "17,22": "harbour_plaid",
+    "17,23": "lawn_stripe",
+    "17,24": "lawn_stripe",
+    "17,25": "lawn_stripe",
+    "17,26": "lawn_stripe",
+    "17,27": "lawn_stripe",
+    "17,7": "floor_tile_clean",
+    "17,8": "floor_tile_clean",
+    "17,9": "kitchen_quarry",
+    "18,10": "kitchen_quarry",
+    "18,11": "kitchen_quarry",
+    "18,12": "kitchen_quarry",
+    "18,13": "kitchen_quarry",
+    "18,14": "kitchen_quarry",
+    "18,15": "kitchen_quarry",
+    "18,16": "harbour_plaid",
+    "18,17": "harbour_plaid",
+    "18,18": "harbour_plaid",
+    "18,19": "harbour_plaid",
+    "18,20": "harbour_plaid",
+    "18,21": "harbour_plaid",
+    "18,22": "harbour_plaid",
+    "18,23": "lawn_stripe",
+    "18,24": "lawn_stripe",
+    "18,25": "lawn_stripe",
+    "18,26": "lawn_stripe",
+    "18,27": "lawn_stripe",
+    "18,7": "floor_tile_clean",
+    "18,8": "floor_tile_clean",
+    "18,9": "kitchen_quarry",
+    "19,10": "kitchen_quarry",
+    "19,11": "kitchen_quarry",
+    "19,12": "kitchen_quarry",
+    "19,13": "kitchen_quarry",
+    "19,14": "kitchen_quarry",
+    "19,15": "kitchen_quarry",
+    "19,16": "plant_screed",
+    "19,17": "plant_screed",
+    "19,18": "plant_screed",
+    "19,19": "plant_screed",
+    "19,20": "plant_screed",
+    "19,21": "plant_screed",
+    "19,22": "plant_screed",
+    "19,23": "road_asphalt_plain",
+    "19,24": "road_asphalt_plain",
+    "19,25": "road_asphalt_plain",
+    "19,26": "road_asphalt_plain",
+    "19,27": "road_asphalt_plain",
+    "19,7": "floor_tile_clean",
+    "19,8": "floor_tile_clean",
+    "19,9": "kitchen_quarry",
+    "2,-1": "carpet_fern",
+    "2,-2": "carpet_fern",
+    "2,-3": "carpet_fern",
+    "2,0": "carpet_fern",
+    "2,1": "staff_carpet_check",
+    "2,10": "carpet_fern",
+    "2,11": "carpet_fern",
+    "2,12": "carpet_fern",
+    "2,16": "harbour_plaid",
+    "2,17": "harbour_plaid",
+    "2,18": "harbour_plaid",
+    "2,19": "harbour_plaid",
+    "2,2": "staff_carpet_check",
+    "2,20": "harbour_plaid",
+    "2,21": "harbour_plaid",
+    "2,22": "harbour_plaid",
+    "2,23": "garden_soil",
+    "2,24": "lawn_stripe",
+    "2,25": "lawn_stripe",
+    "2,26": "lawn_stripe",
+    "2,27": "lawn_stripe",
+    "2,3": "staff_carpet_check",
+    "2,4": "staff_carpet_check",
+    "2,5": "staff_carpet_check",
+    "2,6": "staff_carpet_check",
+    "2,7": "staff_carpet_check",
+    "2,8": "carpet_fern",
+    "2,9": "carpet_fern",
+    "20,10": "kitchen_quarry",
+    "20,11": "kitchen_quarry",
+    "20,12": "kitchen_quarry",
+    "20,13": "kitchen_quarry",
+    "20,14": "kitchen_quarry",
+    "20,15": "kitchen_quarry",
+    "20,16": "plant_screed",
+    "20,17": "plant_screed",
+    "20,18": "plant_screed",
+    "20,19": "plant_screed",
+    "20,20": "plant_screed",
+    "20,21": "plant_screed",
+    "20,22": "plant_screed",
+    "20,23": "road_asphalt_plain",
+    "20,24": "road_asphalt_plain",
+    "20,25": "road_asphalt_plain",
+    "20,26": "road_asphalt_plain",
+    "20,27": "road_asphalt_plain",
+    "20,9": "kitchen_quarry",
+    "21,23": "lawn_stripe",
+    "21,24": "lawn_stripe",
+    "21,25": "lawn_stripe",
+    "21,26": "lawn_stripe",
+    "21,27": "lawn_stripe",
+    "22,23": "lawn_stripe",
+    "22,24": "lawn_stripe",
+    "22,25": "lawn_stripe",
+    "22,26": "lawn_stripe",
+    "22,27": "lawn_stripe",
+    "3,-1": "carpet_fern",
+    "3,-2": "carpet_fern",
+    "3,-3": "carpet_fern",
+    "3,0": "carpet_fern",
+    "3,1": "staff_carpet_check",
+    "3,10": "carpet_fern",
+    "3,11": "carpet_fern",
+    "3,12": "carpet_fern",
+    "3,16": "harbour_plaid",
+    "3,17": "harbour_plaid",
+    "3,18": "harbour_plaid",
+    "3,19": "harbour_plaid",
+    "3,2": "staff_carpet_check",
+    "3,20": "harbour_plaid",
+    "3,21": "harbour_plaid",
+    "3,22": "harbour_plaid",
+    "3,23": "garden_soil",
+    "3,24": "garden_soil",
+    "3,25": "lawn_stripe",
+    "3,26": "lawn_stripe",
+    "3,27": "lawn_stripe",
+    "3,3": "staff_carpet_check",
+    "3,4": "staff_carpet_check",
+    "3,5": "staff_carpet_check",
+    "3,6": "staff_carpet_check",
+    "3,7": "staff_carpet_check",
+    "3,8": "carpet_fern",
+    "3,9": "carpet_fern",
+    "4,1": "lobby_fan",
+    "4,10": "lobby_fan",
+    "4,11": "lobby_fan",
+    "4,12": "lobby_fan",
+    "4,13": "lobby_fan",
+    "4,14": "lobby_fan",
+    "4,15": "lobby_fan",
+    "4,16": "harbour_plaid",
+    "4,17": "harbour_plaid",
+    "4,18": "harbour_plaid",
+    "4,19": "harbour_plaid",
+    "4,2": "lobby_fan",
+    "4,20": "harbour_plaid",
+    "4,21": "harbour_plaid",
+    "4,22": "harbour_plaid",
+    "4,23": "garden_soil",
+    "4,24": "lawn_stripe",
+    "4,25": "lawn_stripe",
+    "4,26": "lawn_stripe",
+    "4,27": "lawn_stripe",
+    "4,3": "lobby_fan",
+    "4,4": "lobby_fan",
+    "4,5": "lobby_fan",
+    "4,6": "lobby_fan",
+    "4,7": "lobby_fan",
+    "4,8": "lobby_fan",
+    "4,9": "lobby_fan",
+    "5,1": "lobby_fan",
+    "5,10": "lobby_fan",
+    "5,11": "lobby_fan",
+    "5,12": "lobby_fan",
+    "5,13": "lobby_fan",
+    "5,14": "lobby_fan",
+    "5,15": "lobby_fan",
+    "5,16": "harbour_plaid",
+    "5,17": "harbour_plaid",
+    "5,18": "harbour_plaid",
+    "5,19": "harbour_plaid",
+    "5,2": "lobby_fan",
+    "5,20": "harbour_plaid",
+    "5,21": "harbour_plaid",
+    "5,22": "harbour_plaid",
+    "5,23": "garden_soil",
+    "5,24": "garden_soil",
+    "5,25": "lawn_stripe",
+    "5,26": "lawn_stripe",
+    "5,27": "lawn_stripe",
+    "5,3": "lobby_fan",
+    "5,4": "lobby_fan",
+    "5,5": "lobby_fan",
+    "5,6": "lobby_fan",
+    "5,7": "lobby_fan",
+    "5,8": "lobby_fan",
+    "5,9": "lobby_fan",
+    "6,1": "lobby_fan",
+    "6,10": "lobby_fan",
+    "6,11": "lobby_fan",
+    "6,12": "lobby_fan",
+    "6,13": "lobby_fan",
+    "6,14": "lobby_fan",
+    "6,15": "lobby_fan",
+    "6,16": "harbour_plaid",
+    "6,17": "harbour_plaid",
+    "6,18": "harbour_plaid",
+    "6,19": "harbour_plaid",
+    "6,2": "lobby_fan",
+    "6,20": "harbour_plaid",
+    "6,21": "harbour_plaid",
+    "6,22": "harbour_plaid",
+    "6,23": "lawn_stripe",
+    "6,24": "lawn_stripe",
+    "6,25": "lawn_stripe",
+    "6,26": "lawn_stripe",
+    "6,27": "lawn_stripe",
+    "6,3": "lobby_fan",
+    "6,4": "lobby_fan",
+    "6,5": "lobby_fan",
+    "6,6": "lobby_fan",
+    "6,7": "lobby_fan",
+    "6,8": "lobby_fan",
+    "6,9": "lobby_fan",
+    "7,1": "lobby_fan",
+    "7,10": "lobby_fan",
+    "7,11": "lobby_fan",
+    "7,12": "lobby_fan",
+    "7,13": "lobby_fan",
+    "7,14": "lobby_fan",
+    "7,15": "lobby_fan",
+    "7,16": "harbour_plaid",
+    "7,17": "harbour_plaid",
+    "7,18": "harbour_plaid",
+    "7,19": "harbour_plaid",
+    "7,2": "lobby_fan",
+    "7,20": "harbour_plaid",
+    "7,21": "harbour_plaid",
+    "7,22": "harbour_plaid",
+    "7,23": "lawn_stripe",
+    "7,24": "lawn_stripe",
+    "7,25": "lawn_stripe",
+    "7,26": "lawn_stripe",
+    "7,27": "lawn_stripe",
+    "7,3": "lobby_fan",
+    "7,4": "lobby_fan",
+    "7,5": "lobby_fan",
+    "7,6": "lobby_fan",
+    "7,7": "lobby_fan",
+    "7,8": "lobby_fan",
+    "7,9": "lobby_fan",
+    "8,1": "lobby_fan",
+    "8,10": "lobby_fan",
+    "8,11": "lobby_fan",
+    "8,12": "lobby_fan",
+    "8,13": "lobby_fan",
+    "8,14": "lobby_fan",
+    "8,15": "lobby_fan",
+    "8,16": "harbour_plaid",
+    "8,17": "harbour_plaid",
+    "8,18": "harbour_plaid",
+    "8,19": "harbour_plaid",
+    "8,2": "lobby_fan",
+    "8,20": "harbour_plaid",
+    "8,21": "harbour_plaid",
+    "8,22": "harbour_plaid",
+    "8,23": "garden_soil",
+    "8,24": "garden_soil",
+    "8,25": "lawn_stripe",
+    "8,26": "lawn_stripe",
+    "8,27": "lawn_stripe",
+    "8,3": "lobby_fan",
+    "8,4": "lobby_fan",
+    "8,5": "lobby_fan",
+    "8,6": "lobby_fan",
+    "8,7": "lobby_fan",
+    "8,8": "lobby_fan",
+    "8,9": "lobby_fan",
+    "9,1": "lobby_fan",
+    "9,10": "lobby_fan",
+    "9,11": "lobby_fan",
+    "9,12": "lobby_fan",
+    "9,13": "lobby_fan",
+    "9,14": "lobby_fan",
+    "9,15": "lobby_fan",
+    "9,16": "harbour_plaid",
+    "9,17": "harbour_plaid",
+    "9,18": "harbour_plaid",
+    "9,19": "harbour_plaid",
+    "9,2": "lobby_fan",
+    "9,20": "harbour_plaid",
+    "9,21": "harbour_plaid",
+    "9,22": "harbour_plaid",
+    "9,23": "garden_soil",
+    "9,24": "lawn_stripe",
+    "9,25": "lawn_stripe",
+    "9,26": "lawn_stripe",
+    "9,27": "lawn_stripe",
+    "9,3": "lobby_fan",
+    "9,4": "lobby_fan",
+    "9,5": "lobby_fan",
+    "9,6": "lobby_fan",
+    "9,7": "lobby_fan",
+    "9,8": "lobby_fan",
+    "9,9": "lobby_fan"
+  },
+  "floor_turns": {
+    "-1,-1": 3.0,
+    "-1,-2": 3.0,
+    "-1,-3": 3.0,
+    "-1,-4": 3.0,
+    "-1,-5": 3.0,
+    "-1,-6": 3.0,
+    "-1,-7": 3.0,
+    "-1,0": 3.0,
+    "-1,10": 3.0,
+    "-1,11": 3.0,
+    "-1,12": 3.0,
+    "-1,13": 3.0,
+    "-1,14": 3.0,
+    "-1,17": 3.0,
+    "-1,18": 3.0,
+    "-1,19": 3.0,
+    "-1,20": 3.0,
+    "-1,21": 3.0,
+    "-1,22": 3.0,
+    "-1,23": 3.0,
+    "-1,24": 3.0,
+    "-1,25": 3.0,
+    "-1,26": 3.0,
+    "-1,27": 3.0,
+    "-1,8": 3.0,
+    "-1,9": 3.0,
+    "-10,-1": 3.0,
+    "-10,-2": 3.0,
+    "-10,-3": 3.0,
+    "-10,-4": 3.0,
+    "-10,-5": 3.0,
+    "-10,-6": 3.0,
+    "-10,-7": 3.0,
+    "-10,0": 3.0,
+    "-10,1": 3.0,
+    "-10,10": 3.0,
+    "-10,11": 3.0,
+    "-10,12": 3.0,
+    "-10,13": 3.0,
+    "-10,14": 3.0,
+    "-10,15": 3.0,
+    "-10,16": 3.0,
+    "-10,17": 3.0,
+    "-10,18": 3.0,
+    "-10,19": 3.0,
+    "-10,2": 3.0,
+    "-10,20": 3.0,
+    "-10,21": 3.0,
+    "-10,22": 3.0,
+    "-10,23": 3.0,
+    "-10,24": 3.0,
+    "-10,25": 3.0,
+    "-10,26": 3.0,
+    "-10,27": 3.0,
+    "-10,3": 3.0,
+    "-10,4": 3.0,
+    "-10,5": 3.0,
+    "-10,6": 3.0,
+    "-10,7": 3.0,
+    "-10,8": 3.0,
+    "-10,9": 3.0,
+    "-11,-1": 3.0,
+    "-11,-2": 3.0,
+    "-11,-3": 3.0,
+    "-11,-4": 3.0,
+    "-11,-5": 3.0,
+    "-11,-6": 3.0,
+    "-11,-7": 3.0,
+    "-11,0": 3.0,
+    "-11,1": 3.0,
+    "-11,10": 3.0,
+    "-11,11": 3.0,
+    "-11,12": 3.0,
+    "-11,13": 3.0,
+    "-11,14": 3.0,
+    "-11,15": 3.0,
+    "-11,16": 3.0,
+    "-11,17": 3.0,
+    "-11,18": 3.0,
+    "-11,19": 3.0,
+    "-11,2": 3.0,
+    "-11,20": 3.0,
+    "-11,21": 3.0,
+    "-11,22": 3.0,
+    "-11,23": 3.0,
+    "-11,24": 3.0,
+    "-11,25": 3.0,
+    "-11,26": 3.0,
+    "-11,27": 3.0,
+    "-11,3": 3.0,
+    "-11,4": 3.0,
+    "-11,5": 3.0,
+    "-11,6": 3.0,
+    "-11,7": 3.0,
+    "-11,8": 3.0,
+    "-11,9": 3.0,
+    "-12,-1": 3.0,
+    "-12,-2": 3.0,
+    "-12,-3": 3.0,
+    "-12,-4": 3.0,
+    "-12,-5": 3.0,
+    "-12,-6": 3.0,
+    "-12,-7": 3.0,
+    "-12,0": 3.0,
+    "-12,1": 3.0,
+    "-12,10": 3.0,
+    "-12,11": 3.0,
+    "-12,12": 3.0,
+    "-12,13": 3.0,
+    "-12,14": 3.0,
+    "-12,15": 3.0,
+    "-12,16": 3.0,
+    "-12,17": 3.0,
+    "-12,18": 3.0,
+    "-12,19": 3.0,
+    "-12,2": 3.0,
+    "-12,20": 3.0,
+    "-12,21": 3.0,
+    "-12,22": 3.0,
+    "-12,23": 3.0,
+    "-12,24": 3.0,
+    "-12,25": 3.0,
+    "-12,26": 3.0,
+    "-12,27": 3.0,
+    "-12,3": 3.0,
+    "-12,4": 3.0,
+    "-12,5": 3.0,
+    "-12,6": 3.0,
+    "-12,7": 3.0,
+    "-12,8": 3.0,
+    "-12,9": 3.0,
+    "-13,-1": 3.0,
+    "-13,-2": 3.0,
+    "-13,-3": 3.0,
+    "-13,-4": 3.0,
+    "-13,-5": 3.0,
+    "-13,-6": 3.0,
+    "-13,-7": 3.0,
+    "-13,0": 3.0,
+    "-13,1": 3.0,
+    "-13,10": 3.0,
+    "-13,11": 3.0,
+    "-13,12": 3.0,
+    "-13,13": 3.0,
+    "-13,14": 3.0,
+    "-13,15": 3.0,
+    "-13,16": 3.0,
+    "-13,17": 3.0,
+    "-13,18": 3.0,
+    "-13,19": 3.0,
+    "-13,2": 3.0,
+    "-13,20": 3.0,
+    "-13,21": 3.0,
+    "-13,22": 3.0,
+    "-13,23": 3.0,
+    "-13,24": 3.0,
+    "-13,25": 3.0,
+    "-13,26": 3.0,
+    "-13,27": 3.0,
+    "-13,3": 3.0,
+    "-13,4": 3.0,
+    "-13,5": 3.0,
+    "-13,6": 3.0,
+    "-13,7": 3.0,
+    "-13,8": 3.0,
+    "-13,9": 3.0,
+    "-14,-1": 3.0,
+    "-14,-2": 3.0,
+    "-14,-3": 3.0,
+    "-14,-4": 3.0,
+    "-14,-5": 3.0,
+    "-14,-6": 3.0,
+    "-14,-7": 3.0,
+    "-14,0": 3.0,
+    "-14,1": 3.0,
+    "-14,10": 3.0,
+    "-14,11": 3.0,
+    "-14,12": 3.0,
+    "-14,13": 3.0,
+    "-14,14": 3.0,
+    "-14,15": 3.0,
+    "-14,16": 3.0,
+    "-14,17": 3.0,
+    "-14,18": 3.0,
+    "-14,19": 3.0,
+    "-14,2": 3.0,
+    "-14,20": 3.0,
+    "-14,21": 3.0,
+    "-14,22": 3.0,
+    "-14,23": 3.0,
+    "-14,24": 3.0,
+    "-14,25": 3.0,
+    "-14,26": 3.0,
+    "-14,27": 3.0,
+    "-14,3": 3.0,
+    "-14,4": 3.0,
+    "-14,5": 3.0,
+    "-14,6": 3.0,
+    "-14,7": 3.0,
+    "-14,8": 3.0,
+    "-14,9": 3.0,
+    "-15,-1": 3.0,
+    "-15,-2": 3.0,
+    "-15,-3": 3.0,
+    "-15,-4": 3.0,
+    "-15,-5": 3.0,
+    "-15,-6": 3.0,
+    "-15,-7": 3.0,
+    "-15,0": 3.0,
+    "-15,1": 3.0,
+    "-15,10": 3.0,
+    "-15,11": 3.0,
+    "-15,12": 3.0,
+    "-15,13": 3.0,
+    "-15,14": 3.0,
+    "-15,15": 3.0,
+    "-15,16": 3.0,
+    "-15,17": 3.0,
+    "-15,18": 3.0,
+    "-15,19": 3.0,
+    "-15,2": 3.0,
+    "-15,20": 3.0,
+    "-15,21": 3.0,
+    "-15,22": 3.0,
+    "-15,23": 3.0,
+    "-15,24": 3.0,
+    "-15,25": 3.0,
+    "-15,26": 3.0,
+    "-15,27": 3.0,
+    "-15,3": 3.0,
+    "-15,4": 3.0,
+    "-15,5": 3.0,
+    "-15,6": 3.0,
+    "-15,7": 3.0,
+    "-15,8": 3.0,
+    "-15,9": 3.0,
+    "-16,-1": 3.0,
+    "-16,-2": 3.0,
+    "-16,-3": 3.0,
+    "-16,-4": 3.0,
+    "-16,-5": 3.0,
+    "-16,-6": 3.0,
+    "-16,-7": 3.0,
+    "-16,0": 3.0,
+    "-16,1": 3.0,
+    "-16,10": 3.0,
+    "-16,11": 3.0,
+    "-16,12": 3.0,
+    "-16,13": 3.0,
+    "-16,14": 3.0,
+    "-16,15": 3.0,
+    "-16,16": 3.0,
+    "-16,17": 3.0,
+    "-16,18": 3.0,
+    "-16,19": 3.0,
+    "-16,2": 3.0,
+    "-16,20": 3.0,
+    "-16,21": 3.0,
+    "-16,22": 3.0,
+    "-16,23": 3.0,
+    "-16,24": 3.0,
+    "-16,25": 3.0,
+    "-16,26": 3.0,
+    "-16,27": 3.0,
+    "-16,3": 3.0,
+    "-16,4": 3.0,
+    "-16,5": 3.0,
+    "-16,6": 3.0,
+    "-16,7": 3.0,
+    "-16,8": 3.0,
+    "-16,9": 3.0,
+    "-17,-7": 2.0,
+    "-17,10": 3.0,
+    "-17,11": 3.0,
+    "-17,12": 3.0,
+    "-17,13": 3.0,
+    "-17,14": 3.0,
+    "-17,15": 3.0,
+    "-17,16": 3.0,
+    "-17,17": 3.0,
+    "-17,18": 3.0,
+    "-17,19": 3.0,
+    "-17,20": 3.0,
+    "-17,21": 3.0,
+    "-17,22": 3.0,
+    "-17,23": 3.0,
+    "-17,24": 3.0,
+    "-17,25": 3.0,
+    "-17,26": 3.0,
+    "-17,27": 3.0,
+    "-17,3": 3.0,
+    "-17,4": 3.0,
+    "-17,5": 3.0,
+    "-17,6": 3.0,
+    "-17,7": 3.0,
+    "-17,8": 3.0,
+    "-17,9": 3.0,
+    "-18,-1": 3.0,
+    "-18,-2": 3.0,
+    "-18,-3": 3.0,
+    "-18,-4": 3.0,
+    "-18,-5": 3.0,
+    "-18,-6": 3.0,
+    "-18,-7": 3.0,
+    "-18,0": 3.0,
+    "-18,1": 3.0,
+    "-18,10": 3.0,
+    "-18,11": 3.0,
+    "-18,12": 3.0,
+    "-18,13": 3.0,
+    "-18,14": 3.0,
+    "-18,15": 3.0,
+    "-18,16": 3.0,
+    "-18,17": 3.0,
+    "-18,18": 3.0,
+    "-18,19": 3.0,
+    "-18,2": 3.0,
+    "-18,20": 3.0,
+    "-18,21": 3.0,
+    "-18,22": 3.0,
+    "-18,8": 3.0,
+    "-18,9": 3.0,
+    "-19,-1": 3.0,
+    "-19,-2": 3.0,
+    "-19,-3": 3.0,
+    "-19,-4": 3.0,
+    "-19,-5": 3.0,
+    "-19,-6": 3.0,
+    "-19,-7": 3.0,
+    "-19,0": 3.0,
+    "-19,1": 3.0,
+    "-19,10": 3.0,
+    "-19,11": 3.0,
+    "-19,12": 3.0,
+    "-19,13": 3.0,
+    "-19,14": 3.0,
+    "-19,15": 3.0,
+    "-19,16": 3.0,
+    "-19,17": 3.0,
+    "-19,18": 3.0,
+    "-19,19": 3.0,
+    "-19,2": 3.0,
+    "-19,20": 3.0,
+    "-19,21": 3.0,
+    "-19,22": 3.0,
+    "-19,8": 3.0,
+    "-19,9": 3.0,
+    "-2,-1": 3.0,
+    "-2,-2": 3.0,
+    "-2,-3": 3.0,
+    "-2,-4": 3.0,
+    "-2,-5": 3.0,
+    "-2,-6": 3.0,
+    "-2,-7": 3.0,
+    "-2,0": 3.0,
+    "-2,10": 3.0,
+    "-2,11": 3.0,
+    "-2,12": 3.0,
+    "-2,13": 3.0,
+    "-2,14": 3.0,
+    "-2,15": 3.0,
+    "-2,16": 3.0,
+    "-2,17": 3.0,
+    "-2,18": 3.0,
+    "-2,19": 3.0,
+    "-2,20": 3.0,
+    "-2,21": 3.0,
+    "-2,22": 3.0,
+    "-2,23": 3.0,
+    "-2,24": 3.0,
+    "-2,25": 3.0,
+    "-2,26": 3.0,
+    "-2,27": 3.0,
+    "-2,8": 3.0,
+    "-2,9": 3.0,
+    "-3,-1": 3.0,
+    "-3,-2": 3.0,
+    "-3,-3": 3.0,
+    "-3,-4": 3.0,
+    "-3,-5": 3.0,
+    "-3,-6": 3.0,
+    "-3,-7": 3.0,
+    "-3,0": 3.0,
+    "-3,1": 3.0,
+    "-3,10": 3.0,
+    "-3,11": 3.0,
+    "-3,12": 3.0,
+    "-3,13": 3.0,
+    "-3,14": 3.0,
+    "-3,15": 3.0,
+    "-3,16": 3.0,
+    "-3,17": 3.0,
+    "-3,18": 3.0,
+    "-3,19": 3.0,
+    "-3,2": 3.0,
+    "-3,20": 3.0,
+    "-3,21": 3.0,
+    "-3,22": 3.0,
+    "-3,23": 3.0,
+    "-3,24": 3.0,
+    "-3,25": 3.0,
+    "-3,26": 3.0,
+    "-3,27": 3.0,
+    "-3,3": 3.0,
+    "-3,4": 3.0,
+    "-3,5": 3.0,
+    "-3,6": 3.0,
+    "-3,7": 3.0,
+    "-3,8": 3.0,
+    "-3,9": 3.0,
+    "-4,-1": 3.0,
+    "-4,-2": 3.0,
+    "-4,-3": 3.0,
+    "-4,-4": 3.0,
+    "-4,-5": 3.0,
+    "-4,-6": 3.0,
+    "-4,-7": 3.0,
+    "-4,0": 3.0,
+    "-4,1": 3.0,
+    "-4,10": 3.0,
+    "-4,11": 3.0,
+    "-4,12": 3.0,
+    "-4,13": 3.0,
+    "-4,14": 3.0,
+    "-4,15": 3.0,
+    "-4,16": 3.0,
+    "-4,17": 3.0,
+    "-4,18": 3.0,
+    "-4,19": 3.0,
+    "-4,2": 3.0,
+    "-4,20": 3.0,
+    "-4,21": 3.0,
+    "-4,22": 3.0,
+    "-4,23": 3.0,
+    "-4,24": 3.0,
+    "-4,25": 3.0,
+    "-4,26": 3.0,
+    "-4,27": 3.0,
+    "-4,3": 3.0,
+    "-4,4": 3.0,
+    "-4,5": 3.0,
+    "-4,6": 3.0,
+    "-4,7": 3.0,
+    "-4,8": 3.0,
+    "-4,9": 3.0,
+    "-5,-1": 3.0,
+    "-5,-2": 3.0,
+    "-5,-3": 3.0,
+    "-5,-4": 3.0,
+    "-5,-5": 3.0,
+    "-5,-6": 3.0,
+    "-5,-7": 3.0,
+    "-5,0": 3.0,
+    "-5,1": 3.0,
+    "-5,10": 3.0,
+    "-5,11": 3.0,
+    "-5,12": 3.0,
+    "-5,13": 3.0,
+    "-5,14": 3.0,
+    "-5,15": 3.0,
+    "-5,16": 3.0,
+    "-5,17": 3.0,
+    "-5,18": 3.0,
+    "-5,19": 3.0,
+    "-5,2": 3.0,
+    "-5,20": 3.0,
+    "-5,21": 3.0,
+    "-5,22": 3.0,
+    "-5,23": 3.0,
+    "-5,24": 3.0,
+    "-5,25": 3.0,
+    "-5,26": 3.0,
+    "-5,27": 3.0,
+    "-5,3": 3.0,
+    "-5,4": 3.0,
+    "-5,5": 3.0,
+    "-5,6": 3.0,
+    "-5,7": 3.0,
+    "-5,8": 3.0,
+    "-5,9": 3.0,
+    "-6,-1": 3.0,
+    "-6,-2": 3.0,
+    "-6,-3": 3.0,
+    "-6,-4": 3.0,
+    "-6,-5": 3.0,
+    "-6,-6": 3.0,
+    "-6,-7": 3.0,
+    "-6,0": 3.0,
+    "-6,1": 3.0,
+    "-6,10": 3.0,
+    "-6,11": 3.0,
+    "-6,12": 3.0,
+    "-6,13": 3.0,
+    "-6,14": 3.0,
+    "-6,15": 3.0,
+    "-6,16": 3.0,
+    "-6,17": 3.0,
+    "-6,18": 3.0,
+    "-6,19": 3.0,
+    "-6,2": 3.0,
+    "-6,20": 3.0,
+    "-6,21": 3.0,
+    "-6,22": 3.0,
+    "-6,23": 3.0,
+    "-6,24": 3.0,
+    "-6,25": 3.0,
+    "-6,26": 3.0,
+    "-6,27": 3.0,
+    "-6,3": 3.0,
+    "-6,4": 3.0,
+    "-6,5": 3.0,
+    "-6,6": 3.0,
+    "-6,7": 3.0,
+    "-6,8": 3.0,
+    "-6,9": 3.0,
+    "-7,-1": 3.0,
+    "-7,-2": 3.0,
+    "-7,-3": 3.0,
+    "-7,-4": 3.0,
+    "-7,-5": 3.0,
+    "-7,-6": 3.0,
+    "-7,-7": 3.0,
+    "-7,0": 3.0,
+    "-7,1": 3.0,
+    "-7,10": 3.0,
+    "-7,11": 3.0,
+    "-7,12": 3.0,
+    "-7,13": 3.0,
+    "-7,14": 3.0,
+    "-7,15": 3.0,
+    "-7,16": 3.0,
+    "-7,17": 3.0,
+    "-7,18": 3.0,
+    "-7,19": 3.0,
+    "-7,2": 3.0,
+    "-7,20": 3.0,
+    "-7,21": 3.0,
+    "-7,22": 3.0,
+    "-7,23": 3.0,
+    "-7,24": 3.0,
+    "-7,25": 3.0,
+    "-7,26": 3.0,
+    "-7,27": 3.0,
+    "-7,3": 3.0,
+    "-7,4": 3.0,
+    "-7,5": 3.0,
+    "-7,6": 3.0,
+    "-7,7": 3.0,
+    "-7,8": 3.0,
+    "-7,9": 3.0,
+    "-8,-1": 3.0,
+    "-8,-2": 3.0,
+    "-8,-3": 3.0,
+    "-8,-4": 3.0,
+    "-8,-5": 3.0,
+    "-8,-6": 3.0,
+    "-8,-7": 3.0,
+    "-8,0": 3.0,
+    "-8,1": 3.0,
+    "-8,10": 3.0,
+    "-8,11": 3.0,
+    "-8,12": 3.0,
+    "-8,13": 3.0,
+    "-8,14": 3.0,
+    "-8,15": 3.0,
+    "-8,16": 3.0,
+    "-8,17": 3.0,
+    "-8,18": 3.0,
+    "-8,19": 3.0,
+    "-8,2": 3.0,
+    "-8,20": 3.0,
+    "-8,21": 3.0,
+    "-8,22": 3.0,
+    "-8,23": 3.0,
+    "-8,24": 3.0,
+    "-8,25": 3.0,
+    "-8,26": 3.0,
+    "-8,27": 3.0,
+    "-8,3": 3.0,
+    "-8,4": 3.0,
+    "-8,5": 3.0,
+    "-8,6": 3.0,
+    "-8,7": 3.0,
+    "-8,8": 3.0,
+    "-8,9": 3.0,
+    "-9,-1": 3.0,
+    "-9,-2": 3.0,
+    "-9,-3": 3.0,
+    "-9,-4": 3.0,
+    "-9,-5": 3.0,
+    "-9,-6": 3.0,
+    "-9,-7": 3.0,
+    "-9,0": 3.0,
+    "-9,1": 3.0,
+    "-9,10": 3.0,
+    "-9,11": 3.0,
+    "-9,12": 3.0,
+    "-9,13": 3.0,
+    "-9,14": 3.0,
+    "-9,15": 3.0,
+    "-9,16": 3.0,
+    "-9,17": 3.0,
+    "-9,18": 3.0,
+    "-9,19": 3.0,
+    "-9,2": 3.0,
+    "-9,20": 3.0,
+    "-9,21": 3.0,
+    "-9,22": 3.0,
+    "-9,23": 3.0,
+    "-9,24": 3.0,
+    "-9,25": 3.0,
+    "-9,26": 3.0,
+    "-9,27": 3.0,
+    "-9,3": 3.0,
+    "-9,4": 3.0,
+    "-9,5": 3.0,
+    "-9,6": 3.0,
+    "-9,7": 3.0,
+    "-9,8": 3.0,
+    "-9,9": 3.0,
+    "0,-1": 3.0,
+    "0,-2": 3.0,
+    "0,-3": 3.0,
+    "0,-4": 3.0,
+    "0,-5": 3.0,
+    "0,-6": 3.0,
+    "0,0": 3.0,
+    "0,10": 3.0,
+    "0,11": 3.0,
+    "0,12": 3.0,
+    "0,13": 3.0,
+    "0,14": 3.0,
+    "0,15": 3.0,
+    "0,16": 3.0,
+    "0,17": 3.0,
+    "0,18": 3.0,
+    "0,19": 3.0,
+    "0,20": 3.0,
+    "0,21": 3.0,
+    "0,22": 3.0,
+    "0,23": 3.0,
+    "0,24": 3.0,
+    "0,25": 3.0,
+    "0,26": 3.0,
+    "0,27": 3.0,
+    "0,8": 3.0,
+    "0,9": 3.0,
+    "1,-1": 3.0,
+    "1,-2": 3.0,
+    "1,-3": 3.0,
+    "1,0": 3.0,
+    "1,10": 3.0,
+    "1,11": 3.0,
+    "1,12": 3.0,
+    "1,16": 3.0,
+    "1,17": 3.0,
+    "1,18": 3.0,
+    "1,19": 3.0,
+    "1,20": 3.0,
+    "1,21": 3.0,
+    "1,22": 3.0,
+    "1,25": 3.0,
+    "1,26": 3.0,
+    "1,27": 3.0,
+    "1,8": 3.0,
+    "1,9": 3.0,
+    "10,1": 3.0,
+    "10,10": 3.0,
+    "10,11": 3.0,
+    "10,12": 3.0,
+    "10,13": 3.0,
+    "10,14": 3.0,
+    "10,15": 3.0,
+    "10,16": 3.0,
+    "10,17": 3.0,
+    "10,18": 3.0,
+    "10,19": 3.0,
+    "10,2": 3.0,
+    "10,20": 3.0,
+    "10,21": 3.0,
+    "10,22": 3.0,
+    "10,25": 3.0,
+    "10,26": 3.0,
+    "10,27": 3.0,
+    "10,3": 3.0,
+    "10,4": 3.0,
+    "10,5": 3.0,
+    "10,6": 3.0,
+    "10,7": 3.0,
+    "10,8": 3.0,
+    "10,9": 3.0,
+    "11,1": 3.0,
+    "11,10": 3.0,
+    "11,11": 3.0,
+    "11,12": 3.0,
+    "11,13": 3.0,
+    "11,14": 3.0,
+    "11,15": 3.0,
+    "11,16": 3.0,
+    "11,17": 3.0,
+    "11,18": 3.0,
+    "11,19": 3.0,
+    "11,2": 3.0,
+    "11,20": 3.0,
+    "11,21": 3.0,
+    "11,22": 3.0,
+    "11,24": 3.0,
+    "11,25": 3.0,
+    "11,26": 3.0,
+    "11,27": 3.0,
+    "11,3": 3.0,
+    "11,4": 3.0,
+    "11,5": 3.0,
+    "11,6": 3.0,
+    "11,7": 3.0,
+    "11,8": 3.0,
+    "11,9": 3.0,
+    "12,16": 3.0,
+    "12,17": 3.0,
+    "12,18": 3.0,
+    "12,19": 3.0,
+    "12,20": 3.0,
+    "12,21": 3.0,
+    "12,22": 3.0,
+    "12,24": 3.0,
+    "12,25": 3.0,
+    "12,26": 3.0,
+    "12,27": 3.0,
+    "13,16": 3.0,
+    "13,17": 3.0,
+    "13,18": 3.0,
+    "13,19": 3.0,
+    "13,20": 3.0,
+    "13,21": 3.0,
+    "13,22": 3.0,
+    "13,23": 3.0,
+    "13,24": 3.0,
+    "13,25": 3.0,
+    "13,26": 3.0,
+    "13,27": 3.0,
+    "14,16": 3.0,
+    "14,17": 3.0,
+    "14,18": 3.0,
+    "14,19": 3.0,
+    "14,20": 3.0,
+    "14,21": 3.0,
+    "14,22": 3.0,
+    "14,23": 3.0,
+    "14,24": 3.0,
+    "14,25": 3.0,
+    "14,26": 3.0,
+    "14,27": 3.0,
+    "15,16": 3.0,
+    "15,17": 3.0,
+    "15,18": 3.0,
+    "15,19": 3.0,
+    "15,20": 3.0,
+    "15,21": 3.0,
+    "15,22": 3.0,
+    "15,23": 3.0,
+    "15,24": 3.0,
+    "15,25": 3.0,
+    "15,26": 3.0,
+    "15,27": 3.0,
+    "16,16": 3.0,
+    "16,17": 3.0,
+    "16,18": 3.0,
+    "16,19": 3.0,
+    "16,20": 3.0,
+    "16,21": 3.0,
+    "16,22": 3.0,
+    "16,23": 3.0,
+    "16,24": 3.0,
+    "16,25": 3.0,
+    "16,26": 3.0,
+    "16,27": 3.0,
+    "17,10": 3.0,
+    "17,11": 3.0,
+    "17,12": 3.0,
+    "17,13": 3.0,
+    "17,14": 3.0,
+    "17,15": 3.0,
+    "17,16": 3.0,
+    "17,17": 3.0,
+    "17,18": 3.0,
+    "17,19": 3.0,
+    "17,20": 3.0,
+    "17,21": 3.0,
+    "17,22": 3.0,
+    "17,23": 3.0,
+    "17,24": 3.0,
+    "17,25": 3.0,
+    "17,26": 3.0,
+    "17,27": 3.0,
+    "17,9": 3.0,
+    "18,10": 3.0,
+    "18,11": 3.0,
+    "18,12": 3.0,
+    "18,13": 3.0,
+    "18,14": 3.0,
+    "18,15": 3.0,
+    "18,16": 3.0,
+    "18,17": 3.0,
+    "18,18": 3.0,
+    "18,19": 3.0,
+    "18,20": 3.0,
+    "18,21": 3.0,
+    "18,22": 3.0,
+    "18,23": 3.0,
+    "18,24": 3.0,
+    "18,25": 3.0,
+    "18,26": 3.0,
+    "18,27": 3.0,
+    "18,9": 3.0,
+    "19,10": 3.0,
+    "19,11": 3.0,
+    "19,12": 3.0,
+    "19,13": 3.0,
+    "19,14": 3.0,
+    "19,15": 3.0,
+    "19,16": 3.0,
+    "19,17": 3.0,
+    "19,18": 3.0,
+    "19,19": 3.0,
+    "19,20": 3.0,
+    "19,21": 3.0,
+    "19,22": 3.0,
+    "19,23": 3.0,
+    "19,24": 3.0,
+    "19,25": 3.0,
+    "19,26": 3.0,
+    "19,27": 3.0,
+    "19,9": 3.0,
+    "2,-1": 3.0,
+    "2,-2": 3.0,
+    "2,-3": 3.0,
+    "2,0": 3.0,
+    "2,10": 3.0,
+    "2,11": 3.0,
+    "2,12": 3.0,
+    "2,16": 3.0,
+    "2,17": 3.0,
+    "2,18": 3.0,
+    "2,19": 3.0,
+    "2,20": 3.0,
+    "2,21": 3.0,
+    "2,22": 3.0,
+    "2,24": 3.0,
+    "2,25": 3.0,
+    "2,26": 3.0,
+    "2,27": 3.0,
+    "2,8": 3.0,
+    "2,9": 3.0,
+    "20,10": 3.0,
+    "20,11": 3.0,
+    "20,12": 3.0,
+    "20,13": 3.0,
+    "20,14": 3.0,
+    "20,15": 3.0,
+    "20,16": 3.0,
+    "20,17": 3.0,
+    "20,18": 3.0,
+    "20,19": 3.0,
+    "20,20": 3.0,
+    "20,21": 3.0,
+    "20,22": 3.0,
+    "20,23": 3.0,
+    "20,24": 3.0,
+    "20,25": 3.0,
+    "20,26": 3.0,
+    "20,27": 3.0,
+    "20,9": 3.0,
+    "21,23": 3.0,
+    "21,24": 3.0,
+    "21,25": 3.0,
+    "21,26": 3.0,
+    "21,27": 3.0,
+    "22,23": 3.0,
+    "22,24": 3.0,
+    "22,25": 3.0,
+    "22,26": 3.0,
+    "22,27": 3.0,
+    "3,-1": 3.0,
+    "3,-2": 3.0,
+    "3,-3": 3.0,
+    "3,0": 3.0,
+    "3,10": 3.0,
+    "3,11": 3.0,
+    "3,12": 3.0,
+    "3,16": 3.0,
+    "3,17": 3.0,
+    "3,18": 3.0,
+    "3,19": 3.0,
+    "3,20": 3.0,
+    "3,21": 3.0,
+    "3,22": 3.0,
+    "3,25": 3.0,
+    "3,26": 3.0,
+    "3,27": 3.0,
+    "3,8": 3.0,
+    "3,9": 3.0,
+    "4,1": 3.0,
+    "4,10": 3.0,
+    "4,11": 3.0,
+    "4,12": 3.0,
+    "4,13": 3.0,
+    "4,14": 3.0,
+    "4,15": 3.0,
+    "4,16": 3.0,
+    "4,17": 3.0,
+    "4,18": 3.0,
+    "4,19": 3.0,
+    "4,2": 3.0,
+    "4,20": 3.0,
+    "4,21": 3.0,
+    "4,22": 3.0,
+    "4,24": 3.0,
+    "4,25": 3.0,
+    "4,26": 3.0,
+    "4,27": 3.0,
+    "4,3": 3.0,
+    "4,4": 3.0,
+    "4,5": 3.0,
+    "4,6": 3.0,
+    "4,7": 3.0,
+    "4,8": 3.0,
+    "4,9": 3.0,
+    "5,1": 3.0,
+    "5,10": 3.0,
+    "5,11": 3.0,
+    "5,12": 3.0,
+    "5,13": 3.0,
+    "5,14": 3.0,
+    "5,15": 3.0,
+    "5,16": 3.0,
+    "5,17": 3.0,
+    "5,18": 3.0,
+    "5,19": 3.0,
+    "5,2": 3.0,
+    "5,20": 3.0,
+    "5,21": 3.0,
+    "5,22": 3.0,
+    "5,25": 3.0,
+    "5,26": 3.0,
+    "5,27": 3.0,
+    "5,3": 3.0,
+    "5,4": 3.0,
+    "5,5": 3.0,
+    "5,6": 3.0,
+    "5,7": 3.0,
+    "5,8": 3.0,
+    "5,9": 3.0,
+    "6,1": 3.0,
+    "6,10": 3.0,
+    "6,11": 3.0,
+    "6,12": 3.0,
+    "6,13": 3.0,
+    "6,14": 3.0,
+    "6,15": 3.0,
+    "6,16": 3.0,
+    "6,17": 3.0,
+    "6,18": 3.0,
+    "6,19": 3.0,
+    "6,2": 3.0,
+    "6,20": 3.0,
+    "6,21": 3.0,
+    "6,22": 3.0,
+    "6,23": 3.0,
+    "6,24": 3.0,
+    "6,25": 3.0,
+    "6,26": 3.0,
+    "6,27": 3.0,
+    "6,3": 3.0,
+    "6,4": 3.0,
+    "6,5": 3.0,
+    "6,6": 3.0,
+    "6,7": 3.0,
+    "6,8": 3.0,
+    "6,9": 3.0,
+    "7,1": 3.0,
+    "7,10": 3.0,
+    "7,11": 3.0,
+    "7,12": 3.0,
+    "7,13": 3.0,
+    "7,14": 3.0,
+    "7,15": 3.0,
+    "7,16": 3.0,
+    "7,17": 3.0,
+    "7,18": 3.0,
+    "7,19": 3.0,
+    "7,2": 3.0,
+    "7,20": 3.0,
+    "7,21": 3.0,
+    "7,22": 3.0,
+    "7,23": 3.0,
+    "7,24": 3.0,
+    "7,25": 3.0,
+    "7,26": 3.0,
+    "7,27": 3.0,
+    "7,3": 3.0,
+    "7,4": 3.0,
+    "7,5": 3.0,
+    "7,6": 3.0,
+    "7,7": 3.0,
+    "7,8": 3.0,
+    "7,9": 3.0,
+    "8,1": 3.0,
+    "8,10": 3.0,
+    "8,11": 3.0,
+    "8,12": 3.0,
+    "8,13": 3.0,
+    "8,14": 3.0,
+    "8,15": 3.0,
+    "8,16": 3.0,
+    "8,17": 3.0,
+    "8,18": 3.0,
+    "8,19": 3.0,
+    "8,2": 3.0,
+    "8,20": 3.0,
+    "8,21": 3.0,
+    "8,22": 3.0,
+    "8,25": 3.0,
+    "8,26": 3.0,
+    "8,27": 3.0,
+    "8,3": 3.0,
+    "8,4": 3.0,
+    "8,5": 3.0,
+    "8,6": 3.0,
+    "8,7": 3.0,
+    "8,8": 3.0,
+    "8,9": 3.0,
+    "9,1": 3.0,
+    "9,10": 3.0,
+    "9,11": 3.0,
+    "9,12": 3.0,
+    "9,13": 3.0,
+    "9,14": 3.0,
+    "9,15": 3.0,
+    "9,16": 3.0,
+    "9,17": 3.0,
+    "9,18": 3.0,
+    "9,19": 3.0,
+    "9,2": 3.0,
+    "9,20": 3.0,
+    "9,21": 3.0,
+    "9,22": 3.0,
+    "9,24": 3.0,
+    "9,25": 3.0,
+    "9,26": 3.0,
+    "9,27": 3.0,
+    "9,3": 3.0,
+    "9,4": 3.0,
+    "9,5": 3.0,
+    "9,6": 3.0,
+    "9,7": 3.0,
+    "9,8": 3.0,
+    "9,9": 3.0
+  },
+  "format": "wayward-plan",
+  "id": "d44d09c84f3d73a5aeb0",
+  "lighting": "Indoor",
+  "version": 3.0
+}
