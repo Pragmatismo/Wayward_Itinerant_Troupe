@@ -21,7 +21,14 @@ def thumbnail(recipe):
             zz=z-horizontal*math.sin(a)+k*d*math.cos(a)
             yy=y+i*w*math.sin(tilt)+j*h*math.cos(tilt)
             return (xx*.84-zz*.54,-yy*.9+(xx*.54+zz*.84)*.43,xx*.54+zz*.84+yy*.48)
-        if shape in ['box','padded']:
+        if shape == 'leaf':
+            rings=[]
+            for level in range(7):
+                t=level/6
+                arch=math.sin(math.pi*t)
+                rings.append([point(-.59*arch,t-.5,-.5*arch),point(-.82*arch,t-.5,0),
+                              point(-.59*arch,t-.5,.5*arch)])
+        elif shape in ['box','padded']:
             rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
         else:
             rings=[]

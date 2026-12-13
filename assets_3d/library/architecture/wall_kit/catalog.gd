@@ -2,12 +2,23 @@ extends RefCounted
 
 const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6}
 const STYLES={
+	"Coastal limestone":["d6c4a6","9c886f",12],
+	"Apricot stucco":["dc9c7b","eedab2",13],
+	"Fluted facade":["d4cbb6","49716c",14],
+	"Deco fan wallpaper":["255253","d5ac63",15],
+	"Jasmine wallpaper":["e1d2b3","8d5360",16],
+	"Walnut wainscot":["dfccb0","774532",17],
+	"Seafoam wainscot":["ebdfc4","598582",17],
 	"Service blockwork":["93988d","6e7269",9], "Plant-room painted dado":["c8c7b2","667c70",10],
 	"Brushed elevator steel":["a9b3b2","576564",11], "Unfinished":["b2ada3","8c8478",0], "Fair-faced concrete":["aaa9a0","827e75",0],
 	"Running-bond brick":["a85c45","d6b59a",1], "Trellis wallpaper":["dfd3b0","798c76",2],
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const ITEMS={
+	"Hotel entrance pane":["hotel_front_pane",1.2,2.22,0],
+	"Hotel entrance bay":["hotel_front_bay",2.4,2.22,0],
+	"Garden casement":["hotel_garden_window",1.6,1.44,.78],
+	"Lounge window":["hotel_lounge_window",2.0,1.32,.9],
 	"Fire exit":["fire_exit",1.12,2.22,0],
 	"Fire exit double doors":["fire_exit_double",2.06,2.22,0],
 	"Glass hotel door":["hotel_glass",1.18,2.22,0],
@@ -35,4 +46,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door"],"Windows":["Timber casement","High ribbon window","Sash window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning"]}

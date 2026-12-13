@@ -46,6 +46,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				cylinder.bottom_radius=.5
 				cylinder.height=1
 				shape=cylinder
+			"leaf":
+				shape=leaf_blade()
 			"ball":
 				var sphere:=SphereMesh.new()
 				sphere.radial_segments=16
@@ -83,3 +85,30 @@ static func cushion(dims:Vector3)->Mesh:
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
+
+# A reusable folded blade with a central ridge and tapered tip. Local Y runs
+# from the stem to the tip. Both sides are visible from the walk camera.
+static var blade:ArrayMesh
+static func leaf_blade()->ArrayMesh:
+	if blade:return blade
+	var tool:=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	var previous:=PackedVector3Array()
+	for i in 7:
+		var t:=i/6.0
+		var arch:=sin(t*PI)
+		var half_width:=maxf(.003,arch*.5)
+		var row:=PackedVector3Array([
+			Vector3(-.59*arch,t-.5,-half_width),
+			Vector3(-.82*arch,t-.5,0),
+			Vector3(-.59*arch,t-.5,half_width)])
+		if i>0:
+			for j in 2:
+				var quad:=[previous[j],previous[j+1],row[j+1],row[j]]
+				for index in [0,1,2,0,2,3,2,1,0,3,2,0]:
+					tool.add_vertex(quad[index])
+		previous=row
+	tool.generate_normals()
+	blade=tool.commit()
+	return blade

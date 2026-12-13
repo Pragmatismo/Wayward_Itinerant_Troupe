@@ -101,3 +101,52 @@ for occupied in [False,True]:
         for x in [-.255,.015]:box('Sleeve',x,.42,.09,.068,.32,.065,'mint',.15 if x<0 else -.15)
         box('Scarf',.17,.39,.091,.072,.48,.032,'coral')
     save('hooks_clothes' if occupied else 'hooks')
+
+# Hotel frontage. Sill + opening height matches the 2.22 m entrance head.
+palette.update(teal='265758', brass='cba667', ivory='e2d8bb', walnut='774332')
+icons=root.parents[2]/'map_editor/object_icons'
+
+
+def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False):
+    # Keep the glass continuous behind the muntins so both sides tint equally.
+    box('Glass',0,height/2,0,width-.11,height-.11,.012,'glass')
+    for side in [-1,1]:
+        box('Jamb',side*(width/2-.0275),height/2,0,.055,height,.205,finish)
+        box('Rail',0,height/2+side*(height/2-.0275),0,width-.11,.055,.205,finish)
+        box('Gasket',side*(width/2-.061),height/2,0,.012,height-.11,.048,'bronze')
+        box('Bead',0,height/2+side*(height/2-.061),0,width-.11,.012,.051,'brass')
+    for x in uprights:
+        box('Mullion',x,height/2,0,.046,height-.11,.097,finish)
+        for face in [-1,1]:
+            box('Inlay',x,height/2,face*.051,.009,height-.11,.006,'brass')
+    if transom:
+        box('Transom',0,transom,0,width-.11,.049,.112,finish)
+    if ledge:
+        box('StoneSill',0,.024,0,width,.048,.31,'ivory')
+        for side in [-1,1]:
+            box('LatchBase',side*.021,.54,.058,.038,.081,.029,'bronze')
+            box('Latch',side*.052,.54,.079,.082,.018,.026,'brass')
+    else:
+        # Match the entrance doors' glass manifestation bands.
+        for y, thickness in [(1.3,.055),(1.24,.012)]:
+            box('Band',0,y,0,width-.11,thickness,.017,'ivory')
+    save(key)
+
+    scale=82/max(width,height)
+    colour=palette[finish]
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">',
+         f'<g transform="translate(48 48) scale({scale} {-scale}) translate(0 {-height/2})">',
+         f'<rect x="{-width/2}" y="0" width="{width}" height="{height}" fill="#99cbd1" stroke="#{colour}" stroke-width=".105"/>']
+    for x in uprights:
+        svg.append(f'<path d="M{x} 0V{height}" stroke="#{colour}" stroke-width=".055"/>')
+    if transom:
+        svg.append(f'<path d="M{-width/2} {transom}h{width}" stroke="#{colour}" stroke-width=".055"/>')
+    line=.02 if ledge else 1.3
+    svg.append(f'<path d="M{-width/2} {line}h{width}" stroke="#eee2bf" stroke-width=".08"/></g></svg>')
+    (icons/(key+'.svg')).write_text(''.join(svg)+'\n')
+
+
+hotel_window('hotel_front_pane',1.2,2.22,'teal',[])
+hotel_window('hotel_front_bay',2.4,2.22,'teal',[-.64,.64],1.89)
+hotel_window('hotel_garden_window',1.6,1.44,'ivory',[0],1.08,True)
+hotel_window('hotel_lounge_window',2.0,1.32,'walnut',[-.52,0,.52],ledge=True)
