@@ -443,7 +443,7 @@ func draw_feature(f: Dictionary):
 						outline.append(screen(Vector2(v.x,v.z)))
 					draw_polyline(outline,Color("#ffda91"),3)
 				var at:=sp[0]+direction*float(it.u)*zoom
-				var half:=direction*float(Walls.ITEMS[it.asset][1])*zoom/2
+				var half:=direction*float(Walls.dimensions(it)[1])*zoom/2
 				draw_line(at-half,at+half,Color("#7ab7c9") if it.asset in Walls.GROUPS.Windows else Color("#dc965d"),4)
 			anchor=(sp[0]+sp[1])/2
 		"Object":
@@ -597,10 +597,15 @@ func place_insert(raw:Vector2):
 		var ends:=Walls.pts(target.wall)
 		var aligned:=Geometry2D.get_closest_point_to_segment(snap_point(raw),ends[0],ends[1])
 		target.u=ends[0].distance_to(aligned)
-	var dim:Array=Walls.ITEMS[wall_id]
+	var it:={"id":Plan.uid(),"asset":wall_id,"u":Plan.metres(target.u),"side":target.side,"open":false,"flip":false}
+	if Walls.ITEMS[wall_id][0]==library_id and Cat.entries.get(library_id,{}).has("variants"):
+		var look:=Cat.appearance({"model":library_id,"variant":library_variant,"state":library_state}).split("|")
+		if look[1]!="Default":it.variant=look[1]
+		if look[2]!="Default":it.state=look[2]
+	var dim:=Walls.dimensions(it)
 	var y:float=dim[3]
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
-	var it:={"id":Plan.uid(),"asset":wall_id,"u":Plan.metres(target.u),"y":Plan.metres(y),"side":target.side,"open":false,"flip":false}
+	it.y=Plan.metres(y)
 	if wall_id=="Coat hooks":it.occupied=hook_occupied
 	var reason:=Walls.valid_insert(target.wall,it,doc.features)
 	if reason!="":

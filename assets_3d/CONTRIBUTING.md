@@ -55,3 +55,7 @@ Run `python3 assets_3d/source/generators/lobby.py` to regenerate the original re
 ### Dining and catering
 
 Run `python3 assets_3d/source/generators/dining.py` and `python3 assets_3d/source/generators/kitchen.py` with Pillow and DejaVu Sans Bold. The shared recipes include original food displays, equipment, signs, tiles and planters for reuse, modification and distribution in Wayward and its forks. Regenerate the freezer door with the wall kit commands above.
+
+### Reception
+
+Run `python3 assets_3d/source/generators/reception.py` with Pillow and DejaVu Sans and Serif fonts. The models and artwork are original designs for reuse, modification and distribution in Wayward and forks. A kit's texture can be a single encoded image or a dictionary keyed by `variant|state`. Wall fittings can specify alternate dimensions in the optional fifth catalogue field, keyed by variant. Regenerate the editor copy with the wall kit sync command.

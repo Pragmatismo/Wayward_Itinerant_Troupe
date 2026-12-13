@@ -5,8 +5,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	for part in parts:
 		var colour:String=part[1]
 		var roughness:float=part[9] if part.size()>9 else .72
-		var printed:bool=part[0] in ["print","floor_print"]
-		var batch_key:=colour+str(roughness)+str(printed)
+		var printed:bool=part[0] in ["print","floor_print","lettering","neon"]
+		var batch_key:=colour+str(roughness)+(str(part[0]) if printed else "")
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -14,7 +14,17 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			mat.albedo_color=Color(colour)
 			mat.roughness=roughness
 			if printed:mat.albedo_texture=texture
-			if colour=="9cbfc1":
+			if part[0] in ["lettering","neon"]:
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+				if part[0]=="neon":
+					mat.emission_enabled=true
+					mat.emission=Color.WHITE
+					mat.emission_texture=texture
+				else:
+					mat.metallic=.34
+					mat.roughness=.28
+			elif colour=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43
 				mat.roughness=.14
@@ -28,7 +38,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var tilt:float=deg_to_rad(part[10]) if part.size()>10 else 0.0
 		var pitch:=0.0
 		match part[0]:
-			"floor_print","print":
+			"floor_print","print","lettering","neon":
 				var quad:=QuadMesh.new()
 				quad.size=Vector2.ONE
 				shape=quad

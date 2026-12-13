@@ -138,6 +138,38 @@ func run():
 	app.preview.pose_door(door,1)
 	check(is_equal_approx(door.panels[0].pivot.rotation.y,-swing) and is_equal_approx(door.panels[0].body.rotation.y,-swing),"Reverse swing moves the door leaf and collision together")
 	app.close_preview()
+	app.start_doc(Plan.blank(),"")
+	app.set_tool("Wall")
+	app.wall_tab("Build")
+	b.draw_wall(Vector2.ZERO,Vector2(10,0))
+	app.set_tool("Object library")
+	app.browser.choose(["room_keys","Large"],"Empty")
+	b.place_insert(Vector2(.4,.02))
+	check(b.doc.features[0].inserts.is_empty(),"Large key rack requires full wall clearance")
+	b.place_insert(Vector2(1,.02))
+	app.browser.choose(["cork_board","Default"],"Staff memos")
+	b.place_insert(Vector2(3,.02))
+	app.browser.choose(["sunward_lettering","Neon"])
+	b.place_insert(Vector2(6,.02))
+	app.browser.choose(["wall_leaflets","Default"],"Half-full")
+	b.place_insert(Vector2(9,.02))
+	app.write_map(map_path)
+	app.start_doc(Plan.blank(),"")
+	app.load_map(map_path)
+	DirAccess.remove_absolute(map_path)
+	host=b.doc.features[0]
+	var looks:=["room_keys|Large|Empty","cork_board|Default|Staff memos","sunward_lettering|Neon|Default","wall_leaflets|Default|Half-full"]
+	check(host.inserts.size()==looks.size(),"Wall catalogue choices survive placement and reload")
+	app.open_preview()
+	for i in host.inserts.size():
+		var fixture:Dictionary=host.inserts[i]
+		var mesh=app.Cat.mesh(looks[i])
+		check(W.fitting_appearance(fixture)==looks[i] and W.fitting_box(host,fixture)==mesh.get_aabb(),"Matching bounds for "+looks[i])
+		var visible:=false
+		for child in app.preview.get_children():
+			if child.get_meta("fitting_id","")==fixture.id:visible=child.mesh==mesh
+		check(visible,"Preview uses "+looks[i])
+	app.close_preview()
 	app.queue_free()
 	await process_frame
 	quit(1 if failed else 0)

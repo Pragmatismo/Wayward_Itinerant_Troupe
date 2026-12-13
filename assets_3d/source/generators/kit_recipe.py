@@ -83,7 +83,8 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
             make(variant,state)
             data['variants'][variant][state]=parts.copy()
     data['icons']={v:thumbnail(next(iter(states.values()))) for v,states in data['variants'].items()}
-    if icon is not None:data['icons']['Default']=icon
+    if isinstance(icon,dict):data['icons'].update(icon)
+    elif icon is not None:data['icons']['Default']=icon
     if texture is not None:
         data['texture']=texture
     (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')

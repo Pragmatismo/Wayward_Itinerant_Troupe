@@ -202,7 +202,7 @@ func _draw():
 				var axis:=pts[0].direction_to(pts[1])
 				for it in f.inserts:
 					if it.asset in Plan.Walls.GROUPS["Wall items"] and board.visibility_level<2:continue
-					var spec:Array=Plan.Walls.ITEMS[it.asset]
+					var spec:Array=Plan.Walls.dimensions(it)
 					var centre:Vector2=pts[0]+axis*it.u
 					var ends:Vector2=axis*float(spec[1])*.5
 					var lines:=PackedVector2Array()

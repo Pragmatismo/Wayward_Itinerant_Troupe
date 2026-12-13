@@ -73,3 +73,7 @@ Search `#hotel` for the furniture, dining props and stairs. Expand either restau
 Search `#buffet` for serving equipment, `#dining` for dining props and plants, or `#kitchen` for kitchen equipment. Expand **Bain-marie** for the stainless stand or carvery cabinet. Use **Starting state** or **]** to cycle through food displays before placement. The inspector changes the state of an existing unit. Both bain-maries support Empty, Breakfast, Dinner and Dirty. The wooden buffet table supports Empty, Breakfast, Drinks, Dinner and Cakes.
 
 Square planter bases measure 0.5 × 0.5 m and rectangular bases measure 1 × 0.5 m. The outlines include overhanging leaves. Find the freezer under **Wall → Doors** and sage grip tiles under **Floor**.
+
+### Reception
+
+Search `#reception` for fixtures and luggage. The wall key rack comes in 18-key and 60-key sizes. Choose a size or lettering style before placement. The key rack, cork board and leaflet displays have selectable starting states. Change a mounted item's state by clicking it in Select mode and using its dropdown in the wall inspector. The freestanding leaflet display uses the object inspector. The trolley has an open centre for placing bags on its carpeted platform.

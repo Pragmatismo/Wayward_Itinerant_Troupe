@@ -83,7 +83,7 @@ static func mesh(id: String) -> Mesh:
 	var keys:=id.split("|")
 	if keys.size()==3:
 		var parts:Array=entries[keys[0]].variants[keys[1]][keys[2]]
-		meshes[id]=preload("res://kit_mesh.gd").build(parts,kit_texture(keys[0]))
+		meshes[id]=preload("res://kit_mesh.gd").build(parts,kit_texture(keys[0],keys[1],keys[2]))
 		return meshes[id]
 	if not entries.has(id): return null
 	if entries[id].has("variants"):return mesh(appearance({"model":id}))
@@ -111,16 +111,22 @@ static func tint(id: String) -> Color:
 	return Color(entries.get(id,{}).get("tint","a5ac9e"))
 
 static var kit_textures:={}
-static func kit_texture(id:String)->Texture2D:
-	if not entries[id].has("texture"):return null
-	if not kit_textures.has(id):
+static func kit_texture(id:String,variant:="",state:="")->Texture2D:
+	var data=entries[id].get("texture")
+	var key:=id
+	if data is Dictionary:
+		key=id+"|"+variant+"|"+state
+		data=data.get(variant+"|"+state)
+	if data==null:return null
+	if not kit_textures.has(key):
 		var image:=Image.new()
-		var data:=Marshalls.base64_to_raw(entries[id].texture)
-		var err:=image.load_png_from_buffer(data) if data[0]==137 else image.load_jpg_from_buffer(data)
+		var bytes:=Marshalls.base64_to_raw(data)
+		if bytes.is_empty():return null
+		var err:=image.load_png_from_buffer(bytes) if bytes[0]==137 else image.load_jpg_from_buffer(bytes)
 		if err!=OK:return null
 		image.generate_mipmaps()
-		kit_textures[id]=ImageTexture.create_from_image(image)
-	return kit_textures[id]
+		kit_textures[key]=ImageTexture.create_from_image(image)
+	return kit_textures[key]
 
 static func tile_texture(id: String) -> Texture2D:
 	if swatches.has(id):return swatches[id]
