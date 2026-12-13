@@ -150,3 +150,30 @@ hotel_window('hotel_front_pane',1.2,2.22,'teal',[])
 hotel_window('hotel_front_bay',2.4,2.22,'teal',[-.64,.64],1.89)
 hotel_window('hotel_garden_window',1.6,1.44,'ivory',[0],1.08,True)
 hotel_window('hotel_lounge_window',2.0,1.32,'walnut',[-.52,0,.52],ledge=True)
+
+# Insulated cold-store door. All moving parts share the standard Leaf pivot.
+palette.update(stainless='a3aba8', seal='344447', frost='d6e0db', cold='316889', release='77b35d')
+for sign in [-1,1]:
+    box('Jamb',sign*.6225,1.11,0,.055,2.22,.24,'stainless')
+box('Header',0,2.185,0,1.19,.07,.24,'stainless')
+span=1.30-.118
+box('LeafSeal',span/2,1.0795,0,span,2.147,.085,'seal')
+for side in [-1,1]:
+    box('LeafInsulation',span/2,1.0795,side*.044,span-.035,2.112,.014,'frost')
+    box('LeafKick',span/2,.29,side*.055,span-.07,.477,.012,'stainless')
+    for y in [.227,1.058,1.907]:
+        box('LeafStrap',.114,y,side*.058,.203,.057,.016,'stainless')
+        box('LeafHinge',.042,y,side*.07,.039,.141,.049,'seal')
+    box('LeafBadge',span/2,1.609,side*.055,.286,.286,.009,'cold')
+    for k in range(3):
+        box('LeafIce',span/2,1.609,side*.062,.021,.218,.006,'ivory',k*1.0472)
+    box('LeafCatch',span-.092,1.048,side*.072,.154,.169,.055,'stainless')
+box('LeafLatch',span-.184,1.048,.122,.275,.048,.058,'seal')
+box('LeafRelease',span-.092,1.048,-.118,.128,.123,.045,'release')
+save('freezer_door',-span/2)
+(icons/'freezer_door.svg').write_text(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">'
+    '<rect x="22" y="6" width="52" height="84" fill="#d6e0db" stroke="#344447" stroke-width="4"/>'
+    '<path d="M24 68h48v19H24zM23 16h11v4H23zm0 27h11v4H23zm0 31h11v4H23z" fill="#8c9c9a"/>'
+    '<path d="M48 17v20m-9-15 18 10m0-10L39 32" stroke="#316889" stroke-width="3"/>'
+    '<path d="M56 48h14" stroke="#344447" stroke-width="5"/></svg>\n')

@@ -87,3 +87,21 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
     if texture is not None:
         data['texture']=texture
     (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')
+
+
+def stem(start, end, radius, colour):
+    dx,dy,dz = (b-a for a,b in zip(start,end))
+    length = math.dist(start,end)
+    middle = [(a+b)/2 for a,b in zip(start,end)]
+    yaw = math.degrees(math.atan2(-dz,dx))
+    tilt = -math.degrees(math.acos(dy/length))
+    parts.append(['round',colour,*middle,radius*2,length,radius*2,yaw,.76,tilt])
+
+
+def leaf(origin, yaw, inclination, length, width, colour):
+    # A folded blade starts on the stem and curves away from its long axis.
+    x,y,z = origin
+    a,b = math.radians(yaw),math.radians(inclination)
+    reach = length*math.sin(b)/2
+    parts.append(['leaf',colour,x+reach*math.cos(a),y+length*math.cos(b)/2,
+                  z-reach*math.sin(a),length*.135,length,width,yaw,.56,-inclination])

@@ -67,3 +67,9 @@ Horizontal pipe runs, tees and valves share a centreline 0.08 m above the fittin
 Search `#hotel` for the furniture, dining props and stairs. Expand either restaurant table to choose **Unset** or **Set**. Place chairs separately. The four-seat table has seat centres 0.36 m either side of its centre along the long edge.
 
 **Hotel stairs with landing** occupies 1.8 × 6 m and rises 2.72 m. At zero rotation enter from +Z. The 1.2 m landing sits at the object's X/Z centre, 1.36 m above its base. Use that centre for a Portal with a matching destination on the other map. Walk mode previews the climb. The game controls map loading and arrival.
+
+### Dining room and kitchen
+
+Search `#buffet` for serving equipment, `#dining` for dining props and plants, or `#kitchen` for kitchen equipment. Expand **Bain-marie** for the stainless stand or carvery cabinet. Use **Starting state** or **]** to cycle through food displays before placement. The inspector changes the state of an existing unit. Both bain-maries support Empty, Breakfast, Dinner and Dirty. The wooden buffet table supports Empty, Breakfast, Drinks, Dinner and Cakes.
+
+Square planter bases measure 0.5 × 0.5 m and rectangular bases measure 1 × 0.5 m. The outlines include overhanging leaves. Find the freezer under **Wall → Doors** and sage grip tiles under **Floor**.
