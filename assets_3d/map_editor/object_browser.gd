@@ -167,16 +167,26 @@ func grid_item(row:TreeItem):
 		cell.add_child(expand)
 		expand.pressed.connect(func():expanded[pair[0]]=row.collapsed;populate())
 
+func restore_choice(id:String):
+	# The shared browser may have switched to a floor object since the last wall pick.
+	for choice in recent:
+		if choice[0]==id:
+			choose(choice)
+			return
+	choose([id,"Default"])
+
 func choose(pair:Array,state:=""):
 	var id:String=pair[0]
+	var spec:Dictionary=Cat.entries[id]
 	var v:String=pair[1]
+	if spec.has("variants") and not spec.variants.has(v):
+		v=spec.variants.keys()[0]
 	if pair.size()==3:state=pair[2]
 	pair=[id,v]
 	current={"model":id,"variant":v,"state":state}
 	for c in states.get_children():
 		states.remove_child(c)
 		c.queue_free()
-	var spec:Dictionary=Cat.entries[id]
 	var options:Array=spec.variants[v].keys() if spec.has("variants") else ["Default"]
 	if id=="hooks":options=["Empty","Occupied"]
 	if state not in options:state=options[0]
