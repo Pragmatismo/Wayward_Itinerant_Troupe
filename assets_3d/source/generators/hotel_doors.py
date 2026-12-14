@@ -78,6 +78,21 @@ def make(key, width, colour, double=False, window=None, fire=False):
             if key=='staff_smart':
                 leaf('Inset',w/2,1.54,face*.025,w-.209,.802,.008,'honey')
                 leaf('Plaque',w/2,1.57,face*.034,.248,.087,.011,'brass')
+            if key in ('wc_men','wc_women'):
+                leaf('PlaqueEdge',w/2,1.55,face*.028,.276,.368,.011,'brass')
+                leaf('Plaque',w/2,1.55,face*.035,.256,.348,.005,'black')
+                # Raised pictograms on both faces follow the moving leaf.
+                ref='Head'+str(len(resources))
+                resources.append(f'[sub_resource type="SphereMesh" id="{ref}"]\nradius = 0.029\nheight = 0.058\nmaterial = SubResource("white")')
+                nodes.append(f'[node name="{ref}" type="MeshInstance3D" parent="Leaf"]\nposition = Vector3({w/2}, 1.663, {face*.039})\nscale = Vector3(1,1,0.18)\nmesh = SubResource("{ref}")')
+                leaf('Body',w/2,1.565,face*.041,.073,.112,.007,'white')
+                for side in (-1,1):
+                    leaf('Leg',w/2+side*.023,1.462,face*.041,.027,.116,.007,'white')
+                    leaf('Arm',w/2+side*.056,1.563,face*.041,.019,.113,.007,'white')
+                    leaf('Shoulder',w/2+side*.04,1.608,face*.041,.03,.026,.007,'white')
+                if key=='wc_women':
+                    for j in range(10):
+                        leaf('Skirt',w/2,1.556-j*.008,face*.046,.073+j*.008,.008,.004,'white')
             if key=='staff_backroom':
                 for j in range(6):
                     leaf('Vent',w/2,.345+j*.036,face*.026,w-.32,.015,.01,'black')
@@ -106,6 +121,9 @@ def make(key, width, colour, double=False, window=None, fire=False):
         else:
             handle=x+(5 if x==49 else 30)
             svg.append(f'<path d="M{handle} 43v14" stroke="#f9cf81" stroke-width="3"/>')
+        if key in ('wc_men','wc_women'):
+            svg.append('<rect x="37" y="17" width="21" height="29" rx="2" fill="#20272a"/><circle cx="47.5" cy="22" r="3" fill="#fff6d4"/><path d="M41 35v-8h13v8M45 32v11m5-11v11" fill="none" stroke="#fff6d4" stroke-width="2.4"/>')
+            svg.append('<path d="M45 26h5l5 11H40Z" fill="#fff6d4"/>' if key=='wc_women' else '<rect x="43.5" y="26" width="8" height="10" fill="#fff6d4"/>')
         if key=='staff_backroom':
             svg.append(f'<path d="M{x+8} 66h21m-21 4h21m-21 4h21" stroke="#283334" stroke-width="2"/>')
         if key=='staff_smart':
@@ -123,3 +141,5 @@ make('restaurant_double',1.96,'walnut',True,(1.0,1.97,.154))
 make('staff_smart',1.06,'walnut')
 make('staff_backroom',1.04,'grey',window=(1.37,1.77,.23))
 make('stairwell_door',1.14,'green',window=(1.17,1.98,.36))
+make('wc_men',1.04,'walnut')
+make('wc_women',1.04,'walnut')

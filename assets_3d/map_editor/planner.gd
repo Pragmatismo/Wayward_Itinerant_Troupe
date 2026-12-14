@@ -122,21 +122,21 @@ func _ready():
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
+	var labels:=CheckButton.new()
+	labels.text="Object labels"
+	labels.button_pressed=board.object_labels
+	toolbar.add_child(labels)
+	labels.toggled.connect(func(on):board.object_labels=on;board.queue_redraw();edit_view.queue_redraw())
 	button(toolbar,"3D view",open_preview)
 	var views:=strip(sheet)
 	add_lighting_control(views)
 	var layers:=option(views,["Regions","Regions, floors & walls","Everything"],2)
-	var details:=option(views,["Outlines","Surfaces & outlines","Rendered models"],1)
+	var details:=option(views,["Outlines","Surfaces & outlines","Rendered models"],board.detail)
 	var angle:=Button.new()
 	angle.text="Top down"
 	angle.tooltip_text="Switch between top down and 3D edit"
 	angle.toggle_mode=true
 	views.add_child(angle)
-	var labels:=CheckButton.new()
-	labels.text="Object labels"
-	labels.button_pressed=true
-	views.add_child(labels)
-	labels.toggled.connect(func(on):board.object_labels=on;board.queue_redraw();edit_view.queue_redraw())
 	layers.item_selected.connect(func(i):
 		board.cancel()
 		board.visibility_level=i

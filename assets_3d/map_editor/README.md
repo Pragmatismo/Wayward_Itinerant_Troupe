@@ -34,7 +34,7 @@ Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates 
 
 ### Editing views and placement
 
-Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The Object labels switch controls the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
+Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The editor starts with **Rendered models** selected. **Object labels** starts off. Use the switch immediately left of **3D view** to show the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
 
 ### Wall finishes and fittings
 
