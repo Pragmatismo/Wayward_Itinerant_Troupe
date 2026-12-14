@@ -67,3 +67,9 @@ Run `python assets_3d/source/generators/grounds_surfaces.py`, `garden.py` or `gu
 ### Gym, laundry and poolside
 
 Run `python3 assets_3d/source/generators/leisure.py` and `python3 assets_3d/source/generators/gym_prints.py` with Pillow and DejaVu Sans Condensed Bold Oblique. The editor discovers these kits directly. If the mounting sizes change, update the wall catalogue and run the sync command above. These original models and illustrations may be reused, modified and distributed in Wayward and forks.
+
+### Gardens and sports
+
+Run `python3 assets_3d/source/generators/tennis.py` with Pillow, NumPy and DejaVu Sans Bold. A floor kit may include a rectangular `stamp` of [tile ID, clockwise quarter turns] pairs. Markings flagged `stamp_only` stay out of the manual palette. Keep their IDs stable because painted maps store ordinary tile references. Court dimensions follow [ITF Rules of Tennis, Rule 1](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf). All models, textures, illustrations and shaders are original work for modification, reuse and distribution in Wayward and forks.
+
+Edit the boundary definitions and shaders under `library/architecture/wall_kit`, then run the sync and import commands above. Run `godot --headless --path assets_3d/map_editor --script res://tests/sports.gd` to check court placement, boundary finishes, save/load and gate operation.

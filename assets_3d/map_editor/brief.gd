@@ -44,7 +44,8 @@ static func make(doc: Dictionary, map_name: String) -> String:
 				"Wall":
 					out+="<polyline points='%s' stroke='#946637' stroke-width='%f'/>"%[" ".join(xy),f.width]
 					dims="%.2f × %.2f × %.2f m (L/W/H)"%[p[0].distance_to(p[1]),f.width,f.height]
-					for side in ["A","B"]:
+					if f.has("boundary"):dims+="<br>"+f.boundary.xml_escape()+" · "+f.finish.xml_escape()
+					for side in [] if f.has("boundary") else ["A","B"]:
 						var face:Dictionary=f.faces[side]
 						dims+="<br>Face %s · %s"%[side,face.base.xml_escape()]
 						for key in face.blocks:dims+=" · %s m: %s"%[key.xml_escape(),face.blocks[key].xml_escape()]

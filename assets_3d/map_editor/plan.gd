@@ -124,6 +124,9 @@ static func valid(doc: Variant) -> bool:
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
 		if f.kind=="Wall":
+			if f.has("boundary"):
+				if not f.boundary is String or not Walls.Catalog.FINISHES.has(f.boundary):return false
+				if f.get("finish") not in Walls.Catalog.FINISHES[f.boundary]:return false
 			if not f.get("faces") is Dictionary or not f.get("inserts") is Array:return false
 			for side in ["A","B"]:
 				var face=f.faces.get(side)
@@ -137,6 +140,7 @@ static func valid(doc: Variant) -> bool:
 				if not it.get("reverse_swing",false) is bool:return false
 				for field in ["variant","state"]:
 					if it.has(field) and not it[field] is String:return false
+				if (f.has("boundary") or it.asset=="Chain-link gate") and (it.asset!="Chain-link gate" or f.get("boundary")!="Chain-link"):return false
 				ids[it.id]=true
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:
@@ -144,6 +148,10 @@ static func valid(doc: Variant) -> bool:
 		elif f.kind=="Wall":
 			if p.size()!=2 or p[0].distance_to(p[1])<0.001: return false
 		elif p.size()!=1: return false
+		if f.get("boundary")=="Chain-link" and not f.inserts.is_empty():
+			if not number(f.get("height")) or not number(f.get("width")):return false
+			for gate in f.inserts:
+				if Walls.valid_insert(f,gate,[f])!="":return false
 		var template := feature(f.kind,p)
 		for key in template:
 			if template[key] is float and (not number(f.get(key)) or f[key]<=0 or f[key]>10000):

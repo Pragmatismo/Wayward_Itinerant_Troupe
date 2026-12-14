@@ -83,3 +83,10 @@ Square planter bases measure 0.5 × 0.5 m and rectangular bases measure 1 × 0.5
 ### Reception
 
 Search `#reception` for fixtures and luggage. The wall key rack comes in 18-key and 60-key sizes. Choose a size or lettering style before placement. The key rack, cork board and leaflet displays have selectable starting states. Change a mounted item's state by clicking it in Select mode and using its dropdown in the wall inspector. The freestanding leaflet display uses the object inspector. The trolley has an open centre for placing bags on its carpeted platform.
+
+### Gardens and tennis courts
+
+* **Wall → Build** includes short, medium and tall hedges and low, standard and court chain-link fences. Choose a finish above the list before drawing. Select a placed run to change its finish in Properties. Each finish covers both sides.
+* Use **Wall → Doors → Chain-link gate** on a fence at least 2.1 m high. Leave 1.32 m clear between junctions. The gate inherits the fence finish. Use the door controls for hinge and swing, and Space in Walk mode.
+* For a whole court, select **Floor → Brush → Tennis · Grass · Plain** or **Tennis · Clay · Plain**. Enable **Full court**, press **R** to turn the outline and click at the net centre. This replaces the full 11 × 24 m rectangle in one undoable stroke, ignoring wall trimming. Paint additional plain tiles beyond the markings to allow room to run and space for the posts. Individual straight, corner and T markings are also available.
+* Search **#tennis** in Object library. Place the net at the centre coordinates shown after painting, using 0.5 m snap. It spans X by default. Rotate it 90° for a sideways court. The score display is decorative. The ball basket has full and empty states.

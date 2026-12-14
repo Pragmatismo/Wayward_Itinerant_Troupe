@@ -17,6 +17,8 @@ var zoom := 32.0
 var cursor := Vector2.ZERO
 var draft := PackedVector2Array()
 const FloorCut=preload("res://floor_cut.gd")
+var use_stamp:=false
+var floor_pointer:=Vector2.ZERO
 var trim_walls:=false
 var floor_origin:=Vector2.ZERO
 var floor_stroke := false
@@ -28,6 +30,7 @@ var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
 var hook_occupied:=false
+var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean"}
 var wall_mode := "Build"
 var wall_id := "Full"
 var whole_wall := false
@@ -183,7 +186,8 @@ func _gui_input(e):
 	if e is InputEventMouseMotion:
 		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			centre-=e.relative/zoom
-		cursor=snap_point(world(e.position))
+		floor_pointer=world(e.position)
+		cursor=snap_point(floor_pointer)
 		position_changed.emit(cursor)
 		if resizing:
 			resize_rect=Rect2(opposite,cursor-opposite).abs()
@@ -272,7 +276,9 @@ func _gui_input(e):
 					floor_start=Vector2i(raw.floor())
 					last_cell=floor_start
 					floor_origin=raw
-					if trim_walls and brush in ["Fill","Rotate"]:
+					if stamping():
+						place_stamp(raw)
+					elif trim_walls and brush in ["Fill","Rotate"]:
 						if FloorCut.new(doc,raw).apply({},brush,floor_id,floor_turns):
 							edited.emit()
 							queue_redraw()
@@ -399,6 +405,7 @@ func _draw():
 		var under:=world(get_local_mouse_position()).floor()
 		var width:=1 if brush in ["Fill","Rotate"] else brush_size
 		var brush_rect:=Rect2(screen(under-Vector2.ONE*floori(width/2.0)),Vector2.ONE*width*zoom)
+		if stamping():brush_rect=Rect2(screen(stamp_rect(floor_pointer).position),stamp_rect(floor_pointer).size*zoom)
 		draw_rect(brush_rect,Color("#fff0bf"),false,1.5)
 	if not draft.is_empty():
 		var line := PackedVector2Array()
@@ -445,7 +452,7 @@ func draw_feature(f: Dictionary):
 			for side in ["A","B"]:
 				var offset:=normal*maxf(1,f.width*zoom/4)*(1 if side=="A" else -1)
 				var face:Dictionary=f.faces[side]
-				draw_line(sp[0]+offset,sp[1]+offset,Color(Walls.STYLES[face.base][0]),maxf(1,f.width*zoom/2))
+				draw_line(sp[0]+offset,sp[1]+offset,Color(Walls.Catalog.COLOURS[f.finish] if f.has("boundary") else Walls.STYLES[face.base][0]),maxf(1,f.width*zoom/2))
 				for key in face.blocks:
 					var u:=float(key)
 					if u<length:draw_line(sp[0]+direction*u*zoom+offset,sp[0]+direction*minf(u+1,length)*zoom+offset,Color(Walls.STYLES[face.blocks[key]][0]),maxf(2,f.width*zoom/2))
@@ -583,6 +590,12 @@ func draw_wall(a:Vector2,b:Vector2):
 	if length<.02 or length>4096:return
 	var f:=Plan.feature("Wall",[a,b])
 	f.height=Walls.HEIGHTS[wall_id]
+	var family:=Walls.Boundaries.family(wall_id)
+	if family!="":
+		f.boundary=family
+		f.name=wall_id
+		f.width=.68 if family=="Hedge" else .08
+		f.finish=boundary_styles[family]
 	var reason:=Walls.layout_conflict(doc.features+[f],[f.id])
 	if reason!="":
 		message.emit(reason)
@@ -611,6 +624,9 @@ func repaint_at(raw:Vector2)->bool:
 	var target:=wall_target(raw)
 	if target.is_empty():return false
 	var f:Dictionary=target.wall
+	if f.has("boundary"):
+		message.emit("Select this boundary to change its finish in Properties.")
+		return false
 	var sides:Array=["A","B"] if paint_side=="Both faces" else [target.side if paint_side=="Clicked face" else paint_side]
 	for side in sides:
 		var face:Dictionary=f.faces[side]
@@ -672,3 +688,26 @@ func nearest_edge(p:Vector2)->Vector2:
 				best=p.distance_to(q)
 				result=q
 	return result
+
+# A pattern expands to ordinary floor cells so maps do not depend on the brush.
+func stamping()->bool:
+	return tool=="Floor" and use_stamp and brush=="Brush" and Cat.entries.get(floor_id,{}).has("stamp")
+
+func stamp_rect(raw:Vector2)->Rect2:
+	var rows:Array=Cat.entries[floor_id].stamp
+	var extent:=Vector2(rows[0].size(),rows.size())
+	if floor_turns%2:extent=Vector2(extent.y,extent.x)
+	return Rect2((raw-extent*.5).round(),extent)
+
+func place_stamp(raw:Vector2):
+	var rows:Array=Cat.entries[floor_id].stamp
+	var rect:=stamp_rect(raw)
+	for j in rows.size():
+		for i in rows[j].size():
+			var item:Array=rows[j][i]
+			var delta:=Vector2(i+.5-rows[j].size()*.5,j+.5-rows.size()*.5)
+			var cell:=Vector2i((rect.get_center()+delta.rotated(floor_turns*PI/2)).floor())
+			Paint.apply_tiles(doc,{Plan.cell_key(cell):true},item[0],(floor_turns+int(item[1]))%4)
+	edited.emit()
+	message.emit("Court centre (net) X %.1f, Z %.1f"%[rect.get_center().x,rect.get_center().y])
+	queue_redraw()
