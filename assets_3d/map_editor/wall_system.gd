@@ -104,6 +104,10 @@ static func fitting_appearance(it:Dictionary)->String:
 		"model":model,"variant":it.get("variant",""),"state":it.get("state","")})
 
 static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
+	if f.get("cubicle",false):
+		if it.asset!="Cubicle door" and it.asset not in GROUPS["Wall items"]:return "Choose a cubicle door or a mounted item"
+		if it.y<Catalog.ITEMS["Cubicle door"][3]:return "Below the bottom of the divider"
+	elif it.asset=="Cubicle door":return "Place this door on a cubicle divider"
 	if f.get("boundary")=="Hedge":return "Hedges cannot take fittings"
 	if f.get("boundary")=="Chain-link":
 		if it.asset!="Chain-link gate":return "Use a chain-link gate on fencing"
@@ -140,6 +144,7 @@ static func footprint(f:Dictionary,h:float,neighbors:Array)->PackedVector2Array:
 		var original_corner:=corner
 		for join in neighbors:
 			var other:Dictionary=join[0]
+			if other.get("cubicle",false) and h<Catalog.ITEMS["Cubicle door"][3]:continue
 			if other.height<=h or p[end].distance_to(join[1])>.001:continue
 			var q:=pts(other)
 			var which:=0 if q[0].distance_to(p[end])<.001 else 1
@@ -208,11 +213,17 @@ static func render(view,f:Dictionary,features:Array):
 	var neighbors:=joints(f,features).filter(func(j):return j[0].get("boundary")!="Chain-link")
 	var xs:=[0.,length]
 	var ys:=[0.,f.height]
+	var raised:bool=f.get("cubicle",false)
+	var gap:float=Catalog.ITEMS["Cubicle door"][3]
+	if raised:
+		ys.append(gap)
+		Boundaries.cubicle_supports(view,f,p)
 	for side in ["A","B"]:
 		for key in f.faces[side].blocks:
 			for x in [float(key),float(key)+1]:
 				if x>0 and x<length and not xs.has(x):xs.append(x)
 	for join in neighbors:
+		if join[0].get("cubicle",false) and f.height>gap and not ys.has(gap):ys.append(gap)
 		var h:float=join[0].height
 		if h>0 and h<f.height and not ys.has(h):ys.append(h)
 	var holes:=[]
@@ -233,11 +244,12 @@ static func render(view,f:Dictionary,features:Array):
 	var batches:={}
 	for j in range(ys.size()-1):
 		var mid:float=(ys[j]+ys[j+1])/2
+		if raised and mid<gap:continue
 		var outline:=footprint(f,mid,neighbors)
 		var domains:=[outline]
 		for join in neighbors:
 			var other:Dictionary=join[0]
-			if other.height<=mid:continue
+			if other.height<=mid or (other.get("cubicle",false) and mid<gap):continue
 			var q:=pts(other)
 			var own_end:=minf(p[0].distance_to(join[1]),p[1].distance_to(join[1]))<.001
 			var other_end:=minf(q[0].distance_to(join[1]),q[1].distance_to(join[1]))<.001
@@ -305,7 +317,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
 	var node:Node3D
 	var library=preload("res://catalog.gd")
-	if library.entries.get(scene,{}).has("variants"):
+	if scene=="cubicle_door":node=Boundaries.cubicle_door()
+	elif library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
 		fixture.mesh=library.mesh(fitting_appearance(it))
 		node=fixture

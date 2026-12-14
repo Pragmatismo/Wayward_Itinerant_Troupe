@@ -77,3 +77,7 @@ Edit the boundary definitions and shaders under `library/architecture/wall_kit`,
 ### Gift shop and refreshments
 
 Run `python3 assets_3d/source/generators/gift_shop.py` and `python3 assets_3d/source/generators/refreshments.py` with Pillow and DejaVu Sans Bold. The meals reuse the existing dinner plate kit. The boxed metal shelves are variants in `kitchen.py`. The fabric and jersey primitives use a cutout PNG on a folded sheet, horizontal and vertical respectively. These are original models, designs and illustrations for modification, reuse and distribution in Wayward and forks.
+
+### Washrooms
+
+Run `python3 assets_3d/source/generators/washroom.py` with Pillow and DejaVu Sans Bold. Kit parts can append pitch in degrees after roughness and tilt for sloping panels and prints. Edit cubicle fittings in the canonical wall kit, run the sync and import steps, then run `godot --headless --path assets_3d/map_editor --script res://tests/washroom.gd`. The models, icon and sign artwork are original work for reuse, modification and distribution in Wayward and forks.

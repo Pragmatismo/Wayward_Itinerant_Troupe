@@ -15,7 +15,10 @@ def thumbnail(recipe):
     for shape,c,x,y,z,w,h,d,yaw,*options in recipe:
         a=math.radians(yaw)
         tilt=math.radians(options[1]) if len(options)>1 else 0
+        pitch=math.radians(options[2]) if len(options)>2 else 0
         def point(i,j,k):
+            if pitch:
+                j,k=(j*h*math.cos(pitch)-k*d*math.sin(pitch))/h,(j*h*math.sin(pitch)+k*d*math.cos(pitch))/d
             horizontal=i*w*math.cos(tilt)-j*h*math.sin(tilt)
             xx=x+horizontal*math.cos(a)+k*d*math.sin(a)
             zz=z-horizontal*math.sin(a)+k*d*math.cos(a)

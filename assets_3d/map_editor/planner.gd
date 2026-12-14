@@ -537,6 +537,7 @@ func refresh():
 		else:label(property_box,"Select a feature to edit it.")
 		return
 	for key in ["name","width","depth","height","elevation","target_map","target_point","notes"]:
+		if f.get("cubicle",false) and key in ["width","height"]:continue
 		if f.get("boundary")=="Chain-link" and key=="width":continue
 		if not f.has(key) or (f.has("model") and key in ["width","depth","height"]): continue
 		var title: String={"asset":"Requested asset","target_map":"Destination map","target_point":"Destination point"}.get(key,key.capitalize())

@@ -590,6 +590,11 @@ func draw_wall(a:Vector2,b:Vector2):
 	if length<.02 or length>4096:return
 	var f:=Plan.feature("Wall",[a,b])
 	f.height=Walls.HEIGHTS[wall_id]
+	if wall_id=="Cubicle divider":
+		f.cubicle=true
+		f.width=.04
+		f.name=wall_id
+		for face in f.faces.values():face.base="Cubicle laminate"
 	var family:=Walls.Boundaries.family(wall_id)
 	if family!="":
 		f.boundary=family
