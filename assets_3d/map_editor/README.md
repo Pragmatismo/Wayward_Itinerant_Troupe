@@ -16,6 +16,10 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 
 On **Floor**, press **R** or click the angle button to turn the brush clockwise by 90°. The icon previews the direction for Brush, Line and Fill. Choose **Rotate** from the brush menu to turn an existing tile with each click. Fill follows connected tiles of the same material regardless of direction and applies the brush angle throughout. Maps without rotation data open at 0°.
 
+Enable **Floor → Trim to walls** to paint part of a tile. Start the brush or line on the side you want to paint. Walls between the start point and the stroke block paint at the wall centreline, including across door thresholds. Start a fresh stroke when turning a corner. Fill follows connected patches of the same material. Erase or rotate just one side by clicking inside it.
+
+For an existing stepped edge, select the indoor flooring and drag a 3 × 3 brush along the inside of the wall. The outside keeps its current finish. If indoor tiles also project outside, repeat from outside with the outdoor material. Cuts are saved with the floor and stay in place if you move a wall. Repaint after moving walls. With trimming off (the default), whole-tile painting replaces any cuts.
+
 The sidebar follows the selected tab. Select a placed item from the list to edit it, then click the tab or palette again to continue placing. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
 Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.

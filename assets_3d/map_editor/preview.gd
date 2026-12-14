@@ -59,7 +59,7 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	bounds=bounds.grow(maxf(40,span))
 	block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
 	add_child(boundaries)
-	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}))
+	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}),doc.get("floor_parts",{}))
 	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
@@ -294,12 +294,20 @@ func boundary(p: PackedVector2Array,colour: Color):
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boundaries.add_child(node)
 
-func draw_floor(tiles:Dictionary,turns:Dictionary):
+func draw_floor(tiles:Dictionary,turns:Dictionary,splits:Dictionary):
+	var cut:=preload("res://floor_mesh.gd").new()
 	var groups:={}
 	for key in tiles:
+		if detail!=0 and splits.has(key):
+			for piece in splits[key]:cut.append(Plan.cell_at(key),piece)
+			continue
 		var id:String=tiles[key]
 		if not groups.has(id):groups[id]=[]
 		groups[id].append(key)
+	if not cut.batches.is_empty():
+		var trimmed:=MeshInstance3D.new()
+		trimmed.mesh=cut.build()
+		add_child(trimmed)
 	for id in groups:
 		var model:=Cat.mesh(id)
 		if not model or detail==0:

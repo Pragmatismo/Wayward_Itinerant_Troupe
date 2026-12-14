@@ -231,8 +231,16 @@ func _draw():
 		for p in board.draft:line.append(project(p))
 		line.append(project(board.cursor))
 		draw_polyline(line,Color("#ffd289"),2,true)
+	var cut=board.FloorCut.new(board.doc,board.floor_origin) if board.trim_walls and board.floor_stroke else null
 	for key in board.pending_tiles:
 		var p:=Vector2(Plan.cell_at(key))
+		if cut:
+			for part in cut.pieces(Vector2i(p)):
+				if cut.blocked(board.floor_origin,part.center):continue
+				var face:=PackedVector2Array()
+				for v in part.poly:face.append(project(p+v))
+				draw_colored_polygon(face,Color("#f6c97888"))
+			continue
 		draw_colored_polygon(PackedVector2Array([project(p),project(p+Vector2.RIGHT),project(p+Vector2.ONE),project(p+Vector2.DOWN)]),Color("#f6c97888"))
 
 

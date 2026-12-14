@@ -31,6 +31,7 @@ const Walls=Plan.Walls
 var wall_tabs:=VBoxContainer.new()
 var hook_state:=CheckButton.new()
 var wall_brush:=VBoxContainer.new()
+var trim_button:=CheckBox.new()
 var paint_tools:=HBoxContainer.new()
 var turn_button:=Button.new()
 var tab:="Region"
@@ -189,6 +190,10 @@ func _ready():
 	var faces:=option(wall_brush,["Clicked face","Both faces","A","B"],0)
 	faces.item_selected.connect(func(i):board.paint_side=faces.get_item_text(i))
 	side.add_child(paint_tools)
+	side.add_child(trim_button)
+	trim_button.text="Trim to walls"
+	trim_button.tooltip_text="Start painting on the side to keep. Walls stop the stroke at their centre lines."
+	trim_button.toggled.connect(func(on):board.trim_walls=on)
 	var brush:=OptionButton.new()
 	for mode in ["Brush","Line","Fill","Rotate"]:brush.add_item(mode)
 	paint_tools.add_child(brush)
@@ -358,6 +363,7 @@ func update_palette():
 			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)
 	var placement:String={"Floor":"surface","Wall":"edge","Object library":"object"}.get(tab,"")
 	paint_tools.visible=tab=="Floor"
+	trim_button.visible=paint_tools.visible
 	if tab=="Floor":update_floor_button()
 	browser.wall_only=tab=="Wall" and board.wall_mode=="Wall items"
 	browser.visible=tab=="Object library" or browser.wall_only

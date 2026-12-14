@@ -89,6 +89,22 @@ static func valid(doc: Variant) -> bool:
 	if not turns is Dictionary:return false
 	for key in turns:
 		if not doc.floor_tiles.has(key) or not number(turns[key]) or turns[key]!=int(turns[key]) or turns[key]<0 or turns[key]>3:return false
+	var splits=doc.get("floor_parts",{})
+	if not splits is Dictionary:return false
+	for key in splits:
+		if not doc.floor_tiles.has(key) or not splits[key] is Array:return false
+		var total:=0.0
+		for part in splits[key]:
+			if not part is Dictionary or not part.get("id") is String or not part.get("points") is Array:return false
+			if not number(part.get("turn")) or part.turn!=int(part.turn) or part.turn<0 or part.turn>3:return false
+			for v in part.points:
+				if not v is Array or v.size()!=2:return false
+				for n in v:
+					if not number(n) or n<0 or n>1:return false
+			var poly:=points(part)
+			if poly.size()<3 or area(poly)<=0 or Geometry2D.is_polygon_clockwise(poly):return false
+			total+=area(poly)
+		if absf(total-1)>.0001:return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:
