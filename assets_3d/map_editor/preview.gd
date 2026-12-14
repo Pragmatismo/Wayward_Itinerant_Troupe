@@ -1,6 +1,7 @@
 extends Node3D
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
+var photos:=preload("res://photos.gd").new()
 var boundaries:=Node3D.new()
 var footprints_only:=false
 var detail:=2
@@ -53,6 +54,7 @@ func person(f: Dictionary, at: Vector3, ink: Color):
 		solid(capsule,Vector3(part[0],part[1],0),ink,figure)
 
 func build(doc: Dictionary, focus: Vector2, view_span: float):
+	if doc.has("photos"):photos.images=doc.photos
 	centre=Vector3(focus.x,0,focus.y)
 	span=clampf(view_span,4,10000)
 	var bounds := Plan.bounds(doc,focus)

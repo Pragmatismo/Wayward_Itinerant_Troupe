@@ -94,3 +94,11 @@ Search `#reception` for fixtures and luggage. The wall key rack comes in 18-key 
 ### Public washrooms
 
 Choose **Wall → Build → Cubicle divider** for a 40 mm laminate panel with 140 mm floor clearance. Use **Wall → Doors → Cubicle door** for a 900 mm opening. For adjoining metre-wide stalls, use 0.5 m snap and click the centre of each bay. Hinge and swing controls work as for other doors. The panel accepts wall finishes and mounted fittings. Search **#washroom** in the object library for the fixtures and freestanding warning sign, or **#laundry** for the washing machine.
+
+### Bar corners and picture frames
+
+Select **Wall / object edges** snapping. Place a **Bar counter**, then click just beyond either end with **Bar counter · curved corner**. Place the next straight section about 1.4 m behind the corner. The pieces align and rotate on placement or drag release. You can also place both straight runs first, then fill the gap. Hold Alt to bypass snapping.
+
+**Pool table** is 2.74 m long. Existing tables retain their original dimensions as **Pool table, small**.
+
+Search for **Picture frame** under **Object library**. Choose a frame and print, then click a wall. Select the fitting to change its style, switch prints or choose **Import photo…**. JPEG, PNG and WebP files are fitted inside a 768 × 512 pixel mount without cropping. The map embeds a compressed JPEG for each distinct picture in use. Replacing the last copy with a built-in print removes it from the next save. The original files, paths and picture data are excluded from the design brief. Sharing a map shares its embedded pictures.

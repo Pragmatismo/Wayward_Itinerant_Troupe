@@ -178,5 +178,40 @@ asset('bar_table','Wooden bar table','furniture/tables',TAGS+'wood chairs seatin
       variants=('Round for two','Square for four'),states=('Claret','Peacock','Bare'))
 asset('bar_counter','Bar counter','furniture/desks',TAGS+'beer pumps draft draught taps',counter,variants=('Beer pumps','Plain'))
 asset('bar_optics','Bar optics','equipment/bar',TAGS+'wall bottles spirits measures dispenser',optics,placement='wall')
-asset('pool_table','Pool table','equipment/games',TAGS+'billiards snooker balls',pool,states=('Ready','Clear'))
+asset('pool_table','Pool table, small','equipment/games',TAGS+'billiards snooker balls',pool,states=('Ready','Clear'))
 asset('pool_cue','Pool cue','props/sports',TAGS+'billiards snooker cue',cue)
+
+def large_pool(v,s):
+    pool(v,s)
+    for r in parts:
+        if r[0]=='ball':
+            # Keep the rack tight around its apex with full-size 57 mm balls.
+            r[2]=.368*1.30+(r[2]-.368)*.057/.053 if r[2]>0 else r[2]*1.30
+            r[4]*=.057/.053
+            r[5]=r[6]=r[7]=.057
+            r[3]=.759+.057/2
+        else:
+            r[2]*=1.30
+            r[4]*=1.30
+            r[5]*=1.30
+            r[7]*=1.30
+
+
+def corner(v,s):
+    # Rear countertop corners meet at the centre of curvature.
+    pivot=-.3825
+    for y,h,r,c in [(0,.113,.6785,DARK),(.113,.848,.663,WOOD),
+                    (.199,.692,.6815,DARK),(.227,.634,.695,OAK),(.252,.587,.7025,WOOD),
+                    (.961,.055,.7495,DARK),(1.016,.016,.756,BRASS),(1.032,.043,.765,OAK)]:
+        part(pivot,y,pivot,r,h,r,c,'quarter')
+    def point(i,r):
+        a=i*math.pi/48
+        return (pivot+math.cos(a)*r,.172,pivot+math.sin(a)*r)
+    for i in range(24):
+        stem(point(i,.8295),point(i+1,.8295),.023,BRASS)
+    for i in (4,20):
+        stem(point(i,.662),point(i,.8295),.017,BRASS)
+
+
+asset('bar_corner','Bar counter · curved corner','furniture/desks',TAGS+'join curved corner quadrant',corner)
+asset('pool_table_large','Pool table','equipment/games',TAGS+'large billiards snooker balls',large_pool,states=('Ready','Clear'))

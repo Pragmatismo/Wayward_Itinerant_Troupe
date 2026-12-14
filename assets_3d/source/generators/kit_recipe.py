@@ -31,6 +31,8 @@ def thumbnail(recipe):
                 arch=math.sin(math.pi*t)
                 rings.append([point(-.59*arch,t-.5,-.5*arch),point(-.82*arch,t-.5,0),
                               point(-.59*arch,t-.5,.5*arch)])
+        elif shape=='quarter':
+            rings=[[point(0,y,0)]+[point(math.cos(i*math.pi/48),y,math.sin(i*math.pi/48)) for i in range(25)] for y in [-.5,.5]]
         elif shape in ['box','padded']:
             rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
         else:

@@ -66,3 +66,32 @@ static func shelf_hit(wall:Dictionary,start:Vector3,ray:Vector3)->Variant:
 			var z:=offset.dot(front)
 			if x>=board.position.x and x<=board.end.x and z>=board.position.z and z<=board.end.z:nearest=t
 	return null if is_inf(nearest) else start+ray*nearest
+
+# Each straight is 2 m long with a .765 m worktop. Its back corner is the arc centre.
+static func bar_joint(doc:Dictionary,f:Dictionary,aim:Vector2)->bool:
+	var model:String=f.get("model","")
+	if model not in ["bar_corner","bar_counter"]:return false
+	var reach:=1.0+.765/2
+	var nearest:=.45
+	var joint:={}
+	for other in doc.features:
+		if other.id==f.id or other.get("model") not in ["bar_counter","bar_corner"]:continue
+		var yaw:float=other.get("rotation",0)
+		var origin:Vector2=Plan.points(other)[0]
+		var sockets:=[]
+		if other.model=="bar_corner":
+			if model=="bar_counter":sockets=[[Vector2(-reach,0),0],[Vector2(0,-reach),90]]
+		elif model=="bar_corner":
+			sockets=[[Vector2(reach,0),0],[Vector2(-reach,0),-90]]
+		else:
+			sockets=[[Vector2(reach,-reach),90],[Vector2(-reach,-reach),-90],[Vector2(2,0),0],[Vector2(-2,0),0]]
+		for socket in sockets:
+			var target:Vector2=origin+socket[0].rotated(-deg_to_rad(yaw))
+			if aim.distance_to(target)<nearest:
+				nearest=aim.distance_to(target)
+				joint={"point":target,"yaw":yaw+socket[1],"base":other.get("elevation",0)}
+	if joint.is_empty():return false
+	f.points=Plan.point_array([joint.point])
+	f.elevation=joint.base
+	Cat.set_rotation(f,joint.yaw)
+	return true

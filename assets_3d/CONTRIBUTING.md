@@ -94,3 +94,5 @@ python3 assets_3d/tools/build.py --sync
 godot --headless --path assets_3d/map_editor --import
 godot --headless --path assets_3d/map_editor --script res://tests/bar.gd
 ```
+
+Run `python3 assets_3d/source/generators/picture_frame.py` with Pillow to rebuild the five frame variants and two original travel prints. These and the new bar pieces are original work for reuse, modification and distribution in Wayward and forks. The bar generator uses the quarter sector primitive with its pivot at the back joint. Keep the 2 m counter length and 765 mm worktop depth in sync with the editor placement sockets. Run the bar checks above after syncing. Imported frame photos belong only to individual maps.

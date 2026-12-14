@@ -36,6 +36,7 @@ func rebuild():
 		stage.remove_child(scene)
 		scene.free()
 	scene=Preview.new()
+	scene.photos=board.photos
 	scene.process_mode=Node.PROCESS_MODE_DISABLED
 	stage.add_child(scene)
 	var doc=board.doc.duplicate(false)

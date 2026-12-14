@@ -321,6 +321,7 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	elif library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
 		fixture.mesh=library.mesh(fitting_appearance(it))
+		if scene=="picture_frame" and it.has("photo"):view.photos.apply(fixture,it.photo)
 		node=fixture
 	else:node=load("res://wall_kit/"+scene+".tscn").instantiate()
 	node.transform=fitting_transform(f,it)
