@@ -80,6 +80,10 @@ static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
 	if doc.get("lighting","Daylight") not in LIGHTING:return false
+	var photos=doc.get("photos",{})
+	if not photos is Dictionary:return false
+	for key in photos:
+		if not photos[key] is String or photos[key].length()>800000 or photos[key].sha256_text()!=key:return false
 	if not doc.get("floor_tiles") is Dictionary: return false
 	for key in doc.floor_tiles:
 		if not key is String or not doc.floor_tiles[key] is String: return false
@@ -138,6 +142,7 @@ static func valid(doc: Variant) -> bool:
 			for it in f.inserts:
 				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
 				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false
+				if it.has("photo") and (it.asset!="Picture frame" or not photos.has(it.photo)):return false
 				if not it.get("flip") is bool or not it.get("open") is bool:return false
 				if not it.get("reverse_swing",false) is bool:return false
 				for field in ["variant","state"]:

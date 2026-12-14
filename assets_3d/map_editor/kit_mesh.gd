@@ -49,6 +49,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				if part[0]=="floor_print":
 					dims=Vector3(dims.x,dims.z,1)
 					pitch=-PI/2
+			"quarter":shape=quarter()
 			"padded":
 				shape=cushion(dims)
 				dims=Vector3.ONE
@@ -156,3 +157,26 @@ static func textile(flat:bool)->Mesh:
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
+
+# Closed 90-degree sector centred on the rear joint. +X and +Z are its two seams.
+static func quarter()->ArrayMesh:
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bottom:=Vector3.DOWN*.5
+	var top:=Vector3.UP*.5
+	for i in 24:
+		var a:=Vector3(cos(i*PI/48),0,sin(i*PI/48))
+		var b:=Vector3(cos((i+1)*PI/48),0,sin((i+1)*PI/48))
+		for v in [top,top+a,top+b,bottom,bottom+b,bottom+a]:
+			st.set_normal(Vector3.UP if v.y>0 else Vector3.DOWN)
+			st.add_vertex(v)
+		for v in [bottom+a,bottom+b,top+b,bottom+a,top+b,top+a]:
+			st.set_normal(Vector3(v.x,0,v.z))
+			st.add_vertex(v)
+	for side in [Vector3.RIGHT,Vector3.BACK]:
+		var d:Vector3=side
+		st.set_normal(Vector3.FORWARD if d==Vector3.RIGHT else Vector3.LEFT)
+		var verts:=[bottom,bottom+d,top+d,bottom,top+d,top]
+		if d==Vector3.BACK:verts.reverse()
+		for v in verts:st.add_vertex(v)
+	return st.commit()

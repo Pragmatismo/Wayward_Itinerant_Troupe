@@ -458,14 +458,17 @@ func pick_style(i: int):
 func start_doc(doc: Dictionary, new_path: String):
 	board.cancel()
 	Plan.normalize_positions(doc)
-	board.doc=doc
+	board.photos=preload("res://photos.gd").new()
+	board.photos.images=doc.get("photos",{})
+	board.doc=doc.duplicate(false)
+	board.doc.erase("photos")
 	board.pointer_wall=""
 	board.pointer_height=-1.0
 	board.site_cache.clear()
 	board.active=""
 	board.fitting_id=""
 	path=new_path
-	last=JSON.stringify(doc)
+	last=JSON.stringify(board.doc)
 	saved=last
 	previous.clear()
 	future.clear()
@@ -680,7 +683,9 @@ func wall_fittings(f:Dictionary):
 		button(property_box,"Move position",begin_position.bind(f,it))
 
 		var spec:Dictionary=Cat.entries.get(Walls.ITEMS[it.asset][0],{})
-		if spec.has("variants"):
+		if it.asset=="Picture frame":
+			picture_controls(it,spec)
+		elif spec.has("variants"):
 			var look:=Walls.fitting_appearance(it).split("|")
 			if look[1]!="Default":label(property_box,look[1],12)
 			var states:Array=spec.variants[look[1]].keys()
@@ -703,6 +708,57 @@ func wall_fittings(f:Dictionary):
 					refresh())
 	if fitting_buttons.has(board.fitting_id):
 		reveal_fitting.call_deferred(board.fitting_id)
+
+func picture_controls(it:Dictionary,spec:Dictionary):
+	var look:=Walls.fitting_appearance(it).split("|")
+	var styles:Array=spec.variants.keys()
+	var style:=option(property_box,styles,styles.find(look[1]))
+	style.item_selected.connect(func(i):
+		it.variant=styles[i]
+		board.fitting_id=it.id
+		changed()
+		refresh())
+	var prints:Array=spec.variants[look[1]].keys()
+	var index:=prints.find(look[2])
+	var thumb:=TextureRect.new()
+	thumb.custom_minimum_size=Vector2(144,96)
+	thumb.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	property_box.add_child(thumb)
+	if it.has("photo"):
+		index=prints.size()
+		prints.append("Imported photo")
+		thumb.texture=board.photos.texture(it.photo)
+	else:thumb.texture=Cat.kit_texture(look[0],look[1],look[2])
+	var art:=option(property_box,prints,index)
+	art.item_selected.connect(func(i):
+		if i>=spec.variants[look[1]].size():return
+		it.erase("photo")
+		it.state=prints[i]
+		board.fitting_id=it.id
+		changed()
+		refresh())
+	button(property_box,"Import photo…",func():
+		select_fitting(it.id)
+		action="photo"
+		dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+		dialog.filters=PackedStringArray(["*.jpg,*.jpeg,*.png,*.webp ; Pictures"])
+		dialog.title="Import picture into map"
+		dialog.current_file=""
+		dialog.popup_centered_ratio(.75))
+
+func import_picture(target:String):
+	for it in board.item().get("inserts",[]):
+		if it.id!=board.fitting_id or it.asset!="Picture frame":continue
+		var key:String=board.photos.import_file(target)
+		if key.is_empty():
+			notice("Could not read the picture. Choose a JPEG, PNG or WebP file.")
+			return
+		it.photo=key
+		changed()
+		refresh()
+		notice("Photo added to this map.")
+		return
 
 func reveal_fitting(id:String):
 	if board.fitting_id==id and fitting_buttons.has(id):scroll.ensure_control_visible(fitting_buttons[id])
@@ -840,6 +896,7 @@ func show_file(which: String):
 
 func file_chosen(target: String):
 	match action:
+		"photo": import_picture(target)
 		"open": load_map(target)
 		"save": write_map(target if target.get_extension().to_lower()=="map" else target+".map")
 		"export":
@@ -878,7 +935,10 @@ func write_file(target: String, content: String) -> bool:
 
 func write_map(target: String):
 	Plan.normalize_positions(board.doc)
-	if write_file(target,JSON.stringify(board.doc,"  ")+"\n"):
+	var data:Dictionary=board.doc.duplicate(false)
+	var images:Dictionary=board.photos.used(data)
+	if not images.is_empty():data.photos=images
+	if write_file(target,JSON.stringify(data,"  ")+"\n"):
 		path=target
 		saved=last
 		update_title()
@@ -887,6 +947,7 @@ func write_map(target: String):
 func open_preview():
 	board.cancel()
 	preview=Preview.new()
+	preview.photos=board.photos
 	add_child(preview)
 	var focus: Vector2=board.centre
 	var f := board.item()

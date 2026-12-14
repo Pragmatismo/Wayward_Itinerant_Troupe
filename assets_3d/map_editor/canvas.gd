@@ -7,6 +7,7 @@ signal edited
 signal message(text: String)
 signal position_changed(at: Vector2)
 var doc := Plan.blank()
+var photos:=preload("res://photos.gd").new()
 var active := ""
 var fitting_id:=""
 var fitting_preview:Dictionary={}
@@ -123,6 +124,7 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 	selected.emit()
 
 func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
+	if edge_snap and pointer!=null and not Input.is_key_pressed(KEY_ALT) and Placement.bar_joint(doc,f,pointer):return
 	var location:=snapped
 	var elevation:=Placement.support(doc,f,snapped,support_ceiling)
 	if step<=0 and pointer!=null and not pointer.is_equal_approx(snapped):
