@@ -5,7 +5,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	for part in parts:
 		var colour:String=part[1]
 		var roughness:float=part[9] if part.size()>9 else .72
-		var printed:bool=part[0] in ["print","floor_print","lettering","neon","net"]
+		var printed:bool=part[0] in ["print","floor_print","lettering","neon","net","fabric","jersey","printed_ball"]
 		var batch_key:=colour+str(roughness)+(str(part[0]) if printed else "")
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
@@ -14,7 +14,11 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			mat.albedo_color=Color(colour)
 			mat.roughness=roughness
 			if printed:mat.albedo_texture=texture
-			if part[0] in ["lettering","neon","net"]:
+			if part[0] in ["fabric","jersey"]:
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				mat.alpha_scissor_threshold=.45
+				mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+			elif part[0] in ["lettering","neon","net"]:
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 				if part[0]=="neon":
@@ -58,9 +62,14 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				shape=cylinder
 			"leaf":
 				shape=leaf_blade()
-			"ball":
+			"fabric","jersey":
+				shape=textile(part[0]=="fabric")
+				if part[0]=="fabric":
+					dims=Vector3(dims.x,dims.z,dims.y)
+					pitch=-PI/2
+			"ball","printed_ball":
 				var sphere:=SphereMesh.new()
-				sphere.radial_segments=16
+				sphere.radial_segments=24 if part[0]=="printed_ball" else 16
 				sphere.rings=6
 				shape=sphere
 			_:
@@ -122,3 +131,28 @@ static func leaf_blade()->ArrayMesh:
 	tool.generate_normals()
 	blade=tool.commit()
 	return blade
+
+# A cutout textile with shallow creases. Local Z is the full fold depth.
+static func textile(flat:bool)->Mesh:
+	var sheet:=QuadMesh.new()
+	sheet.subdivide_width=24
+	sheet.subdivide_depth=16
+	var arrays:=sheet.get_mesh_arrays()
+	var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+	for i in points.size():
+		var p:=points[i]
+		var phase:=p.x*38.+sin(p.y*8.)*.8
+		p.z=.30*sin(phase)+.19*cos(phase*1.8+p.y*5.)
+		var slope:=.30*cos(phase)-.342*sin(phase*1.8+p.y*5.)
+		var gradient:=Vector2(38.*slope,6.4*cos(p.y*8.)*slope-.95*sin(phase*1.8+p.y*5.))
+		if flat:
+			gradient*=2.*signf(p.z)
+			p.z=absf(p.z)*2.-.5
+		normals[i]=Vector3(-gradient.x,-gradient.y,1).normalized()
+		points[i]=p
+	arrays[Mesh.ARRAY_VERTEX]=points
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
