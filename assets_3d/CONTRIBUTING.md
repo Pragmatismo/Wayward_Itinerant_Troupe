@@ -81,3 +81,16 @@ Run `python3 assets_3d/source/generators/gift_shop.py` and `python3 assets_3d/so
 ### Washrooms
 
 Run `python3 assets_3d/source/generators/washroom.py` with Pillow and DejaVu Sans Bold. Kit parts can append pitch in degrees after roughness and tilt for sloping panels and prints. Edit cubicle fittings in the canonical wall kit, run the sync and import steps, then run `godot --headless --path assets_3d/map_editor --script res://tests/washroom.gd`. The models, icon and sign artwork are original work for reuse, modification and distribution in Wayward and forks.
+
+### Bar and signed toilet doors
+
+Run the following from the repository root with Pillow and DejaVu Sans Bold installed. The original cabinet graphics, signage and models can be reused, modified and distributed in Wayward and forks. The bar optics also need their mounting dimensions in the canonical wall catalogue.
+
+```sh
+python3 assets_3d/source/generators/bar.py
+python3 assets_3d/source/generators/arcade.py
+python3 assets_3d/source/generators/hotel_doors.py
+python3 assets_3d/tools/build.py --sync
+godot --headless --path assets_3d/map_editor --import
+godot --headless --path assets_3d/map_editor --script res://tests/bar.gd
+```
