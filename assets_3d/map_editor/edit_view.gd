@@ -231,6 +231,12 @@ func _draw():
 		for p in board.draft:line.append(project(p))
 		line.append(project(board.cursor))
 		draw_polyline(line,Color("#ffd289"),2,true)
+	if board.stamping():
+		var rect:Rect2=board.stamp_rect(board.floor_pointer)
+		var axis:=Vector2.RIGHT if board.floor_turns%2==0 else Vector2.DOWN
+		var extent:=axis*rect.size*.5
+		ring(board.rect_corners(rect),.02,Color("#fff0bf"))
+		draw_line(project(rect.get_center()-extent),project(rect.get_center()+extent),Color("#fff0bf"),2)
 	var cut=board.FloorCut.new(board.doc,board.floor_origin) if board.trim_walls and board.floor_stroke else null
 	for key in board.pending_tiles:
 		var p:=Vector2(Plan.cell_at(key))

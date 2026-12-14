@@ -30,7 +30,9 @@ var model_card:=preload("res://model_card.gd").new()
 const Walls=Plan.Walls
 var wall_tabs:=VBoxContainer.new()
 var hook_state:=CheckButton.new()
+var boundary_style:=OptionButton.new()
 var wall_brush:=VBoxContainer.new()
+var stamp_button:=CheckBox.new()
 var trim_button:=CheckBox.new()
 var paint_tools:=HBoxContainer.new()
 var turn_button:=Button.new()
@@ -184,12 +186,25 @@ func _ready():
 	wall_tabs.add_child(hook_state)
 	hook_state.text="Start with clothes"
 	hook_state.toggled.connect(func(on):board.hook_occupied=on)
+	wall_tabs.add_child(boundary_style)
+	boundary_style.item_selected.connect(func(i):
+		board.boundary_styles[Walls.Boundaries.family(board.wall_id)]=boundary_style.get_item_text(i))
 	wall_tabs.add_child(wall_brush)
 	var scope:=option(wall_brush,["Paint metre block","Paint whole wall"],0)
 	scope.item_selected.connect(func(i):board.whole_wall=i==1)
 	var faces:=option(wall_brush,["Clicked face","Both faces","A","B"],0)
 	faces.item_selected.connect(func(i):board.paint_side=faces.get_item_text(i))
 	side.add_child(paint_tools)
+	var sizes:=OptionButton.new()
+	side.add_child(stamp_button)
+	stamp_button.text="Full court · 11 × 24 m"
+	stamp_button.tooltip_text="Click the net centre to replace the outlined floor. R turns the court."
+	stamp_button.toggled.connect(func(on):
+		board.use_stamp=on
+		trim_button.disabled=on
+		sizes.disabled=on or board.brush in ["Fill","Rotate"]
+		board.queue_redraw()
+		edit_view.queue_redraw())
 	side.add_child(trim_button)
 	trim_button.text="Trim to walls"
 	trim_button.tooltip_text="Start painting on the side to keep. Walls stop the stroke at their centre lines."
@@ -198,7 +213,6 @@ func _ready():
 	for mode in ["Brush","Line","Fill","Rotate"]:brush.add_item(mode)
 	paint_tools.add_child(brush)
 
-	var sizes:=OptionButton.new()
 	for size_m in [1,3,5]:sizes.add_item("%d × %d"%[size_m,size_m],size_m)
 	paint_tools.add_child(sizes)
 	sizes.item_selected.connect(func(i):board.brush_size=sizes.get_item_id(i))
@@ -341,6 +355,8 @@ func rotate_floor():
 	edit_view.queue_redraw()
 
 func update_floor_button():
+	stamp_button.visible=tab=="Floor" and board.brush=="Brush" and Cat.entries.get(board.floor_id,{}).has("stamp")
+	if not stamp_button.visible:stamp_button.button_pressed=false
 	turn_button.disabled=board.floor_id=="erase" or board.brush=="Rotate"
 	turn_button.text="↻ %d°"%(90*board.floor_turns)
 	turn_button.icon=null
@@ -354,7 +370,17 @@ func update_floor_button():
 		for i in board.floor_turns:image.rotate_90(CLOCKWISE)
 		turn_button.icon=ImageTexture.create_from_image(image)
 
+func update_boundary_style():
+	var family:=Walls.Boundaries.family(board.wall_id)
+	boundary_style.visible=board.wall_mode=="Build" and family!=""
+	if not boundary_style.visible:return
+	boundary_style.clear()
+	var choices:Array=Walls.Catalog.FINISHES[family]
+	for style in choices:boundary_style.add_item(style)
+	boundary_style.select(choices.find(board.boundary_styles[family]))
+
 func update_palette():
+	update_boundary_style()
 	hook_state.visible=false
 	wall_tabs.visible=tab=="Wall"
 	wall_brush.visible=board.wall_mode=="Finishes"
@@ -365,6 +391,9 @@ func update_palette():
 	paint_tools.visible=tab=="Floor"
 	trim_button.visible=paint_tools.visible
 	if tab=="Floor":update_floor_button()
+	else:
+		stamp_button.visible=false
+		stamp_button.button_pressed=false
 	browser.wall_only=tab=="Wall" and board.wall_mode=="Wall items"
 	browser.visible=tab=="Object library" or browser.wall_only
 	browser.mounts.visible=not browser.wall_only
@@ -400,6 +429,8 @@ func update_palette():
 			swatch.height=16
 			var grad:=Gradient.new()
 			var colour:=Color(Walls.STYLES[id][0]) if Walls.STYLES.has(id) else Cat.tint(id)
+			var family:=Walls.Boundaries.family(id)
+			if family!="":colour=Color(Walls.Catalog.COLOURS[board.boundary_styles[family]])
 			grad.colors=PackedColorArray([colour.lightened(.08),colour.darkened(.16)])
 			swatch.gradient=grad
 			icon=swatch
@@ -414,6 +445,7 @@ func pick_style(i: int):
 	match tab:
 		"Wall":
 			board.wall_id=id
+			update_boundary_style()
 			hook_state.visible=id=="Coat hooks"
 		"Floor":
 			board.floor_id=id
@@ -505,6 +537,7 @@ func refresh():
 		else:label(property_box,"Select a feature to edit it.")
 		return
 	for key in ["name","width","depth","height","elevation","target_map","target_point","notes"]:
+		if f.get("boundary")=="Chain-link" and key=="width":continue
 		if not f.has(key) or (f.has("model") and key in ["width","depth","height"]): continue
 		var title: String={"asset":"Requested asset","target_map":"Destination map","target_point":"Destination point"}.get(key,key.capitalize())
 		if key in ["width","depth","height","elevation"]: title+=" (m)"
@@ -567,6 +600,13 @@ func refresh():
 					refresh())
 	if f.kind=="Wall":
 		label(property_box,"Length   %.2f m"%pts[0].distance_to(pts[1]))
+		if f.has("boundary"):
+			label(property_box,f.boundary+" finish")
+			var choices:Array=Walls.Catalog.FINISHES[f.boundary]
+			var finish:=option(property_box,choices,choices.find(f.finish))
+			finish.item_selected.connect(func(i):
+				f.finish=choices[i]
+				changed())
 		wall_fittings(f)
 	var vertex_row := HBoxContainer.new()
 	property_box.add_child(vertex_row)

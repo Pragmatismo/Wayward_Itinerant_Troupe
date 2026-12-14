@@ -41,7 +41,7 @@ static func legacy_tint(spec: Dictionary) -> String:
 	return "b7aa93"
 
 static func options(placement: String) -> Array:
-	var result := entries.keys().filter(func(k):return entries[k].placement==placement)
+	var result := entries.keys().filter(func(k):return entries[k].placement==placement and not entries[k].get("stamp_only",false))
 	result.sort_custom(func(a,b):
 		var a_staff:bool=entries[a].has("family")
 		if a_staff!=entries[b].has("family"): return a_staff

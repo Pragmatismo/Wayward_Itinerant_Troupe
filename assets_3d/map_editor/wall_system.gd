@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog=preload("res://wall_kit/catalog.gd")
+const Boundaries=preload("res://wall_kit/boundaries.gd")
 const HEIGHTS=Catalog.HEIGHTS
 const STYLES=Catalog.STYLES
 const ITEMS=Catalog.ITEMS
@@ -13,9 +14,12 @@ static func init_wall(f:Dictionary):
 	f.faces={"A":{"base":"Unfinished","blocks":{}},"B":{"base":"Unfinished","blocks":{}}}
 	f.inserts=[]
 static func finish(f:Dictionary,side:String,u:float)->String:
+	if f.has("boundary"):return f.finish
 	return f.faces[side].blocks.get(str(floori(maxf(0,u))),f.faces[side].base)
 static func material(style:String,is_face:bool)->Material:
 	var key:=style+str(is_face)
+	if not materials.has(key) and style in Catalog.FINISHES.Hedge:
+		materials[key]=Boundaries.hedge(style,is_face)
 	if not materials.has(key):
 		var m:=ShaderMaterial.new()
 		m.shader=shader
@@ -100,6 +104,11 @@ static func fitting_appearance(it:Dictionary)->String:
 		"model":model,"variant":it.get("variant",""),"state":it.get("state","")})
 
 static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
+	if f.get("boundary")=="Hedge":return "Hedges cannot take fittings"
+	if f.get("boundary")=="Chain-link":
+		if it.asset!="Chain-link gate":return "Use a chain-link gate on fencing"
+		if f.height<2.1 or it.y!=0:return "The gate needs a fence at least 2.1 m tall and a base of zero"
+	elif it.asset=="Chain-link gate":return "Place the gate on a chain-link fence"
 	var spec:Array=dimensions(it)
 	var left:float=it.u-spec[1]/2
 	var right:float=it.u+spec[1]/2
@@ -192,7 +201,11 @@ static func render(view,f:Dictionary,features:Array):
 	var p:=pts(f)
 	var dir:=p[0].direction_to(p[1])
 	var length:=p[0].distance_to(p[1])
-	var neighbors:=joints(f,features)
+	if f.get("boundary")=="Chain-link":
+		Boundaries.fence(view,f,p)
+		return
+	if f.get("boundary")=="Hedge":Boundaries.foliage(view,f,p)
+	var neighbors:=joints(f,features).filter(func(j):return j[0].get("boundary")!="Chain-link")
 	var xs:=[0.,length]
 	var ys:=[0.,f.height]
 	for side in ["A","B"]:

@@ -81,7 +81,9 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 						elif Cat.entries.get(f.model,{}).has("variants"):
 							var body:=StaticBody3D.new()
 							var collider:=CollisionShape3D.new()
-							collider.shape=model.create_trimesh_shape()
+							var shape:=model.create_trimesh_shape()
+							if f.model=="tennis_net":shape.backface_collision=true
+							collider.shape=shape
 							body.add_child(collider)
 							body.position=at
 							body.rotation.y=deg_to_rad(f.get("rotation",0))
