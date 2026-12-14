@@ -11,6 +11,15 @@ static func make(doc: Dictionary, map_name: String) -> String:
 	var coverage:={}
 	for key in doc.floor_tiles:
 		var cell:=Plan.cell_at(key)
+		if doc.get("floor_parts",{}).has(key):
+			for part in doc.floor_parts[key]:
+				if part.id=="":continue
+				var poly:=Plan.points(part)
+				var xy:=PackedStringArray()
+				for v in poly:xy.append("%f,%f"%[cell.x+v.x,cell.y+v.y])
+				out+="<polygon points='%s' fill='#%s'/>"%[" ".join(xy),Cat.tint(part.id).to_html(false)]
+				coverage[part.id]=coverage.get(part.id,0.0)+Plan.area(poly)
+			continue
 		var id:String=doc.floor_tiles[key]
 		out+="<rect x='%d' y='%d' width='1' height='1' fill='#%s'/>"%[cell.x,cell.y,Cat.tint(id).to_html(false)]
 		coverage[id]=coverage.get(id,0)+1
@@ -65,7 +74,7 @@ static func make(doc: Dictionary, map_name: String) -> String:
 	out+=labels+"</svg><p>Plan width %.2f m · depth %.2f m</p><table><tr><th>Key</th><th>Name</th><th>Type</th><th>Dimensions / destination</th><th>Design notes</th></tr>"%[bounds.size.x,bounds.size.y]+rows+"</table>"
 	if not coverage.is_empty():
 		out+="<h2>Floor coverage</h2><ul>"
-		for id in coverage:out+="<li>%s · %d m²</li>"%[str(Cat.entries.get(id,{}).get("title",id)).xml_escape(),coverage[id]]
+		for id in coverage:out+="<li>%s · %.2f m²</li>"%[str(Cat.entries.get(id,{}).get("title",id)).xml_escape(),coverage[id]]
 		out+="</ul>"
 	if not requirements.is_empty():
 		out+="<h2>Requested assets · awaiting replacement</h2><ul>"

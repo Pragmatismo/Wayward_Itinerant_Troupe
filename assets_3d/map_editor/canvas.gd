@@ -16,6 +16,9 @@ var centre := Vector2.ZERO
 var zoom := 32.0
 var cursor := Vector2.ZERO
 var draft := PackedVector2Array()
+const FloorCut=preload("res://floor_cut.gd")
+var trim_walls:=false
+var floor_origin:=Vector2.ZERO
 var floor_stroke := false
 var floor_start := Vector2i.ZERO
 var last_cell := Vector2i.ZERO
@@ -233,7 +236,8 @@ func _gui_input(e):
 			return
 		if e.button_index==MOUSE_BUTTON_LEFT and floor_stroke:
 			floor_stroke=false
-			Paint.apply_tiles(doc,pending_tiles,floor_id,floor_turns)
+			if trim_walls:FloorCut.new(doc,floor_origin).apply(pending_tiles,brush,floor_id,floor_turns)
+			else:Paint.apply_tiles(doc,pending_tiles,floor_id,floor_turns)
 			pending_tiles={}
 			edited.emit()
 			queue_redraw()
@@ -267,7 +271,13 @@ func _gui_input(e):
 				"Floor":
 					floor_start=Vector2i(raw.floor())
 					last_cell=floor_start
-					if brush=="Rotate":
+					floor_origin=raw
+					if trim_walls and brush in ["Fill","Rotate"]:
+						if FloorCut.new(doc,raw).apply({},brush,floor_id,floor_turns):
+							edited.emit()
+							queue_redraw()
+						elif brush=="Fill":message.emit("Fill needs an enclosed area or a connected painted surface.")
+					elif brush=="Rotate":
 						var key:=Plan.cell_key(floor_start)
 						if doc.floor_tiles.has(key):
 							var turns:=int(doc.get("floor_turns",{}).get(key,0))
@@ -496,6 +506,21 @@ func tile(key: String,id: String,low: Vector2,high: Vector2):
 	var p:=Vector2(Plan.cell_at(key))
 	if p.x<low.x-1 or p.y<low.y-1 or p.x>high.x or p.y>high.y:return
 	var r:=Rect2(screen(p),Vector2.ONE*zoom)
+	if not pending_tiles.has(key) and doc.get("floor_parts",{}).has(key):
+		for part in doc.floor_parts[key]:
+			if part.id=="":continue
+			var poly:=Plan.points(part)
+			var uv:=PackedVector2Array()
+			for i in poly.size():
+				uv.append((poly[i]-Vector2.ONE*.5).rotated(-part.turn*PI/2)+Vector2.ONE*.5)
+				poly[i]=r.position+poly[i]*zoom
+			if detail==0:
+				poly.append(poly[0])
+				draw_polyline(poly,Color("#506069"))
+			else:
+				var tex:=Cat.tile_texture(part.id)
+				draw_colored_polygon(poly,Color.WHITE if tex else Cat.tint(part.id),uv,tex)
+		return
 	var texture:=Cat.tile_texture(id)
 	if detail==0:draw_rect(r,Color("#506069"),false,1)
 	elif texture:

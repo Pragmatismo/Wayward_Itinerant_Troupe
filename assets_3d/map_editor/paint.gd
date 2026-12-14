@@ -61,6 +61,9 @@ static func flood(doc: Dictionary,start: Vector2i) -> Dictionary:
 static func apply_tiles(doc:Dictionary,cells:Dictionary,material:String,turns:=0):
 	var angles:Dictionary=doc.get("floor_turns",{})
 	for key in cells:
+		if doc.has("floor_parts"):
+			doc.floor_parts.erase(key)
+			if doc.floor_parts.is_empty():doc.erase("floor_parts")
 		if material=="erase":
 			doc.floor_tiles.erase(key)
 			angles.erase(key)
