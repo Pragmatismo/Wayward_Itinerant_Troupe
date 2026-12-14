@@ -124,6 +124,8 @@ static func valid(doc: Variant) -> bool:
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
 		if f.kind=="Wall":
+			if not f.get("cubicle",false) is bool:return false
+			if f.get("cubicle",false) and (f.has("boundary") or not number(f.get("height")) or f.height<=.14):return false
 			if f.has("boundary"):
 				if not f.boundary is String or not Walls.Catalog.FINISHES.has(f.boundary):return false
 				if f.get("finish") not in Walls.Catalog.FINISHES[f.boundary]:return false
@@ -141,6 +143,7 @@ static func valid(doc: Variant) -> bool:
 				for field in ["variant","state"]:
 					if it.has(field) and not it[field] is String:return false
 				if (f.has("boundary") or it.asset=="Chain-link gate") and (it.asset!="Chain-link gate" or f.get("boundary")!="Chain-link"):return false
+				if it.asset=="Cubicle door" and not f.get("cubicle",false):return false
 				ids[it.id]=true
 		var p := points(f)
 		if f.kind in ["Region","Floor"]:

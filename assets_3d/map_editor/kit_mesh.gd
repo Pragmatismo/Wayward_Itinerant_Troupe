@@ -40,7 +40,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var shape:Mesh
 		var dims:=Vector3(part[5],part[6],part[7])
 		var tilt:float=deg_to_rad(part[10]) if part.size()>10 else 0.0
-		var pitch:=0.0
+		var pitch:=deg_to_rad(part[11]) if part.size()>11 else 0.0
 		match part[0]:
 			"floor_print","print","lettering","neon","net":
 				var quad:=QuadMesh.new()

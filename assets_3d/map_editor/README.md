@@ -90,3 +90,7 @@ Search `#reception` for fixtures and luggage. The wall key rack comes in 18-key 
 * Use **Wall → Doors → Chain-link gate** on a fence at least 2.1 m high. Leave 1.32 m clear between junctions. The gate inherits the fence finish. Use the door controls for hinge and swing, and Space in Walk mode.
 * For a whole court, select **Floor → Brush → Tennis · Grass · Plain** or **Tennis · Clay · Plain**. Enable **Full court**, press **R** to turn the outline and click at the net centre. This replaces the full 11 × 24 m rectangle in one undoable stroke, ignoring wall trimming. Paint additional plain tiles beyond the markings to allow room to run and space for the posts. Individual straight, corner and T markings are also available.
 * Search **#tennis** in Object library. Place the net at the centre coordinates shown after painting, using 0.5 m snap. It spans X by default. Rotate it 90° for a sideways court. The score display is decorative. The ball basket has full and empty states.
+
+### Public washrooms
+
+Choose **Wall → Build → Cubicle divider** for a 40 mm laminate panel with 140 mm floor clearance. Use **Wall → Doors → Cubicle door** for a 900 mm opening. For adjoining metre-wide stalls, use 0.5 m snap and click the centre of each bay. Hinge and swing controls work as for other doors. The panel accepts wall finishes and mounted fittings. Search **#washroom** in the object library for the fixtures and freestanding warning sign, or **#laundry** for the washing machine.

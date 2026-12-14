@@ -123,3 +123,52 @@ static func foliage(view,f:Dictionary,p:PackedVector2Array):
 	var node:=MultiMeshInstance3D.new()
 	node.multimesh=batch
 	view.add_child(node)
+
+static func laminate(hex:String)->StandardMaterial3D:
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color(hex)
+	return mat
+
+# Metal shoes support the raised panels without obstructing the door opening.
+static func cubicle_supports(view,f:Dictionary,p:PackedVector2Array):
+	var root:=Node3D.new()
+	root.position=Vector3(p[0].x,0,p[0].y)
+	root.rotation.y=-p[0].direction_to(p[1]).angle()
+	view.add_child(root)
+	var steel:=laminate("a3aba8")
+	var length:=p[0].distance_to(p[1])
+	bar(root,steel,length/2,f.height-.014,length,.029,f.width+.012)
+	var count:=maxi(1,ceili(length/1.4))
+	var positions:=[length*.5] if length<.22 else []
+	if positions.is_empty():
+		for i in range(count+1):positions.append(lerpf(.075,length-.075,float(i)/count))
+	for it in f.inserts:
+		if it.asset!="Cubicle door":continue
+		var half:float=Kit.ITEMS[it.asset][1]*.5
+		for i in range(positions.size()-1,-1,-1):
+			if absf(positions[i]-it.u)<half+.11:positions.remove_at(i)
+		for side in [-1,1]:positions.append(it.u+side*(half-.026))
+	for x in positions:
+		bar(root,steel,x,.074,.032,.148,.032)
+		bar(root,steel,x,.008,.068,.016,.068)
+
+static func cubicle_door()->Node3D:
+	var frame:=Node3D.new()
+	var dim:Array=Kit.ITEMS["Cubicle door"]
+	var w:float=dim[1]-.118
+	var h:float=dim[2]
+	var trim:=laminate("344e54")
+	var steel:=laminate("b9c5c4")
+	for side in [-1,1]:
+		bar(frame,trim,side*(dim[1]/2-.025),h/2,.05,h,.224)
+	bar(frame,trim,0,h-.028,dim[1],.056,.228)
+	var leaf:=Node3D.new()
+	leaf.name="Leaf"
+	leaf.position.x=-w/2
+	frame.add_child(leaf)
+	bar(leaf,laminate("418580"),w/2,h/2-.030,w,h-.073,.034)
+	for y in [.27,h-.31]:bar(leaf,steel,.005,y,.039,.112,.058)
+	bar(leaf,steel,w-.078,.91,.071,.126,.049)
+	bar(leaf,trim,w-.078,.91,.044,.045,.079)
+	bar(leaf,laminate("e7bd61"),w-.078,.91,.016,.032,.081)
+	return frame
