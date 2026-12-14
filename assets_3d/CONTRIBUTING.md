@@ -73,3 +73,7 @@ Run `python3 assets_3d/source/generators/leisure.py` and `python3 assets_3d/sour
 Run `python3 assets_3d/source/generators/tennis.py` with Pillow, NumPy and DejaVu Sans Bold. A floor kit may include a rectangular `stamp` of [tile ID, clockwise quarter turns] pairs. Markings flagged `stamp_only` stay out of the manual palette. Keep their IDs stable because painted maps store ordinary tile references. Court dimensions follow [ITF Rules of Tennis, Rule 1](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf). All models, textures, illustrations and shaders are original work for modification, reuse and distribution in Wayward and forks.
 
 Edit the boundary definitions and shaders under `library/architecture/wall_kit`, then run the sync and import commands above. Run `godot --headless --path assets_3d/map_editor --script res://tests/sports.gd` to check court placement, boundary finishes, save/load and gate operation.
+
+### Gift shop and refreshments
+
+Run `python3 assets_3d/source/generators/gift_shop.py` and `python3 assets_3d/source/generators/refreshments.py` with Pillow and DejaVu Sans Bold. The meals reuse the existing dinner plate kit. The boxed metal shelves are variants in `kitchen.py`. The fabric and jersey primitives use a cutout PNG on a folded sheet, horizontal and vertical respectively. These are original models, designs and illustrations for modification, reuse and distribution in Wayward and forks.

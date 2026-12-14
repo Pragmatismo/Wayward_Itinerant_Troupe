@@ -46,7 +46,7 @@ def worktop(style,state):
 
 
 def rack(style,state):
-    width=1.25 if style=='Wide' else .75
+    width=1.25 if style.startswith('Wide') else .75
     feet(width,.51,1.865)
     for j in range(5):
         y=.134+.412*j
@@ -57,6 +57,21 @@ def rack(style,state):
             part(0,y,z,width,.047,.013,STEEL)
             part(0,y+.009,z*1.03,width-.12,.007,.006,DARK)
         part(0,y+.046,-.243,width,.05,.015,STEEL)
+        if style.endswith('boxes'):
+            count=3 if width>1 else 2
+            spacing=(width-.16)/count
+            for i in range(count):
+                x=(i-(count-1)/2)*spacing
+                h=.219+.041*((i+j)%4)
+                d=.36+.02*((i+2*j)%3)
+                base=y+.045
+                part(x,base,0,spacing-.016,h,d,['c5925b','ae7b4f','d3aa79'][(i+j)%3])
+                part(x,base+h,0,.048,.002,d,'dbb884')
+                part(x,base+h-.067,d/2,.048,.067,.002,'dbb884')
+                part(x-.039,base+.035,d/2,.123,.073,.003,CREAM)
+                for k in range(6):
+                    part(x-.083+k*.011,base+.047,d/2+.002,.004+.002*(k%2),.032,.002,DARK)
+                part(x+.058,base+.042,d/2,.043,.039,.002,[BLUE,RED,GREEN][j%3])
 
 
 def dial(x,y,z):
@@ -260,7 +275,7 @@ def tile_pattern():
 
 
 add('prep_bench','Stainless prep bench','furniture/tables','work surface freestanding steel',worktop,variants=('Standard','Long'))
-add('kitchen_rack','Metal shelving rack','furniture/storage','steel shelves pantry',rack,variants=('Wide','Narrow'))
+add('kitchen_rack','Metal shelving rack','furniture/storage','steel shelves pantry boxes shop stockroom storage',rack,variants=('Wide','Narrow','Wide with boxes','Narrow with boxes'))
 add('four_hob_range','Four-hob cooker',APPLIANCES,'industrial gas oven range stove',cooker)
 add('microwave','Microwave',APPLIANCES,'oven countertop',microwave)
 add('washup_sink','Dishwashing sink','architecture/plumbing','steel sink drainers tap',sink)
