@@ -102,3 +102,10 @@ Select **Wall / object edges** snapping. Place a **Bar counter**, then click jus
 **Pool table** is 2.74 m long. Existing tables retain their original dimensions as **Pool table, small**.
 
 Search for **Picture frame** under **Object library**. Choose a frame and print, then click a wall. Select the fitting to change its style, switch prints or choose **Import photo…**. JPEG, PNG and WebP files are fitted inside a 768 × 512 pixel mount without cropping. The map embeds a compressed JPEG for each distinct picture in use. Replacing the last copy with a built-in print removes it from the next save. The original files, paths and picture data are excluded from the design brief. Sharing a map shares its embedded pictures.
+
+### Patio, gardens and mini-golf
+
+- Choose **Wooden bar table → Rectangle for six** for three chairs down each long side. The **Picnic table with benches** has two finishes and three parasol states, **None**, **Up** and **Down**.
+- Choose the floor tiles marked **Patio** to paint staggered brick, sandstone or turquoise-inlay paving. In **Wall → Build**, choose **Picket fence · low** and select ivory or cedar. The 80 cm fence follows the drawn line, including diagonal runs.
+- **Resort tree** and **Flowering bush** each have five choices. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
+- Search **#golf** for the hire booth, sign, five hole layouts, putter and balls. Each lane is 6 m long and 1.9 m wide, with a 3.08 m overall width for the dogleg. Leave access around the edges. The striped flag identifies the far end. These models are scenic pieces. Gameplay, scoring and ball movement belong to the game.

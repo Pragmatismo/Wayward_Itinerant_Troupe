@@ -172,3 +172,22 @@ static func cubicle_door()->Node3D:
 	bar(leaf,trim,w-.078,.91,.044,.045,.079)
 	bar(leaf,laminate("e7bd61"),w-.078,.91,.016,.032,.081)
 	return frame
+
+# Reuse the one-metre modules, distributing any remainder evenly along the run.
+static func pickets(view,f:Dictionary,p:PackedVector2Array):
+	var length:=p[0].distance_to(p[1])
+	var count:=maxi(1,roundi(length))
+	var span:=length/count
+	var batch:=MultiMesh.new()
+	batch.transform_format=MultiMesh.TRANSFORM_3D
+	batch.mesh=preload("res://catalog.gd").mesh("fence_ivory" if f.finish=="Ivory pickets" else "fence_cedar")
+	batch.instance_count=count
+	var basis:=Basis.from_scale(Vector3(span,f.height,f.width/.2))
+	for i in count:
+		batch.set_instance_transform(i,Transform3D(basis,Vector3((i+.5)*span,0,0)))
+	var node:=MultiMeshInstance3D.new()
+	node.multimesh=batch
+	node.position=Vector3(p[0].x,0,p[0].y)
+	node.rotation.y=-p[0].direction_to(p[1]).angle()
+	view.add_child(node)
+	view.collision(Vector3(length,f.height,f.width),node.to_global(Vector3(length/2,f.height/2,0)),node.rotation.y)

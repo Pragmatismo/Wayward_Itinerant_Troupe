@@ -54,6 +54,25 @@ def chair(v,s):
 
 
 def table(v,s):
+    if v=='Rectangle for six':
+        for x in (-.807,.807):
+            for z in (-.344,.344):
+                pad(x,0,z,.086,.687,.086,WOOD)
+                part(x,.032,z,.088,.046,.088,BRASS)
+        for y,w,h,d,c in [(.64,1.82,.088,.82,WOOD),(.728,1.96,.009,.91,BRASS),(.737,1.98,.038,.93,OAK)]:
+            pad(0,y,0,w,h,d,c)
+        for side in SIDES:
+            part(0,.775,side*.419,1.89,.001,.008,WOOD)
+            part(side*.941,.775,0,.008,.001,.838,WOOD)
+            if s=='Bare':continue
+            for x in (-.636,0,.636):
+                first=len(parts)
+                chair(s,s)
+                for r in parts[first:]:
+                    r[2]=x+side*r[2]
+                    r[4]=side*(r[4]-.704)
+                    if side<0:r[8]+=180
+        return
     seats=2 if v=='Round for two' else 4
     disc(0,0,0,.501,.04,DARK)
     disc(0,.04,0,.461,.024,BRASS)
@@ -175,7 +194,7 @@ def cue(v,s):
 asset('bar_stool','Bar stool','furniture/seating',TAGS+'seat padded brass',stool,variants=tuple(FABRICS))
 asset('bar_chair','Cushioned bar chair','furniture/seating',TAGS+'wood comfortable upholstery seat',chair,variants=tuple(FABRICS))
 asset('bar_table','Wooden bar table','furniture/tables',TAGS+'wood chairs seating',table,
-      variants=('Round for two','Square for four'),states=('Claret','Peacock','Bare'))
+      variants=('Round for two','Square for four','Rectangle for six'),states=('Claret','Peacock','Bare'))
 asset('bar_counter','Bar counter','furniture/desks',TAGS+'beer pumps draft draught taps',counter,variants=('Beer pumps','Plain'))
 asset('bar_optics','Bar optics','equipment/bar',TAGS+'wall bottles spirits measures dispenser',optics,placement='wall')
 asset('pool_table','Pool table, small','equipment/games',TAGS+'billiards snooker balls',pool,states=('Ready','Clear'))

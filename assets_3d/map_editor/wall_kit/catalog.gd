@@ -2,10 +2,10 @@ extends RefCounted
 
 const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6,"Cubicle divider":2.10,
 	"Hedge · short":.5,"Hedge · medium":1.1,"Hedge · tall":2.2,
-	"Chain-link · low":1.2,"Chain-link · standard":2.1,"Chain-link · court":3.0}
+	"Chain-link · low":1.2,"Chain-link · standard":2.1,"Chain-link · court":3.0,"Picket fence · low":.8}
 const FINISHES={"Hedge":["Box hedge","Fresh green","Tropical","Flowering"],
-	"Chain-link":["Clean","Dirty","Black plastic coated"]}
-const COLOURS={"Box hedge":"376037","Fresh green":"7ca748","Tropical":"236448","Flowering":"488249",
+	"Chain-link":["Clean","Dirty","Black plastic coated"],"Picket fence":["Ivory pickets","Cedar pickets"]}
+const COLOURS={"Ivory pickets":"eee1bf","Cedar pickets":"af744d","Box hedge":"376037","Fresh green":"7ca748","Tropical":"236448","Flowering":"488249",
 	"Clean":"939fa4","Dirty":"977657","Black plastic coated":"262e32"}
 const STYLES={
 	"Cubicle laminate":["9dcac1","517f7a",0],

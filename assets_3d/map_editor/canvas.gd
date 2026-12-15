@@ -31,7 +31,7 @@ var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
 var hook_occupied:=false
-var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean"}
+var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean","Picket fence":"Ivory pickets"}
 var wall_mode := "Build"
 var wall_id := "Full"
 var whole_wall := false
@@ -601,7 +601,7 @@ func draw_wall(a:Vector2,b:Vector2):
 	if family!="":
 		f.boundary=family
 		f.name=wall_id
-		f.width=.68 if family=="Hedge" else .08
+		f.width={"Hedge":.68,"Chain-link":.08,"Picket fence":.2}[family]
 		f.finish=boundary_styles[family]
 	var reason:=Walls.layout_conflict(doc.features+[f],[f.id])
 	if reason!="":

@@ -37,9 +37,10 @@ def thumbnail(recipe):
             rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
         else:
             rings=[]
-            for level in (range(7) if shape=='ball' else [0,6]):
+            for level in (range(7) if shape in ('ball','crown') else [0,6]):
                 angle=math.pi*level/6
-                radius=.5*math.sin(angle) if shape=='ball' else .5
+                radius=.5*math.sin(angle) if shape in ('ball','crown') else .5
+                if shape=='cone' and level==6:radius=0
                 rings.append([point(radius*math.cos(i*math.tau/12),-.5*math.cos(angle),radius*math.sin(i*math.tau/12)) for i in range(12)])
         rgb=bytes.fromhex(c)
         def face(vertices,light):

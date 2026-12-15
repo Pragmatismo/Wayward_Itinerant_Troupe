@@ -108,7 +108,7 @@ static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
 		if it.asset!="Cubicle door" and it.asset not in GROUPS["Wall items"]:return "Choose a cubicle door or a mounted item"
 		if it.y<Catalog.ITEMS["Cubicle door"][3]:return "Below the bottom of the divider"
 	elif it.asset=="Cubicle door":return "Place this door on a cubicle divider"
-	if f.get("boundary")=="Hedge":return "Hedges cannot take fittings"
+	if f.get("boundary") in ["Hedge","Picket fence"]:return "This boundary cannot take fittings"
 	if f.get("boundary")=="Chain-link":
 		if it.asset!="Chain-link gate":return "Use a chain-link gate on fencing"
 		if f.height<2.1 or it.y!=0:return "The gate needs a fence at least 2.1 m tall and a base of zero"
@@ -209,8 +209,11 @@ static func render(view,f:Dictionary,features:Array):
 	if f.get("boundary")=="Chain-link":
 		Boundaries.fence(view,f,p)
 		return
+	if f.get("boundary")=="Picket fence":
+		Boundaries.pickets(view,f,p)
+		return
 	if f.get("boundary")=="Hedge":Boundaries.foliage(view,f,p)
-	var neighbors:=joints(f,features).filter(func(j):return j[0].get("boundary")!="Chain-link")
+	var neighbors:=joints(f,features).filter(func(j):return j[0].get("boundary") not in ["Chain-link","Picket fence"])
 	var xs:=[0.,length]
 	var ys:=[0.,f.height]
 	var raised:bool=f.get("cubicle",false)
