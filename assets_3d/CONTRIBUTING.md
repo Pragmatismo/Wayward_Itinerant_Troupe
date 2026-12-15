@@ -96,3 +96,18 @@ godot --headless --path assets_3d/map_editor --script res://tests/bar.gd
 ```
 
 Run `python3 assets_3d/source/generators/picture_frame.py` with Pillow to rebuild the five frame variants and two original travel prints. These and the new bar pieces are original work for reuse, modification and distribution in Wayward and forks. The bar generator uses the quarter sector primitive with its pivot at the back joint. Keep the 2 m counter length and 765 mm worktop depth in sync with the editor placement sockets. Run the bar checks above after syncing. Imported frame photos belong only to individual maps.
+
+### Outdoor leisure
+
+Run the following with Pillow, NumPy and DejaVu Sans Bold installed, then run the sync and import commands above. The picket boundary instances the existing cedar and ivory modules along each run. Edit its source in the canonical wall kit. The new models, paving, and sign artwork are original work for reuse, modification and distribution in Wayward and forks.
+
+```sh
+python3 assets_3d/source/generators/bar.py
+python3 assets_3d/source/generators/patio.py
+python3 assets_3d/source/generators/resort_garden.py
+python3 assets_3d/source/generators/mini_golf.py
+python3 assets_3d/tools/build.py --sync
+godot --headless --path assets_3d/map_editor --import
+godot --headless --path assets_3d/map_editor --script res://tests/outdoors.gd
+godot --headless --path assets_3d/map_editor --script res://tests/sports.gd
+```

@@ -53,11 +53,11 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			"padded":
 				shape=cushion(dims)
 				dims=Vector3.ONE
-			"round":
+			"round","cone":
 				var cylinder:=CylinderMesh.new()
 				cylinder.radial_segments=16
 				cylinder.rings=0
-				cylinder.top_radius=.5
+				cylinder.top_radius=0.0 if part[0]=="cone" else .5
 				cylinder.bottom_radius=.5
 				cylinder.height=1
 				shape=cylinder
@@ -68,10 +68,13 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				if part[0]=="fabric":
 					dims=Vector3(dims.x,dims.z,dims.y)
 					pitch=-PI/2
-			"ball","printed_ball":
+			"ball","printed_ball","crown":
 				var sphere:=SphereMesh.new()
 				sphere.radial_segments=24 if part[0]=="printed_ball" else 16
 				sphere.rings=6
+				if part[0]=="crown":
+					sphere.radial_segments=8
+					sphere.rings=3
 				shape=sphere
 			_:
 				var box:=BoxMesh.new()

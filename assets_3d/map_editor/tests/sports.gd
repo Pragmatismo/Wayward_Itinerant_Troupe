@@ -38,7 +38,7 @@ func run():
 	var i:=0
 	for family in W.Catalog.FINISHES:
 		for style in W.Catalog.FINISHES[family]:
-			var title:="Hedge · medium" if family=="Hedge" else "Chain-link · court"
+			var title:String={"Hedge":"Hedge · medium","Chain-link":"Chain-link · court","Picket fence":"Picket fence · low"}[family]
 			for idx in app.palette.item_count:
 				if app.palette.get_item_metadata(idx)==title:app.pick_style(idx)
 			app.boundary_style.item_selected.emit(W.Catalog.FINISHES[family].find(style))
@@ -70,7 +70,7 @@ func run():
 	app.start_doc(Plan.blank(),"")
 	app.load_map(path)
 	DirAccess.remove_absolute(path)
-	check(b.doc.features.size()==13 and b.doc.floor_tiles.size()==264 and b.doc.features[4].inserts.size()==1,"Boundary round trip")
+	check(b.doc.features.size()==i+6 and b.doc.floor_tiles.size()==264 and b.doc.features[4].inserts.size()==1,"Boundary round trip")
 	app.open_preview()
 	var view=app.preview
 	view.walk(true)
