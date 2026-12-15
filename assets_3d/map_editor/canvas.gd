@@ -6,6 +6,7 @@ signal selected
 signal edited
 signal message(text: String)
 signal position_changed(at: Vector2)
+var land:=preload("res://land_tools.gd").new()
 var doc := Plan.blank()
 var photos:=preload("res://photos.gd").new()
 var active := ""
@@ -54,7 +55,7 @@ var edge_snap:=false
 const Placement=preload("res://placement.gd")
 const Walls=Plan.Walls
 func shown(kind:String)->bool:
-	return kind=="Region" or (visibility_level>=1 and kind in ["Wall","Floor"]) or visibility_level==2
+	return kind=="Region" or (visibility_level>=1 and kind in ["Wall","Floor","Pool","Landscaping"]) or visibility_level==2
 
 var filter_kind := ""
 var wall_painting := false
@@ -90,6 +91,7 @@ func snap_point(p: Vector2) -> Vector2:
 	return p.snapped(Vector2.ONE*step)
 
 func cancel():
+	land.cancel()
 	draft.clear()
 	floor_stroke=false
 	pending_tiles.clear()
@@ -109,6 +111,7 @@ func choose(id: String, fitting:=""):
 
 func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 	var f := Plan.feature(kind,p)
+	if kind=="Pool":f.rim=land.Terrain.height(doc.get("heights",{}),p[0])
 	var n := 1
 	for other in doc.features:
 		if other.kind==kind: n+=1
@@ -136,13 +139,16 @@ func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
 	f.elevation=elevation
 
 func finish():
-	if tool in ["Region","Floor"] and Plan.polygon_ok(draft):
+	if tool in ["Region","Floor","Pool"] and Plan.polygon_ok(draft):
+		if tool=="Pool" and land.Terrain.overlaps(doc,draft):
+			message.emit("Pools cannot overlap.")
+			return
 		add_feature(tool,draft)
 	elif not draft.is_empty():
 		message.emit("Use at least three corners and keep the outline from crossing itself.")
 
 func view_fit():
-	if doc.features.is_empty() and doc.floor_tiles.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty():
 		centre=Vector2.ZERO
 		zoom=32
 	else:
@@ -160,7 +166,7 @@ func zoom_by(factor: float, pivot: Vector2):
 func hit(f: Dictionary,p: Vector2) -> bool:
 	var pts := Plan.points(f)
 	match f.kind:
-		"Region","Floor": return Geometry2D.is_point_in_polygon(p,pts)
+		"Region","Floor","Pool": return Geometry2D.is_point_in_polygon(p,pts)
 		"Wall": return p.distance_to(Geometry2D.get_closest_point_to_segment(p,pts[0],pts[1]))<maxf(f.width/2,7/zoom)
 		_: return Plan.footprint(f).grow(7/zoom).has_point(p)
 
@@ -191,7 +197,9 @@ func _gui_input(e):
 		floor_pointer=world(e.position)
 		cursor=snap_point(floor_pointer)
 		position_changed.emit(cursor)
-		if resizing:
+		if land.drawing:
+			land.paint(self,floor_pointer)
+		elif resizing:
 			resize_rect=Rect2(opposite,cursor-opposite).abs()
 		elif wall_painting:
 			var end:=world(e.position)
@@ -223,6 +231,9 @@ func _gui_input(e):
 	var raw := world(e.position)
 	cursor=snap_point(raw)
 	if not e.pressed:
+		if e.button_index==MOUSE_BUTTON_LEFT and land.drawing:
+			land.finish(self,raw)
+			return
 		if e.button_index==MOUSE_BUTTON_LEFT and resizing:
 			resizing=false
 			var f:=item()
@@ -252,9 +263,12 @@ func _gui_input(e):
 			dragging=false
 			var f := item()
 			if not f.is_empty() and proposal!=original:
-				if (f.kind in ["Floor","Region"] and not Plan.polygon_ok(proposal)) or (f.kind=="Wall" and proposal[0].distance_to(proposal[1])<.001):
+				if (f.kind in ["Floor","Region","Pool"] and not Plan.polygon_ok(proposal)) or (f.kind=="Wall" and proposal[0].distance_to(proposal[1])<.001):
 					message.emit("That edit would collapse or cross the outline.")
 				else:
+					if f.kind=="Pool" and land.Terrain.overlaps(doc,proposal,f.id):
+						message.emit("Pools cannot overlap.")
+						return
 					if f.kind=="Wall" and not Walls.sync_move(doc,f,original,proposal):
 						message.emit("That move conflicts with a connected wall or fitting.")
 						return
@@ -301,7 +315,8 @@ func _gui_input(e):
 					else:
 						floor_stroke=true
 						pending_tiles=Paint.stroke(floor_start,floor_start,brush_size)
-				"Region":
+				"Landscaping":land.begin(self,raw)
+				"Region","Pool":
 					if (draft.size()>=3 and screen(draft[0]).distance_to(e.position)<9) or e.double_click:
 						finish()
 					elif draft.is_empty() or draft[-1]!=cursor:
@@ -329,7 +344,7 @@ func _gui_input(e):
 
 func edit_corner(raw: Vector2, remove: bool) -> bool:
 	var f := item()
-	if f.get("kind","") not in ["Region","Floor"]: return false
+	if f.get("kind","") not in ["Region","Floor","Pool"]: return false
 	var points := Plan.points(f)
 	var threshold := 9.0/zoom
 	for i in points.size():
@@ -345,7 +360,7 @@ func edit_corner(raw: Vector2, remove: bool) -> bool:
 				points.insert(i+1,q)
 				break
 	if points==Plan.points(f): return false
-	if Plan.polygon_ok(points):
+	if Plan.polygon_ok(points) and (f.kind!="Pool" or not land.Terrain.overlaps(doc,points,f.id)):
 		f.points=Plan.point_array(points)
 		edited.emit()
 		selected.emit()
@@ -381,7 +396,7 @@ func begin_move(raw: Vector2):
 
 func ordered() -> Array:
 	var result := []
-	for kind in ["Floor","Region","Wall","Object","Person","Portal"]:
+	for kind in ["Floor","Region","Pool","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind==kind and shown(kind): result.append(f)
 	return result
@@ -403,6 +418,7 @@ func _draw():
 	for key in pending_tiles:
 		if floor_id!="erase": tile(key,floor_id,low,high)
 	for f in ordered(): draw_feature(f)
+	if tool=="Landscaping":land.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
 		var under:=world(get_local_mouse_position()).floor()
 		var width:=1 if brush in ["Fill","Rotate"] else brush_size
@@ -417,7 +433,7 @@ func _draw():
 		draw_circle(line[0],5,Color("#ffcf85"))
 		var length := draft[-1].distance_to(cursor)
 		caption(screen(cursor)+Vector2(12,-12),"%.2f m"%length)
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and draft.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and draft.is_empty():
 		caption(size/2+Vector2(14,-12),"Choose a tool to start drawing")
 	var scale_m := unit
 	while scale_m*zoom < 45: scale_m*=2
@@ -440,7 +456,7 @@ func draw_feature(f: Dictionary):
 	var edge := Color("#fff0bf") if chosen else ink
 	var anchor := sp[0]
 	match f.kind:
-		"Region","Floor":
+		"Region","Floor","Pool":
 			if Geometry2D.triangulate_polygon(sp).size()>0:
 				draw_colored_polygon(sp,Color(ink,.24 if f.kind=="Region" else .44))
 			sp.append(sp[0])
@@ -493,6 +509,12 @@ func draw_feature(f: Dictionary):
 			draw_polyline(PackedVector2Array([anchor+Vector2.UP*8,anchor+Vector2.RIGHT*8,anchor+Vector2.DOWN*8,anchor+Vector2.LEFT*8,anchor+Vector2.UP*8]),edge,2)
 	if chosen and p.size()>1:
 		for v in p: draw_rect(Rect2(screen(v)-Vector2.ONE*4,Vector2.ONE*8),edge)
+	if f.kind=="Pool":
+		if f.filled and Vector2(f.flow[0],f.flow[1]).length()>0 and Plan.polygon_ok(p):
+			var site:=Plan.label_site(p)
+			var centre_point:=screen(Vector2(site.x,site.y))
+			land.arrow(self,centre_point,centre_point+Vector2(f.flow[0],f.flow[1])*72)
+		return
 	if f.kind=="Region":
 		var coords:Array=f.points
 		if not site_cache.has(f.id) or site_cache[f.id][0]!=coords:
@@ -716,5 +738,5 @@ func place_stamp(raw:Vector2):
 			var cell:=Vector2i((rect.get_center()+delta.rotated(floor_turns*PI/2)).floor())
 			Paint.apply_tiles(doc,{Plan.cell_key(cell):true},item[0],(floor_turns+int(item[1]))%4)
 	edited.emit()
-	message.emit("Court centre (net) X %.1f, Z %.1f"%[rect.get_center().x,rect.get_center().y])
+	message.emit("Pattern centre X %.1f, Z %.1f"%[rect.get_center().x,rect.get_center().y])
 	queue_redraw()

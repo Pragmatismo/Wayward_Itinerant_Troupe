@@ -4,7 +4,9 @@ const Canvas = preload("res://canvas.gd")
 const Brief = preload("res://brief.gd")
 const Preview = preload("res://preview.gd")
 const Cat=preload("res://catalog.gd")
+var land_panel:=VBoxContainer.new()
 const HELP = {
+	"Landscaping":"Drag across grid corners. Choose Pool to draw an outline.",
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
@@ -118,7 +120,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select","Region","Floor","Wall","Object","Object library","Person","Portal"]:
+	for tool in ["Select","Region","Floor","Wall","Landscaping","Object","Object library","Person","Portal"]:
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
@@ -175,6 +177,8 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
+	side.add_child(land_panel)
+	land_controls()
 	side.add_child(wall_tabs)
 	for modes in [["Build","Finishes"],["Doors","Windows","Wall items"]]:
 		var row:=HBoxContainer.new()
@@ -250,7 +254,7 @@ func _ready():
 	feature_list.item_selected.connect(func(i):
 		board.cancel()
 		board.tool="Select"
-		board.filter_kind="Object" if tab=="Object library" else tab
+		board.filter_kind="Object" if tab=="Object library" else ("Pool" if tab=="Landscaping" else tab)
 		notice("Drag to move or reshape. Click the tab again to place another.")
 		board.choose(feature_list.get_item_metadata(i)))
 	side.add_child(HSeparator.new())
@@ -272,7 +276,9 @@ func _ready():
 	nav.add_child(coords)
 	var foot := strip(sheet)
 	foot.add_child(status)
-	board.position_changed.connect(func(p): coords.text="X %.2f     Z %.2f m"%[p.x,p.y])
+	board.position_changed.connect(func(p):
+		coords.text="X %.2f     Z %.2f m"%[p.x,p.y]
+		if tab=="Landscaping":coords.text+="    Y %.2f m"%board.land.Terrain.height(board.doc.get("heights",{}),p))
 	board.message.connect(notice)
 	board.selected.connect(refresh)
 	board.edited.connect(changed)
@@ -291,7 +297,7 @@ func _ready():
 	region_overlay.button_pressed=true
 	preview_ui.add_child(region_overlay)
 	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
-	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Space door (Walk)   •   Esc return")
+	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Space door / climb out   •   Esc return")
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
@@ -330,6 +336,7 @@ func set_tool(value: String):
 	board.cancel()
 	tab=value
 	board.tool=value
+	if value=="Landscaping" and board.land.mode=="Pool":board.tool="Pool"
 	board.filter_kind=""
 	board.active=""
 	board.fitting_id=""
@@ -355,6 +362,8 @@ func rotate_floor():
 	edit_view.queue_redraw()
 
 func update_floor_button():
+	stamp_button.text=Cat.entries.get(board.floor_id,{}).get("stamp_title","Full court · 11 × 24 m")
+	stamp_button.tooltip_text="Click to place the outlined pattern. R rotates it."
 	stamp_button.visible=tab=="Floor" and board.brush=="Brush" and Cat.entries.get(board.floor_id,{}).has("stamp")
 	if not stamp_button.visible:stamp_button.button_pressed=false
 	turn_button.disabled=board.floor_id=="erase" or board.brush=="Rotate"
@@ -407,6 +416,7 @@ func update_palette():
 	palette.visible=placement!="" and not browser.visible
 	model_card.visible=browser.visible
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
+	land_panel.visible=tab=="Landscaping"
 	feature_list.visible=tab not in ["Floor","Wall"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
@@ -521,6 +531,7 @@ func refresh():
 	feature_list.clear()
 	for f in board.doc.features:
 		var kind:String="Object" if tab=="Object library" else tab
+		if tab=="Landscaping":kind="Pool"
 		if tab=="Select":kind=board.item().get("kind","")
 		if f.kind!=kind:continue
 		if tab=="Object library" and not f.has("model"):continue
@@ -553,8 +564,9 @@ func refresh():
 		input.focus_exited.connect(apply)
 		input.text_submitted.connect(func(_text): board.grab_focus())
 	var pts := Plan.points(f)
-	if f.kind in ["Region","Floor"]:
+	if f.kind in ["Region","Floor","Pool"]:
 		label(property_box,"Area   %.2f m²"%Plan.area(pts))
+	if f.kind=="Pool":pool_controls(f)
 	if f.kind=="Region":
 		var picker:=ColorPickerButton.new()
 		picker.color=Color(f.get("colour",Plan.REGION_PALETTE[0]))
@@ -633,8 +645,11 @@ func refresh():
 		if not point.is_finite(): return
 		var revised := pts.duplicate()
 		revised[point_choice.selected]=point
-		if (f.kind in ["Region","Floor"] and not Plan.polygon_ok(revised)) or (f.kind=="Wall" and revised[0].distance_to(revised[1])<.001):
+		if (f.kind in ["Region","Floor","Pool"] and not Plan.polygon_ok(revised)) or (f.kind=="Wall" and revised[0].distance_to(revised[1])<.001):
 			notice("That position would collapse or cross the outline.")
+			return
+		if f.kind=="Pool" and board.land.Terrain.overlaps(board.doc,revised,f.id):
+			notice("Pools cannot overlap.")
 			return
 		if f.kind=="Wall" and not Walls.sync_move(board.doc,f,pts,revised):
 			notice("That edit conflicts with a connected wall or fitting.")
@@ -1010,3 +1025,57 @@ func _notification(what):
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus: focus.release_focus()
 		guard(func(): get_tree().quit())
+
+func land_controls():
+	var modes:=["Set height","Raise","Lower","Ramp","Reset","Pool","Flow arrow"]
+	var picker:=option(land_panel,modes,0)
+	var value_row:=HBoxContainer.new()
+	land_panel.add_child(value_row)
+	var title:=label(value_row,"Height (m)")
+	var value:=SpinBox.new()
+	value.min_value=-100
+	value.max_value=100
+	value.step=.05
+	value.value=board.land.value
+	value_row.add_child(value)
+	value.value_changed.connect(func(n):board.land.value=n)
+	var width:=option(land_panel,["1 corner","3 × 3 corners","5 × 5 corners","9 × 9 corners"],0)
+	width.item_selected.connect(func(i):board.land.width=[1,3,5,9][i])
+	var hint:=label(land_panel,"",13)
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var choose:=func(i):
+		board.cancel()
+		board.land.mode=modes[i]
+		board.tool="Pool" if i==5 else "Landscaping"
+		board.filter_kind=""
+		board.grab_focus()
+		title.text="End (m)" if i==3 else ("Step (m)" if i in [1,2] else "Height (m)")
+		value_row.visible=i<4
+		width.visible=i<5
+		hint.text=["Drag to flatten at this height.","Raise each point once per stroke.","Lower each point once per stroke.","Drag from the starting height to the chosen end height.","Drag to restore zero height.","Click corners. Close on the first point or press Enter.","Drag inside a pool to set a gentle current. Click to clear."][i]
+		board.queue_redraw()
+	picker.item_selected.connect(choose)
+	choose.call(0)
+	label(land_panel,"Pools",14)
+
+func pool_controls(f:Dictionary):
+	for key in ["rim","basin_depth"]:
+		var row:=HBoxContainer.new()
+		property_box.add_child(row)
+		var field:=coordinate_field(row,"Rim (m)" if key=="rim" else "Depth (m)",f[key])
+		var apply:=func():
+			if f!=board.item():return
+			var n:=Plan.metres(field.text.to_float())
+			if field.text.is_valid_float() and is_finite(n) and absf(n)<=10000 and (key=="rim" or n>=.15):
+				f[key]=n
+				changed()
+			field.text=String.num(f[key],3)
+		field.focus_exited.connect(apply)
+		field.text_submitted.connect(func(_text):field.release_focus())
+	var filled:=CheckButton.new()
+	filled.text="Water"
+	filled.button_pressed=f.filled
+	property_box.add_child(filled)
+	filled.toggled.connect(func(on):f.filled=on;changed())
+	if Vector2(f.flow[0],f.flow[1]).length()>0:
+		button(property_box,"Clear current",func():f.flow=[0,0];changed();refresh())

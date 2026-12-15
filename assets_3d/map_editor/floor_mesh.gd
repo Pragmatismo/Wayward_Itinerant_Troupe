@@ -27,13 +27,27 @@ static func clip_face(face:Array,poly:PackedVector2Array)->Array:
 		face=out
 	return face
 
-func append(cell:Vector2i,piece:Dictionary):
+func append(cell:Vector2i,piece:Dictionary,terrain=null,patch:=PackedVector2Array()):
 	if piece.id=="":return
 	var model:=Cat.mesh(piece.id)
 	if not model:return
-	var poly:=Plan.points(piece)
+	var poly:=Plan.points(piece) if terrain==null else patch
 	var rot:=Basis(Vector3.UP,-piece.turn*PI/2)
 	var origin:=Vector3(cell.x,0,cell.y)
+	var slope:=Vector2.ZERO
+	if terrain!=null:
+		var mid:Vector2=Vector2(cell)+terrain.Cut.centre(poly)
+		var anchor:=Vector2(cell)
+		var diagonal:=anchor+Vector2.ONE
+		var h:float=terrain.height(terrain.heights,anchor)
+		var end:float=terrain.height(terrain.heights,diagonal)
+		var v:=mid-anchor
+		if v.x>v.y:
+			slope.x=terrain.height(terrain.heights,anchor+Vector2.RIGHT)-h
+			slope.y=end-h-slope.x
+		else:
+			slope.y=terrain.height(terrain.heights,anchor+Vector2.DOWN)-h
+			slope.x=end-h-slope.y
 	for surface in model.get_surface_count():
 		var mat:=model.surface_get_material(surface)
 		var arrays:=model.surface_get_arrays(surface)
@@ -58,9 +72,15 @@ func append(cell:Vector2i,piece:Dictionary):
 			var st:SurfaceTool=batches[mat]
 			for k in range(2,face.size()):
 				for j in [0,k-1,k]:
-					st.set_normal(face[j][1].normalized())
+					var pos:Vector3=origin+face[j][0]
+					var normal:Vector3=face[j][1]
+					if terrain!=null:
+						var p:=Vector2(pos.x,pos.z)
+						pos.y+=terrain.height(terrain.heights,p)
+						normal-=normal.y*Vector3(slope.x,0,slope.y)
+					st.set_normal(normal.normalized())
 					st.set_uv(face[j][2])
-					st.add_vertex(origin+face[j][0])
+					st.add_vertex(pos)
 
 func build()->ArrayMesh:
 	var mesh:=ArrayMesh.new()

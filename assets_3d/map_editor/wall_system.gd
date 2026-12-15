@@ -323,7 +323,16 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	if scene=="cubicle_door":node=Boundaries.cubicle_door()
 	elif library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
-		fixture.mesh=library.mesh(fitting_appearance(it))
+		var appearance:=fitting_appearance(it)
+		fixture.mesh=library.mesh(appearance)
+		if scene=="dance_lights" and appearance.ends_with("|On") and view.detail==2:
+			for i in 3:
+				var light:=OmniLight3D.new()
+				light.light_color=Color(["ff4969","58ffb8","6467ff"][i])
+				light.position=Vector3((i-1)*.47,-.13,.48)
+				light.light_energy=.64
+				light.omni_range=1.65
+				fixture.add_child(light)
 		if scene=="picture_frame" and it.has("photo"):view.photos.apply(fixture,it.photo)
 		node=fixture
 	else:node=load("res://wall_kit/"+scene+".tscn").instantiate()

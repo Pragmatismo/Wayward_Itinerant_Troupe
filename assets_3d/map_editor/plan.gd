@@ -1,9 +1,9 @@
 extends RefCounted
 
 const Walls=preload("res://wall_system.gd")
-const KINDS = ["Region", "Floor", "Wall", "Object", "Person", "Portal"]
+const KINDS = ["Region", "Pool", "Floor", "Wall", "Object", "Person", "Portal"]
 const LIGHTING=["Indoor","Daylight"]
-const COLORS = {"Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
+const COLORS = {"Pool":"31c5e6","Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
 
 static func uid() -> String:
 	return Crypto.new().generate_random_bytes(10).hex_encode()
@@ -42,6 +42,7 @@ static func points(item: Dictionary) -> PackedVector2Array:
 static func feature(kind: String, coords: PackedVector2Array) -> Dictionary:
 	var f := {"id":uid(), "kind":kind, "name":kind, "points":point_array(coords), "notes":""}
 	match kind:
+		"Pool": f.merge({"rim":0.0,"basin_depth":1.6,"flow":[0,0],"filled":true})
 		"Wall":
 			f.merge({"width":0.2, "height":Walls.HEIGHTS.Full})
 			Walls.init_wall(f)
@@ -80,6 +81,12 @@ static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
 	if doc.get("lighting","Daylight") not in LIGHTING:return false
+	var heights=doc.get("heights",{})
+	if not heights is Dictionary:return false
+	for key in heights:
+		if not key is String or not number(heights[key]) or absf(heights[key])>10000:return false
+		var pair:PackedStringArray=key.split(",")
+		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int():return false
 	var photos=doc.get("photos",{})
 	if not photos is Dictionary:return false
 	for key in photos:
@@ -151,7 +158,10 @@ static func valid(doc: Variant) -> bool:
 				if it.asset=="Cubicle door" and not f.get("cubicle",false):return false
 				ids[it.id]=true
 		var p := points(f)
-		if f.kind in ["Region","Floor"]:
+		if f.kind=="Pool":
+			if not number(f.get("rim")) or not number(f.get("basin_depth")) or f.basin_depth<.15 or not f.get("filled") is bool:return false
+			if not f.get("flow") is Array or f.flow.size()!=2 or not number(f.flow[0]) or not number(f.flow[1]):return false
+		if f.kind in ["Region","Floor","Pool"]:
 			if not polygon_ok(p): return false
 		elif f.kind=="Wall":
 			if p.size()!=2 or p[0].distance_to(p[1])<0.001: return false
@@ -162,6 +172,7 @@ static func valid(doc: Variant) -> bool:
 				if Walls.valid_insert(f,gate,[f])!="":return false
 		var template := feature(f.kind,p)
 		for key in template:
+			if key=="rim" and absf(f.rim)<=10000:continue
 			if template[key] is float and (not number(f.get(key)) or f[key]<=0 or f[key]>10000):
 				return false
 			if template[key] is String and not f.get(key) is String:
@@ -234,6 +245,10 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 	var r:=Rect2(fallback,Vector2.ZERO)
 	for f in doc.features:
 		r=r.merge(footprint(f)) if found else footprint(f)
+		found=true
+	for key in doc.get("heights",{}):
+		var vertex:=Rect2(Vector2(cell_at(key))-Vector2.ONE,Vector2(2,2))
+		r=r.merge(vertex) if found else vertex
 		found=true
 	for key in doc.floor_tiles:
 		var tile:=Rect2(Vector2(cell_at(key)),Vector2.ONE)

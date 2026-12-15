@@ -65,6 +65,16 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	var start:Vector3=scene.camera.project_ray_origin(pixel)
 	var dir:Vector3=scene.camera.project_ray_normal(pixel)
 	var ground:=start-dir*(start.y/dir.y)
+	if surfaces and not scene.terrain.cells.is_empty():
+		var query:=PhysicsRayQueryParameters3D.create(start,start+dir*20000)
+		query.collision_mask=2
+		var hit:Dictionary=scene.get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():ground=hit.position
+		if board.tool in ["Landscaping","Pool","Select"]:
+			for pool in scene.terrain.pools:
+				var at:Vector3=start+dir*((pool.feature.rim-start.y)/dir.y)
+				if at.y>ground.y and Geometry2D.is_point_in_polygon(Vector2(at.x,at.z),pool.polygon):
+					ground=at
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
 	if not surfaces:return target
@@ -149,7 +159,7 @@ func _draw():
 		draw_rect(Rect2(Vector2.ZERO,size),Color("#142027"))
 		for key in board.doc.floor_tiles if board.visibility_level>0 else {}:
 			ring(board.rect_corners(Rect2(Vector2(Plan.cell_at(key)),Vector2.ONE)),0,Color("#617077"))
-	if not angled and board.detail==1:
+	if not angled and (board.detail==1 or board.tool=="Landscaping"):
 		var interval:=1.0
 		while interval*board.zoom<14:interval*=5
 		var a:=aim(Vector2.ZERO,false)
@@ -162,6 +172,15 @@ func _draw():
 		var pts:=Plan.points(f)
 		var chosen:bool=board.active==f.id
 		if chosen and board.dragging:pts=board.proposal
+		if f.kind=="Pool":
+			if chosen or board.detail==0:ring(pts,f.rim,Color("6adcee"))
+			if chosen:
+				for p in pts:draw_circle(project(p,f.rim),4,Color("fff3c4"))
+			if f.filled and Vector2(f.flow[0],f.flow[1]).length()>0 and (chosen or board.tool in ["Landscaping","Pool"]):
+				var site:=Plan.label_site(pts)
+				var a:=Vector2(site.x,site.y)
+				board.land.arrow(self,project(a,f.rim),project(a+Vector2(f.flow[0],f.flow[1])*2,f.rim))
+			continue
 		if f.kind=="Object":
 			var r:=Plan.footprint(f)
 			r.position=pts[0]-r.size/2
@@ -227,6 +246,7 @@ func _draw():
 		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	if board.tool=="Landscaping":board.land.overlay(board,self,project)
 	if not board.draft.is_empty():
 		var line:=PackedVector2Array()
 		for p in board.draft:line.append(project(p))
