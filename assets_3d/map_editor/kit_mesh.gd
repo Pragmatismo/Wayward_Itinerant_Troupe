@@ -7,6 +7,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var roughness:float=part[9] if part.size()>9 else .72
 		var printed:bool=part[0] in ["print","floor_print","lettering","neon","net","fabric","jersey","printed_ball"]
 		var batch_key:=colour+str(roughness)+(str(part[0]) if printed or part[0] in ["lamp","bulb"] else "")
+		var marble:bool=part.size()>12 and part[12]=="marble"
+		if marble:batch_key+="marble"
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -39,7 +41,11 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			elif colour in ["a3aba8","cba667"]:
 				mat.metallic=.62
 				mat.roughness=.36
-			builder.set_material(mat)
+			if marble:
+				var stone:=ShaderMaterial.new()
+				stone.shader=preload("res://marble.gdshader")
+				builder.set_material(stone)
+			else:builder.set_material(mat)
 			batches[batch_key]=builder
 		var shape:Mesh
 		var dims:=Vector3(part[5],part[6],part[7])

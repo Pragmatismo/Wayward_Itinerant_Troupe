@@ -8,6 +8,12 @@ const FINISHES={"Hedge":["Box hedge","Fresh green","Tropical","Flowering"],
 const COLOURS={"Ivory pickets":"eee1bf","Cedar pickets":"af744d","Box hedge":"376037","Fresh green":"7ca748","Tropical":"236448","Flowering":"488249",
 	"Clean":"939fa4","Dirty":"977657","Black plastic coated":"262e32"}
 const STYLES={
+	"Disco · Midnight brass fans":["17152d","be924e",15],
+	"Disco · Violet neon lines":["21172d","ea43bc",22],
+	"Disco · Teal acoustic panels":["142128","368484",23],
+	"Spa · Pearl marble":["e5ded2","798e91",24],
+	"Spa · Verde marble":["24594f","c9c7a6",24],
+	"Spa · Washable seafoam":["e0ebe5","53938c",25],
 	"Cubicle laminate":["9dcac1","517f7a",0],
 	"Mint and white wainscot":["bfdac9","f1eadb",17],
 	"Powder blue wainscot":["b4d1e2","eeece2",18],

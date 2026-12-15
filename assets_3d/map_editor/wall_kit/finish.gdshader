@@ -157,7 +157,31 @@ void fragment(){
 		col=mix(base.rgb,accent.rgb,motif*fade*.78);
 		if(p.y<.107)col=vec3(.79,.75,.68);
 	}
+	if(face && pattern==22){
+		float bands=abs(fract((p.y+abs(fract(p.x*.65)-.5)*.62)*2.)-.5);
+		float light=1.-smoothstep(.009,.026+fwidth(p.y),bands);
+		col=mix(base.rgb,accent.rgb,.85*light);
+		EMISSION=accent.rgb*(light*.46+.14*exp(-bands*13.));
+	}
+	if(face && pattern==23){
+		vec2 q=abs(fract(p/.44)-.5);
+		float edge=max(q.x,q.y);
+		col=mix(base.rgb,accent.rgb,.34*(1.-edge*2.)+.24*q.x);
+		if(edge>.465)col=base.rgb*.38;
+	}
+	if(pattern==24){
+		float u=p.x*5.7+p.y*8.2+sin(6.1*p.x+1.5*p.y)+.26*sin(18.*p.y-11.*p.x)+.06*sin(56.*p.x+32.*p.y);
+		float seam=abs(sin(u));
+		float vein=1.-smoothstep(.01,.073+fwidth(u),seam);
+		col=mix(base.rgb,accent.rgb,vein*.55+.14*(1.-seam));
+		vec2 joint=abs(fract(p/vec2(1.2,.8))-.5);
+		if(max(joint.x,joint.y)>.497)col*=.74;
+	}
+	if(face && pattern==25){
+		if(p.y<1.14)col=mix(base.rgb,accent.rgb,.44);
+		if(p.y<.105 || abs(p.y-1.12)<.031 || abs(p.y-1.19)<.006)col=accent.rgb;
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
-	ROUGHNESS=pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);
+	ROUGHNESS=pattern==24?.26:pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);
 }

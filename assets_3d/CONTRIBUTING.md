@@ -117,3 +117,7 @@ godot --headless --path assets_3d/map_editor --script res://tests/sports.gd
 Version 3 plans may include a sparse `heights` dictionary keyed by integer X,Z corner coordinates in metres. Absent entries mean zero. A Pool feature stores its perimeter, rim elevation, basin depth, water toggle and horizontal flow vector in metres per second. Floor paint is clipped only for display. The game can query water membership with `landscape.gd` and use the same corner interpolation as the editor.
 
 The dance models, textures and pool shaders are original work for reuse, modification and distribution in Wayward and forks. Run `python3 assets_3d/source/generators/dance.py` with Pillow, then sync and import as above. Run `godot --headless --path assets_3d/map_editor --script res://tests/landscape.gd` for terrain, water, movement and dance-area placement checks.
+
+### Spa, dance equipment and garden infill
+
+Run `python3 assets_3d/source/generators/spa.py` and `python3 assets_3d/source/generators/nightlife.py` with Pillow. The marble solids use the optional finish name at kit part index 12, after pitch. Rebuild wall finishes in the canonical wall kit, sync and import as above, then run `godot --headless --path assets_3d/map_editor --script res://tests/spa.gd`. The models, textures and shaders are original work for reuse, modification and distribution in Wayward and forks.
