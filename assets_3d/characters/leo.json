@@ -1,0 +1,9 @@
+{
+  "id": "leo",
+  "display_name": "Leo",
+  "rig": "wayward_adult_v1",
+  "model": "leo.glb",
+  "scale": 1.0,
+  "height_m": 1.819,
+  "triangles": 16080
+}

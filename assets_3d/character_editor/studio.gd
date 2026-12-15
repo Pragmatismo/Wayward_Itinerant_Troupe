@@ -1,0 +1,461 @@
+extends Control
+
+const Motion = preload("res://motion.gd")
+const Stage = preload("res://stage.gd")
+const TEAL = Color("79e3c6")
+const MUTED = Color("9baeba")
+var library := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+var stage := Stage.new()
+var clip := Motion.empty()
+var saved := {}
+var history := []
+var future := []
+var time := 0.0
+var playing := false
+var speed := 1.0
+var body := OptionButton.new()
+var joint_list := ItemList.new()
+var joint_title := Label.new()
+var values: Array[SpinBox] = []
+var offset_panel := VBoxContainer.new()
+var scrub := HSlider.new()
+var marks := Control.new()
+var frame := SpinBox.new()
+var frames := SpinBox.new()
+var fps := SpinBox.new()
+var loop := CheckButton.new()
+var play := Button.new()
+var erase := Button.new()
+var undo := Button.new()
+var redo := Button.new()
+var title := LineEdit.new()
+var note := Label.new()
+var status := Label.new()
+var chooser := FileDialog.new()
+var discard := ConfirmationDialog.new()
+var pending: Callable
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	var bg := ColorRect.new()
+	bg.color = Color("172129")
+	add_child(bg)
+	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for side in ["left","top","right","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,16)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation",9)
+	margin.add_child(page)
+	_header(page)
+	var content := _row(page)
+	content.size_flags_vertical = SIZE_EXPAND_FILL
+	_body_controls(content)
+	_view_controls(content)
+	_inspector(content)
+	_timeline(page)
+	add_child(chooser)
+	chooser.access = FileDialog.ACCESS_FILESYSTEM
+	chooser.filters = PackedStringArray(["*.json ; Wayward animation"])
+	chooser.file_selected.connect(_file_selected)
+	add_child(discard)
+	discard.title = "Unsaved motion"
+	discard.dialog_text = "Discard your unsaved changes?"
+	discard.ok_button_text = "Discard"
+	discard.confirmed.connect(func(): pending.call())
+	_change_body(0)
+	if load_motion(library.path_join("animations/walk.json")):
+		_playing(true)
+
+func _row(parent: Node) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",9)
+	parent.add_child(row)
+	return row
+
+func _label(parent: Node, caption: String, colour := MUTED, px := 15) -> Label:
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_color_override("font_color",colour)
+	label.add_theme_font_size_override("font_size",px)
+	parent.add_child(label)
+	return label
+
+func _button(parent: Node, caption: String, action: Callable, b := Button.new()) -> Button:
+	b.text = caption
+	b.focus_mode = FOCUS_NONE
+	b.custom_minimum_size.y = 32
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+func _spin(parent: Node, box: SpinBox, low: float, high: float, step: float, handler: Callable) -> void:
+	box.min_value = low
+	box.max_value = high
+	box.step = step
+	box.custom_minimum_size.x = 85
+	box.value_changed.connect(handler)
+	parent.add_child(box)
+
+func _header(page: VBoxContainer) -> void:
+	var row := _row(page)
+	_label(row,"WAYWARD",TEAL,18)
+	_label(row,"Character Studio    ",Color.WHITE,21)
+	_button(row,"New",func(): _guard(_new))
+	_button(row,"Open…",func(): _guard(_browse.bind(false)))
+	_button(row,"Save as…",_browse.bind(true))
+	_button(row,"Undo",_restore.bind(history,future),undo)
+	_button(row,"Redo",_restore.bind(future,history),redo)
+	_label(row,"   Clip")
+	row.add_child(title)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title.max_length = 120
+	title.text_submitted.connect(func(_s): title.release_focus())
+	title.focus_exited.connect(_rename)
+
+func _body_controls(parent: HBoxContainer) -> void:
+	var col := VBoxContainer.new()
+	parent.add_child(col)
+	col.custom_minimum_size.x = 210
+	_label(col,"CHARACTER",TEAL)
+	body.add_item("Mara")
+	body.add_item("Leo")
+	body.item_selected.connect(_change_body)
+	col.add_child(body)
+	col.add_child(note)
+	note.add_theme_color_override("font_color",MUTED)
+	_label(col,"JOINTS",TEAL)
+	col.add_child(joint_list)
+	joint_list.size_flags_vertical = SIZE_EXPAND_FILL
+	for bone in Motion.BONES:
+		joint_list.add_item(bone)
+	joint_list.select(1)
+	joint_list.item_selected.connect(func(i): _select(Motion.BONES[i]))
+
+func _view_controls(parent: HBoxContainer) -> void:
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
+	parent.add_child(col)
+	var bar := _row(col)
+	for i in 4:
+		_button(bar,["Front","Side","Back","¾"][i],stage.view.bind([0.0,PI/2,PI,.65][i]))
+	var show_rig := CheckButton.new()
+	show_rig.text = "Rig"
+	bar.add_child(show_rig)
+	show_rig.toggled.connect(func(on): stage.overlay.visible = on)
+	col.add_child(stage)
+	stage.size_flags_vertical = SIZE_EXPAND_FILL
+	stage.picked.connect(_select)
+	_label(col,"Right drag to orbit    ·    Middle drag to pan    ·    Scroll to zoom",MUTED,14)
+
+func _inspector(parent: HBoxContainer) -> void:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 246
+	col.add_theme_constant_override("separation",4)
+	parent.add_child(col)
+	_label(col,"POSE",TEAL)
+	joint_title.add_theme_font_size_override("font_size",22)
+	col.add_child(joint_title)
+	_label(col,"Rotation  /  degrees")
+	for i in 6:
+		if i == 3:
+			col.add_child(offset_panel)
+			_label(offset_panel,"Offset  /  metres")
+		var row := _row(col if i < 3 else offset_panel)
+		_label(row,["X","Y","Z"][i%3],[Color("f79e87"),TEAL,Color("85bffc")][i%3],18)
+		var box := SpinBox.new()
+		var limit := 180 if i < 3 else 10
+		_spin(row,box,-limit,limit,.1 if i < 3 else .001,_edit.bind(i))
+		box.size_flags_horizontal = SIZE_EXPAND_FILL
+		box.get_line_edit().focus_entered.connect(_pause)
+		values.append(box)
+	_button(col,"Set joint key",_key.bind(false))
+	_button(col,"Delete joint key",_key.bind(true),erase)
+	_button(col,"Key neutral pose for joint",_neutral)
+	_label(col,"Changes set a key automatically.",MUTED,14)
+	_label(col,"CLIP",TEAL)
+	var settings := _row(col)
+	_label(settings,"Frames")
+	_spin(settings,frames,1,3600,1,_setting.bind("frames"))
+	var rate := _row(col)
+	_label(rate,"FPS       ")
+	_spin(rate,fps,1,120,1,_setting.bind("fps"))
+	loop.text = "Loop"
+	loop.toggled.connect(_setting.bind("loop"))
+	col.add_child(loop)
+
+func _timeline(page: VBoxContainer) -> void:
+	var row := _row(page)
+	play.custom_minimum_size.x = 85
+	_button(row,"Play",_toggle,play)
+	_button(row,"‹ Key",_jump.bind(-1))
+	_button(row,"Key ›",_jump.bind(1))
+	_label(row,"Frame")
+	_spin(row,frame,0,23,1,_seek)
+	frame.get_line_edit().focus_entered.connect(_pause)
+	var rates := OptionButton.new()
+	for x in ["¼ speed","½ speed","1× speed","2× speed"]:
+		rates.add_item(x)
+	rates.select(2)
+	rates.item_selected.connect(func(i): speed = [.25,.5,1.,2.][i])
+	row.add_child(rates)
+	row.add_child(status)
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.size_flags_horizontal = SIZE_EXPAND_FILL
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status.add_theme_color_override("font_color",TEAL)
+	page.add_child(marks)
+	marks.custom_minimum_size.y = 12
+	marks.draw.connect(_draw_keys)
+	page.add_child(scrub)
+	scrub.step = 1
+	scrub.value_changed.connect(_seek)
+	scrub.drag_started.connect(_pause)
+
+func _draw_keys() -> void:
+	for key in clip.tracks.get(stage.selected,[]):
+		var x: float = 8 + (marks.size.x-16)*key[0]/maxf(1,clip.frames-1)
+		var ink := Color("ffb958") if key[0] == frame.value else TEAL
+		marks.draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+6,6),Vector2(x,12),Vector2(x-6,6)]),ink)
+
+func _change_body(i: int) -> void:
+	var problem := stage.load_body(library.path_join("characters/"+["mara","leo"][i]+".json"))
+	if problem:
+		_message(problem)
+		return
+	body.select(i)
+	note.text = "%.2f m    ·    %d joints" % [stage.spec.height_m,stage.rig.get_bone_count()]
+	stage.pose(clip,time)
+
+func _select(joint: String) -> void:
+	_pause()
+	stage.selected = joint
+	joint_list.select(Motion.BONES.find(joint))
+	joint_list.ensure_current_is_visible()
+	_refresh_pose()
+
+func _process(delta: float) -> void:
+	if playing:
+		time += delta * clip.fps * speed
+		if time >= clip.frames:
+			time = fposmod(time,clip.frames) if clip.loop else clip.frames - 1
+			if not clip.loop:
+				_playing(false)
+		_refresh_pose()
+
+func _playing(on: bool) -> void:
+	playing = on
+	play.text = "Pause" if playing else "Play"
+
+func _pause() -> void:
+	_playing(false)
+	time = floor(time)
+	_refresh_pose()
+
+func _toggle() -> void:
+	if playing:
+		_pause()
+	else:
+		if not clip.loop and time >= clip.frames-1:
+			time = 0
+		_playing(true)
+
+func _seek(t: float) -> void:
+	time = clampf(t,0,clip.frames-1)
+	_pause()
+
+func _jump(direction: int) -> void:
+	var rows: Array = clip.tracks.get(stage.selected,[])
+	if rows.is_empty():
+		return
+	var keys := rows.duplicate()
+	if direction < 0:
+		keys.reverse()
+	for key in keys:
+		if direction*(key[0]-floor(time)) > 0:
+			_seek(key[0])
+			return
+	_seek(keys[0][0])
+
+func _refresh_pose() -> void:
+	stage.pose(clip,time)
+	var bone := stage.selected
+	joint_title.text = bone
+	offset_panel.visible = bone in ["hips","root"]
+	var sample := Motion.sample(clip,bone,time)
+	for i in values.size():
+		values[i].set_value_no_signal(sample[i])
+	scrub.set_value_no_signal(floor(time))
+	frame.set_value_no_signal(floor(time))
+	erase.disabled = not clip.tracks.get(bone,[]).any(func(k): return k[0] == floor(time))
+	marks.queue_redraw()
+
+func _refresh() -> void:
+	title.text = clip.name
+	for box in [frame,scrub]:
+		box.set_block_signals(true)
+		box.max_value = clip.frames-1
+		box.set_block_signals(false)
+	frames.set_value_no_signal(clip.frames)
+	fps.set_value_no_signal(clip.fps)
+	loop.set_pressed_no_signal(clip.loop)
+	undo.disabled = history.is_empty()
+	redo.disabled = future.is_empty()
+	var dirty := clip != saved
+	get_window().title = clip.name + (" *" if dirty else "") + " — Wayward Character Studio"
+	_message(("%s    ·    " % ("Unsaved" if dirty else clip.name))+"%.2f s    ·    %d tracks" % [float(clip.frames)/clip.fps,clip.tracks.size()])
+	_refresh_pose()
+
+func _message(s: String) -> void:
+	status.text = s
+	status.tooltip_text = s
+
+func _snapshot() -> Array:
+	return [clip.duplicate(true),floor(time),stage.selected]
+
+func _remember() -> void:
+	history.append(_snapshot())
+	if history.size() > 80:
+		history.pop_front()
+	future.clear()
+
+func _restore(source: Array, destination: Array) -> void:
+	if source.is_empty():
+		return
+	destination.append(_snapshot())
+	_playing(false)
+	var old: Array = source.pop_back()
+	clip = old[0]
+	time = old[1]
+	_select(old[2])
+	_refresh()
+
+func _edit(value: float, axis: int) -> void:
+	_pause()
+	var v := Motion.sample(clip,stage.selected,time)
+	v[axis] = value
+	_write_key(v)
+
+func _key(remove: bool) -> void:
+	_pause()
+	_write_key([] if remove else Motion.sample(clip,stage.selected,time))
+
+func _neutral() -> void:
+	_pause()
+	_write_key([0,0,0,0,0,0])
+
+func _write_key(v: Array) -> void:
+	_remember()
+	if not v.is_empty():
+		v.resize(6 if stage.selected in ["root","hips"] else 3)
+		for i in v.size():
+			v[i] = snappedf(v[i],.001)
+	Motion.set_key(clip,stage.selected,int(time),v)
+	_refresh()
+
+func _setting(value: Variant, field: String) -> void:
+	if field == "frames":
+		for rows in clip.tracks.values():
+			if rows[-1][0] >= value:
+				frames.set_value_no_signal(clip.frames)
+				_message("Delete later keys before shortening the clip.")
+				return
+	_remember()
+	clip[field] = value if field == "loop" else int(value)
+	time = minf(time,clip.frames-1)
+	_refresh()
+
+func _rename() -> void:
+	var new_title := title.text.strip_edges()
+	if not new_title:
+		title.text = clip.name
+	elif new_title != clip.name:
+		_remember()
+		clip.name = new_title
+		_refresh()
+
+func _guard(action: Callable) -> void:
+	_rename()
+	if clip != saved:
+		pending = action
+		discard.popup_centered()
+	else:
+		action.call()
+
+func _new() -> void:
+	_replace(Motion.empty())
+
+func _replace(data: Dictionary) -> void:
+	_playing(false)
+	time = 0
+	clip = data
+	saved = data.duplicate(true)
+	history.clear()
+	future.clear()
+	_refresh()
+
+func load_motion(path: String) -> bool:
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(path)) != OK:
+		_message("Line %d: %s" % [parser.get_error_line(),parser.get_error_message()])
+		return false
+	var issue := Motion.validate(parser.data)
+	if issue:
+		_message(issue)
+		return false
+	_replace(parser.data)
+	return true
+
+func save_motion(path: String) -> bool:
+	_rename()
+	var temp := path + ".tmp-" + str(Time.get_ticks_usec())
+	var file := FileAccess.open(temp,FileAccess.WRITE)
+	if not file:
+		_message("Could not open " + path)
+		return false
+	var data := Motion.encode(clip)
+	file.store_string(data)
+	file.flush()
+	var ok := file.get_error() == OK and file.get_position() == data.to_utf8_buffer().size()
+	file.close()
+	if not ok or DirAccess.rename_absolute(temp,path) != OK:
+		DirAccess.remove_absolute(temp)
+		_message("Write failed: " + path)
+		return false
+	saved = clip.duplicate(true)
+	_refresh()
+	_message("Saved " + path)
+	return true
+
+func _browse(writing: bool) -> void:
+	_pause()
+	_rename()
+	chooser.file_mode = FileDialog.FILE_MODE_SAVE_FILE if writing else FileDialog.FILE_MODE_OPEN_FILE
+	chooser.current_dir = library.path_join("animations")
+	chooser.current_file = clip.name.validate_filename().to_snake_case()+".json" if writing else ""
+	chooser.popup_centered_ratio(.76)
+
+func _file_selected(path: String) -> void:
+	if chooser.file_mode == FileDialog.FILE_MODE_SAVE_FILE:
+		save_motion(path)
+	else:
+		load_motion(path)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		_guard(get_tree().quit)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo() and not get_viewport().gui_get_focus_owner() is LineEdit:
+		match event.keycode:
+			KEY_SPACE: _toggle()
+			KEY_Z:
+				if event.ctrl_pressed:
+					_restore(history,future)
+			KEY_Y:
+				if event.ctrl_pressed:
+					_restore(future,history)
+			KEY_LEFT: _seek(time-1)
+			KEY_RIGHT: _seek(time+1)

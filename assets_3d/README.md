@@ -1,5 +1,7 @@
 # Wayward 3D • Asset library
 
+Open [Character Studio](character_editor/README.md) to pose Mara and Leo or edit their shared walk.
+
 [Open the Godot test project](../godot/asset_test/README.md) to compare pieces and examine joins. Import the **project.godot** file and press **F5**. The viewer includes 21 GLB models. Open the [map editor](map_editor/README.md) to build and furnish walls. Both projects run in standard Godot 4.
 
 ## Where things live
