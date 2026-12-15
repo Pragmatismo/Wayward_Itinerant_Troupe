@@ -109,3 +109,15 @@ Search for **Picture frame** under **Object library**. Choose a frame and print,
 - Choose the floor tiles marked **Patio** to paint staggered brick, sandstone or turquoise-inlay paving. In **Wall → Build**, choose **Picket fence · low** and select ivory or cedar. The 80 cm fence follows the drawn line, including diagonal runs.
 - **Resort tree** and **Flowering bush** each have five choices. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
 - Search **#golf** for the hire booth, sign, five hole layouts, putter and balls. Each lane is 6 m long and 1.9 m wide, with a 3.08 m overall width for the dogleg. Leave access around the edges. The striped flag identifies the far end. These models are scenic pieces. Gameplay, scoring and ball movement belong to the game.
+
+### Landscaping
+
+Use **Set height** to drag a level terrace across one-metre grid corners. **Raise** and **Lower** apply one step per stroke. **Ramp** starts at the first corner’s current elevation and reaches the chosen end height where you release. The width controls how many corners are painted across the stroke. **Reset** returns them to zero. Undo reverses the entire stroke. Ground and painted tiles share the same straight slopes. Ordinary wall runs still use the original zero-level plane.
+
+Choose **Pool**, click around the perimeter and close on the first point or press Enter. Select a pool from the list to move it or drag corners as for regions. Set the absolute rim elevation and depth in metres. The initial rim matches the ground at the first point. Raise it for an above-ground pool. Depth is measured from the rim to the bottom. The water lies 10 cm below the rim. Switch **Water** off to see the empty tiled basin. Painting beneath a pool is preserved when it moves or is deleted.
+
+Drag **Flow arrow** from inside the pool to set a single gentle current. Click without dragging to clear it. In Walk mode move with WASD. Deep water supports the walker automatically. Face a nearby edge and press Space while moving forward to climb across. For a raised rim the same control works from outside.
+
+### Dance area
+
+Choose **Dance floor** disco squares, black and ivory or honey parquet under Floor. Place individual tiles or use Brush and tick **Dance floor · 6 × 6 m** to lay out a whole square. Search **#dance** in the object library for freestanding or wall speakers and the wall-mounted light bar. Select the bar to switch it on or off.

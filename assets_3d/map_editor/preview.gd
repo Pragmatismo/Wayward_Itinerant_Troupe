@@ -2,6 +2,8 @@ extends Node3D
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 var photos:=preload("res://photos.gd").new()
+var terrain
+var spawn:=Vector3.ZERO
 var boundaries:=Node3D.new()
 var footprints_only:=false
 var detail:=2
@@ -59,9 +61,11 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	span=clampf(view_span,4,10000)
 	var bounds := Plan.bounds(doc,focus)
 	bounds=bounds.grow(maxf(40,span))
-	block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
+	terrain=preload("res://landscape.gd").new(doc)
+	if terrain.cells.is_empty():block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
 	add_child(boundaries)
-	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}),doc.get("floor_parts",{}))
+	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}),doc.get("floor_parts",{}),doc,bounds)
+	terrain.basins(self)
 	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
@@ -95,8 +99,8 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 							var yaw:=deg_to_rad(f.get("rotation",0))
 							collision(extent.size,at+extent.get_center().rotated(Vector3.UP,yaw),yaw)
 					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
-				"Person": person(f,at,ink)
-				"Portal": block(Vector3(.3,.04,.3),at,ink)
+				"Person": person(f,at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
+				"Portal": block(Vector3(.3,.04,.3),at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
 				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
 	add_child(sun)
 	env.background_mode=Environment.BG_COLOR
@@ -116,7 +120,10 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	walker.add_child(collider)
 	walker.add_child(eye)
 	eye.position.y=1.6
-	walker.position=centre+Vector3.UP*.15
+	spawn=centre+Vector3.UP*(terrain.height(terrain.heights,focus)+.15)
+	var basin:Dictionary=terrain.pool_at(focus)
+	if not basin.is_empty():spawn.y=basin.rim+.2
+	walker.position=spawn
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	refresh()
 	camera.current=true
@@ -251,13 +258,30 @@ func _input(e):
 func _physics_process(delta):
 	if use_requested:
 		use_requested=false
-		if walking:use_door()
+		if walking:
+			var pool:Dictionary=terrain.pool_at(Vector2(walker.position.x,walker.position.z))
+			var pos:=Vector2(walker.position.x,walker.position.z)
+			var ahead:=pos-Vector2(walker.basis.z.x,walker.basis.z.z)*.68
+			if pool.is_empty():pool=terrain.pool_at(ahead)
+			if pool.is_empty():use_door()
+			elif Plan.inner_distance(Plan.points(pool),pos)<.75:
+				# Briefly clear the coping while the player walks across the edge.
+				walker.position.y=maxf(pool.rim,terrain.height(terrain.heights,ahead))+.18
+				walker.velocity.y=1.6
 	var v := Vector3(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),0,int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).normalized()
 	if walking:
 		v=walker.basis*v*3.8
-		walker.velocity=Vector3(v.x,walker.velocity.y-18*delta,v.z)
+		var vy:float=walker.velocity.y-18*delta
+		var pool:Dictionary=terrain.pool_at(Vector2(walker.position.x,walker.position.z))
+		if not pool.is_empty() and pool.filled and walker.position.y<pool.rim-.1:
+			var depth:float=pool.rim-.1-walker.position.y
+			v*=.52
+			v+=Vector3(pool.flow[0],0,pool.flow[1])
+			if pool.basin_depth>1.38 and depth>1.05:
+				vy=clampf((depth-1.32)*6,-1.8,3)
+		walker.velocity=Vector3(v.x,vy,v.z)
 		walker.move_and_slide()
-		if walker.position.y < -4: walker.position=centre+Vector3.UP*.2
+		if walker.position.y < -10010 or (walker.position.y < -4 and walker.velocity.y < -26):walker.position=spawn
 	else:
 		centre+=v.rotated(Vector3.UP,deg_to_rad(spin))*span*.5*delta
 		refresh()
@@ -298,10 +322,12 @@ func boundary(p: PackedVector2Array,colour: Color):
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boundaries.add_child(node)
 
-func draw_floor(tiles:Dictionary,turns:Dictionary,splits:Dictionary):
+func draw_floor(tiles:Dictionary,turns:Dictionary,splits:Dictionary,doc:Dictionary,bounds:Rect2):
 	var cut:=preload("res://floor_mesh.gd").new()
 	var groups:={}
+	if not terrain.cells.is_empty():terrain.ground(self,bounds,cut,doc)
 	for key in tiles:
+		if not terrain.cells.is_empty() and terrain.cells.has(Plan.cell_at(key)) and not terrain.levels.has(key):continue
 		if detail!=0 and splits.has(key):
 			for piece in splits[key]:cut.append(Plan.cell_at(key),piece)
 			continue
@@ -325,7 +351,7 @@ func draw_floor(tiles:Dictionary,turns:Dictionary,splits:Dictionary):
 			var key:String=groups[id][i]
 			var p:=Plan.cell_at(key)
 			var basis:=Basis(Vector3.UP,-int(turns.get(key,0))*PI/2)
-			batch.set_instance_transform(i,Transform3D(basis,Vector3(p.x+.5,0,p.y+.5)))
+			batch.set_instance_transform(i,Transform3D(basis,Vector3(p.x+.5,terrain.levels.get(key,0),p.y+.5)))
 		var node:=MultiMeshInstance3D.new()
 		node.multimesh=batch
 		add_child(node)

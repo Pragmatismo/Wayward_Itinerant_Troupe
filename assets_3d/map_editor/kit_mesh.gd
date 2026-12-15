@@ -6,7 +6,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var colour:String=part[1]
 		var roughness:float=part[9] if part.size()>9 else .72
 		var printed:bool=part[0] in ["print","floor_print","lettering","neon","net","fabric","jersey","printed_ball"]
-		var batch_key:=colour+str(roughness)+(str(part[0]) if printed else "")
+		var batch_key:=colour+str(roughness)+(str(part[0]) if printed or part[0] in ["lamp","bulb"] else "")
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -14,6 +14,10 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			mat.albedo_color=Color(colour)
 			mat.roughness=roughness
 			if printed:mat.albedo_texture=texture
+			if part[0] in ["lamp","bulb"]:
+				mat.emission_enabled=true
+				mat.emission=Color(colour)
+				mat.emission_energy_multiplier=.7
 			if part[0] in ["fabric","jersey"]:
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				mat.alpha_scissor_threshold=.45
@@ -68,7 +72,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				if part[0]=="fabric":
 					dims=Vector3(dims.x,dims.z,dims.y)
 					pitch=-PI/2
-			"ball","printed_ball","crown":
+			"ball","printed_ball","crown","bulb":
 				var sphere:=SphereMesh.new()
 				sphere.radial_segments=24 if part[0]=="printed_ball" else 16
 				sphere.rings=6

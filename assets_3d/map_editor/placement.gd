@@ -3,7 +3,7 @@ const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 static var faces:={}
 static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)->float:
-	var highest:=0.0
+	var highest:=preload("res://landscape.gd").support(doc,at)
 	for f in doc.features:
 		if f.kind=="Wall":
 			var hit=shelf_hit(f,Vector3(at.x,minf(f.height+.001,ceiling),at.y),Vector3.DOWN)

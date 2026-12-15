@@ -1,0 +1,106 @@
+extends SceneTree
+const Plan=preload("res://plan.gd")
+const W=Plan.Walls
+var failed:=false
+
+func check(ok:bool,title:String):
+	if not ok:
+		failed=true
+		push_error(title)
+	else:print("OK ",title)
+
+func _initialize():call_deferred("run")
+
+func run():
+	var app=load("res://planner.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	var b=app.board
+	app.set_tool("Landscaping")
+	var picker=app.land_panel.get_child(0)
+	picker.item_selected.emit(3)
+	b.land.width=3
+	b.land.value=1
+	stroke(b,Vector2(-6,0),Vector2(-2,0))
+	check(is_equal_approx(b.land.Terrain.height(b.doc.heights,Vector2(-4,0)),.5),"Shared ramp vertices")
+	app.undo()
+	check(not b.doc.has("heights"),"Undo a whole stroke")
+	app.redo()
+	for x in range(-6,8):
+		for y in range(-1,6):
+			b.doc.floor_tiles[Plan.cell_key(Vector2i(x,y))]="patio_sandstone"
+	picker.item_selected.emit(5)
+	for p in [Vector2.ZERO,Vector2(6,0),Vector2(6,3),Vector2(4,3),Vector2(3,5),Vector2(0,5),Vector2.ZERO]:
+		stroke(b,p,p)
+	check(b.doc.features.size()==1 and b.item().kind=="Pool","Closed concave pool")
+	picker.item_selected.emit(6)
+	stroke(b,Vector2(1,1),Vector2(3,1))
+	check(b.item().flow[0]>.4,"Flow arrow")
+	var path:="user://land-"+Plan.uid()+".map"
+	app.set_tool("Floor")
+	for id in ["dance_colour","dance_check","dance_parquet"]:
+		b.floor_id=id
+		app.update_floor_button()
+		app.stamp_button.button_pressed=true
+		b.place_stamp(Vector2(14,12))
+		check(b.doc.floor_tiles.get("11,9")==id and b.doc.floor_tiles.get("16,14")==id,id+" stamp")
+	app.set_tool("Wall")
+	b.draw_wall(Vector2(11,8),Vector2(17,8))
+	var wall=b.item()
+	app.set_tool("Object library")
+	app.browser.choose(["dance_wall_speaker","Grille"])
+	b.place_insert(Vector2(12,8.03))
+	app.browser.choose(["dance_lights","Default"],"On")
+	b.place_insert(Vector2(14,8.03))
+	check(wall.inserts.size()==2,"Wall speaker and light bar")
+	app.browser.choose(["dance_speaker","Exposed cones"])
+	b.add_feature("Object",[Vector2(-4,0)])
+	check(is_equal_approx(b.item().elevation,.5),"Speaker rests on the ramp")
+	app.write_map(path)
+	app.start_doc(Plan.blank(),"")
+	app.load_map(path)
+	DirAccess.remove_absolute(path)
+	check(b.doc.features.size()==3 and b.doc.has("heights"),"Terrain and water round trip")
+	app.open_preview()
+	var view=app.preview
+	await physics_frame
+	for sample in [Vector3(-4,.5,0),Vector3(1,-1.6,1),Vector3(5,0,4),Vector3(2,0,-1)]:
+		var q:=PhysicsRayQueryParameters3D.create(sample+Vector3.UP*3,sample-Vector3.UP*3,2)
+		var result:Dictionary=view.get_world_3d().direct_space_state.intersect_ray(q)
+		check(not result.is_empty() and absf(result.position.y-sample.y)<.01,"Collision at "+str(sample))
+	view.walk(true)
+	view.walker.position=Vector3(2,.05,2)
+	for i in 90:await physics_frame
+	check(view.walker.position.x>2.2 and absf(view.walker.position.y+1.42)<.05,"Float and drift")
+	view.walker.position=Vector3(2,-1.42,.31)
+	view.walker.rotation=Vector3.ZERO
+	view.use_requested=true
+	await physics_frame
+	await physics_frame
+	check(view.walker.position.y>0,"Space clears coping from inside")
+	app.close_preview()
+	b.doc.features[0].rim=1.1
+	b.doc.features[0].filled=false
+	app.open_preview()
+	view=app.preview
+	view.walk(true)
+	view.walker.position=Vector3(2,0,5.31)
+	view.use_requested=true
+	await physics_frame
+	await physics_frame
+	check(view.walker.position.y>1.1,"Space clears a raised edge from outside")
+	check(Plan.valid(b.doc),"Raised empty pool")
+	app.close_preview()
+	app.queue_free()
+	await process_frame
+	quit(1 if failed else 0)
+
+func stroke(b,a:Vector2,end:Vector2):
+	var event:=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.position=b.screen(a)
+	event.pressed=true
+	b._gui_input(event)
+	event.position=b.screen(end)
+	event.pressed=false
+	b._gui_input(event)
