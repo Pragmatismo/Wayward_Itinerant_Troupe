@@ -121,3 +121,7 @@ Drag **Flow arrow** from inside the pool to set a single gentle current. Click w
 ### Dance area
 
 Choose **Dance floor** disco squares, black and ivory or honey parquet under Floor. Place individual tiles or use Brush and tick **Dance floor · 6 × 6 m** to lay out a whole square. Search **#dance** in the object library for freestanding or wall speakers and the wall-mounted light bar. Select the bar to switch it on or off.
+
+### Salon and treatment rooms
+
+Search **#spa** for furniture, **#medical** for treatment equipment and **#dance** for the DJ table and record crate. The salon chair has hairdresser and pedicure variants. The hood dryer is separate so you can position it behind a chair. Both curtain materials have closed and drawn-back states. The examination bed has flat and raised backrest states. Look under **Wall → Finishes** for Disco and Spa designs, and under **Floor** for speckled clinical vinyl.
