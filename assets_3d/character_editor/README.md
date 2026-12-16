@@ -1,10 +1,55 @@
 # Character Studio
 
-Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters` and `animations` folders in place. The editor starts with Mara walking. Change to Leo at any point to see the same pose on the second body. No Blender installation is needed to run the editor.
+Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations` and `library` folders in place. The editor starts with Mara walking. Change to Leo at any point to see the same pose on the second body. No Blender installation is needed to run the editor.
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
 This is a preview of the exported meshes posed with the Godot sampler. The editor shows one body at a time. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+
+## Try an interaction
+
+Open **Examples** on the top bar. Each example plays immediately and can be edited or saved under another name.
+
+| Example | What to inspect |
+|---|---|
+| [Drink beer](../animations/beer.json) | The bottle follows the mouth socket. Its rim meets the lips at frame 25. The right hand tracks the bottle as the head tips back. |
+| [Golf putt](../animations/putt.json) | Both hands follow separate points on one putter. At frame 36 the club meets the second prop, a ball with its own rolling track. |
+| [Lay out towel](../animations/towel.json) | The hands lower the striped beach towel, let go and move away. At frame 58 the cloth is flat. The character steps onto it, sits and reclines. |
+
+The towel uses a simple bend from the held edge to the floor. The ball follows authored keys. Neither requires a physics simulation.
+
+## Props and hands
+
+1. Toggle **Props** above the viewport. **Rig** adds orange markers at attachment points. Select a library variant and click **Add**. Each instance has its own track in **In this clip**. An item exists for the entire clip.
+2. Pick **Attach to**. A hand carries the item automatically. The stage stays fixed as the body moves. Changing the parent snaps the item's offsets back to zero at the current frame. Edit the offsets and rotation to fine-tune it.
+3. For a held item, adjust **Grip** to place the contact point on the handle. This changes the selected hand's grip for the whole clip. Attachments reference the existing library asset. Edits stay in the animation.
+4. For two hands, attach to the stage or a body socket. Set both **Hand reach** values to 1 and edit each grip separately. The arm solver bends the elbows and keeps arm lengths fixed. If a hand cannot reach, reposition the prop or pose the torso. A value of 0 uses the joint animation and intermediate values blend between the two. Use one controlling prop per hand.
+5. Use **Release** to key the current world pose on the stage with free hands. For a prop already on stage with reach enabled, put a key just before release to control the duration of the blend. Releasing midair leaves the item there until another key moves it.
+6. With Props open the timeline diamonds, key buttons and previous/next controls use the selected prop track. Select a joint to return to posing. Undo and redo cover both kinds of edits.
+
+## Prop JSON contract
+
+The optional `props` array extends existing clips. Omit it for ordinary joint animation. Each item uses an ID, variant and state from the sibling `library/props` catalogue. This example carries a bottle in the right hand.
+
+```json
+{
+  "asset": "beer_bottle",
+  "variant": "Default",
+  "state": "Default",
+  "grip_R": [0, 0.09, 0, 0, 0, 0],
+  "grip_L": [0, 0.09, 0, 0, 0, 0],
+  "keys": [
+    [0, "hand_R", 0, 0, 0, 0, 0, 0, 0, 0]
+  ]
+}
+```
+
+- Grips are prop-local `[x, y, z, rx, ry, rz]` in metres and degrees. An identity grip places the thumb along the object's +Y. Props retain their physical size across bodies.
+- Each key is `[frame, socket, x, y, z, rx, ry, rz, reach_R, reach_L]`. The offset follows the socket, with grip alignment applied first for hand sockets. A hand carrying the item ignores its own reach value. Position, angle and reach interpolate between keys on the same socket. Different sockets switch at the new frame.
+- Socket names are `hand_R`, `hand_L`, `stage`, `mouth`, `chest`, `back`, `hip_R`, `hip_L`, `head` and `root`. [attachments.gd](attachments.gd) defines the offsets from the reference skeleton. Socket offsets scale with the body. Stage coordinates stay in metres.
+- The Beach variant of `towel` accepts `"drape": true`. Use stage coordinates with zero pitch and roll. Raise its Y to lift the hem at local Z −0.92 m. Return Y to zero to lay it flat.
+- The 24-joint adult rig preserves the original 20 joints and adds `fingers_L`, `tips_L`, `fingers_R`, `tips_R`. Each pair curls four fingers together. Positive Z closes the right hand, negative Z the left. Gripping automatically blends these joints toward a curled pose. The thumb stays fixed.
+
 
 ## Make a motion
 
@@ -45,7 +90,7 @@ Start from [walk.json](../animations/walk.json) or this complete nod. Save plain
 
 ## Reuse and checks
 
-The character files hold the mesh, materials, skeleton and skin. The JSON sidecar records the rig ID, model, reference scale, height and triangle count. Mara is about 1.69 m tall and Leo about 1.82 m. Both use the same 20 joint names and hierarchy. The sampler in [motion.gd](motion.gd) handles differences in the underlying bone axes. It takes a frame as an argument so another preview can use the same clock later. The v1 file describes a single skeleton. Clothing, props, interactions and navigation are outside this editor.
+The character files hold the mesh, materials, skeleton and skin. The JSON sidecar records the rig ID, model, reference scale, height and triangle count. Mara is about 1.69 m tall and Leo about 1.82 m. Both use the same 24 joint names and hierarchy. The sampler in [motion.gd](motion.gd) handles differences in the underlying bone axes. It takes a frame as an argument so another preview can use the same clock later. The v1 file describes a single skeleton. All prop tracks share the character clock. Clothing, fixed scenery interactions and navigation remain separate.
 
 Run these from the repository root. The validator accepts multiple paths after the double dash, relative to the Godot project or absolute.
 
@@ -53,6 +98,7 @@ Run these from the repository root. The validator accepts multiple paths after t
 godot --headless --path assets_3d/character_editor --import
 godot --headless --path assets_3d/character_editor --script check_clip.gd -- ../animations/walk.json
 godot --headless --path assets_3d/character_editor --script tests/studio.gd
+godot --headless --path assets_3d/character_editor --script tests/props.gd
 ```
 
 To rebuild the two GLBs and their sidecars, use a dedicated Blender 4.3.2 background process. The [generator](../source/generators/people.py) clears its Blender scene.
@@ -61,4 +107,4 @@ To rebuild the two GLBs and their sidecars, use a dedicated Blender 4.3.2 backgr
 blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/people.py
 ```
 
-The meshes, materials, rig, walk and preview were made for Wayward. They may be distributed, modified and reused in Wayward and its forks. No external character models or motion capture files are included.
+The meshes, materials, rig, motion clips and preview were made for Wayward. They may be distributed, modified and reused in Wayward and its forks. No external character models or motion capture files are included.
