@@ -1,5 +1,10 @@
 extends Control
 ## Local preview only. All model transforms are in metres.
+const Attach = preload("res://attachments.gd")
+const Library = preload("res://prop_library.gd")
+var items: Array[MeshInstance3D] = []
+var cache := {}
+var show_sockets := false
 const Motion = preload("res://motion.gd")
 signal picked(joint: String)
 var viewport := SubViewport.new()
@@ -45,8 +50,8 @@ func _ready() -> void:
 	var platform := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
 	disc.height = .07
-	disc.top_radius = 1.18
-	disc.bottom_radius = 1.18
+	disc.top_radius = 2.4
+	disc.bottom_radius = 2.4
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("647980")
 	mat.roughness = 1
@@ -92,6 +97,7 @@ func load_body(path: String) -> String:
 func pose(clip: Dictionary, frame: float) -> void:
 	if rig:
 		Motion.apply(rig,clip,frame,spec.scale)
+		_pose_props(clip,frame)
 		overlay.queue_redraw()
 
 func view(angle: float) -> void:
@@ -113,6 +119,13 @@ func _point(i: int) -> Vector2:
 	return camera.unproject_position(world)
 
 func _draw_rig() -> void:
+	if rig and show_sockets:
+		for anchor in Attach.ANCHORS:
+			if anchor=="stage":
+				continue
+			var pos := Attach.socket(rig,anchor,spec.scale).origin
+			if not camera.is_position_behind(pos):
+				overlay.draw_circle(camera.unproject_position(pos),4,Color("ff9375"))
 	if not rig:
 		return
 	for i in rig.get_bone_count():
@@ -153,3 +166,37 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			return
 	_update_camera()
+
+func _pose_props(clip: Dictionary, frame: float) -> void:
+	var props: Array = clip.get("props",[])
+	while items.size()>props.size():
+		var old: MeshInstance3D = items.pop_back()
+		viewport.remove_child(old)
+		old.queue_free()
+	for i in props.size():
+		var p: Dictionary = props[i]
+		var asset_key := JSON.stringify([p.asset,p.variant,p.state])
+		if i>=items.size():
+			var instance := MeshInstance3D.new()
+			items.append(instance)
+			viewport.add_child(instance)
+		var item := items[i]
+		var drape: bool = p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
+		if item.get_meta("recipe","")!=asset_key+str(drape):
+			item.mesh = null
+			if not cache.has(asset_key):
+				cache[asset_key] = Library.mesh(p)
+			item.mesh = cache[asset_key]
+			item.set_meta("recipe",asset_key+str(drape))
+			for surface in item.mesh.get_surface_count():
+				var mat: ShaderMaterial
+				if drape:
+					mat = ShaderMaterial.new()
+					mat.shader = preload("res://drape.gdshader")
+					mat.set_shader_parameter("tint",item.mesh.surface_get_material(surface).albedo_color)
+				item.set_surface_override_material(surface,mat)
+		var key := Attach.sample(p["keys"],clip,frame)
+		item.transform = Attach.apply(rig,p,key,spec.scale)
+		if drape:
+			for surface in item.mesh.get_surface_count():
+				item.get_surface_override_material(surface).set_shader_parameter("drop",maxf(item.position.y,0))

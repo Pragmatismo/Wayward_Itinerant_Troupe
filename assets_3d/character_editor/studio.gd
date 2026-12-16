@@ -34,6 +34,9 @@ var status := Label.new()
 var chooser := FileDialog.new()
 var discard := ConfirmationDialog.new()
 var pending: Callable
+var props := preload("res://prop_panel.gd").new()
+var inspector := VBoxContainer.new()
+var prop_toggle := Button.new()
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
@@ -55,6 +58,9 @@ func _ready() -> void:
 	_body_controls(content)
 	_view_controls(content)
 	_inspector(content)
+	content.add_child(props)
+	props.hide()
+	props.build(self)
 	_timeline(page)
 	add_child(chooser)
 	chooser.access = FileDialog.ACCESS_FILESYSTEM
@@ -108,6 +114,14 @@ func _header(page: VBoxContainer) -> void:
 	_button(row,"Save as…",_browse.bind(true))
 	_button(row,"Undo",_restore.bind(history,future),undo)
 	_button(row,"Redo",_restore.bind(future,history),redo)
+	var demos := MenuButton.new()
+	demos.text = "Examples"
+	row.add_child(demos)
+	for label in ["Walk","Drink beer","Golf putt","Lay out towel"]:
+		demos.get_popup().add_item(label)
+	demos.get_popup().id_pressed.connect(func(i):
+		var path := library.path_join("animations/"+["walk","beer","putt","towel"][i]+".json")
+		_guard(_example.bind(path,i>0)))
 	_label(row,"   Clip")
 	row.add_child(title)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -133,6 +147,9 @@ func _body_controls(parent: HBoxContainer) -> void:
 		joint_list.add_item(bone)
 	joint_list.select(1)
 	joint_list.item_selected.connect(func(i): _select(Motion.BONES[i]))
+	joint_list.item_clicked.connect(func(i,_pos,_button):
+		if props.visible:
+			_select(Motion.BONES[i]))
 
 func _view_controls(parent: HBoxContainer) -> void:
 	var col := VBoxContainer.new()
@@ -145,13 +162,18 @@ func _view_controls(parent: HBoxContainer) -> void:
 	show_rig.text = "Rig"
 	bar.add_child(show_rig)
 	show_rig.toggled.connect(func(on): stage.overlay.visible = on)
+	prop_toggle.toggle_mode = true
+	prop_toggle.text = "Props"
+	prop_toggle.tooltip_text = "Switch between prop and joint keys. Turn Rig on for socket markers."
+	prop_toggle.toggled.connect(_switch)
+	bar.add_child(prop_toggle)
 	col.add_child(stage)
 	stage.size_flags_vertical = SIZE_EXPAND_FILL
 	stage.picked.connect(_select)
 	_label(col,"Right drag to orbit    ·    Middle drag to pan    ·    Scroll to zoom",MUTED,14)
 
 func _inspector(parent: HBoxContainer) -> void:
-	var col := VBoxContainer.new()
+	var col := inspector
 	col.custom_minimum_size.x = 246
 	col.add_theme_constant_override("separation",4)
 	parent.add_child(col)
@@ -214,8 +236,37 @@ func _timeline(page: VBoxContainer) -> void:
 	scrub.value_changed.connect(_seek)
 	scrub.drag_started.connect(_pause)
 
+func _example(path: String, with_props: bool) -> void:
+	if load_motion(path):
+		prop_toggle.button_pressed = with_props
+		stage.view(.84)
+		stage.pitch = .21
+		if path.ends_with("/towel.json"):
+			stage.target = Vector3(0,.7,-.32)
+			stage.yaw = -1.19
+			stage.distance = 4.25
+			stage.pitch = .31
+		elif path.ends_with("/beer.json"):
+			stage.yaw = -.9
+			stage.target.y = 1.31
+			stage.distance = 2.05
+			stage.pitch = .06
+		stage._update_camera()
+		_playing(true)
+
+func _switch(on: bool) -> void:
+	props.visible = on
+	inspector.visible = not on
+	stage.show_sockets = on
+	props.refresh()
+	marks.queue_redraw()
+	stage.overlay.queue_redraw()
+
+func _rows() -> Array:
+	return props.keys() if props.visible else clip.tracks.get(stage.selected,[])
+
 func _draw_keys() -> void:
-	for key in clip.tracks.get(stage.selected,[]):
+	for key in _rows():
 		var x: float = 8 + (marks.size.x-16)*key[0]/maxf(1,clip.frames-1)
 		var ink := Color("ffb958") if key[0] == frame.value else TEAL
 		marks.draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+6,6),Vector2(x,12),Vector2(x-6,6)]),ink)
@@ -228,9 +279,11 @@ func _change_body(i: int) -> void:
 	body.select(i)
 	note.text = "%.2f m    ·    %d joints" % [stage.spec.height_m,stage.rig.get_bone_count()]
 	stage.pose(clip,time)
+	props.sync()
 
 func _select(joint: String) -> void:
 	_pause()
+	prop_toggle.button_pressed = false
 	stage.selected = joint
 	joint_list.select(Motion.BONES.find(joint))
 	joint_list.ensure_current_is_visible()
@@ -267,7 +320,7 @@ func _seek(t: float) -> void:
 	_pause()
 
 func _jump(direction: int) -> void:
-	var rows: Array = clip.tracks.get(stage.selected,[])
+	var rows := _rows()
 	if rows.is_empty():
 		return
 	var keys := rows.duplicate()
@@ -281,6 +334,7 @@ func _jump(direction: int) -> void:
 
 func _refresh_pose() -> void:
 	stage.pose(clip,time)
+	props.sync()
 	var bone := stage.selected
 	joint_title.text = bone
 	offset_panel.visible = bone in ["hips","root"]
@@ -293,6 +347,7 @@ func _refresh_pose() -> void:
 	marks.queue_redraw()
 
 func _refresh() -> void:
+	props.refresh()
 	title.text = clip.name
 	for box in [frame,scrub]:
 		box.set_block_signals(true)
@@ -313,7 +368,7 @@ func _message(s: String) -> void:
 	status.tooltip_text = s
 
 func _snapshot() -> Array:
-	return [clip.duplicate(true),floor(time),stage.selected]
+	return [clip.duplicate(true),floor(time),stage.selected,props.visible,props.index]
 
 func _remember() -> void:
 	history.append(_snapshot())
@@ -329,7 +384,11 @@ func _restore(source: Array, destination: Array) -> void:
 	var old: Array = source.pop_back()
 	clip = old[0]
 	time = old[1]
-	_select(old[2])
+	stage.selected = old[2]
+	joint_list.select(Motion.BONES.find(old[2]))
+	props.index = old[4]
+	prop_toggle.set_pressed_no_signal(old[3])
+	_switch(old[3])
 	_refresh()
 
 func _edit(value: float, axis: int) -> void:
@@ -357,7 +416,7 @@ func _write_key(v: Array) -> void:
 
 func _setting(value: Variant, field: String) -> void:
 	if field == "frames":
-		for rows in clip.tracks.values():
+		for rows in clip.tracks.values()+clip.get("props",[]).map(func(p): return p["keys"]):
 			if rows[-1][0] >= value:
 				frames.set_value_no_signal(clip.frames)
 				_message("Delete later keys before shortening the clip.")
@@ -391,6 +450,10 @@ func _replace(data: Dictionary) -> void:
 	_playing(false)
 	time = 0
 	clip = data
+	props.index = 0
+	stage.view(.52)
+	prop_toggle.set_pressed_no_signal(clip.has("props"))
+	_switch(clip.has("props"))
 	saved = data.duplicate(true)
 	history.clear()
 	future.clear()

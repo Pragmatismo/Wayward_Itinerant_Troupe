@@ -1,0 +1,167 @@
+extends RefCounted
+## Only resolve IDs found in the local catalogue. Animation files never supply paths.
+static var assets := {}
+static var choices := []
+
+static func scan() -> void:
+	if not assets.is_empty():
+		return
+	var root := ProjectSettings.globalize_path("res://../library/props").simplify_path()
+	for folder in DirAccess.get_directories_at(root):
+		var dir := root.path_join(folder)
+		for file in DirAccess.get_files_at(dir):
+			if file.get_extension() != "kit":
+				continue
+			var data = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(file)))
+			if not data is Dictionary or not data.has("variants"):
+				continue
+			assets[data.id] = data
+			for variant in data.variants:
+				for state in data.variants[variant]:
+					var label: String = data.title
+					if variant != "Default":
+						label += " / " + variant
+					if state != "Default":
+						label += " / " + state
+					choices.append([label,data.id,variant,state])
+	choices.sort_custom(func(a,b): return a[0].naturalnocasecmp_to(b[0]) < 0)
+
+static func mesh(prop: Dictionary) -> ArrayMesh:
+	var data: Dictionary = assets[prop.asset]
+	var tex = data.get("texture")
+	if tex is Dictionary:
+		tex = tex.get(prop.variant+"|"+prop.state)
+	var texture: Texture2D
+	if tex:
+		var img := Image.new()
+		var bytes := Marshalls.base64_to_raw(tex)
+		var err := img.load_png_from_buffer(bytes) if bytes[0] == 137 else img.load_jpg_from_buffer(bytes)
+		if err == OK:
+			img.generate_mipmaps()
+			texture = ImageTexture.create_from_image(img)
+	var parts: Array = data.variants[prop.variant][prop.state]
+	var result := ArrayMesh.new()
+	var batches := {}
+	for p in parts:
+		var dims := Vector3(p[5],p[6],p[7])
+		var shape: Mesh
+		var pitch := deg_to_rad(p[11]) if p.size()>11 else 0.0
+		var tilt := deg_to_rad(p[10]) if p.size()>10 else 0.0
+		match p[0]:
+			"padded":
+				shape = cushion(dims)
+				dims = Vector3.ONE
+			"leaf": shape = leaf_blade()
+			"round":
+				var cylinder := CylinderMesh.new()
+				cylinder.height = 1
+				cylinder.radial_segments = 20
+				shape = cylinder
+			"ball","printed_ball": shape = SphereMesh.new()
+			"print","floor_print","fabric":
+				shape = textile(true) if p[0]=="fabric" else QuadMesh.new()
+				if p[0] != "print":
+					dims = Vector3(dims.x,dims.z,dims.y if p[0]=="fabric" else 1)
+					pitch = -PI/2
+			_: shape = BoxMesh.new()
+		var printed: bool = p[0] in ["print","floor_print","fabric","printed_ball"]
+		var key: String = p[1]+str(printed)
+		if not batches.has(key):
+			var builder := SurfaceTool.new()
+			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(p[1])
+			mat.roughness = p[9] if p.size()>9 else .72
+			if printed:
+				mat.albedo_texture = texture
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			if p[1]=="a3aba8":
+				mat.metallic = .6
+			builder.set_material(mat)
+			batches[key] = builder
+		var basis := Basis(Vector3.UP,deg_to_rad(p[8]))*Basis(Vector3.BACK,tilt)*Basis(Vector3.RIGHT,pitch)
+		batches[key].append_from(shape,0,Transform3D(basis.scaled_local(dims),Vector3(p[2],p[3],p[4])))
+	for b in batches.values():
+		b.commit(result)
+	return result
+
+# Recipe primitives match the existing Wayward kit mesh convention.
+static func cushion(dims:Vector3)->Mesh:
+	var cube:=BoxMesh.new()
+	cube.size=Vector3.ONE
+	cube.subdivide_width=4
+	cube.subdivide_height=4
+	cube.subdivide_depth=4
+	if dims.z>1.8 and dims.y<.02:
+		cube.subdivide_depth=100
+	var arrays:=cube.surface_get_arrays(0)
+	var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+	var radius:=minf(.053,dims[dims.min_axis_index()]*.37)
+	for i in vertices.size():
+		var point:=vertices[i]
+		if dims.z>1.8 and dims.y<.02:
+			vertices[i] = point*dims
+			continue
+		var core:=point.clamp(-Vector3.ONE*.1,Vector3.ONE*.1)
+		var normal:=(point-core).normalized()
+		vertices[i]=core*10*(dims*.5-Vector3.ONE*radius)+normal*radius
+		normals[i]=normal
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+# A reusable folded blade with a central ridge and tapered tip. Local Y runs
+# from the stem to the tip. Both sides are visible from the walk camera.
+static var blade:ArrayMesh
+static func leaf_blade()->ArrayMesh:
+	if blade:return blade
+	var tool:=SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	var previous:=PackedVector3Array()
+	for i in 7:
+		var t:=i/6.0
+		var arch:=sin(t*PI)
+		var half_width:=maxf(.003,arch*.5)
+		var row:=PackedVector3Array([
+			Vector3(-.59*arch,t-.5,-half_width),
+			Vector3(-.82*arch,t-.5,0),
+			Vector3(-.59*arch,t-.5,half_width)])
+		if i>0:
+			for j in 2:
+				var quad:=[previous[j],previous[j+1],row[j+1],row[j]]
+				for index in [0,1,2,0,2,3,2,1,0,3,2,0]:
+					tool.add_vertex(quad[index])
+		previous=row
+	tool.generate_normals()
+	blade=tool.commit()
+	return blade
+
+# A cutout textile with shallow creases. Local Z is the full fold depth.
+static func textile(flat:bool)->Mesh:
+	var sheet:=QuadMesh.new()
+	sheet.subdivide_width=24
+	sheet.subdivide_depth=16
+	var arrays:=sheet.get_mesh_arrays()
+	var points:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
+	for i in points.size():
+		var p:=points[i]
+		var phase:=p.x*38.+sin(p.y*8.)*.8
+		p.z=.30*sin(phase)+.19*cos(phase*1.8+p.y*5.)
+		var slope:=.30*cos(phase)-.342*sin(phase*1.8+p.y*5.)
+		var gradient:=Vector2(38.*slope,6.4*cos(p.y*8.)*slope-.95*sin(phase*1.8+p.y*5.))
+		if flat:
+			gradient*=2.*signf(p.z)
+			p.z=absf(p.z)*2.-.5
+		normals[i]=Vector3(-gradient.x,-gradient.y,1).normalized()
+		points[i]=p
+	arrays[Mesh.ARRAY_VERTEX]=points
+	arrays[Mesh.ARRAY_NORMAL]=normals
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh

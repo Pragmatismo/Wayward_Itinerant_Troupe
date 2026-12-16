@@ -137,10 +137,12 @@ def base():
     modifier(obj,'DECIMATE',ratio=min(1,8200/(len(obj.data.polygons)*2)))
     rig_body(obj)
     for side in [-1,1]:
-        hand='hand_'+('L' if side>0 else 'R')
+        suffix='_L' if side>0 else '_R'
         for i in range(4):
             z=.021+i*.021
-            oval(side*(shoulder+.119),.752+.006*abs(i-2),z,.017,.048-.005*abs(i-2),.0115,skin,hand,8)
+            x=side*(shoulder+.119)
+            oval(x,.767,z,.014,.031,.0115,skin,'fingers'+suffix,8)
+            oval(x,.729+.003*abs(i-2),z,.012,.026-.003*abs(i-2),.011,skin,'tips'+suffix,8)
 
 
 def head_details():
@@ -212,6 +214,9 @@ def export(key,scale):
                 label=name+'_'+side
                 bone(label,parent,(k*start[0],*start[1:]),(k*end[0],*end[1:]))
                 parent=label
+        x=k*(shoulder+.119)
+        bone('fingers_'+side,'hand_'+side,(x,.788,.052),(x,.746,.052))
+        bone('tips_'+side,'fingers_'+side,(x,.746,.052),(x,.704,.052))
     bpy.ops.object.mode_set(mode='OBJECT')
     obj.parent=rig
     obj.modifiers.new('Skin','ARMATURE').object=rig
