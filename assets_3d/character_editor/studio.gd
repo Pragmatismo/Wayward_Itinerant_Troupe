@@ -14,6 +14,8 @@ var time := 0.0
 var playing := false
 var speed := 1.0
 var body := OptionButton.new()
+var detail_mode := OptionButton.new()
+var detail_info := Label.new()
 var joint_list := ItemList.new()
 var joint_title := Label.new()
 var values: Array[SpinBox] = []
@@ -140,6 +142,19 @@ func _body_controls(parent: HBoxContainer) -> void:
 	col.add_child(body)
 	col.add_child(note)
 	note.add_theme_color_override("font_color",MUTED)
+	var detail_row := _row(col)
+	_label(detail_row,"Detail")
+	for mode in Stage.DETAIL_MODES:
+		detail_mode.add_item("Automatic" if mode=="auto" else mode.capitalize())
+	detail_mode.size_flags_horizontal = SIZE_EXPAND_FILL
+	detail_mode.tooltip_text = "Automatic uses High up close, Medium around 3–15 m and Low beyond 15 m."
+	detail_mode.item_selected.connect(func(i): stage.set_detail(Stage.DETAIL_MODES[i]))
+	detail_row.add_child(detail_mode)
+	col.add_child(detail_info)
+	detail_info.add_theme_color_override("font_color",MUTED)
+	detail_info.add_theme_font_size_override("font_size",14)
+	stage.detail_changed.connect(func(level,triangles):
+		detail_info.text = "%s   ·   %d triangles" % [level.capitalize(),triangles])
 	_label(col,"JOINTS",TEAL)
 	col.add_child(joint_list)
 	joint_list.size_flags_vertical = SIZE_EXPAND_FILL
@@ -158,6 +173,7 @@ func _view_controls(parent: HBoxContainer) -> void:
 	var bar := _row(col)
 	for i in 4:
 		_button(bar,["Front","Side","Back","¾"][i],stage.view.bind([0.0,PI/2,PI,.65][i]))
+	_button(bar,"Face",stage.face_view)
 	var show_rig := CheckButton.new()
 	show_rig.text = "Rig"
 	bar.add_child(show_rig)
@@ -277,6 +293,8 @@ func _change_body(i: int) -> void:
 		_message(problem)
 		return
 	body.select(i)
+	for j in range(1,Stage.DETAIL_MODES.size()):
+		detail_mode.set_item_disabled(j,not stage.detail_meshes.has(Stage.DETAIL_MODES[j]))
 	note.text = "%.2f m    ·    %d joints" % [stage.spec.height_m,stage.rig.get_bone_count()]
 	stage.pose(clip,time)
 	props.sync()

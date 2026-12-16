@@ -7,6 +7,12 @@ var cache := {}
 var show_sockets := false
 const Motion = preload("res://motion.gd")
 signal picked(joint: String)
+signal detail_changed(level: String, triangles: int)
+const DETAIL_MODES = ["auto","high","medium","low"]
+var detail_mode := "auto"
+var active_detail := ""
+var body_mesh: MeshInstance3D
+var detail_meshes := {}
 var viewport := SubViewport.new()
 var camera := Camera3D.new()
 var overlay := Control.new()
@@ -66,38 +72,133 @@ func _ready() -> void:
 	overlay.hide()
 	_update_camera()
 
+func _read_model(path: String) -> Node3D:
+	var loader := GLTFDocument.new()
+	var state := GLTFState.new()
+	if loader.append_from_file(path,state) != OK:
+		return null
+	return loader.generate_scene(state) as Node3D
+
+func _body_in(scene: Node3D) -> MeshInstance3D:
+	var bodies := scene.find_children("*","MeshInstance3D",true,false)
+	if bodies.size()!=1:
+		return null
+	var body: MeshInstance3D = bodies[0]
+	if not body.mesh or not body.skin:
+		return null
+	# Runtime glTF imports can leave vertex tint off on untextured surfaces.
+	for i in body.mesh.get_surface_count():
+		var mat := body.mesh.surface_get_material(i) as BaseMaterial3D
+		if mat and mat.resource_name.begins_with("Pigment"):
+			mat.vertex_color_use_as_albedo = true
+	return body
+
+func _same_binding(reference: MeshInstance3D, other: MeshInstance3D) -> bool:
+	if not other or not reference.transform.is_equal_approx(other.transform):
+		return false
+	var a := reference.skin
+	var b := other.skin
+	if b.get_bind_count()!=a.get_bind_count():
+		return false
+	for i in a.get_bind_count():
+		if a.get_bind_bone(i)!=b.get_bind_bone(i) or a.get_bind_name(i)!=b.get_bind_name(i):
+			return false
+		if not a.get_bind_pose(i).is_equal_approx(b.get_bind_pose(i)):
+			return false
+	return true
+
 func load_body(path: String) -> String:
 	var info = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not info is Dictionary or info.get("rig") != Motion.RIG:
 		return "Invalid character definition."
-	var loader := GLTFDocument.new()
-	var state := GLTFState.new()
-	if loader.append_from_file(path.get_base_dir().path_join(info.model),state) != OK:
-		return "Cannot load " + info.model
-	var next := loader.generate_scene(state)
+	var folder := path.get_base_dir()
+	var next := _read_model(folder.path_join(info.model))
 	if not next:
-		return "Cannot build the character scene."
+		return "Cannot load " + info.model
 	var skeletons := next.find_children("*","Skeleton3D",true,false)
-	if skeletons.size() != 1:
+	var body := _body_in(next)
+	if skeletons.size()!=1 or not body:
 		next.free()
-		return "Expected one skeleton."
+		return "Expected one skeleton and one skinned mesh."
 	for bone in Motion.BONES:
-		if skeletons[0].find_bone(bone) < 0:
+		if skeletons[0].find_bone(bone)<0:
 			next.free()
 			return "Missing joint " + bone
+
+	# Keep one armature in the viewport. Import other levels once, retaining
+	# only the mesh resources. A single-GLB definition still works on its own.
+	var available := {"medium":body.mesh}
+	for level in ["high","low"]:
+		if not info.get("lods",{}).has(level):
+			continue
+		var file: String = info.lods[level].model
+		var scene := _read_model(folder.path_join(file))
+		if scene:
+			var alternate := _body_in(scene)
+			if _same_binding(body,alternate):
+				available[level] = alternate.mesh
+			scene.free()
+		if not available.has(level):
+			push_warning("Missing or incompatible detail mesh: "+file)
 	if actor:
 		actor.get_parent().remove_child(actor)
 		actor.queue_free()
 	actor = next
 	rig = skeletons[0]
 	spec = info
+	body_mesh = body
+	detail_meshes = available
 	viewport.add_child(actor)
+	_update_detail(true)
 	return ""
+
+# Small overlap bands prevent idle or walking movement flipping between meshes.
+static func automatic_detail(metres: float, previous: String) -> String:
+	var near_limit := 3.0
+	var far_limit := 15.0
+	if not previous.is_empty():
+		near_limit *= 1.05 if previous=="high" else .95
+		far_limit *= .95 if previous=="low" else 1.05
+	if metres<near_limit:
+		return "high"
+	return "low" if metres>=far_limit else "medium"
+
+func set_detail(mode: String) -> void:
+	detail_mode = mode
+	_update_detail(true)
+
+func _update_detail(reset := false) -> void:
+	if not rig:
+		return
+	var level := detail_mode
+	if level=="auto":
+		var hips := rig.get_bone_global_pose(rig.find_bone("hips")).origin
+		var metres := camera.global_position.distance_to(rig.to_global(hips))
+		level = automatic_detail(metres,"" if reset else active_detail)
+	if not detail_meshes.has(level):
+		level = "medium"
+	if reset or level!=active_detail:
+		active_detail = level
+		body_mesh.mesh = detail_meshes[level]
+		var record: Dictionary = spec.get("lods",{}).get(level,spec)
+		detail_changed.emit(level,int(record.get("triangles",0)))
+
+func face_view() -> void:
+	if not rig:
+		return
+	var head := Attach.joint(rig,"head")
+	target = rig.to_global(head * (Vector3(0,.1,.018)*spec.scale))
+	distance = .69*spec.scale
+	pitch = .02
+	yaw = .22
+	_update_camera()
 
 func pose(clip: Dictionary, frame: float) -> void:
 	if rig:
 		Motion.apply(rig,clip,frame,spec.scale)
 		_pose_props(clip,frame)
+		if detail_mode=="auto":
+			_update_detail()
 		overlay.queue_redraw()
 
 func view(angle: float) -> void:
@@ -110,6 +211,8 @@ func view(angle: float) -> void:
 func _update_camera() -> void:
 	camera.position = target + Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*distance
 	camera.look_at(target)
+	if detail_mode=="auto":
+		_update_detail()
 	overlay.queue_redraw()
 
 func _point(i: int) -> Vector2:
@@ -145,7 +248,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP: distance = maxf(.45,distance*.9)
-			MOUSE_BUTTON_WHEEL_DOWN: distance = minf(10,distance/.9)
+			MOUSE_BUTTON_WHEEL_DOWN: distance = minf(26,distance/.9)
 			MOUSE_BUTTON_LEFT:
 				if overlay.visible and rig:
 					var closest := 15.0

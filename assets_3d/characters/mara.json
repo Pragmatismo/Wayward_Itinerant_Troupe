@@ -4,6 +4,24 @@
   "rig": "wayward_adult_v1",
   "model": "mara.glb",
   "scale": 0.925,
-  "height_m": 1.688,
-  "triangles": 16848
+  "height_m": 1.693,
+  "triangles": 15936,
+  "version": 2,
+  "lods": {
+    "high": {
+      "model": "mara_high.gltf",
+      "triangles": 66176,
+      "portrait_px": 1024
+    },
+    "medium": {
+      "model": "mara.glb",
+      "triangles": 15936,
+      "portrait_px": 512
+    },
+    "low": {
+      "model": "mara_low.glb",
+      "triangles": 3932,
+      "portrait_px": 256
+    }
+  }
 }
