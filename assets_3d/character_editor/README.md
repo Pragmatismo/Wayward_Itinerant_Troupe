@@ -4,7 +4,21 @@ Import this folder's **project.godot** into Godot 4 and press **F5**. Open it fr
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
-This is a preview of the exported meshes posed with the Godot sampler. The editor shows one body at a time. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+This earlier preview shows the shared gait before the detail upgrade. The editor shows one body at a time. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+
+## Compare character detail
+
+Choose **Detail** under the character selector. The readout shows the active mesh and triangle count. Pause on a frame or leave the animation playing and switch between High, Medium and Low. **Face** frames the current head position. Use **Front** or **¾** to return to a full-body view.
+
+| Detail | Mara | Leo | Portrait | Automatic distance |
+|---|---:|---:|---:|---|
+| High | 66,176 | 65,908 | 1024 × 1024 | Under 3 m |
+| Medium | 15,936 | 15,780 | 512 × 512 | 3–15 m |
+| Low | 3,932 | 3,836 | 256 × 256 | Beyond 15 m |
+
+Automatic measures the camera's distance from the hips. A 5% overlap in either direction prevents repeated switches during a stride. Manual choices stay fixed as you zoom. These controls only affect the preview.
+
+The studio keeps the selected character's three meshes in memory, drawing one at a time on the same skin and skeleton. A game can load a single level from the character JSON. The original GLB names still select Medium. Keep the High glTF and its four matching numbered binary buffers together. Copy the entire characters folder when moving the studio.
 
 ## Try an interaction
 
@@ -99,9 +113,10 @@ godot --headless --path assets_3d/character_editor --import
 godot --headless --path assets_3d/character_editor --script check_clip.gd -- ../animations/walk.json
 godot --headless --path assets_3d/character_editor --script tests/studio.gd
 godot --headless --path assets_3d/character_editor --script tests/props.gd
+godot --headless --path assets_3d/character_editor --script tests/detail.gd
 ```
 
-To rebuild the two GLBs and their sidecars, use a dedicated Blender 4.3.2 background process. The [generator](../source/generators/people.py) clears its Blender scene.
+To rebuild all six models, use a dedicated Blender 4.3.2 background process with Node.js 18+ on PATH. The [Blender generator](../source/generators/people.py) clears its scene and creates temporary rigged control meshes. The [detail generator](../source/generators/people_lod.mjs) subdivides and shapes each body, sculpts the face, hair and extremities and paints the portrait. It samples these surfaces at lower densities, collapses short edges and filters the portrait in linear light. It uses only built-in Node modules. The exported models need neither tool for playback.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/people.py

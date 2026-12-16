@@ -3,7 +3,25 @@
   "display_name": "Leo",
   "rig": "wayward_adult_v1",
   "model": "leo.glb",
-  "scale": 1.0,
+  "scale": 1,
   "height_m": 1.819,
-  "triangles": 17200
+  "triangles": 15780,
+  "version": 2,
+  "lods": {
+    "high": {
+      "model": "leo_high.gltf",
+      "triangles": 65908,
+      "portrait_px": 1024
+    },
+    "medium": {
+      "model": "leo.glb",
+      "triangles": 15780,
+      "portrait_px": 512
+    },
+    "low": {
+      "model": "leo_low.glb",
+      "triangles": 3836,
+      "portrait_px": 256
+    }
+  }
 }

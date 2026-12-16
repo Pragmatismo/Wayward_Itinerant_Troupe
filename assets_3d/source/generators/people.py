@@ -1,12 +1,13 @@
-"""Original Wayward adult base meshes. Run in Blender 4.3 with --factory-startup -b."""
-import bpy, json, struct
+"""Original Wayward adult base meshes. Run in Blender 4.3 with Node.js available on PATH."""
+import bpy, json, struct, subprocess, tempfile
 from pathlib import Path
 from mathutils import Vector
 from math import sin, cos, pi
 import numpy as np
 
-ROOT=Path(__file__).resolve().parents[2]/'characters'
-ROOT.mkdir(exist_ok=True)
+SOURCE = Path(__file__).resolve()
+DESTINATION = SOURCE.parents[2]/'characters'
+DESTINATION.mkdir(exist_ok=True)
 # Work in metres, Y up, +Z forward. Convert to Blender at mesh construction.
 def xyz(p):return (p[0],-p[2],p[1])
 
@@ -231,12 +232,16 @@ def export(key,scale):
     print(spec)
 
 
-for key,female,shoulder,scale in [('mara',True,.188,.925),('leo',False,.212,1.)]:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    skin=material('Skin','b87550' if female else 'e1a077')
-    hair=material('Hair','35222a' if female else '603c2c')
-    lip=material('Lips','903e3d' if female else 'aa5241')
-    white=material('Eye','fbf3e5')
-    iris=material('Iris','704331' if female else '3c6966')
-    brass=material('Gold','dba851')
-    export(key,scale)
+# The control cages are temporary. The generator writes complete LOD families.
+with tempfile.TemporaryDirectory(prefix="wayward-adults-") as work:
+    ROOT = Path(work)
+    for key,female,shoulder,scale in [('mara',True,.188,.925),('leo',False,.212,1.)]:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        skin=material('Skin','b87550' if female else 'e1a077')
+        hair=material('Hair','35222a' if female else '603c2c')
+        lip=material('Lips','903e3d' if female else 'aa5241')
+        white=material('Eye','fbf3e5')
+        iris=material('Iris','704331' if female else '3c6966')
+        brass=material('Gold','dba851')
+        export(key,scale)
+    subprocess.run(['node', str(SOURCE.with_name('people_lod.mjs')), work, str(DESTINATION)], check=True)
