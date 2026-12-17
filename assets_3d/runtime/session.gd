@@ -23,6 +23,7 @@ var leaving=false
 var queue=[]
 var elapsed=0.
 var pending=[]
+var requested=""
 var automatic=false
 var repeat_left=0.
 var pause=0.
@@ -70,7 +71,9 @@ func setup(runtime,item,data,point,cast,approach):
 		var tr=anchor(obj,doc,slot,role)
 		var goal=Vector2(tr.origin.x,tr.origin.z)
 		if doc.get("grounded",false):tr.origin.y=game.world.ground(goal).y
-		if approach:
+		if requested and pawn==leader:
+			pawn.halt()
+		elif approach:
 			pawn.halt()
 			pawn.path=approach
 		elif not pawn.go(goal,.85):
@@ -202,6 +205,11 @@ func tick(dt):
 			pawn.halt()
 		if animate_fixture:obj.node.hide()
 		begin("nodes",doc.start)
+		if requested:
+			decisions=1
+			var duration=0.
+			if requested in ["dance","duet"]:duration=randf_range(8.,18.) if automatic else INF
+			if not choose(requested,duration):finish()
 		return
 	if automatic and phase=="nodes" and not leaving:
 		pause-=dt
@@ -231,6 +239,10 @@ func tick(dt):
 				if not automatic or not leader.stock().has(id):leader.receive(id)
 			if beat.has("result"):game.world.change(obj,beat.result)
 			begin("nodes",beat.to)
+			if requested and key==doc.start:
+				finish()
+				return
+			if requested and key=="resting":pause=randf_range(14.,38.)
 			if leaving:exit_step()
 			return
 	sample()

@@ -1,0 +1,55 @@
+{
+  "format": "wayward-interaction-1",
+  "asset": "towel_trolley",
+  "roles": ["guest"],
+  "slots": {
+    "back": {
+      "guest": [0, 0, -0.55, 0]
+    }
+  },
+  "occupancy": "exclusive",
+  "start": "standing",
+  "nodes": {
+    "standing": {
+      "frames": 80,
+      "roles": {
+        "guest": {
+          "head": [[0, 0, 0, 0], [35, -3, 4, 0], [56, 1, -3, 1]],
+          "upper_arm_L": [[0, 3, 0, -5]],
+          "upper_arm_R": [[0, 3, 0, 5]],
+          "forearm_L": [[0, -9, 0, 0]],
+          "forearm_R": [[0, -9, 0, 0]]
+        }
+      }
+    }
+  },
+  "actions": {
+    "take": {
+      "label": "Take a towel",
+      "frames": 63,
+      "roles": {
+        "guest": {
+          "head": [[10, 16, -9, 0], [26, 18, 0, 0], [44, 12, 0, 0]],
+          "spine": [[16, 15, -5, 0], [30, 14, -1, 0], [50, 0, 0, 0]],
+          "forearm_R": [[40, -81, 0, 0], [55, -37, 0, 0]]
+        }
+      },
+      "from": "standing",
+      "to": "standing",
+      "props": {
+        "guest": [
+          {
+            "asset": "towel",
+            "variant": "Rolled",
+            "state": "Default",
+            "grip_R": [-0.065, 0.075, 0, 75, 0, 0],
+            "grip_L": [0.065, 0.075, 0, 75, 0, 0],
+            "keys": [[0, "stage", -0.077, 0.955, 0.55, 0, 0, 0, 0, 0], [6, "stage", -0.077, 0.955, 0.55, 0, 0, 0, 0, 0], [20, "stage", -0.077, 0.955, 0.55, 0, 0, 0, 1, 1], [24, "stage", -0.077, 0.955, 0.55, 0, 0, 0, 1, 1], [31, "stage", -0.077, 1.079, 0.42, 0, 0, 0, 1, 1], [42, "stage", -0.09, 1.025, 0.313, -31, 0, 0, 1, 1], [50, "stage", -0.21, 0.978, 0.235, -56, 0, 0, 1, 0], [57, "stage", -0.294, 0.82, 0.144, -71, 0, 0, 1, 0], [58, "hand_R", 0, 0, 0, 0, 0, 0, 0, 0]]
+          }
+        ]
+      },
+      "gives": ["towel"]
+    }
+  },
+  "variants": {}
+}

@@ -286,7 +286,7 @@ func _pose_props(clip: Dictionary, frame: float) -> void:
 			items.append(instance)
 			origin.add_child(instance)
 		var item := items[i]
-		var drape: bool = p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
+		var drape: bool = DisplayServer.get_name()!="headless" and p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
 		if item.get_meta("recipe","")!=asset_key+str(drape):
 			item.mesh = null
 			if not cache.has(asset_key):

@@ -10,6 +10,7 @@ class Body extends "res://stage.gd":
 		add_child(overlay)
 		hide()
 
+var swim=preload("res://runtime/swimming.gd").new()
 var body=Body.new()
 var game
 var identity
@@ -69,7 +70,7 @@ func setup(owner_game,person):
 	return true
 
 func refresh():
-	for key in ["idle","walk","run"]:motions[key]=game.clip(styles,"basic",key)
+	for key in ["idle","walk","run","swim","splash","tread"]:motions[key]=game.clip(styles,"basic",key)
 
 func stock():
 	var items={}
@@ -106,7 +107,7 @@ func take(id):
 	return false
 
 func use():
-	if job or action or not held:return
+	if job or action or swim.immersed(self) or not held:return
 	var clip=game.clip(styles,"prop",held.asset)
 	if not clip:
 		game.note("No action for this prop yet")
@@ -123,6 +124,13 @@ func use():
 	clock=0.
 
 func animate(dt,speed):
+	var water=swim.gait(self,dt,speed)
+	if water:
+		action={}
+		# Match both body sizes to the surface while keeping the collider upright.
+		var surface=game.world.terrain.pool_at(here).rim-.1
+		body.origin.position.y=surface-position.y-1.22*body.spec.scale
+	else:body.origin.position.y=0.
 	if action:
 		clock+=dt*action.fps
 		if clock<action.frames:
@@ -133,18 +141,21 @@ func animate(dt,speed):
 		game.changed()
 		gait=""
 	var key="run" if speed>2.3 else ("walk" if speed>.09 else "idle")
+	if water:key=water
 	if key!=gait:
 		gait=key
 		clock=0.
 	var c=motions[gait]
 	if not c:return
-	var rate=1. if key=="idle" else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
+	var rate=1. if water or key=="idle" else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
 	clock=fmod(clock+dt*c.fps*rate,c.frames)
 	body.pose(c,clock)
-	hand.visible=not held.is_empty()
+	if swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
+	hand.visible=not water and not held.is_empty()
 	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
 func halt():
+	swim.clear()
 	path.clear()
 	step=0
 	stuck=0.
@@ -183,10 +194,13 @@ func think(dt):
 
 func advance(dt,input,run,look):
 	if job and job.phase!="approach":return
-	if input and not job:
+	if swim.phase and not input:
+		input=swim.steer(self,dt)
+		run=false
+	elif input and not job:
 		halt()
 		action={}
-	elif not action and not job and self!=game.player:
+	elif not action and not job and self!=game.player and not swim.wet:
 		think(dt)
 	var v=input*(3.8 if run else 1.55)
 	if moving():
@@ -195,7 +209,7 @@ func advance(dt,input,run,look):
 			var dist=path[step]-here
 			v=dist.limit_length(1.55*dt)/dt
 			game.world.open_route(here,path,step)
-	if look!=null and not job and not action:rotation.y=look
+	if look!=null and not job and not action and not swim.phase:rotation.y=look
 	elif v:rotation.y=lerp_angle(rotation.y,atan2(v.x,v.y),minf(1.,dt*14))
 	var pool=game.world.terrain.pool_at(here)
 	var vy=velocity.y-18*dt
@@ -212,7 +226,7 @@ func advance(dt,input,run,look):
 	move_and_slide()
 	if position.y< -5 and velocity.y< -26:position=game.spawn_point
 	var speed=last.distance_to(here)/dt
-	if moving():
+	if moving() or swim.phase in ["out","back"]:
 		stuck=stuck+dt if speed<.1 else 0.
 		if stuck>1.5:
 			halt()
