@@ -5,6 +5,8 @@ const Props = preload("res://prop_library.gd")
 const FORMAT = "wayward-interaction-1"
 const EVENTS = ["sound","music","set_state","location","spawn_prop","remove_prop","give","take"]
 const EXAMPLES = ["basic/walk","prop/beer_bottle","prop/golf_putter","prop/towel"]
+# Empty scene anchors keep free activities editable alongside fixture graphs.
+const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner activities","activity_sunbathe":"Sunbathing"}
 static var objects := {}
 static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
 
@@ -12,6 +14,10 @@ static func scan() -> void:
 	Props.scan()
 	if objects.is_empty():
 		_scan(ProjectSettings.globalize_path("res://../library").simplify_path())
+
+	for id in ACTIVITIES:
+		if not objects.has(id):
+			objects[id]={"id":id,"title":ACTIVITIES[id],"variants":{"Default":{"Default":[]}}}
 
 static func _scan(dir:String) -> void:
 	for sub in DirAccess.get_directories_at(dir):

@@ -89,6 +89,83 @@ func share_seat(first,second,id):
 		if p.job:p.job.cancel()
 	expect(await wait_until(func():return not first.job and not second.job),id+" release")
 
+func leisure(p,other):
+	await perform("sink",["wash","rinse"])
+	await perform("washup_sink",["wash"])
+	await perform("towel_trolley",["take"])
+	expect(p.stock().get("towel")==1,"take towel")
+	g.jump_to(Vector2(0,5))
+	g.jump_to(Vector2(1,6),other)
+	await get_tree().physics_frame
+	g.chosen=other
+	for key in ["shake","five","duet","dance","recline"]:
+		var id="activity_social"
+		if key=="dance":id="activity_dance"
+		if key=="recline":id="activity_sunbathe"
+		var entry=g.close_by().filter(func(a):return a[1]=="activity" and a[2]==[id,key])
+		if not expect(entry.size()==1,"menu "+key):continue
+		g.ui.use_near(entry[0])
+		if not expect(p.job!=null,"start "+key):continue
+		var s=p.job
+		if id=="activity_social":expect(other.job==s,"partner reserved")
+		expect(await wait_until(func():return p.job and p.job.key==key,150),"playing "+key)
+		if id=="activity_social" and p.job:
+			await wait_until(func():return s.frame>=22,25)
+			var a=p.body.rig
+			var b=other.body.rig
+			var right=a.to_global(p.Attach.joint(a,"fingers_R").origin)
+			var left=b.to_global(p.Attach.joint(b,"fingers_L" if key=="duet" else "fingers_R").origin)
+			expect(right.distance_to(left)<.105,key+" hand contact "+str(right.distance_to(left)))
+		if key=="recline":
+			expect(await wait_until(func():return p.job and p.job.key=="resting",160),"resting")
+			expect(p.body.items.size()==1,"towel laid out")
+			if p.job:p.job.choose("pack")
+		elif key in ["duet","dance"]:
+			for i in 88:await get_tree().physics_frame
+			expect(p.job and is_inf(s.repeat_left),"repeat "+key)
+			if p.job:s.cancel()
+		expect(await wait_until(func():return not p.job,200) and not other.job,"release "+key)
+		expect(not p.body.items,"clear stage props")
+		print("Activity ",key)
+	expect(not p.swim.play(p),"no splashing on land")
+	print("Pool lanes ",g.lanes.size())
+	if not expect(not g.lanes.is_empty(),"usable pool"):return
+	var lane=g.lanes[0]
+	g.jump_to(lane.deck)
+	var swim=g.close_by().filter(func(a):return a[1]=="swim")
+	if not expect(swim.size()==1,"swim menu"):return
+	g.ui.use_near(swim[0])
+	expect(p.swim.phase=="approach","route to water")
+	for gait in ["swim","splash","tread","swim","walk"]:
+		var seen=await wait_until(func():return p.gait==gait,430)
+		print(gait," ",p.here," y=",p.position.y," ",p.swim.phase," ",p.gait)
+		if not expect(seen,"pool gait "+gait):break
+		if gait!="walk":
+			expect(p.swim.immersed(p) and not p.hand.visible,"swim only in water")
+			expect(not g.activity(p,"activity_dance","dance"),"no land activity in water")
+			expect(g.close_by()[0][1]=="splash","water menu")
+			if gait=="splash":
+				expect(await wait_until(func():return p.swim.spray and p.swim.spray.visible,25),"splash spray")
+	expect(await wait_until(func():return not p.swim.phase,90) and not p.swim.wet,"return to deck")
+	p.position=Vector3(lane.end.x,lane.pool.rim-1.32,lane.end.y)
+	expect(p.swim.play(p),"manual splash")
+	lane.pool.filled=false
+	expect(not p.swim.play(p) and not p.swim.gait(p,.1,1),"dry basin")
+	lane.pool.filled=true
+	g.jump_to(lane.deck)
+	g.jump_to(lane.deck,other)
+	other.direct("Explore")
+	expect(other.swim.start(other,lane),"NPC swim")
+	expect(await wait_until(func():return other.gait=="swim",110),"NPC enters water")
+	g.possess(other)
+	expect(not other.swim.phase and other.swim.immersed(other),"take over swimmer")
+	g.possess(p)
+	expect(await wait_until(func():return not other.swim.wet,350),"explorer returns to shore")
+	other.direct("Stay")
+	g.travel("basement",true)
+	expect(not g.lanes,"no water route on dry map")
+	await perform("sink",["wash"])
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
@@ -131,6 +208,11 @@ func run(game):
 				var anchor=g.Session.anchor(o,d,slot,role).origin
 				var q=Vector2(anchor.x,anchor.z)
 				expect(not g.world.routes.route(first.here,q,.85).is_empty(),"approach route "+o.f.model+" "+str(q))
+	if "--leisure" in OS.get_cmdline_user_args():
+		await leisure(first,second)
+		print("Leisure failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--activities" in OS.get_cmdline_user_args():
 		await share_seat(first,second,"sofa_slatted")
 		await share_seat(first,second,"picnic_table")

@@ -79,3 +79,17 @@ Test shared seating, activity paths and inventory awards on the current maps wit
 ```sh
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --activities
 ```
+
+## Leisure and pool activities
+
+Press **E** on clear level ground to dance or lay out a towel. Sunbathing supplies a temporary beach towel and lasts until you pack it up. Solo and partner dances loop until stopped. Click a free person first for a handshake, high five or dance together. Otherwise the closest free partner within 10 m is invited. Explorers can choose these activities anywhere with space, including indoors. They invite only other free explorers.
+
+Use **E** at a basin to wash your hands or rinse your face. The dishwashing sink has a scrubbing action. Taking a rolled towel at a trolley adds it to your bag. The trolley stays stocked.
+
+Try **F2 → Places → Pool 1 · Poolside**, then **E → Go for a swim**. The automatic trip swims out, splashes, treads water and returns. In views 1–3, WASD takes over steering. Stop to tread water. Press **E** while swimming to splash or head for the edge. Swim straight towards the edge to climb out manually. Taking control of a swimmer also gives you manual steering.
+
+Run the leisure tests from the repository root with
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --leisure
+```

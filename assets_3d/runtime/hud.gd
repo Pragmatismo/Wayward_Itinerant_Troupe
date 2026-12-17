@@ -123,6 +123,8 @@ func _process(_dt):
 	if g.placing:text="Click ground to place "+g.placing.name+"     ·     Esc  Cancel"
 	elif g.timer>0:text=g.message
 	elif job:text="Esc  Leave    ·    "+job.obj.f.name+"    /    "+str(job.key if job.key else "Approach")
+	elif p.swim.wet:text="Swimming    ·    E  Splash and play    ·    WASD  Steer    ·    Swim to the edge to climb out"
+	elif p.swim.phase:text="Going for a swim    ·    Esc  Stop"
 	elif p.action:text="Esc  Stop    ·    "+p.action.name
 	elif g.mode in [2,3]:text="WASD Move    ·    Shift Run    ·    RMB Look    ·    M Lock mouse    ·    1–5 Views"
 	elif g.mode==4:text="Click floor to walk or object to use    ·    Double-click a person to control    ·    1–5 Views"
@@ -185,6 +187,12 @@ func use_near(item):
 	close()
 	if item not in g.close_by():return
 	match item[1]:
+		"activity":g.activity(g.player,item[2][0],item[2][1])
+		"shore":g.player.swim.leave(g.player)
+		"splash":g.player.swim.play(g.player)
+		"swim":
+			if not g.player.swim.start(g.player,item[2]):g.note("No path to the pool")
+		"stop_swim":g.player.halt()
 		"lift":show_page("lift")
 		"prop":g.pickup(item[2])
 		"object":g.interact(g.player,item[2])
@@ -297,6 +305,11 @@ func bring(p):
 func places():
 	title.text="Jump to"
 	for id in g.config.maps:button(g.config.maps[id].name,travel.bind(id,false))
+	var pools=[]
+	for lane in g.lanes:
+		if lane.pool.id in pools:continue
+		pools.append(lane.pool.id)
+		button(lane.pool.name+" · Poolside",jump.bind(lane.deck))
 	for id in g.world.portals:button(id.capitalize(),jump.bind(g.world.portals[id]))
 	for o in g.active_objects:
 		var d=g.graph_for(g.player,o)

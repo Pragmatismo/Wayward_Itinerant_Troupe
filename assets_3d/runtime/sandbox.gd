@@ -23,6 +23,7 @@ func start(folder,cfg):
 		elif kit.get("placement")=="object" and kit.has("path"):
 			Graph.objects[id]={"id":id,"model":kit.path,"variants":{"Default":{"Default":[]}}}
 	Graph.root=base+"/animations"
+	Graph.scan()
 	add_child(cam)
 	add_child(path_lines)
 	travel(cfg.start)
@@ -71,6 +72,7 @@ var labels=true
 var debug_paths=false
 var queued_click=null
 var placing=null
+var lanes=[]
 var active_objects=[]
 var animation_ids={}
 var path_lines=MeshInstance3D.new()
@@ -104,6 +106,7 @@ func travel(id,lift:=false):
 	if not memory.has(id):memory[id]={"states":{},"removed":{},"drops":{},"doors":{}}
 	var at=Vector2(info.spawn[0],info.spawn[1])
 	world.load_plan(doc,memory[id],at)
+	lanes=preload("res://runtime/swimming.gd").lanes(world)
 	cam.environment=world.env
 	cam.current=true
 	if lift:at=world.portals.get(config.lift,at)
@@ -203,7 +206,7 @@ func graph_for(p,o):
 	return graphs[key]
 
 func interact(p,o,point:="",auto:=false):
-	if p.job or p.action:return false
+	if not available_for_activity(p):return false
 	var data=graph_for(p,o)
 	if not data:
 		note("No interaction for this variant")
@@ -234,7 +237,7 @@ func interact(p,o,point:="",auto:=false):
 			return false
 	var cast=[p]
 	if data.roles.size()>1:
-		var extras=local_cast().filter(func(a):return a!=p and not a.job and not a.action)
+		var extras=local_cast().filter(func(a):return a!=p and available_for_activity(a))
 		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore")
 		extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
 		if not auto and chosen in extras:
@@ -253,8 +256,72 @@ func interact(p,o,point:="",auto:=false):
 	changed()
 	return true
 
+func available_for_activity(p):
+	return not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here)
+
+func partner_for(p,auto):
+	var partner=null
+	for a in local_cast():
+		if a==p or not available_for_activity(a):continue
+		if auto and (a==player or a.orders!="Explore" or a.cooldown>0):continue
+		if not auto and a==chosen:return a
+		var distance=p.here.distance_to(a.here)
+		if distance<10 and (not partner or distance<p.here.distance_to(partner.here)):partner=a
+	return partner
+
+func clear_patch(p,tr,length,width):
+	for i in range(ceili(length/.2)+1):
+		for x in [-width,0.,width]:
+			var at=tr*Vector3(x,0,minf(length,i*.2))
+			var q=Vector2(at.x,at.z)
+			if world.routes.nearest(q,.16)==world.routes.INVALID or world.terrain.pool_at(q) or absf(world.ground(q).y-p.position.y)>.15:return false
+	return true
+
+func activity(p,id,key,auto:=false):
+	if not available_for_activity(p) or id not in Graph.ACTIVITIES:return false
+	var doc=clip(p.styles,"object",id)
+	if not doc or not doc.actions.has(key) or doc.actions[key].from!=doc.start:return false
+	var cast=[p]
+	var tr=p.transform
+	tr.origin=world.ground(p.here)
+	if doc.roles.size()>1:
+		var partner=partner_for(p,auto)
+		if not partner:
+			if not auto:note("Select a free partner or move closer to one")
+			return false
+		cast.append(partner)
+		var dir=partner.here-p.here
+		if dir:tr.basis=Basis(Vector3.UP,atan2(dir.x,dir.y))
+	var length=2.3 if id=="activity_sunbathe" else (.94 if cast.size()>1 else .2)
+	var space=false
+	for angle in [0,PI/2,-PI/2,PI]:
+		var candidate=tr.rotated_local(Vector3.UP,angle)
+		if clear_patch(p,candidate,length,.28):
+			tr=candidate
+			space=true
+			break
+	if not space:
+		if not auto:note("Find a little more clear ground")
+		return false
+	# The session is its own temporary stage, with no map edit or prop cost.
+	var s=Session.new()
+	add_child(s)
+	s.transform=tr
+	s.automatic=auto
+	s.requested=key
+	var item={"node":s,"f":{"variant":"Default","state":"Default","name":Graph.ACTIVITIES[id]}}
+	if not s.setup(self,item,doc,"here",cast,[]):return false
+	sessions.append(s)
+	changed()
+	return true
+
 func close_by():
 	var out=[]
+	if player.swim.immersed(player):
+		out.append(["Splash and play","splash",null])
+		if player.swim.exit_lane(player):out.append(["Swim to the edge","shore",null])
+		return out
+	if player.swim.phase:return [["Stop swimming route","stop_swim",null]]
 	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
 		out.append(["Take lift","lift",null])
 	var door=world.nearest_door(player.here)
@@ -265,6 +332,17 @@ func close_by():
 	for o in world.objects.values():
 		if o.prop and o.node.position.distance_to(player.position+Vector3.UP*.8)<1.85:
 			out.append(["Pick up "+o.f.name,"prop",o])
+	var nearby=null
+	for lane in lanes:
+		if player.here.distance_to(lane.deck)<2.5 and (not nearby or player.here.distance_to(lane.deck)<player.here.distance_to(nearby.deck)):nearby=lane
+	if nearby:out.append(["Go for a swim","swim",nearby])
+	if available_for_activity(player):
+		for id in Graph.ACTIVITIES:
+			var doc=clip(player.styles,"object",id)
+			if not doc:continue
+			for key in doc.actions:
+				var a=doc.actions[key]
+				if a.from==doc.start:out.append([a.label,"activity",[id,key]])
 	return out
 
 func pickup(o):
@@ -325,7 +403,7 @@ func _physics_process(dt):
 		world.tick(step_time)
 		planning_delay-=step_time
 		for p in local_cast():
-			if p!=player and p.orders=="Explore" and not p.job and not p.action:
+			if p!=player and p.orders=="Explore" and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
 				if planning_delay<=0 and p.cooldown<=0 and not p.moving():
 					planning_delay=.12
@@ -507,13 +585,26 @@ func add_crowd(count):
 
 func explore(p):
 	p.cooldown=randf_range(1.,3.)
+	if p.swim.phase:return
+	if p.swim.immersed(p):
+		p.swim.leave(p)
+		return
+	var chance=randf()
+	if lanes and chance<.14:
+		if p.swim.start(p,lanes.pick_random()):return
+	elif chance<.45:
+		var id=Graph.ACTIVITIES.keys().pick_random()
+		var doc=clip(p.styles,"object",id)
+		if doc:
+			var keys=doc.actions.keys().filter(func(k):return doc.actions[k].from==doc.start)
+			if keys and activity(p,id,keys.pick_random(),true):return
 	var near=[]
 	var far=[]
 	var group=[]
 	var busy={}
 	for s in sessions:
 		busy[s.obj.node]=busy.get(s.obj.node,0)+1 if s.doc.occupancy=="single" else INF
-	var can_pair=people.any(func(a):return a!=p and a!=player and a.floor_id==map_id and a.orders=="Explore" and not a.job and not a.action)
+	var can_pair=people.any(func(a):return a!=p and a!=player and a.floor_id==map_id and a.orders=="Explore" and available_for_activity(a))
 	for o in active_objects:
 		var data=graph_for(p,o)
 		if not data or busy.get(o.node,0)>=data.slots.size():continue
