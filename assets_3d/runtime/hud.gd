@@ -152,6 +152,9 @@ func refresh():
 				var opt=actions[id]
 				var b=button(opt[0]+("   ·   "+opt[1] if opt[1] else ""),s.choose.bind(id))
 				b.disabled=not opt[1].is_empty()
+				if s.repeatable(id) and not opt[1]:
+					button("Loop "+opt[0]+" until stopped",s.choose.bind(id,INF))
+			if s.repeat_left>0:button("Stop after this cycle",stop_loop.bind(s))
 			button("Leave interaction",s.cancel)
 		"lift":
 			title.text="Lift"
@@ -223,6 +226,12 @@ func set_rate(rate):
 
 func people():
 	title.text="People"
+	label("%d on floor   ·   %d interactions"%[g.local_cast().size(),g.sessions.size()],MINT)
+	var controls=row()
+	button("Stop exploring" if g.crowd else "Explore all",g.set_crowd.bind(not g.crowd),controls)
+	button("+5 roaming",g.add_crowd.bind(5),controls)
+	button("NPC massage · "+("24 seconds" if g.massage_duration==24 else "30 minutes"),duration)
+
 	var bar=row()
 	for spec in g.config.cast:button("+ "+spec.name,spawn.bind(spec),bar)
 	bar=row()
@@ -241,6 +250,7 @@ func people():
 			button("Leave "+p.job.obj.f.name,p.job.cancel)
 		elif p!=g.player:
 			r=row()
+			button("Explore freely",order.bind(p,"Explore"))
 			for mode in ["Stay","Wander","Follow"]:button(mode,order.bind(p,mode),r)
 			r=row()
 			button("+ Stop here",add_stop.bind(p),r)
@@ -336,4 +346,12 @@ func use_prop():
 
 func equip(item):
 	g.player.equip(item)
+	dirty=true
+
+func stop_loop(s):
+	s.repeat_left=0.
+	dirty=true
+
+func duration():
+	g.massage_duration=1800. if g.massage_duration==24 else 24.
 	dirty=true

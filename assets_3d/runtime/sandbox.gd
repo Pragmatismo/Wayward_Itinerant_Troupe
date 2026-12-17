@@ -48,6 +48,9 @@ const VIEWS=["","Isometric","Third person","First person","Point & click","Free 
 var cam=Camera3D.new()
 var spawn_point
 var people=[]
+var crowd=false
+var planning_delay=0.
+var massage_duration=24.
 var player
 var chosen
 var sessions=[]
@@ -160,6 +163,7 @@ func spawn_actor(person,at):
 		p.queue_free()
 		return
 	people.append(p)
+	if crowd:p.direct("Explore")
 	chosen=p
 	changed()
 	return p
@@ -171,6 +175,7 @@ func possess(p):
 		old.body.body_mesh.show()
 		if not old.job:old.halt()
 	player=p
+	if p.job:p.job.automatic=false
 	if not p.job:p.halt()
 	chosen=old if old!=p and old and old.visible else null
 	free_at=p.position
@@ -184,7 +189,7 @@ func graph_for(p,o):
 	if not data or not data.variants.get(o.f.variant,{}).get("enabled",true):return {}
 	return data
 
-func interact(p,o,point:=""):
+func interact(p,o,point:="",auto:=false):
 	if p.job or p.action:return false
 	var data=graph_for(p,o)
 	if not data:
@@ -207,17 +212,20 @@ func interact(p,o,point:=""):
 				dist=d
 				point=id
 	var cast=[p]
-	var extras=local_cast().filter(func(a):return a!=p and not a.job and not a.action)
-	extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
-	if chosen in extras:
-		extras.erase(chosen)
-		extras.push_front(chosen)
-	for i in range(1,data.roles.size()):
-		if not extras:
-			note("Need another free participant")
-			return false
-		cast.append(extras.pop_front())
+	if data.roles.size()>1:
+		var extras=local_cast().filter(func(a):return a!=p and not a.job and not a.action)
+		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore")
+		extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
+		if not auto and chosen in extras:
+			extras.erase(chosen)
+			extras.push_front(chosen)
+		for i in range(1,data.roles.size()):
+			if not extras:
+				if not auto:note("Need another free participant")
+				return false
+			cast.append(extras.pop_front())
 	var session=Session.new()
+	session.automatic=auto
 	add_child(session)
 	if not session.setup(self,o,data,point,cast):return false
 	sessions.append(session)
@@ -294,7 +302,13 @@ func _physics_process(dt):
 	for i in ticks:
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
+		planning_delay-=step_time
 		for p in local_cast():
+			if p!=player and p.orders=="Explore" and not p.job and not p.action:
+				p.cooldown-=step_time
+				if planning_delay<=0 and p.cooldown<=0 and not p.moving():
+					planning_delay=.12
+					explore(p)
 			var steer=p==player and mode in [1,2,3]
 			p.advance(step_time,move if steer else Vector2.ZERO,Input.is_key_pressed(KEY_SHIFT),yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
@@ -363,6 +377,10 @@ func click(request):
 		changed()
 		return
 	var actor=chosen if request.right and chosen else player
+	# An explicit mouse command takes priority over an AI reservation.
+	if request.right and chosen and actor.job and actor.job.automatic:
+		actor.job.finish()
+		actor.direct("Stay")
 	if actor.job or actor.action:return
 	if obj.has_meta("item"):
 		var o=world.objects[obj.get_meta("item")]
@@ -438,3 +456,55 @@ func _unhandled_input(e):
 		elif e.button_index==MOUSE_BUTTON_RIGHT and e.pressed:ui.drag=0
 		elif (e.button_index==MOUSE_BUTTON_LEFT and e.pressed) or (e.button_index==MOUSE_BUTTON_RIGHT and not e.pressed and ui.drag<4 and chosen):
 			queued_click={"pos":e.position,"right":e.button_index==MOUSE_BUTTON_RIGHT,"twice":e.double_click,"ctrl":e.ctrl_pressed}
+
+func set_crowd(on):
+	crowd=on
+	# Cancel each group once so a second participant cannot skip its exit.
+	if not on:
+		for s in sessions.duplicate():
+			if s.automatic and not s.leaving:s.cancel()
+	for p in local_cast():
+		if p==player and on:continue
+		if on or p.orders=="Explore":
+			var order="Explore" if on else "Stay"
+			if p.job:p.orders=order
+			else:p.direct(order)
+	changed()
+
+func add_crowd(count):
+	if not crowd:set_crowd(true)
+	var tiles=world.plan.floor_tiles.keys()
+	var previous=chosen
+	for i in count:
+		var spec=config.cast.pick_random().duplicate()
+		spec.name+=" "+str(people.size()+1)
+		var at=player.here
+		if tiles:at=Vector2(World.Plan.cell_at(tiles.pick_random()))+Vector2(.5,.5)
+		spawn_actor(spec,at)
+	chosen=previous
+
+func explore(p):
+	p.cooldown=randf_range(1.,3.)
+	var near=[]
+	var far=[]
+	var group=[]
+	var busy={}
+	for s in sessions:busy[s.obj.node]=true
+	var can_pair=people.any(func(a):return a!=p and a!=player and a.floor_id==map_id and a.orders=="Explore" and not a.job and not a.action)
+	for o in active_objects:
+		if busy.has(o.node):continue
+		var data=graph_for(p,o)
+		if not data:continue
+		if data.roles.size()>1:
+			if not can_pair:continue
+			group.append(o)
+		if p.here.distance_to(o.at)<9:near.append(o)
+		else:far.append(o)
+	var roll=randf()
+	var choices=near if near and (not far or roll<.72) else far
+	if group and roll<.22:choices=group
+	if choices and roll<.78 and interact(p,choices.pick_random(),"",true):return
+	var tiles=world.plan.floor_tiles
+	if tiles and randf()<.55:
+		p.go(Vector2(World.Plan.cell_at(tiles.keys().pick_random()))+Vector2(.5,.5))
+	else:p.go(p.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2,10))
