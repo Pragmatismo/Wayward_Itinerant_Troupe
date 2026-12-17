@@ -1,0 +1,67 @@
+{
+  "format": "wayward-interaction-1",
+  "asset": "golf_kiosk",
+  "roles": ["guest"],
+  "slots": {
+    "left": {
+      "guest": [-0.48, 0, 1.28, 180]
+    },
+    "right": {
+      "guest": [0.48, 0, 1.28, 180]
+    }
+  },
+  "occupancy": "single",
+  "start": "standing",
+  "nodes": {
+    "standing": {
+      "frames": 72,
+      "roles": {
+        "guest": {
+          "chest": [[0, 0, 0, 0], [31, -1.6, 0, 0]],
+          "head": [[0, 0, 0, 0], [22, 2, 4, 0], [49, 0, -3, 0]]
+        }
+      }
+    }
+  },
+  "actions": {
+    "collect": {
+      "label": "Collect equipment",
+      "from": "standing",
+      "to": "standing",
+      "frames": 65,
+      "roles": {
+        "guest": {
+          "chest": [[12, 10, 0, 0], [43, 9, 0, 0]],
+          "upper_arm_R": [[15, -56, 0, 0], [24, -65, 0, 0], [38, -19, 0, 0]],
+          "forearm_R": [[27, -19, 0, 0], [42, -80, 0, 0]],
+          "upper_arm_L": [[32, -25, 0, 0], [43, -59, 0, 0], [55, -33, 0, 0]],
+          "forearm_L": [[35, -31, 0, 0], [45, -22, 0, 0], [54, -53, 0, 0]],
+          "head": [[12, 16, 6, 0], [36, 13, -16, 0], [52, 9, 12, 0]]
+        }
+      },
+      "gives": ["golf_putter", "golf_ball"],
+      "events": [{"frame": 35, "type": "sound", "id": "collect_club"}]
+    },
+    "return_gear": {
+      "label": "Return equipment",
+      "from": "standing",
+      "to": "standing",
+      "frames": 65,
+      "roles": {
+        "guest": {
+          "chest": [[21, 9, 0, 0], [52, 10, 0, 0]],
+          "upper_arm_R": [[26, -19, 0, 0], [40, -65, 0, 0], [49, -56, 0, 0]],
+          "forearm_R": [[22, -80, 0, 0], [37, -19, 0, 0]],
+          "upper_arm_L": [[9, -33, 0, 0], [21, -59, 0, 0], [32, -25, 0, 0]],
+          "forearm_L": [[10, -53, 0, 0], [19, -22, 0, 0], [29, -31, 0, 0]],
+          "head": [[12, 9, 12, 0], [28, 13, -16, 0], [52, 16, 6, 0]]
+        }
+      },
+      "gives": [],
+      "events": [{"frame": 26, "type": "sound", "id": "return_club"}],
+      "requires": ["golf_putter", "golf_ball"],
+      "consumes": ["golf_putter", "golf_ball"]
+    }
+  },
+  "variants": {}
+}

@@ -29,7 +29,9 @@ def wardrobe(v,s):
         x=sign*(.55 if opened else .28);z=.54 if opened else .28
         part(x,.02,z,.55,1.88,.028,oak,'box',90 if opened else 0)
         part(x+sign*(.027 if opened else -.20),.93,z+(.20 if opened else .026),.024,.14,.025,gold)
-asset('wardrobe','Wardrobe','furniture/storage','indoor bedroom staff-quarters clothes',wardrobe,states=('Closed tidy','Open tidy','Open messy','Closed messy'))
+asset('wardrobe','Wardrobe','furniture/storage','indoor bedroom staff-quarters clothes',wardrobe,states=('Closed tidy','Open tidy','Open messy','Closed messy'),
+      moving_parts={'left_door':dict(pivot=[-0.545,0,0.275],indices=[31,32]),
+                    'right_door':dict(pivot=[0.545,0,0.275],indices=[33,34])})
 def night(v,s):
     c={'Wood':oak,'Black laminate':dark,'Glass and metal':'9cbfc1'}[v]
     legs(.39,.32,.49,metal if v=='Glass and metal' else c)

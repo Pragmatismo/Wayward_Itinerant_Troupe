@@ -1,0 +1,327 @@
+extends RefCounted
+## Object-local motion graphs. No file paths, game scripts or engine nodes in a graph.
+const Motion = preload("res://motion.gd")
+const Props = preload("res://prop_library.gd")
+const FORMAT = "wayward-interaction-1"
+const EVENTS = ["sound","music","set_state","location","spawn_prop","remove_prop","give","take"]
+const EXAMPLES = ["basic/walk","prop/beer_bottle","prop/golf_putter","prop/towel"]
+static var objects := {}
+static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
+
+static func scan() -> void:
+	Props.scan()
+	if objects.is_empty():
+		_scan(ProjectSettings.globalize_path("res://../library").simplify_path())
+
+static func _scan(dir:String) -> void:
+	for sub in DirAccess.get_directories_at(dir):
+		if sub!="props" and not sub.begins_with("."):
+			_scan(dir.path_join(sub))
+	for file in DirAccess.get_files_at(dir):
+		if file.get_extension() not in ["kit","json"]:
+			continue
+		var path := dir.path_join(file)
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not d is Dictionary or d.get("placement") not in ["object","wall"]:
+			continue
+		if file.ends_with(".json"):
+			d = {"id":d.id,"title":d.display_name,"model":path.get_basename()+".glb","variants":{"Default":{"Default":[]}}}
+		objects[d.id] = d
+
+static func valid_id(value) -> bool:
+	return value is String and value.is_valid_identifier() and value==value.to_lower()
+
+static func resolve(styles:Array, section:String, id:String) -> String:
+	if not valid_id(id) or section not in ["basic","prop","object"]:
+		return ""
+	for style in styles+["default"]:
+		if valid_id(style):
+			var path := root.path_join(style+"/"+section+"/"+id+".caj")
+			if FileAccess.file_exists(path):
+				return path
+	return ""
+
+# Compact numeric rows keep long tracks readable and localise diffs.
+static func encode(value, pad:="") -> String:
+	if value is Dictionary and not value.is_empty():
+		var lines:=PackedStringArray()
+		for key in value:
+			lines.append(pad+"  "+JSON.stringify(key)+": "+encode(value[key],pad+"  "))
+		return "{\n"+",\n".join(lines)+"\n"+pad+"}"
+	if value is Array and not value.is_empty() and value[0] is Array:
+		return Motion._keys(value,pad)
+	if Motion.number(value) and int(value)==value:
+		return str(int(value))
+	return JSON.stringify(value,"",false)
+
+static func fresh(id:String) -> Dictionary:
+	return {"format":FORMAT,"asset":id,"roles":["guest"],"slots":{"front":{"guest":[0,0,1,180]}},
+		"occupancy":"exclusive","start":"standing","nodes":{"standing":{"frames":48,"roles":{}}},
+		"actions":{},"variants":{}}
+
+static func beat(doc:Dictionary, kind:String, key:String, variant:String) -> Dictionary:
+	return doc.variants.get(variant,{}).get(kind,{}).get(key,doc[kind][key])
+
+# Nodes own the boundary poses. Edges only store intermediate joint keys.
+static func clip(doc:Dictionary, kind:String, key:String, role:String, variant:String) -> Dictionary:
+	var b := beat(doc,kind,key,variant)
+	var result := Motion.empty()
+	result.name = key.capitalize()
+	result.frames = b.frames
+	result.fps = b.get("fps",24)
+	result.loop = kind=="nodes"
+	result.tracks = b.roles.get(role,{}).duplicate(true)
+	if b.get("props",{}).has(role):
+		result.props = b.props[role].duplicate(true)
+	if not result.loop:
+		var first := clip(doc,"nodes",b.from,role,variant)
+		var last := clip(doc,"nodes",b.to,role,variant)
+		for joint in Motion.BONES:
+			if not (result.tracks.has(joint) or first.tracks.has(joint) or last.tracks.has(joint)):
+				continue
+			for t in [0,int(b.frames)-1]:
+				var v := Motion.sample(first if t==0 else last,joint,0)
+				v.resize(6 if joint in ["root","hips"] else 3)
+				Motion.set_key(result,joint,t,v)
+	return result
+
+static func store_clip(b:Dictionary, role:String, motion:Dictionary) -> void:
+	var tracks:Dictionary = motion.tracks.duplicate(true)
+	if b.has("from"):
+		for joint in tracks.keys():
+			tracks[joint] = tracks[joint].filter(func(row): return row[0]>0 and row[0]<b.frames-1)
+			if tracks[joint].is_empty():
+				tracks.erase(joint)
+	if tracks.is_empty():
+		b.roles.erase(role)
+	else:
+		b.roles[role] = tracks
+	if not motion.get("props",[]).is_empty():
+		if not b.has("props"):
+			b.props = {}
+		b.props[role] = motion.props.duplicate(true)
+	elif b.has("props"):
+		b.props.erase(role)
+		if b.props.is_empty():
+			b.erase("props")
+
+static func reverse(edge:Dictionary) -> Dictionary:
+	var b := edge.duplicate(true)
+	b.from = edge.to
+	b.to = edge.from
+	b.label = "Return to "+b.to.capitalize()
+	for key in ["requires","consumes","gives","events","exit"]:
+		b.erase(key)
+	for key in ["state","result"]:
+		b.erase(key)
+	if edge.has("result"):
+		b.state = edge.result
+	if edge.has("state"):
+		b.result = edge.state
+	var lines:Array = b.get("parts",{}).values()
+	for tracks in b.roles.values():
+		lines.append_array(tracks.values())
+	for props in b.get("props",{}).values():
+		for prop in props:
+			lines.append(prop["keys"])
+	for hands in b.get("contacts",{}).values():
+		lines.append_array(hands.values())
+	for line in lines:
+		line.reverse()
+		for row in line:
+			row[0] = b.frames-1-row[0]
+	return b
+
+static func counts(items:Array) -> Dictionary:
+	var tally := {}
+	for id in items:
+		tally[id] = tally.get(id,0)+1
+	return tally
+
+static func blocked(edge:Dictionary, state:String, inventory:Dictionary, ignore:bool) -> String:
+	if edge.get("state",state)!=state:
+		return "Needs "+edge.state
+	if not ignore:
+		for field in ["requires","consumes"]:
+			var tally := counts(edge.get(field,[]))
+			for id in tally:
+				if inventory.get(id,0)<tally[id]:
+					return "Needs "+id.capitalize()
+	return ""
+
+# Breadth-first search, excluding transactions and permanent effects on interruption.
+static func route(doc:Dictionary, variant:String, start:String, target:String, safe:=false) -> Array:
+	var queue := [[start,[]]]
+	var seen := {}
+	while not queue.is_empty():
+		var pair = queue.pop_front()
+		if pair[0]==target:
+			return pair[1]
+		if seen.has(pair[0]):
+			continue
+		seen[pair[0]]=true
+		for key in doc.actions:
+			var a := beat(doc,"actions",key,variant)
+			if a.from!=pair[0]:
+				continue
+			if safe and (a.has("result") or a.has("state") or not a.get("events",[]).is_empty() or not a.get("consumes",[]).is_empty() or not a.get("gives",[]).is_empty() or not a.get("requires",[]).is_empty()):
+				continue
+			queue.append([a.to,pair[1]+[key]])
+	return []
+
+static func numbers(row,n:int) -> bool:
+	return row is Array and row.size()==n and row.all(Motion.number)
+
+static func valid_event(e,frames:int) -> bool:
+	if not e is Dictionary or not Motion.number(e.get("frame")) or int(e.frame)!=e.frame or e.frame<0 or e.frame>=frames or e.get("type") not in EVENTS:
+		return false
+	if not e.get("id") is String or e.id.strip_edges().is_empty():
+		return false
+	if e.type in ["spawn_prop","give","take"] and not Props.assets.has(e.id):
+		return false
+	if e.type=="spawn_prop" and not numbers(e.get("position"),3):
+		return false
+	if e.type=="set_state" and (not e.get("value") is String or e.value.is_empty()):
+		return false
+	return true
+
+static func validate(d, strict:=true) -> String:
+	scan()
+	if not d is Dictionary or d.get("format")!=FORMAT or not objects.has(d.get("asset")):
+		return "Unknown interaction format or object."
+	for k in ["slots","nodes","actions","variants"]:
+		if not d.get(k) is Dictionary:
+			return "Expected "+k
+	if not d.get("roles") is Array or d.roles.is_empty() or d.slots.is_empty() or not d.nodes.has(d.get("start")):
+		return "Need roles, slots and a starting node."
+	if d.get("occupancy") not in ["single","multiple","exclusive"]:
+		return "Invalid occupancy."
+	for role in d.roles:
+		if not valid_id(role) or d.roles.count(role)>1:
+			return "Invalid or repeated role."
+	for slot in d.slots:
+		if not valid_id(slot) or not d.slots[slot] is Dictionary:
+			return "Invalid slot."
+		for role in d.roles:
+			if not numbers(d.slots[slot].get(role),4):
+				return "Missing XYZ and yaw for "+role
+	var kit:Dictionary = objects[d.asset]
+	var enabled := 0
+	# Validate the originals too, even when all current variants override them.
+	for section in ["nodes","actions"]:
+		for id in d[section]:
+			if not valid_id(id):
+				return "Invalid ID in "+section
+			var issue:=check_beat(d,d[section][id],section,kit,"",false)
+			if issue:
+				return id+" • "+issue
+	var used:={}
+	if not kit.get("moving_parts",{}) is Dictionary:
+		return "Invalid moving parts."
+	for name in kit.get("moving_parts",{}):
+		var part=kit.moving_parts[name]
+		if not valid_id(name) or name=="object" or not part is Dictionary or not numbers(part.get("pivot"),3) or not part.get("indices") is Array or part.indices.is_empty():
+			return "Malformed moving part."
+		for index in part.indices:
+			if not Motion.number(index) or int(index)!=index or index<0 or used.has(int(index)):
+				return "Invalid or overlapping part indices."
+			used[int(index)]=true
+			for states in kit.variants.values():
+				for parts in states.values():
+					if index>=parts.size():
+						return "Part index out of bounds."
+	for v in d.variants:
+		if not kit.variants.has(v) or not d.variants[v] is Dictionary:
+			return "Unknown variant "+v
+		var config:Dictionary=d.variants[v]
+		if not numbers(config.get("offset",[0,0,0,0]),4) or not config.get("enabled",true) is bool:
+			return "Invalid variant offset or flag."
+		for kind in ["nodes","actions"]:
+			if not config.get(kind,{}) is Dictionary:
+				return "Invalid overrides."
+			for key in config.get(kind,{}):
+				if not d[kind].has(key):
+					return "Unknown override "+key
+	for v in kit.variants:
+		var on:bool = d.variants.get(v,{}).get("enabled",true)
+		enabled += int(on)
+		for kind in ["nodes","actions"]:
+			for key in d[kind]:
+				if not valid_id(key) or not d[kind][key] is Dictionary:
+					return "Invalid name or definition in "+kind
+				var b = d.variants.get(v,{}).get(kind,{}).get(key,d[kind][key])
+				var issue := check_beat(d,b,kind,kit,v,on)
+				if issue:
+					return key+" / "+v+" • "+issue
+		if strict and on:
+			for key in d.nodes:
+				if key!=d.start and (route(d,v,d.start,key).is_empty() or route(d,v,key,d.start).is_empty()):
+					return key+" needs paths from and back to "+d.start
+	return "" if enabled else "Enable at least one variant."
+
+static func check_beat(d,b,kind,kit,v,on) -> String:
+	if not b is Dictionary or not b.get("roles") is Dictionary or not b.get("props",{}) is Dictionary or not b.get("parts",{}) is Dictionary:
+		return "Malformed tracks."
+	if not Motion.number(b.get("frames")) or b.frames<2:
+		return "Need at least two frames."
+	if kind=="actions":
+		if not d.nodes.has(b.get("from")) or not d.nodes.has(b.get("to")) or not b.get("label") is String:
+			return "Missing endpoints or label."
+	elif b.has("from"):
+		return "A node cannot have endpoints."
+	for k in ["state","result","model_state"]:
+		if on and b.has(k) and not kit.variants[v].has(b[k]):
+			return "Unknown object state."
+	for k in ["requires","gives","consumes"]:
+		if not b.get(k,[]) is Array:
+			return "Invalid "+k
+		for id in b.get(k,[]):
+			if not Props.assets.has(id):
+				return "Unknown inventory item "+str(id)
+	if not b.get("events",[]) is Array or (kind=="nodes" and not b.get("events",[]).is_empty()):
+		return "Only transitions can trigger events."
+	for e in b.get("events",[]):
+		if not valid_event(e,b.frames):
+			return "Invalid event or frame."
+	for role in b.roles.keys()+b.get("props",{}).keys():
+		if not d.roles.has(role):
+			return "Unknown role."
+	for role in d.roles:
+		var motion := Motion.empty()
+		motion.frames=b.frames
+		motion.fps=b.get("fps",24)
+		motion.tracks=b.roles.get(role,{})
+		motion.props=b.get("props",{}).get(role,[])
+		var problem := Motion.validate(motion)
+		if problem:
+			return problem
+		if kind=="actions":
+			for line in motion.tracks.values():
+				if line[0][0]==0 or line[-1][0]==b.frames-1:
+					return "Edit endpoints on their nodes."
+	if not b.get("contacts",{}) is Dictionary:
+		return "Invalid contacts."
+	for role in b.get("contacts",{}):
+		if role not in d.roles or not b.contacts[role] is Dictionary:
+			return "Invalid hand role."
+		for hand in b.contacts[role]:
+			var line=b.contacts[role][hand]
+			if hand not in ["L","R"] or not line is Array or line.is_empty():
+				return "Invalid hand track."
+			var prior=-1
+			for r in line:
+				if not numbers(r,5) or int(r[0])!=r[0] or r[0]<=prior or r[0]>=b.frames or r[4]<0 or r[4]>1:
+					return "Invalid hand key."
+				prior=r[0]
+	for part in b.get("parts",{}):
+		if part!="object" and not kit.get("moving_parts",{}).has(part):
+			return "Unknown moving part "+part
+		var rows=b.parts[part]
+		if not rows is Array or rows.is_empty():
+			return "Empty part track."
+		var prev := -1
+		for row in rows:
+			if not numbers(row,7) or int(row[0])!=row[0] or row[0]<=prev or row[0]>=b.frames:
+				return "Invalid part key."
+			prev=int(row[0])
+	return ""

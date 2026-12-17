@@ -13,6 +13,7 @@ var detail_mode := "auto"
 var active_detail := ""
 var body_mesh: MeshInstance3D
 var detail_meshes := {}
+var origin := Node3D.new()
 var viewport := SubViewport.new()
 var camera := Camera3D.new()
 var overlay := Control.new()
@@ -37,6 +38,7 @@ func _ready() -> void:
 	container.add_child(viewport)
 	camera.fov = 36
 	camera.near = .02
+	viewport.add_child(origin)
 	viewport.add_child(camera)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -148,7 +150,7 @@ func load_body(path: String) -> String:
 	spec = info
 	body_mesh = body
 	detail_meshes = available
-	viewport.add_child(actor)
+	origin.add_child(actor)
 	_update_detail(true)
 	return ""
 
@@ -226,7 +228,7 @@ func _draw_rig() -> void:
 		for anchor in Attach.ANCHORS:
 			if anchor=="stage":
 				continue
-			var pos := Attach.socket(rig,anchor,spec.scale).origin
+			var pos := rig.to_global(Attach.socket(rig,anchor,spec.scale).origin)
 			if not camera.is_position_behind(pos):
 				overlay.draw_circle(camera.unproject_position(pos),4,Color("ff9375"))
 	if not rig:
@@ -274,7 +276,7 @@ func _pose_props(clip: Dictionary, frame: float) -> void:
 	var props: Array = clip.get("props",[])
 	while items.size()>props.size():
 		var old: MeshInstance3D = items.pop_back()
-		viewport.remove_child(old)
+		origin.remove_child(old)
 		old.queue_free()
 	for i in props.size():
 		var p: Dictionary = props[i]
@@ -282,7 +284,7 @@ func _pose_props(clip: Dictionary, frame: float) -> void:
 		if i>=items.size():
 			var instance := MeshInstance3D.new()
 			items.append(instance)
-			viewport.add_child(instance)
+			origin.add_child(instance)
 		var item := items[i]
 		var drape: bool = p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
 		if item.get_meta("recipe","")!=asset_key+str(drape):

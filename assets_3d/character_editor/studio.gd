@@ -38,6 +38,13 @@ var discard := ConfirmationDialog.new()
 var pending: Callable
 var props := preload("res://prop_panel.gd").new()
 var inspector := VBoxContainer.new()
+const Graph = preload("res://interactions.gd")
+var interactions = preload("res://object_workspace.gd").new()
+var browser = preload("res://animation_browser.gd").new()
+var header:HBoxContainer
+var left:VBoxContainer
+var timeline:HBoxContainer
+var motion_path:=""
 var prop_toggle := Button.new()
 
 func _ready() -> void:
@@ -64,9 +71,13 @@ func _ready() -> void:
 	props.hide()
 	props.build(self)
 	_timeline(page)
+	browser.hide()
+	add_child(browser)
+	browser.build(self)
+	interactions.build(self,page,content)
 	add_child(chooser)
 	chooser.access = FileDialog.ACCESS_FILESYSTEM
-	chooser.filters = PackedStringArray(["*.json ; Wayward animation"])
+	chooser.filters = PackedStringArray(["*.caj ; Character Animation JSON","*.json ; Motion JSON"])
 	chooser.file_selected.connect(_file_selected)
 	add_child(discard)
 	discard.title = "Unsaved motion"
@@ -74,7 +85,7 @@ func _ready() -> void:
 	discard.ok_button_text = "Discard"
 	discard.confirmed.connect(func(): pending.call())
 	_change_body(0)
-	if load_motion(library.path_join("animations/walk.json")):
+	if load_motion(Graph.resolve([],"basic","walk")):
 		_playing(true)
 
 func _row(parent: Node) -> HBoxContainer:
@@ -110,7 +121,9 @@ func _spin(parent: Node, box: SpinBox, low: float, high: float, step: float, han
 func _header(page: VBoxContainer) -> void:
 	var row := _row(page)
 	_label(row,"WAYWARD",TEAL,18)
-	_label(row,"Character Studio    ",Color.WHITE,21)
+	header=row
+	for i in 3:
+		_button(row,["Basic","Prop","Object"][i],browser.browse.bind(i))
 	_button(row,"New",func(): _guard(_new))
 	_button(row,"Open…",func(): _guard(_browse.bind(false)))
 	_button(row,"Save as…",_browse.bind(true))
@@ -122,7 +135,7 @@ func _header(page: VBoxContainer) -> void:
 	for label in ["Walk","Drink beer","Golf putt","Lay out towel"]:
 		demos.get_popup().add_item(label)
 	demos.get_popup().id_pressed.connect(func(i):
-		var path := library.path_join("animations/"+["walk","beer","putt","towel"][i]+".json")
+		var path := Graph.root.path_join("default/"+Graph.EXAMPLES[i]+".caj")
 		_guard(_example.bind(path,i>0)))
 	_label(row,"   Clip")
 	row.add_child(title)
@@ -134,6 +147,7 @@ func _header(page: VBoxContainer) -> void:
 func _body_controls(parent: HBoxContainer) -> void:
 	var col := VBoxContainer.new()
 	parent.add_child(col)
+	left=col
 	col.custom_minimum_size.x = 210
 	_label(col,"CHARACTER",TEAL)
 	body.add_item("Mara")
@@ -226,6 +240,7 @@ func _inspector(parent: HBoxContainer) -> void:
 
 func _timeline(page: VBoxContainer) -> void:
 	var row := _row(page)
+	timeline=row
 	play.custom_minimum_size.x = 85
 	_button(row,"Play",_toggle,play)
 	_button(row,"‹ Key",_jump.bind(-1))
@@ -257,7 +272,7 @@ func _example(path: String, with_props: bool) -> void:
 		prop_toggle.button_pressed = with_props
 		stage.view(.84)
 		stage.pitch = .21
-		if path.ends_with("/towel.json"):
+		if path.ends_with("/towel.caj"):
 			stage.target = Vector3(0,.7,-.32)
 			stage.yaw = -1.19
 			stage.distance = 4.25
@@ -272,7 +287,7 @@ func _example(path: String, with_props: bool) -> void:
 
 func _switch(on: bool) -> void:
 	props.visible = on
-	inspector.visible = not on
+	inspector.visible = not on and not interactions.testing
 	stage.show_sockets = on
 	props.refresh()
 	marks.queue_redraw()
@@ -282,6 +297,16 @@ func _rows() -> Array:
 	return props.keys() if props.visible else clip.tracks.get(stage.selected,[])
 
 func _draw_keys() -> void:
+	if not interactions.doc.is_empty():
+		var beat=interactions.current
+		var ticks=beat.get("parts",{}).values()+beat.get("contacts",{}).get(interactions.scene.role,{}).values()
+		for rows in ticks:
+			for row in rows:
+				var px:float=8+(marks.size.x-16)*row[0]/maxf(1,clip.frames-1)
+				marks.draw_line(Vector2(px,0),Vector2(px,5),Color("a4baff"),3)
+		for event in beat.get("events",[]):
+			var px:float=8+(marks.size.x-16)*event.frame/maxf(1,clip.frames-1)
+			marks.draw_line(Vector2(px,6),Vector2(px,12),Color("ff9983"),3)
 	for key in _rows():
 		var x: float = 8 + (marks.size.x-16)*key[0]/maxf(1,clip.frames-1)
 		var ink := Color("ffb958") if key[0] == frame.value else TEAL
@@ -296,10 +321,16 @@ func _change_body(i: int) -> void:
 	for j in range(1,Stage.DETAIL_MODES.size()):
 		detail_mode.set_item_disabled(j,not stage.detail_meshes.has(Stage.DETAIL_MODES[j]))
 	note.text = "%.2f m    ·    %d joints" % [stage.spec.height_m,stage.rig.get_bone_count()]
-	stage.pose(clip,time)
+	if interactions.doc.is_empty():
+		stage.pose(clip,time)
+	else:
+		interactions.scene.models[interactions.scene.role]=body.selected
+		interactions.refresh()
 	props.sync()
 
 func _select(joint: String) -> void:
+	if interactions.testing:
+		return
 	_pause()
 	prop_toggle.button_pressed = false
 	stage.selected = joint
@@ -308,6 +339,9 @@ func _select(joint: String) -> void:
 	_refresh_pose()
 
 func _process(delta: float) -> void:
+	if interactions.testing:
+		interactions.advance(delta)
+		return
 	if playing:
 		time += delta * clip.fps * speed
 		if time >= clip.frames:
@@ -351,7 +385,11 @@ func _jump(direction: int) -> void:
 	_seek(keys[0][0])
 
 func _refresh_pose() -> void:
-	stage.pose(clip,time)
+	if interactions.doc.is_empty():
+		stage.pose(clip,time)
+	else:
+		interactions.scene.models[interactions.scene.role]=body.selected
+		interactions.refresh()
 	props.sync()
 	var bone := stage.selected
 	joint_title.text = bone
@@ -376,10 +414,11 @@ func _refresh() -> void:
 	loop.set_pressed_no_signal(clip.loop)
 	undo.disabled = history.is_empty()
 	redo.disabled = future.is_empty()
-	var dirty := clip != saved
+	var dirty := clip != saved or interactions.dirty()
 	get_window().title = clip.name + (" *" if dirty else "") + " — Wayward Character Studio"
 	_message(("%s    ·    " % ("Unsaved" if dirty else clip.name))+"%.2f s    ·    %d tracks" % [float(clip.frames)/clip.fps,clip.tracks.size()])
 	_refresh_pose()
+	interactions.update_title()
 
 func _message(s: String) -> void:
 	status.text = s
@@ -424,12 +463,26 @@ func _neutral() -> void:
 	_write_key([0,0,0,0,0,0])
 
 func _write_key(v: Array) -> void:
+	var linked=not interactions.doc.is_empty() and interactions.kind=="actions"
+	if linked and (time==0 or time==clip.frames-1):
+		_refresh_pose()
+		_message("Linked endpoint • edit frame 0 of the corresponding pose.")
+		return
 	_remember()
 	if not v.is_empty():
 		v.resize(6 if stage.selected in ["root","hips"] else 3)
 		for i in v.size():
 			v[i] = snappedf(v[i],.001)
 	Motion.set_key(clip,stage.selected,int(time),v)
+	if linked:
+		var temp=interactions.current.duplicate(true)
+		Graph.store_clip(temp,interactions.scene.role,clip)
+		if temp.roles.get(interactions.scene.role,{}).has(stage.selected):
+			for t in [0,int(clip.frames)-1]:
+				var pose=Graph.clip(interactions.doc,"nodes",temp.from if t==0 else temp.to,interactions.scene.role,interactions.scene.variant)
+				var values_at=Motion.sample(pose,stage.selected,0)
+				values_at.resize(6 if stage.selected in ["hips","root"] else 3)
+				Motion.set_key(clip,stage.selected,t,values_at)
 	_refresh()
 
 func _setting(value: Variant, field: String) -> void:
@@ -453,9 +506,18 @@ func _rename() -> void:
 		clip.name = new_title
 		_refresh()
 
+func leave_object():
+	interactions.close()
+
+func back_to_walk():
+	leave_object()
+	load_motion(Graph.resolve([],"basic","walk"))
+	_playing(true)
+
 func _guard(action: Callable) -> void:
-	_rename()
-	if clip != saved:
+	if interactions.doc.is_empty():
+		_rename()
+	if clip != saved or interactions.dirty():
 		pending = action
 		discard.popup_centered()
 	else:
@@ -465,6 +527,7 @@ func _new() -> void:
 	_replace(Motion.empty())
 
 func _replace(data: Dictionary) -> void:
+	motion_path=""
 	_playing(false)
 	time = 0
 	clip = data
@@ -482,21 +545,46 @@ func load_motion(path: String) -> bool:
 	if parser.parse(FileAccess.get_file_as_string(path)) != OK:
 		_message("Line %d: %s" % [parser.get_error_line(),parser.get_error_message()])
 		return false
+	if parser.data is Dictionary and parser.data.get("format")==Graph.FORMAT:
+		var error:=Graph.validate(parser.data,false)
+		if error:
+			_message(error)
+			return false
+		leave_object()
+		interactions.open(parser.data,path)
+		return true
 	var issue := Motion.validate(parser.data)
 	if issue:
 		_message(issue)
 		return false
 	_replace(parser.data)
+	motion_path=path
 	return true
 
 func save_motion(path: String) -> bool:
+	if FileAccess.file_exists(path):
+		var existing=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if existing is Dictionary and existing.get("format")==Graph.FORMAT:
+			_message("Choose a different filename. This file holds an interaction graph.")
+			return false
 	_rename()
+	if not write_data(path,Motion.encode(clip)):
+		return false
+	motion_path=path
+	saved = clip.duplicate(true)
+	_refresh()
+	_message("Saved " + path)
+	return true
+
+func write_data(path:String,data:String) -> bool:
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir())!=OK:
+		_message("Could not create folder")
+		return false
 	var temp := path + ".tmp-" + str(Time.get_ticks_usec())
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if not file:
 		_message("Could not open " + path)
 		return false
-	var data := Motion.encode(clip)
 	file.store_string(data)
 	file.flush()
 	var ok := file.get_error() == OK and file.get_position() == data.to_utf8_buffer().size()
@@ -505,17 +593,14 @@ func save_motion(path: String) -> bool:
 		DirAccess.remove_absolute(temp)
 		_message("Write failed: " + path)
 		return false
-	saved = clip.duplicate(true)
-	_refresh()
-	_message("Saved " + path)
 	return true
 
 func _browse(writing: bool) -> void:
 	_pause()
 	_rename()
 	chooser.file_mode = FileDialog.FILE_MODE_SAVE_FILE if writing else FileDialog.FILE_MODE_OPEN_FILE
-	chooser.current_dir = library.path_join("animations")
-	chooser.current_file = clip.name.validate_filename().to_snake_case()+".json" if writing else ""
+	chooser.current_dir = motion_path.get_base_dir() if motion_path else Graph.root.path_join("default/basic")
+	chooser.current_file = (motion_path.get_file() if motion_path else clip.name.validate_filename().to_snake_case()+".caj") if writing else ""
 	chooser.popup_centered_ratio(.76)
 
 func _file_selected(path: String) -> void:
@@ -529,6 +614,8 @@ func _notification(what: int) -> void:
 		_guard(get_tree().quit)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if interactions.testing:
+		return
 	if event.is_pressed() and not event.is_echo() and not get_viewport().gui_get_focus_owner() is LineEdit:
 		match event.keycode:
 			KEY_SPACE: _toggle()

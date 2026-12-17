@@ -78,7 +78,7 @@ def thumbnail(recipe):
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()
 
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None):
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
     data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
@@ -93,6 +93,8 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
     elif icon is not None:data['icons']['Default']=icon
     if texture is not None:
         data['texture']=texture
+    if moving_parts:
+        data['moving_parts']=moving_parts
     (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')
 
 
