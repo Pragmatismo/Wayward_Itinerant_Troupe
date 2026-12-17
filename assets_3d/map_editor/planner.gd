@@ -39,6 +39,11 @@ var trim_button:=CheckBox.new()
 var paint_tools:=HBoxContainer.new()
 var turn_button:=Button.new()
 var tab:="Region"
+var previous_tab:=""
+var ghost:=preload("res://placement_ghost.gd").new()
+var property_heading:=VBoxContainer.new()
+var return_scroll:=0
+
 var lighting_controls:Array[OptionButton]=[]
 var region_overlay:=CheckButton.new()
 var tools_row := HBoxContainer.new()
@@ -163,10 +168,22 @@ func _ready():
 	workspace.add_child(edit_view)
 	edit_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	edit_view.hide()
+	workspace.add_child(ghost)
+	ghost.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board.ghost_changed.connect(func():ghost.show_object(board,edit_view))
+	ghost.visibility_changed.connect(sync_pointer)
+	board.context_cancel.connect(cancel_action)
+	board.inspected.connect(inspect_selection)
+	board.fitting_started.connect(begin_position.bind(true))
+	for control in [edit_view,board]:
+		control.mouse_exited.connect(func():
+			if moving.is_empty():ghost.hide())
+
 	scroll = ScrollContainer.new()
 	scroll.custom_minimum_size.x=236
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	main.add_child(scroll)
+	scroll.resized.connect(resize_browser)
 	var margin := MarginContainer.new()
 	for side in ["left","right","top","bottom"]:
 		margin.add_theme_constant_override("margin_"+side,10)
@@ -235,11 +252,16 @@ func _ready():
 	side.add_child(browser)
 	browser.picked.connect(func(id,v,state):
 		board.cancel()
+		board.active=""
+		board.fitting_id=""
+		board.filter_kind=""
 		board.tool="Object library"
+		notice("Click to place copies. Right-click to select instead.")
 		board.library_id=id
 		board.library_variant=v
 		board.library_state=state
 		if Cat.entries[id].placement=="wall":
+			notice("Click a wall, adjust the fitting, then click to place.")
 			board.tool="Wall"
 			board.wall_mode="Wall items"
 			board.wall_id=Cat.entries[id].title
@@ -257,8 +279,9 @@ func _ready():
 		board.filter_kind="Object" if tab=="Object library" else ("Pool" if tab=="Landscaping" else tab)
 		notice("Drag to move or reshape. Click the tab again to place another.")
 		board.choose(feature_list.get_item_metadata(i)))
-	side.add_child(HSeparator.new())
-	label(side,"Properties",17)
+	side.add_child(property_heading)
+	property_heading.add_child(HSeparator.new())
+	label(property_heading,"Properties",17)
 	side.add_child(property_box)
 	var nav := strip(sheet)
 	label(nav,"Snap")
@@ -332,17 +355,97 @@ func update_view_mode():
 
 func notice(value: String): status.text=value
 
+func sync_pointer():
+	if not moving.is_empty():return
+	if ghost.is_visible_in_tree() and board.carrying():
+		Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
+	elif Input.mouse_mode==Input.MOUSE_MODE_HIDDEN:
+		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+
+func resize_browser():
+	var height:=maxf(205,scroll.size.y-350) if tab=="Object library" else 190.0
+	browser.tree.custom_minimum_size.y=height
+	browser.grid_scroll.custom_minimum_size.y=height
+
+func show_tab(value:String):
+	tab=value
+	board.library_panel=value=="Object library"
+	for b in tools_row.get_children():b.set_pressed_no_signal(b.text==value)
+
+func inspect_selection():
+	if tab=="Select":return
+	previous_tab=tab
+	return_scroll=scroll.scroll_vertical
+	show_tab("Select")
+	board.tool="Select"
+	board.filter_kind=""
+	update_palette()
+	scroll.scroll_vertical=0
+	notice("M to move. Right-click to return to "+previous_tab+".")
+
+func idle_select():
+	board.tool="Select"
+	board.filter_kind=""
+	board.choose("")
+	browser.tree.deselect_all()
+	palette.deselect_all()
+	browser.brush.text=browser.brush.text.trim_prefix("Placing · ")
+	notice("Click a feature to edit it or choose another item.")
+
+func cancel_action():
+	var was_moving:=board.relocating
+	board.cancel()
+	if was_moving:
+		edit_view.invalidate()
+		notice("Move cancelled.")
+		return
+	if tab=="Select" and previous_tab!="":
+		show_tab(previous_tab)
+		previous_tab=""
+		update_palette(true)
+		scroll.set_deferred("scroll_vertical",return_scroll)
+	if board.tool=="Select" or tab=="Object library" or (tab=="Wall" and board.wall_mode in ["Doors","Windows","Wall items"]):
+		idle_select()
+	else:
+		board.tool="Select"
+		board.choose("")
+		notice("Click to select or choose a tool to resume drawing.")
+
+func start_move():
+	var f:=board.item()
+	if f.is_empty() or board.relocating:return
+	if f.kind=="Wall":
+		for it in f.inserts:
+			if it.id==board.fitting_id:
+				begin_position(f,it)
+				return
+	if f.kind!="Object":return
+	board.cancel()
+	board.tool="Select"
+	board.relocating=true
+	edit_view.invalidate()
+	var pixel:=board.get_local_mouse_position()
+	if Rect2(Vector2.ZERO,board.size).has_point(pixel):
+		if edit_view.visible and edit_view.scene:edit_view.preview_at(pixel)
+		else:
+			var raw:=board.world(pixel)
+			board.cursor=board.snap_point(raw)
+			board.preview_object(raw)
+	notice("Move object · Click to place or right-click to cancel.")
+
 func set_tool(value: String):
 	board.cancel()
-	tab=value
+	previous_tab=""
+	show_tab(value)
 	board.tool=value
 	if value=="Landscaping" and board.land.mode=="Pool":board.tool="Pool"
 	board.filter_kind=""
 	board.active=""
 	board.fitting_id=""
 	update_palette()
-	refresh()
-	for b in tools_row.get_children(): b.set_pressed_no_signal(b.text==value)
+	if value=="Object library" or (value=="Wall" and board.wall_mode in ["Doors","Windows","Wall items"]):
+		idle_select()
+	else:refresh()
 	notice(HELP[value]+"    ·    MMB pan   /   Wheel zoom")
 	board.grab_focus()
 
@@ -352,7 +455,8 @@ func wall_tab(mode:String):
 	board.tool="Wall"
 	board.wall_id="Full" if mode=="Build" else ("Unfinished" if mode=="Finishes" else Walls.GROUPS[mode][0])
 	update_palette()
-	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size.","Doors":"Click an existing wall to insert a door.","Windows":"Click an existing wall to insert a window.","Wall items":"Click a wall face in 3D edit to set mounting height."}[mode])
+	if mode in ["Doors","Windows","Wall items"]:idle_select()
+	notice({"Build":"Click two endpoints. Nearby walls join automatically.","Finishes":"Choose a finish, face and brush size."}.get(mode,"Choose a fitting, click a wall, then adjust and click again."))
 
 func rotate_floor():
 	if turn_button.disabled:return
@@ -388,7 +492,7 @@ func update_boundary_style():
 	for style in choices:boundary_style.add_item(style)
 	boundary_style.select(choices.find(board.boundary_styles[family]))
 
-func update_palette():
+func update_palette(returning:=false):
 	update_boundary_style()
 	hook_state.visible=false
 	wall_tabs.visible=tab=="Wall"
@@ -406,7 +510,10 @@ func update_palette():
 	browser.wall_only=tab=="Wall" and board.wall_mode=="Wall items"
 	browser.visible=tab=="Object library" or browser.wall_only
 	browser.mounts.visible=not browser.wall_only
-	if browser.visible:browser.populate()
+	if browser.visible and not returning:browser.populate()
+	resize_browser()
+	property_heading.visible=tab!="Object library"
+	property_box.visible=property_heading.visible
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
 		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
 	if tab=="Object library" and Cat.entries.get(board.library_id,{}).get("placement")=="wall":
@@ -417,7 +524,7 @@ func update_palette():
 	model_card.visible=browser.visible
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	land_panel.visible=tab=="Landscaping"
-	feature_list.visible=tab not in ["Floor","Wall"]
+	feature_list.visible=tab not in ["Floor","Wall","Object library"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if placement=="" or browser.visible:return
@@ -455,6 +562,8 @@ func pick_style(i: int):
 	match tab:
 		"Wall":
 			board.wall_id=id
+			if board.wall_mode in ["Doors","Windows"]:
+				notice("Click a wall, adjust the fitting, then click to place.")
 			update_boundary_style()
 			hook_state.visible=id=="Coat hooks"
 		"Floor":
@@ -529,21 +638,21 @@ func refresh():
 	edit_view.invalidate()
 	update_title()
 	feature_list.clear()
+	for c in property_box.get_children():
+		property_box.remove_child(c)
+		c.queue_free()
+	if tab=="Object library":return
 	for f in board.doc.features:
-		var kind:String="Object" if tab=="Object library" else tab
+		var kind:String=tab
 		if tab=="Landscaping":kind="Pool"
 		if tab=="Select":kind=board.item().get("kind","")
 		if f.kind!=kind:continue
-		if tab=="Object library" and not f.has("model"):continue
 		if tab=="Object" and f.has("model"):continue
 		var i := feature_list.add_item("%s   ·   %s"%[f.name,f.kind])
 		feature_list.set_item_metadata(i,f.id)
 		if f.id==board.active:
 			feature_list.select(i)
 			feature_list.ensure_current_is_visible()
-	for c in property_box.get_children():
-		property_box.remove_child(c)
-		c.queue_free()
 	var f := board.item()
 	if f.is_empty():
 		if tab=="Floor":label(property_box,"%d painted tiles"%board.doc.floor_tiles.size())
@@ -798,23 +907,40 @@ func apply_position(wall:Dictionary,it:Dictionary,u:float,y:float)->bool:
 	refresh()
 	return true
 
-func begin_position(wall:Dictionary,it:Dictionary):
-	select_fitting(it.id)
-	moving={"wall":wall,"it":it}
+func begin_position(wall:Dictionary,it:Dictionary,placing:=false):
+	if not placing:select_fitting(it.id)
+	moving={"wall":wall,"it":it,"placing":placing}
 	move_offset=Vector2.ZERO
 	board.fitting_preview=it.duplicate()
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
-	notice("Move the mouse along the wall or vertically. Left click to place, right click to cancel.")
+	update_fitting()
+
+func update_fitting():
+	var it:=board.fitting_preview
+	var reason:=Walls.valid_insert(moving.wall,it,board.doc.features)
+	ghost.show_fitting(board,edit_view,moving.wall,reason=="")
+	notice("%.3f m along · %.3f m base · "%[it.u,it.y]+("Click to place · Right-click cancels" if reason=="" else reason))
 
 func end_position(commit:bool):
 	var candidate:=board.fitting_preview
-	if commit and not apply_position(moving.wall,moving.it,candidate.u,candidate.y):return
+	var placing:bool=moving.placing
+	if commit and placing:
+		var reason:=Walls.valid_insert(moving.wall,candidate,board.doc.features)
+		if reason!="":
+			notice(reason)
+			return
+		moving.wall.inserts.append(candidate)
+		changed()
+		refresh()
+	elif commit and not apply_position(moving.wall,moving.it,candidate.u,candidate.y):return
+	ghost.clear()
 	moving={}
 	board.fitting_preview={}
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	edit_view.invalidate()
 	board.queue_redraw()
-	notice("Fitting positioned." if commit else "Move cancelled.")
+	if placing and not commit:idle_select()
+	else:notice("Fitting positioned." if commit else "Move cancelled.")
 
 func position_input(event):
 	if event is InputEventMouseMotion:
@@ -827,6 +953,7 @@ func position_input(event):
 		var it:Dictionary=moving.it
 		board.fitting_preview.u=Plan.metres(it.u+move_offset.x)
 		if it.asset not in Walls.GROUPS.Doors:board.fitting_preview.y=Plan.metres(it.y+move_offset.y)
+		update_fitting()
 		edit_view.queue_redraw()
 		board.queue_redraw()
 	elif event is InputEventMouseButton and event.pressed:
@@ -876,6 +1003,7 @@ func commit_field(f: Dictionary,key: String,input: LineEdit):
 func remove_selected():
 	var f := board.item()
 	if f.is_empty(): return
+	board.cancel()
 	board.doc.features.erase(f)
 	board.choose("")
 	changed()
@@ -1014,13 +1142,16 @@ func _input(e):
 		else: undo()
 	elif ctrl and e.keycode==KEY_Y: redo()
 	elif e.keycode==KEY_DELETE: remove_selected()
-	elif e.keycode==KEY_ESCAPE: board.cancel()
+	elif e.keycode==KEY_ESCAPE: cancel_action()
+	elif not ctrl and e.keycode==KEY_M:start_move()
 	elif e.keycode==KEY_ENTER: board.finish()
 	else: return
 	get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not moving.is_empty():end_position(false)
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if not moving.is_empty():end_position(false)
+		if is_instance_valid(ghost) and ghost.is_node_ready():ghost.hide()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus: focus.release_focus()

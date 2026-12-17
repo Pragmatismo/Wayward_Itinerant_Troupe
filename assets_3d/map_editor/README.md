@@ -10,7 +10,7 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
 | Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
 | Object | Click to place a blank footprint. Drag any of its four selected corners to resize, or enter width, depth and height in Properties. The name and notes describe the requested asset. **Replace with model** resolves the selected request at its current position using the model’s real dimensions. |
-| Object library | Choose a finished asset, inspect its studio preview and click to place it. Select a placed item to enter a rotation angle or rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
+| Object library | Choose a model to carry a transparent preview. Left-click to place copies. Right-click or Esc ends placement and keeps the browser open. Select a placed item to enter a rotation angle or rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
 | Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
 | Select | Click to select and drag any feature. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
 
@@ -20,7 +20,7 @@ Enable **Floor → Trim to walls** to paint part of a tile. Start the brush or l
 
 For an existing stepped edge, select the indoor flooring and drag a 3 × 3 brush along the inside of the wall. The outside keeps its current finish. If indoor tiles also project outside, repeat from outside with the outdoor material. Cuts are saved with the floor and stay in place if you move a wall. Repaint after moving walls. With trimming off (the default), whole-tile painting replaces any cuts.
 
-The sidebar follows the selected tab. Select a placed item from the list to edit it, then click the tab or palette again to continue placing. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
+Click a placed item while idle to open **Select**. Press **M** to ghost the original and preview a move. Click to commit or right-click to cancel the move. Right-click again to deselect and return to the previous tab. Right-drag still orbits in 3D. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
 Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.
 
@@ -37,6 +37,8 @@ Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates 
 Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The editor starts with **Rendered models** selected. **Object labels** starts off. Use the switch immediately left of **3D view** to show the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
 
 ### Wall finishes and fittings
+
+Choose a door, window or wall item, then click a wall to lock the preview to that face. Move left or right along the wall and up or down to change the base height. Doors keep their threshold height. Red means the fitting cannot go there. Click again to confirm, or right-click to cancel. Each confirmed placement is one undo step.
 
 - **Finishes** paints the clicked face, both faces, or a named face. Face A is on the +Z side of a run drawn along +X. Brush metre blocks measured from the first endpoint, or choose **Paint whole wall** to replace the finish and clear its overrides.
 - **Doors** and **Windows** cut a rectangular opening. The remaining wall, including the area above the opening and below a window, keeps its finish. In the wall properties you can reposition or remove each fitting, change a window sill, open a door or swap its hinge side.

@@ -315,7 +315,7 @@ static func fitting_transform(f:Dictionary,it:Dictionary)->Transform3D:
 	if mounted:at+=n*f.width*.5*side
 	return Transform3D(Basis(Vector3.UP,-dir.angle()+(PI if side<0 else 0.)),Vector3(at.x,it.y,at.y))
 
-static func render_insert(view,f:Dictionary,it:Dictionary):
+static func fitting_model(view,f:Dictionary,it:Dictionary)->Node3D:
 	var dim:Array=dimensions(it)
 	var mounted:bool=it.asset in GROUPS["Wall items"]
 	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
@@ -346,6 +346,12 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 			if frame is MeshInstance3D:
 				frame.position.z*=f.width/.2
 				frame.scale.z=f.width/.2
+	return node
+
+static func render_insert(view,f:Dictionary,it:Dictionary):
+	var node:=fitting_model(view,f,it)
+	var dim:=dimensions(it)
+	var mounted:bool=it.asset in GROUPS["Wall items"]
 	view.add_child(node)
 	if it.asset in GROUPS.Doors:
 		view.register_door(node,it,dim)

@@ -2,7 +2,15 @@ extends Control
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const Paint=preload("res://paint.gd")
+signal inspected
 signal selected
+signal context_cancel
+signal fitting_started(wall:Dictionary,it:Dictionary)
+signal ghost_changed
+var library_panel:=false
+var relocating:=false
+var ghost:Dictionary={}
+
 signal edited
 signal message(text: String)
 signal position_changed(at: Vector2)
@@ -68,6 +76,37 @@ var grab_point:=Vector2.ZERO
 var original := PackedVector2Array()
 var proposal := PackedVector2Array()
 
+func carrying()->bool:
+	return relocating or tool=="Object library"
+
+func preview_object(raw:Vector2):
+	if not carrying() or not shown("Object"):return
+	if relocating:
+		var source:=item()
+		if source.is_empty():
+			cancel()
+			return
+		ghost=source.duplicate(true)
+	else:
+		if ghost.is_empty():ghost=Plan.feature("Object",[cursor])
+		bind_model(ghost,library_id,library_variant,library_state)
+	settle_object(ghost,cursor,raw)
+	ghost_changed.emit()
+
+func drop_object(raw:Vector2):
+	preview_object(raw)
+	if ghost.is_empty() or not shown("Object"):return
+	if relocating:
+		item().merge(ghost,true)
+		cancel()
+		message.emit("Object moved.")
+	else:
+		doc.features.append(ghost)
+		ghost={}
+		active=""
+	edited.emit()
+	selected.emit()
+
 func _ready():
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
@@ -91,6 +130,9 @@ func snap_point(p: Vector2) -> Vector2:
 	return p.snapped(Vector2.ONE*step)
 
 func cancel():
+	relocating=false
+	ghost={}
+	ghost_changed.emit()
 	land.cancel()
 	draft.clear()
 	floor_stroke=false
@@ -106,6 +148,7 @@ func cancel():
 func choose(id: String, fitting:=""):
 	fitting_id=fitting
 	active=id
+	if id!="":inspected.emit()
 	selected.emit()
 	queue_redraw()
 
@@ -117,7 +160,7 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 		if other.kind==kind: n+=1
 	f.name="%s %d"%[kind,n]
 	if kind=="Region": f.colour=Plan.choose_colour(doc.features,Plan.footprint(f).get_center())
-	if tool=="Object library" and Cat.entries.has(library_id):
+	if (tool=="Object library" or library_panel) and Cat.entries.has(library_id):
 		bind_model(f,library_id,library_variant,library_state)
 	if kind=="Object":settle_object(f,p[0],pointer)
 	doc.features.append(f)
@@ -197,6 +240,7 @@ func _gui_input(e):
 		floor_pointer=world(e.position)
 		cursor=snap_point(floor_pointer)
 		position_changed.emit(cursor)
+		if carrying():preview_object(floor_pointer)
 		if land.drawing:
 			land.paint(self,floor_pointer)
 		elif resizing:
@@ -224,7 +268,7 @@ func _gui_input(e):
 		queue_redraw()
 		return
 	if not e is InputEventMouseButton: return
-	if e.pressed: grab_focus()
+	if e.pressed and visible: grab_focus()
 	if e.button_index==MOUSE_BUTTON_LEFT and e.pressed and tool!="Select" and not shown("Object" if tool=="Object library" else tool):
 		message.emit("Choose a visibility level that includes "+tool+" to edit it.")
 		return
@@ -279,10 +323,15 @@ func _gui_input(e):
 			queue_redraw()
 		return
 	match e.button_index:
-		MOUSE_BUTTON_WHEEL_UP: zoom_by(1.2,e.position)
-		MOUSE_BUTTON_WHEEL_DOWN: zoom_by(1/1.2,e.position)
-		MOUSE_BUTTON_RIGHT: cancel()
+		MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_by(1.2 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1/1.2,e.position)
+			if carrying():preview_object(world(e.position))
+		MOUSE_BUTTON_RIGHT: context_cancel.emit()
 		MOUSE_BUTTON_LEFT:
+			if carrying():
+				drop_object(raw)
+				accept_event()
+				return
 			match tool:
 				"Select":
 					if visible and pick_fitting(Vector3(raw.x,10001,raw.y),Vector3.DOWN):return
@@ -333,11 +382,9 @@ func _gui_input(e):
 						wall_painting=repaint_at(raw)
 						wall_last=raw
 						if not wall_painting:wall_snapshot=[]
-					else:place_insert(raw)
+					else:place_insert(raw,true)
 				"Object":
 					if not begin_resize(raw): add_feature("Object",[cursor],raw)
-				"Object library":
-					if Cat.entries.has(library_id): add_feature("Object",[cursor],raw)
 				_: add_feature(tool,[cursor])
 	queue_redraw()
 	accept_event()
@@ -417,7 +464,11 @@ func _draw():
 		if not pending_tiles.has(key): tile(key,doc.floor_tiles[key],low,high)
 	for key in pending_tiles:
 		if floor_id!="erase": tile(key,floor_id,low,high)
-	for f in ordered(): draw_feature(f)
+	for f in ordered():
+		if relocating and f.id==active:
+			var rect:=Plan.footprint(f)
+			draw_rect(Rect2(screen(rect.position),rect.size*zoom),Color("#8bd4ff44"))
+		else:draw_feature(f)
 	if tool=="Landscaping":land.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
 		var under:=world(get_local_mouse_position()).floor()
@@ -670,7 +721,7 @@ func repaint_at(raw:Vector2)->bool:
 	active=f.id
 	return true
 
-func place_insert(raw:Vector2):
+func place_insert(raw:Vector2,interactive:=false):
 	var target:=wall_target(raw)
 	if target.is_empty():
 		message.emit("Click an existing wall to place this fitting.")
@@ -689,6 +740,9 @@ func place_insert(raw:Vector2):
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
 	it.y=Plan.metres(y)
 	if wall_id=="Coat hooks":it.occupied=hook_occupied
+	if interactive:
+		fitting_started.emit(target.wall,it)
+		return
 	var reason:=Walls.valid_insert(target.wall,it,doc.features)
 	if reason!="":
 		message.emit(reason)
@@ -703,7 +757,7 @@ func nearest_edge(p:Vector2)->Vector2:
 	var best:=14.0/zoom
 	var result:=p
 	for f in doc.features:
-		if not shown(f.kind) or (dragging and f.id==active):continue
+		if not shown(f.kind) or ((dragging or relocating) and f.id==active):continue
 		var corners:PackedVector2Array
 		if f.kind=="Object":corners=rect_corners(Plan.footprint(f))
 		elif f.kind=="Wall":

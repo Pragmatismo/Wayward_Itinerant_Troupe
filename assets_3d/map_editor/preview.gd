@@ -10,6 +10,7 @@ var detail:=2
 var show_wall_items:=true
 var sun:=DirectionalLight3D.new()
 var env:=Environment.new()
+var ghost_id:=""
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
@@ -43,6 +44,7 @@ func block(dims: Vector3, at: Vector3, ink: Color, angle:=0.0):
 	shape.size=dims
 	col.shape=shape
 	body.add_child(col)
+	return body.get_child(0)
 
 func person(f: Dictionary, at: Vector3, ink: Color):
 	var figure := Node3D.new()
@@ -81,7 +83,8 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 					at.y=f.get("elevation",0)
 					if model and detail==2:
 						at.y=f.get("elevation",0)
-						instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
+						var visual=instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
+						if f.id==ghost_id:fade_origin(visual)
 						if f.model=="hotel_stairs":
 							stair_collision(at,deg_to_rad(f.get("rotation",0)))
 						elif Cat.entries.get(f.model,{}).has("variants"):
@@ -98,7 +101,9 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 							var extent:=model.get_aabb()
 							var yaw:=deg_to_rad(f.get("rotation",0))
 							collision(extent.size,at+extent.get_center().rotated(Vector3.UP,yaw),yaw)
-					else:block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
+					else:
+						var visual=block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
+						if f.id==ghost_id:fade_origin(visual)
 				"Person": person(f,at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
 				"Portal": block(Vector3(.3,.04,.3),at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
 				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
@@ -299,6 +304,13 @@ func instance_mesh(mesh: Mesh,at: Vector3,dimensions: Vector3,yaw:=0.0):
 	node.mesh=mesh
 	node.transform=Transform3D(Basis(Vector3.UP,yaw).scaled_local(dimensions),at)
 	add_child(node)
+	return node
+
+func fade_origin(node:MeshInstance3D):
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=Color("#82bfff50")
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	node.material_override=mat
 
 func collision(dims: Vector3,at: Vector3,yaw:=0.0):
 	var body:=StaticBody3D.new()
