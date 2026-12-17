@@ -70,6 +70,8 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 			_: shape = BoxMesh.new()
 		var printed: bool = p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net"]
 		var key: String = p[1]+str(printed)+str(p.slice(9,10))+("lit" if p[0] in ["lamp","bulb","neon"] else "")
+		var effect:String=p[12] if p.size()>12 and p[12] in ["chase","slide"] else ""
+		key+=effect
 		if not batches.has(key):
 			var builder := SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -89,7 +91,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 				mat.albedo_color.a=.43
 			if p[1]=="a3aba8":
 				mat.metallic = .6
-			builder.set_material(mat)
+			builder.set_material(cabinet_material(p[1],effect) if effect else mat)
 			batches[key] = builder
 		var basis := Basis(Vector3.UP,deg_to_rad(p[8]))*Basis(Vector3.BACK,tilt)*Basis(Vector3.RIGHT,pitch)
 		batches[key].append_from(shape,0,Transform3D(basis.scaled_local(dims),Vector3(p[2],p[3],p[4])))
@@ -199,3 +201,33 @@ static func quarter()->ArrayMesh:
 		if d==Vector3.BACK:verts.reverse()
 		for v in verts:st.add_vertex(v)
 	return st.commit()
+
+# Shared time-driven cabinet effects. Every lamp on a ring shares a material per colour.
+static var cabinet_shader:Shader
+static func cabinet_material(colour:String,effect:String)->ShaderMaterial:
+	if not cabinet_shader:
+		cabinet_shader=Shader.new()
+		cabinet_shader.code="""
+shader_type spatial;
+uniform vec4 tint : source_color;
+uniform bool chase;
+varying float sparkle;
+void vertex(){
+	sparkle=0.0;
+	if(chase){
+		float angle=atan(VERTEX.y-1.406,VERTEX.x);
+		sparkle=pow(0.5+0.5*cos(2.0*angle-TIME*5.0),5.0);
+	}else{
+		VERTEX.z+=0.028*(1.0-cos(3.1*TIME));
+	}
+}
+void fragment(){
+	ALBEDO=tint.rgb*(chase ? 0.32+sparkle : 1.0);
+	EMISSION=tint.rgb*sparkle*1.6;
+}
+"""
+	var result:=ShaderMaterial.new()
+	result.shader=cabinet_shader
+	result.set_shader_parameter("tint",Color(colour))
+	result.set_shader_parameter("chase",effect=="chase")
+	return result

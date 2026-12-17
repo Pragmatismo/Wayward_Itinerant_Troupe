@@ -49,6 +49,17 @@ func run():
 						ui._seek(t)
 						verify(ui.stage.rig.get_bone_global_pose(2).is_finite(),file+" "+id)
 						previews+=1
+					if d.asset in ["air_hockey","ruby_rush","lucky_tide","citrus_club","coin_pusher"]:
+						for role in d.roles:
+							var actor=ui.stage if role=="guest" else w.scene.partners[role]
+							var worst=0.
+							for target in d.actions[id].contacts[role].R:
+								if target[4]!=1:continue
+								ui._seek(target[0])
+								var rig=actor.rig
+								var touch=rig.to_global(ui.stage.Attach.joint(rig,"fingers_R").origin)
+								worst=maxf(worst,touch.distance_to(Vector3(target[1],target[2],target[3])))
+							verify(worst<.05,d.asset+" "+role+" hand contact "+str(worst))
 					if d.asset=="massage_couch" and id in ["knead","percussion","glide"]:
 						var worst=0.
 						for side in ["L","R"]:
