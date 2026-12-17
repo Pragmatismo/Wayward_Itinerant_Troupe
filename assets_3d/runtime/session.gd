@@ -111,7 +111,16 @@ func begin(kind,id):
 				row[1]=p.x
 				row[2]=p.y
 				row[3]=p.z
-	for role in actors:tracks[role]=Graph.clip(doc,phase,key,role,variant)
+	for role in actors:
+		tracks[role]=Graph.clip(doc,phase,key,role,variant)
+		# The actor stands on the floor, but a glass or plate must still
+		# meet the fixture when mounted above or below its nominal height.
+		if doc.get("grounded",false):
+			var dy=anchor(obj,doc,slot,role).origin.y-anchors[role].origin.y
+			for prop in tracks[role].get("props",[]):
+				if prop.get("fixture_height",false):
+					for row in prop["keys"]:
+						if row[1]=="stage":row[3]+=dy
 	if animate_fixture:ensemble.model(beat.get("model_state",obj.f.state))
 	sample()
 	if not automatic or game.player in actors.values():game.changed()
@@ -156,6 +165,7 @@ func exit_step():
 	else:begin("actions",queue[0])
 
 func sample():
+	if beat.has("spray") or is_instance_valid(ensemble.spray):ensemble.shower(beat,frame)
 	for role in actors:
 		var body=actors[role].body
 		var shift=ensemble.place(body,role,tracks[role],frame)

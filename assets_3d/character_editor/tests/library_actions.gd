@@ -96,6 +96,40 @@ func run():
 								var grip=w.scene.parts[name].to_global(w.scene.pivots[name])
 								var hand=ui.stage.rig.to_global(ui.stage.Attach.joint(ui.stage.rig,"hand_"+side).origin)
 								verify(hand.distance_to(grip)<.15,id+" grip "+side+" "+str(frame)+" "+str(hand.distance_to(grip)))
+					if d.asset in ["pool_table","pool_table_large"]:
+						var radius=.026 if d.asset=="pool_table" else .0285
+						for turn in [0,1]:
+							ui._seek(68+120*turn)
+							var player=ui.stage if turn==0 else w.scene.partners.partner
+							var tip=player.items[0].to_global(Vector3(.731,.016,0))
+							var ball=ui.stage.items[1].to_global(Vector3(0,radius,0))
+							verify(absf(tip.distance_to(ball)-radius)<.005,file+" cue meets ball")
+					if d.asset.begins_with("shower_"):
+						ui._seek(40 if id=="enter" else 3)
+						verify(is_instance_valid(w.scene.spray) and w.scene.spray.visible,file+" spray during wash")
+						if id=="leave":
+							ui._seek(ui.clip.frames-1)
+							verify(not w.scene.spray.visible,file+" water turns off")
+					if d.asset in ["microwave","small_fridge"]:
+						ui._seek(55)
+						verify(absf(w.scene.parts.door.rotation.y)>1.5,file+" door opens")
+						ui._seek(ui.clip.frames-1)
+						verify(w.scene.parts.door.transform.is_equal_approx(Transform3D.IDENTITY),file+" door closes")
+					if d.asset=="activity_sunbathe" and id in ["turn_over","turn_back","flutter"]:
+						for t in [0,ui.clip.frames*.5,ui.clip.frames-1]:
+							ui._seek(t)
+							var hem=ui.stage.items[0].position
+							var shift=ui.stage.origin.position
+							verify(absf(hem.y+shift.y)<.0001 and ui.stage.hem_height(hem,shift)<.0001,"Flat towel through "+id)
+					if d.asset in ["pool_table","pool_table_large","microwave","small_fridge","bar_optics","four_hob_range"]:
+						for j in ui.clip.get("props",[]).size():
+							var prop=ui.clip.props[j]
+							for row in prop["keys"]:
+								if row[8]!=1:continue
+								ui._seek(row[0])
+								var grip=ui.stage.items[j].global_transform*ui.stage.Attach.transform_of(prop.grip_R)
+								var hand=ui.stage.rig.to_global(ui.stage.Attach.socket(ui.stage.rig,"hand_R",ui.stage.spec.scale).origin)
+								verify(hand.distance_to(grip.origin)<.06,file+" "+v+" grip at "+str(row[0]))
 					if d.asset=="weight_bench" and id=="press":
 						ui._seek(61)
 						var tr=w.scene.parts.barbell.transform

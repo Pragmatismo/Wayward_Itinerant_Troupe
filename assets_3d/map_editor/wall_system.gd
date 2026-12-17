@@ -327,6 +327,7 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 		var fixture:=MeshInstance3D.new()
 		var appearance:=fitting_appearance(it)
 		fixture.mesh=library.mesh(appearance)
+		if mounted:fixture.set_meta("mounted_kit",appearance)
 		if scene=="dance_lights" and appearance.ends_with("|On") and view.detail==2:
 			for i in 3:
 				var light:=OmniLight3D.new()

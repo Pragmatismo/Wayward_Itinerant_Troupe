@@ -196,7 +196,8 @@ asset('bar_chair','Cushioned bar chair','furniture/seating',TAGS+'wood comfortab
 asset('bar_table','Wooden bar table','furniture/tables',TAGS+'wood chairs seating',table,
       variants=('Round for two','Square for four','Rectangle for six'),states=('Claret','Peacock','Bare'))
 asset('bar_counter','Bar counter','furniture/desks',TAGS+'beer pumps draft draught taps',counter,variants=('Beer pumps','Plain'))
-asset('bar_optics','Bar optics','equipment/bar',TAGS+'wall bottles spirits measures dispenser',optics,placement='wall')
+asset('bar_optics','Bar optics','equipment/bar',TAGS+'wall bottles spirits measures dispenser',optics,placement='wall',
+      moving_parts={'lever':{'pivot':[.097,.059,.169],'indices':[54]}})
 asset('pool_table','Pool table, small','equipment/games',TAGS+'billiards snooker balls',pool,states=('Ready','Clear'))
 asset('pool_cue','Pool cue','props/sports',TAGS+'billiards snooker cue',cue)
 
@@ -234,3 +235,18 @@ def corner(v,s):
 
 asset('bar_corner','Bar counter · curved corner','furniture/desks',TAGS+'join curved corner quadrant',corner)
 asset('pool_table_large','Pool table','equipment/games',TAGS+'large billiards snooker balls',large_pool,states=('Ready','Clear'))
+
+
+def measure(v,s):
+    disc(0,0,0,.07,.012,'bdd9d7')
+    disc(0,.012,0,.069,.074,'a5cacd')
+    if s=='Filled':
+        disc(0,.012,0,.071,.044,'b45a24')
+        disc(0,.054,0,.072,.004,'e3a542')
+    disc(0,.086,0,.073,.005,'d6edec')
+    for side in SIDES:
+        part(.021*side,.015,.027,.004,.062,.004,'d6edec')
+
+
+asset('spirit_measure','Measure of spirits','props/food',TAGS+'drink tumbler glass amber',measure,
+      states=('Filled','Empty'))

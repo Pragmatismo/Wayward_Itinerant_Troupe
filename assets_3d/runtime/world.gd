@@ -3,6 +3,7 @@ extends "res://preview.gd"
 const Props=preload("res://prop_library.gd")
 var routes=preload("res://runtime/routes.gd").new()
 var objects={}
+var animated={}
 var portals={}
 var walls={}
 var hidden=[]
@@ -39,6 +40,17 @@ func load_plan(doc,delta,focus):
 	for i in range(1,get_child_count()):
 		var body=get_child(i)
 		var prev=get_child(i-1)
+		# Reuse the fitting and its existing click collider. The local +Z
+		# axis already points into the room on either wall face.
+		if body is StaticBody3D and prev.has_meta("mounted_kit"):
+			var kit=prev.get_meta("mounted_kit").split("|")
+			if kit[0] in animated:
+				var id=prev.get_meta("fitting_id")
+				var f={"id":id,"model":kit[0],"name":Cat.entries[kit[0]].title,"variant":kit[1],"state":kit[2],"rotation":rad_to_deg(prev.rotation.y)}
+				Cat.set_rotation(f,f.rotation)
+				if changes.states.has(id) and Cat.set_state(f,changes.states[id]):prev.mesh=Cat.mesh(Cat.appearance(f))
+				objects[id]={"f":f,"node":prev,"body":body,"at":Vector2(prev.position.x,prev.position.z),"prop":false}
+				body.set_meta("item",id)
 		if body is StaticBody3D and prev.has_meta("wall_mesh") and body.get_child_count() and body.get_child(0) is CollisionShape3D and body.get_child(0).shape is ConcavePolygonShape3D and body.get_child(0).shape.backface_collision:
 			body.collision_layer=4
 			walls[body]=prev

@@ -284,6 +284,9 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 		return "Malformed tracks."
 	if not Motion.number(b.get("frames")) or b.frames<2:
 		return "Need at least two frames."
+	if b.has("spray"):
+		if not numbers(b.spray,5) or b.spray[0]<0 or b.spray[1]<b.spray[0] or b.spray[1]>=b.frames:
+			return "Invalid shower spray interval or position."
 	if kind=="actions":
 		if not d.nodes.has(b.get("from")) or not d.nodes.has(b.get("to")) or not b.get("label") is String:
 			return "Missing endpoints or label."

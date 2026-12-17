@@ -16,6 +16,7 @@ static func validate(clip: Dictionary) -> String:
 	for p in props:
 		if not p is Dictionary or not Library.assets.has(p.get("asset")):
 			return "Unknown prop asset."
+		if not p.get("fixture_height",false) is bool:return "Invalid fixture height flag."
 		if not p.get("drape",false) is bool or (p.get("drape",false) and (p.asset!="towel" or p.get("variant")!="Beach")):
 			return "Draping is supported only on the beach towel."
 		var variants: Dictionary = Library.assets[p.asset].variants

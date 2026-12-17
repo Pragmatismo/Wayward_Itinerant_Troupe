@@ -12,7 +12,7 @@ void vertex() {
 	float down = min(s,line)+r*sin(t);
 	float run = r*(1.-cos(t))+max(0.,s-line-r*1.5707963);
 	VERTEX.z = run-.92;
-	VERTEX.y -= down;
+	VERTEX.y += .006-down;
 	NORMAL = drop > .0001 ? vec3(0.,sin(t),cos(t)) : NORMAL;
 }
 void fragment() {
