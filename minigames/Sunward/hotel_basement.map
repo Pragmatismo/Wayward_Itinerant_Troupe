@@ -6335,6 +6335,60 @@
       "state": "Default",
       "variant": "Default",
       "width": 0.075
+    },
+    {
+      "depth": 0.639,
+      "elevation": 0.0,
+      "height": 0.81,
+      "id": "0d2023b222fd1581870d",
+      "kind": "Object",
+      "model": "small_fridge",
+      "name": "Small fridge",
+      "notes": "",
+      "points": [
+        [
+          -6.74,
+          -8.555
+        ]
+      ],
+      "rotation": 0,
+      "state": "Default",
+      "variant": "Classic white",
+      "width": 0.49
+    },
+    {
+      "depth": 0.582,
+      "elevation": 0.0,
+      "height": 0.625,
+      "id": "d0ad22f2b7ae727c4733",
+      "kind": "Object",
+      "model": "small_fridge",
+      "name": "Small fridge",
+      "notes": "",
+      "points": [
+        [
+          -6.059,
+          -9.457
+        ]
+      ],
+      "rotation": 180.0,
+      "state": "Default",
+      "variant": "Glass minibar",
+      "width": 0.49
+    },
+    {
+      "id": "d522f5de56a4a18e4e4b",
+      "kind": "Portal",
+      "name": "mainlift",
+      "notes": "",
+      "points": [
+        [
+          4.127,
+          -1.804
+        ]
+      ],
+      "target_map": "Hotel_sunward",
+      "target_point": "mainlift"
     }
   ],
   "floor_tiles": {
