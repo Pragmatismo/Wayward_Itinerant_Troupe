@@ -123,7 +123,7 @@ def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False
         box('Transom',0,transom,0,width-.11,.049,.112,finish)
     if ledge:
         box('StoneSill',0,.024,0,width,.048,.31,'ivory')
-        for side in [-1,1]:
+        for side in ([-1,1] if uprights else []):
             box('LatchBase',side*.021,.54,.058,.038,.081,.029,'bronze')
             box('Latch',side*.052,.54,.079,.082,.018,.026,'brass')
     else:
@@ -177,3 +177,25 @@ save('freezer_door',-span/2)
     '<path d="M24 68h48v19H24zM23 16h11v4H23zm0 27h11v4H23zm0 31h11v4H23z" fill="#8c9c9a"/>'
     '<path d="M48 17v20m-9-15 18 10m0-10L39 32" stroke="#316889" stroke-width="3"/>'
     '<path d="M56 48h14" stroke="#344447" stroke-width="5"/></svg>\n')
+
+# Broad raised-sill windows. Only put a latch where there's a centre stile.
+palette.update(graphite='374851', nickel='859ba0')
+hotel_window('wide_oak',2.7,1.86,'oak',[-.68,0,.68],1.43,True)
+hotel_window('wide_metal',3,1.94,'graphite',[-.75,0,.75],.63,True)
+hotel_window('panoramic',3.6,1.94,'nickel',[],ledge=True)
+
+for shop in [True,False]:
+    name='shop_shutter' if shop else 'garage_shutter'
+    body,trim,accent=('6a9a97','244744','e7bf75') if shop else ('abb6bc','374554','aa4935')
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">',
+         f'<rect x="5" y="12" width="86" height="73" fill="#{trim}"/>',
+         f'<rect x="10" y="19" width="76" height="62" fill="#{body}"/>']
+    for y in range(21,80,4 if shop else 9):
+        svg.append(f'<path d="M10 {y}h76" stroke="#{trim}" stroke-width="1"/>')
+    svg.append(f'<path d="M5 15h86" stroke="#{accent}" stroke-width="3"/>')
+    if shop:
+        svg.append('<path d="M39 75v-4h18v4" fill="none" stroke="#ebdfb7" stroke-width="3"/>')
+    else:
+        for x in (14,33,52,71):
+            svg.append(f'<rect x="{x}" y="33" width="12" height="7" fill="#96cfd7" stroke="#374554" stroke-width="2"/>')
+    (icons/(name+'.svg')).write_text(''.join(svg)+'</svg>\n')

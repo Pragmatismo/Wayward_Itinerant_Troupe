@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog=preload("res://wall_kit/catalog.gd")
+const Shutter=preload("res://wall_kit/shutter.gd")
 const Boundaries=preload("res://wall_kit/boundaries.gd")
 const HEIGHTS=Catalog.HEIGHTS
 const STYLES=Catalog.STYLES
@@ -320,7 +321,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	var scene:String="hooks_clothes" if it.asset=="Coat hooks" and it.get("occupied",false) else dim[0]
 	var node:Node3D
 	var library=preload("res://catalog.gd")
-	if scene=="cubicle_door":node=Boundaries.cubicle_door()
+	if it.asset in Catalog.SHUTTERS:node=Shutter.build(dim)
+	elif scene=="cubicle_door":node=Boundaries.cubicle_door()
 	elif library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
 		var appearance:=fitting_appearance(it)

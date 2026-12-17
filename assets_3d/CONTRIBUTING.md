@@ -121,3 +121,9 @@ The dance models, textures and pool shaders are original work for reuse, modific
 ### Spa, dance equipment and garden infill
 
 Run `python3 assets_3d/source/generators/spa.py` and `python3 assets_3d/source/generators/nightlife.py` with Pillow. The marble solids use the optional finish name at kit part index 12, after pitch. Rebuild wall finishes in the canonical wall kit, sync and import as above, then run `godot --headless --path assets_3d/map_editor --script res://tests/spa.gd`. The models, textures and shaders are original work for reuse, modification and distribution in Wayward and forks.
+
+### Salon, housekeeping and roller shutters
+
+Run `python3 source/generators/salon.py` from assets_3d for the salon and cleaning kits and their icons. Run `python3 source/generators/wall_kit.py` for windows and door icons, then `python3 tools/build.py --sync` for the editor copies. The moving slats and collision live in `library/architecture/wall_kit/shutter.gd`. Test with `godot --headless --path map_editor --fixed-fps 60 --script res://tests/salon.gd`.
+
+These are original Wayward designs for reuse, modification and redistribution in the project and forks.
