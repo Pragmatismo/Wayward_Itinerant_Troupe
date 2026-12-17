@@ -143,6 +143,7 @@ func place(actor,who,motion,frame):
 	# Keep the hips on the support when lowering onto a seat.
 	delta.y+=.936*(1.0-actor.spec.scale)*maxf(clampf(-move.y/.24,0,1),clampf((Motion.sample(motion,"hips",frame)[0]-25)/55,0,1))
 	actor.origin.transform=anchors[who].translated_local(delta)
+	return delta
 
 static func part_sample(rows:Array,t:float) -> Array:
 	if rows.is_empty():
@@ -162,13 +163,13 @@ static func part_sample(rows:Array,t:float) -> Array:
 
 func sample(b,t,state):
 	model(state)
-	place(ui.stage,role,ui.clip,t)
-	ui.stage.pose(ui.clip,t)
+	var shift=place(ui.stage,role,ui.clip,t)
+	ui.stage.pose(ui.clip,t,shift)
 	for name in partners:
 		var actor=partners[name]
-		place(actor,name,clips[name],t)
+		var other_shift=place(actor,name,clips[name],t)
 		actor.detail_mode=ui.stage.detail_mode
-		actor.pose(clips[name],t)
+		actor.pose(clips[name],t,other_shift)
 		if actor.detail_mode!="auto" and actor.active_detail!=actor.detail_mode:
 			actor.set_detail(actor.detail_mode)
 	for who in b.get("contacts",{}):

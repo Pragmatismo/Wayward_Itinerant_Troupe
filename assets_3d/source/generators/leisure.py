@@ -138,7 +138,9 @@ def rebounder(v,s):
 asset('treadmill','Treadmill',equipment,gym+'running cardio machine',treadmill)
 asset('weight_bench','Weight bench with barbell',equipment,gym+'weights lifting press',bench,
       moving_parts={'barbell':{'pivot':[0,1.105,-.466],'indices':list(range(21,28))}})
-asset('dumbbell_rack','Dumbbell rack',equipment,gym+'weights dumbbells lifting storage',rack)
+asset('dumbbell_rack','Dumbbell rack',equipment,gym+'weights dumbbells lifting storage',rack,
+      moving_parts={'left_weight':{'pivot':[-.1675,.86,-.148],'indices':list(range(96,105))},
+                    'right_weight':{'pivot':[.1675,.86,-.148],'indices':list(range(105,114))}})
 asset('dumbbell','Dumbbell','props/sports',gym+'weights dumbbells lifting',
       lambda v,s:dumbbell(v,0,weights[v][0]+.001,0),variants=tuple(weights))
 asset('yoga_mat','Yoga mat',equipment,gym+'exercise stretching',mat)

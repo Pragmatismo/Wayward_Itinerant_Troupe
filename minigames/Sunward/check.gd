@@ -20,8 +20,8 @@ func find(id):
 		if o.f.get("model")==id:return o
 	return {}
 
-func perform(id,steps,teleport=true):
-	var o=find(id)
+func perform(id,steps,teleport=true,placed=null):
+	var o=placed if placed else find(id)
 	var p=g.player
 	if not expect(not o.is_empty(),id+" present"):return
 	var data=g.graph_for(p,o)
@@ -30,6 +30,8 @@ func perform(id,steps,teleport=true):
 	for role in data.roles:
 		var a=g.Session.anchor(o,data,slot,role).origin
 		if teleport:g.jump_to(Vector2(a.x,a.z)+Vector2(.3,0),g.local_cast()[data.roles.find(role)] if data.roles.size()>1 else p)
+	if id in ["golf_hole","tennis_net"]:
+		expect(g.close_by().any(func(item):return item[1]=="object" and is_same(item[2],o)),id+" menu at entry")
 	if not expect(g.interact(p,o),id+" reservation"):return
 	await wait_until(func():return not p.job or p.job.phase=="nodes",1200)
 	if not expect(p.job and p.job.phase=="nodes",id+" approach "+str(p.position)+" "+g.message):
@@ -166,6 +168,31 @@ func leisure(p,other):
 	expect(not g.lanes,"no water route on dry map")
 	await perform("sink",["wash"])
 
+func resort(p,other):
+	g.chosen=other
+	await perform("massage_couch",["mount","knead","percussion","glide","rise"])
+	await perform("tennis_net",["rally","lob"])
+	await perform("dumbbell_rack",["curl","press"])
+	await perform("yoga_mat",["step_on","balance","bend","step_off"])
+	await perform("mini_trampoline",["step_on","star","tuck","step_off"])
+	await perform("sun_lounger",["sit","read","recline","shade","sit_up","stand"])
+	await perform("arcade_jim",["victory","defeat"])
+	var served=[]
+	for o in g.active_objects:
+		match o.f.model:
+			"bar_counter":
+				if o.f.variant in served:continue
+				served.append(o.f.variant)
+				await perform("bar_counter",["serve"],true,o)
+			"golf_hole":
+				await perform("golf_hole",["address","putt","leave"],true,o)
+	expect(p.stock().get("beer_pint")==2,"both counter types serve a pint")
+	expect(p.body.items.is_empty() and other.body.items.is_empty(),"cleanup of temporary sports equipment")
+	# Approach from the corridor, through the service door, without teleporting inside.
+	g.jump_to(Vector2(16.5,.4))
+	await perform("washing_machine",["cycle"],false)
+	expect(g.sessions.is_empty(),"resort interactions released")
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
@@ -208,6 +235,11 @@ func run(game):
 				var anchor=g.Session.anchor(o,d,slot,role).origin
 				var q=Vector2(anchor.x,anchor.z)
 				expect(not g.world.routes.route(first.here,q,.85).is_empty(),"approach route "+o.f.model+" "+str(q))
+	if "--resort" in OS.get_cmdline_user_args():
+		await resort(first,second)
+		print("Resort failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--leisure" in OS.get_cmdline_user_args():
 		await leisure(first,second)
 		print("Leisure failures ",failed)
@@ -269,7 +301,7 @@ func run(game):
 		g.chosen=null
 		g.massage_duration=1800.
 		expect(g.interact(second,couch,"",true),"autonomous pair")
-		expect(await wait_until(func():return second.job and second.job.key=="massage",360),"massage starts")
+		expect(await wait_until(func():return second.job and second.job.key in ["massage","knead","percussion","glide"],360),"massage starts")
 		var peak=0
 		for i in 240:
 			await get_tree().physics_frame

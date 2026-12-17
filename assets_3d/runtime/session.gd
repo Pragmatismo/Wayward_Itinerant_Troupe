@@ -148,7 +148,7 @@ func exit_step():
 func sample():
 	for role in actors:
 		var body=actors[role].body
-		ensemble.place(body,role,tracks[role],frame)
+		var shift=ensemble.place(body,role,tracks[role],frame)
 		if entry_offsets.has(role):
 			# Blend from actual standing clearance to the authored seated pose.
 			var weight=1. if phase=="nodes" and key==doc.start else 0.
@@ -157,7 +157,7 @@ func sample():
 				if beat.from==doc.start:weight=1.-smoothstep(0.,.78,t)
 				elif beat.to==doc.start:weight=smoothstep(.22,1.,t)
 			body.origin.position+=entry_offsets[role]*weight
-		body.pose(tracks[role],frame)
+		body.pose(tracks[role],frame,shift)
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 	for id in ensemble.parts:
 		var v=Ensemble.part_sample(beat.get("parts",{}).get(id,[]),frame)
@@ -275,10 +275,9 @@ func decide():
 		var activities=ids.filter(func(id):return Graph.beat(doc,"actions",id,variant).to!=doc.start)
 		if activities:ids=activities
 	var id=ids.pick_random()
-	if "massage" in ids:id="massage"
 	decisions+=1
 	var duration=0.
-	if id=="massage":
+	if doc.asset=="massage_couch" and repeatable(id):
 		duration=game.massage_duration
 		decisions=3
 	elif repeatable(id):duration=randf_range(5.,12.)
