@@ -127,3 +127,9 @@ Run `python3 assets_3d/source/generators/spa.py` and `python3 assets_3d/source/g
 Run `python3 source/generators/salon.py` from assets_3d for the salon and cleaning kits and their icons. Run `python3 source/generators/wall_kit.py` for windows and door icons, then `python3 tools/build.py --sync` for the editor copies. The moving slats and collision live in `library/architecture/wall_kit/shutter.gd`. Test with `godot --headless --path map_editor --fixed-fps 60 --script res://tests/salon.gd`.
 
 These are original Wayward designs for reuse, modification and redistribution in the project and forks.
+
+### Arcade floor
+
+Run `python3 assets_3d/source/generators/arcade_floor.py` with Pillow and DejaVu Sans for the cabinets, prints, air hockey table and thumbnails. The matching default object CAJs are editable animation sources. Keep named part indices aligned with the kit recipes. The optional recipe effects at index 12 are `chase` for marquee lamps and `slide` for the coin shelf and its contents. Keep the cabinet shader in both independent kit renderers in sync.
+
+Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --arcade` and `godot --headless --path assets_3d/character_editor --script res://tests/library_actions.gd`. These are original Wayward designs and motions for reuse, modification and redistribution in Wayward and its forks.

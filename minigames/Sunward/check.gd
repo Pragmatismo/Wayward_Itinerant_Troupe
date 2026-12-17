@@ -277,12 +277,58 @@ func sixty():
 		for p in g.local_cast():expect(p.position.is_finite(),"valid position")
 	get_tree().quit(int(failed>0))
 
+func arcade(p,other):
+	g.ui.close()
+	g.jump_to(Vector2(2.1,5.1),other)
+	g.jump_to(Vector2(.1,5.1),p)
+	for key in ["disco_point","twist","raise_roof","sway","running_man"]:
+		expect(g.activity(p,"activity_dance",key),"start "+key)
+		await wait_until(func():return p.job and p.job.key==key,20)
+		for i in 70:await get_tree().physics_frame
+		expect(p.job and is_inf(p.job.repeat_left),key+" loops")
+		if p.job:p.job.cancel()
+	expect(g.activity(p,"activity_sunbathe","recline"),"lay out towel")
+	await wait_until(func():return p.job and p.job.key=="resting",180)
+	for key in ["turn_over","flutter","turn_back","pack"]:
+		if not expect(p.job and p.job.choose(key),"choose "+key):break
+		await wait_until(func():return not p.job or p.job.phase=="nodes",150)
+		if key=="turn_over":
+			expect(p.job.key=="face_down" and p.body.items.size()==1,"towel stays down")
+			var hips=p.Attach.joint(p.body.rig,"hips")
+			expect(hips.basis.z.y<-.95,"facing down")
+	expect(not p.job and not p.body.items,"pack towel")
+	for id in ["ruby_rush","lucky_tide","citrus_club","coin_pusher","air_hockey"]:
+		var f={"id":id,"model":id,"name":id,"variant":"Default","state":"Default","points":[[.1,5.1]]}
+		g.world.place(f)
+		var o=g.world.objects[id]
+		var doc=g.graph_for(p,o)
+		var slot=doc.slots.keys()[0]
+		for role in doc.roles:
+			var at=g.Session.anchor(o,doc,slot,role).origin
+			g.jump_to(Vector2(at.x,at.z),p if role=="guest" else other)
+		if not expect(g.interact(p,o),id+" start"):continue
+		await wait_until(func():return p.job and p.job.phase=="nodes",120)
+		if id=="air_hockey":expect(other.job==p.job,"both players")
+		for key in doc.actions:
+			if not expect(p.job and p.job.choose(key),id+" "+key):break
+			expect(await wait_until(func():return p.job and p.job.phase=="nodes",140),id+" finish")
+		if p.job:p.job.finish()
+		expect(o.node.visible and not other.job,"release "+id)
+		o.node.free()
+		o.body.free()
+		g.world.objects.erase(id)
+	print("Arcade failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--arcade" in OS.get_cmdline_user_args():
+		await arcade(first,second)
+		return
 	if "--sixty" in OS.get_cmdline_user_args():
 		await sixty()
 		return

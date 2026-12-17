@@ -9,6 +9,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var batch_key:=colour+str(roughness)+(str(part[0]) if printed or part[0] in ["lamp","bulb"] else "")
 		var marble:bool=part.size()>12 and part[12]=="marble"
 		if marble:batch_key+="marble"
+		var effect:String=part[12] if part.size()>12 and part[12] in ["chase","slide"] else ""
+		batch_key+=effect
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -45,7 +47,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				var stone:=ShaderMaterial.new()
 				stone.shader=preload("res://marble.gdshader")
 				builder.set_material(stone)
-			else:builder.set_material(mat)
+			else:builder.set_material(cabinet_material(part[1],effect) if effect else mat)
 			batches[batch_key]=builder
 		var shape:Mesh
 		var dims:=Vector3(part[5],part[6],part[7])
@@ -193,3 +195,33 @@ static func quarter()->ArrayMesh:
 		if d==Vector3.BACK:verts.reverse()
 		for v in verts:st.add_vertex(v)
 	return st.commit()
+
+# Shared time-driven cabinet effects. Every lamp on a ring shares a material per colour.
+static var cabinet_shader:Shader
+static func cabinet_material(colour:String,effect:String)->ShaderMaterial:
+	if not cabinet_shader:
+		cabinet_shader=Shader.new()
+		cabinet_shader.code="""
+shader_type spatial;
+uniform vec4 tint : source_color;
+uniform bool chase;
+varying float sparkle;
+void vertex(){
+	sparkle=0.0;
+	if(chase){
+		float angle=atan(VERTEX.y-1.406,VERTEX.x);
+		sparkle=pow(0.5+0.5*cos(2.0*angle-TIME*5.0),5.0);
+	}else{
+		VERTEX.z+=0.028*(1.0-cos(3.1*TIME));
+	}
+}
+void fragment(){
+	ALBEDO=tint.rgb*(chase ? 0.32+sparkle : 1.0);
+	EMISSION=tint.rgb*sparkle*1.6;
+}
+"""
+	var result:=ShaderMaterial.new()
+	result.shader=cabinet_shader
+	result.set_shader_parameter("tint",Color(colour))
+	result.set_shader_parameter("chase",effect=="chase")
+	return result

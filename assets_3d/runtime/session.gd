@@ -233,7 +233,7 @@ func tick(dt):
 		if requested:
 			decisions=1
 			var duration=0.
-			if requested in ["dance","duet"]:duration=randf_range(8.,18.) if automatic else INF
+			if doc.asset=="activity_dance" or requested=="duet":duration=randf_range(8.,18.) if automatic else INF
 			if not choose(requested,duration):finish()
 		return
 	if automatic and phase=="nodes" and not leaving:
@@ -267,7 +267,7 @@ func tick(dt):
 			if requested and key==doc.start:
 				finish()
 				return
-			if requested and key=="resting":pause=randf_range(14.,38.)
+			if requested and key in ["resting","face_down"]:pause=randf_range(14.,38.)
 			if leaving:exit_step()
 			return
 	sample()
