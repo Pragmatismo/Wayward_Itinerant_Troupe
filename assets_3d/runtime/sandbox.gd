@@ -144,6 +144,13 @@ func travel(id,lift:=false):
 	add_child(world)
 	if not memory.has(id):memory[id]={"states":{},"removed":{},"drops":{},"doors":{}}
 	var at=Vector2(info.spawn[0],info.spawn[1])
+	animation_ids.clear()
+	for style in DirAccess.get_directories_at(Graph.root):
+		var path=Graph.root.path_join(style+"/object")
+		if not DirAccess.dir_exists_absolute(path):continue
+		for file in DirAccess.get_files_at(path):
+			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
+	world.animated=animation_ids
 	world.load_plan(doc,memory[id],at)
 	lanes=preload("res://runtime/swimming.gd").lanes(world)
 	cam.environment=world.env
@@ -151,12 +158,6 @@ func travel(id,lift:=false):
 	if lift:at=world.portals.get(config.lift,at)
 	spawn_point=world.ground(world.routes.safe(at))+Vector3.UP*.06
 	active_objects.clear()
-	animation_ids.clear()
-	for style in DirAccess.get_directories_at(Graph.root):
-		var path=Graph.root.path_join(style+"/object")
-		if not DirAccess.dir_exists_absolute(path):continue
-		for file in DirAccess.get_files_at(path):
-			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
 	for o in world.objects.values():
 		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:
 			if Graph.objects[o.f.model].has("model"):
@@ -315,12 +316,12 @@ func partner_for(p,auto):
 		if distance<10 and (not partner or distance<p.here.distance_to(partner.here)):partner=a
 	return partner
 
-func clear_patch(p,tr,length,width):
+func clear_patch(tr,length,width,tolerance):
 	for i in range(ceili(length/.2)+1):
 		for x in [-width,0.,width]:
 			var at=tr*Vector3(x,0,minf(length,i*.2))
 			var q=Vector2(at.x,at.z)
-			if world.routes.nearest(q,.16)==world.routes.INVALID or world.terrain.pool_at(q) or absf(world.ground(q).y-p.position.y)>.15:return false
+			if world.routes.nearest(q,.16)==world.routes.INVALID or world.terrain.pool_at(q) or absf(world.ground(q).y-tr.origin.y)>tolerance:return false
 	return true
 
 func activity(p,id,key,auto:=false):
@@ -338,11 +339,13 @@ func activity(p,id,key,auto:=false):
 		cast.append(partner)
 		var dir=partner.here-p.here
 		if dir:tr.basis=Basis(Vector3.UP,atan2(dir.x,dir.y))
-	var length=2.3 if id=="activity_sunbathe" else (.94 if cast.size()>1 else .2)
+	var towel=id=="activity_sunbathe"
+	var length=2.3 if towel else (.94 if cast.size()>1 else .2)
 	var space=false
 	for angle in [0,PI/2,-PI/2,PI]:
 		var candidate=tr.rotated_local(Vector3.UP,angle)
-		if not clear_patch(p,candidate,length,.28):continue
+		# A flat 83 cm towel cannot follow a step or crest.
+		if not clear_patch(candidate,length,.415 if towel else .28,.01 if towel else .15):continue
 		if not avoidance or spacing.clear_patch(self,candidate,cast,length,doc.get("personal_space",{}).get("placement",.33)):
 			tr=candidate
 			space=true

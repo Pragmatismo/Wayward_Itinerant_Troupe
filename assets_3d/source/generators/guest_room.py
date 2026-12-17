@@ -21,20 +21,8 @@ def fridge(style,state):
     part(0,.055,0,.464,.073,.462,shell)
     for i in range(10):
         part((i-4.5)*.038,.077,.233,.025,.033,.005,'495458')
+    # Both variants use the same six door indices.
     if minibar:
-        part(0,.128,-.168,.429,height-.162,.012,'c4d7d5')
-        for y in [.128,.348]:
-            part(0,y,.021,.435,.017,.39,STEEL)
-            for i in range(4):
-                x=(i-1.5)*.096
-                colour=['a6372c','4a896b','d99933','427391'][i]
-                part(x,y+.017,.092,.073,.14,.073,colour,'round')
-                part(x,y+.061,.092,.074,.051,.074,'ede2ca','round')
-                if y<.2:
-                    part(x,y+.157,.092,.034,.044,.034,colour,'round')
-                    part(x,y+.201,.092,.037,.011,.037,STEEL,'round')
-                else:
-                    part(x,y+.157,.092,.073,.006,.073,STEEL,'round')
         part(0,.13,.232,.438,.472,.009,'9cbfc1')
         for side in [-1,1]:
             part(side*.229,.119,.24,.032,.505,.033,BLACK)
@@ -47,6 +35,22 @@ def fridge(style,state):
         for y in [.533,.643]:
             part(.106,y,.3,.196,.026,.039,STEEL,'padded')
         part(-.158,.737,.29,.095,.026,.007,'759a9c','padded')
+    # Leave space for the animated can at the front of the upper shelf.
+    part(0,.128,-.168,.429,height-.162,.012,'c4d7d5')
+    for y in [.128,.348]:
+        part(0,y,.021,.435,.017,.39,STEEL)
+        for i in range(4):
+            if i==2 and y>.2:continue
+            x=(i-1.5)*.096
+            colour=['a6372c','4a896b','d99933','427391'][i]
+            part(x,y+.017,.092,.073,.14,.073,colour,'round')
+            part(x,y+.061,.092,.074,.051,.074,'ede2ca','round')
+            if y<.2:
+                part(x,y+.157,.092,.034,.044,.034,colour,'round')
+                part(x,y+.201,.092,.037,.011,.037,STEEL,'round')
+            else:
+                part(x,y+.157,.092,.073,.006,.073,STEEL,'round')
+    if not minibar:part(0,.595,.02,.445,.018,.408,CREAM)
 
 
 def fridge_icon(style):
@@ -57,7 +61,8 @@ def fridge_icon(style):
 
 asset('small_fridge','Small fridge','electronics/appliances',
       'hotel indoor bedroom mini-bar refrigerator drinks white',fridge,
-      variants=('Glass minibar','Classic white'),icon={'Glass minibar':fridge_icon('Glass minibar')})
+      variants=('Glass minibar','Classic white'),icon={'Glass minibar':fridge_icon('Glass minibar')},
+      moving_parts={'door':{'pivot':[-.245,0,.24],'indices':list(range(16,22))}})
 
 
 def newspaper(v,s):

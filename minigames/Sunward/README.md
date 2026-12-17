@@ -114,3 +114,15 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --resort
 ```
 
 These editable CAJ tracks and moving parts are original Wayward work for reuse, modification and distribution in this project and its forks.
+
+### Hotel interactions
+
+Use the nearby interaction menu or click an interactive fitting. Both pool tables require a free partner. The optics dispense a measure of spirits and either small fridge supplies a cold can. On the microwave choose **Put meal in and start microwave**, then **Take out the hot meal** to collect it. You can also stir soup, dry hands, or enter the shower, wash hair, rinse shoulders and step out. These default CAJs also participate in random exploration. The towel activity looks for a level patch across the full cloth width.
+
+Run the hotel interaction checks from the repository root with
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --hotel-actions
+```
+
+The checks use both maps and place temporary examples for missing fixtures in memory only.

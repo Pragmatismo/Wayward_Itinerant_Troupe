@@ -320,5 +320,10 @@ func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 			for axis in 3:key[2+axis]-=body_shift[axis]
 		item.transform = Attach.apply(rig,p,key,spec.scale)
 		if drape:
+			# The hem height is relative to the floor, not the shifted rig.
+			var drop=hem_height(item.position,body_shift)
 			for surface in item.mesh.get_surface_count():
-				item.get_surface_override_material(surface).set_shader_parameter("drop",maxf(item.position.y,0))
+				item.get_surface_override_material(surface).set_shader_parameter("drop",drop)
+
+static func hem_height(local:Vector3,body_shift:Vector3)->float:
+	return maxf(0.,local.y+body_shift.y)

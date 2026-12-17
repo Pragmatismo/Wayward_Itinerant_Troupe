@@ -339,12 +339,45 @@ func collection():
 	print("Collection ",names.keys()," failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func hotel_actions(p,other):
+	g.ui.close()
+	g.chosen=other
+	await perform("pool_table_large",["play"])
+	for id in ["hand_dryer","bar_optics"]:
+		var item=find(id)
+		if expect(item and item in g.active_objects,"registered "+id):
+			expect(item.body.get_meta("item")==item.f.id,"wall pick "+id)
+			await perform(id,["dry" if id=="hand_dryer" else "pour"])
+	await perform("four_hob_range",["stir"])
+	await perform("microwave",["load","retrieve"])
+	await perform("small_fridge",["take"])
+	expect(p.stock().has("drink_can") and p.stock().has("plated_meal") and p.stock().has("spirit_measure"),"meal, drink and glass rewards")
+	for id in ["pool_table","shower_single","shower_head"]:
+		var f={"id":id,"model":id,"name":id,"variant":"Default","state":"Ready" if id=="pool_table" else "Default","points":[[.1,5.1]],"elevation":1.78 if id=="shower_head" else 0.}
+		g.world.place(f)
+		var o=g.world.objects[id]
+		await perform(id,["play"] if id=="pool_table" else ["enter","scrub","rinse","leave"],true,o)
+		expect(o.node.visible and not p.job,"restore "+id)
+		o.node.free()
+		o.body.free()
+		g.world.objects.erase(id)
+	g.travel("basement")
+	await perform("shower_double",["enter","scrub","rinse","leave"])
+	for o in g.active_objects:
+		if o.f.model=="small_fridge" and o.f.variant=="Classic white":
+			await perform("small_fridge",["take"],true,o)
+	print("Hotel action failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--hotel-actions" in OS.get_cmdline_user_args():
+		await hotel_actions(first,second)
+		return
 	if "--collection" in OS.get_cmdline_user_args():
 		await collection()
 		return

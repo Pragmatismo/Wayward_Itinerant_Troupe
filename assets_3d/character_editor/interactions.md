@@ -75,3 +75,13 @@ All new motions are original Wayward content for reuse and modification in the p
 ```sh
 godot --headless --path assets_3d/character_editor --script tests/library_actions.gd
 ```
+
+## Fittings, shower spray and worktops
+
+A wall-mounted kit with an object CAJ uses the existing fitting transform and collider. Positive Z points away from the wall. Set `grounded` on the graph and put the nominal negative mount height in the slot Y so the Studio preview places the actor below the fixture. The sandbox uses the actual ground. An optional prop flag `fixture_height: true` shifts its stage keys by the difference between actual and nominal mounting heights. Hand contacts already use fixture coordinates.
+
+An optional `spray` on a node or action holds `[first_frame, last_frame, x, y, z]` in fixture coordinates. The animated drops follow the shared frame clock in Studio and Sunward. For example, the double shower uses the head on the open side of the screen. Leave the field off to stop the spray.
+
+Both sizes of pool table use two participants and the Clear surface during play. The numbered tracks move the cues and three loose balls through a scripted pair of corner shots. Each new frame resets the balls and releasing the table restores its map state.
+
+The new motions and kit designs are original Wayward contributions for modification, reuse and redistribution in the project and forks. The editable sources for the matching kits are `bar.py`, `billiards.py`, `kitchen.py` and `guest_room.py` under `assets_3d/source/generators`.

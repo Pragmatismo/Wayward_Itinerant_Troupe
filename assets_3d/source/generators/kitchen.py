@@ -103,7 +103,13 @@ def cooker(v,s):
 
 def microwave(v,s):
     feet(.55,.406,.056)
-    part(0,.035,0,.566,.32,.417,STEEL,'padded')
+    # Open cavity with a turntable and separate right-hand control column.
+    part(0,.035,0,.566,.036,.417,STEEL)
+    part(0,.321,0,.566,.034,.417,STEEL)
+    part(-.271,.071,0,.024,.25,.417,STEEL)
+    part(.211,.071,0,.144,.25,.417,STEEL)
+    part(-.06,.071,-.191,.40,.25,.035,DARK)
+    disc(-.06,.071,.01,.316,.013,LIGHT)
     part(-.061,.054,.205,.404,.28,.035,BLACK,'padded')
     part(-.079,.094,.224,.313,.19,.006,DARK)
     for i in range(14):part(-.079,.103+.013*i,.228,.31,.004,.003,BLACK)
@@ -277,7 +283,26 @@ def tile_pattern():
 add('prep_bench','Stainless prep bench','furniture/tables','work surface freestanding steel',worktop,variants=('Standard','Long'))
 add('kitchen_rack','Metal shelving rack','furniture/storage','steel shelves pantry boxes shop stockroom storage',rack,variants=('Wide','Narrow','Wide with boxes','Narrow with boxes'))
 add('four_hob_range','Four-hob cooker',APPLIANCES,'industrial gas oven range stove',cooker)
-add('microwave','Microwave',APPLIANCES,'oven countertop',microwave)
+add('microwave','Microwave',APPLIANCES,'oven countertop',microwave,
+    moving_parts={'door':{'pivot':[-.263,0,.205],'indices':list(range(14,31))}})
+
+
+def stockpot(v,s):
+    disc(0,0,0,.208,.014,DARK)
+    disc(0,.014,0,.228,.145,STEEL)
+    disc(0,.155,0,.236,.012,LIGHT)
+    disc(0,.167,0,.22,.002,DARK)
+    disc(0,.169,0,.209,.002,'b5522c')
+    for i in range(12):
+        a=i*2.4
+        r=.023+.006*i
+        disc(r*math.cos(a),.171,r*math.sin(a),.016,.003,['e5c674','528245','f09e2e'][i%3])
+    for sign in [-1,1]:
+        for z in [-.04,.04]:part(.128*sign,.109,z,.052,.016,.014,LIGHT)
+        part(.153*sign,.105,0,.022,.024,.104,BLACK,'padded')
+
+
+add('stockpot','Stockpot of soup','props/dining','hob saucepan stew',stockpot)
 add('washup_sink','Dishwashing sink','architecture/plumbing','steel sink drainers tap',sink)
 add('hood_dishwasher','Industrial dishwasher',APPLIANCES,'dish washing hood steel',dishwasher)
 add('vegetable_crate','Box of vegetables','props/food','produce crate tomatoes',crate)

@@ -8,6 +8,7 @@ var ui
 var partners := {}
 var models := {}
 var fixture := Node3D.new()
+var spray:MultiMeshInstance3D
 var markers := Node3D.new()
 var spawned := Node3D.new()
 var parts := {}
@@ -163,8 +164,36 @@ static func part_sample(rows:Array,t:float) -> Array:
 		before=after
 	return before.slice(1)
 
+# A small, seekable shower spray. All drops share one draw call and
+# the same animation clock as the actor, including pause and cancel.
+func shower(b,t):
+	var flow=b.get("spray",[])
+	var on=flow and t>=flow[0] and t<=flow[1]
+	if is_instance_valid(spray):spray.visible=on
+	if not on:return
+	if not is_instance_valid(spray):
+		spray=MultiMeshInstance3D.new()
+		var drop=BoxMesh.new()
+		drop.size=Vector3(.003,.065,.003)
+		var water=StandardMaterial3D.new()
+		water.albedo_color=Color("a4deec")
+		drop.material=water
+		spray.multimesh=MultiMesh.new()
+		spray.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		spray.multimesh.mesh=drop
+		spray.multimesh.instance_count=48
+		spray.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fixture.add_child(spray)
+	spray.position=Vector3(flow[2],flow[3],flow[4])
+	for i in 48:
+		var fall=fposmod((t-flow[0])/12.+i*.618,1.)
+		var r=(.046+.14*fall)*sqrt((i+1.)/48.)
+		var at=Vector3(r*cos(i*2.4),-.039-1.66*fall,r*sin(i*2.4))
+		spray.multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,at))
+
 func sample(b,t,state):
 	model(state)
+	shower(b,t)
 	var shift=place(ui.stage,role,ui.clip,t)
 	ui.stage.pose(ui.clip,t,shift)
 	for name in partners:
