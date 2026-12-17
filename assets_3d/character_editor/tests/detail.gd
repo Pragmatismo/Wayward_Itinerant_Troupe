@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Studio = preload("res://studio.tscn")
+const StudioGraph = preload("res://interactions.gd")
 const Stage = preload("res://stage.gd")
 var failures := 0
 
@@ -44,8 +45,8 @@ func run() -> void:
 		for level in ["medium","low","high"]:
 			stage.set_detail(level)
 			check_mesh(stage,level)
-		for clip in ["walk","beer","putt","towel"]:
-			check(ui.load_motion(ui.library.path_join("animations/"+clip+".json")),clip)
+		for clip in StudioGraph.EXAMPLES:
+			check(ui.load_motion(ui.library.path_join("animations/default/"+clip+".caj")),clip)
 			for f in int(ui.clip.frames):
 				ui._seek(f)
 				var before := rig.get_bone_global_pose(rig.find_bone("hand_R"))
@@ -59,7 +60,7 @@ func run() -> void:
 					if not stage.items.is_empty():
 						check(held.is_equal_approx(stage.items[0].transform),"Same prop transform")
 			check(ui.clip==ui.saved, "Viewing detail cannot dirty "+clip)
-		ui.load_motion(ui.library.path_join("animations/walk.json"))
+		ui.load_motion(ui.library.path_join("animations/default/basic/walk.caj"))
 		stage.set_detail("auto")
 		stage.face_view()
 		check(stage.active_detail=="high","Close view")

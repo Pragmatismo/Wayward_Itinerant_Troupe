@@ -1,0 +1,470 @@
+extends RefCounted
+const Graph=preload("res://interactions.gd")
+const Ensemble=preload("res://ensemble.gd")
+const Forms=preload("res://interaction_forms.gd")
+var scene:=Ensemble.new()
+var ui
+var doc:Dictionary={}
+var original:Dictionary={}
+var path:=""
+var kind:="nodes"
+var key:=""
+var testing:=false
+var switching:=false
+var bar:=HBoxContainer.new()
+var editbar:=HBoxContainer.new()
+var testbar:=HBoxContainer.new()
+var panel:=VBoxContainer.new()
+var graph:=GraphEdit.new()
+var choice:=OptionButton.new()
+var variant:=OptionButton.new()
+var role:=OptionButton.new()
+var slot:=OptionButton.new()
+var states:=OptionButton.new()
+var ignore:=CheckBox.new()
+var caption:=Label.new()
+var log_box:=Label.new()
+var title:=Label.new()
+var inventory:={}
+var state:=""
+var active:=""
+var log_lines:=[]
+var last_event:=-1
+var returning:=false
+var spawned_before:=[]
+var forms
+var current:Dictionary={}
+var time_rate:=1.0
+
+func build(studio,page,content):
+	ui=studio
+	scene.setup(ui)
+	forms=Forms.new(self)
+	page.add_child(bar)
+	page.move_child(bar,1)
+	bar.hide()
+	bar.add_child(title)
+	title.custom_minimum_size.x=145
+	title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	bar.add_child(editbar)
+	bar.add_child(testbar)
+	for box in [variant,slot,role,choice]:
+		editbar.add_child(box)
+		box.fit_to_longest_item=false
+		box.custom_minimum_size.x=180 if box==choice else 120
+		box.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	variant.tooltip_text="Object variant"
+	slot.tooltip_text="Interaction point"
+	role.tooltip_text="Participant to edit"
+	choice.tooltip_text="Node idle or transition"
+	variant.item_selected.connect(func(i):change_variant(variant.get_item_text(i)))
+	slot.item_selected.connect(func(i):flush();scene.slot=slot.get_item_text(i);select_track(kind,key))
+	role.item_selected.connect(func(i):
+		flush()
+		scene.reset()
+		scene.role=doc.roles[i]
+		select_track(kind,key,ui.time))
+	choice.item_selected.connect(func(i):
+		flush()
+		var pair=choice.get_item_metadata(i)
+		select_track(pair[0],pair[1]))
+	var tools:=MenuButton.new()
+	tools.text="Edit…"
+	editbar.add_child(tools)
+	for label in Forms.MENU:
+		tools.get_popup().add_item(label)
+	tools.get_popup().index_pressed.connect(forms.open)
+	ui._button(editbar,"Undo",func():ui._restore(ui.history,ui.future))
+	ui._button(editbar,"Redo",func():ui._restore(ui.future,ui.history))
+	ui._button(editbar,"Save",save)
+	ui._button(editbar,"Graph / Test",enter_test)
+	ui._button(editbar,"Close",func():ui._guard(ui.back_to_walk))
+	ui._button(testbar,"Edit animation",leave_test)
+	ui._button(testbar,"Interrupt",interrupt)
+	ui._button(testbar,"Reset",start_test)
+	ui._button(testbar,"Inventory",forms.inventory)
+	testbar.add_child(ignore)
+	ignore.text="Ignore requirements"
+	ignore.toggled.connect(func(_v):highlight())
+	testbar.add_child(states)
+	states.item_selected.connect(func(i):
+		state=states.get_item_text(i)
+		ui._refresh_pose()
+		highlight())
+	content.add_child(panel)
+	panel.custom_minimum_size.x=540
+	panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	panel.add_child(caption)
+	caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	panel.add_child(graph)
+	graph.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	graph.minimap_enabled=false
+	graph.show_grid=false
+	graph.right_disconnects=false
+	graph.snapping_enabled=false
+	panel.add_child(log_box)
+	log_box.custom_minimum_size.y=82
+	log_box.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	log_box.max_lines_visible=4
+	panel.hide()
+	testbar.hide()
+
+func open(data:Dictionary,file:String):
+	Graph.scan()
+	doc=data
+	original=data.duplicate(true)
+	path=file
+	scene.doc=doc
+	scene.models={}
+	scene.role=doc.roles[0]
+	scene.models[scene.role]=ui.body.selected
+	scene.slot=doc.slots.keys()[0]
+	ui.header.hide()
+	bar.show()
+	ui.frames.editable=false
+	ui.fps.editable=false
+	ui.loop.disabled=true
+	scene.markers.show()
+	scene.variant=""
+	for v in Graph.objects[doc.asset].variants:
+		if doc.variants.get(v,{}).get("enabled",true):
+			scene.variant=v
+			break
+	state=values_for_state()[0]
+	inventory={}
+	ui.stage.view(.69)
+	ui.stage.distance=4.6 if doc.asset=="golf_kiosk" else 3.8
+	ui.stage.pitch=.24
+	ui.stage.target=Vector3(0,.91,.34)
+	ui.stage._update_camera()
+	select_track("nodes",doc.start)
+
+func close():
+	if doc.is_empty():
+		return
+	if testing:
+		test_ui(false)
+	scene.reset()
+	scene.doc={}
+	doc={}
+	current={}
+	bar.hide()
+	ui.header.show()
+	ui.frames.editable=true
+	ui.fps.editable=true
+	ui.loop.disabled=false
+
+func beat(type,id):
+	return Graph.beat(doc,type,id,scene.variant)
+
+func values_for_state():
+	return Graph.objects[doc.asset].variants[scene.variant].keys()
+
+func change_variant(v):
+	flush()
+	if not doc.variants.get(v,{}).get("enabled",true):
+		variant.select(Graph.objects[doc.asset].variants.keys().find(scene.variant))
+		ui._message("Disabled variant • Edit → Variants")
+		return
+	scene.variant=v
+	state=values_for_state()[0]
+	select_track(kind,key)
+
+func populate(box,values,selected):
+	box.clear()
+	for v in values:
+		box.add_item(v)
+	box.select(values.find(selected))
+
+func refresh_bar():
+	populate(variant,Graph.objects[doc.asset].variants.keys(),scene.variant)
+	populate(slot,doc.slots.keys(),scene.slot)
+	populate(role,doc.roles,scene.role)
+	populate(states,values_for_state(),state)
+	choice.clear()
+	for section in ["nodes","actions"]:
+		for id in doc[section]:
+			var custom=doc.variants.get(scene.variant,{}).get(section,{}).has(id)
+			choice.add_item(("* " if custom else "")+("Pose · " if section=="nodes" else "→ ")+id.capitalize())
+			choice.set_item_metadata(choice.item_count-1,[section,id])
+			if section==kind and id==key:
+				choice.select(choice.item_count-1)
+
+func select_track(type,id,at:=0.0):
+	switching=true
+	kind=type
+	key=id
+	current=beat(kind,key)
+	ui._playing(false)
+	ui.clip=Graph.clip(doc,kind,key,scene.role,scene.variant)
+	ui.saved=ui.clip.duplicate(true)
+	ui.time=clampf(at,0,ui.clip.frames-1)
+	ui.props.index=0
+	ui.history.clear()
+	ui.future.clear()
+	ui.prop_toggle.set_pressed_no_signal(false)
+	ui._switch(false)
+	if not scene.models.has(scene.role):
+		scene.models[scene.role]=doc.roles.find(scene.role)%2
+	if ui.body.selected!=scene.models[scene.role]:
+		ui._change_body(scene.models[scene.role])
+	scene.prepare(kind,key)
+	refresh_bar()
+	switching=false
+	ui._refresh()
+	last_event=-1
+	if testing:
+		ui._playing(true)
+		highlight()
+
+func flush():
+	if not testing and not switching and not doc.is_empty() and ui.clip!=ui.saved:
+		Graph.store_clip(current,scene.role,ui.clip)
+		ui.saved=ui.clip.duplicate(true)
+
+func dirty() -> bool:
+	return not doc.is_empty() and (doc!=original or ui.clip!=ui.saved)
+
+func refresh():
+	if switching or doc.is_empty():
+		return
+	var visual=state if testing else current.get("state",state)
+	var pose_beat=current
+	if kind=="actions":
+		if ui.time>=ui.clip.frames-1 and not returning and current.has("result"):
+			pose_beat={}
+			visual=current.get("result",visual)
+		else:
+			visual=current.get("model_state",visual)
+	scene.sample(pose_beat,ui.time,visual)
+
+func update_title():
+	if not doc.is_empty():
+		title.text=("* " if dirty() else "")+doc.asset.capitalize()+" / "+path.get_base_dir().get_base_dir().get_file()
+		title.tooltip_text=path
+
+func save():
+	flush()
+	var error:=Graph.validate(doc,false)
+	if error:
+		ui._message(error)
+		return
+	if ui.write_data(path,Graph.encode(doc)+"\n"):
+		original=doc.duplicate(true)
+		ui._refresh()
+		var warning:=Graph.validate(doc)
+		ui._message("Saved "+path.get_file() if not warning else "Draft saved • "+warning)
+	else:
+		ui._message("Could not save "+path)
+
+func test_ui(on):
+	testing=on
+	panel.visible=on
+	testbar.visible=on
+	editbar.visible=not on
+	scene.markers.visible=not on
+	ui.left.visible=not on
+	ui.inspector.visible=not on
+	ui.props.hide()
+	ui.prop_toggle.visible=not on
+	ui.timeline.visible=not on
+	ui.marks.visible=not on
+	ui.scrub.visible=not on
+	ui.stage.mouse_filter=Control.MOUSE_FILTER_STOP
+	if on:
+		time_rate=ui.speed
+		ui.speed=1
+	else:
+		ui.speed=time_rate
+
+func enter_test():
+	flush()
+	var error=Graph.validate(doc,false)
+	if error:
+		ui._message(error)
+		return
+	test_ui(true)
+	draw_graph()
+	start_test()
+
+func start_test():
+	inventory={}
+	scene.clear(scene.spawned)
+	log_lines=[]
+	state=values_for_state()[0]
+	returning=false
+	idle(doc.start)
+	record("Test started • click an action")
+
+func leave_test():
+	scene.clear(scene.spawned)
+	test_ui(false)
+	returning=false
+	select_track(kind,key)
+
+func idle(id):
+	active=id
+	select_track("nodes",id)
+
+func choose(id):
+	if not testing or kind!="nodes":
+		return
+	var edge=beat("actions",id)
+	if edge.from!=active or Graph.blocked(edge,state,inventory,ignore.button_pressed):
+		return
+	spawned_before=scene.spawned.get_children()
+	select_track("actions",id)
+	events_until(0)
+
+func record(line):
+	log_lines.append(line)
+	if log_lines.size()>4:
+		log_lines.pop_front()
+	log_box.text="\n".join(log_lines)
+
+func events_until(t):
+	if kind!="actions" or returning:
+		return
+	for e in current.get("events",[]):
+		if e.frame<=last_event or e.frame>t:
+			continue
+		record("%d   %s   %s   %s"%[e.frame,e.type,e.id,e.get("value","")])
+		if e.type=="spawn_prop":
+			scene.spawn(e.id,e.position)
+		if e.type=="remove_prop":
+			for prop in scene.spawned.get_children():
+				if prop.get_meta("id")==e.id and prop.visible:
+					prop.hide()
+					break
+	last_event=int(t)
+
+func adjust(id,n):
+	inventory[id]=maxi(0,inventory.get(id,0)+n)
+	if not inventory[id]:
+		inventory.erase(id)
+
+func advance(delta):
+	if kind=="nodes":
+		ui.time=fposmod(ui.time+delta*ui.clip.fps,ui.clip.frames)
+		refresh()
+		return
+	ui.time+=delta*ui.clip.fps*(2 if returning else 1)
+	events_until(ui.time)
+	refresh()
+	if ui.time<ui.clip.frames:
+		return
+	var destination=current.to
+	if not returning:
+		for id in current.get("consumes",[]):
+			adjust(id,-1)
+		for id in current.get("gives",[]):
+			adjust(id,1)
+		for e in current.get("events",[]):
+			if e.type in ["give","take"]:
+				adjust(e.id,1 if e.type=="give" else -1)
+		for item in scene.spawned.get_children():
+			if not item.visible:
+				item.free()
+		state=current.get("result",state)
+		record(current.label+" • "+state+" • "+str(inventory))
+	idle(destination)
+	if returning:
+		escape()
+
+func interrupt():
+	if kind=="actions":
+		for item in scene.spawned.get_children():
+			if not item in spawned_before:
+				item.free()
+			else:
+				item.show()
+		idle(active)
+	escape()
+
+func escape():
+	var route=Graph.route(doc,scene.variant,active,doc.start,true)
+	returning=not route.is_empty()
+	if returning:
+		choose(route[0])
+	else:
+		idle(doc.start)
+		record("Returned to start • temporary changes cleared")
+
+var boxes:={}
+var buttons:={}
+func draw_graph():
+	graph.clear_connections()
+	for box in boxes.values():
+		graph.remove_child(box)
+		box.queue_free()
+	boxes.clear()
+	buttons.clear()
+	var index:=0
+	for id in doc.nodes:
+		var box:=GraphNode.new()
+		box.name="pose_"+id
+		box.title=id.capitalize()
+		box.position_offset=Vector2(12+(index%2)*248,55+floori(index/2.0)*252)
+		box.custom_minimum_size.x=205
+		graph.add_child(box)
+		boxes[id]=box
+		var edit:=Button.new()
+		edit.text="Edit pose"
+		edit.pressed.connect(edit_track.bind("nodes",id))
+		box.add_child(edit)
+		box.set_slot(0,true,0,Color("7dc7fe"),false,0,Color.WHITE)
+		index+=1
+	var ports:={}
+	for id in doc.actions:
+		var edge=beat("actions",id)
+		var box:GraphNode=boxes[edge.from]
+		var line:=HBoxContainer.new()
+		box.add_child(line)
+		var button:=Button.new()
+		button.text= edge.label+(" ↻" if edge.to==edge.from else " →")
+		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.custom_minimum_size.x=142
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.pressed.connect(choose.bind(id))
+		line.add_child(button)
+		buttons[id]=button
+		var edit:=Button.new()
+		edit.text="✎"
+		edit.tooltip_text="Edit transition"
+		edit.pressed.connect(edit_track.bind("actions",id))
+		line.add_child(edit)
+		if edge.from!=edge.to:
+			box.set_slot(line.get_index(),false,0,Color.WHITE,true,0,Color("78dfc0"))
+			var port=ports.get(edge.from,0)
+			graph.connect_node(box.name,port,boxes[edge.to].name,0)
+			ports[edge.from]=port+1
+	graph.zoom=.94
+	graph.scroll_offset=Vector2.ZERO
+
+func edit_track(type,id):
+	leave_test()
+	select_track(type,id)
+
+func highlight():
+	if not testing:
+		return
+	caption.text=active.capitalize()+"   •   "+("Returning" if returning else (current.label if kind=="actions" else "Choose an action"))+"   •   "+state
+	states.disabled=kind=="actions"
+	for node in boxes:
+		var reachable=doc.actions.keys().any(func(id):
+			var a=beat("actions",id)
+			return a.from==active and a.to==node and not Graph.blocked(a,state,inventory,ignore.button_pressed))
+		var tint=Color("276d57") if node==active else (Color("285882") if reachable else Color("3c4855"))
+		for area in ["titlebar","titlebar_selected"]:
+			var style:=StyleBoxFlat.new()
+			style.bg_color=tint
+			style.content_margin_left=8
+			boxes[node].add_theme_stylebox_override(area,style)
+	for id in buttons:
+		var a=beat("actions",id)
+		var issue=Graph.blocked(a,state,inventory,ignore.button_pressed)
+		var btn=buttons[id]
+		btn.disabled=kind!="nodes" or active!=a.from or not issue.is_empty()
+		btn.tooltip_text=a.label+" → "+a.to.capitalize()+"  "+issue
+		btn.add_theme_color_override("font_disabled_color",Color("ffae59") if kind=="actions" and key==id else (Color("f58b84") if issue else Color("93a1b0")))

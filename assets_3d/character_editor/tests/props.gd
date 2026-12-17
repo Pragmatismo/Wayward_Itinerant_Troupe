@@ -26,8 +26,8 @@ func run() -> void:
 			panel.browser.select(Library.choices.find(choice))
 	print("Loaded ",Library.choices.size()," library choices")
 	var tmp := "user://wayward-prop-test.json"
-	for name in ["beer","putt","towel"]:
-		var path: String = ui.library.path_join("animations/"+name+".json")
+	for name in ["beer_bottle","golf_putter","towel"]:
+		var path: String = ui.library.path_join("animations/default/prop/"+name+".caj")
 		ui._example(path,true)
 		ui._pause()
 		await process_frame
@@ -43,11 +43,11 @@ func run() -> void:
 				var t: Transform3D = stage.items[0].transform
 				check(t.is_finite(),"Finite transform")
 				match name:
-					"beer":
+					"beer_bottle":
 						if frame in [25,32,40,46,53]:
 							var mouth := Attach.socket(stage.rig,"mouth",stage.spec.scale)
 							check(mouth.origin.distance_to(t*Vector3(0,.227,0))<.001,"Bottle rim")
-					"putt":
+					"golf_putter":
 						check(stage.items.size()==2,"Ball and club")
 						if frame==36:
 							var ball: Vector3 = stage.items[1].position

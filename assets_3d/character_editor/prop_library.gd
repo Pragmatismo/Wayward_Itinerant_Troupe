@@ -28,9 +28,12 @@ static func scan() -> void:
 
 static func mesh(prop: Dictionary) -> ArrayMesh:
 	var data: Dictionary = assets[prop.asset]
+	return build(data,prop.variant,prop.state,data.variants[prop.variant][prop.state])
+
+static func build(data: Dictionary, variant:String, state:String, parts:Array) -> ArrayMesh:
 	var tex = data.get("texture")
 	if tex is Dictionary:
-		tex = tex.get(prop.variant+"|"+prop.state)
+		tex = tex.get(variant+"|"+state)
 	var texture: Texture2D
 	if tex:
 		var img := Image.new()
@@ -39,7 +42,6 @@ static func mesh(prop: Dictionary) -> ArrayMesh:
 		if err == OK:
 			img.generate_mipmaps()
 			texture = ImageTexture.create_from_image(img)
-	var parts: Array = data.variants[prop.variant][prop.state]
 	var result := ArrayMesh.new()
 	var batches := {}
 	for p in parts:
@@ -52,20 +54,22 @@ static func mesh(prop: Dictionary) -> ArrayMesh:
 				shape = cushion(dims)
 				dims = Vector3.ONE
 			"leaf": shape = leaf_blade()
-			"round":
+			"round","cone":
 				var cylinder := CylinderMesh.new()
 				cylinder.height = 1
 				cylinder.radial_segments = 20
+				if p[0]=="cone":cylinder.top_radius=0
 				shape = cylinder
-			"ball","printed_ball": shape = SphereMesh.new()
-			"print","floor_print","fabric":
-				shape = textile(true) if p[0]=="fabric" else QuadMesh.new()
-				if p[0] != "print":
+			"ball","printed_ball","crown","bulb","lamp": shape = SphereMesh.new()
+			"quarter":shape=quarter()
+			"print","floor_print","fabric","jersey","lettering","neon","net":
+				shape = textile(p[0]=="fabric") if p[0] in ["fabric","jersey"] else QuadMesh.new()
+				if p[0] in ["floor_print","fabric"]:
 					dims = Vector3(dims.x,dims.z,dims.y if p[0]=="fabric" else 1)
 					pitch = -PI/2
 			_: shape = BoxMesh.new()
-		var printed: bool = p[0] in ["print","floor_print","fabric","printed_ball"]
-		var key: String = p[1]+str(printed)
+		var printed: bool = p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net"]
+		var key: String = p[1]+str(printed)+str(p.slice(9,10))+("lit" if p[0] in ["lamp","bulb","neon"] else "")
 		if not batches.has(key):
 			var builder := SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -76,6 +80,13 @@ static func mesh(prop: Dictionary) -> ArrayMesh:
 				mat.albedo_texture = texture
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			if p[0] in ["lamp","bulb","neon"]:
+				mat.emission_enabled=true
+				mat.emission=mat.albedo_color
+				if printed:mat.emission_texture=texture
+			if p[1]=="9cbfc1":
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a=.43
 			if p[1]=="a3aba8":
 				mat.metallic = .6
 			builder.set_material(mat)
@@ -165,3 +176,26 @@ static func textile(flat:bool)->Mesh:
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	return mesh
+
+# Closed 90-degree sector centred on the rear joint. +X and +Z are its two seams.
+static func quarter()->ArrayMesh:
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bottom:=Vector3.DOWN*.5
+	var top:=Vector3.UP*.5
+	for i in 24:
+		var a:=Vector3(cos(i*PI/48),0,sin(i*PI/48))
+		var b:=Vector3(cos((i+1)*PI/48),0,sin((i+1)*PI/48))
+		for v in [top,top+a,top+b,bottom,bottom+b,bottom+a]:
+			st.set_normal(Vector3.UP if v.y>0 else Vector3.DOWN)
+			st.add_vertex(v)
+		for v in [bottom+a,bottom+b,top+b,bottom+a,top+b,top+a]:
+			st.set_normal(Vector3(v.x,0,v.z))
+			st.add_vertex(v)
+	for side in [Vector3.RIGHT,Vector3.BACK]:
+		var d:Vector3=side
+		st.set_normal(Vector3.FORWARD if d==Vector3.RIGHT else Vector3.LEFT)
+		var verts:=[bottom,bottom+d,top+d,bottom,top+d,top]
+		if d==Vector3.BACK:verts.reverse()
+		for v in verts:st.add_vertex(v)
+	return st.commit()

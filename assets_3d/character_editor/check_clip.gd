@@ -17,7 +17,13 @@ func _initialize() -> void:
 		elif json.parse(FileAccess.get_file_as_string(path)) != OK:
 			error = "Line %d: %s" % [json.get_error_line(),json.get_error_message()]
 		else:
-			error = Motion.validate(json.data)
+			if json.data is Dictionary and json.data.get("format")=="wayward-interaction-1":
+				error = preload("res://interactions.gd").validate(json.data)
+				if not error:
+					print(path,"  OK  ",json.data.asset,"  ",json.data.actions.size()," actions")
+					continue
+			else:
+				error = Motion.validate(json.data)
 		if error:
 			printerr(path, "  ", error)
 			failed = true

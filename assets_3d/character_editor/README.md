@@ -4,7 +4,38 @@ Import this folder's **project.godot** into Godot 4 and press **F5**. Open it fr
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
-This earlier preview shows the shared gait before the detail upgrade. The editor shows one body at a time. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+This earlier preview shows the shared gait before the detail upgrade. Object interactions can show multiple bodies. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+
+## Animation library
+
+Use **Basic**, **Prop** or **Object** in the header. The searchable library includes thumbnails from the kits. Enter a comma-separated style order such as `drunk, greaser`. Studio looks for the first matching file and falls back to `default`. With this example the jukebox uses the greaser file and the wardrobe uses default. The lookup resolves a whole file. It never merges unrelated graphs.
+
+- **Open** edits the displayed source. **Customise** makes an independent copy in the first style before editing. A new style folder is created when you first write to it.
+- **Missing** shows assets without an animation in the chain. **Create** starts an editable file. For a new basic clip, type a lowercase ID in the bottom field.
+- **Examples** still opens the original four motions. The basic and prop editors also read old standalone motion JSON. Save reusable files as `animations/<style>/<basic|prop|object>/<id>.caj`. Use the kit ID for a prop or object.
+
+## Object interaction workshop
+
+Open **Object → Sun lounger → Graph / Test**. Click Sit down, Lie back and Sleep. Interrupt to return via safe transitions at double speed. Add a beer bottle through Inventory to try drinking while seated. Reset clears the test inventory and restores the first object state. The graph highlights the current position in green, reachable positions in blue, blocked choices in red and a playing transition in amber. Pan and zoom the graph or drag its nodes to inspect a path. Layout is temporary.
+
+| Example | Try |
+|---|---|
+| Sun lounger | Switch between all three variants before testing. Compare backrest angles and seating heights. |
+| Jukebox | Compare default and greaser. The latter can slap the cabinet and lean against it. |
+| Wardrobe | Select a closed or open, tidy or messy state in Test. Both handles move with the doors. Completed changes persist within the test. |
+| Golf kiosk | Switch left and right points. Collect a putter and ball, then return them. |
+| Massage couch | Select guest or therapist and assign either character to each. Play both roles on the same clock. |
+
+Choose **Edit pose** or the pencil beside an action to return to the timeline. The four selectors above the stage are variant, interaction point, participant and track. The selected point is marked in green with a facing line and partners in amber. Camera movement is independent of the object.
+
+1. Use **Edit → Roles and points** to set each participant's start transform and occupancy. Duplicate a point to offer another location on the same asset. Use the root joint to move away from the start.
+2. **New position** captures all roles' current joint poses. Its looping clip defines the idle. Frame zero supplies the joint keys at both ends of every connected action. Edit those endpoints on the positions. Props, hand targets and moving parts have independent keys.
+3. **New transition** connects positions. Choose the same position twice for an activity. Set the duration, menu text, requirements and resulting state in **Transition / timing**. Reverse creates an independent action without copying events or inventory changes.
+4. Scrub to a frame. Pose joints and props as usual. **Moving part key** sets the entire object's transform or a named part. **Hand target** blends a palm toward an object-local coordinate. Blue ticks mark part and hand keys. Coral ticks mark timed events.
+5. **Variants** enables appearances and adjusts placement. Make a separate copy of a selected pose or action to override it for just one variant. An asterisk beside a track indicates a variant override.
+6. **Save** writes the entire graph. Pose and prop undo history is local to the current track. Changing tracks or applying a form starts a new history. Drafts can have missing return paths. **Validate paths** checks them before release.
+
+Test mode simulates inventory, temporary props, object states and playback. Sound, music, other map targets and travel are logged as cues. A future game supplies those services, occupancy, navigation and character preferences. See the [CAJ reference](interactions.md) for the data contract and cancellation rules.
 
 ## Compare character detail
 
@@ -20,15 +51,15 @@ Automatic measures the camera's distance from the hips. A 5% overlap in either d
 
 The studio keeps the selected character's three meshes in memory, drawing one at a time on the same skin and skeleton. A game can load a single level from the character JSON. The original GLB names still select Medium. Keep the High glTF and its four matching numbered binary buffers together. Copy the entire characters folder when moving the studio.
 
-## Try an interaction
+## Standalone prop examples
 
 Open **Examples** on the top bar. Each example plays immediately and can be edited or saved under another name.
 
 | Example | What to inspect |
 |---|---|
-| [Drink beer](../animations/beer.json) | The bottle follows the mouth socket. Its rim meets the lips at frame 25. The right hand tracks the bottle as the head tips back. |
-| [Golf putt](../animations/putt.json) | Both hands follow separate points on one putter. At frame 36 the club meets the second prop, a ball with its own rolling track. |
-| [Lay out towel](../animations/towel.json) | The hands lower the striped beach towel, let go and move away. At frame 58 the cloth is flat. The character steps onto it, sits and reclines. |
+| [Drink beer](../animations/default/prop/beer_bottle.caj) | The bottle follows the mouth socket. Its rim meets the lips at frame 25. The right hand tracks the bottle as the head tips back. |
+| [Golf putt](../animations/default/prop/golf_putter.caj) | Both hands follow separate points on one putter. At frame 36 the club meets the second prop, a ball with its own rolling track. |
+| [Lay out towel](../animations/default/prop/towel.caj) | The hands lower the striped beach towel, let go and move away. At frame 58 the cloth is flat. The character steps onto it, sits and reclines. |
 
 The towel uses a simple bend from the held edge to the floor. The ball follows authored keys. Neither requires a physics simulation.
 
@@ -75,7 +106,7 @@ The optional `props` array extends existing clips. Omit it for ordinary joint an
 
 ## Writing clips by hand or with an AI
 
-Start from [walk.json](../animations/walk.json) or this complete nod. Save plain JSON in the animations folder. Only give the assistant the clip and this contract for simple edits. It can change one track at a time.
+Start from [walk.json](../animations/default/basic/walk.caj) or this complete nod. Save plain JSON in the animations folder. Only give the assistant the clip and this contract for simple edits. It can change one track at a time.
 
 ```json
 {
@@ -110,10 +141,13 @@ Run these from the repository root. The validator accepts multiple paths after t
 
 ```sh
 godot --headless --path assets_3d/character_editor --import
-godot --headless --path assets_3d/character_editor --script check_clip.gd -- ../animations/walk.json
+godot --headless --path assets_3d/character_editor --script check_clip.gd -- ../animations/default/basic/walk.caj
 godot --headless --path assets_3d/character_editor --script tests/studio.gd
 godot --headless --path assets_3d/character_editor --script tests/props.gd
 godot --headless --path assets_3d/character_editor --script tests/detail.gd
+godot --headless --path assets_3d/character_editor --script tests/interactions.gd
+godot --headless --path assets_3d/character_editor --script tests/authoring.gd
+(cd assets_3d/character_editor && godot --headless --script check_clip.gd -- ../animations/*/*/*.caj)
 ```
 
 To rebuild all six models, use a dedicated Blender 4.3.2 background process with Node.js 18+ on PATH. The [Blender generator](../source/generators/people.py) clears its scene and creates temporary rigged control meshes. The [detail generator](../source/generators/people_lod.mjs) subdivides and shapes each body, sculpts the face, hair and extremities and paints the portrait. It samples these surfaces at lower densities, collapses short edges and filters the portrait in linear light. It uses only built-in Node modules. The exported models need neither tool for playback.
