@@ -50,6 +50,19 @@ func check_proportions(p,model):
 		var mat=p.detail_meshes[level].surface_get_material(0)
 		expect(mat.get_shader_parameter("strands")==A.BodyHair.sheet(),"One shared hair tile "+note)
 
+func check_bob(arrays,scale_m):
+	var faces=PackedVector3Array()
+	for id in arrays[Mesh.ARRAY_INDEX]:faces.append(arrays[Mesh.ARRAY_VERTEX][id]/scale_m)
+	var shell=TriangleMesh.new()
+	shell.create_from_faces(faces)
+	for y in [1.61,1.65,1.70,1.74]:
+		for axis in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+			var hit=shell.intersect_ray(Vector3.UP*y+.3*axis,-axis)
+			if axis==Vector3.BACK and y<1.72:
+				expect(hit.is_empty() or hit.position.z<0,"Bob clears the eyes")
+			else:
+				expect(not hit.is_empty() and hit.position.dot(axis)>.109,"Bob clears the scalp and ears")
+
 func run():
 	var ui=load("res://studio.tscn").instantiate()
 	root.add_child(ui)
@@ -88,6 +101,8 @@ func run():
 		for key in ["build","muscle","chest","butt","hands","feet"]+A.REGIONS:
 			w.inputs[key][0].value=2.
 			expect(is_equal_approx(w.d[key],A.maximum(key)),"Slider maximum "+key)
+		w.cut_name.pressed.emit()
+		expect(w.hairstyle.selected==1 and w.cut_name.text=="Shaved","Cycle by name")
 		for i in range(1,A.Cuts.STYLES.size()):
 			w.hairstyle.select(i)
 			w.hairstyle.item_selected.emit(i)
@@ -100,7 +115,11 @@ func run():
 				expect(m.get_surface_count()==(2 if w.d.hairstyle=="Shaved" else 3),level+" "+w.d.hairstyle)
 				if m.get_surface_count()==3:
 					var a=m.surface_get_arrays(2)
+					if w.d.hairstyle=="Bob":check_bob(a,p.spec.scale)
 					expect(a[Mesh.ARRAY_BONES][0]==p.rig.find_bone("head") and a[Mesh.ARRAY_WEIGHTS][0]==1.,"Head binding")
+		w.cut_name.pressed.emit()
+		expect(w.hairstyle.selected==0 and w.d.hairstyle=="Original","Cycle wraps")
+		w.choose_cut(A.Cuts.STYLES.find("Salon waves"))
 		w.tabs.current_tab=2
 		p.view(0)
 		await process_frame
@@ -165,17 +184,38 @@ func run():
 	var file=w.last_saved
 	w.save()
 	expect(file!=w.last_saved and ui.saved_people.size()==2,"Save as distinct copies")
-	expect(ui.saved_people[0].tattoos==JSON.parse_string(JSON.stringify(w.d.tattoos)) and ui.saved_people[0].hairstyle=="Curls","Tattoo round trip")
-	DirAccess.remove_absolute(file)
-	DirAccess.remove_absolute(w.last_saved)
-	for path in ["/characters/collection","/characters",""]:DirAccess.remove_absolute(ui.library+path)
-	ui.library=old
+	expect(ui.saved_people[0].tattoos==JSON.parse_string(JSON.stringify(w.d.tattoos)) and ui.saved_people[0].hairstyle=="Salon waves","Tattoo round trip")
+	var temp=ui.library
+	var second=w.last_saved
+	# Use a temporary collection with its own model for deletion tests.
+	if ui.saved_paths.size()!=2 or not file.begins_with(temp+"/") or not second.begins_with(temp+"/"):
+		push_error("Test collection unavailable")
+		quit(1)
+		return
+	DirAccess.copy_absolute(old+"/characters/leo.glb",temp+"/characters/leo.glb")
+	ui.write_data(temp+"/characters/leo.json",JSON.stringify({"id":"leo","rig":"wayward_adult_v1","model":"leo.glb","scale":1.,"height_m":1.819}))
 	w.use_selected()
 	ui._seek(15)
 	expect(ui.body.selected>=2 and ui.stage.spec.id=="leo","Load saved design on timeline")
 	expect(ui.stage.body_mesh.mesh.surface_get_material(0).get_shader_parameter("count")==2,"Tattoo retained on walk")
 	var mat=ui.stage.body_mesh.mesh.surface_get_material(0)
 	expect(mat.get_shader_parameter("pictures").get_width()==512 and mat.get_shader_parameter("columns")==2.,"Both PNGs on walk")
+	w.open()
+	w.collection.select(0)
+	w.delete_button.pressed.emit()
+	expect(w.delete_dialog.visible and w.delete_dialog.dialog_text.contains(file.get_file()),"Confirmation identifies file")
+	w.delete_dialog.get_cancel_button().pressed.emit()
+	expect(FileAccess.file_exists(file) and ui.saved_people.size()==2,"Cancel preserves file")
+	w.request_delete()
+	w.delete_dialog.get_ok_button().pressed.emit()
+	expect(not FileAccess.file_exists(file) and FileAccess.file_exists(second),"Delete only selected file")
+	expect(ui.body.selected==2 and ui.saved_paths==[second],"Studio retains the selected recipe")
+	w.request_delete()
+	w.delete_dialog.get_ok_button().pressed.emit()
+	expect(ui.body.selected==1 and ui.saved_people.is_empty() and w.delete_button.disabled,"Deleted actor returns to Leo")
+	expect(not FileAccess.file_exists(second) and FileAccess.file_exists(temp+"/characters/leo.glb"),"Base mesh survives")
+	for path in ["/characters/leo.glb","/characters/leo.json","/characters/collection","/characters",""]:DirAccess.remove_absolute(temp+path)
+	ui.library=old
 	ui.queue_free()
 	await process_frame
 	print("Designer failures ",failures)

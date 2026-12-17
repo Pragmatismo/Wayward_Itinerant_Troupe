@@ -9,6 +9,10 @@ var tabs=TabContainer.new()
 var title=LineEdit.new()
 var family=OptionButton.new()
 var hairstyle=OptionButton.new()
+var cut_name:Button
+var delete_button:Button
+var delete_dialog=ConfirmationDialog.new()
+var delete_path=""
 var png_dialog=FileDialog.new()
 var png_choice=ConfirmationDialog.new()
 var local_folder=A.PNG.LOCAL
@@ -148,6 +152,12 @@ func build(studio):
 	collection.item_activated.connect(func(_i):load_selected())
 	button(left,"Edit selected",load_selected)
 	button(left,"Use in Studio",func():guard(use_selected))
+	delete_button=button(left,"Delete selected…",request_delete)
+	delete_dialog.title="Delete base character?"
+	delete_dialog.ok_button_text="Delete"
+	delete_dialog.confirmed.connect(delete_selected)
+	delete_dialog.canceled.connect(func():delete_path="")
+	add_child(delete_dialog)
 	var middle=VBoxContainer.new()
 	middle.size_flags_horizontal=SIZE_EXPAND_FILL
 	layout.add_child(middle)
@@ -179,12 +189,17 @@ func build(studio):
 		refresh_model())
 	body.add_child(family)
 	label(body,"HAIRSTYLE")
+	var cuts=row(body)
+	cut_name=button(cuts,"",func():choose_cut((hairstyle.selected+1)%A.Cuts.STYLES.size()))
+	cut_name.tooltip_text="Next hairstyle"
+	cut_name.size_flags_horizontal=SIZE_EXPAND_FILL
 	for cut in A.Cuts.STYLES:hairstyle.add_item(cut)
-	hairstyle.item_selected.connect(func(i):
-		d.hairstyle=A.Cuts.STYLES[i]
-		dirty=true
-		refresh_model())
-	body.add_child(hairstyle)
+	hairstyle.fit_to_longest_item=false
+	hairstyle.clip_text=true
+	hairstyle.custom_minimum_size.x=40
+	hairstyle.tooltip_text="Choose hairstyle"
+	hairstyle.item_selected.connect(choose_cut)
+	cuts.add_child(hairstyle)
 	slider(body,"height","Height scale",.96,1.04,.005)
 	label(body,"PROPORTIONS")
 	for key in A.CONTROLS:
@@ -337,9 +352,46 @@ func close():
 	preview.hide()
 	preview.viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
 
+func show_cut(i):
+	hairstyle.select(i)
+	hairstyle.text=""
+	cut_name.text=A.Cuts.STYLES[i]
+
+func choose_cut(i):
+	show_cut(i)
+	d.hairstyle=A.Cuts.STYLES[i]
+	dirty=true
+	refresh_model()
+
+func request_delete():
+	if not collection.is_anything_selected():return
+	var i=collection.get_selected_items()[0]
+	delete_path=ui.saved_paths[i]
+	delete_dialog.dialog_text="Permanently delete “%s” from the base characters?\n%s"%[ui.saved_people[i].name,delete_path.get_file()]
+	delete_dialog.popup_centered()
+
+func delete_selected():
+	var path=delete_path
+	delete_path=""
+	var i=ui.saved_paths.find(path)
+	if i<0:return
+	var current=JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not A.valid(current) or current!=ui.saved_people[i]:
+		status.text="The file changed. Check the refreshed collection before deleting."
+	elif DirAccess.remove_absolute(path)!=OK:
+		status.text="Could not delete "+path.get_file()
+		return
+	else:
+		if path==last_saved:last_saved=""
+		status.text="Deleted "+ui.saved_people[i].name+". The current preview is still available."
+	ui.reload_people()
+	relist()
+	if collection.item_count:collection.select(mini(i,collection.item_count-1))
+
 func relist():
 	collection.clear()
 	for person in ui.saved_people:collection.add_item(person.name)
+	delete_button.disabled=collection.item_count==0
 	if collection.item_count:collection.select(0)
 
 func use_selected():
@@ -367,7 +419,7 @@ func load_design(data):
 	skin_color.color=Color(d.skin)
 	hair_color.color=Color(d.hair)
 	family.select(int(d.model=="leo"))
-	hairstyle.select(A.Cuts.STYLES.find(d.hairstyle))
+	show_cut(A.Cuts.STYLES.find(d.hairstyle))
 	for key in inputs:
 		if key in d:
 			inputs[key][0].set_value_no_signal(d[key])
@@ -407,8 +459,8 @@ func save():
 	dirty=false
 	ui.reload_people()
 	relist()
-	for i in ui.saved_people.size():
-		if ui.saved_people[i].name==copy.name:collection.select(i)
+	var index=ui.saved_paths.find(path)
+	if index>=0:collection.select(index)
 	collection.ensure_current_is_visible()
 	status.text="Saved "+copy.name+"   ·   Use in Studio to preview animations."
 

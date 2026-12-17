@@ -86,14 +86,16 @@ static func valid(d):
 		if t.size<.02 or t.size>.25 or abs(t.angle)>180 or t.opacity<0 or t.opacity>1:return false
 	return true
 
-static func collection(base):
+static func collection(base,paths=null):
 	var out=[]
 	var folder=base.path_join("characters/collection")
 	if DirAccess.dir_exists_absolute(folder):
 		for file in DirAccess.get_files_at(folder):
 			if not file.ends_with(".json"):continue
 			var d=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
-			if valid(d):out.append(d)
+			if valid(d):
+				out.append(d)
+				if paths!=null:paths.append(folder.path_join(file))
 			else:push_warning("Skipping invalid base character "+file)
 	return out
 
@@ -173,7 +175,18 @@ static func shape(p,d):
 	# Separate front and back volumes taper to zero at the side seams.
 	var center=1.-smoothstep(.135,.19,x)
 	p.z+=.052*d.chest*center*smoothstep(.014,.11,z)*band(y,1.326,.139)
-	p.z-=.056*d.butt*center*smoothstep(.01,.109,-z)*band(y,.933,.137)
+	if z<-.025 and x<.185 and y>.76 and y<1.11:
+		# Broad paired gluteal volumes flow from the sacrum into the thighs.
+		# Separate the two lobes even at the low end of the size control.
+		var back=smoothstep(.025,.097,-z)*(1.-smoothstep(.13,.185,x))
+		var lobe=band(x,.066,.109)
+		var fullness=band(y,.926,.104 if y<.926 else .178)
+		var crease=band(x,0.,.026+.022*smoothstep(.89,1.015,y))*band(y,.913,.132)
+		var fold=band(y,.839+.018*smoothstep(.082,.155,x),.036)*band(x,.073,.094)
+		var depth=(.016+.029*d.butt)*fullness*(.50+.50*lobe)
+		depth+=.009*band(y,.982,.12)*band(x,.044,.113)
+		depth-=(.028+.009*d.butt)*crease+(.004+.002*d.butt)*fold
+		p.z-=back*depth
 	# Extend the forefoot along +Z. Leave heel, ankle, width and sole intact.
 	if y<.15:
 		p.z+=d.feet*.035*smoothstep(.04,.195,z)*(1.-smoothstep(.09,.15,y))
@@ -184,6 +197,28 @@ static func shape(p,d):
 		p.z+=(z-.036)*hand
 		p.y+=(y-.89)*hand
 	return p
+
+# Rebuild the rear surface lighting from the deformed triangles. Blend
+# into the authored normals at the edges of the edited area.
+static func hip_normals(points,normals,ids,scale_m):
+	var sums=PackedVector3Array()
+	sums.resize(points.size())
+	for k in range(0,ids.size(),3):
+		var a=ids[k]
+		var p=points[a]/scale_m
+		if p.y<.64 or p.y>1.26 or p.z>.08 or absf(p.x)>.25:continue
+		var b=ids[k+1]
+		var c=ids[k+2]
+		var n=(points[c]-points[a]).cross(points[b]-points[a])
+		sums[a]+=n
+		sums[b]+=n
+		sums[c]+=n
+	for j in points.size():
+		if sums[j]==Vector3.ZERO:continue
+		var p=points[j]/scale_m
+		var blend=smoothstep(.004,.072,-p.z)*smoothstep(.72,.83,p.y)*(1.-smoothstep(1.045,1.145,p.y))
+		if blend>0:normals[j]=normals[j].lerp(sums[j].normalized(),blend).normalized()
+	return normals
 
 static func deform(src,d,scale_m,level):
 	var mesh=ArrayMesh.new()
@@ -217,6 +252,7 @@ static func deform(src,d,scale_m,level):
 				var n=normals[j]
 				colors[j].g=smoothstep(-.32,.32,absf(n.x)-absf(n.z))
 			points[j]=shape(p,d)*scale_m*d.height
+		if not face:arrays[Mesh.ARRAY_NORMAL]=hip_normals(points,normals,arrays[Mesh.ARRAY_INDEX],scale_m*d.height)
 		arrays[Mesh.ARRAY_VERTEX]=points
 		arrays[Mesh.ARRAY_TEX_UV]=uv
 		arrays[Mesh.ARRAY_TEX_UV2]=xy
