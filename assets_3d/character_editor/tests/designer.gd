@@ -9,6 +9,47 @@ func expect(ok,what):
 
 func _initialize():call_deferred("run")
 
+# Check actual skinned vertices on the two frames, including the decimated LOD.
+func check_proportions(p,model):
+	var neutral=A.preset(model)
+	var controls=["build","waist","hips"]
+	for level in p.templates:
+		var src=p.templates[level].surface_get_arrays(0)
+		var points=src[Mesh.ARRAY_VERTEX]
+		var max_shift=0.
+		var arm_count=0
+		var foot_count=0
+		var low=neutral.duplicate()
+		var high=neutral.duplicate()
+		low.feet=-1.
+		high.feet=1.
+		var edits=[]
+		for key in controls:
+			for amount in [-1.,A.maximum(key)]:
+				var d=neutral.duplicate()
+				d[key]=amount
+				edits.append(d)
+		var span=0.
+		var width_change=0.
+		var heel_shift=0.
+		for point in points:
+			var v=point/p.original_scale
+			if v.y>=.69 and v.y<=1.16 and absf(v.x)>.20:
+				arm_count+=1
+				for d in edits:max_shift=maxf(max_shift,A.shape(v,d).distance_to(v))
+			if v.y<.16:
+				foot_count+=1
+				var delta=A.shape(v,high)-A.shape(v,low)
+				width_change=maxf(width_change,Vector2(delta.x,delta.y).length())
+				if v.z<=.04:heel_shift=maxf(heel_shift,delta.length())
+				span=maxf(span,delta.z)
+		var note=model+" "+level
+		expect(arm_count>0 and max_shift<.000001,"Stable hands and forearms "+note)
+		expect(foot_count>0 and width_change<.000001 and heel_shift<.000001,"Foot width, height and heel fixed "+note)
+		expect(is_equal_approx(span,.07),"Toe reach "+note)
+		var mat=p.detail_meshes[level].surface_get_material(0)
+		expect(mat.get_shader_parameter("strands")==A.BodyHair.sheet(),"One shared hair tile "+note)
+
 func run():
 	var ui=load("res://studio.tscn").instantiate()
 	root.add_child(ui)
@@ -33,6 +74,7 @@ func run():
 	var p=w.preview
 	for model in ["mara","leo"]:
 		w.load_design(A.preset(model))
+		check_proportions(p,model)
 		var initial=p.rig.get_bone_global_rest(1).origin.y
 		w.inputs.height[0].value=1.04
 		w.inputs.build[0].value=.77

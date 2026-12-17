@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared by Studio and the runtime. Recipes have no model paths or executable fields.
 const PNG=preload("res://tattoo_png.gd")
 const SKIN=preload("res://skin.gdshader")
+const BodyHair=preload("res://body_hair.gd")
 const Cuts=preload("res://hairstyles.gd")
 const SKINS=["f7dbce","f6dbc2","f3ceb3","e6b28c","cc906a","b97a54","975b40","75452f","543328","412721"]
 const HAIR=["241c1a","513329","885739","a84e30","cc9e59","e7ce96","88817d","ded8cc"]
@@ -152,15 +153,18 @@ static func shape(p,d):
 	var build=d.build
 	var strength=d.muscle
 	var shoulder=band(y,1.42,.18)
-	var arm=smoothstep(.168,.23,x)*smoothstep(.92,1.04,y)
-	var leg=(1.-smoothstep(.76,.985,y))*(1.-smoothstep(.19,.238,x))
+	# On both adult templates the neutral hip ends before 184 mm and
+	# the inner forearm starts beyond 218 mm. Keep this gap down to
+	# the fingertips, blending into the shoulder only above the elbow.
+	var arm=lerpf(smoothstep(.185,.215,x),smoothstep(.168,.23,x),smoothstep(1.16,1.3,y))
+	var leg=(1.-smoothstep(.76,.985,y))*(1.-arm)
 	var flesh=build*.12+strength*.08
 	var thigh=band(y,.72,.28)
 	var calf=band(y,.34,.19)
 	var waist=band(y,1.119,.224)
 	var pelvis=band(y,.949,.19)
 	var torso=(1.-arm)*(1.-leg)
-	var bicep=band(y,1.294,.19)
+	var bicep=band(y,1.294,.19)*smoothstep(1.16,1.25,y)
 	var change=torso*(waist*(d.waist*.16+build*.2)+pelvis*(d.hips*.105+build*.1)+shoulder*(d.shoulders*.085+strength*.06+build*.055))
 	var limb=arm*bicep*(flesh+strength*.12)+leg*(thigh+calf*.6)*flesh
 	var axis=.10 if y<1. else (.188 if d.model=="mara" else .212)+(1.44-y)*.23
@@ -170,12 +174,9 @@ static func shape(p,d):
 	var center=1.-smoothstep(.135,.19,x)
 	p.z+=.052*d.chest*center*smoothstep(.014,.11,z)*band(y,1.326,.139)
 	p.z-=.056*d.butt*center*smoothstep(.01,.109,-z)*band(y,.933,.137)
-	# Keep the wrist and ankle fixed, and the sole on the floor.
-	if y<.16:
-		var shoe=d.feet*.15*(1.-smoothstep(.058,.16,y))
-		p.x+=(p.x-signf(p.x)*.103)*shoe
-		p.z+=z*shoe
-		p.y+=y*shoe*.45
+	# Extend the forefoot along +Z. Leave heel, ankle, width and sole intact.
+	if y<.15:
+		p.z+=d.feet*.035*smoothstep(.04,.195,z)*(1.-smoothstep(.09,.15,y))
 	elif y<.94 and x>.215:
 		var hand=d.hands*.14*(1.-smoothstep(.825,.94,y))
 		var wrist=.302 if d.model=="mara" else .326
@@ -192,6 +193,7 @@ static func deform(src,d,scale_m,level):
 	for i in src.get_surface_count():
 		var arrays=src.surface_get_arrays(i)
 		var points=arrays[Mesh.ARRAY_VERTEX]
+		var normals=arrays[Mesh.ARRAY_NORMAL]
 		var xy=PackedVector2Array()
 		xy.resize(points.size())
 		var face=src.surface_get_material(i).resource_name.begins_with("Portrait")
@@ -210,6 +212,10 @@ static func deform(src,d,scale_m,level):
 				var tone=c.r/red
 				if p.y>1.55 and tone<.48:tone=-c.r/dark
 				uv[j]=Vector2(p.z,tone)
+				# Blend front and side projections with the resting normal.
+				# Animated normals would make fine hair slide during movement.
+				var n=normals[j]
+				colors[j].g=smoothstep(-.32,.32,absf(n.x)-absf(n.z))
 			points[j]=shape(p,d)*scale_m*d.height
 		arrays[Mesh.ARRAY_VERTEX]=points
 		arrays[Mesh.ARRAY_TEX_UV]=uv
@@ -222,6 +228,7 @@ static func deform(src,d,scale_m,level):
 		mat.set_shader_parameter("face",face)
 		mat.set_shader_parameter("base",base)
 		mat.set_shader_parameter("flash",sheet())
+		if not face:mat.set_shader_parameter("strands",BodyHair.sheet())
 		if face:mat.set_shader_parameter("portrait",src.surface_get_material(i).albedo_texture)
 		tint(mat,d)
 		mesh.surface_set_material(i,mat)
