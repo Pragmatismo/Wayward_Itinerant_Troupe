@@ -1,0 +1,53 @@
+extends Node
+## Mount trusted repository scripts at their normal res:// paths. No generated
+## copies in the checkout and no editor UI dependencies in the running scene.
+var base:=ProjectSettings.globalize_path("res://").path_join("../../assets_3d").simplify_path()
+var game
+var pack_path:="user://runtime-%s.zip"%OS.get_process_id()
+
+func _exit_tree():
+	if FileAccess.file_exists(pack_path):DirAccess.remove_absolute(pack_path)
+
+func pack(zip,dir,files,prefix:=""):
+	for file in files:
+		if file.get_extension() not in ["gd","tscn","gdshader"]:continue
+		var path=base.path_join(dir).path_join(file)
+		var data=FileAccess.get_file_as_bytes(path)
+		if data.is_empty():
+			push_error("Missing "+path)
+			return false
+		zip.start_file(prefix+file)
+		zip.write_file(data)
+		zip.close_file()
+	return true
+
+func mount_runtime():
+	var zip:=ZIPPacker.new()
+	if zip.open(pack_path)!=OK:return false
+	var map_files=["preview.gd","catalog.gd","photos.gd","plan.gd","wall_system.gd","kit_mesh.gd","landscape.gd","floor_cut.gd","floor_mesh.gd","paint.gd","water.gdshader","basin.gdshader","marble.gdshader"]
+	var actor_files=["interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","drape.gdshader"]
+	var ok=pack(zip,"map_editor",map_files) and pack(zip,"map_editor/wall_kit",DirAccess.get_files_at(base+"/map_editor/wall_kit"),"wall_kit/") and pack(zip,"character_editor",actor_files) and pack(zip,"runtime",DirAccess.get_files_at(base+"/runtime"),"runtime/")
+	zip.close()
+	var loaded=ok and ProjectSettings.load_resource_pack(pack_path)
+	return loaded
+
+func _ready():
+	if not FileAccess.file_exists("res://runtime/sandbox.gd") and not mount_runtime():
+		push_error("Sunward needs the shared assets_3d folder.")
+		get_tree().quit(1)
+		return
+	var script=load("res://runtime/sandbox.gd")
+	if not script or not script.can_instantiate():
+		get_tree().quit(1)
+		return
+	game=script.new()
+	add_child(game)
+	game.start(base,JSON.parse_string(FileAccess.get_file_as_string("res://game.json")))
+	if not game.player:
+		push_error("Could not start Sunward. Check game.json and the map files.")
+		get_tree().quit(1)
+		return
+	if "--check" in OS.get_cmdline_user_args():
+		var checks=load("res://check.gd").new()
+		add_child(checks)
+		checks.run(game)

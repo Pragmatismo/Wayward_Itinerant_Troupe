@@ -1,0 +1,440 @@
+extends Node3D
+const World=preload("res://runtime/world.gd")
+const Graph=preload("res://interactions.gd")
+const Props=preload("res://prop_library.gd")
+const Motion=preload("res://motion.gd")
+var base
+var config
+var world
+var map_id
+var memory={}
+var clips={}
+
+func start(folder,cfg):
+	base=folder
+	config=cfg
+	World.Cat.scan(base+"/library")
+	for id in World.Cat.entries:
+		var kit=World.Cat.entries[id]
+		if kit.has("variants"):
+			if kit.category.begins_with("props/"):Props.assets[id]=kit
+			else:Graph.objects[id]=kit
+	Graph.root=base+"/animations"
+	add_child(cam)
+	add_child(path_lines)
+	travel(cfg.start)
+	if not world:return
+	for person in config.cast:spawn_actor(person,Vector2(spawn_point.x,spawn_point.z)+Vector2.RIGHT*people.size())
+	possess(people[0])
+	set_view(1)
+	ui=preload("res://runtime/hud.gd").new()
+	add_child(ui)
+	ui.setup(self)
+
+func clip(styles,section,id):
+	var path=Graph.resolve(styles,section,id)
+	if not path:return {}
+	if not clips.has(path):
+		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+		var error=Graph.validate(data) if section=="object" else Motion.validate(data)
+		if error:push_warning(path+" "+error)
+		clips[path]=data if not error else {}
+	return clips[path]
+
+signal cue(event)
+const Pawn=preload("res://runtime/pawn.gd")
+const Session=preload("res://runtime/session.gd")
+const VIEWS=["","Isometric","Third person","First person","Point & click","Free camera"]
+var cam=Camera3D.new()
+var spawn_point
+var people=[]
+var player
+var chosen
+var sessions=[]
+var ui
+var message=""
+var timer=0.
+var speed=1.
+var mode=1
+var yaw=.65
+var pitch=-.65
+var zoom=15.
+var free_at=Vector3.ZERO
+var cut=true
+var labels=true
+var debug_paths=false
+var queued_click=null
+var placing=null
+var active_objects=[]
+var animation_ids={}
+var path_lines=MeshInstance3D.new()
+var debug_timer=0.
+
+func changed():
+	if ui:ui.dirty=true
+
+func note(msg):
+	message=msg
+	timer=3.
+
+func local_cast():
+	return people.filter(func(p):return p.floor_id==map_id)
+
+func travel(id,lift:=false):
+	var info=config.maps[id]
+	var doc=World.read_map("res://"+info.file)
+	if not doc:
+		note("Invalid map · "+info.file)
+		return false
+	for session in sessions.duplicate():session.finish()
+	if ui:ui.close()
+	placing=null
+	queued_click=null
+	if world:world.free()
+	var same=id==map_id
+	map_id=id
+	world=World.new()
+	add_child(world)
+	if not memory.has(id):memory[id]={"states":{},"removed":{},"drops":{},"doors":{}}
+	var at=Vector2(info.spawn[0],info.spawn[1])
+	world.load_plan(doc,memory[id],at)
+	cam.environment=world.env
+	cam.current=true
+	if lift:at=world.portals.get(config.lift,at)
+	spawn_point=world.ground(world.routes.safe(at))+Vector3.UP*.06
+	active_objects.clear()
+	animation_ids.clear()
+	for style in DirAccess.get_directories_at(Graph.root):
+		var path=Graph.root.path_join(style+"/object")
+		if not DirAccess.dir_exists_absolute(path):continue
+		for file in DirAccess.get_files_at(path):
+			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
+	for o in world.objects.values():
+		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:active_objects.append(o)
+	for p in people:
+		p.halt()
+		if p==player:
+			p.floor_id=id
+			p.action={}
+			if not same or lift:
+				p.patrol.clear()
+				p.direct("Stay")
+				p.position=spawn_point
+		elif p.orders=="Follow":p.direct("Stay")
+		p.visible=p.floor_id==id
+		p.collision_layer=2 if p.visible else 0
+	chosen=null
+	free_at=spawn_point
+	changed()
+	return true
+
+func arrange(setup):
+	if map_id!=setup.map and not travel(setup.map):return
+	var cast=[player]
+	for p in local_cast():
+		if p!=player:cast.append(p)
+	for i in setup.people.size():
+		var seat=setup.people[i]
+		var at=Vector2(seat.at[0],seat.at[1])
+		if i>=cast.size():
+			cast.append(spawn_actor(config.cast[i%config.cast.size()],at))
+		var p=cast[i]
+		p.role=seat.role
+		p.label.text=p.identity.name+" · "+p.role
+		p.direct("Stay")
+		jump_to(at,p)
+		p.rotation.y=deg_to_rad(seat.yaw)
+		if seat.has("prop") and not p.stock().has(seat.prop):p.receive(seat.prop)
+	chosen=cast[1] if cast.size()>1 else null
+	set_view(1)
+	zoom=7.
+	ui.close()
+	note("I   Give a prop     ·     Tab   Swap roles     ·     U   Use held item")
+
+func spawn_actor(person,at):
+	var p=Pawn.new()
+	add_child(p)
+	p.floor_id=map_id
+	p.position=world.ground(world.routes.safe(at))+Vector3.UP*.06
+	if not p.setup(self,person.duplicate()):
+		p.queue_free()
+		return
+	people.append(p)
+	chosen=p
+	changed()
+	return p
+
+func possess(p):
+	if not p or p.floor_id!=map_id:return
+	var old=player
+	if old:
+		old.body.body_mesh.show()
+		if not old.job:old.halt()
+	player=p
+	if not p.job:p.halt()
+	chosen=old if old!=p and old and old.visible else null
+	free_at=p.position
+	if mode in [2,3]:yaw=p.rotation.y+PI
+	if ui and ui.page in ["near","lift","actions"]:ui.close()
+	note("Controlling "+p.identity.name)
+	changed()
+
+func graph_for(p,o):
+	var data=clip(p.styles,"object",o.f.model)
+	if not data or not data.variants.get(o.f.variant,{}).get("enabled",true):return {}
+	return data
+
+func interact(p,o,point:=""):
+	if p.job or p.action:return false
+	var data=graph_for(p,o)
+	if not data:
+		note("No interaction for this variant")
+		return false
+	var available=data.slots.keys()
+	for s in sessions:
+		if s.obj.node!=o.node:continue
+		if data.occupancy=="exclusive" or s.doc.occupancy=="exclusive" or data.occupancy=="multiple":
+			available.clear()
+		else:available.erase(s.slot)
+	if not available or (point and not available.has(point)):
+		note("Already in use")
+		return false
+	if not point:
+		var dist=INF
+		for id in available:
+			var d=p.position.distance_to(Session.anchor(o,data,id,data.roles[0]).origin)
+			if d<dist:
+				dist=d
+				point=id
+	var cast=[p]
+	var extras=local_cast().filter(func(a):return a!=p and not a.job and not a.action)
+	extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
+	if chosen in extras:
+		extras.erase(chosen)
+		extras.push_front(chosen)
+	for i in range(1,data.roles.size()):
+		if not extras:
+			note("Need another free participant")
+			return false
+		cast.append(extras.pop_front())
+	var session=Session.new()
+	add_child(session)
+	if not session.setup(self,o,data,point,cast):return false
+	sessions.append(session)
+	changed()
+	return true
+
+func close_by():
+	var out=[]
+	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
+		out.append(["Take lift","lift",null])
+	var door=world.nearest_door(player.here)
+	if door:out.append(["Close door" if door.open else "Open door","door",door])
+	for o in active_objects:
+		if o.at.distance_to(player.here)<2.65 and graph_for(player,o):
+			out.append([o.f.name,"object",o])
+	for o in world.objects.values():
+		if o.prop and o.node.position.distance_to(player.position+Vector3.UP*.8)<1.85:
+			out.append(["Pick up "+o.f.name,"prop",o])
+	return out
+
+func pickup(o):
+	if not world.objects.has(o.f.id) or not o.prop or player.job:return
+	if o.at.distance_to(player.here)>1.85:
+		note("Move closer to pick up")
+		return
+	player.receive(o.f.model,o.f.variant,o.f.state)
+	world.remove_prop(o)
+	note("Picked up "+o.f.name)
+	changed()
+
+func drop():
+	var h=player.held
+	if not h or player.job or player.action:return
+	var pos=player.position+player.basis.z*.65
+	world.drop(h,world.ground(Vector2(pos.x,pos.z)))
+	player.remove_held()
+	changed()
+
+func set_view(i):
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	mode=i
+	pitch=-.66 if mode in [1,4] else (-.16 if mode==3 else -.36)
+	if mode in [2,3]:yaw=player.rotation.y+PI
+	if mode==5:free_at=player.position
+	cam.projection=Camera3D.PROJECTION_ORTHOGONAL if i in [1,4] else Camera3D.PROJECTION_PERSPECTIVE
+	cam.near=.045
+	cam.far=350.
+	update_camera()
+	changed()
+
+func update_camera():
+	var eyes=player.body.rig.to_global(Pawn.Attach.joint(player.body.rig,"head").origin+Vector3.UP*.085)
+	var focus=player.position+Vector3.UP
+	if player.job or player.action:focus=eyes.lerp(player.position,.35)
+	if mode==5:focus=free_at
+	if mode==3 and (player.job or player.action):yaw=player.rotation.y+PI
+	cam.rotation=Vector3(pitch,yaw,0)
+	cam.size=zoom
+	var length=40. if mode in [1,4] else (zoom*.28 if mode==2 else zoom)
+	cam.position=eyes if mode==3 else focus+cam.basis.z*length
+	player.body.body_mesh.visible=mode!=3
+	world.cutaway(cam.position,focus,cut and mode in [1,2,4])
+
+func _physics_process(dt):
+	if not player:return
+	var keyboard=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).normalized()
+	var move=keyboard.rotated(-yaw)
+	if mode==5:
+		free_at+=Vector3(move.x,int(Input.is_key_pressed(KEY_R))-int(Input.is_key_pressed(KEY_F)),move.y)*dt*zoom
+	if queued_click:
+		click(queued_click)
+		queued_click=null
+	var ticks=ceili(speed)
+	for i in ticks:
+		var step_time=dt*speed/ticks
+		world.tick(step_time)
+		for p in local_cast():
+			var steer=p==player and mode in [1,2,3]
+			p.advance(step_time,move if steer else Vector2.ZERO,Input.is_key_pressed(KEY_SHIFT),yaw+PI if steer and mode==3 else null)
+		for s in sessions.duplicate():s.tick(step_time)
+	for p in local_cast():
+		p.label.visible=labels and p!=player
+		p.label.modulate=Color("ffd78c") if p==chosen else Color.WHITE
+	update_camera()
+	timer-=dt
+	debug_timer-=dt
+	if debug_paths and debug_timer<=0:
+		debug_timer=.16
+		draw_paths()
+
+func draw_paths():
+	var mesh=ImmediateMesh.new()
+	var mat=StandardMaterial3D.new()
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.no_depth_test=true
+	mat.vertex_color_use_as_albedo=true
+	for p in local_cast():
+		if not p.moving():continue
+		mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,mat)
+		mesh.surface_set_color(Color("ffcc66") if p==player else Color("49ffbc"))
+		mesh.surface_add_vertex(p.position+Vector3.UP*.06)
+		for i in range(p.step,p.path.size()):
+			mesh.surface_add_vertex(world.ground(p.path[i])+Vector3.UP*.06)
+		mesh.surface_end()
+	path_lines.mesh=mesh
+
+func jump_to(at,p=null):
+	if not p:p=player
+	if p.job:p.job.finish()
+	p.action={}
+	p.halt()
+	p.position=world.ground(world.routes.safe(at))+Vector3.UP*.06
+	if p==player:free_at=p.position
+	changed()
+
+func click(request):
+	var pos=request.pos
+	var origin=cam.project_ray_origin(pos)
+	var dir=cam.project_ray_normal(pos)
+	var space=get_world_3d().direct_space_state
+	var ray=PhysicsRayQueryParameters3D.create(origin,origin+dir*350,15)
+	var exclude=[player.get_rid()]
+	if request.right and chosen:exclude.append(chosen.get_rid())
+	for mesh in world.hidden:exclude.append(world.walls.find_key(mesh).get_rid())
+	ray.exclude=exclude
+	var hit=space.intersect_ray(ray)
+	if not hit:return
+	var obj=hit.collider
+	var to=Vector2(hit.position.x,hit.position.z)
+	if placing:
+		var person=placing.duplicate()
+		person.name+=" "+str(people.size()+1)
+		spawn_actor(person,to)
+		placing=null
+		return
+	if request.ctrl:
+		jump_to(to)
+		return
+	if not request.right and obj in people:
+		chosen=obj
+		if request.twice:possess(obj)
+		else:note(obj.identity.name+" selected · T to control · right-click to send")
+		changed()
+		return
+	var actor=chosen if request.right and chosen else player
+	if actor.job or actor.action:return
+	if obj.has_meta("item"):
+		var o=world.objects[obj.get_meta("item")]
+		if o in active_objects and graph_for(actor,o):
+			interact(actor,o)
+			return
+		if o.prop and actor==player and player.here.distance_to(o.at)<1.85:
+			pickup(o)
+			return
+	if obj.has_meta("door_frame"):
+		for d in world.doors:
+			if d.frame==obj.get_meta("door_frame") and actor.here.distance_to(to)<2:
+				world.toggle(d,not d.open)
+				return
+	if request.right and chosen:
+		actor.direct("Stay")
+	elif mode!=4:return
+	if not actor.go(to):note("No walking route")
+
+func reload_all():
+	clips.clear()
+	if travel(map_id):
+		for p in people:p.refresh()
+		note("Map and animation files reloaded")
+
+func _unhandled_input(e):
+	if not player or not ui:return
+	if e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
+				ui.close()
+				set_view(e.keycode-KEY_0)
+			KEY_F2:ui.toggle("tools")
+			KEY_F5:reload_all()
+			KEY_TAB:
+				var cast=local_cast()
+				if cast.size()>1:possess(cast[(cast.find(player)+1)%cast.size()])
+			KEY_T:
+				if chosen:possess(chosen)
+			KEY_SPACE:
+				var d=world.nearest_door(player.here)
+				if d:world.toggle(d,not d.open)
+			KEY_E:
+				if player.job:ui.toggle("actions")
+				else:ui.toggle("near")
+			KEY_I:ui.toggle("bag")
+			KEY_U:player.use()
+			KEY_G:drop()
+			KEY_ESCAPE:
+				if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+				elif placing:placing=null
+				elif ui.page:ui.close()
+				elif player.job:player.job.cancel()
+				else:
+					player.halt()
+					player.action={}
+					chosen=null
+			KEY_M:
+				if mode in [2,3,5]:
+					ui.close()
+					Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+			KEY_P:speed=1. if not speed else 0.
+			KEY_Q:yaw+=PI/4
+			KEY_C:yaw-=PI/4
+		return
+	if e is InputEventMouseMotion and (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.mouse_mode==Input.MOUSE_MODE_CAPTURED):
+		yaw-=e.relative.x*.006
+		pitch=clampf(pitch-e.relative.y*.005,-1.51,.95 if mode==3 else -.06)
+		ui.drag+=e.relative.length()
+	elif e is InputEventMouseButton:
+		if e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			zoom=clampf(zoom*(.89 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1.12),3.,48.)
+		elif e.button_index==MOUSE_BUTTON_RIGHT and e.pressed:ui.drag=0
+		elif (e.button_index==MOUSE_BUTTON_LEFT and e.pressed) or (e.button_index==MOUSE_BUTTON_RIGHT and not e.pressed and ui.drag<4 and chosen):
+			queued_click={"pos":e.position,"right":e.button_index==MOUSE_BUTTON_RIGHT,"twice":e.double_click,"ctrl":e.ctrl_pressed}

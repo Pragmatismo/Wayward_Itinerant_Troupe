@@ -1,0 +1,18 @@
+# Shared Wayward runtime
+
+The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its launcher, project settings and main scene in a sibling game folder. Replace game.json and supply your own map files and game-specific tests. This development layout expects a trusted full checkout. The launcher mounts repository scripts and shaders in a temporary, process-specific Godot resource pack under user storage. It keeps the scripts' original resource paths. Library data stays on disk. A standalone exported build would need to package those dependencies separately.
+
+## Responsibilities
+
+- **sandbox.gd** loads the selected game definition, controls cameras and possession, dispatches interactions and retains changes by map and placement ID. The level editor continues to own the plan format. No scene or game rules are written into a plan.
+- **world.gd** reuses the plan renderer, terrain, materials, lighting and animated doors. It adds interactive object identities, simple collision boxes and separate ray selection for small props. Door and object changes live in memory. States share the initial blocking footprint.
+- **routes.gd** builds a 20 cm grid from painted cells and the underlying ground around objects and portals. It accounts for rotated obstacles, wall thickness, door openings and pools. A swung leaf adds a path cost so two adjacent doors need not both be open. This approximate grid suits the current maps. Large sparse maps need a different navigation strategy. No crowd avoidance or swimming routes yet.
+- **pawn.gd** owns a person's rig, animation clock, detail, held item, inventory and orders. The body uses the Character Studio loader and prop sampler. Movement drives idle, walk and run. Possession suspends autonomous orders and cancels an ordinary walk. Switching control during a shared action keeps its participants and clock.
+- **session.gd** reserves a slot, approaches it and synchronises the actors and fixture with the existing [CAJ graphs](../character_editor/interactions.md). Single slots can be used independently. Groups take the selected partner first, then the nearest available people. Inventory checks and rewards belong to the initiator. Temporary spawned props are for choreography. The cue signal exposes events to game code. Music, sound and location cues have no game-specific handlers here. State events can address a placed object by ID.
+- **hud.gd** provides the sandbox panel, inventory, commands and contextual menus. The helper setup in Sunward is data-driven so it can be replaced for another game.
+
+## Game data
+
+Use a start map key, a maps dictionary with file, name and spawn [x,z] in metres, and a cast of name, model and style records. Model IDs correspond to character definitions. Animation styles resolve by file with a default fallback. The lift key is a shared portal name. Optional setups list a target map and ordered seats with role, at [x,z], yaw in degrees and optional prop. The player occupies the first seat.
+
+All new runtime code and idle and run clips are original contributions for reuse, modification and distribution in Wayward and forks. No external assets were added.

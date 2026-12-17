@@ -1,0 +1,55 @@
+# Sunward • playable sandbox
+
+Open this folder's project.godot in Godot and press F5. Keep the checkout together with assets_3d at the repository root. From the root you can also run
+
+```sh
+godot --path minigames/Sunward
+```
+
+Tested headlessly with Godot 4.8. This is a development project that reads the live maps, library, characters and animation files. It has no separate conversion step. The project does not write to your maps.
+
+## Try the bar
+
+1. Press **F2** and choose **Bar · try a handoff**. The current character becomes the bartender. The other character stands across the counter as a guest. This setup moves two people and supplies a bottle.
+2. Press **I**, then **Give to** the guest. Close the bag and press **Tab** to become the guest. Press **U** to drink.
+3. Walk over to the jukebox and press **E**. Compare Mara's choices with Leo's greaser style. Leave the interaction before trying the other person.
+4. Open **F2 → People** to add someone or place a character with a click. Set them to wander, follow you or patrol. To make a patrol, walk to each destination and press **+ Stop here** on that person's row. Add at least two, then choose **Patrol**.
+5. In **F2 → Places**, jump to the massage couch. Select a partner under People and interact with the couch. You can switch roles with Tab mid-animation.
+
+## Controls
+
+| Key | What it does |
+| --- | --- |
+| 1 | Isometric, camera-relative WASD |
+| 2 | Third person, camera-relative WASD |
+| 3 | First person, WASD with strafing |
+| 4 | Point and click. Click ground to route the player or an interactive object to approach it. |
+| 5 | Free camera. WASD pans, R and F change height. |
+| Shift | Run during direct movement |
+| Right drag, wheel | Look around, zoom |
+| M | Lock or release the mouse in perspective modes |
+| Q, C | Turn the view by 45 degrees |
+| Click person | Select an NPC. Right-click ground to send them or an interactive item to start their approach. |
+| Double-click person, T, Tab | Take control, switch to selection, cycle local cast |
+| E | Nearby options, lift menu, or reopen current interaction |
+| Space | Open or close the nearest door |
+| I, U, G | Bag, use held prop, drop |
+| Esc | Release mouse, close panel or cancel movement or interaction. A second cancellation during an exit snaps back. |
+| F2 | People, places, props, camera, time controls, labels, paths and wall cutaway |
+| Ctrl-click | Jump controlled character to nearby walkable ground |
+| P | Pause or resume simulation |
+| F5 in game | Reread current plan and animation clips. Also available in F2. |
+
+**Travel.** Walk into the main lift and press E. Both plans use the mainlift point. Other people remain on their own floor. Only the active floor runs. Returning restores doors, object state and loose props. Reloading keeps session changes and stops active interactions. Restart to reset everything.
+
+**Scope.** Roles are staging labels. Orders, service rules, money, clothing, save games and off-floor simulation are future game features. Characters can overlap each other and can get stuck in crowded or tightly furnished spaces. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
+
+## Check the current hotel
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check
+```
+
+The integration checks use the two supplied layouts, real door positions, the current wardrobe and bar content, and the default and greaser animations. They cover path planning to interaction slots, selected physical walks, role switching, prop transfers, multi-person actions, lift travel, state persistence and reload. Layout changes may require updating test coordinates.
+
+Game-specific choices live in [game.json](game.json). See the [shared runtime](../../assets_3d/runtime/README.md) for the implementation and limits.

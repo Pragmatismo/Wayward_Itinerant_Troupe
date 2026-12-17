@@ -1,0 +1,219 @@
+extends CharacterBody3D
+const Attach=preload("res://attachments.gd")
+const Props=preload("res://prop_library.gd")
+const Plan=preload("res://plan.gd")
+# Reuse the studio's body loader and pose/attachment code without its preview UI.
+class Body extends "res://stage.gd":
+	func _ready():
+		viewport.free()
+		camera.free()
+		add_child(overlay)
+		hide()
+
+var body=Body.new()
+var game
+var identity
+var floor_id
+var role=""
+var styles=[]
+var job
+var orders="Stay"
+var target
+var patrol=[]
+var stop=0
+var wait=0.
+var stuck=0.
+var path=PackedVector2Array()
+var step=0
+var bag=[]
+var held={}
+var hand=MeshInstance3D.new()
+var action={}
+var clock=0.
+var gait=""
+var motions={}
+var label=Label3D.new()
+var here:Vector2:
+	get:return Vector2(position.x,position.z)
+
+func setup(owner_game,person):
+	game=owner_game
+	identity=person
+	styles=[person.style]
+	add_child(body)
+	add_child(body.origin)
+	body.camera=game.cam
+	var err=body.load_body(game.base+"/characters/"+person.model+".json")
+	if err:
+		push_error(err)
+		return false
+	body.origin.add_child(hand)
+	label.text=identity.name
+	label.position.y=2
+	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size=.0028
+	label.font_size=42
+	add_child(label)
+	collision_layer=2
+	collision_mask=5
+	floor_snap_length=.22
+	var col=CollisionShape3D.new()
+	col.shape=CapsuleShape3D.new()
+	col.shape.radius=.19
+	col.shape.height=1.76*body.spec.scale
+	col.position.y=col.shape.height*.5+.005
+	add_child(col)
+	refresh()
+	animate(0.,0.)
+	return true
+
+func refresh():
+	for key in ["idle","walk","run"]:motions[key]=game.clip(styles,"basic",key)
+
+func stock():
+	var items={}
+	for p in bag:items[p.asset]=items.get(p.asset,0)+1
+	return items
+
+func receive(id,variant:="",state:=""):
+	if not Props.assets.has(id):return
+	var kit=Props.assets[id]
+	if not variant:variant=kit.variants.keys()[0]
+	if not state:state=kit.variants[variant].keys()[0]
+	var item=Attach.create([kit.title,id,variant,state])
+	bag.append(item)
+	equip(item)
+
+func equip(p):
+	held=p
+	hand.mesh=Props.mesh(p) if p else null
+
+func remove_held():
+	for i in bag.size():
+		if is_same(bag[i],held):
+			bag.remove_at(i)
+			equip({})
+			return true
+	return false
+
+func take(id):
+	for p in bag:
+		if p.asset==id:
+			bag.erase(p)
+			if is_same(held,p):equip({})
+			return true
+	return false
+
+func use():
+	if job or action or not held:return
+	var clip=game.clip(styles,"prop",held.asset)
+	if not clip:
+		game.note("No action for this prop yet")
+		return
+	for p in clip.get("props",[]):
+		if p.asset==held.asset and p.variant!=held.variant:
+			game.note("Needs "+p.variant+" "+p.asset.capitalize())
+			return
+		if not stock().has(p.asset):
+			game.note("Needs "+p.asset.capitalize())
+			return
+	halt()
+	action=clip
+	clock=0.
+
+func animate(dt,speed):
+	if action:
+		clock+=dt*action.fps
+		if clock<action.frames:
+			hand.hide()
+			body.pose(action,clock)
+			return
+		action={}
+		game.changed()
+		gait=""
+	var key="run" if speed>2.3 else ("walk" if speed>.09 else "idle")
+	if key!=gait:
+		gait=key
+		clock=0.
+	var c=motions[gait]
+	if not c:return
+	var rate=1. if key=="idle" else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
+	clock=fmod(clock+dt*c.fps*rate,c.frames)
+	body.pose(c,clock)
+	hand.visible=not held.is_empty()
+	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
+
+func halt():
+	path.clear()
+	step=0
+	stuck=0.
+	velocity=Vector3.ZERO
+
+func moving():
+	return step<path.size()
+
+func go(p,radius:=1.25):
+	halt()
+	path=game.world.routes.route(here,p,radius)
+	return moving()
+
+func direct(mode,who=null):
+	halt()
+	orders=mode
+	target=who
+	wait=0.
+	stop=0
+
+func think(dt):
+	wait-=dt
+	if wait>0:return
+	if orders=="Follow" and is_instance_valid(target) and target!=self:
+		wait=.7
+		if here.distance_to(target.here)>1.55:go(target.here)
+		else:halt()
+	elif not moving():
+		wait=randf_range(.6,2.4)
+		if orders=="Wander":
+			for i in 4:
+				if go(here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2,9)):break
+		if orders=="Patrol" and patrol.size()>1:
+			go(patrol[stop%patrol.size()])
+			stop+=1
+
+func advance(dt,input,run,look):
+	if job and job.phase!="approach":return
+	if input and not job:
+		halt()
+		action={}
+	elif not action and not job and self!=game.player:
+		think(dt)
+	var v=input*(3.8 if run else 1.55)
+	if moving():
+		while moving() and here.distance_to(path[step])<.09:step+=1
+		if moving():
+			var dist=path[step]-here
+			v=dist.limit_length(1.55*dt)/dt
+			game.world.open_route(here,path,step)
+	if look!=null and not job and not action:rotation.y=look
+	elif v:rotation.y=lerp_angle(rotation.y,atan2(v.x,v.y),minf(1.,dt*14))
+	var pool=game.world.terrain.pool_at(here)
+	var vy=velocity.y-18*dt
+	if pool and pool.filled:
+		if v and Plan.inner_distance(Plan.points(pool),here)<.48 and not game.world.terrain.pool_at(here+v.normalized()*.6):
+			position.y=pool.rim+.17
+			vy=1.
+		elif position.y<pool.rim-.1:
+			v=v*.52+Vector2(pool.flow[0],pool.flow[1])
+			if pool.basin_depth>1.38 and position.y<pool.rim-1.15:
+				vy=clampf((pool.rim-1.32-position.y)*6,-1.8,3)
+	var last=here
+	velocity=Vector3(v.x,vy,v.y)
+	move_and_slide()
+	if position.y< -5 and velocity.y< -26:position=game.spawn_point
+	var speed=last.distance_to(here)/dt
+	if moving():
+		stuck=stuck+dt if speed<.1 else 0.
+		if stuck>1.5:
+			halt()
+			game.note(identity.name+" · route obstructed")
+	animate(dt,speed)
