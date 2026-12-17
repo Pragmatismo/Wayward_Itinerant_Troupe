@@ -37,7 +37,12 @@ func perform(id,steps,teleport=true):
 		return
 	var s=p.job
 	for key in steps:
-		if not expect(s.choose(key),id+" action "+key):break
+		if key=="massage":
+			expect(s.choose(key,INF),"manual indefinite loop")
+			for i in 100:await get_tree().physics_frame
+			expect(s.phase=="actions" and is_inf(s.repeat_left),"loop holds both participants")
+			g.ui.stop_loop(s)
+		elif not expect(s.choose(key),id+" action "+key):break
 		expect(await wait_until(func():return s.phase=="nodes"),"completion "+key)
 	s.cancel()
 	expect(await wait_until(func():return not p.job),id+" release")
@@ -109,6 +114,35 @@ func run(game):
 	await wait_until(func():return not second.action)
 	g.possess(first)
 	await perform("massage_couch",["mount","massage","rise"])
+	if "--crowd" in OS.get_cmdline_user_args():
+		seed(42)
+		g.add_crowd(10)
+		g.ui.show_page("people")
+		g.ui.refresh()
+		var couch=find("massage_couch")
+		var partner=g.people[2]
+		g.jump_to(couch.at+Vector2(0,-.8),second)
+		g.jump_to(couch.at+Vector2(0,.8),partner)
+		g.chosen=null
+		g.massage_duration=1800.
+		expect(g.interact(second,couch,"",true),"autonomous pair")
+		expect(await wait_until(func():return second.job and second.job.key=="massage",360),"massage starts")
+		var peak=0
+		for i in 240:
+			await get_tree().physics_frame
+			peak=maxi(peak,g.sessions.size())
+		print("Crowd ",g.people.size()," peak sessions ",peak)
+		expect(peak>1,"parallel activity")
+		expect(second.job and second.job.repeat_left>1700 and not first.job,"loop and player exclusion")
+		# Reclaim an automated participant with the mouse while keeping WASD.
+		g.chosen=second
+		g.click({"pos":g.cam.unproject_position(first.position),"ctrl":false,"right":true,"twice":false})
+		expect(not second.job and not partner.job and second.orders=="Stay" and g.player==first,"mouse takeover of pair")
+		g.set_crowd(false)
+		expect(await wait_until(func():return g.sessions.is_empty()),"release crowd")
+		print("Crowd failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	var beer=find("beer_bottle")
 	g.jump_to(beer.at)
 	g.ui.show_page("near")

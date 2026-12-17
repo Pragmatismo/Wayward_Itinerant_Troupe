@@ -17,6 +17,7 @@ var floor_id
 var role=""
 var styles=[]
 var job
+var cooldown=0.
 var orders="Stay"
 var target
 var patrol=[]

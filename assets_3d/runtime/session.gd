@@ -22,6 +22,10 @@ var leaving=false
 var queue=[]
 var elapsed=0.
 var pending=[]
+var automatic=false
+var repeat_left=0.
+var pause=0.
+var decisions=0
 var leader
 
 static func anchor(o,data,s,role):
@@ -44,7 +48,7 @@ func setup(runtime,item,data,point,cast):
 		var tr=anchor(obj,doc,slot,role)
 		var goal=Vector2(tr.origin.x,tr.origin.z)
 		if not pawn.go(goal,.85):
-			game.note("No route to "+role+" at "+item.f.name)
+			if not automatic:game.note("No route to "+role+" at "+item.f.name)
 			finish()
 			return false
 		pawn.job=self
@@ -71,7 +75,7 @@ func begin(kind,id):
 	for role in actors:tracks[role]=Graph.clip(doc,phase,key,role,variant)
 	ensemble.model(beat.get("model_state",obj.f.state))
 	sample()
-	game.changed()
+	if not automatic or game.player in actors.values():game.changed()
 
 func options():
 	var out={}
@@ -81,9 +85,17 @@ func options():
 			if edge.from==key:out[id]=[edge.label,Graph.blocked(edge,obj.f.state,leader.stock(),false)]
 	return out
 
-func choose(id):
+func repeatable(id):
+	var a=Graph.beat(doc,"actions",id,variant)
+	if a.from!=a.to or a.has("result"):return false
+	for field in ["consumes","gives","events"]:
+		if a.get(field,[]):return false
+	return true
+
+func choose(id,duration:=0.):
 	var actions=options()
 	if not actions.has(id) or actions[id][1]:return false
+	repeat_left=duration if repeatable(id) else 0.
 	begin("actions",id)
 	return true
 
@@ -92,6 +104,7 @@ func cancel():
 		finish()
 		return
 	leaving=true
+	repeat_left=0.
 	if phase=="actions":
 		pending.clear()
 		ensemble.clear(ensemble.spawned)
@@ -139,7 +152,7 @@ func tick(dt):
 		for role in actors:
 			var pawn=actors[role]
 			if pawn.position.distance_to(anchors[role].origin)>1.05:
-				game.note("Approach blocked")
+				if not automatic:game.note("Approach blocked")
 				finish()
 				return
 		for role in actors:
@@ -151,6 +164,12 @@ func tick(dt):
 		obj.node.hide()
 		begin("nodes",doc.start)
 		return
+	if automatic and phase=="nodes" and not leaving:
+		pause-=dt
+		if pause<=0:
+			decide()
+			return
+	if repeat_left>0:repeat_left=maxf(0.,repeat_left-dt)
 	frame+=dt*beat.get("fps",24)*(2 if leaving else 1)
 	if phase=="nodes":frame=fmod(frame,beat.frames)
 	else:
@@ -158,7 +177,9 @@ func tick(dt):
 		while next_event<events.size() and events[next_event].frame<=frame:
 			event(events[next_event])
 			next_event+=1
-		if frame>=beat.frames-1:
+		if frame>=beat.frames-1 and repeat_left>0:
+			frame=fmod(frame,beat.frames-1)
+		elif frame>=beat.frames-1:
 			for e in pending:
 				match e.type:
 					"give":leader.receive(e.id)
@@ -179,6 +200,7 @@ func finish():
 	obj.node.show()
 	for role in actors:
 		var p=actors[role]
+		p.cooldown=randf_range(2.,6.)
 		p.job=null
 		p.halt()
 		if exits.has(role):p.transform=exits[role]
@@ -188,3 +210,20 @@ func finish():
 	game.changed()
 	hide()
 	queue_free()
+
+func decide():
+	pause=randf_range(1.,4.)
+	var opts=options()
+	var ids=opts.keys().filter(func(id):return not opts[id][1])
+	if not ids or decisions>=3 or (decisions>0 and key==doc.start):
+		cancel()
+		return
+	var id=ids.pick_random()
+	if "massage" in ids:id="massage"
+	decisions+=1
+	var duration=0.
+	if id=="massage":
+		duration=game.massage_duration
+		decisions=3
+	elif repeatable(id):duration=randf_range(5.,12.)
+	choose(id,duration)

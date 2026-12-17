@@ -53,3 +53,14 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check
 The integration checks use the two supplied layouts, real door positions, the current wardrobe and bar content, and the default and greaser animations. They cover path planning to interaction slots, selected physical walks, role switching, prop transfers, multi-person actions, lift travel, state persistence and reload. Layout changes may require updating test coordinates.
 
 Game-specific choices live in [game.json](game.json). See the [shared runtime](../../assets_3d/runtime/README.md) for the implementation and limits.
+
+## Crowd experiments
+
+In F2 → People, **Explore all** switches the current floor's NPCs to free exploration. **+5 roaming** also enables it and scatters five more people across painted ground. Repeat to increase load. New placements on this setting explore automatically. Choose **Explore freely** for an individual. Use **Stay** or a right-click ground order to reclaim one NPC. **Stop exploring** ends autonomous activities on this floor. Use Tab to take over a participant and continue their current interaction manually.
+
+Explorers choose nearby activities, distant destinations and available interaction graphs without region restrictions. Only other explorers are eligible partners. The massage duration button switches future NPC sessions between 24 seconds and 30 simulated minutes. Manual repeatable actions have a loop button and can run indefinitely. Stop after a cycle or leave immediately. Actions that change pose state, transfer inventory, emit events or commit a model state are excluded from looping.
+
+Run the additional seeded crowd test from the repository root with
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --crowd
+```
