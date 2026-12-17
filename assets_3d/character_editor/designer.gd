@@ -189,7 +189,7 @@ func build(studio):
 	label(body,"PROPORTIONS")
 	for key in A.CONTROLS:
 		if key=="jaw":label(body,"FACE")
-		var caption={"chest":"Chest size","butt":"Butt size","hands":"Hand size","feet":"Foot size"}.get(key,key.capitalize())
+		var caption={"chest":"Chest size","butt":"Butt size","hands":"Hand size","feet":"Foot length"}.get(key,key.capitalize())
 		slider(body,key,caption,-1.,A.maximum(key),.01)
 	palette(body,"hair",A.HAIR,hair_color)
 	var skin=page("Skin")

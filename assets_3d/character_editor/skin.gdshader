@@ -8,6 +8,7 @@ uniform bool face;
 uniform float variation;
 uniform float freckles;
 uniform float marks;
+uniform sampler2D strands : filter_linear_mipmap,repeat_enable;
 uniform float arm_hair;
 uniform float leg_hair;
 uniform float chest_hair;
@@ -39,16 +40,38 @@ float spot(vec3 p,float rate,float size){
 	return step(1.0-rate,n)*(1.0-smoothstep(size*0.58,size,d));
 }
 float band(float a,float w){return 1.0-smoothstep(0.0,w,abs(a));}
-// Short tapered strokes follow the template, with a softer tint at a distance.
-float strands(vec3 p,float amount,float detail){
-	vec3 cell=vec3(p.x*235.0,p.y*68.0,p.z*235.0);
-	cell.x+=.18*sin(cell.y*2.8+pattern);
-	cell.z+=.23*sin(cell.y*2.4+pattern);
-	vec3 f=fract(cell)-.5;
-	float n=hash3(floor(cell)+pattern);
-	float h=1.0-smoothstep(.03,.21,length(f.xz)+.13*abs(f.y));
-	float strand=h*step(n,amount)*band(f.y,.5);
-	return clamp(amount*.24+strand*detail,.0,.91);
+// Texture coordinates are in neutral metres. The two projections wrap
+// the same pattern around the limbs without a cylindrical seam.
+float hair_coverage(vec3 p,float side){
+	float x=abs(p.x);
+	float limb=smoothstep(.185,.215,x);
+	float front=smoothstep(.015,.083,p.z);
+	float arms=arm_hair*limb*smoothstep(.875,.95,p.y)*(1.0-smoothstep(1.19,1.435,p.y));
+	float legs=leg_hair*(1.0-limb)*smoothstep(.10,.19,p.y)*(1.0-smoothstep(.70,.91,p.y));
+	float pecs=band(x-.054,.119)*band(p.y-1.333+.27*x,.139);
+	float sternum=band(x,.055)*band(p.y-1.32,.18);
+	float chest=chest_hair*max(pecs,sternum);
+	float belly=belly_hair*band(p.y-1.114,.184)*band(x,.044+.061*band(p.y-1.104,.107));
+	float lower=pubic_hair*band(p.y-.895,.099)*band(x,.039+.076*smoothstep(.81,.96,p.y));
+	float density=clamp(arms+legs+front*(chest+belly+1.65*lower),0.0,1.0);
+	if(density<=0.0){return 0.0;}
+	float torso=(1.0-smoothstep(.15,.209,x))*smoothstep(.78,.855,p.y)*front;
+	float curl=torso*(.46+.54*band(p.y-.89,.134));
+	// Fan out across the chest, following the arm and shin further out.
+	float sweep=.18*limb+.39*torso*band(p.y-1.31,.20);
+	float bend=smoothstep(0.0,.067,x)*sign(p.x)*(sweep*(p.y-1.30)+.008*sin(p.y*18.0))+.002*sin(p.y*56.0+8.0*p.x);
+	vec2 offset=fract(pattern*vec2(.377,.143));
+	vec2 uv=vec2(p.x+bend,-p.y)*7.3+offset;
+	vec2 lateral=vec2(p.z+.06*p.y,-p.y)*7.3+offset+vec2(.37,.19);
+	vec3 strands_rgb=mix(texture(strands,uv).rgb,texture(strands,lateral).rgb,side);
+	// Reveal fine hairs first, then the denser layer and shorter curls.
+	vec3 weights=vec3(smoothstep(0.0,.48,density),smoothstep(.34,1.0,density),curl*smoothstep(.13,.87,density));
+	float coverage=dot(strands_rgb,weights);
+	if(curl>.5){
+		vec3 undercoat=texture(strands,uv*1.36+vec2(.41,.23)).rgb;
+		coverage+=dot(undercoat,weights)*smoothstep(.5,.98,curl)*density;
+	}
+	return min(.92,coverage*.94);
 }
 void fragment(){
 	vec3 p=rest;
@@ -86,15 +109,9 @@ void fragment(){
 		c=mix(c,vec3(.94,.64,.5),.14*palm);
 	}
 	if(!locks){
-		if(!face){
-			float limb=smoothstep(.175,.226,x);
-			float frontal=smoothstep(.018,.082,p.z);
-			float amount=arm_hair*limb*smoothstep(.86,.96,p.y)*(1.0-smoothstep(1.23,1.46,p.y));
-			amount+=leg_hair*(1.0-limb)*smoothstep(.09,.21,p.y)*(1.0-smoothstep(.73,.91,p.y));
-			amount+=frontal*(chest_hair*band(p.y-1.33,.17)*band(x,.183)
-				+belly_hair*band(p.y-1.127,.19)*band(x,.101)
-				+pubic_hair*band(p.y-.893,.099)*band(x,.032+.076*smoothstep(.81,.96,p.y))*1.85);
-			if(amount>.001)c=mix(c,hair.rgb*.69,strands(p,amount,detail));
+		if(!face && (arm_hair+leg_hair+chest_hair+belly_hair+pubic_hair)>0.0){
+			float coverage=hair_coverage(p,COLOR.g);
+			c=mix(c,hair.rgb*.7,coverage);
 		}
 		float hot=max(band(p.y-1.409,.24),band(p.y-1.65,.036));
 		float grain=hash3(floor(p*730.0)+pattern)-.5;
