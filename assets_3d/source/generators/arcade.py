@@ -179,6 +179,10 @@ def jukebox(v,s):
     stem((0,.36,.31),(0,.36,.32),.063,RED)
 
 
+controls={
+    'arcade_jim':{'stick':{'pivot':[-.174,.825,.409],'indices':[29,30]}},
+    'fruit_machine':{'lever':{'pivot':[.416,1,.12],'indices':[29,30]}}
+}
 for key,title,tags,make,im in [
     ('fruit_machine','Fruit machine · Jackpot','slot cherries casino',lambda v,s:cabinet(False),jackpot()),
     ('arcade_jim','Arcade machine · Jim Damnd’s Battering Ram 2','jim damnd retro arcade',lambda v,s:cabinet(True),jim()),
@@ -189,4 +193,4 @@ for key,title,tags,make,im in [
     pen.rounded_rectangle((7,2,41,46),16 if music else 2,'#241829','#e7ab51',2)
     icon.paste(im.resize((28,22 if music else 30),Image.Resampling.LANCZOS),(10,10 if music else 5))
     pen.rectangle((8,34,40,36),'#f4ca72')
-    asset(key,title,'equipment/games','indoor hotel bar games '+tags,make,texture=encode(im),icon=encode(icon))
+    asset(key,title,'equipment/games','indoor hotel bar games '+tags,make,texture=encode(im),icon=encode(icon),moving_parts=controls.get(key))

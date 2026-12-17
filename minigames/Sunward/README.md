@@ -64,3 +64,18 @@ Run the additional seeded crowd test from the repository root with
 ```sh
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --crowd
 ```
+
+## Furniture and equipment
+
+Use **E** nearby or click an object in mode **4**. Shared furniture chooses the nearest free seat with a walking route. Each person can leave independently. Chairs tucked between other objects may be inaccessible. **F2 → Places** lists the interaction points.
+
+- Try sitting, talking, dozing in a comfortable chair or having a snack at a picnic table. Bring the matching item for eating or drinking.
+- On the treadmill, step on, walk or run, change speed, then stop the belt before stepping off. On the weight bench, lie down and choose a single press or a loop.
+- Try the arcade controls, a spin on the fruit machine, the DJ decks, a trampoline or a yoga mat. These actions animate the equipment or character. They don't launch a separate game.
+- Buy a can or snack at a vending machine. Buffet choices follow the placed spread. Some actions grant props, others are gestures. There is no price or stock simulation.
+
+Test shared seating, activity paths and inventory awards on the current maps with
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --activities
+```

@@ -59,6 +59,9 @@ static func fresh(id:String) -> Dictionary:
 		"occupancy":"exclusive","start":"standing","nodes":{"standing":{"frames":48,"roles":{}}},
 		"actions":{},"variants":{}}
 
+static func slots_for(doc:Dictionary, variant:String) -> Dictionary:
+	return doc.variants.get(variant,{}).get("slots",doc.slots)
+
 static func beat(doc:Dictionary, kind:String, key:String, variant:String) -> Dictionary:
 	return doc.variants.get(variant,{}).get(kind,{}).get(key,doc[kind][key])
 
@@ -139,6 +142,7 @@ static func counts(items:Array) -> Dictionary:
 	return tally
 
 static func blocked(edge:Dictionary, state:String, inventory:Dictionary, ignore:bool) -> String:
+	if state in edge.get("excluded_states",[]):return "Unavailable when "+state
 	if edge.get("state",state)!=state:
 		return "Needs "+edge.state
 	if not ignore:
@@ -205,6 +209,10 @@ static func validate(d, strict:=true) -> String:
 		for role in d.roles:
 			if not numbers(d.slots[slot].get(role),4):
 				return "Missing XYZ and yaw for "+role
+	if not d.get("seat_entry",false) is bool or not d.get("grounded",false) is bool:
+		return "Invalid placement flags."
+	if d.get("seat_entry",false) and (d.roles.size()!=1 or not d.nodes.has("seated")):
+		return "Seat entry needs a single role and seated node."
 	var kit:Dictionary = objects[d.asset]
 	var enabled := 0
 	# Validate the originals too, even when all current variants override them.
@@ -234,6 +242,12 @@ static func validate(d, strict:=true) -> String:
 		if not kit.variants.has(v) or not d.variants[v] is Dictionary:
 			return "Unknown variant "+v
 		var config:Dictionary=d.variants[v]
+		if config.has("slots"):
+			if not config.slots is Dictionary or config.slots.is_empty():return "Empty slot override"
+			for slot in config.slots:
+				if not valid_id(slot) or not config.slots[slot] is Dictionary:return "Invalid slot override"
+				for role in d.roles:
+					if not numbers(config.slots[slot].get(role),4):return "Invalid slot for "+role
 		if not numbers(config.get("offset",[0,0,0,0]),4) or not config.get("enabled",true) is bool:
 			return "Invalid variant offset or flag."
 		for kind in ["nodes","actions"]:
@@ -269,6 +283,9 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 			return "Missing endpoints or label."
 	elif b.has("from"):
 		return "A node cannot have endpoints."
+	if not b.get("excluded_states",[]) is Array:return "Invalid state exclusions"
+	for state in b.get("excluded_states",[]):
+		if on and not kit.variants[v].has(state):return "Unknown excluded state"
 	for k in ["state","result","model_state"]:
 		if on and b.has(k) and not kit.variants[v].has(b[k]):
 			return "Unknown object state."

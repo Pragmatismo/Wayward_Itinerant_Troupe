@@ -41,6 +41,9 @@ func row(parent=list):
 func button(text,cb,parent=list):
 	var b=Button.new()
 	b.text=text
+	if parent==list:
+		b.clip_text=true
+		b.tooltip_text=text
 	b.focus_mode=Control.FOCUS_NONE
 	b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	b.add_theme_stylebox_override("normal",skin("264551",5))

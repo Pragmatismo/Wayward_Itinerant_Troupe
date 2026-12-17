@@ -44,9 +44,50 @@ func perform(id,steps,teleport=true):
 			g.ui.stop_loop(s)
 		elif not expect(s.choose(key),id+" action "+key):break
 		expect(await wait_until(func():return s.phase=="nodes"),"completion "+key)
+		if s.key in ["walking","running"]:
+			for i in 24:await get_tree().physics_frame
+			expect(s.phase=="nodes" and s.frame<s.beat.frames,"continuous gait")
 	s.cancel()
 	expect(await wait_until(func():return not p.job),id+" release")
 	print(id,"  ",steps,"  ",o.f.state)
+
+func check_seats(first):
+	var per_model={}
+	var blocked=0
+	var total=0
+	for o in g.active_objects:
+		var d=g.graph_for(first,o)
+		if not d.get("seat_entry",false):continue
+		var model=o.f.model
+		if not per_model.has(model):per_model[model]=0
+		for slot in d.slots:
+			total+=1
+			if g.Session.seat_path(g.world.routes,first.here,o,d,slot).is_empty():
+				blocked+=1
+				print("Tight placement ",model," ",o.at," ",slot)
+			else:per_model[model]+=1
+	for model in per_model:expect(per_model[model]>0,"reachable seating for "+model)
+	print("Seat approaches on ",g.map_id," ",total-blocked," / ",total)
+
+func share_seat(first,second,id):
+	var o=find(id)
+	var doc=g.graph_for(first,o)
+	var cast=[first,second]
+	for i in 2:
+		var point=doc.slots.keys()[i]
+		var a=g.Session.anchor(o,doc,point,"guest").origin
+		g.jump_to(Vector2(a.x,a.z),cast[i])
+		expect(g.interact(cast[i],o),id+" reserve "+str(i))
+	if not first.job or not second.job:return
+	expect(first.job.slot!=second.job.slot,"distinct seats")
+	await wait_until(func():return first.job and second.job and first.job.phase=="nodes" and second.job.phase=="nodes",120)
+	for p in cast:
+		expect(p.job and p.job.choose("sit"),"shared "+id+" sit")
+	await wait_until(func():return first.job and second.job and first.job.key=="seated" and second.job.key=="seated",90)
+	expect(first.job and second.job and first.job.key=="seated" and second.job.key=="seated" and o.node.visible,id+" simultaneous seats")
+	for p in cast:
+		if p.job:p.job.cancel()
+	expect(await wait_until(func():return not first.job and not second.job),id+" release")
 
 func run(game):
 	g=game
@@ -81,14 +122,34 @@ func run(game):
 	await wait_until(func():return not second.moving())
 	expect(second.here.distance_to(Vector2(1.1,6.1))<.35,"NPC arrival "+str(second.here)+" target "+str(second.path[-1] if second.path else null))
 	g.set_view(1)
+	check_seats(first)
 	for o in g.active_objects:
 		var d=g.graph_for(first,o)
-		if not d:continue
+		if not d or d.get("seat_entry",false):continue
 		for slot in d.slots:
 			for role in d.roles:
 				var anchor=g.Session.anchor(o,d,slot,role).origin
 				var q=Vector2(anchor.x,anchor.z)
 				expect(not g.world.routes.route(first.here,q,.85).is_empty(),"approach route "+o.f.model+" "+str(q))
+	if "--activities" in OS.get_cmdline_user_args():
+		await share_seat(first,second,"sofa_slatted")
+		await share_seat(first,second,"picnic_table")
+		await perform("restaurant_chair",["sit","chat","stand"])
+		await perform("bar_table",["sit","stand"])
+		await perform("arcade_jim",["play"])
+		await perform("fruit_machine",["pull"])
+		await perform("weight_bench",["mount","press","rise"])
+		await perform("treadmill",["step_on","walk","faster","slower","stop_walk","run","stop_run","step_off"])
+		await perform("buffet_table",["cereal"])
+		await perform("bain_marie",["breakfast"])
+		await perform("vending_drinks",["buy"])
+		await perform("vending_snacks",["buy"])
+		for item in ["plated_meal","drink_can","snack"]:expect(first.stock().get(item)==1,"reward "+item)
+		g.travel("basement",true)
+		await perform("staff_chair",["sit","stand"])
+		print("Activity failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	expect(first.go(g.world.portals.mainlift),"route into lift")
 	await wait_until(func():return not first.moving())
 	print("lift arrival ",first.position)
@@ -157,8 +218,10 @@ func run(game):
 	expect(g.travel("basement",true),"basement")
 	await get_tree().physics_frame
 	expect(g.local_cast().size()==1,"floor-specific NPCs")
+	check_seats(first)
 	for o in g.active_objects:
 		var d=g.graph_for(first,o)
+		if d.get("seat_entry",false):continue
 		var anchor=g.Session.anchor(o,d,d.slots.keys()[0],d.roles[0]).origin
 		expect(not g.world.routes.route(first.here,Vector2(anchor.x,anchor.z),.85).is_empty(),"basement route "+str(anchor))
 	var bedroom=Vector2(-2.684,-14.268)

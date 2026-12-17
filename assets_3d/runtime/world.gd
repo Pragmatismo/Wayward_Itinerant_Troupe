@@ -82,18 +82,47 @@ func place(f):
 	var bounds=mesh.get_aabb()
 	var center=node.transform*bounds.get_center()
 	var size=bounds.size
+	# Only block the occupied footprint below head height. Canopies overhang
+	# several seating positions and don't need their own click target.
+	if f.get("model")=="picnic_table":
+		center=node.transform*Vector3(0,.39,0)
+		size=Vector3(1.94,.78,1.67)
+	elif f.get("model")=="resort_tree" and f.variant=="Date palm":
+		center=node.transform*Vector3(0,1.46,0)
+		size=Vector3(.31,2.92,.31)
 	var obj={"f":f,"node":node,"prop":prop,"at":at}
 	objects[f.id]=obj
 	if f.get("model")=="hotel_stairs":
 		stair_collision(node.position,yaw)
 		return
+	if f.get("model")=="bar_table":
+		# The gaps between the chairs matter for entry from the side.
+		var wide=f.variant=="Rectangle for six"
+		var pair=f.variant=="Round for two"
+		var span=.84 if pair else .95
+		add_block(obj,Vector3(1.98 if wide else span,.77,.93 if wide else span),node.transform*Vector3(0,.385,0),yaw,true)
+		if f.state!="Bare":
+			if wide:
+				for side in [-1,1]:
+					for x in [-.636,0,.636]:
+						add_block(obj,Vector3(.5,.92,.56),node.transform*Vector3(x,.46,side*.74),yaw,true)
+			else:
+				var seats=2 if pair else 4
+				for i in seats:
+					var angle=i*TAU/seats
+					var offset=Vector3(0,.46,-.68 if pair else -.745).rotated(Vector3.UP,angle)
+					add_block(obj,Vector3(.5,.92,.56),node.transform*offset,yaw+angle,true)
+		return
 	var base=ground(at).y
 	var solid=not prop and center.y+size.y*.5>base+.115 and center.y-size.y*.5<base+1.7
-	collision(size.max(Vector3.ONE*.035),center,node.rotation.y)
+	add_block(obj,size,center,node.rotation.y,solid)
+
+func add_block(obj,size,center,yaw,solid):
+	collision(size.max(Vector3.ONE*.035),center,yaw)
 	var body=get_child(-1)
-	body.set_meta("item",f.id)
+	body.set_meta("item",obj.f.id)
 	if solid:
-		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":node.rotation.y})
+		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw})
 	else:body.collision_layer=8
 	obj.body=body
 
