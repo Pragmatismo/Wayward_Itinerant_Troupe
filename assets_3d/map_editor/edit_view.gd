@@ -14,6 +14,7 @@ var aim_distance:=INF
 func _ready():
 	clip_contents=true
 	mouse_filter=MOUSE_FILTER_STOP
+	focus_mode=Control.FOCUS_CLICK
 	container.mouse_filter=MOUSE_FILTER_IGNORE
 	container.stretch=true
 	add_child(container)
@@ -37,6 +38,7 @@ func rebuild():
 		scene.free()
 	scene=Preview.new()
 	scene.photos=board.photos
+	scene.ghost_id=board.active if board.relocating else ""
 	scene.process_mode=Node.PROCESS_MODE_DISABLED
 	stage.add_child(scene)
 	var doc=board.doc.duplicate(false)
@@ -84,7 +86,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	for f in board.doc.features:
 		if not board.shown(f.kind):continue
 		var pts:=Plan.points(f)
-		if f.kind=="Wall" and board.visibility_level==2 and (board.tool in ["Object","Object library"] or board.dragging):
+		if f.kind=="Wall" and board.visibility_level==2 and (board.tool in ["Object","Object library"] or board.dragging or board.relocating):
 			var shelf=board.Placement.shelf_hit(f,start,dir)
 			if shelf!=null and start.distance_to(shelf)<distance:
 				distance=start.distance_to(shelf)
@@ -106,7 +108,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					if angled:board.pointer_height=pos.y
 					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
 		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
-			if board.dragging and board.active==f.id:continue
+			if (board.dragging or board.relocating) and board.active==f.id:continue
 			var hit=board.Placement.surface_hit(f,start,dir)
 			if hit!=null and start.distance_to(hit)<distance:
 				distance=start.distance_to(hit)
@@ -115,17 +117,41 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	aim_distance=distance
 	return target
 
+var right_down:=false
+var orbit_distance:=0.0
+
+func preview_at(pixel:Vector2):
+	var raw:=aim(pixel,true)
+	board.cursor=board.snap_point(raw)
+	board.preview_object(raw)
+	board.support_ceiling=INF
+	board.pointer_wall=""
+	board.pointer_height=-1
+
 func _gui_input(e):
 	if not scene or not (e is InputEventMouseMotion or e is InputEventMouseButton):return
+	if e is InputEventMouseButton and e.pressed:grab_focus()
+	if angled and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
+		if e.pressed:
+			right_down=true
+			orbit_distance=0
+		elif right_down:
+			right_down=false
+			if orbit_distance<4:board.context_cancel.emit()
+		accept_event()
+		return
 	if e is InputEventMouseMotion:
 		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT and angled:
+			orbit_distance+=e.relative.length()
 			yaw-=e.relative.x*.3
 			pitch=clampf(pitch+e.relative.y*.25,12,88)
 			update_camera()
+			if board.carrying():preview_at(e.position)
 			return
 		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			board.centre+=aim(e.position-e.relative,false)-aim(e.position,false)
 			update_camera()
+			if board.carrying():preview_at(e.position)
 			return
 	if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		if e.pressed:
@@ -134,11 +160,12 @@ func _gui_input(e):
 			update_camera()
 			board.centre+=anchor-aim(e.position,false)
 			update_camera()
+			if board.carrying():preview_at(e.position)
 		accept_event()
 		return
 	var projected=e.duplicate()
 	var target:=aim(e.position,true)
-	if board.tool=="Select" and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+	if board.tool=="Select" and not board.relocating and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var start:Vector3=scene.camera.project_ray_origin(e.position)
 		var ray:Vector3=scene.camera.project_ray_normal(e.position)
 		if board.pick_fitting(start,ray,aim_distance+.02 if angled else INF):
@@ -186,6 +213,7 @@ func _draw():
 			r.position=pts[0]-r.size/2
 			if board.resizing and chosen:r=board.resize_rect
 			var colour:=Color("#51b9f1") if f.has("model") else Color("#8999d8")
+			if chosen and board.relocating:colour.a=.35
 			var corners:PackedVector2Array=board.rect_corners(r)
 			var height:float=f.get("elevation",0)
 			if board.detail<2 or chosen:ring(corners,height,colour)
@@ -283,11 +311,6 @@ func draw_fitting_box(wall:Dictionary,it:Dictionary):
 	var colour:=Color("#ffda91")
 	if not board.fitting_preview.is_empty():
 		if Plan.Walls.valid_insert(wall,it,board.doc.features)!="":colour=Color("#ff716c")
-		if it.asset in Plan.Walls.GROUPS["Wall items"]:
-			for child in scene.get_children():
-				if child.get_meta("fitting_id","")==it.id:
-					child.transform=tr
-					break
 	var pixels:=PackedVector2Array()
 	for i in 8:pixels.append(scene.camera.unproject_position(tr*box.get_endpoint(i)))
 	for i in 8:
