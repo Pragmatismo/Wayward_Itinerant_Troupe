@@ -13,17 +13,24 @@ func build(doc,obstacles):
 		var cell=Plan.cell_at(key)
 		tiles[cell]=true
 		cells=Rect2i(cell,Vector2i.ONE) if tiles.size()==1 else cells.merge(Rect2i(cell,Vector2i.ONE))
-	# Unpainted strips still have a walkable base in the plan renderer.
-	# Cover portal cabins and the margins of placed furniture as well.
+	# Include the unpainted base on both sides of a door. Apply walls,
+	# obstacles and door clearance to these tiles just like painted floor.
 	for f in doc.features:
-		if f.kind not in ["Portal","Object"]:continue
-		var c=Vector2i(Plan.points(f)[0].floor())
-		var pad=3 if f.kind=="Portal" else 1
-		for y in range(-pad,pad+1):
-			for x in range(-pad,pad+1):
-				var cell=c+Vector2i(x,y)
-				tiles[cell]=true
-				cells=cells.merge(Rect2i(cell,Vector2i.ONE))
+		var sites=[]
+		if f.kind=="Wall":
+			var ends=Plan.points(f)
+			for it in f.inserts:
+				if it.asset in Plan.Walls.GROUPS.Doors:
+					sites.append(ends[0]+ends[0].direction_to(ends[1])*it.u)
+		elif f.kind in ["Portal","Object"]:sites.append(Plan.points(f)[0])
+		var pad=3 if f.kind=="Portal" else (2 if f.kind=="Wall" else 1)
+		for site in sites:
+			var c=Vector2i(site.floor())
+			for y in range(-pad,pad+1):
+				for x in range(-pad,pad+1):
+					var cell=c+Vector2i(x,y)
+					tiles[cell]=true
+					cells=cells.merge(Rect2i(cell,Vector2i.ONE))
 	if not cells.has_area() or cells.get_area()>150000:return
 	grid.region=Rect2i(cells.position*N,cells.size*N)
 	grid.cell_size=Vector2.ONE/N

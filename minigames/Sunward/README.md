@@ -93,3 +93,20 @@ Run the leisure tests from the repository root with
 ```sh
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --leisure
 ```
+
+## More resort activities
+
+Use **F2 → Places** to jump to an interaction point, then **E** to try an action. Select another person first to choose a tennis partner or massage therapist.
+
+- On the massage couch, lie face down and pick back massage, shoulder kneading, rhythmic tapping or long strokes. Explorers choose among the four and use the existing massage duration setting.
+- At the tennis net, try a forehand rally or trade lobs. At a mini-golf tee, step up and putt. These are repeatable routines with temporary equipment and choreographed ball paths. They do not track scores or require a visit to the hire booth.
+- Serve a pint from behind either bar counter. It goes into the initiator's bag. Try the washing machine controls in the laundry or lift a pair of weights off the dumbbell rack for curls or presses.
+- Sit on a lounger to read, or recline to shade your eyes. Try side bends or a one-leg balance on the yoga mat, star or tuck jumps on the trampoline, and the high-score and last-life reactions at the arcade cabinet.
+
+Run the interaction checks from the repository root with
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --resort
+```
+
+These editable CAJ tracks and moving parts are original Wayward work for reuse, modification and distribution in this project and its forks.

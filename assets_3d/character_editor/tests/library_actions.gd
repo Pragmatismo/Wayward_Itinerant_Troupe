@@ -42,12 +42,49 @@ func run():
 				verify(Graph.blocked(d.actions.sit,"Bare",{},false)!="","bare table")
 			for model in [0,1]:
 				w.scene.models[w.scene.role]=model
+				if d.asset=="massage_couch":w.scene.models.therapist=1-model
 				for id in d.actions:
 					w.select_track("actions",id)
 					for t in [0,ui.clip.frames*.5,ui.clip.frames-1]:
 						ui._seek(t)
 						verify(ui.stage.rig.get_bone_global_pose(2).is_finite(),file+" "+id)
 						previews+=1
+					if d.asset=="massage_couch" and id in ["knead","percussion","glide"]:
+						var worst=0.
+						for side in ["L","R"]:
+							for target in d.actions[id].contacts.therapist[side]:
+								if target[4]!=1:continue
+								ui._seek(target[0])
+								var rig=w.scene.partners.therapist.rig
+								var touch=rig.to_global(ui.stage.Attach.joint(rig,"fingers_"+side).origin)
+								worst=maxf(worst,touch.distance_to(Vector3(target[1],target[2],target[3])))
+						verify(worst<.08,id+" therapist reach "+str(worst))
+					if d.asset=="tennis_net":
+						var partner=w.scene.partners.partner
+						var ball=ui.stage.items[1]
+						for hitter in [ui.stage,partner]:
+							ui._seek(0 if hitter==ui.stage else (ui.clip.frames-1)*.5)
+							var strings=hitter.items[0].to_global(Vector3(0,.015,-.168))
+							var center=ball.to_global(Vector3(0,.0335,0))
+							verify(strings.distance_to(center)<.06,id+" racket contact")
+						ui._seek((ui.clip.frames-1)*.25)
+						verify(ball.global_position.y>1.08 and absf(ball.global_position.z)<.04,id+" clears net")
+					if d.asset=="golf_hole" and id=="putt":
+						var tee=-.59 if v.begins_with("04") else 0.
+						ui._seek(36)
+						var origin=ui.stage.items[1].global_position
+						verify(origin.distance_to(Vector3(tee,.115,2.32))<.01,v+" tee")
+						verify(origin.distance_to(ui.stage.items[0].global_position)<.06,v+" putter strike")
+						ui._seek(137)
+						verify(ui.stage.items[1].global_position.distance_to(Vector3(-tee,.05,-2.3))<.02,v+" cup")
+					if d.asset=="dumbbell_rack":
+						for frame in [24,74,101,160]:
+							ui._seek(frame)
+							for side in ["L","R"]:
+								var name="left_weight" if side=="L" else "right_weight"
+								var grip=w.scene.parts[name].to_global(w.scene.pivots[name])
+								var hand=ui.stage.rig.to_global(ui.stage.Attach.joint(ui.stage.rig,"hand_"+side).origin)
+								verify(hand.distance_to(grip)<.15,id+" grip "+side+" "+str(frame)+" "+str(hand.distance_to(grip)))
 					if d.asset=="weight_bench" and id=="press":
 						ui._seek(61)
 						var tr=w.scene.parts.barbell.transform

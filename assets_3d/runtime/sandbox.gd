@@ -327,8 +327,14 @@ func close_by():
 	var door=world.nearest_door(player.here)
 	if door:out.append(["Close door" if door.open else "Open door","door",door])
 	for o in active_objects:
-		if o.at.distance_to(player.here)<2.65 and graph_for(player,o):
-			out.append([o.f.name,"object",o])
+		# On long fixtures the usable point can be well away from the pivot.
+		var near=o.at.distance_to(player.here)<2.65
+		if not near and maxf(o.f.width,o.f.depth)<4.:continue
+		var data=graph_for(player,o)
+		if not data:continue
+		if near or data.slots.keys().any(func(point):
+			return player.position.distance_to(Session.anchor(o,data,point,data.roles[0]).origin)<2.65
+		):out.append([o.f.name,"object",o])
 	for o in world.objects.values():
 		if o.prop and o.node.position.distance_to(player.position+Vector3.UP*.8)<1.85:
 			out.append(["Pick up "+o.f.name,"prop",o])

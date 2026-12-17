@@ -195,10 +195,10 @@ func face_view() -> void:
 	yaw = .22
 	_update_camera()
 
-func pose(clip: Dictionary, frame: float) -> void:
+func pose(clip: Dictionary, frame: float, body_shift:=Vector3.ZERO) -> void:
 	if rig:
 		Motion.apply(rig,clip,frame,spec.scale)
-		_pose_props(clip,frame)
+		_pose_props(clip,frame,body_shift)
 		if detail_mode=="auto":
 			_update_detail()
 		overlay.queue_redraw()
@@ -272,7 +272,7 @@ func _gui_input(event: InputEvent) -> void:
 			return
 	_update_camera()
 
-func _pose_props(clip: Dictionary, frame: float) -> void:
+func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 	var props: Array = clip.get("props",[])
 	while items.size()>props.size():
 		var old: MeshInstance3D = items.pop_back()
@@ -301,6 +301,10 @@ func _pose_props(clip: Dictionary, frame: float) -> void:
 					mat.set_shader_parameter("tint",item.mesh.surface_get_material(surface).albedo_color)
 				item.set_surface_override_material(surface,mat)
 		var key := Attach.sample(p["keys"],clip,frame)
+		# Props on the stage stay in slot metres, even when a shorter
+		# participant's origin shifts to reach the authored pose.
+		if key[1]=="stage":
+			for axis in 3:key[2+axis]-=body_shift[axis]
 		item.transform = Attach.apply(rig,p,key,spec.scale)
 		if drape:
 			for surface in item.mesh.get_surface_count():

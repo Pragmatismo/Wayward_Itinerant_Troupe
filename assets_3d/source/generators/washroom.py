@@ -184,7 +184,10 @@ def wet_floor(v,s):
     stem((-.166,.637,0),(.166,.637,0),.018,YELLOW)
 
 
-asset('washing_machine','Washing machine','electronics/appliances','indoor laundry washer front loading washing machine utility',washer)
+asset('washing_machine','Washing machine','electronics/appliances','indoor laundry washer front loading washing machine utility',washer,
+      moving_parts={'drawer':{'pivot':[-.187,.75,.26],'indices':[7,8]},
+                    'selector':{'pivot':[-.017,.753,.28],'indices':[10,11]},
+                    'start_button':{'pivot':[.234,.713,.267],'indices':[32]}})
 asset('public_wc','Public toilet',PLUMBING,TAGS+'flush valve pan seat cubicle',toilet)
 asset('wall_urinal','Urinal',PLUMBING,TAGS+'wall urinals metal porcelain',urinal,
       variants=('Porcelain','Metal'),placement='wall')
