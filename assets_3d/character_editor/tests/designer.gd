@@ -24,6 +24,11 @@ func run():
 		sample.name="Test"
 		expect(A.valid(sample),"Random adult recipe")
 	expect(not A.valid({"model":"unknown"}),"Invalid recipe rejected")
+	var legacy=A.preset()
+	legacy.name="Legacy"
+	for key in A.REGIONS+["chest","butt","hands","feet","hairstyle"]:legacy.erase(key)
+	expect(A.valid(legacy) and legacy.hairstyle=="Original" and legacy.chest==0,"Legacy defaults")
+	expect(A.SKINS.size()==10,"Pale swatches")
 	w.roll()
 	var p=w.preview
 	for model in ["mara","leo"]:
@@ -38,6 +43,22 @@ func run():
 			var m=p.detail_meshes[level]
 			expect(m.get_surface_count()==2 and m.surface_get_material(0) is ShaderMaterial,"Skin "+level)
 			expect(m.get_aabb().size.y>p.templates[level].get_aabb().size.y,"Changed height "+level)
+		for key in ["build","muscle","chest","butt","hands","feet"]+A.REGIONS:
+			w.inputs[key][0].value=2.
+			expect(is_equal_approx(w.d[key],A.maximum(key)),"Slider maximum "+key)
+		for i in range(1,A.Cuts.STYLES.size()):
+			w.hairstyle.select(i)
+			w.hairstyle.item_selected.emit(i)
+			expect(w.d.hairstyle==A.Cuts.STYLES[i],"Cut selection")
+			for level in p.detail_meshes:
+				var m=p.detail_meshes[level]
+				expect(m.surface_get_array_index_len(0)<p.templates[level].surface_get_array_index_len(0),"Old locks removed")
+				for key in A.REGIONS:
+					expect(m.surface_get_material(0).get_shader_parameter(key)==1.,"Density "+key)
+				expect(m.get_surface_count()==(2 if w.d.hairstyle=="Shaved" else 3),level+" "+w.d.hairstyle)
+				if m.get_surface_count()==3:
+					var a=m.surface_get_arrays(2)
+					expect(a[Mesh.ARRAY_BONES][0]==p.rig.find_bone("head") and a[Mesh.ARRAY_WEIGHTS][0]==1.,"Head binding")
 		w.tabs.current_tab=2
 		p.view(0)
 		await process_frame
@@ -60,6 +81,40 @@ func run():
 		w.pick_input(b)
 		w.remove_stamp()
 		expect(w.d.tattoos.size()==1,"Remove")
+		if model=="leo":
+			w.remove_stamp()
+			w.local_folder="user://tattoo-test-"+str(Time.get_ticks_usec())
+			var art=ui.library.path_join("characters/tattoos")
+			var count=w.designs.item_count
+			expect(count>=8,"Two colour stamps")
+			w.begin_png(art.path_join("Hibiscus.png"))
+			w.png_choice.confirmed.emit()
+			w.pick_input(b)
+			expect(w.d.tattoos[0].has("png") and w.custom_stamp.is_empty(),"One placement")
+			expect(w.designs.item_count==count and not DirAccess.dir_exists_absolute(w.local_folder),"No permanent copy")
+			w.edit_stamp()
+			w.inputs.angle[0].value=70
+			w.pick_input(b)
+			expect(w.d.tattoos[0].angle==70 and w.d.tattoos[0].has("png"),"Edit embedded image")
+			w.begin_png(art.path_join("Sunset Wave.png"))
+			w.png_choice.custom_action.emit("keep")
+			p.view(0.)
+			b.position=p.camera.unproject_position(Vector3(.07,1.37,.12)*p.spec.scale)
+			w.pick_input(b)
+			var saved=w.local_folder.path_join("Sunset Wave.png")
+			expect(FileAccess.file_exists(saved) and w.d.tattoos.size()==2,"Persistent copy")
+			expect(w.d.tattoos[1].png==A.PNG.read(saved).png,"Read back PNG")
+			w.select_stamp(0)
+			w.designs.clear()
+			for name in A.STAMPS:w.designs.add_item(name)
+			w.load_pngs(w.local_folder)
+			expect(w.designs.item_count==7 and w.designs.get_item_metadata(6).png==w.d.tattoos[1].png,"Reopen local folder")
+			DirAccess.remove_absolute(saved)
+			DirAccess.remove_absolute(w.local_folder)
+			var opaque=Image.create(64,32,false,Image.FORMAT_RGBA8)
+			expect(A.PNG.decode(opaque.save_png_to_buffer(),256)==null,"Empty PNG")
+			opaque.fill(Color.RED)
+			expect(A.PNG.decode(opaque.save_png_to_buffer(),256)==null,"Opaque PNG")
 		w.tabs.current_tab=0
 	var old=ui.library
 	ui.library=ProjectSettings.globalize_path("user://designer-test-"+str(Time.get_ticks_usec()))
@@ -68,7 +123,7 @@ func run():
 	var file=w.last_saved
 	w.save()
 	expect(file!=w.last_saved and ui.saved_people.size()==2,"Save as distinct copies")
-	expect(ui.saved_people[0].tattoos.size()==1,"Tattoo round trip")
+	expect(ui.saved_people[0].tattoos==JSON.parse_string(JSON.stringify(w.d.tattoos)) and ui.saved_people[0].hairstyle=="Curls","Tattoo round trip")
 	DirAccess.remove_absolute(file)
 	DirAccess.remove_absolute(w.last_saved)
 	for path in ["/characters/collection","/characters",""]:DirAccess.remove_absolute(ui.library+path)
@@ -76,7 +131,9 @@ func run():
 	w.use_selected()
 	ui._seek(15)
 	expect(ui.body.selected>=2 and ui.stage.spec.id=="leo","Load saved design on timeline")
-	expect(ui.stage.body_mesh.mesh.surface_get_material(0).get_shader_parameter("count")==1,"Tattoo retained on walk")
+	expect(ui.stage.body_mesh.mesh.surface_get_material(0).get_shader_parameter("count")==2,"Tattoo retained on walk")
+	var mat=ui.stage.body_mesh.mesh.surface_get_material(0)
+	expect(mat.get_shader_parameter("pictures").get_width()==512 and mat.get_shader_parameter("columns")==2.,"Both PNGs on walk")
 	ui.queue_free()
 	await process_frame
 	print("Designer failures ",failures)

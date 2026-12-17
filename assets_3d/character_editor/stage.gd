@@ -49,11 +49,12 @@ func _ready() -> void:
 	env.background_color = Color("34434d")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e4eeff")
-	env.ambient_light_energy = .56
+	env.ambient_light_energy = .46
 	camera.environment = env
 	for key in [true,false]:
 		var light := DirectionalLight3D.new()
-		light.light_energy = .93 if key else .64
+		light.light_energy = .72 if key else .48
+		light.light_specular = .35
 		light.light_color = Color("fff1db") if key else Color("b6defc")
 		light.rotation_degrees = Vector3(-43,-30,0) if key else Vector3(-28,145,0)
 		light.shadow_enabled = key
@@ -192,8 +193,10 @@ func _update_detail(reset := false) -> void:
 	if reset or level!=active_detail:
 		active_detail = level
 		body_mesh.mesh = detail_meshes[level]
-		var record: Dictionary = spec.get("lods",{}).get(level,spec)
-		detail_changed.emit(level,int(record.get("triangles",0)))
+		var triangles:=0
+		for i in body_mesh.mesh.get_surface_count():
+			triangles+=body_mesh.mesh.surface_get_array_index_len(i)/3
+		detail_changed.emit(level,triangles)
 
 func face_view() -> void:
 	if not rig:

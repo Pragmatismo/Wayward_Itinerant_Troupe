@@ -8,10 +8,17 @@ var collection=ItemList.new()
 var tabs=TabContainer.new()
 var title=LineEdit.new()
 var family=OptionButton.new()
+var hairstyle=OptionButton.new()
+var png_dialog=FileDialog.new()
+var png_choice=ConfirmationDialog.new()
+var local_folder=A.PNG.LOCAL
+var png_pending={}
+var custom_stamp={}
 var status=Label.new()
 var height_info=Label.new()
 var designs=ItemList.new()
 var placed=ItemList.new()
+var ink_tools=VBoxContainer.new()
 var ink_color=ColorPickerButton.new()
 var skin_color=ColorPickerButton.new()
 var hair_color=ColorPickerButton.new()
@@ -21,6 +28,7 @@ var placement={"size":.092,"angle":0.,"opacity":.85}
 var pick_mesh=TriangleMesh.new()
 var rest=PackedVector3Array()
 var faces=PackedVector3Array()
+var hair_faces=PackedByteArray()
 var pending=0.
 var walking=CheckButton.new()
 var walk={}
@@ -100,7 +108,7 @@ func palette(parent,key,colors,picker):
 	picker.color_changed.connect(change)
 	for code in colors:
 		var b=Button.new()
-		b.custom_minimum_size=Vector2(25,28)
+		b.custom_minimum_size=Vector2(21 if colors.size()>8 else 25,28)
 		b.tooltip_text="#"+code
 		var tile=StyleBoxFlat.new()
 		tile.bg_color=Color(code)
@@ -170,20 +178,31 @@ func build(studio):
 		dirty=true
 		refresh_model())
 	body.add_child(family)
+	label(body,"HAIRSTYLE")
+	for cut in A.Cuts.STYLES:hairstyle.add_item(cut)
+	hairstyle.item_selected.connect(func(i):
+		d.hairstyle=A.Cuts.STYLES[i]
+		dirty=true
+		refresh_model())
+	body.add_child(hairstyle)
 	slider(body,"height","Height scale",.96,1.04,.005)
 	label(body,"PROPORTIONS")
 	for key in A.CONTROLS:
 		if key=="jaw":label(body,"FACE")
-		slider(body,key,key.capitalize(),-1.,1.,.01)
+		var caption={"chest":"Chest size","butt":"Butt size","hands":"Hand size","feet":"Foot size"}.get(key,key.capitalize())
+		slider(body,key,caption,-1.,A.maximum(key),.01)
 	palette(body,"hair",A.HAIR,hair_color)
 	var skin=page("Skin")
 	palette(skin,"skin",A.SKINS,skin_color)
 	label(skin,"SHADING AND MARKS")
-	for key in A.DETAILS:slider(skin,key,"Moles" if key=="marks" else key.capitalize(),0.,1.,.01)
+	for key in ["variation","freckles","marks"]:slider(skin,key,"Moles" if key=="marks" else key.capitalize(),0.,1.,.01)
 	button(skin,"Shuffle markings",func():
 		d.pattern=randi_range(1,9999)
 		dirty=true
 		update_tints())
+	label(skin,"BODY HAIR  ·  DENSITY")
+	for key in A.REGIONS:
+		slider(skin,key,{"arm_hair":"Arms","leg_hair":"Legs","chest_hair":"Chest","belly_hair":"Belly","pubic_hair":"Pubic"}[key],0.,1.,.01)
 	var tattoo=page("Tattoos")
 	label(tattoo,"CHOOSE A DESIGN")
 	designs.custom_minimum_size.y=142
@@ -195,13 +214,27 @@ func build(studio):
 		icon.atlas=A.sheet()
 		icon.region=Rect2(i*192,0,192,192)
 		designs.add_item(A.STAMPS[i],icon)
+	load_pngs(ui.library.path_join("characters/tattoos"))
+	load_pngs(local_folder)
 	designs.select(0)
-	designs.item_selected.connect(func(i):
-		selected_stamp=i
-		refresh_ink())
+	designs.item_selected.connect(select_stamp)
 	tattoo.add_child(designs)
+	button(tattoo,"Import PNG…",func():png_dialog.popup_centered_ratio(.8))
+	png_dialog.access=FileDialog.ACCESS_FILESYSTEM
+	png_dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE
+	png_dialog.filters=PackedStringArray(["*.png ; Transparent PNG"])
+	png_dialog.file_selected.connect(begin_png)
+	add_child(png_dialog)
+	png_choice.title="Import tattoo"
+	png_choice.ok_button_text="Use once"
+	png_choice.add_button("Add to collection",true,"keep")
+	png_choice.confirmed.connect(accept_png.bind(false))
+	png_choice.custom_action.connect(func(_id):accept_png(true))
+	png_choice.canceled.connect(func():png_pending={})
+	add_child(png_choice)
 	ink_color.color=Color("182534")
-	palette(tattoo,"ink",["182534","111216","722138","194c52","364998","815025"],ink_color)
+	tattoo.add_child(ink_tools)
+	palette(ink_tools,"ink",["182534","111216","722138","194c52","364998","815025"],ink_color)
 	slider(tattoo,"size","Width (m)",.02,.25,.002)
 	slider(tattoo,"angle","Rotation (°)",-180,180,1)
 	slider(tattoo,"opacity","Opacity",.1,1.,.01)
@@ -231,6 +264,54 @@ func build(studio):
 	confirm.ok_button_text="Discard"
 	confirm.confirmed.connect(func():next_action.call())
 	walk=JSON.parse_string(FileAccess.get_file_as_string(ui.library+"/animations/default/basic/walk.caj"))
+
+func add_png(stamp):
+	for i in range(A.STAMPS.size(),designs.item_count):
+		if designs.get_item_metadata(i).png==stamp.png:return i
+	var icon=ImageTexture.create_from_image(A.PNG.unpack(stamp.png))
+	var i=designs.add_item(stamp.design,icon)
+	designs.set_item_metadata(i,stamp)
+	designs.set_item_tooltip(i,stamp.design+" · Original PNG colours")
+	return i
+
+func load_pngs(folder):
+	if not DirAccess.dir_exists_absolute(folder):return
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension().to_lower()!="png":continue
+		var stamp=A.PNG.read(folder.path_join(file))
+		if stamp:add_png(stamp)
+
+func begin_png(path):
+	png_pending=A.PNG.read(path)
+	if not png_pending:
+		status.text="Choose a transparent PNG with visible artwork (up to 24 MP, 8192 px per side and 32 MB)."
+		return
+	png_choice.dialog_text="Use “"+png_pending.design.left(32)+"” for one placement or keep it on this computer?\nPlaced tattoos are saved with the character."
+	png_choice.popup_centered()
+
+func accept_png(keep):
+	png_choice.hide()
+	if not png_pending:return
+	if keep:
+		if not A.PNG.persist(png_pending,local_folder):
+			status.text="Could not save the tattoo locally."
+			return
+		select_stamp(add_png(png_pending))
+	else:select_stamp(-1,png_pending)
+	png_pending={}
+
+func select_stamp(i,once={}):
+	selected_stamp=i
+	if i<0:
+		custom_stamp=once
+		designs.deselect_all()
+	else:
+		designs.select(i)
+		designs.ensure_current_is_visible()
+		custom_stamp=designs.get_item_metadata(i) if i>=A.STAMPS.size() else {}
+	ink_tools.visible=custom_stamp.is_empty()
+	status.text=custom_stamp.design+"  ·  Original PNG colours. Click to place." if custom_stamp else "Hover to preview and click to place."
+	refresh_ink()
 
 func guard(cb):
 	if dirty:
@@ -277,6 +358,7 @@ func roll():
 	status.text="New adult generated. Give them a name to keep this version."
 
 func load_design(data):
+	A.defaults(data)
 	d=data
 	dirty=false
 	preview.show()
@@ -285,12 +367,14 @@ func load_design(data):
 	skin_color.color=Color(d.skin)
 	hair_color.color=Color(d.hair)
 	family.select(int(d.model=="leo"))
+	hairstyle.select(A.Cuts.STYLES.find(d.hairstyle))
 	for key in inputs:
 		if key in d:
 			inputs[key][0].set_value_no_signal(d[key])
 			inputs[key][1].text=str(d[key])
 	moving=-1
 	hover={}
+	if selected_stamp<0:select_stamp(0)
 	refresh_model()
 	list_marks()
 	preview.view(.45)
@@ -361,8 +445,8 @@ func edit_stamp():
 	if not placed.is_anything_selected():return
 	moving=placed.get_selected_items()[0]
 	var t=d.tattoos[moving]
-	selected_stamp=A.STAMPS.find(t.design)
-	designs.select(selected_stamp)
+	if t.has("png"):select_stamp(-1,{"design":t.design,"png":t.png})
+	else:select_stamp(A.STAMPS.find(t.design))
 	ink_color.color=Color(t.ink)
 	for key in placement:
 		placement[key]=t[key]
@@ -380,6 +464,7 @@ func remove_stamp():
 func cancel_move():
 	moving=-1
 	clear_hover()
+	if selected_stamp<0:select_stamp(0)
 	status.text=""
 
 func clear_hover():
@@ -391,7 +476,9 @@ func refresh_ink():
 	var stamps=d.tattoos.duplicate()
 	if hover:
 		hover.merge(placement,true)
-		hover.design=A.STAMPS[selected_stamp]
+		hover.erase("png")
+		if custom_stamp:hover.merge(custom_stamp,true)
+		else:hover.design=A.STAMPS[selected_stamp]
 		hover.ink=ink_color.color.to_html(false)
 		if moving>=0:stamps[moving]=hover
 		elif stamps.size()<8:stamps.append(hover)
@@ -402,8 +489,19 @@ func rebuild_pick():
 	# Build once in neutral pose. The BVH returns a triangle number in
 	# deformed space, which indexes the same face on the template.
 	preview.set_detail("high")
-	faces=preview.body_mesh.mesh.get_faces()
-	rest=preview.templates[preview.active_detail].get_faces()
+	var mesh=preview.body_mesh.mesh
+	var template=preview.templates[preview.active_detail]
+	faces=mesh.get_faces()
+	rest.clear()
+	hair_faces.clear()
+	# Replacement hair removes some triangles but preserves body vertex IDs.
+	for i in template.get_surface_count():
+		var source=template.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+		var arrays=mesh.surface_get_arrays(i)
+		var ids=arrays[Mesh.ARRAY_INDEX]
+		for idx in ids:rest.append(source[idx])
+		for j in range(0,ids.size(),3):
+			hair_faces.append(int(i==0 and arrays[Mesh.ARRAY_TEX_UV][ids[j]].y<0))
 	pick_mesh.create_from_faces(faces)
 
 func triple(v):
@@ -421,6 +519,9 @@ func pick_input(e):
 		clear_hover()
 		return
 	var j=hit.face_index*3
+	if j>=rest.size() or hair_faces[hit.face_index]:
+		clear_hover()
+		return
 	var w=Geometry3D.get_triangle_barycentric_coords(hit.position,faces[j],faces[j+1],faces[j+2])
 	var at=(rest[j]*w.x+rest[j+1]*w.y+rest[j+2]*w.z)/preview.original_scale
 	var normal=(rest[j+1]-rest[j]).cross(rest[j+2]-rest[j]).normalized()
@@ -435,6 +536,8 @@ func pick_input(e):
 			return
 		dirty=true
 		moving=-1
+		var caption=hover.design
 		hover={}
+		if selected_stamp<0:select_stamp(0)
 		list_marks()
-		status.text="Placed "+A.STAMPS[selected_stamp]
+		status.text="Placed "+caption
