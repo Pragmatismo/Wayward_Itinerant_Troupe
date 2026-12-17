@@ -1,0 +1,190 @@
+extends Node3D
+## One reservation and one animation clock for the whole cast.
+const Graph=preload("res://interactions.gd")
+const Ensemble=preload("res://ensemble.gd")
+var ensemble=Ensemble.new()
+var game
+var obj
+var doc
+var variant
+var slot
+var actors={}
+var anchors={}
+var exits={}
+var phase="approach"
+var key
+var beat
+var tracks={}
+var contacts={}
+var frame=0.
+var next_event=0
+var leaving=false
+var queue=[]
+var elapsed=0.
+var pending=[]
+var leader
+
+static func anchor(o,data,s,role):
+	var offset=data.variants.get(o.f.variant,{}).get("offset",[0,0,0,0])
+	return o.node.transform*Ensemble.transform(offset)*Ensemble.transform(data.slots[s][role])
+
+func setup(runtime,item,data,point,cast):
+	game=runtime
+	obj=item
+	doc=data
+	leader=cast[0]
+	variant=item.f.variant
+	slot=point
+	transform=obj.node.transform
+	ensemble.doc=doc
+	ensemble.variant=variant
+	for child in [ensemble.fixture,ensemble.markers,ensemble.spawned]:add_child(child)
+	for role in doc.roles:
+		var pawn=cast[doc.roles.find(role)]
+		var tr=anchor(obj,doc,slot,role)
+		var goal=Vector2(tr.origin.x,tr.origin.z)
+		if not pawn.go(goal,.85):
+			game.note("No route to "+role+" at "+item.f.name)
+			finish()
+			return false
+		pawn.job=self
+		pawn.action={}
+		actors[role]=pawn
+		anchors[role]=tr
+		ensemble.anchors[role]=Transform3D.IDENTITY
+	return true
+
+func begin(kind,id):
+	phase=kind
+	key=id
+	frame=0.
+	next_event=0
+	beat=Graph.beat(doc,kind,key,variant)
+	contacts=beat.get("contacts",{}).duplicate(true)
+	for role in contacts:
+		for rows in contacts[role].values():
+			for row in rows:
+				var p=transform*Vector3(row[1],row[2],row[3])
+				row[1]=p.x
+				row[2]=p.y
+				row[3]=p.z
+	for role in actors:tracks[role]=Graph.clip(doc,phase,key,role,variant)
+	ensemble.model(beat.get("model_state",obj.f.state))
+	sample()
+	game.changed()
+
+func options():
+	var out={}
+	if phase=="nodes" and not leaving:
+		for id in doc.actions:
+			var edge=Graph.beat(doc,"actions",id,variant)
+			if edge.from==key:out[id]=[edge.label,Graph.blocked(edge,obj.f.state,leader.stock(),false)]
+	return out
+
+func choose(id):
+	var actions=options()
+	if not actions.has(id) or actions[id][1]:return false
+	begin("actions",id)
+	return true
+
+func cancel():
+	if phase=="approach" or leaving:
+		finish()
+		return
+	leaving=true
+	if phase=="actions":
+		pending.clear()
+		ensemble.clear(ensemble.spawned)
+		begin("nodes",beat.from)
+	exit_step()
+
+func exit_step():
+	queue=Graph.route(doc,variant,key,doc.start,true)
+	if queue.is_empty():finish()
+	else:begin("actions",queue[0])
+
+func sample():
+	for role in actors:
+		var body=actors[role].body
+		ensemble.place(body,role,tracks[role],frame)
+		body.pose(tracks[role],frame)
+		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
+	for id in ensemble.parts:
+		var v=Ensemble.part_sample(beat.get("parts",{}).get(id,[]),frame)
+		var rot=Basis.from_euler(Vector3(v[3],v[4],v[5])*PI/180)
+		var pivot=ensemble.pivots[id]
+		ensemble.parts[id].transform=Transform3D(rot,pivot-rot*pivot+Ensemble.vec(v))
+
+func event(e):
+	game.note(e.type.capitalize()+" · "+e.id)
+	match e.type:
+		"give","take","set_state":pending.append(e)
+		"spawn_prop":
+			ensemble.spawn(e.id,e.position)
+		"remove_prop":
+			for node in ensemble.spawned.get_children():
+				if node.get_meta("id")==e.id:
+					node.free()
+					break
+	game.cue.emit(e)
+
+func tick(dt):
+	if phase=="approach":
+		elapsed+=dt
+		for pawn in actors.values():
+			if elapsed>90.:
+				finish()
+				return
+			if pawn.moving():return
+		for role in actors:
+			var pawn=actors[role]
+			if pawn.position.distance_to(anchors[role].origin)>1.05:
+				game.note("Approach blocked")
+				finish()
+				return
+		for role in actors:
+			var pawn=actors[role]
+			exits[role]=pawn.transform
+			pawn.transform=anchors[role]
+			pawn.hand.hide()
+			pawn.halt()
+		obj.node.hide()
+		begin("nodes",doc.start)
+		return
+	frame+=dt*beat.get("fps",24)*(2 if leaving else 1)
+	if phase=="nodes":frame=fmod(frame,beat.frames)
+	else:
+		var events=beat.get("events",[])
+		while next_event<events.size() and events[next_event].frame<=frame:
+			event(events[next_event])
+			next_event+=1
+		if frame>=beat.frames-1:
+			for e in pending:
+				match e.type:
+					"give":leader.receive(e.id)
+					"take":leader.take(e.id)
+					"set_state":
+						if game.world.objects.has(e.id):game.world.change(game.world.objects[e.id],e.value)
+			pending.clear()
+			for id in beat.get("consumes",[]):leader.take(id)
+			for id in beat.get("gives",[]):leader.receive(id)
+			if beat.has("result"):game.world.change(obj,beat.result)
+			begin("nodes",beat.to)
+			if leaving:exit_step()
+			return
+	sample()
+
+func finish():
+	if is_queued_for_deletion():return
+	obj.node.show()
+	for role in actors:
+		var p=actors[role]
+		p.job=null
+		p.halt()
+		if exits.has(role):p.transform=exits[role]
+		p.body.origin.transform=Transform3D.IDENTITY
+		p.animate(0.,0.)
+	game.sessions.erase(self)
+	game.changed()
+	hide()
+	queue_free()

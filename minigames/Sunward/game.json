@@ -1,0 +1,19 @@
+{
+  "title":"SUNWARD",
+  "start":"hotel",
+  "maps":{
+    "hotel":{"name":"Ground floor","file":"Hotel_Sunward.map","spawn":[0,5]},
+    "basement":{"name":"Staff basement","file":"hotel_basement.map","spawn":[4.127,-1.804]}
+  },
+  "lift":"mainlift",
+  "setups":[
+    {"name":"Bar · try a handoff","map":"hotel","people":[
+      {"role":"Bartender","at":[23.55,11.5],"yaw":90,"prop":"beer_bottle"},
+      {"role":"Guest","at":[25.55,11.5],"yaw":-90}
+    ]}
+  ],
+  "cast":[
+    {"name":"Mara","model":"mara","style":"default"},
+    {"name":"Leo","model":"leo","style":"greaser"}
+  ]
+}

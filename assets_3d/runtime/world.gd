@@ -1,0 +1,166 @@
+extends "res://preview.gd"
+## Keep the plan renderer and door mechanics shared with the editor.
+const Props=preload("res://prop_library.gd")
+var routes=preload("res://runtime/routes.gd").new()
+var objects={}
+var portals={}
+var walls={}
+var hidden=[]
+var changes
+var obstacles=[]
+var plan
+
+func instance_mesh(mesh:Mesh,at:Vector3,dimensions:Vector3,yaw:=0.0):
+	super.instance_mesh(mesh,at,dimensions,yaw)
+	if at==Vector3.ZERO:get_child(-1).set_meta("wall_mesh",true)
+
+func _physics_process(_delta):
+	pass
+
+func _input(_event):
+	pass
+
+static func read_map(path):
+	var doc=JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not Plan.valid(doc):return {}
+	Plan.normalize_positions(doc)
+	return doc
+
+func load_plan(doc,delta,focus):
+	plan=doc
+	changes=delta
+	set_process_input(false)
+	set_physics_process(false)
+	var structure=doc.duplicate()
+	structure.features=doc.features.filter(func(f):return f.kind in ["Pool","Wall"])
+	build(structure,focus,22)
+	camera.free()
+	walker.free()
+	for i in range(1,get_child_count()):
+		var body=get_child(i)
+		var prev=get_child(i-1)
+		if body is StaticBody3D and prev.has_meta("wall_mesh") and body.get_child_count() and body.get_child(0) is CollisionShape3D and body.get_child(0).shape is ConcavePolygonShape3D and body.get_child(0).shape.backface_collision:
+			body.collision_layer=4
+			walls[body]=prev
+	for d in doors:
+		d.id=d.frame.get_meta("fitting_id")
+		d.open=changes.doors.get(d.id,d.open)
+		# Route around swung leaves, even when starting with the door shut.
+		if not d.sliding:
+			pose_door(d,1.)
+			for panel in d.panels:
+				var tr=panel.body.global_transform
+				obstacles.append({"swing":true,"center":Vector2(tr.origin.x,tr.origin.z),"size":Vector2(panel.width,.05),"yaw":tr.basis.get_euler().y})
+		pose_door(d,float(d.open))
+	for f in doc.features:
+		if f.kind=="Portal":
+			portals[f.name]=Plan.points(f)[0]
+		elif f.kind=="Object" and not changes.removed.has(f.id):
+			if changes.states.has(f.id):Cat.set_state(f,changes.states[f.id])
+			place(f)
+	for f in changes.drops.values():place(f)
+	routes.build(doc,obstacles)
+
+func ground(p):
+	return Vector3(p.x,terrain.height(terrain.heights,p),p.y)
+
+func place(f):
+	var at=Plan.points(f)[0]
+	var mesh=Cat.mesh(Cat.appearance(f))
+	var node=MeshInstance3D.new()
+	var yaw=deg_to_rad(f.get("rotation",0))
+	node.position=Vector3(at.x,f.get("elevation",0),at.y)
+	node.rotation.y=yaw
+	if not mesh:
+		mesh=BoxMesh.new()
+		mesh.size=Vector3(f.width,f.height,f.depth)
+		node.position.y+=f.height*.5
+		node.rotation.y=0
+	node.mesh=mesh
+	add_child(node)
+	var prop=Props.assets.has(f.get("model",""))
+	var bounds=mesh.get_aabb()
+	var center=node.transform*bounds.get_center()
+	var size=bounds.size
+	var obj={"f":f,"node":node,"prop":prop,"at":at}
+	objects[f.id]=obj
+	if f.get("model")=="hotel_stairs":
+		stair_collision(node.position,yaw)
+		return
+	var base=ground(at).y
+	var solid=not prop and center.y+size.y*.5>base+.115 and center.y-size.y*.5<base+1.7
+	collision(size.max(Vector3.ONE*.035),center,node.rotation.y)
+	var body=get_child(-1)
+	body.set_meta("item",f.id)
+	if solid:
+		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":node.rotation.y})
+	else:body.collision_layer=8
+	obj.body=body
+
+func change(obj,value):
+	if not Cat.set_state(obj.f,value):return false
+	changes.states[obj.f.id]=value
+	obj.node.mesh=Cat.mesh(Cat.appearance(obj.f))
+	return true
+
+func remove_prop(obj):
+	var id=obj.f.id
+	if not changes.drops.erase(id):changes.removed[id]=true
+	objects.erase(id)
+	obj.node.queue_free()
+	obj.body.queue_free()
+
+func drop(item,at):
+	var f={"model":item.asset,"id":Plan.uid(),"name":Props.assets[item.asset].title,
+		"points":[[at.x,at.z]],"elevation":at.y,"variant":item.variant,"state":item.state}
+	changes.drops[f.id]=f
+	place(f)
+	return objects[f.id]
+
+func toggle(d,on):
+	d.open=on
+	changes.doors[d.id]=on
+
+func nearest_door(p,limit:=1.7):
+	var found={}
+	for d in doors:
+		var at=d.frame.position
+		var dist=p.distance_to(Vector2(at.x,at.z))
+		if dist<limit:
+			found=d
+			limit=dist
+	return found
+
+func open_route(p,path,step):
+	# Only open the doors the next two metres actually cross. Two
+	# neighbouring open leaves can otherwise seal a narrow corridor.
+	for d in doors:
+		var center=d.frame.position
+		if d.open or p.distance_squared_to(Vector2(center.x,center.z))>3.24:continue
+		var inv=d.frame.global_transform.affine_inverse()
+		var last=inv*Vector3(p.x,0,p.y)
+		for i in range(step,mini(step+11,path.size())):
+			var at=inv*Vector3(path[i].x,0,path[i].y)
+			if last.z*at.z<=0 and absf(at.x)<d.width*.5:
+				toggle(d,true)
+				break
+			last=at
+
+func tick(dt):
+	for d in doors:
+		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*3.5))
+
+func cutaway(from,to,enabled):
+	for mesh in hidden:mesh.show()
+	hidden.clear()
+	if not enabled:return
+	var ray=PhysicsRayQueryParameters3D.create(from,to,4)
+	var exclude=[]
+	for i in 8:
+		var hit=get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit:break
+		var mesh=walls[hit.collider]
+		mesh.hide()
+		hidden.append(mesh)
+		exclude.append(hit.rid)
+		ray.exclude=exclude
