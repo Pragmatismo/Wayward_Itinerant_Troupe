@@ -177,7 +177,7 @@ func open_route(p,path,step):
 
 func tick(dt):
 	for d in doors:
-		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*3.5))
+		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*(1.28 if d.has("shutter") else 3.5)))
 
 func cutaway(from,to,enabled):
 	for mesh in hidden:mesh.show()

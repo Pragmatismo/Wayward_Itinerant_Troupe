@@ -170,6 +170,11 @@ var doors:Array=[]
 var use_requested:=false
 
 func register_door(frame:Node3D,it:Dictionary,dim:Array):
+	if it.asset in Plan.Walls.Catalog.SHUTTERS:
+		var shutter:=Plan.Walls.Shutter.register(frame,it,dim)
+		doors.append(shutter)
+		pose_door(shutter,shutter.amount)
+		return
 	var panels:=[]
 	var single:=frame.has_node("Leaf")
 	var sliding:bool=it.asset=="Elevator doors"
@@ -197,6 +202,9 @@ func register_door(frame:Node3D,it:Dictionary,dim:Array):
 
 func pose_door(door:Dictionary,amount:float):
 	door.amount=amount
+	if door.has("shutter"):
+		Plan.Walls.Shutter.pose(door,amount)
+		return
 	for panel in door.panels:
 		var pivot:Node3D=panel.pivot
 		pivot.position.x=panel.x-panel.hand*amount*panel.width if door.sliding else panel.x
@@ -229,7 +237,7 @@ func use_door():
 	if choice.has("motion"):choice.motion.kill()
 	var motion:=create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	choice.motion=motion
-	motion.tween_method(func(t):pose_door(choice,t),float(choice.amount),1.0 if choice.open else 0.0,.28)
+	motion.tween_method(func(t):pose_door(choice,t),float(choice.amount),1.0 if choice.open else 0.0,.95 if choice.has("shutter") else .28)
 
 func walk(on: bool):
 	walking=on

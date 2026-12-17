@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.5972017883637634, 0.38132601143253014, 0.13563332965520566, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.2961382707983211, 0.1714411007328226, 0.07036009569659588, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="glass"]
+albedo_color = Color(0.29177064981753587, 0.5775804404296506, 0.6104955708078648, 0.24)
+roughness = 0.14
+transparency = 1
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="ivory"]
+albedo_color = Color(0.7605245046752924, 0.6866853124353135, 0.4969329950608704, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="nickel"]
+albedo_color = Color(0.23455058216100522, 0.3277780980565422, 0.35153259950043936, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="p0"]
+material = SubResource("glass")
+size = Vector3(3.49, 1.8299999999999998, 0.012)
+
+[sub_resource type="BoxMesh" id="p1"]
+material = SubResource("nickel")
+size = Vector3(0.055, 1.94, 0.205)
+
+[sub_resource type="BoxMesh" id="p2"]
+material = SubResource("nickel")
+size = Vector3(3.49, 0.055, 0.205)
+
+[sub_resource type="BoxMesh" id="p3"]
+material = SubResource("bronze")
+size = Vector3(0.012, 1.8299999999999998, 0.048)
+
+[sub_resource type="BoxMesh" id="p4"]
+material = SubResource("brass")
+size = Vector3(3.49, 0.012, 0.051)
+
+[sub_resource type="BoxMesh" id="p5"]
+material = SubResource("nickel")
+size = Vector3(0.055, 1.94, 0.205)
+
+[sub_resource type="BoxMesh" id="p6"]
+material = SubResource("nickel")
+size = Vector3(3.49, 0.055, 0.205)
+
+[sub_resource type="BoxMesh" id="p7"]
+material = SubResource("bronze")
+size = Vector3(0.012, 1.8299999999999998, 0.048)
+
+[sub_resource type="BoxMesh" id="p8"]
+material = SubResource("brass")
+size = Vector3(3.49, 0.012, 0.051)
+
+[sub_resource type="BoxMesh" id="p9"]
+material = SubResource("ivory")
+size = Vector3(3.6, 0.048, 0.31)
+
+[node name="panoramic" type="Node3D"]
+
+[node name="Glass0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.97, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p0")
+
+[node name="Jamb1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7725, 0.97, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p1")
+
+[node name="Rail2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02749999999999997, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p2")
+
+[node name="Gasket3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.739, 0.97, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p3")
+
+[node name="Bead4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06099999999999994, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p4")
+
+[node name="Jamb5" type="MeshInstance3D" parent="."]
+position = Vector3(1.7725, 0.97, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p5")
+
+[node name="Rail6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.9125, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p6")
+
+[node name="Gasket7" type="MeshInstance3D" parent="."]
+position = Vector3(1.739, 0.97, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p7")
+
+[node name="Bead8" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.879, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p8")
+
+[node name="StoneSill9" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.024, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p9")
