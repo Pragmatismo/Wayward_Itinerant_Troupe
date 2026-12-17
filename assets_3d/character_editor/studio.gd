@@ -16,6 +16,7 @@ var speed := 1.0
 var body := OptionButton.new()
 var designer=preload("res://designer.gd").new()
 var saved_people=[]
+var saved_paths=[]
 var detail_mode := OptionButton.new()
 var detail_info := Label.new()
 var joint_list := ItemList.new()
@@ -322,12 +323,33 @@ func _draw_keys() -> void:
 		marks.draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+6,6),Vector2(x,12),Vector2(x-6,6)]),ink)
 
 func reload_people():
-	var selected=body.get_item_text(body.selected) if body.selected>=0 else ""
-	saved_people=Stage.Appearance.collection(library)
+	# A collection change can shift every saved role. Match by source file,
+	# since names can be duplicated and filenames need not match them.
+	var selected=body.selected
+	var paths=[]
+	var people=Stage.Appearance.collection(library,paths)
+	var remap={0:0,1:1}
+	for i in saved_paths.size():
+		var j=paths.find(saved_paths[i])
+		remap[i+2]=j+2 if j>=0 else int(saved_people[i].model=="leo")
+	var scene=interactions.scene
+	for role in scene.models:
+		scene.models[role]=remap.get(scene.models[role],0)
+	for role in scene.partners:
+		var partner=scene.partners[role]
+		var choice=scene.models[role]
+		if partner.get_meta("choice",-1)>=2 and choice<2:
+			partner.load_body(library.path_join("characters/"+["mara","leo"][choice]+".json"))
+		partner.set_meta("choice",choice)
+	saved_paths=paths
+	saved_people=people
 	while body.item_count>2:body.remove_item(body.item_count-1)
-	for d in saved_people:
-		body.add_item("• "+d.name)
-		if selected=="• "+d.name:body.select(body.item_count-1)
+	for d in saved_people:body.add_item("• "+d.name)
+	var current=remap.get(selected,0)
+	if selected>=2 and current<2:_change_body(current)
+	else:
+		body.select(current)
+		if not interactions.doc.is_empty():interactions.refresh()
 
 func design_at(i):
 	return saved_people[i-2] if i>=2 and i<saved_people.size()+2 else {}

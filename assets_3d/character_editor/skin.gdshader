@@ -109,10 +109,6 @@ void fragment(){
 		c=mix(c,vec3(.94,.64,.5),.14*palm);
 	}
 	if(!locks){
-		if(!face && (arm_hair+leg_hair+chest_hair+belly_hair+pubic_hair)>0.0){
-			float coverage=hair_coverage(p,COLOR.g);
-			c=mix(c,hair.rgb*.7,coverage);
-		}
 		float hot=max(band(p.y-1.409,.24),band(p.y-1.65,.036));
 		float grain=hash3(floor(p*730.0)+pattern)-.5;
 		c*=1.0+variation*detail*(grain*.052+.024*sin(71.0*p.x+18.0*p.z)*sin(53.0*p.y));
@@ -139,7 +135,13 @@ void fragment(){
 				}
 			}
 		}
+		// Skin effects (including tan) belong below this final hair pass.
+		if(!face && (arm_hair+leg_hair+chest_hair+belly_hair+pubic_hair)>0.0){
+			float coverage=hair_coverage(p,COLOR.g);
+			c=mix(c,hair.rgb*.7,coverage);
+		}
 	}
+	// Clothing can cover the completed skin and hair here.
 	ALBEDO=clamp(c,vec3(0.0),vec3(1.0));
 	ROUGHNESS=locks ? .54 : .86;
 	SPECULAR=locks ? .4 : .18;
