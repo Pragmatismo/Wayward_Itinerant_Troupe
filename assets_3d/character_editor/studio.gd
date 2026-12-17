@@ -14,6 +14,8 @@ var time := 0.0
 var playing := false
 var speed := 1.0
 var body := OptionButton.new()
+var designer=preload("res://designer.gd").new()
+var saved_people=[]
 var detail_mode := OptionButton.new()
 var detail_info := Label.new()
 var joint_list := ItemList.new()
@@ -75,6 +77,10 @@ func _ready() -> void:
 	add_child(browser)
 	browser.build(self)
 	interactions.build(self,page,content)
+	designer.hide()
+	add_child(designer)
+	designer.build(self)
+	reload_people()
 	add_child(chooser)
 	chooser.access = FileDialog.ACCESS_FILESYSTEM
 	chooser.filters = PackedStringArray(["*.caj ; Character Animation JSON","*.json ; Motion JSON"])
@@ -153,7 +159,10 @@ func _body_controls(parent: HBoxContainer) -> void:
 	body.add_item("Mara")
 	body.add_item("Leo")
 	body.item_selected.connect(_change_body)
+	body.fit_to_longest_item=false
+	body.clip_text=true
 	col.add_child(body)
+	_button(col,"Character designer",designer.open)
 	col.add_child(note)
 	note.add_theme_color_override("font_color",MUTED)
 	var detail_row := _row(col)
@@ -312,8 +321,21 @@ func _draw_keys() -> void:
 		var ink := Color("ffb958") if key[0] == frame.value else TEAL
 		marks.draw_colored_polygon(PackedVector2Array([Vector2(x,0),Vector2(x+6,6),Vector2(x,12),Vector2(x-6,6)]),ink)
 
+func reload_people():
+	var selected=body.get_item_text(body.selected) if body.selected>=0 else ""
+	saved_people=Stage.Appearance.collection(library)
+	while body.item_count>2:body.remove_item(body.item_count-1)
+	for d in saved_people:
+		body.add_item("• "+d.name)
+		if selected=="• "+d.name:body.select(body.item_count-1)
+
+func design_at(i):
+	return saved_people[i-2] if i>=2 and i<saved_people.size()+2 else {}
+
 func _change_body(i: int) -> void:
-	var problem := stage.load_body(library.path_join("characters/"+["mara","leo"][i]+".json"))
+	var design=design_at(i)
+	var model=design.model if design else ["mara","leo"][i]
+	var problem := stage.load_body(library.path_join("characters/"+model+".json"),design)
 	if problem:
 		_message(problem)
 		return
@@ -614,6 +636,9 @@ func _notification(what: int) -> void:
 		_guard(get_tree().quit)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if designer.visible:
+		if event.is_pressed() and event.keycode==KEY_ESCAPE:designer.guard(designer.close)
+		return
 	if interactions.testing:
 		return
 	if event.is_pressed() and not event.is_echo() and not get_viewport().gui_get_focus_owner() is LineEdit:

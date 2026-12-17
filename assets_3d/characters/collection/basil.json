@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Basil",
+  "model": "leo",
+  "skin": "75452f",
+  "hair": "241b1b",
+  "height": 1.015,
+  "pattern": 152,
+  "tattoos": [],
+  "build": 0.45,
+  "muscle": 0.6,
+  "shoulders": 0.66,
+  "waist": 0.27,
+  "hips": -0.38,
+  "jaw": 0.87,
+  "nose": 0.48,
+  "cheeks": 0.46,
+  "eye_spacing": -0.19,
+  "variation": 0.79,
+  "freckles": 0.07,
+  "marks": 0.24
+}

@@ -1,5 +1,6 @@
 {
   "title":"SUNWARD",
+  "use_collection":true,
   "start":"hotel",
   "maps":{
     "hotel":{"name":"Ground floor","file":"Hotel_Sunward.map","spawn":[0,5]},

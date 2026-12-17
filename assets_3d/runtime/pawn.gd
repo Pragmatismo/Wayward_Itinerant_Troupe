@@ -47,7 +47,7 @@ func setup(owner_game,person):
 	add_child(body)
 	add_child(body.origin)
 	body.camera=game.cam
-	var err=body.load_body(game.base+"/characters/"+person.model+".json")
+	var err=body.load_body(game.base+"/characters/"+person.model+".json",person.get("appearance",{}))
 	if err:
 		push_error(err)
 		return false

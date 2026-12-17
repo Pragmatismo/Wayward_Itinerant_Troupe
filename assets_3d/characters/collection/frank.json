@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Frank",
+  "model": "leo",
+  "skin": "e5b288",
+  "hair": "968a7f",
+  "height": 1.03,
+  "pattern": 735,
+  "tattoos": [],
+  "build": 0.85,
+  "muscle": -0.38,
+  "shoulders": 0.18,
+  "waist": 0.91,
+  "hips": 0.39,
+  "jaw": 0.06,
+  "nose": 0.79,
+  "cheeks": -0.56,
+  "eye_spacing": 0.1,
+  "variation": 0.82,
+  "freckles": 0.38,
+  "marks": 0.74
+}

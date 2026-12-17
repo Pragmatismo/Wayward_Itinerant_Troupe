@@ -1,0 +1,440 @@
+extends PanelContainer
+const Stage=preload("res://stage.gd")
+const A=preload("res://appearance.gd")
+const ACCENT=Color("79e3c6")
+var ui
+var preview=Stage.new()
+var collection=ItemList.new()
+var tabs=TabContainer.new()
+var title=LineEdit.new()
+var family=OptionButton.new()
+var status=Label.new()
+var height_info=Label.new()
+var designs=ItemList.new()
+var placed=ItemList.new()
+var ink_color=ColorPickerButton.new()
+var skin_color=ColorPickerButton.new()
+var hair_color=ColorPickerButton.new()
+var d={}
+var inputs={}
+var placement={"size":.092,"angle":0.,"opacity":.85}
+var pick_mesh=TriangleMesh.new()
+var rest=PackedVector3Array()
+var faces=PackedVector3Array()
+var pending=0.
+var walking=CheckButton.new()
+var walk={}
+var time=0.
+var hover={}
+var moving=-1
+var last_saved=""
+var selected_stamp=0
+var dirty=false
+var confirm=ConfirmationDialog.new()
+var next_action:Callable
+
+func row(parent):
+	return ui._row(parent)
+
+func button(parent,caption,cb):
+	return ui._button(parent,caption,cb)
+
+func label(parent,caption):
+	return ui._label(parent,caption,ACCENT,14)
+
+func page(caption):
+	var scroll=ScrollContainer.new()
+	scroll.name=caption
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(scroll)
+	var box=VBoxContainer.new()
+	box.size_flags_horizontal=SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation",6)
+	scroll.add_child(box)
+	return box
+
+func slider(parent,key,caption,lo,hi,step):
+	var line=row(parent)
+	var text=ui._label(line,caption,Color("c9d6da"),14)
+	text.custom_minimum_size.x=104
+	var bar=HSlider.new()
+	bar.min_value=lo
+	bar.max_value=hi
+	bar.step=step
+	bar.size_flags_horizontal=SIZE_EXPAND_FILL
+	line.add_child(bar)
+	var value=Label.new()
+	value.custom_minimum_size.x=48
+	value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	value.add_theme_font_size_override("font_size",13)
+	line.add_child(value)
+	inputs[key]=[bar,value]
+	if placement.has(key):
+		bar.value=placement[key]
+		value.text=str(bar.value)
+	bar.value_changed.connect(func(v):
+		value.text=str(snappedf(v,step))
+		if placement.has(key):
+			placement[key]=snappedf(v,step)
+			refresh_ink()
+		else:
+			d[key]=clampf(v,lo,hi)
+			dirty=true
+			if key in A.DETAILS:update_tints()
+			else:pending=.13)
+
+func palette(parent,key,colors,picker):
+	label(parent,key.to_upper()+" COLOUR")
+	var strip=row(parent)
+	strip.add_theme_constant_override("separation",4)
+	picker.edit_alpha=false
+	picker.custom_minimum_size=Vector2(48,30)
+	strip.add_child(picker)
+	var change=func(c):
+		picker.color=c
+		if key=="ink":refresh_ink()
+		else:
+			d[key]=c.to_html(false)
+			dirty=true
+			update_tints()
+	picker.color_changed.connect(change)
+	for code in colors:
+		var b=Button.new()
+		b.custom_minimum_size=Vector2(25,28)
+		b.tooltip_text="#"+code
+		var tile=StyleBoxFlat.new()
+		tile.bg_color=Color(code)
+		tile.set_corner_radius_all(5)
+		b.add_theme_stylebox_override("normal",tile)
+		b.add_theme_stylebox_override("hover",tile)
+		b.pressed.connect(change.bind(Color(code)))
+		strip.add_child(b)
+
+func build(studio):
+	ui=studio
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var panel=StyleBoxFlat.new()
+	panel.bg_color=Color("172129")
+	panel.set_content_margin_all(14)
+	add_theme_stylebox_override("panel",panel)
+	var content=VBoxContainer.new()
+	add_child(content)
+	var top=row(content)
+	label(top,"WAYWARD   /   CHARACTER DESIGNER")
+	title.placeholder_text="Character name"
+	title.max_length=32
+	title.size_flags_horizontal=SIZE_EXPAND_FILL
+	title.text_changed.connect(func(_v):dirty=true)
+	top.add_child(title)
+	button(top,"Save to collection",save)
+	button(top,"Back to Studio",func():guard(close))
+	var layout=row(content)
+	layout.size_flags_vertical=SIZE_EXPAND_FILL
+	var left=VBoxContainer.new()
+	layout.add_child(left)
+	left.custom_minimum_size.x=188
+	label(left,"BASE CHARACTERS")
+	collection.size_flags_vertical=SIZE_EXPAND_FILL
+	collection.fixed_column_width=175
+	left.add_child(collection)
+	collection.item_activated.connect(func(_i):load_selected())
+	button(left,"Edit selected",load_selected)
+	button(left,"Use in Studio",func():guard(use_selected))
+	var middle=VBoxContainer.new()
+	middle.size_flags_horizontal=SIZE_EXPAND_FILL
+	layout.add_child(middle)
+	var views=row(middle)
+	for i in 4:button(views,["Front","Side","Back","¾"][i],preview.view.bind([0.,PI/2,PI,.68][i]))
+	button(views,"Face",preview.face_view)
+	walking.text="Walk"
+	views.add_child(walking)
+	walking.toggled.connect(func(on):
+		if not on:preview.rig.reset_bone_poses())
+	middle.add_child(preview)
+	preview.size_flags_vertical=SIZE_EXPAND_FILL
+	preview.gui_input.connect(pick_input)
+	preview.mouse_exited.connect(clear_hover)
+	ui._label(middle,"Right drag to orbit   ·   Middle drag to pan   ·   Wheel to zoom",Color("acc1c8"),13)
+	var right=VBoxContainer.new()
+	right.custom_minimum_size.x=322
+	layout.add_child(right)
+	button(right,"Roll a new adult",func():guard(roll))
+	right.add_child(height_info)
+	right.add_child(tabs)
+	tabs.size_flags_vertical=SIZE_EXPAND_FILL
+	var body=page("Body")
+	family.add_item("Mara frame")
+	family.add_item("Leo frame")
+	family.item_selected.connect(func(i):
+		d.model=["mara","leo"][i]
+		dirty=true
+		refresh_model())
+	body.add_child(family)
+	slider(body,"height","Height scale",.96,1.04,.005)
+	label(body,"PROPORTIONS")
+	for key in A.CONTROLS:
+		if key=="jaw":label(body,"FACE")
+		slider(body,key,key.capitalize(),-1.,1.,.01)
+	palette(body,"hair",A.HAIR,hair_color)
+	var skin=page("Skin")
+	palette(skin,"skin",A.SKINS,skin_color)
+	label(skin,"SHADING AND MARKS")
+	for key in A.DETAILS:slider(skin,key,"Moles" if key=="marks" else key.capitalize(),0.,1.,.01)
+	button(skin,"Shuffle markings",func():
+		d.pattern=randi_range(1,9999)
+		dirty=true
+		update_tints())
+	var tattoo=page("Tattoos")
+	label(tattoo,"CHOOSE A DESIGN")
+	designs.custom_minimum_size.y=142
+	designs.fixed_icon_size=Vector2i(34,34)
+	designs.max_columns=2
+	designs.fixed_column_width=136
+	for i in A.STAMPS.size():
+		var icon=AtlasTexture.new()
+		icon.atlas=A.sheet()
+		icon.region=Rect2(i*192,0,192,192)
+		designs.add_item(A.STAMPS[i],icon)
+	designs.select(0)
+	designs.item_selected.connect(func(i):
+		selected_stamp=i
+		refresh_ink())
+	tattoo.add_child(designs)
+	ink_color.color=Color("182534")
+	palette(tattoo,"ink",["182534","111216","722138","194c52","364998","815025"],ink_color)
+	slider(tattoo,"size","Width (m)",.02,.25,.002)
+	slider(tattoo,"angle","Rotation (°)",-180,180,1)
+	slider(tattoo,"opacity","Opacity",.1,1.,.01)
+	label(tattoo,"PLACED TATTOOS   /   MAX 8")
+	placed.custom_minimum_size.y=108
+	placed.size_flags_vertical=SIZE_EXPAND_FILL
+	tattoo.add_child(placed)
+	var edit=row(tattoo)
+	button(edit,"Move / edit",edit_stamp)
+	button(edit,"Remove",remove_stamp)
+	button(edit,"Cancel",cancel_move)
+	tabs.tab_changed.connect(func(i):
+		cancel_move()
+		walking.disabled=i==2
+		if i==2:
+			walking.button_pressed=false
+			rebuild_pick()
+			status.text="Hover to preview and click to place. Select a placed tattoo to move or remove it."
+		else:
+			preview.set_detail("auto")
+			status.text="")
+	content.add_child(status)
+	status.clip_text=true
+	status.add_theme_color_override("font_color",ACCENT)
+	add_child(confirm)
+	confirm.dialog_text="Discard unsaved character changes?"
+	confirm.ok_button_text="Discard"
+	confirm.confirmed.connect(func():next_action.call())
+	walk=JSON.parse_string(FileAccess.get_file_as_string(ui.library+"/animations/default/basic/walk.caj"))
+
+func guard(cb):
+	if dirty:
+		next_action=cb
+		confirm.popup_centered()
+	else:cb.call()
+
+func open():
+	ui._pause()
+	show()
+	relist()
+	if ui.body.selected>=2:
+		load_design(ui.saved_people[ui.body.selected-2].duplicate(true))
+		collection.select(ui.body.selected-2)
+	else:load_design(A.preset(["mara","leo"][ui.body.selected]))
+
+func close():
+	walking.button_pressed=false
+	hide()
+	clear_hover()
+	d={}
+	dirty=false
+	preview.hide()
+	preview.viewport.render_target_update_mode=SubViewport.UPDATE_DISABLED
+
+func relist():
+	collection.clear()
+	for person in ui.saved_people:collection.add_item(person.name)
+	if collection.item_count:collection.select(0)
+
+func use_selected():
+	if collection.is_anything_selected():
+		var i=collection.get_selected_items()[0]
+		close()
+		ui._change_body(i+2)
+
+func load_selected():
+	if collection.is_anything_selected():
+		var design=ui.saved_people[collection.get_selected_items()[0]].duplicate(true)
+		guard(load_design.bind(design))
+
+func roll():
+	load_design(A.random_adult())
+	status.text="New adult generated. Give them a name to keep this version."
+
+func load_design(data):
+	d=data
+	dirty=false
+	preview.show()
+	preview.viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	title.text=d.name
+	skin_color.color=Color(d.skin)
+	hair_color.color=Color(d.hair)
+	family.select(int(d.model=="leo"))
+	for key in inputs:
+		if key in d:
+			inputs[key][0].set_value_no_signal(d[key])
+			inputs[key][1].text=str(d[key])
+	moving=-1
+	hover={}
+	refresh_model()
+	list_marks()
+	preview.view(.45)
+	status.text=""
+
+func save():
+	if moving>=0:
+		status.text="Place or cancel the tattoo edit first."
+		return
+	d.name=title.text.strip_edges()
+	if not A.valid(d):
+		status.text="Enter a character name and check the settings."
+		return
+	var stem=d.name.to_snake_case().validate_filename()
+	if not stem or stem.begins_with("."):
+		status.text="Choose another name."
+		return
+	var folder=ui.library+"/characters/collection/"
+	var path=folder+stem+".json"
+	var n=2
+	while FileAccess.file_exists(path):
+		path=folder+stem+"_"+str(n)+".json"
+		n+=1
+	var copy=d.duplicate(true)
+	if n>2:copy.name=copy.name.left(26)+" "+str(n-1)
+	if not ui.write_data(path,JSON.stringify(copy,"  ")+"\n"):
+		status.text="Cannot write to "+folder
+		return
+	last_saved=path
+	dirty=false
+	ui.reload_people()
+	relist()
+	for i in ui.saved_people.size():
+		if ui.saved_people[i].name==copy.name:collection.select(i)
+	collection.ensure_current_is_visible()
+	status.text="Saved "+copy.name+"   ·   Use in Studio to preview animations."
+
+func refresh_model():
+	pending=0.
+	if preview.spec.get("id")!=d.model:
+		var error=preview.load_body(ui.library+"/characters/"+d.model+".json")
+		if error:
+			status.text=error
+			return
+	A.apply(preview,d)
+	height_info.text="%.2f m   ·   %s"%[preview.spec.height_m,d.model.capitalize()]
+	if tabs.current_tab==2:rebuild_pick()
+
+func _process(dt):
+	if not visible or d.is_empty():return
+	if pending>0:
+		pending-=dt
+		if pending<=0:refresh_model()
+	if walking.button_pressed:
+		time=fmod(time+dt*walk.fps,walk.frames)
+		preview.pose(walk,time)
+
+func update_tints():
+	for mesh in preview.detail_meshes.values():
+		for i in mesh.get_surface_count():A.tint(mesh.surface_get_material(i),d)
+
+func list_marks():
+	placed.clear()
+	for t in d.tattoos:placed.add_item(t.design)
+	if placed.item_count:placed.select(placed.item_count-1)
+
+func edit_stamp():
+	if not placed.is_anything_selected():return
+	moving=placed.get_selected_items()[0]
+	var t=d.tattoos[moving]
+	selected_stamp=A.STAMPS.find(t.design)
+	designs.select(selected_stamp)
+	ink_color.color=Color(t.ink)
+	for key in placement:
+		placement[key]=t[key]
+		inputs[key][0].set_value_no_signal(t[key])
+		inputs[key][1].text=str(t[key])
+	status.text="Click the new position or cancel to keep the original."
+
+func remove_stamp():
+	if not placed.is_anything_selected():return
+	d.tattoos.remove_at(placed.get_selected_items()[0])
+	dirty=true
+	cancel_move()
+	list_marks()
+
+func cancel_move():
+	moving=-1
+	clear_hover()
+	status.text=""
+
+func clear_hover():
+	hover={}
+	if d:refresh_ink()
+
+func refresh_ink():
+	if not d:return
+	var stamps=d.tattoos.duplicate()
+	if hover:
+		hover.merge(placement,true)
+		hover.design=A.STAMPS[selected_stamp]
+		hover.ink=ink_color.color.to_html(false)
+		if moving>=0:stamps[moving]=hover
+		elif stamps.size()<8:stamps.append(hover)
+	for mesh in preview.detail_meshes.values():
+		for i in mesh.get_surface_count():A.ink(mesh.surface_get_material(i),stamps)
+
+func rebuild_pick():
+	# Build once in neutral pose. The BVH returns a triangle number in
+	# deformed space, which indexes the same face on the template.
+	preview.set_detail("high")
+	faces=preview.body_mesh.mesh.get_faces()
+	rest=preview.templates[preview.active_detail].get_faces()
+	pick_mesh.create_from_faces(faces)
+
+func triple(v):
+	return [v.x,v.y,v.z]
+
+func pick_input(e):
+	if tabs.current_tab!=2 or not d:return
+	var click=e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT
+	if not click and not (e is InputEventMouseMotion and not e.button_mask):
+		clear_hover()
+		return
+	var cam=preview.camera
+	var hit=pick_mesh.intersect_ray(cam.project_ray_origin(e.position),cam.project_ray_normal(e.position))
+	if not hit:
+		clear_hover()
+		return
+	var j=hit.face_index*3
+	var w=Geometry3D.get_triangle_barycentric_coords(hit.position,faces[j],faces[j+1],faces[j+2])
+	var at=(rest[j]*w.x+rest[j+1]*w.y+rest[j+2]*w.z)/preview.original_scale
+	var normal=(rest[j+1]-rest[j]).cross(rest[j+2]-rest[j]).normalized()
+	if normal.dot(hit.normal)<0:normal=-normal
+	hover={"at":triple(at),"normal":triple(normal),"up":triple(cam.global_basis.y)}
+	refresh_ink()
+	if click:
+		if moving>=0:d.tattoos[moving]=hover
+		elif d.tattoos.size()<8:d.tattoos.append(hover)
+		else:
+			status.text="Remove a tattoo before adding another."
+			return
+		dirty=true
+		moving=-1
+		hover={}
+		list_marks()
+		status.text="Placed "+A.STAMPS[selected_stamp]

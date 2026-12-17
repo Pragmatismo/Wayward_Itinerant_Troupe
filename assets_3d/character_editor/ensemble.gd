@@ -128,9 +128,11 @@ func prepare(kind,key):
 				extra.camera=ui.stage.camera
 				partners[name]=extra
 			var partner=partners[name]
-			var id=["mara","leo"][models[name]]
-			if partner.spec.get("id")!=id:
-				partner.load_body(ui.library.path_join("characters/"+id+".json"))
+			var design=ui.design_at(models[name])
+			var id=design.model if design else ["mara","leo"][models[name]]
+			if partner.get_meta("choice",-1)!=models[name]:
+				partner.load_body(ui.library.path_join("characters/"+id+".json"),design)
+				partner.set_meta("choice",models[name])
 			clips[name]=Graph.clip(doc,kind,key,name,variant)
 		anchors[name]=adjustment*transform(Graph.slots_for(doc,variant)[slot][name])
 		mark(anchors[name],Color("52ddbc") if name==role else Color("ffb958"))

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Alba",
+  "model": "mara",
+  "skin": "ca855c",
+  "hair": "492c25",
+  "height": 0.985,
+  "pattern": 562,
+  "tattoos": [
+    {
+      "design": "Swallow",
+      "at": [
+        0.08,
+        1.398,
+        0.0946
+      ],
+      "normal": [
+        0.324,
+        0.308,
+        0.894
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": 0.093,
+      "angle": -16,
+      "ink": "192732",
+      "opacity": 0.86
+    }
+  ],
+  "build": -0.23,
+  "muscle": 0.38,
+  "shoulders": 0.3,
+  "waist": -0.3,
+  "hips": 0.33,
+  "jaw": 0.54,
+  "nose": -0.3,
+  "cheeks": 0.3,
+  "eye_spacing": 0.45,
+  "variation": 0.72,
+  "freckles": 0.46,
+  "marks": 0.35
+}
