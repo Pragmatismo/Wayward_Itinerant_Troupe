@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Gia",
+  "model": "mara",
+  "skin": "a56740",
+  "hair": "cc9e59",
+  "height": 0.968,
+  "pattern": 198,
+  "tattoos": [],
+  "build": -0.5,
+  "muscle": -0.2,
+  "shoulders": -0.78,
+  "waist": 0.03,
+  "hips": -0.37,
+  "jaw": -0.18,
+  "nose": -0.79,
+  "cheeks": -0.69,
+  "eye_spacing": 0.72,
+  "variation": 0.74,
+  "freckles": 0.27,
+  "marks": 0.25
+}

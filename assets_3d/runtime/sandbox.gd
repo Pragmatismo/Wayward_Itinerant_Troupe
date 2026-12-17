@@ -28,7 +28,18 @@ func start(folder,cfg):
 	add_child(path_lines)
 	travel(cfg.start)
 	if not world:return
-	for person in config.cast:spawn_actor(person,Vector2(spawn_point.x,spawn_point.z)+Vector2.RIGHT*people.size())
+	reload_people()
+	for original in config.cast:
+		var person=original.duplicate()
+		var options=roster.filter(func(r):return r.model==person.model)
+		if options:
+			var chosen_base=options[0]
+			person.appearance=chosen_base.appearance
+			person.name=chosen_base.name
+		spawn_actor(person,Vector2(spawn_point.x,spawn_point.z)+Vector2.RIGHT*people.size())
+	# Fill the first crowd batch with different faces before repeating the cast.
+	var initial=people.map(func(p):return p.identity.get("appearance",{}))
+	roster=roster.filter(func(r):return r.appearance not in initial)+roster.filter(func(r):return r.appearance in initial)
 	possess(people[0])
 	set_view(1)
 	ui=preload("res://runtime/hud.gd").new()
@@ -52,6 +63,23 @@ const VIEWS=["","Isometric","Third person","First person","Point & click","Free 
 var cam=Camera3D.new()
 var spawn_point
 var people=[]
+var roster=[]
+var next_guest=0
+
+func reload_people():
+	roster.clear()
+	if not config.get("use_collection",false):return
+	for d in preload("res://appearance.gd").collection(base):
+		roster.append({"name":d.name,"model":d.model,"style":"default","appearance":d})
+	next_guest=0
+	changed()
+
+func guest():
+	if not roster:return config.cast.pick_random().duplicate()
+	var person=roster[next_guest%roster.size()].duplicate()
+	person.style=config.cast.pick_random().style
+	next_guest+=1
+	return person
 var crowd=false
 var spacing=preload("res://runtime/personal_space.gd").new()
 var avoidance=true:
@@ -545,6 +573,7 @@ func click(request):
 	if not actor.go(to):note("No walking route")
 
 func reload_all():
+	reload_people()
 	clips.clear()
 	graphs.clear()
 	if travel(map_id):
@@ -621,7 +650,7 @@ func add_crowd(count):
 	var tiles=world.plan.floor_tiles.keys()
 	var previous=chosen
 	for i in count:
-		var spec=config.cast.pick_random().duplicate()
+		var spec=guest()
 		spec.name+=" "+str(people.size()+1)
 		var at=player.here
 		if tiles:at=Vector2(World.Plan.cell_at(tiles.pick_random()))+Vector2(.5,.5)

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "Dale",
+  "model": "leo",
+  "skin": "d39972",
+  "hair": "864830",
+  "height": 0.963,
+  "pattern": 57,
+  "tattoos": [
+    {
+      "design": "Anchor",
+      "at": [
+        0.274,
+        1.07,
+        0.0395
+      ],
+      "normal": [
+        -0.607,
+        -0.045,
+        0.794
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": 0.078,
+      "angle": 9,
+      "ink": "192732",
+      "opacity": 0.86
+    },
+    {
+      "design": "North star",
+      "at": [
+        -0.1,
+        0.33,
+        0.0487
+      ],
+      "normal": [
+        0.07,
+        -0.09,
+        0.994
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": 0.078,
+      "angle": 0,
+      "ink": "192732",
+      "opacity": 0.86
+    }
+  ],
+  "build": -0.31,
+  "muscle": -0.38,
+  "shoulders": -0.58,
+  "waist": -0.4,
+  "hips": 0.14,
+  "jaw": -0.75,
+  "nose": -0.22,
+  "cheeks": -0.22,
+  "eye_spacing": 0.55,
+  "variation": 0.91,
+  "freckles": 0.35,
+  "marks": 0.53
+}

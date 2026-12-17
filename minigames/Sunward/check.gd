@@ -320,12 +320,34 @@ func arcade(p,other):
 	print("Arcade failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func collection():
+	expect(g.roster.size()>=2,"collection discovered")
+	expect(g.roster.any(func(r):return r.appearance.tattoos.size()>0),"inked guest")
+	expect(g.roster.any(func(r):return r.appearance.tattoos.is_empty()),"unmarked guest")
+	g.add_crowd(g.roster.size())
+	var names={}
+	for p in g.people:
+		var d=p.identity.get("appearance",{})
+		if not expect(not d.is_empty(),"spawned from collection"):continue
+		names[d.name]=true
+		for level in p.body.detail_meshes:
+			var mat=p.body.detail_meshes[level].surface_get_material(0)
+			expect(mat.get_shader_parameter("count")==d.tattoos.size(),"tattoos at "+level)
+	expect(names.size()==g.roster.size(),"cycle through all saved adults")
+	for i in 90:await get_tree().physics_frame
+	expect(not g.sessions.is_empty(),"saved guests interact")
+	print("Collection ",names.keys()," failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--collection" in OS.get_cmdline_user_args():
+		await collection()
+		return
 	if "--arcade" in OS.get_cmdline_user_args():
 		await arcade(first,second)
 		return

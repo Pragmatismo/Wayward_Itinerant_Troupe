@@ -13,6 +13,10 @@ var detail_mode := "auto"
 var active_detail := ""
 var body_mesh: MeshInstance3D
 var detail_meshes := {}
+var templates={}
+var original_scale=1.
+var original_height=1.
+const Appearance=preload("res://appearance.gd")
 var origin := Node3D.new()
 var viewport := SubViewport.new()
 var camera := Camera3D.new()
@@ -109,7 +113,7 @@ func _same_binding(reference: MeshInstance3D, other: MeshInstance3D) -> bool:
 			return false
 	return true
 
-func load_body(path: String) -> String:
+func load_body(path: String,design: Dictionary={}) -> String:
 	var info = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not info is Dictionary or info.get("rig") != Motion.RIG:
 		return "Invalid character definition."
@@ -149,9 +153,15 @@ func load_body(path: String) -> String:
 	rig = skeletons[0]
 	spec = info
 	body_mesh = body
+	templates=available
+	original_height=info.height_m
+	original_scale=info.scale
 	detail_meshes = available
 	origin.add_child(actor)
-	_update_detail(true)
+	if design:
+		Appearance.apply(self,design,true)
+		templates={}
+	else:_update_detail(true)
 	return ""
 
 # Small overlap bands prevent idle or walking movement flipping between meshes.

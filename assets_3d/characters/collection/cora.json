@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Cora",
+  "model": "mara",
+  "skin": "edbb94",
+  "hair": "a34d32",
+  "height": 1.035,
+  "pattern": 363,
+  "tattoos": [],
+  "build": 0.48,
+  "muscle": -0.52,
+  "shoulders": 0.25,
+  "waist": 0.8,
+  "hips": 0.72,
+  "jaw": -0.76,
+  "nose": 0.66,
+  "cheeks": 0.75,
+  "eye_spacing": -0.44,
+  "variation": 0.7,
+  "freckles": 0.92,
+  "marks": 0.32
+}

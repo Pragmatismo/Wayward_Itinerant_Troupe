@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Hugo",
+  "model": "leo",
+  "skin": "a8714d",
+  "hair": "412922",
+  "height": 0.992,
+  "pattern": 92,
+  "tattoos": [
+    {
+      "design": "Crescent",
+      "at": [
+        -0.085,
+        1.401,
+        0.11
+      ],
+      "normal": [
+        -0.055,
+        0.607,
+        0.793
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": 0.112,
+      "angle": 12,
+      "ink": "192732",
+      "opacity": 0.86
+    }
+  ],
+  "build": -0.23,
+  "muscle": 0.95,
+  "shoulders": 0.85,
+  "waist": -0.7,
+  "hips": 0.13,
+  "jaw": 0.66,
+  "nose": -0.29,
+  "cheeks": 0.39,
+  "eye_spacing": -0.77,
+  "variation": 0.98,
+  "freckles": 0.25,
+  "marks": 0.4
+}

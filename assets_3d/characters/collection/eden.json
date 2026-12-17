@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Eden",
+  "model": "mara",
+  "skin": "68402e",
+  "hair": "221b24",
+  "height": 1.01,
+  "pattern": 41,
+  "tattoos": [
+    {
+      "design": "Fern",
+      "at": [
+        0.1,
+        0.64,
+        0.082
+      ],
+      "normal": [
+        0.025,
+        -0.16,
+        0.987
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "size": 0.148,
+      "angle": 22,
+      "ink": "192732",
+      "opacity": 0.86
+    }
+  ],
+  "build": 0.05,
+  "muscle": 0.81,
+  "shoulders": 0.48,
+  "waist": 0.22,
+  "hips": -0.23,
+  "jaw": 0.2,
+  "nose": 0.49,
+  "cheeks": 0.8,
+  "eye_spacing": -0.6,
+  "variation": 0.66,
+  "freckles": 0.03,
+  "marks": 0.3
+}

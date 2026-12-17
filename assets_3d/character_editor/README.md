@@ -157,3 +157,24 @@ blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators
 ```
 
 The meshes, materials, rig, motion clips and preview were made for Wayward. They may be distributed, modified and reused in Wayward and its forks. No external character models or motion capture files are included.
+
+## Character designer
+
+Choose **Character designer** below the character selector. Roll an adult, or choose a frame and adjust the sliders. The height scale is limited to 96–104% of each original height to keep existing contacts close. The height readout is in metres. Use Walk to check the silhouette, and Face to inspect facial proportions. Hair colour changes the existing frame's hair. Skin includes preset swatches, a custom colour picker, shading intensity, freckles, moles and a button to shuffle the pattern without changing the build.
+
+**Tattoos** pauses the walk and uses a neutral pose. Right drag to orbit, middle drag to pan and scroll to zoom. Select one of the six designs and choose width, angle, ink and opacity. Hover on skin to preview, then left click. To change a placed design select it in the lower list, click Move / edit, adjust the controls and click its new location. Cancel preserves the original. Up to eight designs can be placed independently. Smaller designs work best on wrists, ankles and strongly curved areas.
+
+Name the character and use **Save to collection**. A save creates a new JSON recipe in `assets_3d/characters/collection` and adds a numeric suffix on name collisions. The original models stay intact. Select a saved person and choose **Use in Studio** to try the active motion. The main character selector also lists saved designs for interactions.
+
+Sunward opts in with `"use_collection": true` in game.json. The two starting roles take designs matching their underlying frames. F2 → People → +5 roaming cycles through the collection. Add selected and Place selected use a specific saved design. Refresh base characters picks up new files while the game is running. It leaves current actors alone. The original Mara and Leo controls remain available.
+
+### How appearance works
+
+The two stylised adult templates retain their skeletons, three mesh levels and original portraits. Body volumes deform in neutral coordinates. Scale changes are applied to the skin bind transforms and the skeleton as well as vertex positions. The renderer uses neutral coordinates for procedural skin shading and markings, so arms can take different tattoos without mirrored UVs. Hit testing maps deformed triangles back to their template via barycentric coordinates. Tattoo transforms and ink settings are stored in the recipe. No texture is embedded per person. Matching recipes share meshes during play. Clothing and transient skin effects are outside this version.
+
+The recipes, designs and code are original Wayward contributions for reuse, modification and redistribution in the project and forks. Tested with Godot 4.8. From the repository root run
+
+```sh
+godot --headless --path assets_3d/character_editor --script res://tests/designer.gd
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --collection
+```

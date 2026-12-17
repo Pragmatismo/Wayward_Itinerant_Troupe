@@ -235,6 +235,8 @@ func flag(on,id):
 func set_rate(rate):
 	g.speed=rate
 
+var selected_base=0
+
 func people():
 	title.text="People"
 	label("%d on floor   ·   %d interactions"%[g.local_cast().size(),g.sessions.size()],MINT)
@@ -247,6 +249,18 @@ func people():
 	for spec in g.config.cast:button("+ "+spec.name,spawn.bind(spec),bar)
 	bar=row()
 	for spec in g.config.cast:button("Place "+spec.name,place.bind(spec),bar)
+	button("Refresh base characters",g.reload_people)
+	if g.roster:
+		var selector=OptionButton.new()
+		selector.fit_to_longest_item=false
+		selector.clip_text=true
+		for person in g.roster:selector.add_item(person.name)
+		list.add_child(selector)
+		selector.select(mini(selected_base,g.roster.size()-1))
+		selector.item_selected.connect(func(i):selected_base=i)
+		bar=row()
+		button("Add selected",func():spawn(g.roster[selector.selected]),bar)
+		button("Place selected",func():place(g.roster[selector.selected]),bar)
 	for p in g.local_cast():
 		label(p.identity.name+"    /    "+("You" if p==g.player else p.orders),MINT)
 		var r=row()
