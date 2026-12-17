@@ -179,7 +179,7 @@ func populate(box,values,selected):
 
 func refresh_bar():
 	populate(variant,Graph.objects[doc.asset].variants.keys(),scene.variant)
-	populate(slot,doc.slots.keys(),scene.slot)
+	populate(slot,Graph.slots_for(doc,scene.variant).keys(),scene.slot)
 	populate(role,doc.roles,scene.role)
 	populate(states,values_for_state(),state)
 	choice.clear()
@@ -209,6 +209,8 @@ func select_track(type,id,at:=0.0):
 		scene.models[scene.role]=doc.roles.find(scene.role)%2
 	if ui.body.selected!=scene.models[scene.role]:
 		ui._change_body(scene.models[scene.role])
+	var points=Graph.slots_for(doc,scene.variant)
+	if not points.has(scene.slot):scene.slot=points.keys()[0]
 	scene.prepare(kind,key)
 	refresh_bar()
 	switching=false

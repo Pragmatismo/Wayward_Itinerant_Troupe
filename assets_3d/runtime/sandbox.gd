@@ -9,6 +9,7 @@ var world
 var map_id
 var memory={}
 var clips={}
+var graphs={}
 
 func start(folder,cfg):
 	base=folder
@@ -19,6 +20,8 @@ func start(folder,cfg):
 		if kit.has("variants"):
 			if kit.category.begins_with("props/"):Props.assets[id]=kit
 			else:Graph.objects[id]=kit
+		elif kit.get("placement")=="object" and kit.has("path"):
+			Graph.objects[id]={"id":id,"model":kit.path,"variants":{"Default":{"Default":[]}}}
 	Graph.root=base+"/animations"
 	add_child(cam)
 	add_child(path_lines)
@@ -113,7 +116,11 @@ func travel(id,lift:=false):
 		for file in DirAccess.get_files_at(path):
 			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
 	for o in world.objects.values():
-		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:active_objects.append(o)
+		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:
+			if Graph.objects[o.f.model].has("model"):
+				o.f.variant="Default"
+				o.f.state="Default"
+			active_objects.append(o)
 	for p in people:
 		p.halt()
 		if p==player:
@@ -185,9 +192,15 @@ func possess(p):
 	changed()
 
 func graph_for(p,o):
-	var data=clip(p.styles,"object",o.f.model)
-	if not data or not data.variants.get(o.f.variant,{}).get("enabled",true):return {}
-	return data
+	var key=[p.styles,o.f.model,o.f.variant]
+	if not graphs.has(key):
+		var data=clip(p.styles,"object",o.f.model)
+		if not data or not data.variants.get(o.f.variant,{}).get("enabled",true):graphs[key]={}
+		else:
+			var resolved=data.duplicate()
+			resolved.slots=Graph.slots_for(data,o.f.variant)
+			graphs[key]=resolved
+	return graphs[key]
 
 func interact(p,o,point:="",auto:=false):
 	if p.job or p.action:return false
@@ -204,13 +217,21 @@ func interact(p,o,point:="",auto:=false):
 	if not available or (point and not available.has(point)):
 		note("Already in use")
 		return false
-	if not point:
-		var dist=INF
-		for id in available:
-			var d=p.position.distance_to(Session.anchor(o,data,id,data.roles[0]).origin)
-			if d<dist:
-				dist=d
-				point=id
+	if point:available=[point]
+	else:
+		var distance=func(id):return p.position.distance_squared_to(Session.anchor(o,data,id,data.roles[0]).origin)
+		available.sort_custom(func(a,b):return distance.call(a)<distance.call(b))
+	point=available[0]
+	var approach=PackedVector2Array()
+	if data.get("seat_entry",false):
+		for candidate in available:
+			approach=Session.seat_path(world.routes,p.here,o,data,candidate)
+			if approach:
+				point=candidate
+				break
+		if approach.is_empty():
+			if not auto:note("No clear path to a free seat")
+			return false
 	var cast=[p]
 	if data.roles.size()>1:
 		var extras=local_cast().filter(func(a):return a!=p and not a.job and not a.action)
@@ -227,7 +248,7 @@ func interact(p,o,point:="",auto:=false):
 	var session=Session.new()
 	session.automatic=auto
 	add_child(session)
-	if not session.setup(self,o,data,point,cast):return false
+	if not session.setup(self,o,data,point,cast,approach):return false
 	sessions.append(session)
 	changed()
 	return true
@@ -402,6 +423,7 @@ func click(request):
 
 func reload_all():
 	clips.clear()
+	graphs.clear()
 	if travel(map_id):
 		for p in people:p.refresh()
 		note("Map and animation files reloaded")
@@ -489,12 +511,16 @@ func explore(p):
 	var far=[]
 	var group=[]
 	var busy={}
-	for s in sessions:busy[s.obj.node]=true
+	for s in sessions:
+		busy[s.obj.node]=busy.get(s.obj.node,0)+1 if s.doc.occupancy=="single" else INF
 	var can_pair=people.any(func(a):return a!=p and a!=player and a.floor_id==map_id and a.orders=="Explore" and not a.job and not a.action)
 	for o in active_objects:
-		if busy.has(o.node):continue
 		var data=graph_for(p,o)
-		if not data:continue
+		if not data or busy.get(o.node,0)>=data.slots.size():continue
+		if not data.actions.keys().any(func(id):
+			var a=Graph.beat(data,"actions",id,o.f.variant)
+			return a.from==data.start and o.f.state not in a.get("excluded_states",[]) and a.get("state",o.f.state)==o.f.state
+		):continue
 		if data.roles.size()>1:
 			if not can_pair:continue
 			group.append(o)

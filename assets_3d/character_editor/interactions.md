@@ -61,3 +61,17 @@ Each action may supply an `events` array. All entries require an integer `frame`
 Test catches events across skipped frames. Scrubbing in Edit never executes them. Completion applies inventory and object-state changes once. Interrupt rolls back unfinished spawns and removals and discards pending rewards. It first snaps to the source pose, then takes the shortest available effect-free path to start at double speed. Without one it snaps to start. Previously completed actions stay committed until Reset. No game data is written during testing.
 
 The sample motions are original Wayward content for modification, reuse and distribution in Wayward and forks.
+
+## Shared seating and activity previews
+
+A variant may override the complete `slots` dictionary. The bar table uses the common two-seat layout for the round table and separate four-seat and six-seat layouts. **Roles and points** edits the selected layout. Adding or removing a participant updates all layouts. The optional variant offset still applies. Use `single` occupancy for independently reserved points on stationary furniture. Moving a fixture requires exclusive use.
+
+The optional `seat_entry` flag is for a single role with a `seated` node. Its first root key locates the seat relative to the approach. Sunward tries the approach first, then checks for clearance beside the seat. The seated pose stays fixed while the start and end of the motion adapt to the walkable position. `grounded` keeps a character's feet on the terrain when the object sits on a worktop. The coffee machine uses a nominal 81 cm worktop in Studio. Key hand contacts relative to the machine.
+
+An action can use `excluded_states` to prevent it on specific kit states. For example, a bare bar table has no chairs. Buffet actions instead use the existing `state` requirement to match the food on display. A treadmill uses looping walking and running nodes with transitions to switch speed or stop.
+
+All new motions are original Wayward content for reuse and modification in the project and its forks. The editable CAJ files are the source. To validate the default graphs, switch through variants and sample them on both bodies, run
+
+```sh
+godot --headless --path assets_3d/character_editor --script tests/library_actions.gd
+```

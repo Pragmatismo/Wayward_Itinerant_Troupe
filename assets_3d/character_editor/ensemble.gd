@@ -132,7 +132,7 @@ func prepare(kind,key):
 			if partner.spec.get("id")!=id:
 				partner.load_body(ui.library.path_join("characters/"+id+".json"))
 			clips[name]=Graph.clip(doc,kind,key,name,variant)
-		anchors[name]=adjustment*transform(doc.slots[slot][name])
+		anchors[name]=adjustment*transform(Graph.slots_for(doc,variant)[slot][name])
 		mark(anchors[name],Color("52ddbc") if name==role else Color("ffb958"))
 
 # Translation keys on the object stage are metres, regardless of body height.

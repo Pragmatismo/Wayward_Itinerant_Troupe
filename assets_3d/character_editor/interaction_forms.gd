@@ -232,13 +232,18 @@ func timing(boxes):
 	apply()
 
 func actors():
+	var points=Graph.slots_for(draft,v)
+	var all_points=draft.slots.values()
+	for config in draft.variants.values():
+		if config.has("slots"):all_points.append_array(config.slots.values())
+	if draft.variants.get(v,{}).has("slots"):note("Editing separate points for "+v)
 	var occupancy=menu("Occupancy",["single","multiple","exclusive"],draft.occupancy)
 	note("Point "+slot+" • "+role+"  /  XYZ in metres, yaw in degrees. The marker faces local +Z. Use the root joint to move from this point.")
-	var fields=numbers("X / Y / Z",draft.slots[slot][role].slice(0,3))
-	var yaw=numbers("Heading",[draft.slots[slot][role][3]])
+	var fields=numbers("X / Y / Z",points[slot][role].slice(0,3))
+	var yaw=numbers("Heading",[points[slot][role][3]])
 	action("Update placement",func():
 		draft.occupancy=occupancy.text
-		draft.slots[slot][role]=read(fields)+read(yaw)
+		points[slot][role]=read(fields)+read(yaw)
 		apply())
 	var id=field("New ID","")
 	action("Add participant",func():
@@ -247,25 +252,25 @@ func actors():
 			return
 		role=id.text
 		draft.roles.append(role)
-		for point in draft.slots.values():
+		for point in all_points:
 			point[role]=[1,0,0,-90]
 		apply())
 	action("Duplicate point with all participants",func():
-		if not Graph.valid_id(id.text) or draft.slots.has(id.text):
+		if not Graph.valid_id(id.text) or points.has(id.text):
 			error.text="Use a new point ID."
 			return
-		draft.slots[id.text]=draft.slots[slot].duplicate(true)
+		points[id.text]=points[slot].duplicate(true)
 		slot=id.text
 		apply())
-	if draft.slots.size()>1:
+	if points.size()>1:
 		action("Remove point "+slot,func():
-			draft.slots.erase(slot)
-			slot=draft.slots.keys()[0]
+			points.erase(slot)
+			slot=points.keys()[0]
 			apply())
 	if draft.roles.size()>1:
 		action("Remove "+role+" and their tracks",func():
 			draft.roles.erase(role)
-			for point in draft.slots.values():
+			for point in all_points:
 				point.erase(role)
 			for data in [draft]+draft.variants.values():
 				for type in ["nodes","actions"]:

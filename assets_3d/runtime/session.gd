@@ -11,6 +11,7 @@ var slot
 var actors={}
 var anchors={}
 var exits={}
+var entry_offsets={}
 var phase="approach"
 var key
 var beat
@@ -26,13 +27,29 @@ var automatic=false
 var repeat_left=0.
 var pause=0.
 var decisions=0
+var animate_fixture=false
 var leader
 
 static func anchor(o,data,s,role):
 	var offset=data.variants.get(o.f.variant,{}).get("offset",[0,0,0,0])
 	return o.node.transform*Ensemble.transform(offset)*Ensemble.transform(data.slots[s][role])
 
-func setup(runtime,item,data,point,cast):
+# A dining chair may be tucked against a counter. Try its other side
+# before marking the seat unreachable. Never extend ordinary walk range.
+static func seat_path(routes,start,item,data,point):
+	var role=data.roles[0]
+	var tr=anchor(item,data,point,role)
+	var goal=Vector2(tr.origin.x,tr.origin.z)
+	var path=routes.route(start,goal,.85)
+	if path:return path
+	var seat=Graph.beat(data,"nodes","seated",item.f.variant)
+	var root=seat.roles.get(role,{}).get("root",[])
+	if not root or root[0].size()!=7:return path
+	root=root[0]
+	var center=tr*Vector3(root[4],0,root[6])
+	return routes.route(start,Vector2(center.x,center.z),.9)
+
+func setup(runtime,item,data,point,cast,approach):
 	game=runtime
 	obj=item
 	doc=data
@@ -42,12 +59,21 @@ func setup(runtime,item,data,point,cast):
 	transform=obj.node.transform
 	ensemble.doc=doc
 	ensemble.variant=variant
+	# Shared seating uses the map mesh once, even with every seat occupied.
+	for section in ["nodes","actions"]:
+		for id in doc[section]:
+			var b=Graph.beat(doc,section,id,variant)
+			if b.has("model_state") or not b.get("parts",{}).is_empty():animate_fixture=true
 	for child in [ensemble.fixture,ensemble.markers,ensemble.spawned]:add_child(child)
 	for role in doc.roles:
 		var pawn=cast[doc.roles.find(role)]
 		var tr=anchor(obj,doc,slot,role)
 		var goal=Vector2(tr.origin.x,tr.origin.z)
-		if not pawn.go(goal,.85):
+		if doc.get("grounded",false):tr.origin.y=game.world.ground(goal).y
+		if approach:
+			pawn.halt()
+			pawn.path=approach
+		elif not pawn.go(goal,.85):
 			if not automatic:game.note("No route to "+role+" at "+item.f.name)
 			finish()
 			return false
@@ -73,7 +99,7 @@ func begin(kind,id):
 				row[2]=p.y
 				row[3]=p.z
 	for role in actors:tracks[role]=Graph.clip(doc,phase,key,role,variant)
-	ensemble.model(beat.get("model_state",obj.f.state))
+	if animate_fixture:ensemble.model(beat.get("model_state",obj.f.state))
 	sample()
 	if not automatic or game.player in actors.values():game.changed()
 
@@ -120,6 +146,14 @@ func sample():
 	for role in actors:
 		var body=actors[role].body
 		ensemble.place(body,role,tracks[role],frame)
+		if entry_offsets.has(role):
+			# Blend from actual standing clearance to the authored seated pose.
+			var weight=1. if phase=="nodes" and key==doc.start else 0.
+			if phase=="actions":
+				var t=frame/(beat.frames-1)
+				if beat.from==doc.start:weight=1.-smoothstep(0.,.78,t)
+				elif beat.to==doc.start:weight=smoothstep(.22,1.,t)
+			body.origin.position+=entry_offsets[role]*weight
 		body.pose(tracks[role],frame)
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 	for id in ensemble.parts:
@@ -151,7 +185,12 @@ func tick(dt):
 			if pawn.moving():return
 		for role in actors:
 			var pawn=actors[role]
-			if pawn.position.distance_to(anchors[role].origin)>1.05:
+			if doc.get("seat_entry",false):
+				if pawn.path.is_empty() or pawn.here.distance_to(pawn.path[-1])>.18:
+					finish()
+					return
+				entry_offsets[role]=anchors[role].affine_inverse()*pawn.position
+			elif pawn.position.distance_to(anchors[role].origin)>1.05:
 				if not automatic:game.note("Approach blocked")
 				finish()
 				return
@@ -161,7 +200,7 @@ func tick(dt):
 			pawn.transform=anchors[role]
 			pawn.hand.hide()
 			pawn.halt()
-		obj.node.hide()
+		if animate_fixture:obj.node.hide()
 		begin("nodes",doc.start)
 		return
 	if automatic and phase=="nodes" and not leaving:
@@ -188,7 +227,8 @@ func tick(dt):
 						if game.world.objects.has(e.id):game.world.change(game.world.objects[e.id],e.value)
 			pending.clear()
 			for id in beat.get("consumes",[]):leader.take(id)
-			for id in beat.get("gives",[]):leader.receive(id)
+			for id in beat.get("gives",[]):
+				if not automatic or not leader.stock().has(id):leader.receive(id)
 			if beat.has("result"):game.world.change(obj,beat.result)
 			begin("nodes",beat.to)
 			if leaving:exit_step()
@@ -197,7 +237,7 @@ func tick(dt):
 
 func finish():
 	if is_queued_for_deletion():return
-	obj.node.show()
+	if animate_fixture:obj.node.show()
 	for role in actors:
 		var p=actors[role]
 		p.cooldown=randf_range(2.,6.)
@@ -218,6 +258,10 @@ func decide():
 	if not ids or decisions>=3 or (decisions>0 and key==doc.start):
 		cancel()
 		return
+	# Try the activity before choosing an immediate exit from the seat or machine.
+	if decisions==1 and ids.size()>1:
+		var activities=ids.filter(func(id):return Graph.beat(doc,"actions",id,variant).to!=doc.start)
+		if activities:ids=activities
 	var id=ids.pick_random()
 	if "massage" in ids:id="massage"
 	decisions+=1
