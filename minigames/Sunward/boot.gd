@@ -25,7 +25,7 @@ func mount_runtime():
 	var zip:=ZIPPacker.new()
 	if zip.open(pack_path)!=OK:return false
 	var map_files=["preview.gd","catalog.gd","photos.gd","plan.gd","wall_system.gd","kit_mesh.gd","landscape.gd","floor_cut.gd","floor_mesh.gd","paint.gd","water.gdshader","basin.gdshader","marble.gdshader"]
-	var actor_files=["appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","drape.gdshader"]
+	var actor_files=["tattoo_png.gd","hairstyles.gd","appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","drape.gdshader"]
 	var ok=pack(zip,"map_editor",map_files) and pack(zip,"map_editor/wall_kit",DirAccess.get_files_at(base+"/map_editor/wall_kit"),"wall_kit/") and pack(zip,"character_editor",actor_files) and pack(zip,"runtime",DirAccess.get_files_at(base+"/runtime"),"runtime/")
 	zip.close()
 	var loaded=ok and ProjectSettings.load_resource_pack(pack_path)

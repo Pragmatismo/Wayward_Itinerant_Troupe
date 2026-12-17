@@ -1,10 +1,22 @@
 extends RefCounted
 ## Shared by Studio and the runtime. Recipes have no model paths or executable fields.
+const PNG=preload("res://tattoo_png.gd")
 const SKIN=preload("res://skin.gdshader")
-const SKINS=["f3ceb3","e6b28c","cc906a","b97a54","975b40","75452f","543328","412721"]
+const Cuts=preload("res://hairstyles.gd")
+const SKINS=["f7dbce","f6dbc2","f3ceb3","e6b28c","cc906a","b97a54","975b40","75452f","543328","412721"]
 const HAIR=["241c1a","513329","885739","a84e30","cc9e59","e7ce96","88817d","ded8cc"]
-const CONTROLS=["build","muscle","shoulders","waist","hips","jaw","nose","cheeks","eye_spacing"]
-const DETAILS=["variation","freckles","marks"]
+const CONTROLS=["build","muscle","shoulders","waist","hips","chest","butt","hands","feet","jaw","nose","cheeks","eye_spacing"]
+const REGIONS=["arm_hair","leg_hair","belly_hair","chest_hair","pubic_hair"]
+const DETAILS=["variation","freckles","marks"]+REGIONS
+static func maximum(key):
+	return 1.65 if key in ["build","muscle"] else 1.
+
+static func defaults(d):
+	if not d is Dictionary:return
+	if not d.has("hairstyle"):d.hairstyle="Original"
+	for key in REGIONS+["chest","butt","hands","feet"]:
+		if not d.has(key):d[key]=0.
+
 const STAMPS=["North star","Anchor","Heart","Crescent","Swallow","Fern"]
 const ICONS=[
 	'<path d="M50 4L59 37 94 50 59 59 50 96 41 59 6 50 41 37Z"/><circle cx="50" cy="50" r="28" fill="none" stroke-width="4"/>',
@@ -28,32 +40,41 @@ static func sheet():
 
 static func preset(model="mara"):
 	var d={"version":1,"model":model,"name":"","skin":"b87550" if model=="mara" else "e1a077","hair":"402633" if model=="mara" else "70402e","height":1.0,"variation":.75,"freckles":.18,"marks":.25,"pattern":21,"tattoos":[]}
+	defaults(d)
 	for key in CONTROLS:d[key]=0.
 	return d
 
 static func random_adult():
 	var d=preset(["mara","leo"].pick_random())
+	d.hairstyle=Cuts.STYLES.pick_random()
 	d.skin=SKINS.pick_random()
 	d.hair=HAIR.pick_random()
 	d.height=randf_range(.96,1.04)
 	d.pattern=randi_range(1,9999)
-	for key in CONTROLS:d[key]=clampf(randfn(0,.56),-1,1)
+	for key in CONTROLS:d[key]=clampf(randfn(0,.56),-1,maximum(key))
 	for key in DETAILS:d[key]=randf_range(.32 if key=="variation" else .0,.96)
+	for key in REGIONS:
+		d[key]=randf_range(.12,.82) if randf()<.38 else 0.
 	return d
 
 static func valid(d):
+	defaults(d)
 	if not d is Dictionary or d.get("version")!=1 or d.get("model") not in ["mara","leo"]:return false
+	if d.hairstyle not in Cuts.STYLES:return false
 	if not d.get("name") is String or d.name.strip_edges().is_empty() or d.name.length()>32:return false
 	for key in ["skin","hair"]:
 		if not d.get(key) is String or not d[key].is_valid_html_color():return false
 	for key in CONTROLS+DETAILS+["height","pattern"]:
 		if typeof(d.get(key)) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(d[key]):return false
-		if key in CONTROLS and abs(d[key])>1:return false
+		if key in CONTROLS and (d[key]<-1 or d[key]>maximum(key)):return false
 		if key in DETAILS and (d[key]<0 or d[key]>1):return false
 	if d.height<.96 or d.height>1.04 or abs(d.pattern)>9999:return false
 	if not d.get("tattoos") is Array or d.tattoos.size()>8:return false
 	for t in d.tattoos:
-		if not t is Dictionary or t.get("design") not in STAMPS:return false
+		if not t is Dictionary or not t.get("design") is String:return false
+		if t.has("png"):
+			if not PNG.unpack(t.png):return false
+		elif t.design not in STAMPS:return false
 		if not t.get("ink") is String or not t.ink.is_valid_html_color():return false
 		for key in ["at","normal","up"]:
 			if not t.get(key) is Array or t[key].size()!=3:return false
@@ -83,6 +104,7 @@ static func ink(material,designs):
 	var rights=PackedVector4Array()
 	var downs=PackedVector4Array()
 	var inks=PackedVector4Array()
+	var images=[]
 	for t in designs:
 		var normal=vec(t.normal).normalized()
 		var u=vec(t.up).cross(normal).normalized().rotated(normal,deg_to_rad(-t.angle))
@@ -90,9 +112,16 @@ static func ink(material,designs):
 		var col=Color(t.ink).srgb_to_linear()
 		centers.append(Vector4(t.at[0],t.at[1],t.at[2],t.size))
 		rights.append(Vector4(u.x,u.y,u.z,clampf(t.size*.34,.016,.046)))
-		downs.append(Vector4(v.x,v.y,v.z,STAMPS.find(t.design)))
+		var slot=STAMPS.find(t.design)
+		if t.has("png"):
+			if t.png not in images:images.append(t.png)
+			slot=-1-images.find(t.png)
+		downs.append(Vector4(v.x,v.y,v.z,slot))
 		inks.append(Vector4(col.r,col.g,col.b,t.opacity))
 	material.set_shader_parameter("count",designs.size())
+	if images:
+		material.set_shader_parameter("pictures",PNG.atlas(images))
+		material.set_shader_parameter("columns",float(images.size()))
 	if designs:
 		for a in [centers,rights,downs,inks]:a.resize(8)
 		material.set_shader_parameter("center",centers)
@@ -124,7 +153,7 @@ static func shape(p,d):
 	var strength=d.muscle
 	var shoulder=band(y,1.42,.18)
 	var arm=smoothstep(.168,.23,x)*smoothstep(.92,1.04,y)
-	var leg=1.-smoothstep(.76,.985,y)
+	var leg=(1.-smoothstep(.76,.985,y))*(1.-smoothstep(.19,.238,x))
 	var flesh=build*.12+strength*.08
 	var thigh=band(y,.72,.28)
 	var calf=band(y,.34,.19)
@@ -137,10 +166,27 @@ static func shape(p,d):
 	var axis=.10 if y<1. else (.188 if d.model=="mara" else .212)+(1.44-y)*.23
 	p.x+=signf(p.x)*(x*change+(x-axis)*limb+.015*d.shoulders*arm*shoulder)
 	p.z*=1.+change+limb+torso*(waist*build*.125+strength*.07*band(y,1.33,.12))
+	# Separate front and back volumes taper to zero at the side seams.
+	var center=1.-smoothstep(.135,.19,x)
+	p.z+=.052*d.chest*center*smoothstep(.014,.11,z)*band(y,1.326,.139)
+	p.z-=.056*d.butt*center*smoothstep(.01,.109,-z)*band(y,.933,.137)
+	# Keep the wrist and ankle fixed, and the sole on the floor.
+	if y<.16:
+		var shoe=d.feet*.15*(1.-smoothstep(.058,.16,y))
+		p.x+=(p.x-signf(p.x)*.103)*shoe
+		p.z+=z*shoe
+		p.y+=y*shoe*.45
+	elif y<.94 and x>.215:
+		var hand=d.hands*.14*(1.-smoothstep(.825,.94,y))
+		var wrist=.302 if d.model=="mara" else .326
+		p.x+=(p.x-signf(p.x)*wrist)*hand
+		p.z+=(z-.036)*hand
+		p.y+=(y-.89)*hand
 	return p
 
-static func deform(src,d,scale_m):
+static func deform(src,d,scale_m,level):
 	var mesh=ArrayMesh.new()
+	var head=-1
 	var base=Color("b87550" if d.model=="mara" else "e1a077")
 	var hair=Color("402633" if d.model=="mara" else "70402e")
 	for i in src.get_surface_count():
@@ -169,6 +215,7 @@ static func deform(src,d,scale_m):
 		arrays[Mesh.ARRAY_TEX_UV]=uv
 		arrays[Mesh.ARRAY_TEX_UV2]=xy
 		arrays[Mesh.ARRAY_COLOR]=colors
+		if not face and d.hairstyle!="Original":head=Cuts.replace_hair(arrays)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		var mat=ShaderMaterial.new()
 		mat.shader=SKIN
@@ -178,6 +225,7 @@ static func deform(src,d,scale_m):
 		if face:mat.set_shader_parameter("portrait",src.surface_get_material(i).albedo_texture)
 		tint(mat,d)
 		mesh.surface_set_material(i,mat)
+	if head>=0:Cuts.new().append(mesh,d.hairstyle,head,scale_m*d.height,level)
 	return mesh
 
 # Scale joint offsets and their inverse binds together, so motion translation
@@ -188,7 +236,7 @@ static func apply(stage,d,shared=false):
 	if not shared or not meshes.has(key):
 		var result={}
 		for level in stage.templates:
-			result[level]=deform(stage.templates[level],d,stage.original_scale)
+			result[level]=deform(stage.templates[level],d,stage.original_scale,level)
 		if shared:meshes[key]=result
 		stage.detail_meshes=result
 	else:stage.detail_meshes=meshes[key]
