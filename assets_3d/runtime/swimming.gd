@@ -4,6 +4,8 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 var lane={}
 var phase=""
+var waiting=false
+var retry=0.
 var splash=0.
 var pause=0.
 var elapsed=0.
@@ -42,6 +44,8 @@ static func lanes(world):
 func clear():
 	if spray:spray.hide()
 	phase=""
+	waiting=false
+	retry=0.
 	lane={}
 	splash=0.
 	pause=0.
@@ -61,20 +65,30 @@ func play(p):
 
 func start(p,route):
 	if phase or p.job or p.action or not deep(route.pool) or immersed(p):return false
-	if not p.go(route.deck,.23):return false
+	if p.game.avoidance and not p.game.spacing.vacant(p.game,route.deck,[p]):
+		route=exit_lane(p,route.pool)
+		if not route:return false
+	if not p.go(route.deck,.23,true):return false
 	lane=route
 	phase="approach"
 	elapsed=0.
 	return true
 
 # Takeovers and manual steering may leave someone away from the entry line.
-func exit_lane(p):
-	var pool=p.game.world.terrain.pool_at(p.here)
+func exit_lane(p,pool=null,skip=null):
+	if not pool:pool=p.game.world.terrain.pool_at(p.here)
 	var best=null
 	for candidate in p.game.lanes:
-		if candidate.pool!=pool:continue
+		if candidate.pool!=pool or is_same(candidate,skip):continue
+		if p.game.avoidance and not p.game.spacing.vacant(p.game,candidate.deck,[p]):continue
 		if not best or candidate.deck.distance_to(p.here)<best.deck.distance_to(p.here):best=candidate
 	return best
+
+func reroute(p,blocked=false):
+	var best=exit_lane(p,null,lane if blocked else null)
+	waiting=not best
+	retry=.45
+	if best:lane=best
 
 func leave(p):
 	if not immersed(p):return
@@ -103,6 +117,13 @@ func steer(p,dt):
 		pause-=dt
 		if pause>0:return Vector2.ZERO
 		phase="back"
+	if not p.game.avoidance:waiting=false
+	if phase=="back" and p.game.avoidance:
+		retry-=dt
+		if retry<=0:
+			retry=.45
+			if waiting or not p.game.spacing.vacant(p.game,lane.deck,[p]):reroute(p)
+		if waiting:return Vector2.ZERO
 	if phase=="back" and p.here.distance_to(lane.deck)<.14:
 		p.halt()
 		p.cooldown=randf_range(2.,6.)

@@ -1,6 +1,7 @@
 {
   "format": "wayward-interaction-1",
   "asset": "activity_social",
+  "personal_space": {"radius": 0.39, "placement": 0.38},
   "roles": ["guest", "partner"],
   "slots": {
     "here": {
@@ -95,6 +96,7 @@
       }
     },
     "duet": {
+      "personal_space": {"radius": 0.52, "placement": 0.48},
       "label": "Dance together",
       "frames": 109,
       "roles": {

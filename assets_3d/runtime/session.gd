@@ -22,6 +22,8 @@ var next_event=0
 var leaving=false
 var queue=[]
 var elapsed=0.
+var clearance_wait=0.
+var yield_delay=0.
 var pending=[]
 var requested=""
 var automatic=false
@@ -66,6 +68,14 @@ func setup(runtime,item,data,point,cast,approach):
 			var b=Graph.beat(doc,section,id,variant)
 			if b.has("model_state") or not b.get("parts",{}).is_empty():animate_fixture=true
 	for child in [ensemble.fixture,ensemble.markers,ensemble.spawned]:add_child(child)
+	if game.avoidance and not requested and not doc.get("seat_entry",false):
+		var mobile=game.local_cast().filter(func(a):return not a.job and not a.action and not a.swim.phase)
+		for role in doc.roles:
+			var at=anchor(obj,doc,slot,role).origin
+			if not game.spacing.vacant(game,Vector2(at.x,at.z),cast+mobile,.2):
+				if not automatic:game.note("Someone is using that space")
+				finish()
+				return false
 	for role in doc.roles:
 		var pawn=cast[doc.roles.find(role)]
 		var tr=anchor(obj,doc,slot,role)
@@ -76,7 +86,7 @@ func setup(runtime,item,data,point,cast,approach):
 		elif approach:
 			pawn.halt()
 			pawn.path=approach
-		elif not pawn.go(goal,.85):
+		elif not pawn.go(goal,.85,true):
 			if not automatic:game.note("No route to "+role+" at "+item.f.name)
 			finish()
 			return false
@@ -181,13 +191,27 @@ func event(e):
 func tick(dt):
 	if phase=="approach":
 		elapsed+=dt
+		yield_delay-=dt
 		for pawn in actors.values():
 			if elapsed>90.:
 				finish()
 				return
-			if pawn.moving():return
+			if pawn.moving():
+				if game.avoidance and yield_delay<=0 and not requested and not doc.get("seat_entry",false) and pawn.here.distance_to(pawn.path[-1])<1.7:
+					yield_delay=.25
+					game.spacing.make_room(game,pawn.path[-1],actors.values())
+				return
 		for role in actors:
 			var pawn=actors[role]
+			if game.avoidance and not doc.get("seat_entry",false):
+				var target=anchors[role].origin
+				if not game.spacing.vacant(game,Vector2(target.x,target.z),actors.values(),.24):
+					clearance_wait+=dt
+					if yield_delay<=0:
+						yield_delay=.25
+						game.spacing.make_room(game,Vector2(target.x,target.z),actors.values())
+					if clearance_wait>6.:finish()
+					return
 			if doc.get("seat_entry",false):
 				if pawn.path.is_empty() or pawn.here.distance_to(pawn.path[-1])>.18:
 					finish()
@@ -203,6 +227,7 @@ func tick(dt):
 			pawn.transform=anchors[role]
 			pawn.hand.hide()
 			pawn.halt()
+		if game.avoidance:game.spacing.refresh=0.
 		if animate_fixture:obj.node.hide()
 		begin("nodes",doc.start)
 		if requested:
@@ -255,9 +280,14 @@ func finish():
 		p.cooldown=randf_range(2.,6.)
 		p.job=null
 		p.halt()
-		if exits.has(role):p.transform=exits[role]
+		if exits.has(role):
+			p.transform=exits[role]
+			if game.avoidance:
+				var site=game.spacing.nearby(game,p.here,p)
+				if site!=p.here:p.position=game.world.ground(site)
 		p.body.origin.transform=Transform3D.IDENTITY
 		p.animate(0.,0.)
+	game.spacing.refresh=0.
 	game.sessions.erase(self)
 	game.changed()
 	hide()

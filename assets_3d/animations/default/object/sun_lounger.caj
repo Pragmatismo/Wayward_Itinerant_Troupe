@@ -42,6 +42,7 @@
       }
     },
     "reclining": {
+      "personal_space": {"step_over": true, "placement": 0.36},
       "frames": 72,
       "roles": {
         "guest": {
@@ -63,6 +64,7 @@
       }
     },
     "sleeping": {
+      "personal_space": {"step_over": true, "placement": 0.36},
       "frames": 72,
       "roles": {
         "guest": {

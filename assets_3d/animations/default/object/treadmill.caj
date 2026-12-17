@@ -1,6 +1,7 @@
 {
   "format": "wayward-interaction-1",
   "asset": "treadmill",
+  "personal_space": {"radius": 0.42},
   "roles": ["guest"],
   "slots": {
     "front": {

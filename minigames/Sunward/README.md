@@ -42,7 +42,7 @@ Tested headlessly with Godot 4.8. This is a development project that reads the l
 
 **Travel.** Walk into the main lift and press E. Both plans use the mainlift point. Other people remain on their own floor. Only the active floor runs. Returning restores doors, object state and loose props. Reloading keeps session changes and stops active interactions. Restart to reset everything.
 
-**Scope.** Roles are staging labels. Orders, service rules, money, clothing, save games and off-floor simulation are future game features. Characters can overlap each other and can get stuck in crowded or tightly furnished spaces. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
+**Scope.** Roles are staging labels. Orders, service rules, money, clothing, save games and off-floor simulation are future game features. Very tight spaces can still cause brief overlap or obstruct a route. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
 
 ## Check the current hotel
 
@@ -55,6 +55,10 @@ The integration checks use the two supplied layouts, real door positions, the cu
 Game-specific choices live in [game.json](game.json). See the [shared runtime](../../assets_3d/runtime/README.md) for the implementation and limits.
 
 ## Crowd experiments
+
+**F2 → Personal space** starts on. Turn it off to compare movement and processing cost. **Show walking paths** also draws blue clearance rings, orange rings during avoidance and gold circles at walk targets and pool exits. People can step over a guest resting on a towel while leaving that patch free for them. A blocked walker may squeeze past or briefly barge through. These delays use simulation time.
+
+Run the focused check with `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --space`. Use `--sixty` in place of `--space` to exercise the toggle with 60 people.
 
 In F2 → People, **Explore all** switches the current floor's NPCs to free exploration. **+5 roaming** also enables it and scatters five more people across painted ground. Repeat to increase load. New placements on this setting explore automatically. Choose **Explore freely** for an individual. Use **Stay** or a right-click ground order to reclaim one NPC. **Stop exploring** ends autonomous activities on this floor. Use Tab to take over a participant and continue their current interaction manually.
 

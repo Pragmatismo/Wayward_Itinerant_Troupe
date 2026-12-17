@@ -193,12 +193,102 @@ func resort(p,other):
 	await perform("washing_machine",["cycle"],false)
 	expect(g.sessions.is_empty(),"resort interactions released")
 
+func personal_space(p,other):
+	g.speed=1
+	g.ui.close()
+	g.jump_to(Vector2(-1.3,5.1),p)
+	g.jump_to(Vector2(.1,5.1),other)
+	expect(g.activity(other,"activity_dance","dance"),"dance starts")
+	await wait_until(func():return other.job and other.job.key=="dance",60)
+	expect(p.go(Vector2(1.5,5.1)),"route past dancer")
+	var closest=10.
+	for i in 400:
+		await get_tree().physics_frame
+		closest=minf(closest,p.here.distance_to(other.here))
+		if not p.moving():break
+	print("Dancer clearance ",closest," at ",p.here)
+	expect(closest>.66 and p.here.distance_to(Vector2(1.5,5.1))<.2,"detour and rejoin")
+	if other.job:other.job.finish()
+	g.jump_to(Vector2(-1.3,5.1),p)
+	other.rotation.y=0
+	expect(g.activity(other,"activity_sunbathe","recline"),"towel starts")
+	await wait_until(func():return other.job and other.job.key=="resting",520)
+	for i in 8:await get_tree().physics_frame
+	expect(other.space.radius==0 and not g.spacing.vacant(g,other.here,[p]),"step over and reserve independently")
+	if other.job:other.job.finish()
+	g.jump_to(Vector2(-.6,5.1),p)
+	g.jump_to(Vector2(.1,5.1),other)
+	expect(p.go(other.here) and p.path[-1].distance_to(other.here)>.53,"occupied destination")
+	p.halt()
+	# Isolate the steering clock in a 20 cm wide test passage.
+	var real=g.world.routes
+	var narrow=real.get_script().new()
+	narrow.grid.region=Rect2i(-20,25,40,1)
+	narrow.grid.update()
+	g.world.routes=narrow
+	p.position.x=other.position.x-.68
+	g.spacing.refresh=0
+	g.spacing.tick([p,other],.1)
+	var v=Vector2.RIGHT*1.55
+	g.spacing.steer(p,v,.02)
+	p.space.passing="polite"
+	for i in 110:g.spacing.steer(p,v,.02)
+	expect(p.space.blocked>2 and p.space.burst==0,"polite squeeze before escalation")
+	other.position.z+=.46
+	p.space.decision=0
+	var slow=g.spacing.steer(p,v,.02)
+	expect(slow.x>0 and slow.length()<v.length()*.6,"slower squeeze through reduced gap")
+	other.position.z-=.46
+	for i in 145:g.spacing.steer(p,v,.02)
+	expect(p.space.burst>0 and other.space.recoil>0 and g.spacing.steer(p,v,.02).x>v.x,"forced barge after five seconds")
+	g.spacing.react(other,.12)
+	expect(other.body.origin.position.length()>.03,"visible push")
+	g.spacing.react(other,.5)
+	expect(other.body.origin.position.length()<.01,"return to stance")
+	p.space.reset()
+	g.spacing.steer(p,v,.02)
+	p.space.passing="impatient"
+	for i in 108:g.spacing.steer(p,v,.02)
+	expect(p.space.burst>0,"impatient pass")
+	g.world.routes=real
+	g.ui.flag(false,"avoidance")
+	expect(g.spacing.buckets.is_empty() and p.space.near.is_empty() and not p.space.burst,"disabled and cleared")
+	g.ui.flag(true,"avoidance")
+	var lane=g.lanes[0]
+	g.jump_to(lane.deck,other)
+	p.position=Vector3(lane.end.x,lane.pool.rim-1.32,lane.end.y)
+	p.swim.leave(p)
+	expect(p.swim.phase=="back" and p.swim.lane.deck!=lane.deck,"avoid occupied pool exit")
+	print("Personal space failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func sixty():
+	seed(67)
+	g.speed=1
+	g.ui.close()
+	g.add_crowd(60-g.people.size())
+	g.ui.flag(true,"debug_paths")
+	for enabled in [true,false,true]:
+		g.ui.flag(enabled,"avoidance")
+		for i in 125:
+			await get_tree().physics_frame
+		print("60 actors ",g.local_cast().size()," enabled ",enabled," grid cells ",g.spacing.buckets.size()," debug surfaces ",g.path_lines.mesh.get_surface_count()," sessions ",g.sessions.size())
+		expect(g.local_cast().size()==60 and g.spacing.buckets.is_empty()!=enabled,"toggle")
+		for p in g.local_cast():expect(p.position.is_finite(),"valid position")
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--sixty" in OS.get_cmdline_user_args():
+		await sixty()
+		return
+	if "--space" in OS.get_cmdline_user_args():
+		await personal_space(first,second)
+		return
 	for mode in range(1,6):
 		g.set_view(mode)
 		await get_tree().physics_frame

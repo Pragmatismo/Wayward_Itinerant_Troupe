@@ -53,6 +53,14 @@ var cam=Camera3D.new()
 var spawn_point
 var people=[]
 var crowd=false
+var spacing=preload("res://runtime/personal_space.gd").new()
+var avoidance=true:
+	set(value):
+		avoidance=value
+		spacing.buckets.clear()
+		spacing.refresh=0.
+		for p in people:p.reset_space()
+		debug_timer=0.
 var planning_delay=0.
 var massage_duration=24.
 var player
@@ -98,6 +106,9 @@ func travel(id,lift:=false):
 	if ui:ui.close()
 	placing=null
 	queued_click=null
+	spacing.buckets.clear()
+	spacing.refresh=0.
+	for actor in people:actor.reset_space()
 	if world:world.free()
 	var same=id==map_id
 	map_id=id
@@ -133,6 +144,9 @@ func travel(id,lift:=false):
 				p.patrol.clear()
 				p.direct("Stay")
 				p.position=spawn_point
+				if avoidance:
+					var site=spacing.nearby(self,p.here,p)
+					if site!=p.here:p.position=world.ground(site)+Vector3.UP*.06
 		elif p.orders=="Follow":p.direct("Stay")
 		p.visible=p.floor_id==id
 		p.collision_layer=2 if p.visible else 0
@@ -168,7 +182,11 @@ func spawn_actor(person,at):
 	var p=Pawn.new()
 	add_child(p)
 	p.floor_id=map_id
-	p.position=world.ground(world.routes.safe(at))+Vector3.UP*.06
+	var site=world.routes.safe(at)
+	if avoidance:
+		site=spacing.nearby(self,site,p)
+		spacing.refresh=0.
+	p.position=world.ground(site)+Vector3.UP*.06
 	if not p.setup(self,person.duplicate()):
 		p.queue_free()
 		return
@@ -296,7 +314,8 @@ func activity(p,id,key,auto:=false):
 	var space=false
 	for angle in [0,PI/2,-PI/2,PI]:
 		var candidate=tr.rotated_local(Vector3.UP,angle)
-		if clear_patch(p,candidate,length,.28):
+		if not clear_patch(p,candidate,length,.28):continue
+		if not avoidance or spacing.clear_patch(self,candidate,cast,length,doc.get("personal_space",{}).get("placement",.33)):
 			tr=candidate
 			space=true
 			break
@@ -408,7 +427,9 @@ func _physics_process(dt):
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
 		planning_delay-=step_time
-		for p in local_cast():
+		var cast=local_cast()
+		if avoidance:spacing.tick(cast,step_time)
+		for p in cast:
 			if p!=player and p.orders=="Explore" and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
 				if planning_delay<=0 and p.cooldown<=0 and not p.moving():
@@ -434,6 +455,11 @@ func draw_paths():
 	mat.no_depth_test=true
 	mat.vertex_color_use_as_albedo=true
 	for p in local_cast():
+		if avoidance:
+			var tint=Color("f98157") if p.space.blocked else Color("66d6ff")
+			ring(mesh,mat,p.space.center,p.position.y,p.space.radius,tint)
+			if p.moving():ring(mesh,mat,p.path[-1],world.ground(p.path[-1]).y,.28,Color("ffcc66"))
+			if p.swim.phase=="back":ring(mesh,mat,p.swim.lane.deck,p.swim.lane.pool.rim,.3,Color("ffcc66"))
 		if not p.moving():continue
 		mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,mat)
 		mesh.surface_set_color(Color("ffcc66") if p==player else Color("49ffbc"))
@@ -443,12 +469,25 @@ func draw_paths():
 		mesh.surface_end()
 	path_lines.mesh=mesh
 
+func ring(mesh,mat,at,y,r,tint):
+	if r<=0:return
+	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP,mat)
+	mesh.surface_set_color(tint)
+	for i in 21:
+		var point=at+Vector2.RIGHT.rotated(i*TAU/20)*r
+		mesh.surface_add_vertex(Vector3(point.x,y+.07,point.y))
+	mesh.surface_end()
+
 func jump_to(at,p=null):
 	if not p:p=player
 	if p.job:p.job.finish()
 	p.action={}
 	p.halt()
-	p.position=world.ground(world.routes.safe(at))+Vector3.UP*.06
+	var site=world.routes.safe(at)
+	if avoidance:
+		site=spacing.nearby(self,site,p)
+		spacing.refresh=0.
+	p.position=world.ground(site)+Vector3.UP*.06
 	if p==player:free_at=p.position
 	changed()
 

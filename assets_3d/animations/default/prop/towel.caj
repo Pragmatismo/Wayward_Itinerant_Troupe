@@ -2,6 +2,7 @@
   "format": "wayward-motion-1",
   "rig": "wayward_adult_v1",
   "name": "Lay out towel and recline",
+  "personal_space": {"step_over_frame": 154, "placement": 0.4},
   "fps": 24,
   "frames": 186,
   "loop": false,

@@ -217,7 +217,7 @@ func tools():
 	label("SIMULATION",MINT)
 	bar=row()
 	for rate in [0,.5,1,2,4]:button("Ⅱ" if not rate else str(rate)+"×",set_rate.bind(rate),bar)
-	for entry in [["Show names","labels"],["Show walking paths","debug_paths"],["Hide walls in the way","cut"]]:
+	for entry in [["Show names","labels"],["Personal space","avoidance"],["Show walking paths","debug_paths"],["Hide walls in the way","cut"]]:
 		var b=CheckButton.new()
 		b.focus_mode=Control.FOCUS_NONE
 		b.text=entry[0]
