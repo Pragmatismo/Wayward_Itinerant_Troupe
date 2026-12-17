@@ -10,6 +10,8 @@ class Body extends "res://stage.gd":
 		add_child(overlay)
 		hide()
 
+const Space=preload("res://runtime/personal_space.gd")
+var space=Space.State.new()
 var swim=preload("res://runtime/swimming.gd").new()
 var body=Body.new()
 var game
@@ -154,7 +156,16 @@ func animate(dt,speed):
 	hand.visible=not water and not held.is_empty()
 	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
+func reset_space():
+	if space.recoil>0:
+		body.origin.position.x=0
+		body.origin.position.z=0
+		body.origin.rotation.z=0
+	space=Space.State.new()
+
 func halt():
+	if space.recoil>0:reset_space()
+	else:space.reset()
 	swim.clear()
 	path.clear()
 	step=0
@@ -164,9 +175,13 @@ func halt():
 func moving():
 	return step<path.size()
 
-func go(p,radius:=1.25):
+func go(p,radius:=1.25,exact:=false):
 	halt()
 	path=game.world.routes.route(here,p,radius)
+	if game.avoidance and path and not exact and not game.spacing.vacant(game,path[-1],[self]):
+		var alternative=game.spacing.nearby(game,path[-1],self)
+		if alternative==path[-1]:path.clear()
+		else:path=game.world.routes.route(here,alternative,.18)
 	return moving()
 
 func direct(mode,who=null):
@@ -198,23 +213,32 @@ func advance(dt,input,run,look):
 		input=swim.steer(self,dt)
 		run=false
 	elif input and not job:
-		halt()
+		if path or swim.phase:halt()
 		action={}
 	elif not action and not job and self!=game.player and not swim.wet:
 		think(dt)
 	var v=input*(3.8 if run else 1.55)
 	if moving():
+		if game.avoidance and space.detour>0:game.spacing.rejoin(self)
 		while moving() and here.distance_to(path[step])<.09:step+=1
 		if moving():
 			var dist=path[step]-here
 			v=dist.limit_length(1.55*dt)/dt
 			game.world.open_route(here,path,step)
+	if game.avoidance and not action:
+		v=game.spacing.steer(self,v,dt)
 	if look!=null and not job and not action and not swim.phase:rotation.y=look
 	elif v:rotation.y=lerp_angle(rotation.y,atan2(v.x,v.y),minf(1.,dt*14))
 	var pool=game.world.terrain.pool_at(here)
 	var vy=velocity.y-18*dt
 	if pool and pool.filled:
-		if v and Plan.inner_distance(Plan.points(pool),here)<.48 and not game.world.terrain.pool_at(here+v.normalized()*.6):
+		var climbing=v and Plan.inner_distance(Plan.points(pool),here)<.48 and not game.world.terrain.pool_at(here+v.normalized()*.6)
+		if climbing and game.avoidance and not game.spacing.vacant(game,here+v.normalized()*.65,[self],.36):
+			# Remain buoyant while waiting for a safe landing.
+			climbing=false
+			v=Vector2.ZERO
+			if swim.phase=="back":swim.reroute(self,true)
+		if climbing:
 			position.y=pool.rim+.17
 			vy=1.
 		elif position.y<pool.rim-.1:
@@ -227,8 +251,9 @@ func advance(dt,input,run,look):
 	if position.y< -5 and velocity.y< -26:position=game.spawn_point
 	var speed=last.distance_to(here)/dt
 	if moving() or swim.phase in ["out","back"]:
-		stuck=stuck+dt if speed<.1 else 0.
+		stuck=stuck+dt if speed<.1 and space.blocked==0 and not swim.waiting else 0.
 		if stuck>1.5:
 			halt()
 			game.note(identity.name+" · route obstructed")
 	animate(dt,speed)
+	if game.avoidance and space.cooldown>0:game.spacing.react(self,dt)

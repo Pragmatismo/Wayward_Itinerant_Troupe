@@ -1,6 +1,7 @@
 {
   "format": "wayward-interaction-1",
   "asset": "activity_dance",
+  "personal_space": {"radius": 0.55, "placement": 0.52},
   "roles": ["guest"],
   "slots": {
     "here": {

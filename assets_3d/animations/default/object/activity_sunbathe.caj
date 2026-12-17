@@ -1,6 +1,7 @@
 {
   "format": "wayward-interaction-1",
   "asset": "activity_sunbathe",
+  "personal_space": {"length": 2.25, "placement": 0.35},
   "roles": ["guest"],
   "slots": {
     "here": {
@@ -32,6 +33,7 @@
       }
     },
     "resting": {
+      "personal_space": {"step_over": true, "length": 2.25, "placement": 0.35},
       "frames": 120,
       "roles": {
         "guest": {

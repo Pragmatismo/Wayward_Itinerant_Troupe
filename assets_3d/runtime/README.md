@@ -6,7 +6,7 @@ The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its 
 
 - **sandbox.gd** loads the selected game definition, controls cameras and possession, dispatches interactions and retains changes by map and placement ID. The level editor continues to own the plan format. No scene or game rules are written into a plan.
 - **world.gd** reuses the plan renderer, terrain, materials, lighting and animated doors. It adds interactive object identities, simple collision boxes and separate ray selection for small props. Door and object changes live in memory. States share the initial blocking footprint.
-- **routes.gd** builds a 20 cm grid from painted cells and the underlying ground around objects and portals. It accounts for rotated obstacles, wall thickness, door openings and pools. A swung leaf adds a path cost so two adjacent doors need not both be open. This approximate grid suits the current maps. Large sparse maps need a different navigation strategy. Pedestrian routes stay out of pools. There is no crowd avoidance.
+- **routes.gd** builds a 20 cm grid from painted cells and the underlying ground around objects and portals. It accounts for rotated obstacles, wall thickness, door openings and pools. A swung leaf adds a path cost so two adjacent doors need not both be open. This approximate grid suits the current maps. Large sparse maps need a different navigation strategy. Pedestrian routes stay out of pools. Moving people do not change this grid.
 - **swimming.gd** samples straight out-and-back lanes at load time for filled pools deeper than 1.38 m, matching the existing buoyancy threshold. Automatic trips need a walkable, near-level deck and at least 2 m of swimming room. This is simple steering for hotel pools. It does not route around obstacles in water or compensate for strong currents. Ordinary movement in deep water uses the same stroke and treading clips.
 - **pawn.gd** owns a person's rig, animation clock, detail, held item, inventory and orders. The body uses the Character Studio loader and prop sampler. Movement drives idle, walk and run. Possession suspends autonomous orders and cancels an ordinary walk. Switching control during a shared action keeps its participants and clock.
 - **session.gd** reserves a slot, approaches it and synchronises the actors and fixture with the existing [CAJ graphs](../character_editor/interactions.md). Single slots can be used independently. Groups take the selected partner first, then the nearest available people. Inventory checks and rewards belong to the initiator. Temporary spawned props are for choreography. The cue signal exposes events to game code. Music, sound and location cues have no game-specific handlers here. State events can address a placed object by ID.
@@ -24,3 +24,19 @@ All new runtime code and idle and run clips are original contributions for reuse
 The three `activity_*` entries in Character Studio use empty anchors registered in `Graph.ACTIVITIES`. Their files are normal object graphs with a `here` slot. The sandbox places the anchor at the initiator on clear ground and suggests the starting actions in the E menu. The same session handles the approach, shared hand targets, repeated cycles, exits and takeover. A return to the start releases the group. The towel uses the existing draped prop motion with a breathing rest pose and a return transition. It consumes no inventory. Swim, tread and splash are basic clips driven by immersion.
 
 These animation tracks and extensions are original Wayward contributions for reuse, modification and redistribution in the project and its forks.
+
+## Personal space
+
+`personal_space.gd` maintains 2.4 m neighbourhood cells at roughly 10 Hz of simulation time. A pawn steers locally, then rejoins visible points on its original route. The static grid, door checks and physics still apply. The system derives reservations from live paths, approaches, exit poses and return lanes. New activities and destinations check them when planning. They never close a route through a doorway.
+
+CAJ files can omit all of these settings. Default walking, idle, swimming, seated and other fixed radii are 0.30, 0.35, 0.45, 0.25 and 0.36 m respectively. Fixed actors use the animated hip position. The existing `occupancy` field controls access to the fixture. Add a separate optional `personal_space` object to a graph, a node, an action or a held-prop clip. A specific override replaces the graph profile. For example the towel rest node uses
+
+```json
+"personal_space": {"step_over": true, "length": 2.25, "placement": 0.35}
+```
+
+- `radius` sets walking clearance in metres per actor, capped at 0.85. `placement` controls how close other activities may start. A positive `length` extends the reservation along local +Z from the interaction anchor.
+- `step_over` removes the walking radius while retaining placement clearance. A prop clip can instead specify `step_over_frame`. Furniture still has its own collision.
+- `impatient(p)` is the random choice to replace with game temperament. After two seconds of obstruction a polite walker tries a slower, narrower pass. An impatient walker barges then. At five seconds either can burst through. Recoil is a short visual offset on mobile characters and leaves the original position and path intact. Choreographed participants never receive the shove.
+
+Disabling Personal space clears the neighbourhoods, reactions and timers and skips planning checks and steering. Existing interaction slot ownership remains active. These changes are original Wayward contributions for reuse, modification and redistribution in the project and forks.
