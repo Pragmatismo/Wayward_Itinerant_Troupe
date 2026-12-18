@@ -130,6 +130,9 @@ func preview_at(pixel:Vector2):
 
 func _gui_input(e):
 	if not scene or not (e is InputEventMouseMotion or e is InputEventMouseButton):return
+	if board.turn_input(e):
+		accept_event()
+		return
 	if e is InputEventMouseButton and e.pressed:grab_focus()
 	if angled and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
 		if e.pressed:
@@ -172,7 +175,13 @@ func _gui_input(e):
 			accept_event()
 			return
 	projected.position=board.screen(target)
-	board._gui_input(projected)
+	if board.carrying() and board.shown("Object") and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		# Project a screen drag onto a horizontal plane, ignoring raised props.
+		var origin:=aim(e.position,false)
+		var basis:=Transform2D(aim(e.position+Vector2.RIGHT*100,false)-origin,aim(e.position+Vector2.DOWN*100,false)-origin,Vector2.ZERO)
+		board.cursor=board.snap_point(target)
+		board.start_turn(target,e.position,basis)
+	else:board._gui_input(projected)
 	board.support_ceiling=INF
 	board.pointer_wall=""
 	board.pointer_height=-1.0

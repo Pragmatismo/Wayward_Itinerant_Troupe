@@ -10,6 +10,10 @@ signal ghost_changed
 var library_panel:=false
 var relocating:=false
 var ghost:Dictionary={}
+var turning:=false
+var press_pixel:=Vector2.ZERO
+var press_yaw:=0.0
+var drag_basis:=Transform2D.IDENTITY
 
 signal edited
 signal message(text: String)
@@ -80,7 +84,7 @@ func carrying()->bool:
 	return relocating or tool=="Object library"
 
 func preview_object(raw:Vector2):
-	if not carrying() or not shown("Object"):return
+	if turning or not carrying() or not shown("Object"):return
 	if relocating:
 		var source:=item()
 		if source.is_empty():
@@ -93,8 +97,38 @@ func preview_object(raw:Vector2):
 	settle_object(ghost,cursor,raw)
 	ghost_changed.emit()
 
-func drop_object(raw:Vector2):
+func start_turn(raw:Vector2,pixel:Vector2,basis:=Transform2D.IDENTITY):
 	preview_object(raw)
+	if not ghost.has("model"):
+		drop_object()
+		return
+	turning=true
+	press_pixel=pixel
+	press_yaw=ghost.rotation
+	drag_basis=basis
+
+func turn_input(e)->bool:
+	if not turning:return false
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
+		if e.pressed:context_cancel.emit()
+		return true
+	var released:bool=e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and not e.pressed
+	if e is InputEventMouseMotion or released:
+		var delta:Vector2=e.position-press_pixel
+		var yaw:=press_yaw
+		if delta.length()>=6:
+			var direction:=drag_basis.basis_xform(delta)
+			yaw=snappedf(rad_to_deg(atan2(direction.x,direction.y)),10)
+		if not is_equal_approx(ghost.rotation,fposmod(yaw,360)):
+			Cat.set_rotation(ghost,yaw)
+			ghost_changed.emit()
+			message.emit("Facing %d° · Release to place · Right-click cancels"%ghost.rotation)
+		if released:
+			turning=false
+			drop_object()
+	return true
+
+func drop_object():
 	if ghost.is_empty() or not shown("Object"):return
 	if relocating:
 		item().merge(ghost,true)
@@ -103,6 +137,8 @@ func drop_object(raw:Vector2):
 	else:
 		doc.features.append(ghost)
 		ghost={}
+		ghost_changed.emit()
+		message.emit("Click to place another or drag to turn · Right-click to select")
 		active=""
 	edited.emit()
 	selected.emit()
@@ -130,6 +166,7 @@ func snap_point(p: Vector2) -> Vector2:
 	return p.snapped(Vector2.ONE*step)
 
 func cancel():
+	turning=false
 	relocating=false
 	ghost={}
 	ghost_changed.emit()
@@ -234,6 +271,7 @@ func pick_fitting(origin:Vector3,ray:Vector3,limit:=INF)->bool:
 	return true
 
 func _gui_input(e):
+	if turn_input(e):return
 	if e is InputEventMouseMotion:
 		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			centre-=e.relative/zoom
@@ -329,7 +367,7 @@ func _gui_input(e):
 		MOUSE_BUTTON_RIGHT: context_cancel.emit()
 		MOUSE_BUTTON_LEFT:
 			if carrying():
-				drop_object(raw)
+				start_turn(raw,e.position)
 				accept_event()
 				return
 			match tool:

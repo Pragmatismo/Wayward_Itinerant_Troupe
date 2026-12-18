@@ -27,6 +27,7 @@ var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
+var surfaces:=preload("res://surface_browser.gd").new()
 var browser:=preload("res://object_browser.gd").new()
 var model_card:=preload("res://model_card.gd").new()
 const Walls=Plan.Walls
@@ -249,6 +250,8 @@ func _ready():
 		update_floor_button()
 		notice("Click a painted tile to turn it 90° clockwise." if board.brush=="Rotate" else "Press R to rotate the floor brush."))
 	side.add_child(palette)
+	side.add_child(surfaces)
+	surfaces.picked.connect(apply_style)
 	side.add_child(browser)
 	browser.picked.connect(func(id,v,state):
 		board.cancel()
@@ -256,7 +259,7 @@ func _ready():
 		board.fitting_id=""
 		board.filter_kind=""
 		board.tool="Object library"
-		notice("Click to place copies. Right-click to select instead.")
+		notice("Click to place or drag to turn in 10° steps. Right-click to select.")
 		board.library_id=id
 		board.library_variant=v
 		board.library_state=state
@@ -364,6 +367,7 @@ func sync_pointer():
 
 func resize_browser():
 	var height:=maxf(205,scroll.size.y-350) if tab=="Object library" else 190.0
+	surfaces.scroll.custom_minimum_size.y=maxf(220,scroll.size.y-238)
 	browser.tree.custom_minimum_size.y=height
 	browser.grid_scroll.custom_minimum_size.y=height
 
@@ -520,25 +524,22 @@ func update_palette(returning:=false):
 		board.tool="Wall"
 		board.wall_id=Cat.entries[board.library_id].title
 		board.wall_mode="Wall items"
-	palette.visible=placement!="" and not browser.visible
+	surfaces.visible=tab=="Floor" or (tab=="Wall" and board.wall_mode=="Finishes")
+	palette.visible=placement!="" and not browser.visible and not surfaces.visible
 	model_card.visible=browser.visible
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	land_panel.visible=tab=="Landscaping"
 	feature_list.visible=tab not in ["Floor","Wall","Object library"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
-	if placement=="" or browser.visible:return
-	var ids:=Cat.options(placement)
-	if tab=="Object library":ids.append_array(Cat.options("edge"))
-	if tab=="Wall":ids.assign(Walls.HEIGHTS.keys() if board.wall_mode=="Build" else (Walls.STYLES.keys() if board.wall_mode=="Finishes" else Walls.GROUPS[board.wall_mode]))
-	if tab=="Floor": ids.append("erase")
-	var chosen:String={"Wall":board.wall_id,"Floor":board.floor_id,"Object library":board.library_id}[tab]
+	if surfaces.visible:
+		surfaces.populate(tab,board.floor_id if tab=="Floor" else board.wall_id)
+	if not palette.visible:return
+	var ids:Array=Walls.HEIGHTS.keys() if board.wall_mode=="Build" else Walls.GROUPS[board.wall_mode]
 	for id in ids:
-		var spec:Dictionary=Cat.entries.get(id,{})
-		var title:String=spec.get("title","Eraser" if id=="erase" else "Blank wall")
-		if tab=="Wall":title=id+("  ·  %s m"%Walls.HEIGHTS[id] if board.wall_mode=="Build" else "")
-		var icon:Texture2D=Cat.tile_texture(id) if tab!="Wall" else null
-		if tab=="Wall" and board.wall_mode in ["Doors","Windows"]:
+		var title:String=id+("  ·  %s m"%Walls.HEIGHTS[id] if board.wall_mode=="Build" else "")
+		var icon:Texture2D
+		if board.wall_mode in ["Doors","Windows"]:
 			icon=load("res://object_icons/"+Walls.ITEMS[id][0]+".svg")
 		if not icon:
 			var swatch:=GradientTexture2D.new()
@@ -553,10 +554,12 @@ func update_palette(returning:=false):
 			icon=swatch
 		var i:=palette.add_item(title,icon)
 		palette.set_item_metadata(i,id)
-		if id==chosen:palette.select(i)
+		if id==board.wall_id:palette.select(i)
 
 func pick_style(i: int):
-	var id:String=palette.get_item_metadata(i)
+	apply_style(palette.get_item_metadata(i))
+
+func apply_style(id:String):
 	board.cancel()
 	board.tool=tab
 	match tab:
@@ -1151,6 +1154,7 @@ func _input(e):
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if not moving.is_empty():end_position(false)
+		if is_instance_valid(board) and board.turning:cancel_action()
 		if is_instance_valid(ghost) and ghost.is_node_ready():ghost.hide()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		var focus := get_viewport().gui_get_focus_owner()
