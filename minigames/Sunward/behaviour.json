@@ -1,4 +1,14 @@
 {
+  "fun": [
+    "air_hockey", "arcade_jim", "citrus_club", "coin_pusher", "fruit_machine", "lucky_tide", "ruby_rush",
+    "pool_table", "pool_table_large", "dj_console", "jukebox", "bar_table", "bar_stool", "bar_chair",
+    "golf_kiosk", "golf_hole", "tennis_net", "mini_trampoline", "dumbbell_rack", "weight_bench", "treadmill", "yoga_mat",
+    "massage_couch", "salon_chair", "sun_lounger", "sitting_shed", "court_bench", "garden_bench", "garden_chair",
+    "outdoor_chair", "picnic_table", "armchair_club", "armchair_reader", "sofa_modular", "sofa_scallop", "sofa_slatted"
+  ],
+  "swim_friendly": ["sun_lounger", "activity_sunbathe", "garden_bench", "garden_chair", "outdoor_chair", "sitting_shed", "picnic_table", "towel_trolley", "water_cooler", "vending_drinks"],
+  "swim_preferred": ["sun_lounger", "activity_sunbathe"],
+  "undress": ["massage_couch", "shower_head", "shower_single", "shower_double"],
   "roles": {
     "guest": {"label":"Guest", "clothes":"relaxing", "leisure":"holiday", "style":"default", "meals":true},
     "guest/greaser": {"label":"Greaser", "style":"greaser", "outfits":["Boardwalk"], "favourites":["jukebox","arcade_jim","pool_table_large"]},

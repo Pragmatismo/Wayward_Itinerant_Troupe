@@ -105,10 +105,11 @@ func clear(game):
 	enabled=false
 	pending.clear()
 	for p in game.people:
+		if p.job and p.job.leader==p:p.job.saved_look={}
 		undress(p)
+		p.before_swim={}
 		if p.mind:
 			p.mind.look="None"
-			p.mind.swimwear={}
 			p.mind.dry=0.
 
 func undress(p):
@@ -125,6 +126,13 @@ func undress(p):
 func dress(p,recipe={}):
 	if p.mind and not recipe:
 		p.mind.look="Sandbox roll"
+	if not recipe:
+		if p.before_swim:
+			p.before_swim=generate()
+			return
+		if p.job and p.job.leader==p and p.job.saved_look:
+			p.job.saved_look=generate()
+			return
 	undress(p)
 	var b=p.body
 	var design=p.identity.get("appearance",b.Appearance.preset(p.identity.model))

@@ -41,7 +41,15 @@ Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its p
 
 Mark access and preferred areas with the [map editor](../../assets_3d/map_editor/README.md). Until you do, untagged ground stays public and staff gravitate towards their role's anchor objects. Preferred regions supersede those anchors. Autonomous walking uses the region permissions on the navigation grid. Player movement remains unrestricted. The simulation uses short plans, straight-line distance estimates and an actual route check when reserving the next activity. A busy or unreachable target can be retried later. After 35 simulation seconds a need takes priority at the next decision.
 
-The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Quick drinks use the source action. Bar pints are consumed separately. A toilet visit reserves a fixture and requires arrival plus a short pause. Swimming changes the outfit during the trip and restores it after a drying pause. Staff duties and relationships can build on these decisions later.
+The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Quick drinks use the source action. Bar pints are consumed separately. A toilet visit reserves a fixture and requires arrival plus a short pause. Guests dry off for four simulation seconds before changing back for an incompatible activity.
+
+### Leisure and weather
+
+Try **F2 → Roles & needs** and add guests around midday. Change the weather while watching their plans. A weather change clears future choices and leaves current reservations alone. Clear weather from 07:00 to 18:00 favours outdoor leisure. Each rain level discourages exposed destinations. The planner uses ceiling coverage when available. On maps without any ceilings it estimates exposure from outdoor floor finishes, pool decks and garden furniture. Stair meshes stay available for manual movement but are excluded from flat walking routes.
+
+Edit the lists of animation IDs in `behaviour.json` to tune the game. `fun` boosts leisure choices. `swim_preferred` starts a swimwear outing on arrival, while `swim_friendly` lets guests keep the same suit between activities. A swim can lead to a lounger or another pool. Needs still take priority when overdue. `undress` removes the customer's entire outfit on arrival and restores it on exit or interruption. The therapist stays dressed.
+
+Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --leisure` from the repository root to sample the planner at every rain level and check wardrobe transitions.
 
 Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the planner, wardrobe, inspector, navigation and interactions.
 

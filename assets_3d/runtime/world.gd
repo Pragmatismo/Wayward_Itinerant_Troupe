@@ -120,6 +120,8 @@ func place(f):
 	var obj={"f":f,"node":node,"prop":prop,"at":at}
 	objects[f.id]=obj
 	if f.get("model")=="hotel_stairs":
+		# The navigation grid cannot represent the steps or their side walls.
+		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw})
 		stair_collision(node.position,yaw)
 		return
 	# Open-sided structures use only their occupied ground areas for routes and picking.

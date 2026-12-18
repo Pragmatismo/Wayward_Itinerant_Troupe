@@ -115,6 +115,9 @@ var flashes=true
 
 func set_weather(index):
 	world.daylight.set_weather(index,flashes)
+	if weather!=world.daylight.weather:
+		for p in people:
+			if p.mind:p.mind.plan.clear()
 	weather=world.daylight.weather
 
 func set_flashes(on):
@@ -365,7 +368,7 @@ func available_ground(at):
 	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
 
 func can_join(p,at):
-	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.mind.swimwear and not p.mind.meal and not p.mind.drink and p.mind.zone.allows(at))
+	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink and p.mind.zone.allows(at))
 
 func available_for_activity(p):
 	return not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
@@ -546,9 +549,10 @@ func _physics_process(dt):
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
 			if p.mind:behaviour.update(p,step_time)
+			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
-				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not p.mind.get("swimwear"):
+				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit"):
 					planning_delay=.12
 					if p.mind:behaviour.decide(p)
 					else:explore(p)
@@ -765,10 +769,14 @@ func explore(p):
 		p.cooldown=randf_range(2.,5.)
 		return
 	var chance=randf()
-	if lanes and chance<.14:
-		if p.swim.start(p,lanes.pick_random()):return
-	elif chance<.45:
+	var lane=behaviour.pool_choice(p,not p.before_swim.is_empty())
+	if lane and p.swim.start(p,lane):
+		behaviour.change_for_pool(p)
+		return
+	if chance<.25 and (not behaviour.exposed(p.here) or randf()<1./(1.+weather*2.)):
 		var id=Graph.ACTIVITIES.keys().pick_random()
+		if id=="activity_sunbathe" and (not behaviour.sunshine() or not behaviour.exposed(p.here)):id="activity_dance"
+		if not behaviour.compatible.has(id):behaviour.change_back(p)
 		var doc=clip(p.styles,"object",id)
 		if doc:
 			var keys=doc.actions.keys().filter(func(k):return doc.actions[k].from==doc.start)
@@ -798,10 +806,22 @@ func explore(p):
 		if p.here.distance_to(o.at)<9:near.append(o)
 		else:far.append(o)
 	var roll=randf()
-	var choices=near if near and (not far or roll<.72) else far
+	var choices=near if near and (not far or roll<.36) else far
 	if group and roll<.22:choices=group
-	if choices and roll<.78 and interact(p,choices.pick_random(),"",true):return
-	var tiles=world.plan.floor_tiles
-	if tiles and randf()<.55:
-		p.go(Vector2(World.Plan.cell_at(tiles.keys().pick_random()))+Vector2(.5,.5))
-	else:p.go(p.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2,10))
+	if choices and roll<.94:
+		var best={}
+		var score=-INF
+		for i in 12:
+			var candidate=choices.pick_random()
+			var value=randf()*12.+behaviour.appeal(candidate)
+			if p.before_swim and behaviour.compatible.has(candidate.f.model):value+=6.
+			if value>score:
+				score=value
+				best=candidate
+		if not behaviour.compatible.has(best.f.model):behaviour.change_back(p)
+		if interact(p,best,"",true):return
+	behaviour.change_back(p)
+	for i in 4:
+		var at=p.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2,7)
+		if weather and behaviour.exposed(at) and randf()<weather*.18:continue
+		if p.go(at):break
