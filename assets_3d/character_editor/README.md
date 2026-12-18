@@ -22,6 +22,23 @@ The [catalogue](../clothing/jewellery.json) holds stable IDs and shared defaults
 
 Run `godot --headless --script res://tests/wardrobe.gd` from this directory for the fitting and local save checks.
 
+### Painted clothing
+
+In **Wardrobe → Clothing**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
+
+**Create variant** starts a copy of the current item. The model shows just that garment until you save or cancel. Switch models, orbit, or run Catwalk while you work. **Front ⇄ Back** switches the drawing panel and rotates a stationary model to match. On the shirt, the two outer columns are sleeves. The dashed line on long bottoms marks where the legs separate. Use **Follow slot** for a closer look.
+
+- Roll the wheel over the pattern to zoom, middle-drag to pan and press **Fit** to reset. Right-click to pick a colour.
+- Draw with **Brush** or drag a **Line**. **Recolour** replaces a matching colour across both panels. **Eraser** removes fabric and the brush can add it back.
+- Choose **Text**, type a short caption and click or drag to position it. The block font supports A–Z, numbers and basic punctuation. **Import PNG** loads a stamp with transparency preserved. The size slider controls stamp width or height, whichever is longer.
+- Undo or redo artwork changes with the buttons or Ctrl+Z and Ctrl+Y while outside a text field. Style bias, smartness and frequency are selection preferences. Condition and colourfulness affect the live appearance.
+
+**Save variant** stores one local file under `user://wardrobe/clothing/` including both painted panels as a compressed PNG and the item's settings. The source image isn't needed afterwards. Starred items are local. **Edit** updates one in place, while **Create variant** always makes another copy. No outfit or character data is saved.
+
+The [starter designs](../clothing/painted.json), [pattern generator](garment.gd), block lettering and [fabric shader](fabric.gdshader) are original work for use, modification and redistribution in Wayward and its forks. Use artwork you have permission to share when distributing your variants. The shader uses the adult mesh's neutral coordinates and runs on the Wardrobe preview only. Painted garments follow the skin and cannot add loose fabric or change the silhouette.
+
+Run `godot --headless --script res://tests/clothing.gd` to check the catalogue, fittings, painting, import and local save round trips.
+
 ## Animation library
 
 Use **Basic**, **Prop** or **Object** in the header. The searchable library includes thumbnails from the kits. Enter a comma-separated style order such as `drunk, greaser`. Studio looks for the first matching file and falls back to `default`. With this example the jukebox uses the greaser file and the wardrobe uses default. The lookup resolves a whole file. It never merges unrelated graphs.

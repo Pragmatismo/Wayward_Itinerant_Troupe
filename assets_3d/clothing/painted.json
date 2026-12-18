@@ -1,0 +1,35 @@
+[
+  {"id":"tee","name":"Casual T-shirt","slot":"tops","style":0,"smartness":0.35,"variants":[
+    ["Lagoon sunset","164456","ffb35e","e46c63","sun"],
+    ["Marina stripes","e6e4d6","2f577d","c14546","stripe"],
+    ["Ringer","9c3045","fff0d1","f6ad46","ringer"],
+    ["Plain white","eeeadd","ded9ca","f9f5ef","plain"]]},
+  {"id":"bikini_top","name":"Bikini top","slot":"tops","style":-0.95,"smartness":0.18,"variants":[
+    ["Coral reef","d8475a","ffcd9b","fff3ce","dot"],
+    ["Deep ocean","153452","32c3b4","efb05f","wave"],
+    ["Sunflower","f0ac30","fff2c2","a94635","flower"]]},
+  {"id":"shorts","name":"Shorts","slot":"bottoms","style":0,"smartness":0.32,"variants":[
+    ["Boardwalk","156973","f6b343","f7e3bc","wave"],
+    ["Chino","b6976c","81644a","ead6a1","plain"],
+    ["Track","283866","fff2d1","e95940","stripe"]]},
+  {"id":"briefs","name":"Swim briefs","slot":"bottoms","style":0.78,"smartness":0.16,"variants":[
+    ["Racing red","b52436","fff3df","fa9134","stripe"],
+    ["Navy","15334d","7fbab7","e3d6a5","plain"],
+    ["Tidal","187ca3","8ee2db","ffb331","wave"]]},
+  {"id":"bikini_bottom","name":"Bikini bottoms","slot":"bottoms","style":-0.95,"smartness":0.18,"variants":[
+    ["Coral reef","d8475a","ffcd9b","fff3ce","dot"],
+    ["Deep ocean","153452","32c3b4","efb05f","wave"],
+    ["Sunflower","f0ac30","fff2c2","a94635","flower"]]},
+  {"id":"yoga","name":"Yoga pants","slot":"bottoms","style":-0.48,"smartness":0.24,"variants":[
+    ["Plum","3d254a","955688","e994aa","panel"],
+    ["Graphite","232d39","384353","5cc6bd","plain"],
+    ["Seaglass","134752","2b878a","9fe1b5","stripe"]]},
+  {"id":"swimsuit","name":"One-piece swimsuit","slot":"full","style":-0.92,"smartness":0.33,"variants":[
+    ["Poolside","172f4e","26c5c0","fff0d4","panel"],
+    ["Hibiscus","aa2653","fa8880","ffe483","flower"],
+    ["Saltwater","2562a2","ecf0de","e73c52","stripe"]]},
+  {"id":"socks","name":"Socks","slot":"feet","style":0,"smartness":0.28,"variants":[
+    ["Tennis","ede9db","215078","e64a36","stripe"],
+    ["Crew","304254","253144","758b99","plain"],
+    ["Candy","913e5e","f8bd98","ffddbf","dot"]]}
+]

@@ -1,0 +1,208 @@
+extends RefCounted
+## Editable pattern sources. The front and back each use 512 columns.
+const FABRIC=preload("res://fabric.gdshader")
+const SLOTS={"tops":"Tops","bottoms":"Bottoms","full":"One-piece","feet":"Feet"}
+# Global first and last row for each cut, excluding unused parts of the atlas.
+const ROWS={"tee":[0,392],"bikini_top":[0,256],"swimsuit":[0,480],
+	"shorts":[288,624],"briefs":[304,480],"bikini_bottom":[304,480],
+	"yoga":[264,968],"socks":[752,1024]}
+const DEFAULTS={"style":0.,"smartness":.3,"frequency":.8,"condition":1.,"colour":1.}
+var folder="user://wardrobe/clothing"
+var items={}
+var families={}
+var textures={}
+var worn={}
+var material:ShaderMaterial
+var editing_texture:ImageTexture
+
+func read_catalogue(library):
+	items.clear()
+	families.clear()
+	textures.clear()
+	var definitions=JSON.parse_string(FileAccess.get_file_as_string(library+"/clothing/painted.json"))
+	for family in definitions:
+		families[family.id]=family
+		for i in family.variants.size():
+			var v=family.variants[i]
+			var item=DEFAULTS.duplicate()
+			item.merge({"id":family.id+"_"+v[4],"name":v[0],"family":family.id,"slot":family.slot,
+				"style":family.style,"smartness":family.smartness,"design":v},true)
+			items[item.id]=item
+	if DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			if not file.ends_with(".json"):continue
+			var f=FileAccess.open(folder.path_join(file),FileAccess.READ)
+			if not f or f.get_length()>5000000:continue
+			var item=JSON.parse_string(f.get_as_text())
+			if valid_custom(item,file.get_basename()):items[item.id]=item
+
+func valid_custom(item,id):
+	if not item is Dictionary or item.get("version")!=1 or item.get("id")!=id or not id.begins_with("custom_"):return false
+	if not item.get("family") is String or not families.has(item.get("family")) or not item.get("name") is String or not item.get("png") is String:return false
+	if item.get("slot")!=families[item.family].slot:return false
+	for key in DEFAULTS:
+		if not preload("res://motion.gd").number(item.get(key)) or item[key]>1 or item[key]<(-1 if key=="style" else 0):return false
+	return true
+
+func save(item,image):
+	var copy=item.duplicate()
+	copy.erase("design")
+	if not copy.has("png"):copy.id="custom_"+Crypto.new().generate_random_bytes(12).hex_encode()
+	copy.version=1
+	copy.png=Marshalls.raw_to_base64(image.save_png_to_buffer())
+	if not valid_custom(copy,copy.id) or copy.name.strip_edges().is_empty():return {}
+	var dir=ProjectSettings.globalize_path(folder)
+	if DirAccess.make_dir_recursive_absolute(dir)!=OK:return {}
+	var path=dir.path_join(copy.id+".json")
+	var out=FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not out:return {}
+	out.store_string(JSON.stringify(copy))
+	out.flush()
+	var ok=out.get_error()==OK
+	out.close()
+	if not ok or DirAccess.rename_absolute(path+".tmp",path)!=OK:return {}
+	items[copy.id]=copy
+	textures.erase(copy.id)
+	return copy
+
+func art(item):
+	var crop=ROWS[item.family]
+	var height=crop[1]-crop[0]
+	var img=Image.new()
+	if item.has("png"):
+		var raw=Marshalls.base64_to_raw(item.png)
+		if raw.size()<33 or raw.size()>3500000:return null
+		var dims=raw.slice(16,24)
+		dims.reverse()
+		if dims.decode_u32(4)!=1024 or dims.decode_u32(0)!=height:return null
+		if img.load_png_from_buffer(raw)!=OK:return null
+	else:
+		var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="%d" viewBox="0 %d 1024 %d">'%[height,crop[0],height]
+		svg+=pattern(item,false)+'<g transform="translate(512 0)">'+pattern(item,true)+'</g></svg>'
+		if img.load_svg_from_string(svg)!=OK:return null
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+func fit(preview):
+	# Override the body surface on this instance only. The designer and Studio
+	# may be showing the very same cached appearance on another skeleton.
+	var skin=preview.body_mesh.mesh.surface_get_material(0).duplicate()
+	material=ShaderMaterial.new()
+	material.shader=FABRIC
+	material.set_shader_parameter("shoulder",.188 if preview.spec.id=="mara" else .212)
+	skin.next_pass=material
+	preview.body_mesh.set_surface_override_material(0,skin)
+
+func equip(item):
+	if item.slot=="full":
+		worn.erase("tops")
+		worn.erase("bottoms")
+	elif item.slot in ["tops","bottoms"]:worn.erase("full")
+	worn[item.slot]=item.id
+
+func layer(item,tex):
+	var key={"tops":"upper","full":"upper","bottoms":"lower","feet":"foot"}[item.slot]
+	var rows=ROWS[item.family]
+	material.set_shader_parameter(key+"_fit",Vector4(rows[0],rows[1]-rows[0],item.condition,item.colour))
+	material.set_shader_parameter(key+"_print",tex)
+
+func display(draft={},image=null):
+	if not material:return
+	for key in ["upper","lower","foot"]:
+		material.set_shader_parameter(key+"_fit",Vector4.ZERO)
+		material.set_shader_parameter(key+"_print",null)
+	if draft:
+		if not editing_texture or editing_texture.get_size()!=Vector2(image.get_size()):
+			editing_texture=ImageTexture.create_from_image(image)
+		else:editing_texture.update(image)
+		layer(draft,editing_texture)
+		return
+	editing_texture=null
+	for id in worn.values():
+		if not items.has(id):continue
+		if not textures.has(id):
+			var img=art(items[id])
+			if not img:continue
+			textures[id]=ImageTexture.create_from_image(img)
+		layer(items[id],textures[id])
+
+static func pattern(item,back):
+	var v=item.design
+	var base="#"+v[1]
+	var trim="#"+v[2]
+	var pop="#"+v[3]
+	var style=v[4]
+	var shape=""
+	var detail=""
+	var hem=""
+	match item.family:
+		"tee":
+			var collar="Q256 48 405 13" if back else "C193 15 183 65 256 65S319 15 405 13"
+			shape="M0 0H107V13"+collar+"V0H512V163H403V364Q256 378 109 364V163H0Z"
+			hem="M107 13"+collar+" M0 156H109 M403 156H512"
+			if style=="sun" and not back:
+				detail='<circle cx="256" cy="144" r="54" fill="%s"/><path fill="%s" d="M202 144H310Q256 250 202 144"/>'%[trim,pop]
+				for i in 4:detail+=stroke("M196 %d q28 -12 60 0 t60 0"%(147+12*i),base,6)
+				detail+=stroke("M236 111 l9 5 9 -5 M261 101 l7 4 7 -4",base,3)
+			detail+=stroke("M110 357Q256 370 402 357",trim,3)
+		"bikini_top","swimsuit":
+			var full=item.family=="swimsuit"
+			var neck="Q256 304 345 16" if back and full else ("Q256 174 345 16" if back else "Q256 171 345 16")
+			shape="M135 16H167"+neck+"H377Q337 114 402 127"
+			if full:
+				shape+="V374Q326 411 292 460H220Q186 411 110 374V127Q175 114 135 16Z"
+				if style=="panel":
+					detail=stroke("M120 106Q278 232 115 373 M392 106Q234 232 397 373",trim,49)
+					detail+=stroke("M146 107Q288 237 142 392 M366 107Q224 237 370 392",pop,5)
+			else:
+				shape+="V204H110V127Q175 114 135 16Z"
+				detail=stroke("M110 191H402",trim,11)
+				if not back:detail+=stroke("M246 146L256 161L266 146",pop,6)
+			hem=shape
+		"briefs","bikini_bottom":
+			var y=354 if item.family=="briefs" else 376
+			var edge=y+(39 if item.family=="briefs" else 17)+(10 if back else 0)
+			shape="M110 %dQ256 %d 402 %dV%dQ324 416 291 460H221Q188 416 110 %dZ"%[y,y+20,y,edge,edge]
+			hem=shape
+		"shorts","yoga":
+			var yoga=item.family=="yoga"
+			var waist=285 if yoga else 325
+			var end=930 if yoga else (519 if style=="stripe" else 574)
+			shape="M110 %dH402V%dH110Z"%[waist,end]
+			hem="M110 %dH402 M110 %dH402"%[waist+20,end-7]
+			if style in ["stripe","panel"]:
+				detail+=stroke("M124 %dV%d M388 %dV%d"%[waist,end,waist,end],trim,22)
+				detail+=stroke("M144 %dV%d M368 %dV%d"%[waist,end,waist,end],pop,5)
+			if yoga and style=="panel":
+				detail+=stroke("M92 684L185 774 M420 684L327 774",trim,42)
+			if not yoga:
+				if back:
+					detail+=stroke("M289 381H348V431L320 443L289 431Z",trim,3)
+					detail+=stroke("M289 392H348",trim,3)
+				else:
+					detail+=stroke("M244 373L256 344L264 369",pop,4)
+					detail+=stroke("M127 354L162 399 M385 354L350 399",trim,4)
+		"socks":
+			shape="M110 800H402V1024H110Z"
+			hem="M110 807H402 M110 827H402 M110 977H402"
+	var key="rear" if back else "front"
+	var result='<defs><clipPath id="%s"><path d="%s"/></clipPath></defs><g clip-path="url(#%s)"><path d="%s" fill="%s"/>'%[key,shape,key,shape,base]
+	var range_y=ROWS[item.family]
+	if style=="stripe" and item.family in ["tee","swimsuit","briefs"]:
+		for y in range(range_y[0]+14,range_y[1],31):result+=stroke("M0 %dH512"%y,trim,10)
+	if style=="wave":
+		for i in 3:
+			var y={"shorts":511,"briefs":394,"bikini_top":127,"bikini_bottom":389}[item.family]
+			result+=stroke("M110 %d q37 -26 73 0 t73 0 t73 0 t73 0"%(y+i*16),pop if i==1 else trim,8)
+	if style in ["dot","flower"]:
+		var gap=26 if style=="dot" else 52
+		for y in range(range_y[0]+6,range_y[1],gap):
+			for x in range(110+gap/2*(int(y/gap)%2),412,gap):
+				if style=="flower":
+					for i in 5:
+						result+='<ellipse cx="%d" cy="%d" rx="5" ry="10" transform="rotate(%d %d %d)" fill="%s"/>'%[x,y-9,i*72,x,y,trim]
+				result+='<circle cx="%d" cy="%d" r="4" fill="%s"/>'%[x,y,pop]
+	return result+detail+stroke(hem,trim,10 if item.family=="tee" else 6)+'</g>'
+
+static func stroke(path,c,width):
+	return '<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linejoin="round"/>'%[path,c,width]
