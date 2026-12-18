@@ -22,12 +22,13 @@ The [catalogue](../clothing/jewellery.json) holds stable IDs and shared defaults
 
 Run `godot --headless --script res://tests/wardrobe.gd` from this directory for the fitting and local save checks.
 
-### Painted clothing
+### Base Layer
 
-In **Wardrobe → Clothing**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
+In **Wardrobe → Base Layer**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
 
 **Create variant** starts a copy of the current item. The model shows just that garment until you save or cancel. Switch models, orbit, or run Catwalk while you work. **Front ⇄ Back** switches the drawing panel and rotates a stationary model to match. On the shirt, the two outer columns are sleeves. The dashed line on long bottoms marks where the legs separate. Use **Follow slot** for a closer look.
 
+- Left-click or drag directly on the model to paint the corresponding area on the pattern. Use right drag to orbit. The panel switches to the side you hit. Catwalk pauses during the stroke and resumes on release. Brush and eraser can cross between panels. Keep lines, lettering and stamps on a single panel. A stroke shares the same undo history in both views.
 - Roll the wheel over the pattern to zoom, middle-drag to pan and press **Fit** to reset. Right-click to pick a colour.
 - Draw with **Brush** or drag a **Line**. **Recolour** replaces a matching colour across both panels. **Eraser** removes fabric and the brush can add it back.
 - Choose **Text**, type a short caption and click or drag to position it. The block font supports A–Z, numbers and basic punctuation. **Import PNG** loads a stamp with transparency preserved. The size slider controls stamp width or height, whichever is longer.
@@ -38,6 +39,14 @@ In **Wardrobe → Clothing**, click the body diagram or a slot button, then choo
 The [starter designs](../clothing/painted.json), [pattern generator](garment.gd), block lettering and [fabric shader](fabric.gdshader) are original work for use, modification and redistribution in Wayward and its forks. Use artwork you have permission to share when distributing your variants. The shader uses the adult mesh's neutral coordinates and runs on the Wardrobe preview only. Painted garments follow the skin and cannot add loose fabric or change the silhouette.
 
 Run `godot --headless --script res://tests/clothing.gd` to check the catalogue, fittings, painting, import and local save round trips.
+
+### Attached Clothing
+
+Select **Head**, **Body**, **Legs** or **Feet** to see the available 3D garments. Choosing a colourway replaces just that slot. **Remove** reveals whatever you fitted underneath. Try a printed T-shirt under an open jacket, then add a skirt over shorts or boots over socks. The four optional selections are independent of the painted layer and last for the Studio session. Editing a base variant temporarily hides the outer pieces and jewellery.
+
+The [attached catalogue](../clothing/attached.json) and [mesh generator](outerwear_mesh.gd) contain original work for reuse, modification and redistribution with Wayward and its forks. Hats tuck hair on a local copy of the preview mesh. Jackets, skirts and boots follow the existing rig using skin weights. These pieces use no cloth simulation. Extreme proportions or poses can still cause clipping.
+
+When changing the painted layout, keep [model picking](model_paint.gd) in sync with the pattern coordinates in [fabric.gdshader](fabric.gdshader). Run `godot --headless --script res://tests/layers.gd` for layering, model painting and undo checks.
 
 ## Animation library
 
@@ -214,7 +223,7 @@ Sunward opts in with `"use_collection": true` in game.json. The two starting rol
 
 ### How appearance works
 
-The two stylised adult templates retain their skeletons, three mesh levels and original portraits. Body volumes deform in neutral coordinates. Scale changes are applied to the skin bind transforms and the skeleton as well as vertex positions. The renderer uses neutral coordinates for procedural skin shading and markings, so arms can take different tattoos without mirrored UVs. Hit testing maps deformed triangles back to their template via barycentric coordinates. Tattoo transforms and ink settings are stored in the recipe. Each PNG placement embeds reduced PNG data (up to 252 pixels on the long side) in the character JSON, so the sandbox and other machines need no access to the original file. Share only designs you have permission to distribute. The six monochrome designs still use shared stamp IDs. Matching recipes share meshes during play. Clothing and transient skin effects are outside this version.
+The two stylised adult templates retain their skeletons, three mesh levels and original portraits. Body volumes deform in neutral coordinates. Scale changes are applied to the skin bind transforms and the skeleton as well as vertex positions. The renderer uses neutral coordinates for procedural skin shading and markings, so arms can take different tattoos without mirrored UVs. Hit testing maps deformed triangles back to their template via barycentric coordinates. Tattoo transforms and ink settings are stored in the recipe. Each PNG placement embeds reduced PNG data (up to 252 pixels on the long side) in the character JSON, so the sandbox and other machines need no access to the original file. Share only designs you have permission to distribute. The six monochrome designs still use shared stamp IDs. Matching recipes share meshes during play. Wardrobe fittings and transient skin effects are separate from the saved base character.
 
 The recipes, designs and code are original Wayward contributions for reuse, modification and redistribution in the project and forks. Tested with Godot 4.8. From the repository root run
 

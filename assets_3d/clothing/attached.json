@@ -1,0 +1,10 @@
+[
+  {"id":"straw","slot":"head","name":"Sun hat","description":"Wide, gently waved brim and ribbon","variants":[["Honey","e5b975","81432e","f9da95"],["Ivory","f4e8c6","29556e","e9c387"]]},
+  {"id":"cap","slot":"head","name":"Baseball cap","description":"Curved peak with contrasting piping","variants":[["Blue","255184","e6dfb9","b33345"],["Cherry","a6243a","ededda","4f2332"]]},
+  {"id":"varsity","slot":"body","name":"Open varsity jacket","description":"Contrast sleeves and striped ribbing","variants":[["College red","932239","f0e2bf","f9eeda"],["Emerald","176459","e7dfc3","facf69"]]},
+  {"id":"denim","slot":"body","name":"Open denim jacket","description":"Folded collar, chest pockets and topstitching","variants":[["Indigo","345783","243954","ebb568"],["Stonewash","739cb5","42667f","f1d594"]]},
+  {"id":"pleats","slot":"legs","name":"Pleated skirt","description":"Flared pleats with two narrow hem stripes","variants":[["Navy","253654","f8e9cb","cf5348"],["Mulberry","75324f","f0c8ae","b87d83"]]},
+  {"id":"swing","slot":"legs","name":"A-line skirt","description":"Soft folds with a broad border","variants":[["Lagoon","158887","164555","ffbf58"],["Terracotta","b04a32","612d31","ffcf80"]]},
+  {"id":"boots","slot":"feet","name":"Lace-up boots","description":"Padded ankle, laces and rubber soles","variants":[["Chestnut","965632","382d2c","f5c877"],["Black","343644","1d2024","bbc3c1"]]},
+  {"id":"wellies","slot":"feet","name":"Wellington boots","description":"Tall rubber boots with rolled cuffs","variants":[["Forest","385846","1e3027","ccb467"],["Sunshine","eeb027","3a3940","ffe5a8"]]}
+]

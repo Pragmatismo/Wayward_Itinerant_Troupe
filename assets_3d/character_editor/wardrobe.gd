@@ -7,6 +7,7 @@ const MODES=["Relaxed","Arms out","Show wrists","Catwalk"]
 const ACCENT=Color("79e3c6")
 var ui
 var tabs=TabContainer.new()
+var attached=preload("res://attached_clothing.gd").new()
 var clothing=preload("res://clothing.gd").new()
 var preview=Stage.new()
 var fittings=J.new()
@@ -127,7 +128,7 @@ func build(studio):
 	for key in J.CONTROLS:
 		var info=J.CONTROLS[key]
 		var row=ui._row(inspector)
-		var label=ui._label(row,info[0],Color("c9d6da"),14)
+		var label=ui._label(row,"Feminine" if key=="style" else info[0],Color("c9d6da"),14)
 		label.custom_minimum_size.x=112
 		label.tooltip_text=info[3]
 		var slider=HSlider.new()
@@ -139,12 +140,12 @@ func build(studio):
 		slider.tooltip_text=info[3]
 		slider.value_changed.connect(func(v):edit(key,snappedf(v,.01)))
 		row.add_child(slider)
+		if key=="style":ui._label(row,"Masculine",Color("c9d6da"),14)
 		var value=ui._label(row,"",ACCENT,14)
 		value.custom_minimum_size.x=46
 		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 		sliders[key]=[slider,value]
 		if key=="condition":inspector.add_child(HSeparator.new())
-	ui._label(inspector,"Style bias    −1 feminine     ·     0 neutral     ·     +1 masculine",ui.MUTED,13)
 	var actions=ui._row(inspector)
 	ui._button(actions,"Original",func():load_settings(originals[draft.id]))
 	revert_button=ui._button(actions,"Revert",func():load_settings(catalogue[draft.id]))
@@ -160,11 +161,17 @@ func build(studio):
 		pending.call())
 	add_child(discard)
 	var garments_page=ScrollContainer.new()
-	garments_page.name="Clothing"
+	garments_page.name="Base Layer"
 	garments_page.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	tabs.add_child(garments_page)
 	garments_page.add_child(clothing)
 	clothing.build(self)
+	var outer=ScrollContainer.new()
+	outer.name="Attached Clothing"
+	outer.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(outer)
+	outer.add_child(attached)
+	attached.build(self)
 	tabs.tab_changed.connect(func(_i):frame_view(close_up.button_pressed))
 	walk=ui.designer.walk
 
@@ -272,6 +279,7 @@ func change_body(i):
 		var item=catalogue.get(worn[key],{})
 		if draft and draft.id==worn[key]:item=draft
 		fittings.wear(key,item)
+	attached.fit(data)
 	clothing.fit()
 	set_mode(poses.selected)
 
@@ -355,9 +363,10 @@ func view(angle):
 
 func frame_view(zoom):
 	if not preview.rig:return
-	if zoom and tabs.current_tab==1:
-		preview.target=clothing.focus()
-		preview.distance=clothing.distance()
+	if zoom and tabs.current_tab!=0:
+		var panel=attached if tabs.current_tab==2 else clothing
+		preview.target=panel.focus()
+		preview.distance=panel.distance()
 		preview.yaw=PI*clothing.canvas.side if clothing.draft else 0.
 		preview.pitch=.04
 	elif zoom:
@@ -373,6 +382,7 @@ func frame_view(zoom):
 	preview._update_camera()
 
 func set_mode(i):
+	clothing.painter.invalidate()
 	poses.select(i)
 	poses.text=""
 	cycle.text=MODES[i]
@@ -391,6 +401,8 @@ func set_mode(i):
 	frame_view(close_up.button_pressed)
 
 func advance(dt):
+	if clothing.painter.active:return
+	clothing.painter.dirty=true
 	elapsed=fmod(elapsed+dt,6.)
 	var t=fmod(elapsed,3.)
 	var side=1. if elapsed<3. else -1.
@@ -402,7 +414,10 @@ func advance(dt):
 	preview.pose(walk,fmod(elapsed*walk.fps,walk.frames))
 	fittings.follow()
 	if close_up.button_pressed:
-		preview.target=clothing.focus() if tabs.current_tab==1 else fittings.focus(selected)
+		match tabs.current_tab:
+			0:preview.target=fittings.focus(selected)
+			1:preview.target=clothing.focus()
+			2:preview.target=attached.focus()
 		preview._update_camera()
 
 func _process(dt):

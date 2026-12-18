@@ -21,6 +21,7 @@ var edit_button:Button
 var match_button:Button
 var note:Label
 var canvas=Canvas.new()
+var painter=preload("res://model_paint.gd").new()
 var title=LineEdit.new()
 var tools={}
 var size_bar=HSlider.new()
@@ -77,6 +78,7 @@ func build(parent):
 	note=ui._label(browse,"",ui.MUTED,14)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	build_editor()
+	painter.setup(wardrobe.preview,canvas)
 
 func layout_diagram():
 	for key in slots:
@@ -122,11 +124,13 @@ func open():
 	pick(selected)
 
 func fit():
+	painter.invalidate()
 	garments.fit(wardrobe.preview)
 	preview()
 
 func preview():
 	garments.display(draft,canvas.image)
+	wardrobe.attached.show_layers(draft.is_empty())
 	for piece in wardrobe.fittings.pieces.values():piece.visible=draft.is_empty()
 
 func pick(key):
@@ -309,6 +313,8 @@ func start(editing):
 	if not editing:draft.erase("png")
 	title.text=item.name if editing else item.name.left(33)+" copy"
 	canvas.begin(img,item)
+	painter.family=item.family
+	wardrobe.preview.mouse_default_cursor_shape=CURSOR_CROSS
 	for key in controls:
 		controls[key][0].set_value_no_signal(item[key])
 		controls[key][1].text="%.2f"%item[key]
@@ -316,6 +322,7 @@ func start(editing):
 	browse.hide()
 	editor.show()
 	wardrobe.tabs.set_tab_disabled(0,true)
+	wardrobe.tabs.set_tab_disabled(2,true)
 	set_tool("Brush")
 	sync_face()
 	preview()
@@ -331,13 +338,14 @@ func set_tool(tool):
 	size_bar.max_value={"Text":90,"Stamp":450}.get(tool,128)
 	size_bar.value=preferred
 	canvas.update_mark()
-	message.text={"Brush":"Draw on the panel. Right-click to sample a colour.","Line":"Drag between the ends of the line.","Text":"Type block capitals or numbers, then click to print.","Stamp":"Click or drag to stamp." if canvas.stamp else "Import a PNG to use as a stamp.","Eraser":"Erase fabric to reveal the body below.","Recolour":"Click a colour to replace it across both panels."}[tool]
+	message.text={"Brush":"Draw on the model or pattern. Right-click the pattern to sample.","Line":"Drag between the ends of the line.","Text":"Type block capitals or numbers, then click to print.","Stamp":"Click or drag to stamp." if canvas.stamp else "Import a PNG to use as a stamp.","Eraser":"Erase fabric to reveal the body below.","Recolour":"Click a colour to replace it across both panels."}[tool]
 
 func import_png(path):
 	if canvas.load_stamp(path):set_tool("Stamp")
 	else:message.text="Choose a visible PNG up to 24 MP, 8192 px per side and 32 MB."
 
 func painted():
+	flip.text=["Front  ⇄","Back  ⇄"][canvas.side]
 	changed=true
 	undo.disabled=canvas.history.is_empty()
 	redo.disabled=canvas.future.is_empty()
@@ -391,11 +399,15 @@ func guard(action):
 		action.call()
 
 func finish():
+	painter.stop()
+	painter.family=""
+	wardrobe.preview.mouse_default_cursor_shape=CURSOR_ARROW
 	draft={}
 	changed=false
 	editor.hide()
 	browse.show()
 	wardrobe.tabs.set_tab_disabled(0,false)
+	wardrobe.tabs.set_tab_disabled(2,false)
 	canvas.history.clear()
 	canvas.future.clear()
 	preview()

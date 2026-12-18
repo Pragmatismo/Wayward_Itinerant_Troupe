@@ -136,9 +136,9 @@ func refresh():
 	queue_redraw()
 	changed.emit()
 
-func press(at):
+func press(at,both=false):
 	if tool in ["Stamp","Text"] and not mark:return
-	history.append(snapshot(tool=="Recolour"))
+	history.append(snapshot(both or tool=="Recolour"))
 	if history.size()>16:history.pop_front()
 	future.clear()
 	start=at
@@ -150,7 +150,7 @@ func press(at):
 	drawing=true
 	drag(at)
 
-func drag(at):
+func drag(at,upload=true):
 	if tool in ["Line","Stamp","Text"]:
 		var step=history.back()
 		image.blit_rect(step[1],Rect2i(Vector2i.ZERO,step[0].size),step[0].position)
@@ -164,7 +164,7 @@ func drag(at):
 		for i in range(count+1):
 			dab(Vector2i(Vector2(a).lerp(at,float(i)/count).round()))
 	previous=at
-	refresh()
+	if upload:refresh()
 
 func dab(at):
 	var radius=diameter*.5
