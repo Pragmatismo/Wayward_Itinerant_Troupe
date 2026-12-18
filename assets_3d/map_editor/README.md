@@ -129,3 +129,7 @@ Choose **Dance floor** disco squares, black and ivory or honey parquet under Flo
 ### Salon and treatment rooms
 
 Search **#spa** for furniture, **#medical** for treatment equipment and **#dance** for the DJ table and record crate. The salon chair has hairdresser and pedicure variants. The hood dryer is separate so you can position it behind a chair. Both curtain materials have closed and drawn-back states. The examination bed has flat and raised backrest states. Look under **Wall → Finishes** for Disco and Spa designs, and under **Floor** for speckled clinical vinyl.
+
+### Butterfly garden
+
+Search for `#butterfly` in the object library to see the whole set. The sitting sheds have built-in benches with two seating positions. Furnish the open pergolas with separate tables, chairs or benches. Placement ignores the roof so you can place furniture below it or set a drink on the tiki bar. Leave the rear right entrance clear for the bartender when facing the counter from the guest side. The decorative butterflies are static. The privacy bushes come in round and long forms with optional blossoms.

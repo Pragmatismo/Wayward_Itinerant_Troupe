@@ -12,12 +12,12 @@ static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)
 		if f.kind!="Object" or f.id==carried.id or not Plan.footprint(f).has_point(at):continue
 		if f.width*f.depth<carried.width*carried.depth:continue
 		var top:float=f.get("elevation",0)+f.height+1
-		var hit=surface_hit(f,Vector3(at.x,top,at.y),Vector3.DOWN)
+		var hit=surface_hit(f,Vector3(at.x,top,at.y),Vector3.DOWN,true)
 		if hit!=null and hit.y<=ceiling:highest=maxf(highest,hit.y)
 	return highest
 
 # Shared by the camera picker and vertical support query so both use the same geometry.
-static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3)->Variant:
+static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3,furnishing:=false)->Variant:
 	var centre:=Plan.points(f)[0]
 	var origin:=Vector3(centre.x,f.get("elevation",0),centre.y)
 	var bounds:=AABB(Vector3(-f.width/2,0,-f.depth/2),Vector3(f.width,f.height,f.depth))
@@ -34,10 +34,12 @@ static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3)->Variant:
 	var local:=offset.rotated(Vector3.UP,-angle)
 	var ray:=direction.rotated(Vector3.UP,-angle)
 	var vertices:PackedVector3Array=faces[model_id]
+	# Aim through the canopy while furnishing, but keep the roof selectable.
+	var under_roof:bool=furnishing and Cat.entries.get(f.get("model",""),{}).has("walk_boxes")
 	var distance:=INF
 	for i in range(0,vertices.size(),3):
 		var hit=Geometry3D.ray_intersects_triangle(local,ray,vertices[i],vertices[i+1],vertices[i+2])
-		if hit!=null:distance=minf(distance,local.distance_to(hit))
+		if hit!=null and (not under_roof or hit.y<=1.85):distance=minf(distance,local.distance_to(hit))
 	return null if is_inf(distance) else start+direction*distance
 
 # Use the top faces of the authored Shelf boards in their mounted coordinate frame.

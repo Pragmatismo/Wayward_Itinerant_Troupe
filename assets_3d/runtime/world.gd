@@ -107,6 +107,13 @@ func place(f):
 	if f.get("model")=="hotel_stairs":
 		stair_collision(node.position,yaw)
 		return
+	# Open-sided structures use only their occupied ground areas for routes and picking.
+	var boxes=Cat.entries.get(f.get("model",""),{}).get("walk_boxes",[])
+	if boxes:
+		for box in boxes:
+			var offset=Vector3(box[0],box[4]*.5,box[1])
+			add_block(obj,Vector3(box[2],box[4],box[3]),node.transform*offset,yaw,true)
+		return
 	if f.get("model")=="bar_table":
 		# The gaps between the chairs matter for entry from the side.
 		var wide=f.variant=="Rectangle for six"

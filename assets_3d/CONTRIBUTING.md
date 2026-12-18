@@ -139,3 +139,9 @@ The Sunward Stores fixtures and sign artwork are original procedural assets for 
 ### Resort planting and fixtures
 
 The new trees, shrubs, wildflowers, courtyard fountain and wooden office shelves are original procedural designs for Wayward. They may be reused, modified and redistributed in the library and its forks. From the repository root with Pillow installed, run `python3 assets_3d/source/generators/resort_garden.py` and `python3 assets_3d/source/generators/resort_fixtures.py` to rebuild the kits and embedded thumbnails. Keep existing variant names stable for saved maps. The fountain streams are decorative mesh segments. The Off state leaves water in the bowls.
+
+### Butterfly garden
+
+Run `python3 assets_3d/source/generators/butterfly_garden.py` with Pillow to rebuild these original procedural kits and icons. The garden seat interactions adapt the existing court bench and outdoor chair poses. These contributions can be reused, modified and redistributed in Wayward and forks.
+
+Open structures can supply optional `walk_boxes` shared across their variants. Each row stores local X and Z centre, width, depth and height in metres from ground level. The sandbox rotates these blocks with the structure for movement and picking. Keep entrances clear, roof geometry above 1.85 m and usable support surfaces below that height. Check the routes and seating with `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --garden`.
