@@ -43,11 +43,15 @@ func rebuild():
 	stage.add_child(scene)
 	var doc=board.doc.duplicate(false)
 	doc.features=board.doc.features.filter(func(f):return board.shown(f.kind))
-	if board.visibility_level==0:doc.floor_tiles={}
+	if board.visibility_level==0:
+		doc.floor_tiles={}
+		doc.erase("natural_water")
 	scene.show_wall_items=board.visibility_level==2
 	scene.detail=board.detail
 	scene.footprints_only=board.detail<2
 	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	if scene.terrain.water_material:
+		scene.terrain.water_material.set_shader_parameter("show_depth",board.land.show_depth and board.tool=="Landscaping")
 	scene.visible=board.detail!=0
 	update_camera()
 
@@ -72,6 +76,9 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 		query.collision_mask=2
 		var hit:Dictionary=scene.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():ground=hit.position
+		if board.tool=="Landscaping" and board.land.water_mode() and board.land.mode!="Drain":
+			var level:float=board.land.stroke_level if board.land.drawing else board.land.surface(board.doc,Vector2(ground.x,ground.z))
+			ground=start+dir*((level-start.y)/dir.y)
 		if board.tool in ["Landscaping","Pool","Select"]:
 			for pool in scene.terrain.pools:
 				var at:Vector3=start+dir*((pool.feature.rim-start.y)/dir.y)
@@ -195,6 +202,7 @@ func _draw():
 		draw_rect(Rect2(Vector2.ZERO,size),Color("#142027"))
 		for key in board.doc.floor_tiles if board.visibility_level>0 else {}:
 			ring(board.rect_corners(Rect2(Vector2(Plan.cell_at(key)),Vector2.ONE)),0,Color("#617077"))
+		board.land.outlines(board,self,project)
 	if not angled and (board.detail==1 or board.tool=="Landscaping"):
 		var interval:=1.0
 		while interval*board.zoom<14:interval*=5

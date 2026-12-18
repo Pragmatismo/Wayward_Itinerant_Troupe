@@ -6,7 +6,7 @@ const Preview = preload("res://preview.gd")
 const Cat=preload("res://catalog.gd")
 var land_panel:=VBoxContainer.new()
 const HELP = {
-	"Landscaping":"Drag across grid corners. Choose Pool to draw an outline.",
+	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
@@ -304,7 +304,11 @@ func _ready():
 	foot.add_child(status)
 	board.position_changed.connect(func(p):
 		coords.text="X %.2f     Z %.2f m"%[p.x,p.y]
-		if tab=="Landscaping":coords.text+="    Y %.2f m"%board.land.Terrain.height(board.doc.get("heights",{}),p))
+		if tab=="Landscaping":
+			var h:Dictionary=board.doc.get("heights",{})
+			var d:=board.land.Terrain.depth_at(board.doc.get("natural_water",{}),h,p)
+			coords.text+="    Y %.2f m"%board.land.Terrain.height(h,p)
+			if d>0:coords.text+="    %.0f cm · "%(100*d)+["Walk","Wade","Swim"][board.land.Terrain.band(d)])
 	board.message.connect(notice)
 	board.selected.connect(refresh)
 	board.edited.connect(changed)
@@ -1100,7 +1104,9 @@ func open_preview():
 	if f.get("kind","") in ["Person","Portal"]: focus=Plan.points(f)[0]
 	var visible_doc:=board.doc.duplicate(false)
 	visible_doc.features=board.ordered()
-	if board.visibility_level==0:visible_doc.floor_tiles={}
+	if board.visibility_level==0:
+		visible_doc.floor_tiles={}
+		visible_doc.erase("natural_water")
 	preview.build(visible_doc,focus,board.size.y/board.zoom)
 	preview.boundaries.visible=region_overlay.button_pressed
 	sheet.hide()
@@ -1162,7 +1168,7 @@ func _notification(what):
 		guard(func(): get_tree().quit())
 
 func land_controls():
-	var modes:=["Set height","Raise","Lower","Ramp","Reset","Pool","Flow arrow"]
+	var modes:=["Set height","Raise","Lower","Ramp","Reset","Pool","Flow arrow","Dig and fill","Water only","Drain"]
 	var picker:=option(land_panel,modes,0)
 	var value_row:=HBoxContainer.new()
 	land_panel.add_child(value_row)
@@ -1173,7 +1179,35 @@ func land_controls():
 	value.step=.05
 	value.value=board.land.value
 	value_row.add_child(value)
-	value.value_changed.connect(func(n):board.land.value=n)
+	value.value_changed.connect(func(n):
+		if board.land.water_mode():board.land.water_level=n
+		else:board.land.value=n)
+	var sample:=CheckBox.new()
+	sample.text="Use starting height"
+	sample.button_pressed=board.land.sample_start
+	land_panel.add_child(sample)
+	sample.toggled.connect(func(on):
+		board.land.sample_start=on
+		value_row.visible=not on
+		board.queue_redraw()
+		edit_view.queue_redraw())
+	var depth_row:=HBoxContainer.new()
+	land_panel.add_child(depth_row)
+	label(depth_row,"Dig depth (m)")
+	var depth:=SpinBox.new()
+	depth.min_value=.01
+	depth.max_value=5
+	depth.step=.01
+	depth.value=board.land.dig_depth
+	depth_row.add_child(depth)
+	depth.value_changed.connect(func(n):board.land.dig_depth=n)
+	var overlay:=CheckBox.new()
+	overlay.text="Water depth overlay"
+	land_panel.add_child(overlay)
+	overlay.toggled.connect(func(on):
+		board.land.show_depth=on
+		edit_view.invalidate()
+		board.queue_redraw())
 	var width:=option(land_panel,["1 corner","3 × 3 corners","5 × 5 corners","9 × 9 corners"],0)
 	width.item_selected.connect(func(i):board.land.width=[1,3,5,9][i])
 	var hint:=label(land_panel,"",13)
@@ -1185,12 +1219,21 @@ func land_controls():
 		board.filter_kind=""
 		board.grab_focus()
 		title.text="End (m)" if i==3 else ("Step (m)" if i in [1,2] else "Height (m)")
-		value_row.visible=i<4
-		width.visible=i<5
-		hint.text=["Drag to flatten at this height.","Raise each point once per stroke.","Lower each point once per stroke.","Drag from the starting height to the chosen end height.","Drag to restore zero height.","Click corners. Close on the first point or press Enter.","Drag inside a pool to set a gentle current. Click to clear."][i]
+		if i>=7:title.text="Surface (m)"
+		value.set_value_no_signal(board.land.water_level if i>=7 else board.land.value)
+		depth_row.visible=i==7
+		sample.visible=i==7
+		value_row.visible=i<4 or i==8 or (i==7 and not board.land.sample_start)
+		edit_view.queue_redraw()
+		width.visible=i<5 or i>=7
+		for j in 4:
+			var span:int=[1,3,5,9][j]
+			width.set_item_text(j,("%d × %d m" if i>=7 else "%d × %d corners")%[span,span])
+		hint.text=["Drag to flatten at this height.","Raise each point once per stroke.","Lower each point once per stroke.","Drag from the starting height to the chosen end height.","Drag to restore zero height.","Click corners. Close on the first point or press Enter.","Drag inside a pool to set a gentle current. Click to clear.","Drag to dig. Banks extend beyond the brush. Start in water to match its level.","Paint a level surface above existing terrain.","Remove water and keep the bed."][i]
 		board.queue_redraw()
 	picker.item_selected.connect(choose)
 	choose.call(0)
+	label(land_panel,"Gold · Walk below 10 cm\nTurquoise · Wade 10–75 cm\nBlue · Swim above 75 cm",12)
 	label(land_panel,"Pools",14)
 
 func pool_controls(f:Dictionary):

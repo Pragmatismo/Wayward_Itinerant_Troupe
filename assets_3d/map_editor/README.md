@@ -122,6 +122,16 @@ Choose **Pool**, click around the perimeter and close on the first point or pres
 
 Drag **Flow arrow** from inside the pool to set a single gentle current. Click without dragging to clear it. In Walk mode move with WASD. Deep water supports the walker automatically. Face a nearby edge and press Space while moving forward to climb across. For a raised rim the same control works from outside.
 
+### Natural water and beaches
+
+1. In **Floor → Beach**, paint golden sand, wet sand, rippled sand or shingle. You can repaint the bed later.
+2. In **Landscaping → Dig and fill**, set the depth in metres and drag. Try 0.35 m for a paddling area. Start another stroke inside the water at 1.5 m for a swimming area. Each stroke only lowers the ground. The brush sets the flat centre and the banks extend up to one extra grid square per 0.5 m of depth.
+3. **Use starting height** samples the ground or an existing painted surface at the first point. Untick it to specify the surface elevation. Keep adjoining strokes at the same level. Water stays within painted cells and does not flow into neighbouring low areas.
+4. **Water only** paints a fixed level without digging. Use it over a ramp to make a beach. **Drain** removes water from the brushed squares and leaves the terrain intact. Undo reverses a whole stroke. When you reshape the bed the water stays level. Raised islands appear automatically.
+5. Enable **Water depth overlay** while landscaping. Gold means normal walking below 10 cm, turquoise means wading from 10 through 75 cm, and blue means swimming above 75 cm. Rendered views follow the contours. Outlines use the centre of each metre square. The pointer readout gives local depth.
+
+For easy access keep a gentle slope down to the water. Give automatic swimmers a clear straight stretch in deep water and a walkable approach. The separate **Pool** tool retains its own rim, floor, flow and swimming rules.
+
 ### Dance area
 
 Choose **Dance floor** disco squares, black and ivory or honey parquet under Floor. Place individual tiles or use Brush and tick **Dance floor · 6 × 6 m** to lay out a whole square. Search **#dance** in the object library for freestanding or wall speakers and the wall-mounted light bar. Select the bar to switch it on or off.

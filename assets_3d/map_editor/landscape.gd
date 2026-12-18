@@ -3,6 +3,28 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const Cut=preload("res://floor_cut.gd")
 var heights:Dictionary
+var water:Dictionary
+var water_material:ShaderMaterial
+
+# Sparse surface levels. Use the same triangle interpolation as the floor mesh.
+static func depth_at(levels_map:Dictionary,h:Dictionary,p:Vector2)->float:
+	if levels_map.is_empty():return 0.
+	var key:=Plan.cell_key(Vector2i(p.floor()))
+	if not levels_map.has(key):return 0.
+	return maxf(0.,levels_map[key]-height(h,p))
+
+static func band(depth:float)->int:
+	if depth<.1-0.000001:return 0
+	return 1 if depth<=.75+0.000001 else 2
+
+func depth(p:Vector2)->float:
+	var d:=depth_at(water,heights,p)
+	if d>0 and not pools.is_empty() and not pool_at(p).is_empty():return 0.
+	return d
+
+func zone(p:Vector2)->int:
+	return band(depth(p))
+
 var pools:Array=[]
 var cells:={}
 var surface:=SurfaceTool.new()
@@ -29,6 +51,7 @@ static func overlaps(doc:Dictionary,p:PackedVector2Array,ignore:="")->bool:
 
 func _init(doc:Dictionary):
 	heights=doc.get("heights",{})
+	water=doc.get("natural_water",{})
 	for key in heights:
 		var c:=Plan.cell_at(key)
 		for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
@@ -55,7 +78,7 @@ func pool_at(p:Vector2)->Dictionary:
 # Each outside fragment is convex, including when a whole pool fits inside one tile.
 func fragments(c:Vector2i)->Array:
 	var pieces:=[PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE]),PackedVector2Array([Vector2.ZERO,Vector2.ONE,Vector2.DOWN])]
-	for pool in cells[c]:
+	for pool in cells.get(c,[]):
 		var kept:=[]
 		for poly in pieces:
 			var inside:PackedVector2Array=poly
@@ -146,7 +169,35 @@ static func collide(view,mesh:Mesh):
 	body.add_child(shape)
 	view.add_child(body)
 
+# Batch all painted cells. Interpolated depth clips dry land at the exact shoreline.
+func shoreline(view):
+	if water.is_empty():return
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wrote:=false
+	for key in water:
+		var c:=Plan.cell_at(key)
+		var level:float=water[key]
+		for poly in fragments(c):
+			for i in range(2,poly.size()):
+				for j in [0,i-1,i]:
+					var p:Vector2=Vector2(c)+poly[j]
+					st.set_normal(Vector3.UP)
+					st.set_uv(p)
+					st.set_uv2(Vector2(level-height(heights,p),0))
+					st.add_vertex(Vector3(p.x,level,p.y))
+					wrote=true
+	if not wrote:return
+	water_material=ShaderMaterial.new()
+	water_material.shader=preload("res://water.gdshader")
+	water_material.set_shader_parameter("natural",true)
+	st.set_material(water_material)
+	view.instance_mesh(st.commit(),Vector3.ZERO,Vector3.ONE,0)
+	var node=view.get_child(-1)
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 func basins(view):
+	shoreline(view)
 	for pool in pools:
 		var f:Dictionary=pool.feature
 		var poly:PackedVector2Array=pool.polygon

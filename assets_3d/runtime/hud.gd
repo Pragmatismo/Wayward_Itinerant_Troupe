@@ -124,6 +124,7 @@ func _process(_dt):
 	elif g.timer>0:text=g.message
 	elif job:text="Esc  Leave    ·    "+job.obj.f.name+"    /    "+str(job.key if job.key else "Approach")
 	elif p.swim.wet:text="Swimming    ·    E  Splash and play    ·    WASD  Steer    ·    Swim to the edge to climb out"
+	elif p.swim.wading and not p.swim.phase:text="Wading    ·    E  Stomp and splash"
 	elif p.swim.phase:text="Going for a swim    ·    Esc  Stop"
 	elif p.action:text="Esc  Stop    ·    "+p.action.name
 	elif g.mode in [2,3]:text="WASD Move    ·    Shift Run    ·    RMB Look    ·    M Lock mouse    ·    1–5 Views"
@@ -189,6 +190,7 @@ func use_near(item):
 	match item[1]:
 		"activity":g.activity(g.player,item[2][0],item[2][1])
 		"shore":g.player.swim.leave(g.player)
+		"stomp":g.player.swim.kick(g.player)
 		"splash":g.player.swim.play(g.player)
 		"swim":
 			if not g.player.swim.start(g.player,item[2]):g.note("No path to the pool")

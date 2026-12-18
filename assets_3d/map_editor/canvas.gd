@@ -228,7 +228,7 @@ func finish():
 		message.emit("Use at least three corners and keep the outline from crossing itself.")
 
 func view_fit():
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("natural_water",{}).is_empty():
 		centre=Vector2.ZERO
 		zoom=32
 	else:
@@ -277,7 +277,7 @@ func _gui_input(e):
 			centre-=e.relative/zoom
 		floor_pointer=world(e.position)
 		cursor=snap_point(floor_pointer)
-		position_changed.emit(cursor)
+		position_changed.emit(floor_pointer if tool=="Landscaping" else cursor)
 		if carrying():preview_object(floor_pointer)
 		if land.drawing:
 			land.paint(self,floor_pointer)
@@ -502,6 +502,7 @@ func _draw():
 		if not pending_tiles.has(key): tile(key,doc.floor_tiles[key],low,high)
 	for key in pending_tiles:
 		if floor_id!="erase": tile(key,floor_id,low,high)
+	land.outlines(self,self,func(p,_h):return screen(p))
 	for f in ordered():
 		if relocating and f.id==active:
 			var rect:=Plan.footprint(f)
@@ -522,7 +523,7 @@ func _draw():
 		draw_circle(line[0],5,Color("#ffcf85"))
 		var length := draft[-1].distance_to(cursor)
 		caption(screen(cursor)+Vector2(12,-12),"%.2f m"%length)
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and draft.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("natural_water",{}).is_empty() and draft.is_empty():
 		caption(size/2+Vector2(14,-12),"Choose a tool to start drawing")
 	var scale_m := unit
 	while scale_m*zoom < 45: scale_m*=2

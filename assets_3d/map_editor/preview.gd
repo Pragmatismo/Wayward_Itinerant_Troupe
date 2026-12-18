@@ -292,6 +292,13 @@ func _physics_process(delta):
 			v+=Vector3(pool.flow[0],0,pool.flow[1])
 			if pool.basin_depth>1.38 and depth>1.05:
 				vy=clampf((depth-1.32)*6,-1.8,3)
+		elif pool.is_empty():
+			var pos:=Vector2(walker.position.x,walker.position.z)
+			match terrain.zone(pos):
+				1:v*=.4
+				2:
+					v*=.52
+					vy=clampf((terrain.water[Plan.cell_key(Vector2i(pos.floor()))]-minf(terrain.depth(pos),1.22)-walker.position.y)*7,-2.,3.)
 		walker.velocity=Vector3(v.x,vy,v.z)
 		walker.move_and_slide()
 		if walker.position.y < -10010 or (walker.position.y < -4 and walker.velocity.y < -26):walker.position=spawn

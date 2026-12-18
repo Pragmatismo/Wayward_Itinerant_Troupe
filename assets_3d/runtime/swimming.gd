@@ -10,10 +10,14 @@ var splash=0.
 var pause=0.
 var elapsed=0.
 var wet=false
+var wading=false
+var stomp=0.
+var next_stomp=0.
+
 var spray:MultiMeshInstance3D
 
 static func deep(pool):
-	return pool and pool.filled and pool.basin_depth>1.38
+	return pool and (pool.get("natural",false) or (pool.filled and pool.basin_depth>1.38))
 
 static func lanes(world):
 	var result=[]
@@ -39,7 +43,32 @@ static func lanes(world):
 					end=q
 				if edge.distance_to(end)>=2.:
 					result.append({"pool":f,"deck":deck,"end":end})
+	# Sample shoreline entries, retaining straight, obstacle-free return paths.
+	var r=world.routes
+	var claimed={}
+	for cell in r.swim_cells:
+		if cell.x%r.N!=2 and cell.y%r.N!=2:continue
+		var level=r.swim_cells[cell]
+		for step in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+			var shore=cell-step
+			if not r.grid.is_in_boundsv(shore) or r.grid.is_point_solid(shore):continue
+			var group=Vector2i((Vector2(cell)/(r.N*2.)).floor())
+			if claimed.has(group):continue
+			var deck=r.grid.get_point_position(shore)
+			if absf(world.ground(deck).y-level)>.8:continue
+			var count=0
+			for k in range(1,21):
+				if r.swim_cells.get(cell+step*k)!=level:break
+				count=k
+			if count<6:continue
+			var end=r.grid.get_point_position(cell+step*(count-2))
+			result.append({"pool":natural_pool(level),"deck":deck,"end":end})
+			claimed[group]=true
+			break
 	return result
+
+static func natural_pool(level):
+	return {"natural":true,"rim":level,"name":"Natural water","id":"water@"+str(level)}
 
 func clear():
 	if spray:spray.hide()
@@ -49,10 +78,13 @@ func clear():
 	lane={}
 	splash=0.
 	pause=0.
+	stomp=0.
 	elapsed=0.
 
 func immersed(p):
-	var pool=p.game.world.terrain.pool_at(p.here)
+	var terrain=p.game.world.terrain
+	if terrain.zone(p.here)==2:return true
+	var pool=terrain.pool_at(p.here)
 	return deep(pool) and p.position.y<pool.rim-.95
 
 func play(p):
@@ -66,6 +98,7 @@ func play(p):
 func start(p,route):
 	if phase or p.job or p.action or not deep(route.pool) or immersed(p):return false
 	if p.game.avoidance and not p.game.spacing.vacant(p.game,route.deck,[p]):
+		if route.pool.get("natural",false):return false
 		route=exit_lane(p,route.pool)
 		if not route:return false
 	if not p.go(route.deck,.23,true):return false
@@ -76,7 +109,28 @@ func start(p,route):
 
 # Takeovers and manual steering may leave someone away from the entry line.
 func exit_lane(p,pool=null,skip=null):
-	if not pool:pool=p.game.world.terrain.pool_at(p.here)
+	var terrain=p.game.world.terrain
+	if not pool and terrain.zone(p.here)==2:
+		# Search from the swimmer so disjoint ponds at one level cannot share exits.
+		var r=p.game.world.routes
+		var level=terrain.water[Plan.cell_key(Vector2i(p.here.floor()))]
+		var start=Vector2i((p.here*r.N).floor())
+		var closest=null
+		var limit=160
+		for i in 16:
+			var dir=Vector2.RIGHT.rotated(i*TAU/16)
+			for j in range(1,limit):
+				var c=start+Vector2i((dir*j).round())
+				if r.swim_cells.get(c)==level:continue
+				if not r.grid.is_in_boundsv(c) or r.grid.is_point_solid(c):break
+				var q=r.grid.get_point_position(c)
+				if absf(p.game.world.ground(q).y-level)>.83:break
+				if p.game.avoidance and not p.game.spacing.vacant(p.game,q,[p]):break
+				closest={"pool":natural_pool(level),"deck":q,"end":p.here}
+				limit=j
+				break
+		return closest
+	if not pool:pool=terrain.pool_at(p.here)
 	var best=null
 	for candidate in p.game.lanes:
 		if candidate.pool!=pool or is_same(candidate,skip):continue
@@ -124,7 +178,7 @@ func steer(p,dt):
 			retry=.45
 			if waiting or not p.game.spacing.vacant(p.game,lane.deck,[p]):reroute(p)
 		if waiting:return Vector2.ZERO
-	if phase=="back" and p.here.distance_to(lane.deck)<.14:
+	if phase=="back" and p.here.distance_to(lane.deck)<.14 and (not lane.pool.get("natural",false) or p.game.world.terrain.zone(p.here)!=2):
 		p.halt()
 		p.cooldown=randf_range(2.,6.)
 		return Vector2.ZERO
@@ -132,7 +186,20 @@ func steer(p,dt):
 	return p.here.direction_to(target)
 
 func gait(p,dt,speed):
-	var now=immersed(p)
+	var zone=p.game.world.terrain.zone(p.here)
+	var shallow=zone==1
+	if shallow!=wading:
+		wading=shallow
+		stomp=0.
+		next_stomp=randf_range(3.,8.)
+		if p==p.game.player:p.game.changed()
+	if wading:
+		stomp=maxf(0.,stomp-dt)
+		next_stomp-=dt
+		if speed>.09:stomp=0.
+		elif next_stomp<=0 and p!=p.game.player and p.orders=="Explore" and not phase:
+			kick(p)
+	var now=zone==2 or (zone==0 and immersed(p))
 	if now!=wet:
 		wet=now
 		if p==p.game.player:p.game.changed()
@@ -142,6 +209,13 @@ func gait(p,dt,speed):
 	splash=maxf(0.,splash-dt)
 	if splash>0:return "splash"
 	return "swim" if speed>.12 else "tread"
+
+func kick(p):
+	if p.game.world.terrain.zone(p.here)!=1 or p.job or p.action or phase:return
+	p.halt()
+	stomp=1.
+	next_stomp=randf_range(5.,12.)
+	p.clock=0.
 
 # Two arcs of droplets follow the upward strokes. Allocate one instanced
 # mesh only on the first splash and use the same clock as the character.
@@ -167,6 +241,13 @@ func droplets(p,frame):
 		p.add_child(spray)
 	spray.show()
 	spray.position.y=p.body.origin.position.y+1.22*p.body.spec.scale
+	if stomp>0:
+		spray.position.y=p.game.world.terrain.depth(p.here)
+		spray.position.x=-.12
+		spray.position.z=.03
+	else:
+		spray.position.x=0.
+		spray.position.z=0.
 	var time=(frame-(39 if frame>=39 else 10))/24.
 	for i in spray.multimesh.instance_count:
 		var sign_x=1 if i%2 else -1

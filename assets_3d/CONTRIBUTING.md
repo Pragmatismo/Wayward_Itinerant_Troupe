@@ -145,3 +145,7 @@ The new trees, shrubs, wildflowers, courtyard fountain and wooden office shelves
 Run `python3 assets_3d/source/generators/butterfly_garden.py` with Pillow to rebuild these original procedural kits and icons. The garden seat interactions adapt the existing court bench and outdoor chair poses. These contributions can be reused, modified and redistributed in Wayward and forks.
 
 Open structures can supply optional `walk_boxes` shared across their variants. Each row stores local X and Z centre, width, depth and height in metres from ground level. The sandbox rotates these blocks with the structure for movement and picking. Keep entrances clear, roof geometry above 1.85 m and usable support surfaces below that height. Check the routes and seating with `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --garden`.
+
+### Natural shores
+
+The four original procedural beach textures, stomp and wading motions can be modified and redistributed with Wayward and its forks. Wading adapts the existing adult walk. Run `python3 assets_3d/source/generators/beach.py` with NumPy and Pillow for the textures and embedded kits. The landscaping test covers the brushes, shore sampling, map round trips and Walk preview. Sunward's `--check --shore` exercises the same water in the sandbox.

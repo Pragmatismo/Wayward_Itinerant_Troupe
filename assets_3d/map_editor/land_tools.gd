@@ -9,13 +9,67 @@ var origin:=Vector2.ZERO
 var last:=Vector2i.ZERO
 var pending:={}
 var drawing:=false
+var water_level:=0.
+var dig_depth:=.35
+var sample_start:=true
+var stroke_level:=0.
+
+func surface(doc:Dictionary,p:Vector2)->float:
+	if mode!="Dig and fill" or not sample_start:return water_level
+	var key:=Plan.cell_key(Vector2i(p.floor()))
+	return Plan.metres(doc.get("natural_water",{}).get(key,Terrain.height(doc.get("heights",{}),p)))
+
+var show_depth:=false
+
+func water_mode()->bool:
+	return mode in ["Dig and fill","Water only","Drain"]
+
+func water_stroke(doc:Dictionary,heights:Dictionary,before:Dictionary):
+	var levels:Dictionary=doc.get("natural_water",{})
+	var cuts:={}
+	for key in pending:
+		if mode=="Drain":
+			levels.erase(key)
+			continue
+		levels[key]=Plan.metres(stroke_level)
+		if mode!="Dig and fill":continue
+		var cell:=Plan.cell_at(key)
+		for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
+			cuts[cell+offset]=0
+	# Feather deep cuts by at most half a metre per step. The outer ring
+	# carries the surface over the sloped bank. Never raise an existing bed.
+	var frontier:=cuts.keys()
+	var ring:=0
+	while not frontier.is_empty():
+		var next:=[]
+		var target:=maxf(-10000.,Plan.metres(stroke_level-dig_depth+ring*.5))
+		for c in frontier:
+			var key:=Plan.cell_key(c)
+			if before.get(key,0)>target:
+				if target==0:heights.erase(key)
+				else:heights[key]=target
+			for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
+				var bank:=Plan.cell_key(c-offset)
+				if not levels.has(bank):levels[bank]=Plan.metres(stroke_level)
+			if target+.5>=stroke_level:continue
+			for y in range(-1,2):
+				for x in range(-1,2):
+					var neighbour:Vector2i=c+Vector2i(x,y)
+					if not cuts.has(neighbour):
+						cuts[neighbour]=ring+1
+						next.append(neighbour)
+		frontier=next
+		ring+=1
+	if levels.is_empty():doc.erase("natural_water")
+	else:doc.natural_water=levels
+
 
 func cancel():
 	drawing=false
 	pending.clear()
 
 func paint(board,p:Vector2):
-	var c:=Vector2i(p.round())
+	var c:=Vector2i(p.floor() if water_mode() else p.round())
 	if mode=="Flow arrow":return
 	if mode=="Ramp":
 		pending=Paint.stroke(Vector2i(origin),c,width)
@@ -25,8 +79,9 @@ func paint(board,p:Vector2):
 
 func begin(board,p:Vector2):
 	drawing=true
+	stroke_level=surface(board.doc,p)
 	origin=p if mode=="Flow arrow" else p.round()
-	last=Vector2i(origin)
+	last=Vector2i(p.floor() if water_mode() else origin)
 	paint(board,p)
 
 func finish(board,p:Vector2):
@@ -44,9 +99,10 @@ func finish(board,p:Vector2):
 	else:
 		var heights:Dictionary=board.doc.get("heights",{})
 		var before:=heights.duplicate()
+		if water_mode():water_stroke(board.doc,heights,before)
 		var start:=Terrain.height(before,origin)
 		var delta:=Vector2(last)-origin
-		for key in pending:
+		for key in [] if water_mode() else pending.keys():
 			var h:=value
 			match mode:
 				"Raise":h=before.get(key,0.0)+absf(value)
@@ -80,9 +136,26 @@ static func arrow(node:Control,a:Vector2,b:Vector2):
 		node.draw_line(a,b,colour,w,true)
 		for sign in [-1,1]:node.draw_line(b,b-d.rotated(.53*sign)*10,colour,w,true)
 
+# Outline-only views have no 3D water mesh. Sample each painted square at its centre.
+func outlines(board,node:Control,project:Callable):
+	if board.visibility_level==0:return
+	var levels:Dictionary=board.doc.get("natural_water",{})
+	var h:Dictionary=board.doc.get("heights",{})
+	for key in levels:
+		var c:=Vector2(Plan.cell_at(key))
+		var d:=Terrain.depth_at(levels,h,c+Vector2(.5,.5))
+		if d<=0:continue
+		var poly:=PackedVector2Array()
+		for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
+			poly.append(project.call(c+v,levels[key]))
+		var tint:=Color("2ebad999")
+		if show_depth and board.tool=="Landscaping":
+			tint=Color(["ffce57bb","33f5d6bb","3358ffbb"][Terrain.band(d)])
+		node.draw_colored_polygon(poly,tint)
+
 func overlay(board,node:Control,project:Callable):
 	var heights:Dictionary=board.doc.get("heights",{})
-	for key in heights:
+	for key in [] if water_mode() else heights.keys():
 		var h:float=heights[key]
 		var at:Vector2=project.call(Vector2(Plan.cell_at(key)),h)
 		if not Rect2(Vector2.ZERO,node.size).has_point(at):continue
@@ -98,6 +171,18 @@ func overlay(board,node:Control,project:Callable):
 				if f.kind=="Pool" and Geometry2D.is_point_in_polygon(origin,Plan.points(f)):
 					arrow(node,project.call(origin,f.rim),project.call(board.floor_pointer,f.rim))
 					break
+		return
+	if water_mode():
+		var level:=stroke_level if drawing else surface(board.doc,board.floor_pointer)
+		var cell:=Vector2i(board.floor_pointer.floor())
+		for key in pending if drawing else Paint.stroke(cell,cell,width):
+			var quad:=PackedVector2Array()
+			for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
+				var pos:Vector2=Vector2(Plan.cell_at(key))+v
+				quad.append(project.call(pos,Terrain.height(heights,pos) if mode=="Drain" else level))
+			if mode!="Drain":node.draw_colored_polygon(quad,Color("3dcce780"))
+			quad.append(quad[0])
+			node.draw_polyline(quad,Color("ffab49" if mode=="Drain" else "e7ffff"),1.2)
 		return
 	var c:=Vector2i(board.floor_pointer.round())
 	for key in pending if drawing else Paint.stroke(c,c,width):
