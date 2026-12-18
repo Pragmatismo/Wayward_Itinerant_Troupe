@@ -10,6 +10,7 @@ var icons:={}
 var expanded:={}
 var recent:=[]
 var current:={}
+var layout:=Button.new()
 var tiled:=false
 var size_index:=0
 var wall_only:=false
@@ -27,16 +28,14 @@ func _ready():
 	category.fit_to_longest_item=false
 	category.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	bar.add_child(category)
-	var layout:=Button.new()
-	layout.text="▦"
-	layout.tooltip_text="Switch between grid and list"
 	bar.add_child(layout)
-	layout.pressed.connect(func():tiled=not tiled;layout.text="☰" if tiled else "▦";populate())
-	var scale_button:=Button.new()
-	scale_button.text="S"
-	scale_button.tooltip_text="Cycle icon size"
-	bar.add_child(scale_button)
-	scale_button.pressed.connect(func():size_index=(size_index+1)%3;scale_button.text=["S","M","L"][size_index];populate())
+	layout.text="☰ S"
+	layout.tooltip_text="Click to cycle grid sizes. Right-click for the small list."
+	layout.pressed.connect(func():set_view((size_index+1)%3 if tiled else 0))
+	layout.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+			layout.accept_event()
+			set_view(-1))
 	add_child(mounts)
 	for title in ["All placements","Freestanding","Wall-mounted"]:mounts.add_item(title)
 	mounts.item_selected.connect(func(_i):populate())
@@ -71,6 +70,12 @@ func _ready():
 		if item:choose.call_deferred(item.get_metadata(0)))
 	populate()
 
+func set_view(index:int):
+	tiled=index>=0
+	size_index=maxi(0,index)
+	layout.text=["▦ S","▦ M","▦ L"][size_index] if tiled else "☰ S"
+	populate()
+
 func decorate(item:TreeItem,id:String,v:String):
 	var key:=id+"|"+v
 	if not Cat.entries[id].get("icons",{}).has(v):
@@ -78,14 +83,14 @@ func decorate(item:TreeItem,id:String,v:String):
 		var path:="res://object_icons/"+actual+".png"
 		if ResourceLoader.exists(path):
 			item.set_icon(0,load(path))
-			item.set_icon_max_width(0,[32,48,72][size_index])
+			item.set_icon_max_width(0,32)
 		return
 	if not icons.has(key):
 		var image:=Image.new()
 		if image.load_png_from_buffer(Marshalls.base64_to_raw(Cat.entries[id].icons[v]))!=OK:return
 		icons[key]=ImageTexture.create_from_image(image)
 	item.set_icon(0,icons[key])
-	item.set_icon_max_width(0,[32,48,72][size_index])
+	item.set_icon_max_width(0,32)
 
 func populate():
 	rebuilding=true
@@ -141,31 +146,25 @@ func populate():
 		c.queue_free()
 	if tiled:
 		for row in root.get_children():
-			grid_item(row)
-			if not row.collapsed:
-				for child in row.get_children():
-					if child.get_metadata(0)!=row.get_metadata(0):grid_item(child)
+			if row.get_child_count()==0:
+				grid_item(row)
+			else:
+				for child in row.get_children():grid_item(child)
 	rebuilding=false
 
 func grid_item(row:TreeItem):
-	var cell:=VBoxContainer.new()
-	grid.add_child(cell)
 	var icon:=Button.new()
-	cell.add_child(icon)
+	grid.add_child(icon)
 	var pixels:int=[38,57,80][size_index]
 	icon.custom_minimum_size=Vector2(pixels,pixels)
 	icon.expand_icon=true
 	icon.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	icon.icon=row.get_icon(0)
-	icon.tooltip_text=row.get_text(0)
 	var pair:Array=row.get_metadata(0)
+	icon.tooltip_text=row.get_text(0)
+	if row.get_parent()!=tree.get_root():
+		icon.tooltip_text=row.get_parent().get_text(0)+" · "+row.get_text(0)
 	icon.pressed.connect(func():choose(pair))
-	if row.get_child_count():
-		var expand:=Button.new()
-		expand.text="▸" if row.collapsed else "▾"
-		expand.tooltip_text="Show or hide variants"
-		cell.add_child(expand)
-		expand.pressed.connect(func():expanded[pair[0]]=row.collapsed;populate())
 
 func restore_choice(id:String):
 	# The shared browser may have switched to a floor object since the last wall pick.

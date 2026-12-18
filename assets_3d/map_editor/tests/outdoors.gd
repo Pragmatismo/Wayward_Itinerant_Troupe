@@ -28,10 +28,31 @@ func run():
 	b.place_insert(Vector2(1,1.5))
 	check(b.doc.features[0].inserts.is_empty(),"No door openings in pickets")
 	app.set_tool("Object library")
+	var browser=app.browser
+	browser.search.text="Resort tree"
+	browser.populate()
+	browser.tree.get_root().get_child(0).collapsed=true
+	for pixels in [38,57,80,38]:
+		browser.layout.pressed.emit()
+		check(browser.grid_scroll.visible and browser.grid.get_child_count()==11,"All tree variants in grid")
+		check(browser.grid.get_child(0).custom_minimum_size.x==pixels,"Grid size "+str(pixels))
+	browser.search.text="Italian cypress"
+	browser.populate()
+	check(browser.grid.get_child_count()==1,"Only matching variant")
+	browser.grid.get_child(0).pressed.emit()
+	check(b.library_variant=="Italian cypress","Pick tree from grid")
+	var click:=InputEventMouseButton.new()
+	click.button_index=MOUSE_BUTTON_RIGHT
+	click.pressed=true
+	browser.layout.gui_input.emit(click)
+	check(browser.tree.visible and not browser.grid_scroll.visible,"Return to list")
+	browser.search.text=""
+	browser.populate()
+	var totals:={"resort_tree":11,"flowering_shrub":10,"wildflowers":5,"golf_hole":5}
 	var count:=1
-	for id in ["bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball"]:
+	for id in ["wildflowers","courtyard_fountain","office_shelves","bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball"]:
 		var entry:Dictionary=app.Cat.entries[id]
-		if id in ["resort_tree","flowering_shrub","golf_hole"]:check(entry.variants.size()==5,id+" choices")
+		if totals.has(id):check(entry.variants.size()==totals[id],id+" choices")
 		for v in entry.variants:
 			if id=="bar_table" and v!="Rectangle for six":continue
 			app.browser.choose([id,v])
