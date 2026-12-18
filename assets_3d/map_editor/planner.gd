@@ -48,6 +48,7 @@ var property_heading:=VBoxContainer.new()
 var return_scroll:=0
 
 var lighting_controls:Array[OptionButton]=[]
+var weather_controls:Array[OptionButton]=[]
 var hour_controls:=[]
 var hour_labels:=[]
 
@@ -334,7 +335,7 @@ func _ready():
 	region_overlay.button_pressed=true
 	preview_ui.add_child(region_overlay)
 	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
-	label(preview_ui,"  WASD move · RMB orbit · Wheel zoom · Space use · Esc return")
+	label(preview_ui,"  WASD · RMB orbit · Wheel zoom · Space use · Esc")
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
@@ -359,6 +360,12 @@ func add_lighting_control(row:Control):
 	row.add_child(slider)
 	hour_controls.append(slider)
 	hour_labels.append(label(row,"12:00"))
+	var weather:=option(row,preload("res://daylight.gd").WEATHER,board.preview_weather)
+	weather.tooltip_text="Preview weather · Does not change the map or sandbox"
+	weather_controls.append(weather)
+	weather.item_selected.connect(func(i):
+		board.preview_weather=i
+		sync_lighting())
 	slider.value_changed.connect(func(n):
 		board.preview_hour=n/60.
 		sync_lighting())
@@ -370,14 +377,17 @@ func add_lighting_control(row:Control):
 func sync_lighting():
 	var preset:String=board.doc.get("lighting","Daylight")
 	for control in lighting_controls:control.select(Plan.LIGHTING.find(preset))
+	for choice in weather_controls:choice.select(board.preview_weather)
 	for slider in hour_controls:
 		slider.visible=preset=="Time of day"
 		slider.set_value_no_signal(board.preview_hour*60.)
 	for caption in hour_labels:
 		caption.visible=preset=="Time of day"
 		caption.text=preload("res://daylight.gd").clock_text(board.preview_hour*60.+.00001)
-	if is_instance_valid(preview):preview.daylight.set_time(board.preview_hour,preset)
-	if is_instance_valid(edit_view.scene):edit_view.scene.daylight.set_time(board.preview_hour,preset)
+	for view in [preview,edit_view.scene]:
+		if is_instance_valid(view):
+			view.daylight.set_weather(board.preview_weather)
+			view.daylight.set_time(board.preview_hour,preset)
 
 func update_view_mode():
 	edit_view.visible=edit_view.angled or (board.detail>0 and board.visibility_level>0)

@@ -159,6 +159,7 @@ func set_lighting(preset:String):
 	daylight.set_time(daylight.hour,preset)
 
 func refresh():
+	daylight.set_focus(centre)
 	camera.rotation_degrees=Vector3(-tilt,spin,0)
 	camera.size=span
 	camera.far=maxf(1000,span*5)
@@ -239,7 +240,7 @@ func use_door():
 
 func walk(on: bool):
 	walking=on
-	daylight.roof.visible=on
+	daylight.set_first_person(on)
 	eye.current=on
 	camera.current=not on
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE

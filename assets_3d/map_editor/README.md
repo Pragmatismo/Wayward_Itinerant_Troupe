@@ -27,11 +27,13 @@ Click a placed item while idle to open **Select**. Press **M** to ghost the orig
 
 Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.
 
-## Ceilings and sky
+## Ceilings, sky and weather
 
 Choose **Ceilings** in top down or 3D edit. Pick plaster, acoustic tiles or timber. Height is measured from map zero and defaults to 2.65 m. **Show coverage** colours each finish in the plan. **Trim at walls** clips the brush and rectangle on the side where the stroke starts. Room fill follows diagonal walls, crosses floor finishes and treats doors and windows as part of the wall. Repaint after moving walls. For a patio roof or a room with an open side, use a rectangle with trimming off.
 
 Use **3D view → Walk** to see the ceiling. Other views hide it while keeping covered space evenly lit. Choose **Time of day** to scrub through the sky in 3D edit or preview. **Daylight** fixes the sky at noon and **Studio** gives everything neutral light. The map stores this preview mode. The slider is local to the editor session.
+
+The weather menu beside the lighting controls previews **Clear**, **Light rain**, **Steady rain** or **Heavy rain**. Use **Rendered models** to check the result. In Walk, look through a window at the rain. In Orbit, painted ceilings still keep the rooms dry. Uncovered pools and natural water show rain rings. The weather choice stays in the editor session and does not edit the map.
 
 Older maps keep their existing preview mode and open without painted ceilings. Add coverage to the rooms you want to keep bright at night. The tiki bar and sitting shed already provide shelter under their built-in roofs.
 

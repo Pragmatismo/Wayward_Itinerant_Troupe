@@ -51,6 +51,7 @@ func rebuild():
 	scene.detail=board.detail
 	scene.footprints_only=board.detail<2
 	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	scene.daylight.set_weather(board.preview_weather)
 	scene.daylight.set_time(board.preview_hour,doc.get("lighting","Daylight"))
 	if scene.terrain.water_material:
 		scene.terrain.water_material.set_shader_parameter("show_depth",board.land.show_depth and board.tool=="Landscaping")

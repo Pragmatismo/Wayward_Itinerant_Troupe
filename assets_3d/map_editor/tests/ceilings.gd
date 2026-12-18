@@ -77,6 +77,31 @@ func run():
 	check(day.sky.get_shader_parameter("twilight")>.99,"Sunrise")
 	app.hour_controls[1].value=720
 	check(day.tint.x>=1. and day.sky.get_shader_parameter("daylight")==1.,"Midday")
+	var clear_tint=day.tint
+	var saved=JSON.stringify(b.doc)
+	check(day.weather==0 and not day.rain,"Clear starts without a rain batch")
+	var previous=0
+	for level in [1,2,3]:
+		app.weather_controls[1].item_selected.emit(level)
+		var field=day.rain.multimesh
+		check(field.visible_instance_count>previous and field.visible_instance_count<=field.instance_count,"Increasing drop count")
+		check(day.tint.x<clear_tint.x and day.sky.get_shader_parameter("rain")==day.RAIN[level],"Cloud and exterior tint")
+		check(day.weather==level and app.weather_controls[0].selected==level,"Preview and editor agree")
+		previous=field.visible_instance_count
+	check(day.rain_material.get_shader_parameter("roofs")==day.shade.get_shader_parameter("roofs"),"Share ceiling coverage")
+	check(day.rain_material.get_shader_parameter("first_person"),"See rain out of windows")
+	v.walk(false)
+	check(not day.rain_material.get_shader_parameter("first_person"),"Cutaway rain masking")
+	v.centre=Vector3(-125,0,100)
+	v.refresh()
+	check(day.rain_material.get_shader_parameter("focus")==v.centre,"Rain follows the orbit view")
+	b.preview_hour=0
+	app.sync_lighting()
+	check(day.rain_material.get_shader_parameter("daylight")==0.,"Night rain")
+	b.preview_hour=12
+	app.weather_controls[0].item_selected.emit(0)
+	check(not day.rain.visible and day.tint==clear_tint and day.sky.get_shader_parameter("rain")==0.,"Clear restores the same time")
+	check(JSON.stringify(b.doc)==saved,"Weather leaves maps untouched")
 	app.hour_controls[1].value=1080
 	check(day.sky.get_shader_parameter("twilight")>.99,"Sunset")
 	app.lighting_controls[1].item_selected.emit(0)

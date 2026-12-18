@@ -459,6 +459,9 @@ func environment():
 	g.clock_rate=0.
 	g.ui.show_page("environment")
 	g.ui.refresh()
+	expect(g.weather==0 and g.ui.weather_picker.selected==0,"Clear by default")
+	g.ui.weather_picker.item_selected.emit(2)
+	expect(g.weather==2 and g.world.daylight.rain.visible,"Sandbox rain picker")
 	g.ui.time_slider.value=1439
 	g.advance_clock(100.)
 	expect(g.minutes==1439. and g.world.daylight.tint.z>g.world.daylight.tint.x,"Hold midnight lighting")
@@ -469,10 +472,14 @@ func environment():
 	g.set_view(3)
 	expect(g.world.daylight.roof.visible,"Ceiling visible in first person")
 	g.travel("basement")
+	expect(g.world.daylight.weather==2 and g.world.daylight.rain_material.get_shader_parameter("first_person"),"Rain persists through travel")
 	expect(g.world.daylight.roof.visible and g.world.daylight.hour<1 and g.minutes==1441.,"Keep time across travel")
 	for id in [1,2,4,5]:
 		g.set_view(id)
 		expect(not g.world.daylight.roof.visible,"Open view "+str(id))
+		expect(not g.world.daylight.rain_material.get_shader_parameter("first_person"),"Cutaway rain "+str(id))
+	g.set_weather(0)
+	expect(not g.world.daylight.rain.visible and g.minutes==1441.,"Dry without changing time")
 	g.ui.clock_flag(true,"studio")
 	expect(not g.world.daylight.filter.visible,"Neutral studio")
 	print("Environment failures ",failed)

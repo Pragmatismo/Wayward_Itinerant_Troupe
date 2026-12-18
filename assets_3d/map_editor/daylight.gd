@@ -14,6 +14,68 @@ var preset:="Time of day"
 var water:Array[ShaderMaterial]=[]
 var last_time:=-1.
 var last_preset:=""
+const WEATHER=["Clear","Light rain","Steady rain","Heavy rain"]
+const COUNTS=[0,1500,4100,8200]
+const RAIN=[0.,.3,.65,1.]
+var weather:=0
+var rain:MultiMeshInstance3D
+var rain_material:ShaderMaterial
+var focus:=Vector3.ZERO
+
+# Cache the seeds, not the visible count. Each preview owns a batch and
+# uploads once. Each transform stores a stable random offset in its origin.
+static var seeds:=PackedFloat32Array()
+static func make_drops()->MultiMesh:
+	var batch:=MultiMesh.new()
+	batch.transform_format=MultiMesh.TRANSFORM_3D
+	batch.mesh=QuadMesh.new()
+	batch.instance_count=COUNTS[-1]
+	if seeds.is_empty():
+		var rng:=RandomNumberGenerator.new()
+		rng.seed=70604
+		seeds.resize(batch.instance_count*12)
+		for i in batch.instance_count:
+			for j in 3:
+				seeds[12*i+5*j]=1.
+				seeds[12*i+4*j+3]=rng.randf()
+	batch.buffer=seeds
+	return batch
+
+func set_weather(index:int):
+	index=clampi(index,0,WEATHER.size()-1)
+	if index==weather:return
+	weather=index
+	if not rain:
+		rain=MultiMeshInstance3D.new()
+		rain.multimesh=make_drops()
+		rain.material_override=ShaderMaterial.new()
+		rain_material=rain.material_override
+		rain_material.shader=preload("res://rain.gdshader")
+		rain_material.render_priority=10
+		rain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rain.ignore_occlusion_culling=true
+		rain.extra_cull_margin=16384
+		for key in ["roofs","corner","span"]:
+			rain_material.set_shader_parameter(key,shade.get_shader_parameter(key))
+		filter.get_parent().add_child(rain)
+	rain.visible=weather>0
+	rain.multimesh.visible_instance_count=COUNTS[weather]
+	rain_material.set_shader_parameter("focus",focus)
+	rain_material.set_shader_parameter("first_person",roof.visible)
+	rain_material.set_shader_parameter("intensity",RAIN[weather])
+	sky.set_shader_parameter("rain",RAIN[weather])
+	for surface in water:surface.set_shader_parameter("rain",RAIN[weather])
+	last_time=-1.
+	set_time(hour,preset)
+
+func set_first_person(on:bool):
+	roof.visible=on
+	if rain_material:rain_material.set_shader_parameter("first_person",on)
+
+func set_focus(point:Vector3):
+	if focus==point:return
+	focus=point
+	if weather:rain_material.set_shader_parameter("focus",focus)
 
 func setup(view,doc:Dictionary):
 	var env:Environment=view.env
@@ -143,6 +205,10 @@ func set_time(hours:float,mode:String):
 	sky.set_shader_parameter("phase",angle)
 	tint=Vector3(.33,.43,.64).lerp(Vector3(1.08,1.06,1.02),day)
 	tint=tint.lerp(Vector3(1.,.70,.54),dusk*.88)
+	if weather:
+		# Keep a readable moonlit scene even in heavy rain.
+		tint=tint.lerp(Vector3(.31,.395,.55).lerp(Vector3(.64,.73,.82),day),RAIN[weather])
+		rain_material.set_shader_parameter("daylight",day)
 	if mode=="Indoor":tint=Vector3.ONE
 	filter.visible=mode!="Indoor"
 	shade.set_shader_parameter("outdoor_tint",tint)

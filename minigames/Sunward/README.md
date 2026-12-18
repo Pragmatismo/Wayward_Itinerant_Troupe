@@ -10,7 +10,9 @@ Tested headlessly with Godot 4.8. This is a development project that reads the l
 
 ## Try a sunset
 
-Press **F2 → Time and lighting** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes two real hours per day at 1×. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both. **Studio lighting** holds neutral light while the clock continues.
+Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes two real hours per day at 1×. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both. **Studio lighting** holds neutral light while the clock continues.
+
+Use **Weather** to switch between clear skies and light, steady or heavy rain. This setting starts clear and carries across maps. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
 
 Try **3** to walk from a covered room onto a terrace. Press **1** for an open view of the same room. If a room goes dark at night, paint it in the map editor with **Ceilings → Fill enclosed room**. The sandbox keeps its clock across map changes. Guests continue their usual activities at every hour.
 
