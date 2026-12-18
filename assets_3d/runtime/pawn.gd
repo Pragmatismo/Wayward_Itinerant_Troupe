@@ -36,6 +36,7 @@ var bare_meshes={}
 var game
 var identity
 var floor_id
+var mind={}
 var role=""
 var styles=[]
 var job
@@ -221,13 +222,16 @@ func halt():
 func moving():
 	return step<path.size()
 
+func district():
+	return mind.get("zone") if orders=="Explore" and self!=game.player else null
+
 func go(p,radius:=1.25,exact:=false):
 	halt()
-	path=game.world.routes.route(here,p,radius)
+	path=game.world.routes.route(here,p,radius,district())
 	if game.avoidance and path and not exact and not game.spacing.vacant(game,path[-1],[self]):
 		var alternative=game.spacing.nearby(game,path[-1],self)
 		if alternative==path[-1]:path.clear()
-		else:path=game.world.routes.route(here,alternative,.18)
+		else:path=game.world.routes.route(here,alternative,.18,district())
 	return moving()
 
 func direct(mode,who=null):

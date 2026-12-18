@@ -140,6 +140,12 @@ func _process(_dt):
 	elif g.mode==4:text="Click floor to walk or object to use    ·    Double-click a person to control    ·    1–5 Views"
 	elif g.mode==5:text="WASD Pan    ·    R / F Elevation    ·    Ctrl-click Jump    ·    RMB Look    ·    1–5 Views"
 	hint.text=text
+	if page=="roles" and is_instance_valid(report) and report.is_inside_tree() and inspecting==(g.chosen if g.chosen else g.player) and role_count==g.people.size():
+		refresh_in-= _dt
+		if refresh_in<=0:
+			refresh_in=.25
+			describe()
+		return
 	if page=="outfits" and is_instance_valid(outfit_status) and outfit_status.is_inside_tree():
 		var mix=g.outfits
 		outfit_status.text=("Dressing %d more…" % mix.pending.size() if mix.pending else ("Applied to %d people" % g.people.size() if mix.enabled else "Original appearances"))
@@ -184,6 +190,7 @@ func refresh():
 		"outfits":outfits()
 		"tools":tools()
 		"people":people()
+		"roles":roles()
 		"places":places()
 		"bag":inventory()
 		"props":
@@ -267,7 +274,7 @@ func environment():
 		toggle.button_pressed=g.get(entry[1])
 		toggle.toggled.connect(clock_flag.bind(entry[1]))
 		list.add_child(toggle)
-	label("Pause the clock to hold the light while guests move. P pauses both. Seeking changes only the time of day.")
+	label("Pause the clock to hold the light while guests move. P pauses both. Fast-forwarding can trigger scheduled needs.")
 	button("Back to sandbox",show_page.bind("tools"))
 
 func clock_flag(on,id):
@@ -282,6 +289,7 @@ func tools():
 	var bar=row()
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
+	if g.behaviour.data:button("Roles & needs",show_page.bind("roles"))
 	button("Outfits",show_page.bind("outfits"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
@@ -312,6 +320,7 @@ var selected_base=0
 
 func people():
 	title.text="People"
+	if g.behaviour.data:button("Roles & needs",show_page.bind("roles"))
 	label("%d on floor   ·   %d interactions"%[g.local_cast().size(),g.sessions.size()],MINT)
 	var controls=row()
 	button("Stop exploring" if g.crowd else "Explore all",g.set_crowd.bind(not g.crowd),controls)
@@ -466,7 +475,7 @@ func outfits():
 	button("Randomise everyone",mix.randomise.bind(g),bar)
 	button("Clear",mix.clear.bind(g),bar)
 	outfit_status=label("",MINT)
-	label("Pick a starting mix, then roll. New arrivals use the last roll’s settings.",CREAM)
+	label("Pick a starting mix, then roll. Role spawns use their own wardrobe.",CREAM)
 	var presets=row()
 	for key in mix.PRESETS:
 		var b=button(key,choose_mix.bind(key),presets)
@@ -514,3 +523,118 @@ func chance(key,caption,tip=""):
 func choose_mix(key):
 	g.outfits.preset(key)
 	for id in outfit_sliders:outfit_sliders[id].value=g.outfits.chances[id]
+
+var role_choice="guest"
+var outfit_choice=""
+var inspecting
+var report
+var refresh_in=0.
+var role_count=0
+
+func picker(values,current,callback):
+	var field=OptionButton.new()
+	field.fit_to_longest_item=false
+	field.focus_mode=Control.FOCUS_NONE
+	for key in values:
+		field.add_item(values[key])
+		if current==key:field.select(field.item_count-1)
+	field.item_selected.connect(func(i):callback.call(values.keys()[i]))
+	list.add_child(field)
+
+func roles():
+	title.text="Roles & needs"
+	var b=g.behaviour
+	inspecting=g.chosen
+	role_count=g.people.size()
+	button("‹ Sandbox",show_page.bind("tools"))
+	label("ADD PEOPLE",MINT)
+	var choices={}
+	for key in b.data.roles:choices[key]=key.capitalize().replace("/","  /  ")
+	picker(choices,role_choice,func(key):role_choice=key)
+	var looks={"":"Use role wardrobe"}
+	for key in g.outfits.book.presets:looks[key]=key
+	picker(looks,outfit_choice,func(key):outfit_choice=key)
+	var bar=row()
+	for n in [1,5,10]:
+		button("+ "+str(n),func():b.enqueue(role_choice,n,"",outfit_choice),bar)
+	button("Reload outfits",func():
+		g.outfits.outer_pool.clear()
+		g.outfits.garments.clear()
+		g.outfits.jewels.clear()
+		g.outfits.reload_looks(g.base)
+		refresh(),bar)
+	bar=row()
+	for id in b.data.people:
+		var spec=b.data.people[id]
+		button("+ "+spec.name,b.enqueue.bind(spec.role,1,id),bar).tooltip_text=spec.role+" · "+spec.dialogue
+	var actors={}
+	for p in g.local_cast():
+		actors[p]=p.identity.name+"  ·  "+(p.role if p.mind else "Unassigned")
+	if actors:
+		label("INSPECT",MINT)
+		if not actors.has(inspecting):
+			inspecting=g.player
+		picker(actors,inspecting,func(p):g.chosen=p;refresh())
+		var bar2=row()
+		button("Find",locate.bind(inspecting),bar2)
+		if inspecting!=g.player:
+			button("Control",g.possess.bind(inspecting),bar2)
+			button("Resume" if inspecting.orders!="Explore" else "Stay",toggle_role.bind(inspecting),bar2)
+		if inspecting.mind:
+			label("TEST A NEED",MINT)
+			bar=row()
+			for key in b.NEEDS:button(key.capitalize(),b.flag.bind(inspecting,key),bar)
+		else:
+			button("Assign selected role and outfit",assign_role.bind(inspecting))
+	report=label("",CREAM)
+	describe()
+
+func assign_role(p):
+	if p.job or p.swim.phase or p.action:
+		g.note("Finish the current activity first")
+		return
+	g.behaviour.assign(p,role_choice,outfit_choice)
+	refresh()
+
+func toggle_role(p):
+	var mode="Stay" if p.orders=="Explore" else "Explore"
+	if p.job:p.orders=mode
+	else:p.direct(mode)
+	refresh()
+
+func locate(p):
+	g.set_view(5)
+	g.free_at=p.position
+
+func describe():
+	var p=inspecting
+	if not p or not p.mind:
+		report.text="Choose a role above to give this person a wardrobe and daily needs. You can also add a new person with the + buttons."
+		return
+	var m=p.mind
+	var lines=PackedStringArray()
+	lines.append(p.identity.name+"  ·  "+m.spec.role)
+	lines.append("Mood %d / 100   ·   Energy %d%%"%[g.behaviour.mood(m),roundi(100*m.energy)])
+	lines.append("Groups  "+", ".join(m.spec.groups))
+	lines.append("Wardrobe  "+("Swimming" if m.swimwear else m.look.capitalize()))
+	for key in m.needs:
+		lines.append("• "+key.capitalize()+"   %ds"%int(g.behaviour.elapsed-m.needs[key]))
+	var current=p.orders
+	if p.job:current=p.job.obj.f.name+" · "+str(p.job.key if p.job.key else "approaching")
+	elif p.swim.phase:current="Swim · "+p.swim.phase
+	elif m.visit:current="Toilet break" if m.visit.need=="toilet" else "Eating"
+	elif p.moving():current="Walking"
+	elif g.player==p:current="Player control"
+	lines.append("\nNOW   "+current)
+	lines.append(m.why)
+	if m.zone.likes(p.here):lines.append("In preferred area")
+	lines.append("\nUP NEXT")
+	if m.meal:lines.append("• Find a seat and eat")
+	elif m.needs.has("hunger"):lines.append("• Find food and eat")
+	if m.needs.has("thirst"):lines.append("• Find a drink")
+	if m.needs.has("toilet"):lines.append("• Toilet break")
+	for step in m.plan:lines.append("• "+step.label)
+	if m.history:
+		lines.append("\nRECENT")
+		lines.append_array(PackedStringArray(m.history))
+	report.text="\n".join(lines)

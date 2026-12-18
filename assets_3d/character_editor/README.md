@@ -231,3 +231,11 @@ The recipes, designs and code are original Wayward contributions for reuse, modi
 godot --headless --path assets_3d/character_editor --script res://tests/designer.gd
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --collection
 ```
+
+## Suitability and named outfits
+
+Open **Wardrobe → Outfits** after choosing your base layer, attached clothing and jewellery. Type a name and press **Save current**. Select a saved outfit and press **Wear** to replace all three layers on the preview character. Saving over a name asks for confirmation. An outfit stores item IDs and attached variant indices, so editing a garment keeps the recipe current. It contains no character data.
+
+The garment picker in the same tab includes every painted design and each attached variant. Tick any combination of swimming, sleeping, relaxing, formal, working and wet-weather. Each change saves immediately. These flags guide automatic selection. Hand-picked outfits can include anything.
+
+Starter combinations live in the shared clothing catalogue. Local names and suitability overrides live in the Studio user folder under `wardrobe/outfits.json`. **Reload outfits** in Sunward reads them for future spawns. To share a custom outfit with another installation, include any custom garment recipes from the clothing subfolder too. The headless round-trip test is `godot --headless --script res://tests/outfits.gd`.

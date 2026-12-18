@@ -1,0 +1,78 @@
+extends RefCounted
+## Small portable recipes. Art and fitted meshes stay in their own catalogues.
+const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather"]
+const DEFAULTS={
+	"swimming":["swimsuit","bikini_top","bikini_bottom","briefs"],
+	"sleeping":["tee","shorts","socks"],
+	"relaxing":["tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
+	"formal":["tee_plain","socks_plain","pleats","swing","boots"],
+	"working":["tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
+	"wet-weather":["tee","yoga","socks","wellies","cap","denim"]
+}
+var file
+var tags={}
+var presets={}
+var local={}
+
+func read(base,folder):
+	file=folder.path_join("outfits.json")
+	presets=JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/outfits.json"))
+	local={}
+	tags={}
+	if FileAccess.file_exists(file):
+		var data=JSON.parse_string(FileAccess.get_file_as_string(file))
+		if data is Dictionary and data.get("tags") is Dictionary and data.get("looks") is Dictionary:
+			tags=data.tags
+			local=data.looks
+			presets.merge(local,true)
+
+func write():
+	var path=ProjectSettings.globalize_path(file)
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir())!=OK:return false
+	var out=FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not out:return false
+	out.store_string(JSON.stringify({"tags":tags,"looks":local},"  "))
+	out.flush()
+	var ok=out.get_error()==OK
+	out.close()
+	return ok and DirAccess.rename_absolute(path+".tmp",path)==OK
+
+func flags(id,family):
+	if tags.has(id):return tags[id].duplicate()
+	return TAGS.filter(func(k):return family in DEFAULTS[k] or id in DEFAULTS[k])
+
+func resolve(title,items,attached,jewels):
+	var recipe=presets.get(title,{})
+	var result={"base":{},"outer":{},"extras":{}}
+	for slot in recipe.get("base",{}):
+		var id=recipe.base[slot]
+		if items.get(id,{}).get("slot")!=slot:return {}
+		result.base[slot]=id
+	if result.base.has("full") and (result.base.has("tops") or result.base.has("bottoms")):return {}
+	for slot in recipe.get("outer",{}):
+		var entry=recipe.outer[slot]
+		if not entry is Array or entry.size()!=2 or not attached.has(entry[0]):return {}
+		var item=attached[entry[0]]
+		if item.slot!=slot or int(entry[1])<0 or int(entry[1])>=item.variants.size():return {}
+		result.outer[slot]=[item,int(entry[1])]
+	for slot in recipe.get("extras",{}):
+		var item=jewels.get(recipe.extras[slot],{})
+		if not item or item.slot!=slot.get_slice("_",0):return {}
+		result.extras[slot]=item
+	return result if recipe else {}
+
+func jewellery(piece,folder):
+	const J=preload("res://jewellery.gd")
+	const Motion=preload("res://motion.gd")
+	var item=piece.duplicate()
+	var local=folder.path_join(piece.id+".json")
+	if FileAccess.file_exists(local):
+		var changes=JSON.parse_string(FileAccess.get_file_as_string(local))
+		if changes is Dictionary:
+			for key in J.CONTROLS:
+				if Motion.number(changes.get(key)):
+					item[key]=clampf(changes[key],J.CONTROLS[key][1],J.CONTROLS[key][2])
+			for key in ["metal","accent"]:
+				if changes.get(key) is String and changes[key].is_valid_html_color():
+					item[key]=Color(changes[key]).to_html(false)
+	return item

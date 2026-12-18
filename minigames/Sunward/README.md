@@ -8,13 +8,32 @@ godot --path minigames/Sunward
 
 Tested headlessly with Godot 4.8. This is a development project that reads the live maps, library, characters and animation files. It has no separate conversion step. The project does not write to your maps.
 
+## Try a mixed crowd
+
+1. Open **F2 → Roles & needs**. Choose **Guest**, leave **Use role wardrobe** selected and press **+5**. Try **staff/cleaner** or **guest/greaser** next. Batch arrivals are spread over frames.
+2. Add **Brian** and **Jo** for fixed staff drawn from the saved character collection. Click a role NPC or choose one in the inspector. **Find** moves the free camera there. **Stay** pauses autonomous decisions and **Resume** restores them. You can also assign a role to an unassigned character in the same panel.
+3. Press **Hunger**, **Thirst** or **Toilet** to trigger a need. Watch the activity, reason, mood, recent history and tentative plans. A guest finishes the current action first. To test breakfast or dinner with a crowd, advance the clock through 08:00–11:00 or 18:00–20:00.
+4. In Character Studio, save a combination under **Wardrobe → Outfits**. Back in Roles & needs press **Reload outfits**, then choose it for the next batch. This also rereads local suitability changes. Named characters have their own wardrobe choices.
+
+People added through the original **People → +5 roaming** control still provide the unrestricted stress test. Role actors explore independently. Giving one a manual movement order pauses their plans until you resume them. Needs, reservations and plans live in memory for this run. Only the active floor simulates movement.
+
+### How to tune it
+
+Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its parent's properties and replaces only the keys it declares. A named person can override these again and reference a saved body by name. Each gets their role, extra groups and a personal ID such as **@brian**. The two examples share **room_12**. Dialogue strings are placeholders for future conversations.
+
+Mark access and preferred areas with the [map editor](../../assets_3d/map_editor/README.md). Until you do, untagged ground stays public and staff gravitate towards their role's anchor objects. Preferred regions supersede those anchors. Autonomous walking uses the region permissions on the navigation grid. Player movement remains unrestricted. The simulation uses short plans, straight-line distance estimates and an actual route check when reserving the next activity. A busy or unreachable target can be retried later. After 35 simulation seconds a need takes priority at the next decision.
+
+The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Drinks use the source action. A toilet visit reserves a fixture and requires arrival plus a short pause. Swimming changes the outfit during the trip and restores it after a drying pause. Staff duties and relationships can build on these decisions later.
+
+Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the planner, wardrobe, inspector, navigation and interactions.
+
 ## Compare outfits
 
-Open **Outfits** on the top bar or in **F2 → Sandbox**. Choose Mixed, Pool, Casual or Layers, adjust the percentages, then press **Randomise everyone**. Press it again to sample another crowd. The player, guests on both maps and people in the middle of activities keep their existing roles and behaviour. New arrivals use the last applied percentages. **Clear** turns this off and removes the outfits. Settings last for this session.
+Open **Outfits** on the top bar or in **F2 → Sandbox**. Choose Mixed, Pool, Casual or Layers, adjust the percentages, then press **Randomise everyone**. Press it again to sample another crowd. The player, guests on both maps and people in the middle of activities keep their existing roles and behaviour. Unassigned arrivals use the last applied percentages. Role spawns use the role wardrobe. **Clear** turns this off and removes the outfits. Settings last for this session.
 
 Swimwear sets the share of people in swimwear. Of those, the one-piece slider is checked first. The bikini slider splits the remainder between bikinis and briefs. Everyday clothing has separate chances for a T-shirt and bottoms, with the yoga slider splitting bottoms between yoga pants and shorts. Socks, attached pieces and jewellery roll independently for everyone. Set these to zero for a painted-only comparison.
 
-The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder on the first roll. Restart the sandbox to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
+The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload outfits** in the role panel to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
 
 ## Try a sunset
 
@@ -22,7 +41,7 @@ Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time
 
 Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. This setting starts clear and carries across maps. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
 
-Try **3** to walk from a covered room onto a terrace. Press **1** for an open view of the same room. If a room goes dark at night, paint it in the map editor with **Ceilings → Fill enclosed room**. The sandbox keeps its clock across map changes. Guests continue their usual activities at every hour.
+Try **3** to walk from a covered room onto a terrace. Press **1** for an open view of the same room. If a room goes dark at night, paint it in the map editor with **Ceilings → Fill enclosed room**. The sandbox keeps its clock across map changes. Scheduled needs follow the sandbox clock.
 
 ## Try the bar
 

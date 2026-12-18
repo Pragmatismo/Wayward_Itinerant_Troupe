@@ -125,6 +125,7 @@ func exit_lane(p,pool=null,skip=null):
 				if not r.grid.is_in_boundsv(c) or r.grid.is_point_solid(c):break
 				var q=r.grid.get_point_position(c)
 				if absf(p.game.world.ground(q).y-level)>.83:break
+				if p.district() and not p.district().allows(q):break
 				if p.game.avoidance and not p.game.spacing.vacant(p.game,q,[p]):break
 				closest={"pool":natural_pool(level),"deck":q,"end":p.here}
 				limit=j
@@ -134,6 +135,7 @@ func exit_lane(p,pool=null,skip=null):
 	var best=null
 	for candidate in p.game.lanes:
 		if candidate.pool!=pool or is_same(candidate,skip):continue
+		if p.district() and not p.district().allows(candidate.deck):continue
 		if p.game.avoidance and not p.game.spacing.vacant(p.game,candidate.deck,[p]):continue
 		if not best or candidate.deck.distance_to(p.here)<best.deck.distance_to(p.here):best=candidate
 	return best

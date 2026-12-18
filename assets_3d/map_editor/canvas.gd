@@ -2,6 +2,7 @@ extends Control
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const Paint=preload("res://paint.gd")
+var access_preview: Array=[]
 signal inspected
 signal selected
 signal context_cancel
@@ -552,6 +553,8 @@ func draw_feature(f: Dictionary):
 	var sp := PackedVector2Array()
 	for v in p: sp.append(screen(v))
 	var ink := Color(f.get("colour",Plan.COLORS[f.kind]))
+	if f.kind=="Region" and access_preview:
+		ink=Color(["e35d6a","efc253","56baaf","8de964"][Plan.permission(f,access_preview)])
 	if f.kind=="Object":ink=Color("#559dc5") if f.has("model") else Color("#8796c4")
 	var chosen: bool = f.id==active
 	var edge := Color("#fff0bf") if chosen else ink

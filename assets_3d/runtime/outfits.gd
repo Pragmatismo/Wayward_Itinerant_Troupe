@@ -36,9 +36,11 @@ func load_items(base):
 	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/attached.json")):
 		if not outer_pool.has(item.slot):outer_pool[item.slot]=[]
 		outer_pool[item.slot].append(item)
+		attached_ids[item.id]=item
 	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
 		if not jewels.has(item.slot):jewels[item.slot]=[]
 		jewels[item.slot].append(item)
+		jewel_ids[item.id]=item
 
 func preset(key):
 	chances=DEFAULTS.duplicate()
@@ -102,7 +104,12 @@ func tick():
 func clear(game):
 	enabled=false
 	pending.clear()
-	for p in game.people:undress(p)
+	for p in game.people:
+		undress(p)
+		if p.mind:
+			p.mind.look="None"
+			p.mind.swimwear={}
+			p.mind.dry=0.
 
 func undress(p):
 	for layer in p.layers:layer.free()
@@ -115,12 +122,14 @@ func undress(p):
 		b.body_mesh.mesh=b.detail_meshes[b.active_detail]
 	b.body_mesh.set_surface_override_material(0,null)
 
-func dress(p):
+func dress(p,recipe={}):
+	if p.mind and not recipe:
+		p.mind.look="Sandbox roll"
 	undress(p)
 	var b=p.body
 	var design=p.identity.get("appearance",b.Appearance.preset(p.identity.model))
 	var key=JSON.stringify(design).sha256_text()
-	var look=generate()
+	var look=recipe if recipe else generate()
 	p.outfit=look
 	if look.outer.has("head"):
 		p.bare_meshes=b.detail_meshes
@@ -153,7 +162,7 @@ func dress(p):
 
 func accessory(p,design,key,slot,item):
 	var b=p.body
-	var id=key+slot+item.id
+	var id=key+slot+JSON.stringify(item)
 	if not fitted.has(id):
 		var j=Jewellery.new()
 		j.fit(b,design,surfaces.get(key))
@@ -171,3 +180,41 @@ func accessory(p,design,key,slot,item):
 	attach.add_child(node)
 	p.layers.append(attach)
 	attach.visible=b.body_mesh.visible
+
+var book=preload("res://looks.gd").new()
+var attached_ids={}
+var jewel_ids={}
+
+func reload_looks(base):
+	load_items(base)
+	var folder=library.folder.get_base_dir()
+	book.read(base,folder)
+	for piece in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
+		jewel_ids[piece.id]=book.jewellery(piece,folder.path_join("jewellery"))
+
+func named(title):
+	return book.resolve(title,library.items,attached_ids,jewel_ids)
+
+func suitable(tag):
+	var choices={}
+	for item in library.items.values():
+		if item.frequency<=0 or tag not in book.flags(item.id,item.family):continue
+		if not choices.has(item.slot):choices[item.slot]=[]
+		choices[item.slot].append(item.id)
+	var layer={}
+	if choices.has("full") and (not choices.has("bottoms") or rng.randf()<.4):
+		layer.full=any_of(choices.full)
+	else:
+		for slot in ["tops","bottoms","feet"]:
+			if choices.has(slot) and (slot!="feet" or rng.randf()<.3):layer[slot]=any_of(choices[slot])
+		if layer.get("bottoms","").begins_with("briefs_") and tag=="swimming":layer.erase("tops")
+	if not layer.has("full") and (not layer.has("bottoms") or (not layer.has("tops") and tag!="swimming")):return {}
+	var outer={}
+	for slot in outer_pool:
+		if rng.randf()>.17:continue
+		var options=[]
+		for item in outer_pool[slot]:
+			for i in item.variants.size():
+				if tag in book.flags(item.id+"/"+str(i),item.id):options.append([item,i])
+		if options:outer[slot]=any_of(options)
+	return {"base":layer,"outer":outer,"extras":{}}

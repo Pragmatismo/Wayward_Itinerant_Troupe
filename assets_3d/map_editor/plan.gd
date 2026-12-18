@@ -148,7 +148,7 @@ static func valid(doc: Variant) -> bool:
 			if not xy is Array or xy.size()!=2 or not number(xy[0]) or not number(xy[1]):
 				return false
 		if f.kind=="Floor": return false
-		for key in ["model","colour"]:
+		for key in ["model","colour","access","transit","preferred"]:
 			if f.has(key) and not f[key] is String: return false
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
@@ -273,3 +273,22 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 		r=r.merge(tile) if found else tile
 		found=true
 	return r
+
+# Comma-separated grants. A child role also matches its parent.
+const REGION_FIELDS={"access":"Access · blank is public","transit":"Also pass through","preferred":"Preferred area for"}
+static func grants(value:String,groups:Array)->bool:
+	for token in value.to_lower().split(",",false):
+		var key:=token.strip_edges()
+		if key=="*":return true
+		if key.is_empty():continue
+		for group in groups:
+			var id:String=group.strip_edges().to_lower()
+			if id==key or id.begins_with(key+"/"):return true
+	return false
+
+# Forbidden, transit only, free access, preferred.
+static func permission(region:Dictionary,groups:Array)->int:
+	var access:String=region.get("access","")
+	if access.strip_edges()!="" and not grants(access,groups):
+		return 1 if grants(region.get("transit",""),groups) else 0
+	return 3 if grants(region.get("preferred",""),groups) else 2

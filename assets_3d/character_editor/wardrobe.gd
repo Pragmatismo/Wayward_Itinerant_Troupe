@@ -1,11 +1,12 @@
 extends PanelContainer
-## Fittings are session-only. Save writes a reusable item's settings, never a person.
+## Individual items and outfit recipes are independent of the preview character.
 const Stage=preload("res://stage.gd")
 const J=preload("res://jewellery.gd")
 const Motion=preload("res://motion.gd")
 const MODES=["Relaxed","Arms out","Show wrists","Catwalk"]
 const ACCENT=Color("79e3c6")
 var ui
+var outfits=preload("res://outfit_panel.gd").new()
 var tabs=TabContainer.new()
 var attached=preload("res://attached_clothing.gd").new()
 var clothing=preload("res://clothing.gd").new()
@@ -172,7 +173,15 @@ func build(studio):
 	tabs.add_child(outer)
 	outer.add_child(attached)
 	attached.build(self)
-	tabs.tab_changed.connect(func(_i):frame_view(close_up.button_pressed))
+	var looks_page=ScrollContainer.new()
+	looks_page.name="Outfits"
+	looks_page.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(looks_page)
+	looks_page.add_child(outfits)
+	outfits.build(self)
+	tabs.tab_changed.connect(func(i):
+		if i==3:outfits.refresh_items()
+		frame_view(close_up.button_pressed))
 	walk=ui.designer.walk
 
 func read_catalogue():
@@ -183,18 +192,7 @@ func read_catalogue():
 	if not data is Array:return
 	for piece in data:
 		originals[piece.id]=piece
-		var item=piece.duplicate()
-		var local=folder.path_join(piece.id+".json")
-		if FileAccess.file_exists(local):
-			var changes=JSON.parse_string(FileAccess.get_file_as_string(local))
-			if changes is Dictionary:
-				for key in J.CONTROLS:
-					if Motion.number(changes.get(key)):
-						item[key]=clampf(changes[key],J.CONTROLS[key][1],J.CONTROLS[key][2])
-				for key in swatches:
-					if changes.get(key) is String and changes[key].is_valid_html_color():
-						item[key]=Color(changes[key]).to_html(false)
-		catalogue[item.id]=item
+		catalogue[piece.id]=outfits.book.jewellery(piece,folder)
 
 func save_item():
 	if not draft:return
@@ -247,6 +245,7 @@ func open():
 	if draft_person:people.add_item("Current design")
 	read_catalogue()
 	clothing.open()
+	outfits.open()
 	show()
 	if not catalogue:
 		status.text="Missing clothing/jewellery.json"
@@ -363,6 +362,7 @@ func view(angle):
 
 func frame_view(zoom):
 	if not preview.rig:return
+	if tabs.current_tab==3:zoom=false
 	if zoom and tabs.current_tab!=0:
 		var panel=attached if tabs.current_tab==2 else clothing
 		preview.target=panel.focus()
