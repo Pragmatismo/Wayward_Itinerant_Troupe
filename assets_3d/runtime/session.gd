@@ -31,6 +31,8 @@ var repeat_left=0.
 var pause=0.
 var sequence=[]
 var scripted=false
+var ticket={}
+var purchase=false
 var decisions=0
 var animate_fixture=false
 var leader
@@ -61,6 +63,7 @@ func setup(runtime,item,data,point,cast,approach):
 	leader=cast[0]
 	variant=item.f.variant
 	slot=point
+	fit_pint()
 	transform=obj.node.transform
 	ensemble.doc=doc
 	ensemble.variant=variant
@@ -276,6 +279,10 @@ func tick(dt):
 						if game.world.objects.has(e.id):game.world.change(game.world.objects[e.id],e.value)
 			pending.clear()
 			for id in beat.get("consumes",[]):leader.take(id)
+			if ticket or purchase:
+				if not leaving:game.orders.complete(self)
+				finish()
+				return
 			for id in beat.get("gives",[]):
 				if not automatic or not leader.stock().has(id):leader.receive(id)
 			if beat.has("result"):game.world.change(obj,beat.result)
@@ -291,6 +298,7 @@ func tick(dt):
 
 func finish():
 	if is_queued_for_deletion():return
+	if ticket:game.orders.interrupted(ticket)
 	if animate_fixture:obj.node.show()
 	for role in actors:
 		var p=actors[role]
@@ -333,3 +341,21 @@ func decide():
 		decisions=3
 	elif repeatable(id):duration=randf_range(5.,12.)
 	choose(id,duration)
+
+# Keep the shared seat graph unchanged for guests carrying bottles.
+func fit_pint():
+	if leader.held.get("asset")!="beer_pint" or not doc.actions.has("drink"):return
+	var edge=Graph.beat(doc,"actions","drink",variant)
+	if edge.get("consumes",[])!=["beer_bottle"]:return
+	var clip=game.clip(leader.styles,"prop","beer_pint")
+	if not clip:return
+	doc=doc.duplicate(true)
+	edge=Graph.beat(doc,"actions","drink",variant)
+	edge.label="Drink pint"
+	edge.requires=["beer_pint"]
+	edge.consumes=["beer_pint"]
+	var glass=clip.props[0].duplicate(true)
+	for row in glass.keys:row[0]=roundi(row[0]*(edge.frames-1)/(clip.frames-1))
+	glass.keys[0][8]=0
+	glass.keys[-1][8]=0
+	edge.props[doc.roles[0]]=[glass]

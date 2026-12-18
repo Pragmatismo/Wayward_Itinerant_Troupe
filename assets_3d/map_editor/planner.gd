@@ -782,6 +782,14 @@ func refresh():
 				if options.size()>1:
 					var picker:=option(property_box,options,options.find(appearance[2]))
 					picker.item_selected.connect(func(i):Cat.set_state(f,options[i]);changed();refresh())
+			if f.model in ["bar_counter","bain_marie"]:
+				label(property_box,"Customer service",12)
+				var modes:=Plan.SERVICE_MODES
+				var service:=option(property_box,modes.values(),modes.keys().find(f.get("service_mode","")))
+				service.item_selected.connect(func(i):
+					if i==0:f.erase("service_mode")
+					else:f.service_mode=modes.keys()[i]
+					changed())
 			label(property_box,"Rotation (degrees)",12)
 			var angle:=SpinBox.new()
 			angle.min_value=-360

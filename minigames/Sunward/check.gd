@@ -617,6 +617,24 @@ func run(game):
 	if "--hotel-actions" in OS.get_cmdline_user_args():
 		await hotel_actions(first,second)
 		return
+	if "--service-demo" in OS.get_cmdline_user_args():
+		g.clock_rate=0
+		seed(714)
+		g.ui.show_page("service")
+		for model in g.orders.rules:
+			var rule=g.orders.rules[model]
+			var worker=g.behaviour.spawn(rule.workers)
+			g.ui.demo_order(model)
+			var buyer=g.chosen
+			print("Demo ",model," ",worker.here," → ",buyer.here)
+			expect(await wait_until(func():return worker.mind.history.any(func(line):return line.contains("Served ")),690),model+" handoff with ordinary spawn")
+			print(buyer.mind.history)
+		print("Demo failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
+	if "--service" in OS.get_cmdline_user_args():
+		await service_checks()
+		return
 	if "--roles" in OS.get_cmdline_user_args():
 		await role_checks()
 		return
@@ -959,4 +977,102 @@ func role_checks():
 	expect(g.travel("basement") and g.travel("hotel"),"travel")
 	expect(m.plan.is_empty() and not m.visit,"queues reset on map change")
 	print("Role failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func service_checks():
+	seed(120)
+	g.clock_rate=0
+	var b=g.behaviour
+	var board=g.orders
+	var bar=g.active_objects.filter(func(o):return o.f.model=="bar_counter" and o.f.variant=="Plain" and o.at.x>24)[0]
+	var hot=find("bain_marie")
+	expect(board.mode(bar)=="staffed" and board.mode(hot)=="optional" and board.mode(find("vending_drinks"))=="self","map defaults")
+	g.ui.show_page("service")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	expect(g.ui.panel.size.x<=400,"service panel")
+	var p=b.spawn("guest")
+	g.jump_to(Vector2(26,11.5),p)
+	var barkeep=b.spawn("staff/bartender","brian")
+	g.jump_to(Vector2(23.5,11.5),barkeep)
+	b.flag(p,"thirst")
+	p.mind.needs.thirst-=60.
+	b.decide(p)
+	expect(p.order,"bar selected for nearby thirst")
+	print("Order start ",p.mind.why," ",p.here," ",barkeep.here)
+	if p.order:
+		expect(not board.request(g.player,p.order.counter),"exclusive section")
+		expect(await wait_until(func():return p.stock().has("beer_pint"),640),"pint handed over")
+		print("Handoff ",p.mind.history," ",barkeep.mind.history)
+		expect(p.mind.needs.has("thirst") and not barkeep.stock().has("beer_pint"),"only customer receives pint")
+		expect(await wait_until(func():return not p.mind.needs.has("thirst"),780),"drink after handoff")
+		print("Consumption ",p.mind.history)
+		expect(not p.stock().has("beer_pint") and p.mind.drinks==1,"pint consumed once")
+	if p.job:p.job.finish()
+	if barkeep.job:barkeep.job.finish()
+	p.direct("Stay")
+	barkeep.direct("Stay")
+	g.jump_to(Vector2(5,13),p)
+	g.jump_to(Vector2(26,11.5))
+	if expect(g.use_object(g.player,bar),"player customer"):
+		await wait_until(func():return board.waiting(g.player.order) if g.player.order else false,100)
+		if g.player.order:
+			g.player.order.left=.1
+			await wait_until(func():return not g.player.order,12)
+		expect(not board.tickets and not g.player.stock().has("beer_pint"),"unserved timeout releases section")
+	board.set_mode("bar_counter","optional")
+	expect(g.use_object(g.player,bar) and g.player.job and g.player.job.purchase,"self when no active staff")
+	expect(await wait_until(func():return g.player.stock().has("beer_pint"),400),"self-service pint")
+	g.player.use()
+	expect(g.player.action and await wait_until(func():return not g.player.action,150) and not g.player.stock().has("beer_pint"),"player drinks pint")
+	board.set_mode("bar_counter","")
+	g.possess(barkeep)
+	g.jump_to(Vector2(23.5,11.5))
+	g.jump_to(Vector2(26,11.5),p)
+	p.direct("Explore")
+	b.flag(p,"thirst")
+	if expect(board.request(p,bar),"player serving"):
+		await wait_until(func():return p.order and board.waiting(p.order),100)
+		var offers=g.close_by().filter(func(o):return o[1]=="serve")
+		if expect(offers,"serve in E menu"):
+			g.ui.use_near(offers[0])
+			expect(await wait_until(func():return p.stock().has("beer_pint"),360),"manual serve")
+	p.direct("Stay")
+	g.jump_to(Vector2(8.7,12.3),p)
+	var waiter=b.spawn("staff/waiter")
+	g.jump_to(Vector2(11.1,12),waiter)
+	b.flag(p,"hunger")
+	p.direct("Explore")
+	if expect(board.request(p,hot) and p.order,"optional with staff"):
+		expect(await wait_until(func():return p.stock().has("plated_meal"),400),"hot meal handed over")
+		print("Hot meal ",p.mind.history," ",waiter.mind.history)
+		expect(waiter.mind.history.any(func(line):return line.contains("Served ")),"waiter served the customer")
+		expect(not waiter.stock().has("plated_meal") and p.mind.needs.has("hunger"),"must eat first")
+		expect(await wait_until(func():return not p.mind.needs.has("hunger"),800),"hot meal consumed")
+	if p.job:p.job.finish()
+	if waiter.job:waiter.job.finish()
+	waiter.direct("Stay")
+	p.direct("Stay")
+	g.jump_to(Vector2(26,11.5),p)
+	p.direct("Explore")
+	board.set_mode("bar_counter","optional")
+	if expect(board.request(p,bar),"optional with player behind bar"):
+		if expect(await wait_until(func():return p.order and board.waiting(p.order),100),"waiting before fallback"):
+			p.order.left=.15
+			expect(await wait_until(func():return p.job and p.job.purchase,20),"optional fallback to self-service")
+			if p.job:p.job.finish()
+	board.set_mode("bar_counter","staffed")
+	if expect(board.request(p,bar),"new ticket after cancellation"):
+		if expect(await wait_until(func():return p.order and board.waiting(p.order),100),"waiting for manual service"):
+			var ticket=p.order
+			expect(board.serve(g.player,ticket),"server claims")
+			board.cancel(ticket)
+			expect(not p.order and not g.player.job and not board.tickets,"cancel releases both")
+	p.direct("Stay")
+	g.ui.show_page("service")
+	g.ui.demo_order("bar_counter")
+	expect(board.tickets,"test order")
+	g.travel("basement")
+	expect(not board.tickets and g.people.all(func(a):return not a.order),"travel releases orders")
+	print("Service failures ",failed)
 	get_tree().quit(int(failed>0))

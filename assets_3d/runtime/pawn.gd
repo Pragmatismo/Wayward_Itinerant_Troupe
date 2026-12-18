@@ -36,6 +36,7 @@ var bare_meshes={}
 var game
 var identity
 var floor_id
+var order={}
 var mind={}
 var role=""
 var styles=[]
@@ -137,7 +138,7 @@ func take(id):
 	return false
 
 func use():
-	if job or action or swim.immersed(self) or game.world.terrain.zone(here)>0 or not held:return
+	if order or job or action or swim.immersed(self) or game.world.terrain.zone(here)>0 or not held:return
 	var clip=game.clip(styles,"prop",held.asset)
 	if not clip:
 		game.note("No action for this prop yet")
@@ -181,6 +182,9 @@ func animate(dt,speed):
 			hand.hide()
 			body.pose(action,clock)
 			return
+		if held.get("asset")=="beer_pint" and action.get("props",[]) and action.props[0].asset=="beer_pint":
+			remove_held()
+			if mind:game.behaviour.drank(self)
 		action={}
 		game.changed()
 		gait=""

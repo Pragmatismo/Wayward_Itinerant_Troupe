@@ -9,6 +9,7 @@ var world
 var map_id
 var memory={}
 var models={}
+var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
@@ -30,6 +31,7 @@ func start(folder,cfg):
 	add_child(cam)
 	add_child(path_lines)
 	behaviour.setup(self)
+	orders.setup(self)
 	travel(cfg.start)
 	if not world:return
 	reload_people()
@@ -171,6 +173,7 @@ func travel(id,lift:=false):
 	if not doc:
 		note("Invalid map · "+info.file)
 		return false
+	orders.reset()
 	for session in sessions.duplicate():session.finish()
 	if ui:ui.close()
 	placing=null
@@ -276,12 +279,12 @@ func possess(p):
 	var old=player
 	if old:
 		old.body.body_mesh.show()
-		if not old.job:old.halt()
+		if not old.job and not old.order:old.halt()
 	player=p
 	# The first-person camera samples the head even if the clock is paused.
 	player.present()
-	if p.job:p.job.automatic=false
-	if not p.job:p.halt()
+	if p.job and not p.job.ticket and not p.job.purchase:p.job.automatic=false
+	if not p.job and not p.order:p.halt()
 	chosen=old if old!=p and old and old.visible else null
 	free_at=p.position
 	if mode in [2,3]:yaw=p.rotation.y+PI
@@ -301,7 +304,12 @@ func graph_for(p,o):
 			graphs[key]=resolved
 	return graphs[key]
 
-func interact(p,o,point:="",auto:=false):
+func use_object(p,o):
+	if orders.rules.has(o.f.model):return orders.offer(p,o)
+	return interact(p,o)
+
+func interact(p,o,point:="",auto:=false,ticket={}):
+	if orders.tickets.has(o.f.id) and not is_same(orders.tickets[o.f.id],ticket):return false
 	if not available_for_activity(p):return false
 	var data=graph_for(p,o)
 	if not data:
@@ -348,6 +356,7 @@ func interact(p,o,point:="",auto:=false):
 	session.automatic=auto
 	add_child(session)
 	if not session.setup(self,o,data,point,cast,approach):return false
+	session.ticket=ticket
 	sessions.append(session)
 	changed()
 	return true
@@ -356,10 +365,10 @@ func available_ground(at):
 	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
 
 func can_join(p,at):
-	return not p.mind or (not p.moving() and not p.mind.visit and not p.mind.swimwear and not p.mind.meal and p.mind.zone.allows(at))
+	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.mind.swimwear and not p.mind.meal and not p.mind.drink and p.mind.zone.allows(at))
 
 func available_for_activity(p):
-	return not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
+	return not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
 func partner_for(p,auto):
 	var partner=null
@@ -422,6 +431,10 @@ func activity(p,id,key,auto:=false):
 
 func close_by():
 	var out=[]
+	if player.order:return [["Cancel order · "+player.order.rule.item,"cancel_order",player.order]]
+	for t in orders.tickets.values():
+		if orders.waiting(t) and orders.provider(player,t.rule):
+			out.append(["Serve "+t.buyer.identity.name+" · "+t.rule.item,"serve",t])
 	if player.swim.immersed(player):
 		out.append(["Splash and play","splash",null])
 		if player.swim.exit_lane(player):out.append(["Swim to the edge","shore",null])
@@ -442,7 +455,14 @@ func close_by():
 		if not data:continue
 		if near or data.slots.keys().any(func(point):
 			return player.position.distance_to(Session.anchor(o,data,point,data.roles[0]).origin)<2.65
-		):out.append([o.f.name,"object",o])
+		):
+			if orders.rules.has(o.f.model):
+				if orders.tickets.has(o.f.id):continue
+				if orders.provider(player,orders.rules[o.f.model]):
+					out.append(["Prepare directly · "+o.f.name,"prepare",o])
+				var verb="Order " if orders.wants_staff(player,o) else "Collect "
+				out.append([verb+orders.rules[o.f.model].item+" · "+o.f.name,"object",o])
+			else:out.append([o.f.name,"object",o])
 	for o in world.objects.values():
 		if o.prop and o.node.position.distance_to(player.position+Vector3.UP*.8)<1.85:
 			out.append(["Pick up "+o.f.name,"prop",o])
@@ -522,10 +542,11 @@ func _physics_process(dt):
 		world.tick(step_time)
 		planning_delay-=step_time
 		behaviour.elapsed+=step_time
+		orders.tick(step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
 			if p.mind:behaviour.update(p,step_time)
-			if p!=player and p.orders=="Explore" and not p.job and not p.action and not p.swim.phase:
+			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
 				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not p.mind.get("swimwear"):
 					planning_delay=.12
@@ -627,10 +648,11 @@ func click(request):
 		actor.job.finish()
 		actor.direct("Stay")
 	if actor.job or actor.action:return
+	if actor.order:orders.cancel(actor.order)
 	if obj.has_meta("item"):
 		var o=world.objects[obj.get_meta("item")]
 		if o in active_objects and graph_for(actor,o):
-			interact(actor,o)
+			use_object(actor,o)
 			return
 		if o.prop and actor==player and player.here.distance_to(o.at)<1.85:
 			pickup(o)
@@ -682,6 +704,7 @@ func _unhandled_input(e):
 				elif placing:placing=null
 				elif ui.page:ui.close()
 				elif player.job:player.job.cancel()
+				elif player.order:orders.cancel(player.order)
 				else:
 					player.halt()
 					player.action={}
@@ -758,6 +781,7 @@ func explore(p):
 		busy[s.obj.node]=busy.get(s.obj.node,0)+1 if s.doc.occupancy=="single" else INF
 	var can_pair=people.any(func(a):return a!=p and a!=player and a.floor_id==map_id and a.orders=="Explore" and available_for_activity(a))
 	for o in active_objects:
+		if orders.mode(o)!="self" or orders.tickets.has(o.f.id):continue
 		var data=graph_for(p,o)
 		if not data or busy.get(o.node,0)>=data.slots.size():continue
 		# The graph already resolves style and variant. Cache only static

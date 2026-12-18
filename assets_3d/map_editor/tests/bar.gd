@@ -88,11 +88,19 @@ func run():
 	app.import_picture(photo)
 	DirAccess.remove_absolute(photo)
 	check(b.photos.images.size()==1 and wall.inserts[-2].photo==key,"Repeated image stored once")
+	var station=b.doc.features.filter(func(f):return f.get("model")=="bar_counter")[0]
+	b.choose(station.id)
+	var controls=app.property_box.get_children().filter(func(c):return c is OptionButton and c.item_count==4 and c.get_item_text(0)=="Game default")
+	if not controls.is_empty():
+		controls[0].select(3)
+		controls[0].item_selected.emit(3)
+	check(station.get("service_mode")=="optional","Select optional counter staffing")
 	app.write_map(path)
 	app.start_doc(Plan.blank(),"")
 	app.load_map(path)
 	DirAccess.remove_absolute(path)
 	check(b.doc.features.size()==count and b.doc.features[0].inserts.size()==5,"Bar save and reload")
+	check(b.doc.features.any(func(f):return f.get("service_mode")=="optional"),"Counter mode persists")
 	app.open_preview()
 	await process_frame
 	check(app.preview.doors.size()==2,"Two usable doors")

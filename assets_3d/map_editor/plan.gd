@@ -150,6 +150,7 @@ static func valid(doc: Variant) -> bool:
 		if f.kind=="Floor": return false
 		for key in ["model","colour","access","transit","preferred"]:
 			if f.has(key) and not f[key] is String: return false
+		if f.has("service_mode") and not SERVICE_MODES.has(f.service_mode):return false
 		for key in ["rotation","elevation"]:
 			if f.has(key) and not number(f[key]): return false
 		if f.kind=="Wall":
@@ -275,6 +276,7 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 	return r
 
 # Comma-separated grants. A child role also matches its parent.
+const SERVICE_MODES={"":"Game default","self":"Self-service","staffed":"Staffed","optional":"Optional staff"}
 const REGION_FIELDS={"access":"Access · blank is public","transit":"Also pass through","preferred":"Preferred area for"}
 static func grants(value:String,groups:Array)->bool:
 	for token in value.to_lower().split(",",false):

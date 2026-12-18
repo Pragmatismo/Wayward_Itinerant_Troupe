@@ -8,6 +8,24 @@ godot --path minigames/Sunward
 
 Tested headlessly with Godot 4.8. This is a development project that reads the live maps, library, characters and animation files. It has no separate conversion step. The project does not write to your maps.
 
+## Try customer service
+
+Open **F2 → Customer service**. Press **+ Bartender**, then **Test order** under Bar counters. The test adds a thirsty guest near a free section and moves the camera there. Try **+ Waiter** and the second **Test order** for a hot meal. The panel shows the active requests and remaining waiting time. Click **Find** to see the customer.
+
+| Mode | Behaviour |
+|---|---|
+| Self-service | Customers collect their own items. Vending machines always work this way. |
+| Staffed | Bar default. Customers wait up to 35 simulation seconds for a worker to arrive. A missed order leaves the need active. NPCs try other sources for the next 45 seconds. |
+| Optional staff | Bain-marie default. Customers serve themselves immediately if nobody is on duty, or after 10 simulation seconds if a worker cannot reach them. |
+
+An animated handoff that has already started can finish after the deadline. Staff service gives a temporary +3 mood bonus. Missing a staffed order gives −3 instead. These effects last 90 simulation seconds. Each section handles one customer at a time. Multiple sections can accept orders together. Use the panel to override all counters of a type for this session, or select individual counters in the map editor for a permanent change. Changing the override cancels pending requests of that type.
+
+* **As a customer**, press **E** near the counter or click it to order. Press **U** to drink your pint, sit at a bar stool and choose **Drink pint**, or use **I → Eat** with the meal in hand. You can cancel while waiting with **Esc**. NPC customers look for a nearby seat and consume the item before clearing their need.
+* **As a worker**, take control of Brian, a bartender or a waiter. Press **E** and select **Serve** when a request arrives, or use the service panel. Your character walks over and performs the serving action. **Prepare directly** in the E menu uses the original animation for your own inventory.
+* **To experiment**, change the counter rules in `behaviour.json`. Each rule specifies the worker group, customer side, item, prop, need and default mode. The actions come from the services list. A bain-marie must be in Breakfast or Dinner state. Staff favour short movements between serving points and can still take breaks for their own needs.
+
+Run `godot --headless --fixed-fps 60 -- --check --service` for both roles, fallback, cancellation and travel. Use `--service-demo` in place of `--service` for the two sandbox demonstrations with normal spawns.
+
 ## Try a mixed crowd
 
 1. Open **F2 → Roles & needs**. Choose **Guest**, leave **Use role wardrobe** selected and press **+5**. Try **staff/cleaner** or **guest/greaser** next. Batch arrivals are spread over frames.
@@ -23,7 +41,7 @@ Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its p
 
 Mark access and preferred areas with the [map editor](../../assets_3d/map_editor/README.md). Until you do, untagged ground stays public and staff gravitate towards their role's anchor objects. Preferred regions supersede those anchors. Autonomous walking uses the region permissions on the navigation grid. Player movement remains unrestricted. The simulation uses short plans, straight-line distance estimates and an actual route check when reserving the next activity. A busy or unreachable target can be retried later. After 35 simulation seconds a need takes priority at the next decision.
 
-The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Drinks use the source action. A toilet visit reserves a fixture and requires arrival plus a short pause. Swimming changes the outfit during the trip and restores it after a drying pause. Staff duties and relationships can build on these decisions later.
+The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Quick drinks use the source action. Bar pints are consumed separately. A toilet visit reserves a fixture and requires arrival plus a short pause. Swimming changes the outfit during the trip and restores it after a drying pause. Staff duties and relationships can build on these decisions later.
 
 Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the planner, wardrobe, inspector, navigation and interactions.
 

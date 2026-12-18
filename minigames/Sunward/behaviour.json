@@ -6,6 +6,7 @@
     "staff/cleaner": {"label":"Cleaner", "outfits":["Housekeeping","Night shift"], "anchors":["washing_machine","laundry_hamper"], "favourites":["washing_machine","towel_trolley","washup_sink"]},
     "staff/gardener": {"label":"Gardener", "outfits":["Grounds crew"], "anchors":["flowerbed_square","garden_roses"], "favourites":["garden_bench","court_bench","picnic_table"]},
     "staff/bartender": {"label":"Bartender", "outfits":["Bar service"], "anchors":["bar_counter"], "favourites":["bar_counter","bar_optics","bar_stool"]},
+    "staff/waiter": {"label":"Waiter", "outfits":["Bar service"], "anchors":["bain_marie"], "favourites":["restaurant_chair","buffet_table"]},
     "staff/bellhop": {"label":"Bellhop", "outfits":["Bellhop"], "anchors":["lobby_desk","bellhop_trolley"], "favourites":["armchair_club","lobby_coffee"]}
   },
   "people": {
@@ -16,7 +17,12 @@
   "surnames":["Stone","Davies","Rose","Waters","Banks","Park","Moss","Dunn","Campbell","Baker","Silva","Clark","Brown","Miles","Chow","Khan"],
   "schedule":[["hunger",480,660],["hunger",1080,1200],["toilet",0,1440]],
   "exercise":{"treadmill":["walk","run","faster","slower"],"weight_bench":["press"],"dumbbell_rack":["curl","press"],"mini_trampoline":["bounce","star","tuck"],"yoga_mat":["stretch","squat","bend","balance"]},
+  "counters":{
+    "bar_counter":{"label":"Bar counters","mode":"staffed","workers":"staff/bartender","need":"thirst","item":"a pint","prop":"beer_pint","side":1},
+    "bain_marie":{"label":"Bain-maries","mode":"optional","workers":"staff/waiter","need":"hunger","item":"a hot meal","prop":"plated_meal","side":-1}
+  },
   "services":{
+    "bar_counter":{"thirst":["serve"]},
     "vending_snacks":{"hunger":["buy"]},
     "microwave":{"hunger":["load","retrieve"]},
     "bain_marie":{"hunger":["breakfast","dinner"]},
