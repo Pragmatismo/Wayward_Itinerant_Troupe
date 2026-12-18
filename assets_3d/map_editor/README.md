@@ -33,7 +33,7 @@ Choose **Ceilings** in top down or 3D edit. Pick plaster, acoustic tiles or timb
 
 Use **3D view → Walk** to see the ceiling. Other views hide it while keeping covered space evenly lit. Choose **Time of day** to scrub through the sky in 3D edit or preview. **Daylight** fixes the sky at noon and **Studio** gives everything neutral light. The map stores this preview mode. The slider is local to the editor session.
 
-The weather menu beside the lighting controls previews **Clear**, **Light rain**, **Steady rain** or **Heavy rain**. Use **Rendered models** to check the result. In Walk, look through a window at the rain. In Orbit, painted ceilings still keep the rooms dry. Uncovered pools and natural water show rain rings. The weather choice stays in the editor session and does not edit the map.
+The weather menu beside the lighting controls previews **Clear**, **Light rain**, **Steady rain**, **Heavy rain**, **Storm** or **Heavy storm**. Heavy rain and both storms have moving cloud cover. In a storm, untick **Flashes** to disable lightning while keeping the rain and clouds. Use **Rendered models** to check the result. In Walk, look through a window at the rain. In Orbit, painted ceilings still keep the rooms dry. Uncovered pools and natural water show rain rings. The weather choice stays in the editor session and does not edit the map.
 
 Older maps keep their existing preview mode and open without painted ceilings. Add coverage to the rooms you want to keep bright at night. The tiki bar and sitting shed already provide shelter under their built-in roofs.
 

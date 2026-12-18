@@ -471,8 +471,17 @@ func environment():
 	g.clock_rate=0.
 	g.set_view(3)
 	expect(g.world.daylight.roof.visible,"Ceiling visible in first person")
+	g.ui.weather_picker.item_selected.emit(4)
+	g.speed=8.
+	g._process(2.)
+	expect(g.world.daylight.flash==0. and g.world.daylight.next_flash>=8.,"Lightning ignores fast-forward")
+	g.ui.weather_picker.item_selected.emit(5)
+	g._process(g.world.daylight.next_flash+.1)
+	expect(g.world.daylight.flash>0. and g.minutes==1441.,"Storm runs with clock stopped")
+	g.ui.flash_toggle.button_pressed=false
 	g.travel("basement")
-	expect(g.world.daylight.weather==2 and g.world.daylight.rain_material.get_shader_parameter("first_person"),"Rain persists through travel")
+	expect(not g.world.daylight.flashes and g.world.daylight.flash==0.,"Remember disabled lightning")
+	expect(g.world.daylight.weather==5 and g.world.daylight.rain_material.get_shader_parameter("first_person"),"Rain persists through travel")
 	expect(g.world.daylight.roof.visible and g.world.daylight.hour<1 and g.minutes==1441.,"Keep time across travel")
 	for id in [1,2,4,5]:
 		g.set_view(id)

@@ -161,4 +161,4 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --environmen
 
 ### Weather
 
-The rain, sky shading and water rings are original procedural effects for reuse, modification and distribution in Wayward and forks. The ceiling and environment checks above cover weather controls and travel. Run the map editor's `tests/landscape.gd` for rain on pools and natural water.
+The rain, storm clouds, lightning, sky shading and water rings are original procedural effects for reuse, modification and distribution in Wayward and forks. The ceiling and environment checks above cover weather controls and travel. Run the map editor's `tests/landscape.gd` for rain on pools and natural water.

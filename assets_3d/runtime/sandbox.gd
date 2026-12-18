@@ -105,10 +105,18 @@ var clock_rate=1.
 var linked=true
 var studio=false
 var weather=0
+var flashes=true
 
 func set_weather(index):
-	world.daylight.set_weather(index)
+	world.daylight.set_weather(index,flashes)
 	weather=world.daylight.weather
+
+func set_flashes(on):
+	flashes=on
+	world.daylight.set_weather(weather,flashes)
+
+func _process(delta):
+	if weather>=3 and world:world.daylight.tick_weather(delta)
 
 func clock_text():
 	return "Day %d  ·  %s"%[floori(minutes/1440.)+1,world.daylight.clock_text(minutes)]
@@ -182,7 +190,7 @@ func travel(id,lift:=false):
 	lanes=preload("res://runtime/swimming.gd").lanes(world)
 	update_light()
 	world.daylight.set_first_person(mode==3)
-	world.daylight.set_weather(weather)
+	world.daylight.set_weather(weather,flashes)
 	cam.environment=world.env
 	cam.current=true
 	if lift:at=world.portals.get(config.lift,at)

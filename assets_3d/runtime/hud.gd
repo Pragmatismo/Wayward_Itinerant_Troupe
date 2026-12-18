@@ -12,6 +12,7 @@ var hint=Label.new()
 var title=Label.new()
 var scroll=ScrollContainer.new()
 var weather_picker
+var flash_toggle
 var time_slider
 var readout
 var last_job
@@ -234,6 +235,12 @@ func environment():
 	weather_picker.select(g.weather)
 	weather_picker.item_selected.connect(g.set_weather)
 	list.add_child(weather_picker)
+	flash_toggle=CheckButton.new()
+	flash_toggle.text="Lightning flashes in storms"
+	flash_toggle.focus_mode=Control.FOCUS_NONE
+	flash_toggle.button_pressed=g.flashes
+	flash_toggle.toggled.connect(g.set_flashes)
+	list.add_child(flash_toggle)
 	label("CLOCK RATE",MINT)
 	var rates=row()
 	for rate in [0,.5,1,2,4,8]:

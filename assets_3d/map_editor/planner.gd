@@ -49,6 +49,7 @@ var return_scroll:=0
 
 var lighting_controls:Array[OptionButton]=[]
 var weather_controls:Array[OptionButton]=[]
+var flash_controls:Array[CheckBox]=[]
 var hour_controls:=[]
 var hour_labels:=[]
 
@@ -109,6 +110,11 @@ func spacer(parent: Control):
 	var c := Control.new()
 	c.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	parent.add_child(c)
+
+func _process(delta:float):
+	if board.preview_weather<3:return
+	var view=preview if is_instance_valid(preview) else edit_view.scene
+	if is_instance_valid(view):view.daylight.tick_weather(delta)
 
 func _ready():
 	get_window().min_size=Vector2i(900,590)
@@ -363,6 +369,15 @@ func add_lighting_control(row:Control):
 	var weather:=option(row,preload("res://daylight.gd").WEATHER,board.preview_weather)
 	weather.tooltip_text="Preview weather · Does not change the map or sandbox"
 	weather_controls.append(weather)
+	var flashes:=CheckBox.new()
+	flashes.text="Flashes"
+	flashes.tooltip_text="Lightning flashes during storms"
+	flashes.focus_mode=Control.FOCUS_NONE
+	row.add_child(flashes)
+	flash_controls.append(flashes)
+	flashes.toggled.connect(func(on):
+		board.preview_flashes=on
+		sync_lighting())
 	weather.item_selected.connect(func(i):
 		board.preview_weather=i
 		sync_lighting())
@@ -378,6 +393,9 @@ func sync_lighting():
 	var preset:String=board.doc.get("lighting","Daylight")
 	for control in lighting_controls:control.select(Plan.LIGHTING.find(preset))
 	for choice in weather_controls:choice.select(board.preview_weather)
+	for flashes in flash_controls:
+		flashes.visible=board.preview_weather>=preload("res://daylight.gd").STORM
+		flashes.set_pressed_no_signal(board.preview_flashes)
 	for slider in hour_controls:
 		slider.visible=preset=="Time of day"
 		slider.set_value_no_signal(board.preview_hour*60.)
@@ -386,7 +404,7 @@ func sync_lighting():
 		caption.text=preload("res://daylight.gd").clock_text(board.preview_hour*60.+.00001)
 	for view in [preview,edit_view.scene]:
 		if is_instance_valid(view):
-			view.daylight.set_weather(board.preview_weather)
+			view.daylight.set_weather(board.preview_weather,board.preview_flashes)
 			view.daylight.set_time(board.preview_hour,preset)
 
 func update_view_mode():
