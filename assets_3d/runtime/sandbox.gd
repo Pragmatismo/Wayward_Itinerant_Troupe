@@ -9,6 +9,7 @@ var world
 var map_id
 var memory={}
 var models={}
+var behaviour=preload("res://runtime/behaviour.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
 var graphs={}
@@ -28,6 +29,7 @@ func start(folder,cfg):
 	Graph.scan()
 	add_child(cam)
 	add_child(path_lines)
+	behaviour.setup(self)
 	travel(cfg.start)
 	if not world:return
 	reload_people()
@@ -118,7 +120,8 @@ func set_flashes(on):
 	world.daylight.set_weather(weather,flashes)
 
 func _process(delta):
-	if outfits.pending:outfits.tick()
+	if behaviour.queue:behaviour.spawn.callv(behaviour.queue.pop_front())
+	elif outfits.pending:outfits.tick()
 	if weather>=3 and world:world.daylight.tick_weather(delta)
 
 func clock_text():
@@ -221,6 +224,7 @@ func travel(id,lift:=false):
 		p.visible=p.floor_id==id
 		p.collision_layer=2 if p.visible else 0
 	chosen=null
+	behaviour.floor_changed()
 	free_at=spawn_point
 	changed()
 	return true
@@ -261,7 +265,7 @@ func spawn_actor(person,at):
 		p.queue_free()
 		return
 	people.append(p)
-	if outfits.enabled:outfits.dress(p)
+	if outfits.enabled and not person.get("role_spawn",false):outfits.dress(p)
 	if crowd:p.direct("Explore")
 	chosen=p
 	changed()
@@ -320,7 +324,7 @@ func interact(p,o,point:="",auto:=false):
 	var approach=PackedVector2Array()
 	if data.get("seat_entry",false):
 		for candidate in available:
-			approach=Session.seat_path(world.routes,p.here,o,data,candidate)
+			approach=Session.seat_path(world.routes,p.here,o,data,candidate,p.district())
 			if approach:
 				point=candidate
 				break
@@ -330,7 +334,7 @@ func interact(p,o,point:="",auto:=false):
 	var cast=[p]
 	if data.roles.size()>1:
 		var extras=local_cast().filter(func(a):return a!=p and available_for_activity(a))
-		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore")
+		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore" and can_join(a,o.at))
 		extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
 		if not auto and chosen in extras:
 			extras.erase(chosen)
@@ -348,6 +352,12 @@ func interact(p,o,point:="",auto:=false):
 	changed()
 	return true
 
+func available_ground(at):
+	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
+
+func can_join(p,at):
+	return not p.mind or (not p.moving() and not p.mind.visit and not p.mind.swimwear and not p.mind.meal and p.mind.zone.allows(at))
+
 func available_for_activity(p):
 	return not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
@@ -355,7 +365,7 @@ func partner_for(p,auto):
 	var partner=null
 	for a in local_cast():
 		if a==p or not available_for_activity(a):continue
-		if auto and (a==player or a.orders!="Explore" or a.cooldown>0):continue
+		if auto and (a==player or a.orders!="Explore" or a.cooldown>0 or not can_join(a,p.here)):continue
 		if not auto and a==chosen:return a
 		var distance=p.here.distance_to(a.here)
 		if distance<10 and (not partner or distance<p.here.distance_to(partner.here)):partner=a
@@ -511,13 +521,16 @@ func _physics_process(dt):
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
 		planning_delay-=step_time
+		behaviour.elapsed+=step_time
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
+			if p.mind:behaviour.update(p,step_time)
 			if p!=player and p.orders=="Explore" and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
-				if planning_delay<=0 and p.cooldown<=0 and not p.moving():
+				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not p.mind.get("swimwear"):
 					planning_delay=.12
-					explore(p)
+					if p.mind:behaviour.decide(p)
+					else:explore(p)
 			var steer=p==player and mode in [1,2,3]
 			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
@@ -604,6 +617,7 @@ func click(request):
 	if not request.right and obj in people:
 		chosen=obj
 		if request.twice:possess(obj)
+		elif obj.mind:ui.show_page("roles")
 		else:note(obj.identity.name+" selected · T to control · right-click to send")
 		changed()
 		return

@@ -29,6 +29,8 @@ var requested=""
 var automatic=false
 var repeat_left=0.
 var pause=0.
+var sequence=[]
+var scripted=false
 var decisions=0
 var animate_fixture=false
 var leader
@@ -39,18 +41,18 @@ static func anchor(o,data,s,role):
 
 # A dining chair may be tucked against a counter. Try its other side
 # before marking the seat unreachable. Never extend ordinary walk range.
-static func seat_path(routes,start,item,data,point):
+static func seat_path(routes,start,item,data,point,zone=null):
 	var role=data.roles[0]
 	var tr=anchor(item,data,point,role)
 	var goal=Vector2(tr.origin.x,tr.origin.z)
-	var path=routes.route(start,goal,.85)
+	var path=routes.route(start,goal,.85,zone)
 	if path:return path
 	var seat=Graph.beat(data,"nodes","seated",item.f.variant)
 	var root=seat.roles.get(role,{}).get("root",[])
 	if not root or root[0].size()!=7:return path
 	root=root[0]
 	var center=tr*Vector3(root[4],0,root[6])
-	return routes.route(start,Vector2(center.x,center.z),.9)
+	return routes.route(start,Vector2(center.x,center.z),.9,zone)
 
 func setup(runtime,item,data,point,cast,approach):
 	game=runtime
@@ -81,6 +83,9 @@ func setup(runtime,item,data,point,cast,approach):
 		var tr=anchor(obj,doc,slot,role)
 		var goal=Vector2(tr.origin.x,tr.origin.z)
 		if doc.get("grounded",false):tr.origin.y=game.world.ground(goal).y
+		if automatic and pawn.district() and not pawn.district().allows(goal):
+			finish()
+			return false
 		if requested and pawn==leader:
 			pawn.halt()
 		elif approach:
@@ -274,6 +279,7 @@ func tick(dt):
 			for id in beat.get("gives",[]):
 				if not automatic or not leader.stock().has(id):leader.receive(id)
 			if beat.has("result"):game.world.change(obj,beat.result)
+			if not leaving and leader.mind:game.behaviour.completed(leader,self,key)
 			begin("nodes",beat.to)
 			if requested and key==doc.start:
 				finish()
@@ -305,6 +311,10 @@ func finish():
 	queue_free()
 
 func decide():
+	if scripted:
+		pause=.4
+		if sequence.is_empty() or not choose(sequence.pop_front()):cancel()
+		return
 	pause=randf_range(1.,4.)
 	var opts=options()
 	var ids=opts.keys().filter(func(id):return not opts[id][1])

@@ -27,6 +27,8 @@ var moving:Dictionary={}
 var move_offset:=Vector2.ZERO
 var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
+var access_preview:=LineEdit.new()
+var access_key:=Label.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
 var surfaces:=preload("res://surface_browser.gd").new()
@@ -207,6 +209,14 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
+	side.add_child(access_preview)
+	side.add_child(access_key)
+	access_preview.placeholder_text="Preview groups, e.g. guest"
+	access_preview.clear_button_enabled=true
+	access_preview.tooltip_text="Top-down preview. Enter a role and optional extra groups, separated by commas."
+	access_key.text="Red · blocked     Gold · transit only\nTeal · allowed     Green · preferred"
+	access_key.add_theme_font_size_override("font_size",12)
+	access_preview.text_changed.connect(func(_value):preview_groups())
 	side.add_child(roof_panel)
 	ceiling_controls()
 	side.add_child(land_panel)
@@ -494,6 +504,12 @@ func start_move():
 			board.preview_object(raw)
 	notice("Move object · Click to place or right-click to cancel.")
 
+func preview_groups():
+	access_preview.visible=tab=="Region"
+	access_key.visible=access_preview.visible and access_preview.text.strip_edges()!=""
+	board.access_preview=Array(access_preview.text.split(",",false)) if access_key.visible else []
+	board.queue_redraw()
+
 func set_tool(value: String):
 	board.cancel()
 	previous_tab=""
@@ -588,6 +604,7 @@ func update_palette(returning:=false):
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
 	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings"]
+	preview_groups()
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if surfaces.visible:
@@ -738,6 +755,16 @@ func refresh():
 		label(property_box,"Area   %.2f m²"%Plan.area(pts))
 	if f.kind=="Pool":pool_controls(f)
 	if f.kind=="Region":
+		label(property_box,"NPC groups · comma separated",13)
+		for key in Plan.REGION_FIELDS:
+			label(property_box,Plan.REGION_FIELDS[key],12)
+			var field:=LineEdit.new()
+			field.text=f.get(key,"")
+			field.placeholder_text="staff, guest/greaser, @brian"
+			field.tooltip_text="Matches roles, their subtypes, extra groups and named individuals. Use * for everyone."
+			property_box.add_child(field)
+			field.focus_exited.connect(commit_field.bind(f,key,field))
+			field.text_submitted.connect(func(_text):board.grab_focus())
 		var picker:=ColorPickerButton.new()
 		picker.color=Color(f.get("colour",Plan.REGION_PALETTE[0]))
 		picker.edit_alpha=false
@@ -1044,8 +1071,8 @@ func commit_field(f: Dictionary,key: String,input: LineEdit):
 		if key!="elevation" and value<=0:return
 		input.text=String.num(value,3)
 	if key=="name" and value=="": value=f.kind
-	if f[key]==value: return
-	var original=f[key]
+	if f.get(key,"")==value: return
+	var original=f.get(key,"")
 	f[key]=value
 	if f.kind=="Wall" and key in ["width","height"]:
 		var reason:=Walls.layout_conflict(board.doc.features,[f.id])

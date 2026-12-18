@@ -1,0 +1,10 @@
+{
+  "Marina": {"base":{"tops":"tee_stripe","bottoms":"shorts_plain"},"outer":{"head":["straw",0]}},
+  "Poolside": {"base":{"full":"swimsuit_panel"}},
+  "Night shift": {"base":{"tops":"tee_plain","bottoms":"yoga_plain"},"outer":{"feet":["boots",0]}},
+  "Housekeeping": {"base":{"tops":"tee_stripe","bottoms":"yoga_plain","feet":"socks_plain"},"outer":{"feet":["boots",1]}},
+  "Grounds crew": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["cap",0],"feet":["wellies",0]}},
+  "Bar service": {"base":{"tops":"tee_plain","bottoms":"yoga_plain"},"extras":{"wrist_L":"leather_watch"}},
+  "Boardwalk": {"base":{"tops":"tee_ringer","bottoms":"shorts_plain"},"outer":{"body":["denim",0]}},
+  "Bellhop": {"base":{"tops":"tee_ringer","bottoms":"yoga_plain"},"outer":{"head":["cap",1],"feet":["boots",0]}}
+}

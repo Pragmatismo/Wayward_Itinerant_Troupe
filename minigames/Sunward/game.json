@@ -1,5 +1,6 @@
 {
   "title":"SUNWARD",
+  "behaviour":"behaviour.json",
   "use_collection":true,
   "start":"hotel",
   "maps":{

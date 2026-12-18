@@ -127,13 +127,14 @@ func nearest(p,radius:=2.0):
 		if best!=INVALID and i*i>d*N*N:break
 	return best
 
-func route(a,b,radius:=1.25)->PackedVector2Array:
+func route(a,b,radius:=1.25,zone=null)->PackedVector2Array:
 	var start=nearest(a)
 	var end=nearest(b,radius)
 	if start==INVALID or end==INVALID:return []
 	# Tight furniture can leave an isolated cell at the exact slot.
 	# Accept a reachable neighbour only within the requested tolerance.
-	var points=grid.get_point_path(start,end,true)
+	var points=zone.path(self,start,end) if zone and zone.forbidden else grid.get_point_path(start,end,true)
+	if zone and points and not zone.allows(points[-1]):return []
 	if points.is_empty() or points[-1].distance_to(b)>radius:return []
 	return points
 

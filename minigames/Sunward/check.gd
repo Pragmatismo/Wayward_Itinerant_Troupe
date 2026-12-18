@@ -617,6 +617,9 @@ func run(game):
 	if "--hotel-actions" in OS.get_cmdline_user_args():
 		await hotel_actions(first,second)
 		return
+	if "--roles" in OS.get_cmdline_user_args():
+		await role_checks()
+		return
 	if "--outfits" in OS.get_cmdline_user_args():
 		await outfit_checks()
 		return
@@ -854,4 +857,106 @@ func outfit_checks():
 		expect(not p.outfit.is_empty() and p.layers.size()<=9,"No orphan selections")
 	mix.clear(g)
 	print("Outfit failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func role_checks():
+	seed(177)
+	var b=g.behaviour
+	g.clock_rate=0
+	g.avoidance=false
+	# Isolate a corridor so the access test is independent of furniture edits.
+	var routes=g.world.routes.get_script().new()
+	var doc=g.World.Plan.blank()
+	for i in 5:doc.floor_tiles[str(i)+",0"]="grass"
+	var f=g.World.Plan.feature("Region",PackedVector2Array([Vector2(2,0),Vector2(3,0),Vector2(3,1),Vector2(2,1)]))
+	f.access="staff, @brian"
+	f.transit="guest/greaser"
+	f.preferred="staff/bartender"
+	doc.features.append(f)
+	routes.build(doc,[])
+	var blocked=b.Districts.new()
+	blocked.build({"plan":doc},["guest"],{})
+	var transit=b.Districts.new()
+	transit.build({"plan":doc},["guest/greaser"],{})
+	var a=Vector2(.5,.5)
+	var z=Vector2(4.5,.5)
+	expect(not routes.route(a,z,.3,blocked),"private region blocks transit")
+	expect(routes.route(a,z,.3,transit) and not routes.route(a,Vector2(2.5,.5),.3,transit),"transit cannot stop")
+	expect(routes.route(a,z,.3),"ordinary routes restored")
+	var spec=b.profile("guest/greaser")
+	expect(spec.style=="greaser" and spec.meals and spec.clothes=="relaxing","role inheritance")
+	for key in g.outfits.book.presets:expect(g.outfits.named(key),key+" resolves")
+	var p=b.spawn("guest/greaser")
+	if not expect(p and p.outfit and p.styles==["greaser"],"spawn dressed guest"):
+		get_tree().quit(1)
+		return
+	var m=p.mind
+	g.ui.show_page("roles")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	expect(g.ui.report.text.contains(p.identity.name) and g.ui.panel.size.x<=400,"inspector")
+	g.ui.close()
+	g.seek(1201)
+	b.calendar(p)
+	expect(m.needs.has("hunger"),"meal window")
+	m.needs.clear()
+	b.calendar(p)
+	expect(m.needs.is_empty(),"no duplicate schedule")
+	g.jump_to(Vector2(6,13),p)
+	b.flag(p,"hunger")
+	m.needs.hunger-=60
+	b.decide(p)
+	if expect(p.job!=null,"food route"):
+		p.job.finish()
+		expect(m.needs.has("hunger") and not m.meal,"cancel preserves hunger")
+	p.cooldown=0.
+	expect(await wait_until(func():return not m.needs.has("hunger"),1600),"eating "+str(m.history))
+	print("Meal ",m.history)
+	if p.job:p.job.finish()
+	g.jump_to(Vector2(4,13),p)
+	m.drinks=2
+	b.flag(p,"thirst")
+	p.cooldown=0.
+	expect(await wait_until(func():return not m.needs.has("thirst"),900),"drink")
+	expect(m.needs.has("toilet") and m.drinks==0,"third drink")
+	if p.job:p.job.finish()
+	g.jump_to(Vector2(14,6),p)
+	p.cooldown=0.
+	expect(await wait_until(func():return not m.needs.has("toilet"),1300),"toilet")
+	print("Needs ",m.history)
+	if p.job:p.job.finish()
+	m.plan.clear()
+	var lane=g.lanes[0]
+	g.jump_to(lane.deck,p)
+	m.plan.append({"kind":"swim","at":lane.deck,"lane":lane,"label":"Pool"})
+	var original=p.outfit
+	b.decide(p)
+	expect(m.swimwear and p.outfit!=original,"changed into swimwear")
+	expect(await wait_until(func():return not m.swimwear,1600) and p.outfit==original,"dry and restore")
+	var gym=find("treadmill")
+	var workout=g.graph_for(p,gym)
+	var start=g.Session.anchor(gym,workout,workout.slots.keys()[0],workout.roles[0]).origin
+	g.jump_to(Vector2(start.x,start.z),p)
+	if expect(g.interact(p,gym,"",true),"gym entry"):
+		p.job.scripted=true
+		p.job.sequence=["step_on","walk","stop_walk","step_off"]
+		expect(await wait_until(func():return m.needs.has("thirst"),480),"workout triggers thirst")
+		if p.job:p.job.finish()
+	p.direct("Stay")
+	var brian=b.spawn("staff/bartender","brian")
+	expect(brian and brian.identity.name=="Brian" and brian.mind.zone.likes(brian.here),"Brian starts at bar")
+	expect(not b.spawn("staff/bartender","brian"),"story cast unique")
+	var jo=b.spawn("staff/cleaner","jo")
+	expect(jo and jo.outfit,"Jo")
+	g.avoidance=true
+	b.enqueue("guest",3)
+	await wait_until(func():return b.queue.is_empty(),40)
+	expect(g.people.size()==8,"batch")
+	b.assign(g.people[1],"staff/gardener")
+	expect(g.people[1].mind.look=="Grounds crew","existing actor assignment")
+	g.ui.show_page("roles")
+	for i in 260:await get_tree().physics_frame
+	expect(g.travel("basement") and g.travel("hotel"),"travel")
+	expect(m.plan.is_empty() and not m.visit,"queues reset on map change")
+	print("Role failures ",failed)
 	get_tree().quit(int(failed>0))

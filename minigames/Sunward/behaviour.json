@@ -1,0 +1,30 @@
+{
+  "roles": {
+    "guest": {"label":"Guest", "clothes":"relaxing", "leisure":"holiday", "style":"default", "meals":true},
+    "guest/greaser": {"label":"Greaser", "style":"greaser", "outfits":["Boardwalk"], "favourites":["jukebox","arcade_jim","pool_table_large"]},
+    "staff": {"label":"Staff", "clothes":"working", "leisure":"shift", "meals":true, "outfits":["Night shift"]},
+    "staff/cleaner": {"label":"Cleaner", "outfits":["Housekeeping","Night shift"], "anchors":["washing_machine","laundry_hamper"], "favourites":["washing_machine","towel_trolley","washup_sink"]},
+    "staff/gardener": {"label":"Gardener", "outfits":["Grounds crew"], "anchors":["flowerbed_square","garden_roses"], "favourites":["garden_bench","court_bench","picnic_table"]},
+    "staff/bartender": {"label":"Bartender", "outfits":["Bar service"], "anchors":["bar_counter"], "favourites":["bar_counter","bar_optics","bar_stool"]},
+    "staff/bellhop": {"label":"Bellhop", "outfits":["Bellhop"], "anchors":["lobby_desk","bellhop_trolley"], "favourites":["armchair_club","lobby_coffee"]}
+  },
+  "people": {
+    "brian":{"role":"staff/bartender","name":"Brian","body":"Basil","outfits":["Bar service"],"energy":0.75,"groups":["room_12"],"dialogue":"What can I get you?"},
+    "jo":{"role":"staff/cleaner","name":"Jo","body":"Cora","outfits":["Housekeeping"],"energy":0.42,"groups":["room_12"],"dialogue":"Has anyone seen my trolley?"}
+  },
+  "names":["Alex","Andrea","Sam","Ashley","Jamie","Frankie","Pat","Charlie","Morgan","Robin","Joey","Chris","Sasha","Taylor","Kim","Lee","Jess","Toni","Drew","Val","Lou","Rory","Billy","Casey","Leslie","Terry","Ray","Kit","Ali","Ari","Stevie","Mel"],
+  "surnames":["Stone","Davies","Rose","Waters","Banks","Park","Moss","Dunn","Campbell","Baker","Silva","Clark","Brown","Miles","Chow","Khan"],
+  "schedule":[["hunger",480,660],["hunger",1080,1200],["toilet",0,1440]],
+  "exercise":{"treadmill":["walk","run","faster","slower"],"weight_bench":["press"],"dumbbell_rack":["curl","press"],"mini_trampoline":["bounce","star","tuck"],"yoga_mat":["stretch","squat","bend","balance"]},
+  "services":{
+    "vending_snacks":{"hunger":["buy"]},
+    "microwave":{"hunger":["load","retrieve"]},
+    "bain_marie":{"hunger":["breakfast","dinner"]},
+    "buffet_table":{"hunger":["pastry","bread","cake","cereal"],"thirst":["pour"]},
+    "vending_drinks":{"thirst":["buy"]},
+    "small_fridge":{"thirst":["take"]},
+    "water_cooler":{"thirst":["fill"]},
+    "coffee_machine":{"thirst":["brew"]},
+    "toilet":{"toilet":[]}
+  }
+}

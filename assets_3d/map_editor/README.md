@@ -154,3 +154,17 @@ Search **#spa** for furniture, **#medical** for treatment equipment and **#dance
 ### Butterfly garden
 
 Search for `#butterfly` in the object library to see the whole set. The sitting sheds have built-in benches with two seating positions. Furnish the open pergolas with separate tables, chairs or benches. Placement ignores the roof so you can place furniture below it or set a drink on the tiki bar. Leave the rear right entrance clear for the bartender when facing the counter from the guest side. The decorative butterflies are static. The privacy bushes come in round and long forms with optional blossoms.
+
+## Region access for NPCs
+
+Select a region and enter comma-separated group names in Properties. All fields are optional. Region names and colours can be changed independently of access.
+
+| Field | Example | Meaning |
+|---|---|---|
+| Access | staff, @brian | Members can stop and use objects here. Blank lets everyone in. |
+| Also pass through | guest | These extra groups can cross the region on a route. They cannot choose it as a destination. |
+| Preferred area for | staff/bartender | Encourage bar staff to spend time here when they have access. |
+
+Groups match without regard to case. **staff** includes **staff/cleaner** and **staff/bartender**. Use **@brian, @jo** or a shared group such as **room_12** for a private bedroom. An asterisk matches everyone. In overlapping regions an NPC must have permission from each region. Include room occupants in any enclosing restricted area.
+
+On the Region tab, type a role into **Preview groups** to colour the top-down polygons. Include any additional memberships when previewing a named person, e.g. **staff/bartender, @brian, room_12**. The preview colours each polygon individually. Clear the field to restore normal colours. Run `godot --headless --script res://tests/regions.gd` to check editing, undo and permissions.
