@@ -135,3 +135,7 @@ Run `python3 assets_3d/source/generators/arcade_floor.py` with Pillow and DejaVu
 Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --arcade` and `godot --headless --path assets_3d/character_editor --script res://tests/library_actions.gd`. These are original Wayward designs and motions for reuse, modification and redistribution in Wayward and its forks.
 
 The Sunward Stores fixtures and sign artwork are original procedural assets for reuse and modification in Wayward and forks. Run `python3 assets_3d/source/generators/sunward_stores.py` with Pillow and DejaVu Sans Condensed Bold installed, then `python3 assets_3d/tools/build.py --sync`. Check with `godot --headless --path assets_3d/map_editor --script res://tests/store.gd` and repeat with `res://tests/placement.gd`.
+
+### Resort planting and fixtures
+
+The new trees, shrubs, wildflowers, courtyard fountain and wooden office shelves are original procedural designs for Wayward. They may be reused, modified and redistributed in the library and its forks. From the repository root with Pillow installed, run `python3 assets_3d/source/generators/resort_garden.py` and `python3 assets_3d/source/generators/resort_fixtures.py` to rebuild the kits and embedded thumbnails. Keep existing variant names stable for saved maps. The fountain streams are decorative mesh segments. The Off state leaves water in the bowls.

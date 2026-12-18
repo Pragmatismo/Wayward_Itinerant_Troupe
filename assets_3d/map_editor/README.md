@@ -64,7 +64,7 @@ Each new object has a stable model ID. Version 3 placements may also store a var
 
 Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. Legacy GLB assets still load through the same catalogue.
 
-The category menu includes descendants. Use the adjacent grid/list and S/M/L controls to browse thumbnails. Wall-mounted items appear in All placements and the Wall Items shortcut. Choosing one arms wall placement.
+The category menu includes descendants. The adjacent button starts in small list view. Click to cycle through small, medium and large grids, then back to small grid. Right-click for the list. Grids show all matching variants directly. Only the list has collapsible groups. Wall-mounted items appear in All placements and the Wall Items shortcut. Choosing one arms wall placement.
 
 ### Boiler room
 
@@ -111,7 +111,7 @@ Search for **Picture frame** under **Object library**. Choose a frame and print,
 
 - Choose **Wooden bar table → Rectangle for six** for three chairs down each long side. The **Picnic table with benches** has two finishes and three parasol states, **None**, **Up** and **Down**.
 - Choose the floor tiles marked **Patio** to paint staggered brick, sandstone or turquoise-inlay paving. In **Wall → Build**, choose **Picket fence · low** and select ivory or cedar. The 80 cm fence follows the drawn line, including diagonal runs.
-- **Resort tree** and **Flowering bush** each have five choices. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
+- **Resort tree** has 11 choices and **Flowering bush** has 10. **Wild flowers** adds five unpotted clusters. **Courtyard water fountain** has a 2 m diameter and static Running and Off states. **Wooden office shelves** in furniture/storage can be Cluttered or Empty. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
 - Search **#golf** for the hire booth, sign, five hole layouts, putter and balls. Each lane is 6 m long and 1.9 m wide, with a 3.08 m overall width for the dogleg. Leave access around the edges. The striped flag identifies the far end. These models are scenic pieces. Gameplay, scoring and ball movement belong to the game.
 
 ### Landscaping
