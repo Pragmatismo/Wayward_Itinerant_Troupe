@@ -29,6 +29,7 @@ var selected := "hips"
 var yaw := .52
 var pitch := .08
 var distance := 3.4
+var min_distance := .45
 var target := Vector3(0,.91,0)
 
 func _ready() -> void:
@@ -264,7 +265,7 @@ func _gui_input(event: InputEvent) -> void:
 		get_viewport().gui_release_focus()
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
-			MOUSE_BUTTON_WHEEL_UP: distance = maxf(.45,distance*.9)
+			MOUSE_BUTTON_WHEEL_UP: distance = maxf(min_distance,distance*.9)
 			MOUSE_BUTTON_WHEEL_DOWN: distance = minf(26,distance/.9)
 			MOUSE_BUTTON_LEFT:
 				if overlay.visible and rig:

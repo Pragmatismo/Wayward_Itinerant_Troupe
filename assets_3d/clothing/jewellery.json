@@ -1,0 +1,21 @@
+[
+  {"slot": "ears", "id": "studs", "name": "Pearl studs", "metal": "efbc51", "accent": "fff1dc", "style": -0.4, "smartness": 0.78, "condition": 0.95, "colour": 0.55, "frequency": 0.86, "polish": 0.76, "size": 1.0},
+  {"slot": "ears", "id": "small_hoops", "name": "Silver hoops", "metal": "d4dfeb", "accent": "99bfd1", "style": -0.15, "smartness": 0.55, "condition": 0.84, "colour": 0.5, "frequency": 0.85, "polish": 0.76, "size": 1.0},
+  {"slot": "ears", "id": "large_hoops", "name": "Big gold hoops", "metal": "efbc51", "accent": "ffdf8a", "style": -0.78, "smartness": 0.53, "condition": 0.9, "colour": 0.88, "frequency": 0.5, "polish": 0.76, "size": 1.0},
+  {"slot": "ears", "id": "drops", "name": "Lagoon drops", "metal": "efbc51", "accent": "13bec3", "style": -0.9, "smartness": 0.9, "condition": 0.98, "colour": 0.95, "frequency": 0.42, "polish": 0.76, "size": 1.0},
+  {"slot": "high", "id": "choker", "name": "Velvet choker", "metal": "302339", "accent": "d54464", "style": -0.66, "smartness": 0.73, "condition": 0.92, "colour": 0.9, "frequency": 0.38, "polish": 0.34, "size": 1.0},
+  {"slot": "high", "id": "fine_chain", "name": "Fine chain", "metal": "d4dfeb", "accent": "95cbea", "style": 0, "smartness": 0.64, "condition": 0.85, "colour": 0.6, "frequency": 0.95, "polish": 0.76, "size": 1.0},
+  {"slot": "low", "id": "pendant", "name": "Sun pendant", "metal": "efbc51", "accent": "ce552e", "style": -0.22, "smartness": 0.63, "condition": 0.87, "colour": 0.93, "frequency": 0.82, "polish": 0.76, "size": 1.0},
+  {"slot": "low", "id": "pearls", "name": "Pearl strand", "metal": "efbc51", "accent": "fff1dc", "style": -0.83, "smartness": 0.95, "condition": 0.96, "colour": 0.46, "frequency": 0.5, "polish": 0.76, "size": 1.0},
+  {"slot": "low", "id": "curb_chain", "name": "Heavy chain", "metal": "efbc51", "accent": "ffe199", "style": 0.5, "smartness": 0.49, "condition": 0.91, "colour": 0.86, "frequency": 0.55, "polish": 0.76, "size": 1.0},
+  {"slot": "wrist", "id": "sport_watch", "name": "Digital watch", "metal": "28344e", "accent": "5fe2cd", "style": 0.18, "smartness": 0.25, "condition": 0.85, "colour": 0.85, "frequency": 0.8, "polish": 0.27, "size": 1.0},
+  {"slot": "wrist", "id": "leather_watch", "name": "Leather watch", "metal": "713e2c", "accent": "efbc51", "style": 0.28, "smartness": 0.8, "condition": 0.84, "colour": 0.8, "frequency": 0.86, "polish": 0.53, "size": 1.0},
+  {"slot": "wrist", "id": "metal_watch", "name": "Steel watch", "metal": "d4dfeb", "accent": "274a72", "style": 0.32, "smartness": 0.89, "condition": 0.99, "colour": 0.83, "frequency": 0.73, "polish": 0.76, "size": 1.0},
+  {"slot": "wrist", "id": "bangle", "name": "Bronze bangle", "metal": "c37b4e", "accent": "ffe298", "style": -0.4, "smartness": 0.63, "condition": 0.82, "colour": 0.8, "frequency": 0.72, "polish": 0.76, "size": 1.0},
+  {"slot": "wrist", "id": "beads", "name": "Turquoise beads", "metal": "24aeae", "accent": "efbc51", "style": -0.17, "smartness": 0.33, "condition": 0.9, "colour": 0.94, "frequency": 0.62, "polish": 0.47, "size": 1.0},
+  {"slot": "wrist", "id": "friendship", "name": "Woven bracelet", "metal": "c44540", "accent": "ffd367", "style": 0, "smartness": 0.15, "condition": 0.7, "colour": 0.97, "frequency": 0.68, "polish": 0.2, "size": 1.0},
+  {"slot": "ring", "id": "band", "name": "Wedding band", "metal": "efbc51", "accent": "ffe7a5", "style": 0, "smartness": 0.85, "condition": 0.93, "colour": 0.73, "frequency": 0.85, "polish": 0.76, "size": 1.0},
+  {"slot": "ring", "id": "gem", "name": "Sapphire ring", "metal": "d4dfeb", "accent": "256ae9", "style": -0.5, "smartness": 0.94, "condition": 0.98, "colour": 0.95, "frequency": 0.45, "polish": 0.76, "size": 1.0},
+  {"slot": "ankle", "id": "anklet", "name": "Charm chain", "metal": "efbc51", "accent": "2ec6bc", "style": -0.6, "smartness": 0.54, "condition": 0.93, "colour": 0.82, "frequency": 0.6, "polish": 0.76, "size": 1.0},
+  {"slot": "ankle", "id": "ankle_beads", "name": "Coral beads", "metal": "ec664f", "accent": "fff1dc", "style": -0.48, "smartness": 0.2, "condition": 0.83, "colour": 0.89, "frequency": 0.57, "polish": 0.38, "size": 1.0}
+]

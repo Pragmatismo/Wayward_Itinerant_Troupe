@@ -138,6 +138,7 @@ func build(studio):
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
 	title.text_changed.connect(func(_v):dirty=true)
 	top.add_child(title)
+	button(top,"Wardrobe",ui.wardrobe.open)
 	button(top,"Save to collection",save)
 	button(top,"Back to Studio",func():guard(close))
 	var layout=row(content)
