@@ -1,0 +1,173 @@
+extends RefCounted
+## One sandbox-wide mix. Generate choices separately from the simulation RNG.
+const Garment=preload("res://garment.gd")
+const Outer=preload("res://outerwear_mesh.gd")
+const Jewellery=preload("res://jewellery.gd")
+const DEFAULTS={"swim":30,"suit":30,"bikini":60,"tee":100,"bottom":100,"yoga":25,"socks":30,
+	"head":25,"body":15,"legs":15,"feet":20,"ears":25,"neck":25,"wrist":30,"ring":10,"ankle":10}
+const PRESETS={
+	"Mixed":{},
+	"Pool":{"swim":100,"socks":0,"head":25,"body":0,"legs":0,"feet":0},
+	"Casual":{"swim":0,"body":0,"legs":0,"feet":10},
+	"Layers":{"swim":0,"socks":100,"head":90,"body":100,"legs":80,"feet":100}
+}
+var chances=DEFAULTS.duplicate()
+var applied={}
+var enabled=false
+var pending=[]
+var rng=RandomNumberGenerator.new()
+var library=Garment.new()
+var outer_pool={}
+var jewels={}
+var garments={}
+var fitted={}
+var surfaces={}
+var tucked={}
+
+func load_items(base):
+	if outer_pool:return
+	# Studio and Sunward have separate Godot user directories.
+	library.folder=OS.get_data_dir().path_join("godot/app_userdata/Wayward · Character Studio/wardrobe/clothing")
+	library.read_catalogue(base)
+	for item in library.items.values():
+		if item.frequency<=0:continue
+		if not garments.has(item.family):garments[item.family]=[]
+		garments[item.family].append(item)
+	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/attached.json")):
+		if not outer_pool.has(item.slot):outer_pool[item.slot]=[]
+		outer_pool[item.slot].append(item)
+	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
+		if not jewels.has(item.slot):jewels[item.slot]=[]
+		jewels[item.slot].append(item)
+
+func preset(key):
+	chances=DEFAULTS.duplicate()
+	chances.merge(PRESETS[key],true)
+
+func roll(key):
+	return rng.randi_range(1,100)<=applied[key]
+
+func any_of(options):
+	return options[rng.randi_range(0,options.size()-1)]
+
+func fabric(family):
+	var pool=garments[family]
+	var weights=PackedFloat32Array()
+	for item in pool:weights.append(item.frequency)
+	return pool[rng.rand_weighted(weights)].id
+
+func generate():
+	var base={}
+	if roll("swim"):
+		if roll("suit"):base.full=fabric("swimsuit")
+		elif roll("bikini"):
+			base.tops=fabric("bikini_top")
+			var match_id=base.tops.replace("bikini_top_","bikini_bottom_")
+			base.bottoms=match_id if library.items.has(match_id) else fabric("bikini_bottom")
+		else:base.bottoms=fabric("briefs")
+	else:
+		if roll("tee"):base.tops=fabric("tee")
+		if roll("bottom"):base.bottoms=fabric("yoga" if roll("yoga") else "shorts")
+	if roll("socks"):base.feet=fabric("socks")
+	var outer={}
+	for key in outer_pool:
+		if roll(key):
+			var item=any_of(outer_pool[key])
+			outer[key]=[item,rng.randi_range(0,item.variants.size()-1)]
+	var extras={}
+	for key in ["ears","neck","wrist","ring","ankle"]:
+		if not roll(key):continue
+		var slot=key
+		if key=="neck":slot=any_of(["high","low"])
+		elif key!="ears":slot+=any_of(["_L","_R"])
+		extras[slot]=any_of(jewels[slot.get_slice("_",0)])
+	return {"base":base,"outer":outer,"extras":extras}
+
+func randomise(game):
+	load_items(game.base)
+	enabled=true
+	applied=chances.duplicate()
+	pending=game.people.duplicate()
+	pending.erase(game.player)
+	dress(game.player)
+
+func tick():
+	# Spread expensive first-time mesh builds across rendered frames.
+	var start=Time.get_ticks_usec()
+	while pending:
+		var actor=pending.pop_back()
+		if is_instance_valid(actor) and not actor.is_queued_for_deletion():dress(actor)
+		if Time.get_ticks_usec()-start>4500:break
+
+func clear(game):
+	enabled=false
+	pending.clear()
+	for p in game.people:undress(p)
+
+func undress(p):
+	for layer in p.layers:layer.free()
+	p.layers.clear()
+	p.outfit={}
+	var b=p.body
+	if p.bare_meshes:
+		b.detail_meshes=p.bare_meshes
+		p.bare_meshes={}
+		b.body_mesh.mesh=b.detail_meshes[b.active_detail]
+	b.body_mesh.set_surface_override_material(0,null)
+
+func dress(p):
+	undress(p)
+	var b=p.body
+	var design=p.identity.get("appearance",b.Appearance.preset(p.identity.model))
+	var key=JSON.stringify(design).sha256_text()
+	var look=generate()
+	p.outfit=look
+	if look.outer.has("head"):
+		p.bare_meshes=b.detail_meshes
+		if not tucked.has(key):
+			var set_meshes={}
+			for level in b.detail_meshes:
+				set_meshes[level]=Outer.tuck_hair(b.detail_meshes[level],b.spec.scale)
+			tucked[key]=set_meshes
+		b.detail_meshes=tucked[key]
+		b.body_mesh.mesh=b.detail_meshes[b.active_detail]
+	if look.base:
+		var paint=Garment.new()
+		paint.items=library.items
+		paint.textures=library.textures
+		paint.worn=look.base
+		paint.fit(b)
+		paint.display()
+	for slot in look.outer:
+		var choice=look.outer[slot]
+		var id=key+choice[0].id+str(choice[1])
+		if not fitted.has(id):fitted[id]=Outer.new().make(b,design,choice[0],choice[1])
+		var node=MeshInstance3D.new()
+		node.mesh=fitted[id]
+		node.skin=b.body_mesh.skin
+		node.skeleton=NodePath("../..")
+		b.body_mesh.add_child(node)
+		p.layers.append(node)
+	for slot in look.extras:
+		accessory(p,design,key,slot,look.extras[slot])
+
+func accessory(p,design,key,slot,item):
+	var b=p.body
+	var id=key+slot+item.id
+	if not fitted.has(id):
+		var j=Jewellery.new()
+		j.fit(b,design,surfaces.get(key))
+		surfaces[key]=j.surface
+		j.wear(slot,item)
+		var piece=j.pieces[slot]
+		fitted[id]=[piece.mesh,piece.get_meta("joint")]
+		piece.free()
+	var attach=BoneAttachment3D.new()
+	b.rig.add_child(attach)
+	attach.bone_name=fitted[id][1]
+	var node=MeshInstance3D.new()
+	node.mesh=fitted[id][0]
+	node.basis=b.rig.get_bone_global_rest(b.rig.find_bone(attach.bone_name)).basis.inverse()
+	attach.add_child(node)
+	p.layers.append(attach)
+	attach.visible=b.body_mesh.visible

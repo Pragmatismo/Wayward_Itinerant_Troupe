@@ -8,6 +8,14 @@ godot --path minigames/Sunward
 
 Tested headlessly with Godot 4.8. This is a development project that reads the live maps, library, characters and animation files. It has no separate conversion step. The project does not write to your maps.
 
+## Compare outfits
+
+Open **Outfits** on the top bar or in **F2 → Sandbox**. Choose Mixed, Pool, Casual or Layers, adjust the percentages, then press **Randomise everyone**. Press it again to sample another crowd. The player, guests on both maps and people in the middle of activities keep their existing roles and behaviour. New arrivals use the last applied percentages. **Clear** turns this off and removes the outfits. Settings last for this session.
+
+Swimwear sets the share of people in swimwear. Of those, the one-piece slider is checked first. The bikini slider splits the remainder between bikinis and briefs. Everyday clothing has separate chances for a T-shirt and bottoms, with the yoga slider splitting bottoms between yoga pants and shorts. Socks, attached pieces and jewellery roll independently for everyone. Set these to zero for a painted-only comparison.
+
+The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder on the first roll. Restart the sandbox to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
+
 ## Try a sunset
 
 Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes two real hours per day at 1×. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both. **Studio lighting** holds neutral light while the clock continues.

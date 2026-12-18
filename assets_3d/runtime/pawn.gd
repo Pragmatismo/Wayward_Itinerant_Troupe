@@ -30,6 +30,9 @@ const Space=preload("res://runtime/personal_space.gd")
 var space=Space.State.new()
 var swim=preload("res://runtime/swimming.gd").new()
 var body=Body.new()
+var outfit={}
+var layers=[]
+var bare_meshes={}
 var game
 var identity
 var floor_id
@@ -67,10 +70,13 @@ func setup(owner_game,person):
 	add_child(body.origin)
 	body.camera=game.cam
 	body.models=game.models
-	var err=body.load_body(game.base+"/characters/"+person.model+".json",person.get("appearance",{}))
+	var err=body.load_body(game.base+"/characters/"+person.model+".json",person.get("appearance",body.Appearance.preset(person.model)))
 	if err:
 		push_error(err)
 		return false
+	body.body_mesh.visibility_changed.connect(func():
+		for layer in layers:
+			if layer is BoneAttachment3D:layer.visible=body.body_mesh.visible)
 	body.origin.add_child(hand)
 	body.binding=body.Motion.Binding.new(body.rig)
 	label.text=identity.name

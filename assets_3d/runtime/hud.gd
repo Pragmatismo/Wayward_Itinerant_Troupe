@@ -11,6 +11,8 @@ var status=Label.new()
 var hint=Label.new()
 var title=Label.new()
 var scroll=ScrollContainer.new()
+var outfit_status
+var outfit_sliders={}
 var weather_picker
 var flash_toggle
 var time_slider
@@ -63,7 +65,7 @@ func setup(game):
 	add_child(top)
 	top.position=Vector2(16,16)
 	top.add_child(status)
-	for entry in [["E   Interact","near"],["I   Bag","bag"],["F2   Sandbox","tools"]]:
+	for entry in [["E   Interact","near"],["I   Bag","bag"],["Outfits","outfits"],["F2   Sandbox","tools"]]:
 		button(entry[0],toggle.bind(entry[1]),top)
 	add_child(hint)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -118,7 +120,7 @@ func _process(_dt):
 	var p=g.player
 	var job=p.job
 	if job!=last_job:
-		if job:show_page("actions")
+		if job and page!="outfits":show_page("actions")
 		elif page=="actions":close()
 		last_job=job
 	if page=="environment" and is_instance_valid(time_slider):
@@ -138,6 +140,11 @@ func _process(_dt):
 	elif g.mode==4:text="Click floor to walk or object to use    ·    Double-click a person to control    ·    1–5 Views"
 	elif g.mode==5:text="WASD Pan    ·    R / F Elevation    ·    Ctrl-click Jump    ·    RMB Look    ·    1–5 Views"
 	hint.text=text
+	if page=="outfits" and is_instance_valid(outfit_status) and outfit_status.is_inside_tree():
+		var mix=g.outfits
+		outfit_status.text=("Dressing %d more…" % mix.pending.size() if mix.pending else ("Applied to %d people" % g.people.size() if mix.enabled else "Original appearances"))
+		if mix.chances!=mix.applied:outfit_status.text+="   ·   Ready to roll"
+		return
 	if dirty and page and (page!="environment" or not is_instance_valid(time_slider) or not time_slider.is_inside_tree()):refresh()
 
 func refresh():
@@ -174,6 +181,7 @@ func refresh():
 			for id in g.config.maps:
 				if id!=g.map_id:button(g.config.maps[id].name,travel.bind(id,true))
 		"environment":environment()
+		"outfits":outfits()
 		"tools":tools()
 		"people":people()
 		"places":places()
@@ -274,6 +282,7 @@ func tools():
 	var bar=row()
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
+	button("Outfits",show_page.bind("outfits"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
 	label("CAMERA",MINT)
@@ -449,3 +458,59 @@ func stop_loop(s):
 func duration():
 	g.massage_duration=1800. if g.massage_duration==24 else 24.
 	dirty=true
+
+func outfits():
+	title.text="Outfits"
+	var mix=g.outfits
+	var bar=row()
+	button("Randomise everyone",mix.randomise.bind(g),bar)
+	button("Clear",mix.clear.bind(g),bar)
+	outfit_status=label("",MINT)
+	label("Pick a starting mix, then roll. New arrivals use the last roll’s settings.",CREAM)
+	var presets=row()
+	for key in mix.PRESETS:
+		var b=button(key,choose_mix.bind(key),presets)
+		b.add_theme_font_size_override("font_size",14)
+		b.add_theme_stylebox_override("normal",skin("264551",4))
+	outfit_sliders.clear()
+	label("BASE LAYER",MINT)
+	chance("swim","Swimwear")
+	label("In swimwear",CREAM)
+	chance("suit","One-piece")
+	chance("bikini","Bikini vs briefs","Of the remaining swimmers, 0% gives briefs and 100% gives bikinis.")
+	label("In everyday clothes",CREAM)
+	chance("tee","T-shirt")
+	chance("bottom","Bottoms")
+	chance("yoga","Yoga vs shorts","Of those wearing bottoms, 0% gives shorts and 100% gives yoga pants.")
+	label("EXTRA LAYERS",MINT)
+	for pair in [["socks","Socks"],["head","Hat"],["body","Jacket"],["legs","Skirt"],["feet","Boots"]]:
+		chance(pair[0],pair[1])
+	label("JEWELLERY",MINT)
+	for pair in [["ears","Earrings"],["neck","Necklace"],["wrist","Wristwear"],["ring","Ring"],["ankle","Anklet"]]:
+		chance(pair[0],pair[1])
+	button("Randomise everyone",mix.randomise.bind(g))
+	button("Back to sandbox",show_page.bind("tools"))
+
+func chance(key,caption,tip=""):
+	var line=row()
+	var text=label(caption,Color.WHITE,line)
+	text.custom_minimum_size.x=134
+	text.tooltip_text=tip
+	var slider=HSlider.new()
+	slider.custom_minimum_size=Vector2(134,26)
+	slider.focus_mode=Control.FOCUS_NONE
+	slider.tooltip_text=tip
+	line.add_child(slider)
+	var value=label("",MINT,line)
+	value.custom_minimum_size.x=52
+	value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	slider.value_changed.connect(func(v):
+		g.outfits.chances[key]=int(v)
+		value.text=str(int(v))+"%")
+	slider.value=g.outfits.chances[key]
+	value.text=str(int(slider.value))+"%"
+	outfit_sliders[key]=slider
+
+func choose_mix(key):
+	g.outfits.preset(key)
+	for id in outfit_sliders:outfit_sliders[id].value=g.outfits.chances[id]

@@ -82,26 +82,7 @@ func show_layers(on):
 		body.mesh=original
 		return
 	if not tucked:
-		tucked=ArrayMesh.new()
-		for i in original.get_surface_count():
-			var a=original.surface_get_arrays(i)
-			var positions=a[Mesh.ARRAY_VERTEX]
-			var uv=a[Mesh.ARRAY_TEX_UV]
-			if i!=1:
-				for j in positions.size():
-					if uv[j].y>=0.:continue
-					var p=positions[j]/stage.spec.scale
-					if p.y<1.66:continue
-					var cap=Vector3(p.x,minf(p.y,1.818),p.z+.006)
-					var radius=Vector2(cap.x/.104,cap.z/.114).length()
-					var limit=1.-.38*smoothstep(1.748,1.82,cap.y)
-					var factor=limit/maxf(limit,radius)
-					cap.x*=factor
-					cap.z=cap.z*factor-.006
-					positions[j]=p.lerp(cap,smoothstep(1.66,1.71,p.y))*stage.spec.scale
-			a[Mesh.ARRAY_VERTEX]=positions
-			tucked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-			tucked.surface_set_material(i,original.surface_get_material(i))
+		tucked=Builder.tuck_hair(original,stage.spec.scale)
 	body.mesh=tucked
 
 func rebuild(key):

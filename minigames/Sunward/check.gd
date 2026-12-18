@@ -617,6 +617,9 @@ func run(game):
 	if "--hotel-actions" in OS.get_cmdline_user_args():
 		await hotel_actions(first,second)
 		return
+	if "--outfits" in OS.get_cmdline_user_args():
+		await outfit_checks()
+		return
 	if "--collection" in OS.get_cmdline_user_args():
 		await collection()
 		return
@@ -791,3 +794,64 @@ func run(game):
 	await get_tree().physics_frame
 	print("Sunward checks • failures ",failed)
 	get_tree().quit(1 if failed else 0)
+
+func outfit_checks():
+	g.speed=0
+	g.add_crowd(6)
+	var ui=g.ui
+	var mix=g.outfits
+	ui.show_page("outfits")
+	ui.refresh()
+	for i in 3:await get_tree().process_frame
+	expect(ui.panel.size.x<=400,"Outfits panel width")
+	print("Panel dimensions ",ui.panel.size," top ",ui.status.get_parent().size)
+	ui.choose_mix("Layers")
+	for id in ui.outfit_sliders:ui.outfit_sliders[id].value=0 if id in ["swim","yoga"] else 100
+	var first=g.player
+	var where=first.position
+	var rig=first.body.rig
+	mix.randomise(g)
+	while mix.pending:await get_tree().process_frame
+	expect(first.position==where and first.body.rig==rig,"Keep player and pose")
+	for actor in g.people:
+		expect(actor.layers.size()==9,"Four clothes and five accessories")
+		expect(actor.outfit.base.size()==3,"Three painted items")
+		expect(actor.body.body_mesh.get_surface_override_material(0).next_pass!=null,"Painted layer")
+		for layer in actor.layers:
+			if layer is MeshInstance3D:expect(layer.get_node(layer.skeleton)==actor.body.rig,"Correct skeleton")
+			else:expect(layer.bone_idx>=0,"Accessory attachment")
+	g.set_view(3)
+	for layer in first.layers:expect(not layer.is_visible_in_tree(),"First person")
+	g.set_view(1)
+	for layer in first.layers:expect(layer.is_visible_in_tree(),"Third person")
+	ui.choose_mix("Pool")
+	ui.outfit_sliders.suit.value=100
+	mix.randomise(g)
+	while mix.pending:await get_tree().process_frame
+	g.add_crowd(1)
+	for actor in g.people:
+		expect(actor.outfit.base.has("full") and actor.outfit.base.size()==1,"Swimsuit and new arrivals")
+	ui.outfit_sliders.suit.value=0
+	ui.outfit_sliders.bikini.value=100
+	mix.randomise(g)
+	expect(first.outfit.base.has("tops") and first.outfit.base.has("bottoms"),"Bikini")
+	mix.clear(g)
+	expect(mix.pending.is_empty() and not mix.enabled,"Stop reroll")
+	for actor in g.people:
+		expect(actor.layers.is_empty() and not actor.body.body_mesh.get_surface_override_material(0),"Clean removal")
+	g.speed=1
+	mix.preset("Mixed")
+	mix.randomise(g)
+	for i in 120:await get_tree().physics_frame
+	expect(not mix.pending,"Rolling while moving")
+	g.add_crowd(60-g.people.size())
+	mix.randomise(g)
+	for frame in 300:
+		await get_tree().process_frame
+		if not mix.pending:break
+	expect(not mix.pending and g.people.size()==60,"Large crowd reroll completes")
+	for p in g.people:
+		expect(not p.outfit.is_empty() and p.layers.size()<=9,"No orphan selections")
+	mix.clear(g)
+	print("Outfit failures ",failed)
+	get_tree().quit(int(failed>0))
