@@ -1,6 +1,14 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
 uniform vec2 current;
+uniform sampler2D roofs : filter_nearest, repeat_disable;
+uniform vec2 corner;
+uniform vec2 span = vec2(1.);
+varying vec3 world_point;
+void vertex() {
+	world_point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+uniform vec3 outdoor_tint = vec3(1.0);
 uniform bool natural = false;
 uniform bool show_depth = false;
 void fragment(){
@@ -21,6 +29,16 @@ void fragment(){
 			ALBEDO=band;
 			EMISSION=band*.35;
 			ALPHA=.85;
+		}
+	}
+	if (!show_depth) {
+		vec2 uv=(world_point.xz-corner)/span;
+		float roof=0.;
+		if (all(greaterThanEqual(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))) {
+			roof=textureLod(roofs,uv,0.).r;
+		}
+		if (roof<=0. || world_point.y>roof+.025) {
+			ALBEDO*=OUTPUT_IS_SRGB ? outdoor_tint : pow(outdoor_tint,vec3(2.2));
 		}
 	}
 }

@@ -98,6 +98,28 @@ var ui
 var message=""
 var timer=0.
 var speed=1.
+# The world clock persists across travel. Seek previews time without ticking NPCs.
+var minutes=9.*60.
+var day_length=120.
+var clock_rate=1.
+var linked=true
+var studio=false
+
+func clock_text():
+	return "Day %d  ·  %s"%[floori(minutes/1440.)+1,world.daylight.clock_text(minutes)]
+
+func update_light():
+	world.daylight.set_time(minutes/60.,"Indoor" if studio else "Time of day")
+
+func seek(minute):
+	minutes=floor(minutes/1440.)*1440.+clampf(minute,0.,1439.)
+	update_light()
+
+func advance_clock(dt):
+	if speed<=0. or clock_rate<=0.:return
+	minutes+=dt*24./day_length*clock_rate*(speed if linked else 1.)
+	update_light()
+
 var mode=1
 var yaw=.65
 var pitch=-.65
@@ -153,6 +175,8 @@ func travel(id,lift:=false):
 	world.animated=animation_ids
 	world.load_plan(doc,memory[id],at)
 	lanes=preload("res://runtime/swimming.gd").lanes(world)
+	update_light()
+	world.daylight.roof.visible=mode==3
 	cam.environment=world.env
 	cam.current=true
 	if lift:at=world.portals.get(config.lift,at)
@@ -425,6 +449,7 @@ func drop():
 func set_view(i):
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	mode=i
+	world.daylight.roof.visible=i==3
 	pitch=-.66 if mode in [1,4] else (-.16 if mode==3 else -.36)
 	if mode in [2,3]:yaw=player.rotation.y+PI
 	if mode==5:free_at=player.position
@@ -449,6 +474,7 @@ func update_camera():
 
 func _physics_process(dt):
 	if not player:return
+	advance_clock(dt)
 	var keyboard=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).normalized()
 	var move=keyboard.rotated(-yaw)
 	if mode==5:

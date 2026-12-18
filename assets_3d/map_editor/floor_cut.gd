@@ -121,12 +121,13 @@ func connected(a:Dictionary,b:Dictionary)->bool:
 			return not blocked(a.center,mid) and not blocked(b.center,mid)
 	return false
 
-func fill()->bool:
+func fill(room:=false)->bool:
 	var first:=start_piece()
 	if first.is_empty():return false
-	var empty:bool=first.id=="" and region.is_empty()
+	var empty:bool=room or (first.id=="" and region.is_empty())
 	if empty:
-		for key in doc.floor_tiles:bounds=bounds.expand(Vector2(Plan.cell_at(key))+Vector2.ONE*.5)
+		if not room:
+			for key in doc.floor_tiles:bounds=bounds.expand(Vector2(Plan.cell_at(key))+Vector2.ONE*.5)
 		bounds=bounds.grow(1)
 	var queue:=[first]
 	first.hit=true
@@ -137,9 +138,9 @@ func fill()->bool:
 		for delta in [Vector2i.ZERO,Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 			var cell:Vector2i=part.cell+delta
 			var key:=Plan.cell_key(cell)
-			if not doc.get("floor_parts",{}).has(key) and doc.floor_tiles.get(key,"")!=first.id:continue
+			if not room and not doc.get("floor_parts",{}).has(key) and doc.floor_tiles.get(key,"")!=first.id:continue
 			for other in pieces(cell):
-				if other.has("hit") or other.id!=first.id:continue
+				if other.has("hit") or (not room and other.id!=first.id):continue
 				if not region.is_empty() and not Geometry2D.is_point_in_polygon(other.center,region):continue
 				if not connected(part,other):continue
 				if empty and not bounds.has_point(other.center):return false
@@ -149,8 +150,11 @@ func fill()->bool:
 	return true
 
 func apply(cells:Dictionary,mode:String,material:String,turns:int)->bool:
-	if mode=="Fill":
-		if not fill():return false
+	if mode in ["Fill","Room"]:
+		if mode=="Room":
+			region.clear()
+			if walls.is_empty():return false
+		if not fill(mode=="Room"):return false
 	elif mode=="Rotate":
 		var part:=start_piece()
 		if part.is_empty() or part.id=="":return false

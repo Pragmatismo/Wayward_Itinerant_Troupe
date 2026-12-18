@@ -46,10 +46,12 @@ func rebuild():
 	if board.visibility_level==0:
 		doc.floor_tiles={}
 		doc.erase("natural_water")
+		doc.erase("ceilings")
 	scene.show_wall_items=board.visibility_level==2
 	scene.detail=board.detail
 	scene.footprints_only=board.detail<2
 	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	scene.daylight.set_time(board.preview_hour,doc.get("lighting","Daylight"))
 	if scene.terrain.water_material:
 		scene.terrain.water_material.set_shader_parameter("show_depth",board.land.show_depth and board.tool=="Landscaping")
 	scene.visible=board.detail!=0
@@ -87,6 +89,9 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
 	if not surfaces:return target
+	if board.tool=="Ceilings":
+		var hit:Vector3=start+dir*((board.ceilings.height-start.y)/dir.y)
+		return Vector2(hit.x,hit.z)
 	board.support_ceiling=INF
 	board.pointer_wall=""
 	board.pointer_height=-1.0
@@ -291,6 +296,7 @@ func _draw():
 		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	if board.tool=="Ceilings":board.ceilings.paint_preview(board,self,project)
 	if board.tool=="Landscaping":board.land.overlay(board,self,project)
 	if not board.draft.is_empty():
 		var line:=PackedVector2Array()

@@ -1,0 +1,49 @@
+shader_type sky;
+uniform vec3 sun_dir=vec3(0.,1.,0.);
+uniform float daylight=1.0;
+uniform float twilight=0.0;
+uniform float phase=0.0;
+
+float hash21(vec2 p) {
+	vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+	q+=dot(q,q.yzx+33.33);
+	return fract((q.x+q.y)*q.z);
+}
+
+float noise2d(vec2 p) {
+	vec2 i=floor(p);
+	vec2 f=fract(p);
+	f=f*f*(3.0-2.0*f);
+	return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
+		mix(hash21(i+vec2(0,1)),hash21(i+vec2(1)),f.x),f.y);
+}
+
+void sky() {
+	vec3 d=EYEDIR;
+	float h=max(d.y,0.0);
+	float facing=dot(d,sun_dir);
+	vec3 high=mix(vec3(.006,.012,.048),vec3(.055,.36,.79),daylight);
+	vec3 low=mix(vec3(.038,.066,.135),vec3(.72,.91,1.),daylight);
+	low=mix(low,vec3(1.,.31,.085),twilight*(.52+.48*max(0.,facing)));
+	high=mix(high,vec3(.18,.095,.29),twilight*.72);
+	vec3 col=mix(low,high,pow(h,.54));
+	if (daylight<.97 && h>.01) {
+		vec2 stars=d.xz/(1.0+h)*280.;
+		vec2 cell=floor(stars);
+		float lum=hash21(cell);
+		vec2 spot=fract(stars)-.25-.5*vec2(hash21(cell+31.),hash21(cell-23.));
+		float size=.09+.13*hash21(cell+2.);
+		col+=vec3(.86,.89,1.)*step(.981,lum)*(1.-smoothstep(.0,size,length(spot)))*smoothstep(.02,.3,h)*(1.-daylight);
+	}
+	float above=smoothstep(-.028,.01,d.y);
+	vec3 warm=mix(vec3(1.,.95,.74),vec3(1.,.49,.14),twilight);
+	col+=above*warm*(smoothstep(.99950,.99960,facing)+.34*pow(max(facing,0.),55.));
+	col+=above*vec3(.74,.83,1.)*(.91*smoothstep(.99935,.99945,-facing)+.10*pow(max(-facing,0.),90.));
+	if (h>.012) {
+		vec2 uv=d.xz/(h+.14)*vec2(2.7,4.6)+vec2(cos(phase),sin(phase))*2.5;
+		float clouds=.65*noise2d(uv)+.25*noise2d(uv*2.4)+.10*noise2d(uv*5.9);
+		vec3 tint=mix(vec3(.056,.076,.14),vec3(1.),daylight);
+		col=mix(col,mix(tint,vec3(1.,.52,.37),twilight),smoothstep(.56,.76,clouds)*.74*smoothstep(.012,.16,h));
+	}
+	COLOR=col;
+}

@@ -34,6 +34,7 @@ func load_plan(doc,delta,focus):
 	set_physics_process(false)
 	var structure=doc.duplicate()
 	structure.features=doc.features.filter(func(f):return f.kind in ["Pool","Wall"])
+	structure.shelters=doc.features.filter(func(f):return f.get("model","") in ["tiki_bar","sitting_shed"] and not changes.removed.has(f.id))
 	build(structure,focus,22)
 	camera.free()
 	walker.free()

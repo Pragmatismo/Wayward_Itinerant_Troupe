@@ -5,6 +5,7 @@ const Cut=preload("res://floor_cut.gd")
 var heights:Dictionary
 var water:Dictionary
 var water_material:ShaderMaterial
+var water_surfaces:Array[ShaderMaterial]=[]
 
 # Sparse surface levels. Use the same triangle interpolation as the floor mesh.
 static func depth_at(levels_map:Dictionary,h:Dictionary,p:Vector2)->float:
@@ -191,6 +192,7 @@ func shoreline(view):
 	water_material=ShaderMaterial.new()
 	water_material.shader=preload("res://water.gdshader")
 	water_material.set_shader_parameter("natural",true)
+	water_surfaces.append(water_material)
 	st.set_material(water_material)
 	view.instance_mesh(st.commit(),Vector3.ZERO,Vector3.ONE,0)
 	var node=view.get_child(-1)
@@ -246,6 +248,7 @@ func basins(view):
 		if f.filled:
 			var mat:=ShaderMaterial.new()
 			mat.shader=preload("res://water.gdshader")
+			water_surfaces.append(mat)
 			mat.set_shader_parameter("current",Vector2(f.flow[0],f.flow[1]))
 			liquid.set_material(mat)
 			view.instance_mesh(liquid.commit(),Vector3.ZERO,Vector3.ONE,0)

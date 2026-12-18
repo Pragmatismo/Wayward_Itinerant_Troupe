@@ -9,6 +9,7 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 | Region | Click corners, then press Enter or click the first corner. Name the region in Properties. New regions take a contrasting colour from a palette, accounting for the distance to existing regions. Click **Region colour** to choose your own. |
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
 | Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
+| Ceilings | Choose **Fill enclosed room** and click inside an enclosed wall loop. Use **Brush** or **Rectangle** for open spaces and **Erase** for gaps. |
 | Object | Click to place a blank footprint. Drag any of its four selected corners to resize, or enter width, depth and height in Properties. The name and notes describe the requested asset. **Replace with model** resolves the selected request at its current position using the model’s real dimensions. |
 | Object library | Choose a model to carry a transparent preview. Click to place copies. Hold the left button and drag to aim the front in 10° steps, then release to place. The same gesture works during **M** moves. Right-click or Esc ends placement and keeps the browser open. Select a placed item to enter a rotation angle or rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
 | Person and Portal | Add a 1.75 m scale figure or a named destination marker. Portals store a destination map and point for planning. |
@@ -25,6 +26,14 @@ For an existing stepped edge, select the indoor flooring and drag a 3 × 3 brush
 Click a placed item while idle to open **Select**. Press **M** to ghost the original and preview a move. Click to commit or right-click to cancel the move. Right-click again to deselect and return to the previous tab. Right-drag still orbits in 3D. Numeric X/Z fields position points exactly. Esc or right-click cancels a drawing gesture. Delete removes the selected feature. Ctrl+Z and Ctrl+Shift+Z undo and redo up to 100 edits.
 
 Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt to draw free of snapping. Numeric snap aligns the placement or drag anchor to world-grid coordinates. Use Off or hold Alt for free placement, including narrow shelves. Floor paint always uses metre cells.
+
+## Ceilings and sky
+
+Choose **Ceilings** in top down or 3D edit. Pick plaster, acoustic tiles or timber. Height is measured from map zero and defaults to 2.65 m. **Show coverage** colours each finish in the plan. **Trim at walls** clips the brush and rectangle on the side where the stroke starts. Room fill follows diagonal walls, crosses floor finishes and treats doors and windows as part of the wall. Repaint after moving walls. For a patio roof or a room with an open side, use a rectangle with trimming off.
+
+Use **3D view → Walk** to see the ceiling. Other views hide it while keeping covered space evenly lit. Choose **Time of day** to scrub through the sky in 3D edit or preview. **Daylight** fixes the sky at noon and **Studio** gives everything neutral light. The map stores this preview mode. The slider is local to the editor session.
+
+Older maps keep their existing preview mode and open without painted ceilings. Add coverage to the rooms you want to keep bright at night. The tiki bar and sitting shed already provide shelter under their built-in roofs.
 
 ## Inspect, save and export
 
