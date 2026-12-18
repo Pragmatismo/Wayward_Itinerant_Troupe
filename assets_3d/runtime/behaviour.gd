@@ -11,12 +11,80 @@ var services={}
 var tiles=[]
 var elapsed=0.
 var queue=[]
+var poolside=[]
+var outside={}
+var fun={}
+var compatible={}
+var preferred={}
+var undress={}
+
+func exposed(at,model=""):
+	if g.world.daylight.sheltered(g.world.ground(at)):return false
+	var plan=g.world.plan
+	if plan.get("ceilings",{}) or plan.get("ceiling_parts",{}):return true
+	# Unroofed prototype maps often include both indoor and outdoor floors.
+	if model in ["pool","sun_lounger","garden_bench","garden_chair","court_bench","outdoor_chair","picnic_table","tennis_net","golf_hole","golf_kiosk","sitting_shed"]:return true
+	var tile=plan.floor_tiles.get(g.World.Plan.cell_key(Vector2i(at.floor())),"")
+	return tile.get_slice("_",0) in ["lawn","grass","tennis","patio","road","path","garden","beach","sand","paving"]
+
+func sunshine():
+	var t=fposmod(g.minutes,1440.)
+	return not g.weather and t>=420 and t<1080
+
+func appeal(o):
+	var value=3. if fun.has(o.f.model) else 0.
+	if outside.get(o.f.id,false):
+		if g.weather:value-=1.6*g.weather
+		elif sunshine():
+			value+=4.
+			if preferred.has(o.f.model):value+=2.
+	return value
+
+func pool_choice(p,continuing=false,last_pool=null):
+	var best={}
+	var score=-INF
+	if not g.lanes:return best
+	for i in mini(8,g.lanes.size()):
+		var lane=g.lanes.pick_random()
+		if p.mind and (not p.mind.zone.allows(lane.deck) or not p.mind.zone.allows(lane.end)):continue
+		var value=randf()+(.7 if last_pool!=null and lane.pool!=last_pool else 0.)
+		if g.weather and lane.get("open_air",true):value-=g.weather
+		if value>score:
+			score=value
+			best=lane
+	if not best:return {}
+	var chance=.12
+	if best.get("open_air",true) and sunshine():chance=.23
+	if continuing:chance=.55
+	if best.get("open_air",true):chance*=pow(.55,g.weather)
+	return best if randf()<chance else {}
+
+func change_for_pool(p):
+	if p.before_swim or not p.outfit:return
+	var suit=g.outfits.suitable("swimming")
+	if not suit:return
+	p.before_swim=p.outfit
+	g.outfits.dress(p,suit)
+	if p.mind:log_event(p,"Changed into swimwear")
+
+func change_back(p):
+	if p.before_swim:
+		g.outfits.dress(p,p.before_swim)
+		p.before_swim={}
+		if p.mind:
+			p.mind.dry=0.
+			log_event(p,"Changed back")
+
 
 func setup(game):
 	g=game
 	if not g.config.has("behaviour"):return
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.behaviour))
 	g.outfits.reload_looks(g.base)
+	for id in data.get("fun",[]):fun[id]=true
+	for id in data.get("swim_friendly",[]):compatible[id]=true
+	for id in data.get("swim_preferred",[]):preferred[id]=true
+	for id in data.get("undress",[]):undress[id]=true
 
 func profile(role,id=""):
 	var result={}
@@ -43,16 +111,26 @@ func zone(spec):
 func floor_changed():
 	zones.clear()
 	queue.clear()
+	outside.clear()
+	poolside.clear()
+	for lane in g.lanes:lane.open_air=exposed(lane.deck,"pool")
+	for o in g.active_objects:
+		outside[o.f.id]=exposed(o.at,o.f.model)
+		if preferred.has(o.f.model):poolside.append(o)
 	if not data:return
 	tiles=g.world.plan.floor_tiles.keys()
 	services={"hunger":[],"thirst":[],"toilet":[],"eat":[]}
 	for o in g.world.objects.values():
 		var model=o.f.get("model","")
+		if data.services.has(model) and not outside.has(o.f.id):outside[o.f.id]=exposed(o.at,model)
 		for need in data.services.get(model,{}):services[need].append(o)
 		if model=="restaurant_chair":services.eat.append(o)
 	for p in g.people:
-		if p.mind:
+		if not p.mind:change_back(p)
+		else:
 			cancel(p)
+			p.mind.erase("last_pool")
+			p.mind.erase("just_swam")
 			p.mind.plan.clear()
 			p.mind.avoid.clear()
 			if p.floor_id==g.map_id:p.mind.zone=zone(p.mind.spec)
@@ -107,7 +185,7 @@ func assign(p,role,outfit="",id=""):
 	p.direct("Explore")
 	p.mind={"id":id,"spec":spec,"zone":district,"energy":spec.get("energy",randf_range(.25,.9)),
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
-		"visit":{},"day":-1,"events":[],"swimwear":{},"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
+		"visit":{},"day":-1,"events":[],"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
 	if not outfit and spec.get("outfits",[]):outfit=spec.outfits.pick_random()
 	var look=g.outfits.named(outfit) if outfit else {}
 	if not look:
@@ -150,28 +228,18 @@ func calendar(p):
 func cancel(p):
 	var m=p.mind
 	m.visit={}
-	if m.swimwear:
-		g.outfits.dress(p,m.swimwear)
-		m.swimwear={}
-		m.dry=0.
+	change_back(p)
+	m.dry=0.
 
 func update(p,dt):
 	var m=p.mind
 	calendar(p)
 	if p==g.player or p.orders!="Explore":
-		if m.visit or m.swimwear:cancel(p)
+		if m.visit or (p.before_swim and not p.job):cancel(p)
 		return
-	if m.swimwear and not p.swim.phase and p.swim.immersed(p):
+	if p.before_swim and not p.swim.phase and p.swim.immersed(p):
 		p.swim.leave(p)
 		return
-	if m.swimwear and not p.swim.phase:
-		if not m.dry:
-			m.dry=elapsed+4.
-			m.why="Drying off after swimming"
-			p.cooldown=4.2
-		elif elapsed>=m.dry:
-			cancel(p)
-			log_event(p,"Changed back")
 	if m.visit:
 		var visit=m.visit
 		visit.timeout-=dt
@@ -231,24 +299,35 @@ func plan_fun(p):
 	var origin=p.here if not m.plan else m.plan[-1].at
 	var holiday=m.spec.leisure=="holiday"
 	var roll=randf()
-	if holiday and roll<.1 and g.lanes:
-		var lane=g.lanes.pick_random()
-		if m.zone.allows(lane.deck) and m.zone.allows(lane.end):
-			return {"kind":"swim","label":"Change and swim","at":lane.deck,"lane":lane}
-	if holiday and roll<.24 and m.zone.allows(origin):
+	var previous=m.plan.back() if m.plan else {}
+	var continuing=previous.get("beach",false) if previous else not p.before_swim.is_empty()
+	var last_pool=m.get("last_pool")
+	for future in m.plan:
+		if future.kind=="swim":last_pool=future.lane.pool
+	if holiday and elapsed>=m.get("pool_retry",0.):
+		var after_swim=previous.get("kind")=="swim" if previous else m.get("just_swam",false)
+		var lane=pool_choice(p,continuing and not after_swim,last_pool)
+		if lane:
+			return {"kind":"swim","label":"Swim","at":lane.deck,"lane":lane,"beach":true}
+	var remain=continuing and randf()<.76/(1.+g.weather)
+	var outdoors=exposed(origin)
+	if holiday and not remain and roll<.14 and m.zone.allows(origin) and (not outdoors or randf()<1./(1.+g.weather*2.)):
 		var id=g.Graph.ACTIVITIES.keys().pick_random()
-		return {"kind":"activity","label":g.Graph.ACTIVITIES[id],"at":origin,"id":id}
+		if id!="activity_sunbathe" or (outdoors and sunshine()):
+			return {"kind":"activity","label":g.Graph.ACTIVITIES[id],"at":origin,"id":id,"beach":preferred.has(id)}
 	var best={}
 	var score=-INF
 	var prefer=(m.zone.preferred or m.zone.anchors) and randf()<.83
-	var wander=roll>.78 or (prefer and not m.zone.local_items)
+	var wander=(not remain and roll>(.95 if holiday else .82)) or (prefer and not m.zone.local_items)
 	for i in 18:
 		var o={}
 		var at
 		if wander or not g.active_objects:
-			at=m.zone.sample(tiles,prefer and i<14)
+			at=m.zone.sample(tiles,true) if prefer and i<14 else origin+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.,7.)
+			if not g.world.plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):continue
 		else:
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
+			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
 			if m.avoid.get(o.f.id,0.)>elapsed:continue
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
@@ -256,14 +335,20 @@ func plan_fun(p):
 				if g.orders.mode(o)=="staffed" and not g.people.any(func(a):return g.orders.working(a,rule)):continue
 			at=o.at
 		if not m.zone.allows(at) or (not o and not g.available_ground(at)):continue
-		var value=randf()*12.-minf(30.,origin.distance_to(at))*.22
+		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)
+		if o:
+			value+=appeal(o)
+			if remain and compatible.has(o.f.model):value+=7.
+			if g.orders.busy(o):value-=8.
+			if o.f.id==m.get("last_item"):value-=7.
+		elif g.weather and exposed(at):value-=1.6*g.weather
 		if m.zone.likes(at):value+=12.
 		if o and o.f.model in m.spec.get("favourites",[]):value+=5.
 		if o and data.exercise.has(o.f.model):value+=(m.energy-.5)*7.
 		if o and m.plan.any(func(step):return step.get("id")==o.f.id):continue
 		if value>score:
 			score=value
-			best={"kind":"object","id":o.f.id,"at":at,"label":o.f.name} if o else {"kind":"walk","at":at,"label":"Go for a walk"}
+			best={"kind":"object","id":o.f.id,"at":at,"label":o.f.name,"beach":preferred.has(o.f.model) or (continuing and compatible.has(o.f.model))} if o else {"kind":"walk","at":at,"label":"Go for a walk"}
 	return best
 
 func sequence_for(p,o,need):
@@ -290,6 +375,7 @@ func candidates(p,need):
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
 		var cost=p.here.distance_to(o.at)
+		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
 		if g.orders.rules.has(o.f.model) and g.orders.mode(o)!="self":
 			var rule=g.orders.rules[o.f.model]
 			if g.people.any(func(a):return g.orders.working(a,rule)):cost=maxf(0.,cost-4.)
@@ -328,6 +414,17 @@ func service(p,need,targets):
 		return true
 	return false
 
+func dry_off(p):
+	if not p.before_swim:return false
+	var m=p.mind
+	if not m.dry:m.dry=elapsed+4.
+	if elapsed<m.dry:
+		m.why="Drying off"
+		p.cooldown=m.dry-elapsed
+		return true
+	change_back(p)
+	return false
+
 func decide(p):
 	var m=p.mind
 	p.cooldown=randf_range(1.,3.)
@@ -346,10 +443,12 @@ func decide(p):
 		m.drink=""
 	if m.meal and not p.stock().has(m.meal):m.meal=""
 	if m.meal:
+		if dry_off(p):return
 		m.why="Eating the meal just collected"
 		service(p,"eat",candidates(p,"eat"))
 		return
 	if not m.needs and g.orders.has_shift(p) and g.orders.on_duty(p):
+		change_back(p)
 		m.plan.clear()
 		return
 	for i in range(3-m.plan.size()):
@@ -372,14 +471,22 @@ func decide(p):
 			if m.plan[0].at.distance_to(via)<distance:
 				reason="On the way to "+targets[0].o.f.name
 				break
+		if not compatible.has(targets[0].o.f.model) and dry_off(p):return
 		m.why=need.capitalize()+" · "+targets[0].o.f.name
 		if service(p,need,targets):return
 		reason="Retrying "+need+" after a blocked route"
 	m.why=reason if reason else "Free time · "+m.spec.leisure
-	if not m.plan:return
+	if not m.plan:
+		change_back(p)
+		return
+	var next=m.plan[0]
+	if not next.get("beach",next.kind=="swim") and dry_off(p):return
+	m.dry=0.
 	var step=m.plan.pop_front()
+	m.just_swam=false
 	match step.kind:
 		"object":
+			m.last_item=step.id
 			var o=g.world.objects.get(step.id)
 			if o and g.orders.rules.has(o.f.model):
 				if not g.orders.request(p,o):m.avoid[step.id]=elapsed+12.
@@ -388,16 +495,20 @@ func decide(p):
 				m.why="Busy or unreachable · "+step.label
 		"activity":
 			if not m.zone.allows(p.here):return
+			if step.id=="activity_sunbathe" and (not sunshine() or not exposed(p.here)):return
 			var doc=g.clip(p.styles,"object",step.id)
 			if doc:
 				var keys=doc.actions.keys().filter(func(k):return doc.actions[k].from==doc.start)
 				if keys:g.activity(p,step.id,keys.pick_random(),true)
 		"swim":
-			var suit=g.outfits.suitable("swimming")
-			if suit and p.swim.start(p,step.lane):
-				m.swimwear=p.outfit if p.outfit else {"base":{},"outer":{},"extras":{}}
-				g.outfits.dress(p,suit)
-				log_event(p,"Changed for a swim")
+			if p.swim.start(p,step.lane):
+				change_for_pool(p)
+				m.last_pool=step.lane.pool
+				m.just_swam=true
+			else:
+				m.why="Pool entry busy or unreachable"
+				m.plan.clear()
+				m.pool_retry=elapsed+15.
 		"walk":
 			if p.go(step.at):log_event(p,step.label)
 

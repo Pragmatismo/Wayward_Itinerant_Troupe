@@ -644,7 +644,7 @@ func describe():
 	if m.service_until>g.behaviour.elapsed:
 		lines.append("Good service +3" if m.service_mood>0 else "Long wait −3")
 	lines.append("Groups  "+", ".join(m.spec.groups))
-	lines.append("Wardrobe  "+("Swimming" if m.swimwear else m.look.capitalize()))
+	lines.append("Wardrobe  "+("Swimming" if p.before_swim else m.look.capitalize()))
 	for key in m.needs:
 		lines.append("• "+key.capitalize()+"   %ds"%int(g.behaviour.elapsed-m.needs[key]))
 	var current=p.orders

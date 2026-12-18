@@ -36,6 +36,23 @@ var purchase=false
 var decisions=0
 var animate_fixture=false
 var leader
+var saved_look={}
+
+# Wardrobe changes are scoped to the customer, after every actor arrives.
+func enter_wardrobe():
+	if not leader.outfit:return
+	var b=game.behaviour
+	if b.undress.has(doc.asset):
+		saved_look=leader.outfit
+		game.outfits.undress(leader)
+	elif b.preferred.has(doc.asset):
+		if automatic and leader!=game.player:
+			b.change_for_pool(leader)
+		elif not leader.before_swim:
+			var suit=game.outfits.suitable("swimming")
+			if suit:
+				saved_look=leader.outfit
+				game.outfits.dress(leader,suit)
 
 static func anchor(o,data,s,role):
 	var offset=data.variants.get(o.f.variant,{}).get("offset",[0,0,0,0])
@@ -247,6 +264,7 @@ func tick(dt):
 			pawn.hand.hide()
 			pawn.halt()
 		if game.avoidance:game.spacing.refresh=0.
+		enter_wardrobe()
 		if animate_fixture:obj.node.hide()
 		begin("nodes",doc.start)
 		if requested:
@@ -298,6 +316,11 @@ func tick(dt):
 
 func finish():
 	if is_queued_for_deletion():return
+	if saved_look:
+		game.outfits.dress(leader,saved_look)
+		saved_look={}
+	if automatic and phase=="approach" and leader.mind and obj.f.has("id"):
+		leader.mind.avoid[obj.f.id]=game.behaviour.elapsed+30.
 	if ticket:game.orders.interrupted(ticket)
 	if animate_fixture:obj.node.show()
 	for role in actors:

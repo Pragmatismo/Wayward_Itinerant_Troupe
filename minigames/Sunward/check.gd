@@ -635,6 +635,9 @@ func run(game):
 	if "--service" in OS.get_cmdline_user_args():
 		await service_checks()
 		return
+	if "--leisure" in OS.get_cmdline_user_args():
+		await leisure_checks()
+		return
 	if "--roles" in OS.get_cmdline_user_args():
 		await role_checks()
 		return
@@ -947,10 +950,11 @@ func role_checks():
 	var lane=g.lanes[0]
 	g.jump_to(lane.deck,p)
 	m.plan.append({"kind":"swim","at":lane.deck,"lane":lane,"label":"Pool"})
+	m.plan.append({"kind":"walk","at":lane.deck,"label":"Leave the pool"})
 	var original=p.outfit
 	b.decide(p)
-	expect(m.swimwear and p.outfit!=original,"changed into swimwear")
-	expect(await wait_until(func():return not m.swimwear,1600) and p.outfit==original,"dry and restore")
+	expect(p.before_swim and p.outfit!=original,"changed into swimwear")
+	expect(await wait_until(func():return not p.before_swim,1600) and p.outfit==original,"dry and restore")
 	var gym=find("treadmill")
 	var workout=g.graph_for(p,gym)
 	var start=g.Session.anchor(gym,workout,workout.slots.keys()[0],workout.roles[0]).origin
@@ -1075,4 +1079,77 @@ func service_checks():
 	g.travel("basement")
 	expect(not board.tickets and g.people.all(func(a):return not a.order),"travel releases orders")
 	print("Service failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func leisure_checks():
+	seed(701)
+	g.clock_rate=0
+	g.avoidance=false
+	g.seek(720)
+	var b=g.behaviour
+	var p=b.spawn("guest")
+	g.jump_to(find("bar_counter").at,p)
+	p.mind.needs.clear()
+	var stairs=find("hotel_stairs")
+	if stairs:
+		var r=g.world.routes
+		expect(r.nearest(stairs.at,.4)==r.INVALID,"stairs excluded from flat routes")
+	var chair=find("sun_lounger")
+	var last=INF
+	for weather in 6:
+		g.set_weather(weather)
+		expect(b.appeal(chair)<last,"rain reduces outdoor appeal")
+		last=b.appeal(chair)
+		var outside=0
+		var swim=0
+		var lounge=0
+		var benches=0
+		seed(331)
+		for i in 500:
+			var step=b.plan_fun(p)
+			if step.get("kind")=="swim":swim+=1
+			if step.get("kind")=="object":
+				var model=g.world.objects[step.id].f.model
+				if b.outside[step.id]:outside+=1
+				if model=="sun_lounger":lounge+=1
+				if model in ["court_bench","garden_bench"]:benches+=1
+		print("Weather ",weather," / 500 plans. Swim ",swim,", outside objects ",outside,", loungers ",lounge,", benches ",benches)
+		if not weather:expect(swim>55 and lounge>5 and benches>0,"sunny outings from bar")
+		if weather==5:expect(outside+swim<50,"shelter in storm")
+	g.set_weather(0)
+	var original=p.outfit
+	b.change_for_pool(p)
+	var suit=p.outfit
+	b.change_for_pool(p)
+	expect(suit==p.outfit and p.before_swim==original,"preserve suit")
+	var count=0
+	p.mind.just_swam=true
+	for i in 300:
+		if b.plan_fun(p).get("beach",false):count+=1
+	print("Swim-friendly follow-ups ",count," / 300")
+	expect(count>180,"stay in swimwear")
+	b.change_back(p)
+	expect(p.outfit==original,"restore day outfit")
+	p.direct("Stay")
+	for actor in g.local_cast():g.outfits.dress(actor,g.outfits.suitable("relaxing"))
+	var customer=g.player
+	var day=customer.outfit
+	for id in ["massage_couch","sun_lounger","shower_double"]:
+		if id=="shower_double":g.travel("basement")
+		elif id=="massage_couch":g.chosen=g.people[1]
+		var o=find(id)
+		var doc=g.graph_for(customer,o)
+		var slot=doc.slots.keys()[0]
+		for role in doc.roles:
+			var at=g.Session.anchor(o,doc,slot,role).origin
+			g.jump_to(Vector2(at.x,at.z),g.local_cast()[doc.roles.find(role)])
+		if not expect(g.interact(customer,o),id+" starts"):continue
+		await wait_until(func():return not customer.job or customer.job.phase=="nodes")
+		if expect(customer.job and customer.job.phase=="nodes",id+" arrival"):
+			if id=="sun_lounger":expect(customer.outfit and customer.outfit!=day,"lounger swimwear")
+			else:expect(not customer.outfit and not customer.layers,"undressed "+id)
+			if id=="massage_couch":expect(customer.job.actors.therapist.outfit,"therapist stays dressed")
+		if customer.job:customer.job.finish()
+		expect(customer.outfit==day,id+" restored on interruption")
+	print("Leisure failures ",failed)
 	get_tree().quit(int(failed>0))

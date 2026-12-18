@@ -121,7 +121,7 @@ func dispatch(t):
 	for a in g.people:
 		if a==t.buyer or a==g.player or not working(a,t.rule):continue
 		if not g.available_for_activity(a):continue
-		if a.mind and (a.mind.meal or a.mind.drink or a.mind.visit or a.mind.swimwear):continue
+		if a.mind and (a.mind.meal or a.mind.drink or a.mind.visit or a.before_swim):continue
 		staff.append(a)
 	staff.sort_custom(func(a,b):return a.here.distance_to(t.counter.at)<b.here.distance_to(t.counter.at))
 	for a in staff:
