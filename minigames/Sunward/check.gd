@@ -494,12 +494,117 @@ func environment():
 	print("Environment failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func playback_checks():
+	g.ui.close()
+	g.speed=0.
+	var player=g.player
+	var skin=player.body.body_mesh.skin
+	var poses=[]
+	for i in skin.get_bind_count():poses.append(skin.get_bind_pose(i))
+	var spec=player.identity.duplicate(true)
+	spec.appearance=player.body.Appearance.preset(spec.model)
+	spec.appearance.height=.96
+	var p=g.spawn_actor(spec,player.here+Vector2.RIGHT)
+	expect(p.body.rig!=player.body.rig and p.body.body_mesh.skin!=skin,"Independent rigs and inverse bind poses")
+	for i in poses.size():
+		expect(poses[i]==skin.get_bind_pose(i),"Spawn must not rescale a previous guest")
+	var sk=p.body.rig
+	expect(sk==p.body.body_mesh.get_node(p.body.body_mesh.skeleton),"Imported mesh points to its own skeleton")
+	for clip in p.motions.values():
+		if not clip:continue
+		for t in [0.,1.25,clip.frames-.1]:
+			g.Motion.apply(sk,clip,t,p.body.spec.scale)
+			var reference=[]
+			for i in sk.get_bone_count():reference.append(sk.get_bone_pose(i))
+			g.Motion.apply(sk,clip,t,p.body.spec.scale,p.body.binding)
+			for i in reference.size():
+				expect(sk.get_bone_pose(i).is_equal_approx(reference[i]),"Cached pose matches studio "+clip.name)
+	for mode in range(1,6):
+		g.set_view(mode)
+		p.position=player.position+Vector3(500.,0.,0.)
+		var last=p.clock
+		p.animate(.02,0.)
+		p.present(g.cam.get_frustum())
+		expect(p.pending_pose!=null and p.clock!=last,"Offscreen gait advances "+str(mode))
+		p.position=g.cam.position-g.cam.basis.z*5.-Vector3.UP
+		p.present(g.cam.get_frustum())
+		expect(p.pending_pose==null,"Pose on re-entry "+str(mode))
+	p.position=player.position+Vector3(500.,0.,0.)
+	p.animate(.02,0.)
+	g.possess(p)
+	expect(p.pending_pose==null,"Possession applies the latest pose while paused")
+	g.possess(player)
+	g.set_view(1)
+	g.jump_to(Vector2(.1,5.1),p)
+	g.speed=1.
+	for i in 55:await get_tree().physics_frame
+	expect(p.settled_at==p.position,"Stable NPC floor contact")
+	var start=p.here
+	expect(p.go(Vector2(-1.3,5.1)),"Wake on route")
+	for i in 10:await get_tree().physics_frame
+	expect(p.here.distance_to(start)>.05 and p.settled_at==Vector3.INF,"Resting guest resumed")
+	for d in g.world.doors:
+		var center=Vector2(d.frame.position.x,d.frame.position.z)
+		for i in 8:
+			var key=g.world.door_cell(center+Vector2.RIGHT.rotated(i*TAU/8)*1.799)
+			expect(g.world.door_cells.get(key,[]).has(d),"Door approach covered")
+	print("Runtime playback failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# Fixed-step comparison of real sandbox work. Use --fixed-fps 60.
+func benchmark():
+	var args=OS.get_cmdline_user_args()
+	var count=60
+	var frames=360
+	for arg in args:
+		if arg.begins_with("--actors="):count=clampi(int(arg.get_slice("=",1)),2,150)
+		if arg.begins_with("--frames="):frames=clampi(int(arg.get_slice("=",1)),60,3600)
+	g.set_physics_process(false)
+	if "--basement" in args:g.travel("basement")
+	g.ui.close()
+	seed(67)
+	g.speed=1.
+	var start=Time.get_ticks_usec()
+	g.add_crowd(count-g.local_cast().size())
+	var spawn_ms=(Time.get_ticks_usec()-start)*.001
+	print("Benchmark ",g.map_id," actors=",g.local_cast().size()," doors=",g.world.doors.size()," active=",g.active_objects.size()," spawn_ms=",snappedf(spawn_ms,.1))
+	var times=PackedFloat64Array()
+	var total=0.
+	var begin=0
+	for i in frames+90:
+		await get_tree().physics_frame
+		var t=Time.get_ticks_usec()
+		g._physics_process(1./60.)
+		var ms=(Time.get_ticks_usec()-t)*.001
+		if i<90:continue
+		if i==90:begin=t
+		total+=ms
+		times.append(ms)
+	await get_tree().physics_frame
+	var elapsed=(Time.get_ticks_usec()-begin)*.001
+	times.sort()
+	var moving=0
+	var trace=[]
+	for p in g.local_cast():
+		moving+=int(p.moving())
+		trace.append([p.position,p.rotation.y,p.gait,p.clock,p.step,p.path.size(),p.orders,p.job.key if p.job else ""])
+		expect(p.position.is_finite(),"finite actor position")
+	expect(trace.size()==count,"requested local crowd")
+	print("steps=%d script_ms mean=%.3f median=%.3f p95=%.3f max=%.3f total_frame_ms=%.3f moving=%d sessions=%d trace=%s"%[frames,total/frames,times[frames/2],times[int(frames*.95)],times[-1],elapsed/frames,moving,g.sessions.size(),str(trace).sha256_text().left(16)])
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
+	if "--benchmark" in OS.get_cmdline_user_args():
+		await benchmark()
+		return
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--playback" in OS.get_cmdline_user_args():
+		await playback_checks()
+		return
 	if "--environment" in OS.get_cmdline_user_args():
 		environment()
 		return

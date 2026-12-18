@@ -9,6 +9,11 @@ var walls={}
 var hidden=[]
 var changes
 var obstacles=[]
+# Frames are fixed for the life of a plan. Only the panels move.
+const DOOR_CELL=4.
+const OPEN_RANGE=1.8
+var door_cells={}
+var door_revision=0
 var plan
 
 func instance_mesh(mesh:Mesh,at:Vector3,dimensions:Vector3,yaw:=0.0):
@@ -56,6 +61,15 @@ func load_plan(doc,delta,focus):
 			body.collision_layer=4
 			walls[body]=prev
 	for d in doors:
+		var at=Vector2(d.frame.position.x,d.frame.position.z)
+		var reach=Vector2.ONE*OPEN_RANGE
+		var lo=door_cell(at-reach)
+		var hi=door_cell(at+reach)
+		for x in range(lo.x,hi.x+1):
+			for y in range(lo.y,hi.y+1):
+				var cell=Vector2i(x,y)
+				if not door_cells.has(cell):door_cells[cell]=[]
+				door_cells[cell].append(d)
 		d.id=d.frame.get_meta("fitting_id")
 		d.open=changes.doors.get(d.id,d.open)
 		# Route around swung leaves, even when starting with the door shut.
@@ -180,12 +194,17 @@ func nearest_door(p,limit:=1.7):
 			limit=dist
 	return found
 
+static func door_cell(p:Vector2)->Vector2i:
+	return Vector2i((p/DOOR_CELL).floor())
+
 func open_route(p,path,step):
 	# Only open the doors the next two metres actually cross. Two
 	# neighbouring open leaves can otherwise seal a narrow corridor.
-	for d in doors:
+	var cell=door_cell(p)
+	if not door_cells.has(cell):return
+	for d in door_cells[cell]:
 		var center=d.frame.position
-		if d.open or p.distance_squared_to(Vector2(center.x,center.z))>3.24:continue
+		if d.open or p.distance_squared_to(Vector2(center.x,center.z))>OPEN_RANGE*OPEN_RANGE:continue
 		var inv=d.frame.global_transform.affine_inverse()
 		var last=inv*Vector3(p.x,0,p.y)
 		for i in range(step,mini(step+11,path.size())):
@@ -197,7 +216,9 @@ func open_route(p,path,step):
 
 func tick(dt):
 	for d in doors:
-		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*(1.28 if d.has("shutter") else 3.5)))
+		if d.amount!=float(d.open):
+			door_revision+=1
+			pose_door(d,move_toward(d.amount,float(d.open),dt*(1.28 if d.has("shutter") else 3.5)))
 
 func cutaway(from,to,enabled):
 	for mesh in hidden:mesh.show()

@@ -77,6 +77,20 @@ Run the additional seeded crowd test from the repository root with
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --crowd
 ```
 
+### Repeatable performance check
+
+Run from the repository root with the same Godot build, map and character collection when comparing changes.
+
+```sh
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --benchmark --actors=60
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --benchmark --actors=60 --basement
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --playback
+```
+
+The benchmark seeds exploration, brings the active floor to the requested population (including the player), warms up for 90 steps and times 360 steps at 1×. Use `--actors=12` for a smaller crowd or `--frames=900` for a longer sample. Spawn time covers adding the extra people. The script timing measures one simulation step, including movement, interactions and camera work. The 95th percentile shows how the slower steps compare with the median. Total frame time also includes engine work between steps. Headless results exclude GPU rendering and cannot predict desktop FPS. Omit `--headless` to include the local display and renderer in frame timing.
+
+The trace summarises final actor positions, headings, animation clocks, routes, orders and interaction keys. A changed trace is a reason to investigate if the input data and engine match. The playback check compares cached poses against the editable rig, switches camera modes, tests takeover while paused and checks that a stationary guest can move again.
+
 ## Furniture and equipment
 
 Use **E** nearby or click an object in mode **4**. Shared furniture chooses the nearest free seat with a walking route. Each person can leave independently. Chairs tucked between other objects may be inaccessible. **F2 → Places** lists the interaction points.

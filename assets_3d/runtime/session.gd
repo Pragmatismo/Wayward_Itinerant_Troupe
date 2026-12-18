@@ -177,6 +177,7 @@ func sample():
 				if beat.from==doc.start:weight=1.-smoothstep(0.,.78,t)
 				elif beat.to==doc.start:weight=smoothstep(.22,1.,t)
 			body.origin.position+=entry_offsets[role]*weight
+		actors[role].pending_pose=null
 		body.pose(tracks[role],frame,shift)
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 	for id in ensemble.parts:

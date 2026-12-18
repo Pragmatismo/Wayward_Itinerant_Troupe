@@ -23,6 +23,7 @@ var camera := Camera3D.new()
 var overlay := Control.new()
 var actor: Node3D
 var rig: Skeleton3D
+var binding: Motion.Binding
 var spec: Dictionary
 var selected := "hips"
 var yaw := .52
@@ -151,6 +152,7 @@ func load_body(path: String,design: Dictionary={}) -> String:
 		actor.get_parent().remove_child(actor)
 		actor.queue_free()
 	actor = next
+	binding=null
 	rig = skeletons[0]
 	spec = info
 	body_mesh = body
@@ -210,7 +212,7 @@ func face_view() -> void:
 
 func pose(clip: Dictionary, frame: float, body_shift:=Vector3.ZERO) -> void:
 	if rig:
-		Motion.apply(rig,clip,frame,spec.scale)
+		Motion.apply(rig,clip,frame,spec.scale,binding)
 		_pose_props(clip,frame,body_shift)
 		if detail_mode=="auto":
 			_update_detail()
