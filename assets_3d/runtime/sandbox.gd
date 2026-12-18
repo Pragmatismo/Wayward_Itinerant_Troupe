@@ -9,6 +9,7 @@ var world
 var map_id
 var memory={}
 var models={}
+var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
 var graphs={}
 
@@ -117,6 +118,7 @@ func set_flashes(on):
 	world.daylight.set_weather(weather,flashes)
 
 func _process(delta):
+	if outfits.pending:outfits.tick()
 	if weather>=3 and world:world.daylight.tick_weather(delta)
 
 func clock_text():
@@ -259,6 +261,7 @@ func spawn_actor(person,at):
 		p.queue_free()
 		return
 	people.append(p)
+	if outfits.enabled:outfits.dress(p)
 	if crowd:p.direct("Explore")
 	chosen=p
 	changed()

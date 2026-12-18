@@ -29,13 +29,14 @@ var trim:Color
 var width:float
 static var shapes={}
 
-func fit(stage,design):
+func fit(stage,design,cached_surface=null):
 	pieces.clear()
 	rig=stage.rig
 	unit=stage.spec.scale
 	hands=design.get("hands",0.)*.14
 	shoulder=.188 if stage.spec.id=="mara" else .212
-	surface.create_from_faces(stage.detail_meshes.high.get_faces())
+	if cached_surface:surface=cached_surface
+	else:surface.create_from_faces(stage.detail_meshes.high.get_faces())
 
 func anchor(slot):
 	match slot:
