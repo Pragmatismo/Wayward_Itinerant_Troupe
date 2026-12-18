@@ -86,6 +86,10 @@ func load_plan(doc,delta,focus):
 			if changes.states.has(f.id):Cat.set_state(f,changes.states[f.id])
 			place(f)
 	for f in changes.drops.values():place(f)
+	if world_box.has_area():
+		for gate in doc.world.gates:
+			var point=Plan.WorldData.point(world_box,int(gate.edge),gate.offset)
+			portals[gate.name]=point.clamp(world_box.position+Vector2.ONE*.8,world_box.end-Vector2.ONE*.8)
 	routes.build(doc,obstacles)
 
 func ground(p):

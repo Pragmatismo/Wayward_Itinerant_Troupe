@@ -605,6 +605,9 @@ func run(game):
 	if "--playback" in OS.get_cmdline_user_args():
 		await playback_checks()
 		return
+	if "--world" in OS.get_cmdline_user_args():
+		await world_checks()
+		return
 	if "--environment" in OS.get_cmdline_user_args():
 		environment()
 		return
@@ -1152,4 +1155,32 @@ func leisure_checks():
 		if customer.job:customer.job.finish()
 		expect(customer.outfit==day,id+" restored on interruption")
 	print("Leisure failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func world_checks():
+	var W=g.World.Plan.WorldData
+	var doc=g.World.Plan.blank()
+	doc.world={"enabled":true,"bounds":[-12,-9,12,9],"ground":"Sand","edges":[],
+		"gates":[{"edge":3,"offset":6,"name":"Pier","target_map":"Beach","target_point":"Jetty"}]}
+	for id in ["Tropical forest","Mountain pass","Wildlife reserve","Island coast"]:
+		doc.world.edges.append(W.presets[id].duplicate())
+	var map=g.World.new()
+	map.position.y=100
+	add_child(map)
+	map.load_plan(doc,{"states":{},"removed":{},"drops":{},"doors":{}},Vector2.ZERO)
+	await get_tree().physics_frame
+	var r=map.routes
+	expect(r.route(Vector2.ZERO,Vector2(10,7)).size()>0,"routes on unpainted ground")
+	expect(not r.route(Vector2.ZERO,Vector2(12.1,0)),"no routes beyond perimeter")
+	expect(r.safe(Vector2(60,80)).distance_to(Vector2(12,9))<1,"safe placement")
+	expect(map.portals.Pier.distance_to(Vector2(-6,8.2))<.01,"gate arrival inside")
+	for dir in [Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD,Vector3.BACK]:
+		var origin=map.position+Vector3.UP
+		var query=PhysicsRayQueryParameters3D.create(origin,origin+dir*30,1)
+		var hit=map.get_world_3d().direct_space_state.intersect_ray(query)
+		expect(hit and absf(origin.distance_to(hit.position)-(12. if dir.x else 9.))<.15,"boundary collision "+str(dir))
+	map.queue_free()
+	g.travel("basement")
+	expect(not g.world.world_box.has_area() and not g.world.has_node("BoundaryEast"),"unmodified basement")
+	print("World failures ",failed)
 	get_tree().quit(int(failed>0))

@@ -517,7 +517,9 @@ func update_camera():
 	var eyes=player.body.rig.to_global(Pawn.Attach.joint(player.body.rig,"head").origin+Vector3.UP*.085)
 	var focus=player.position+Vector3.UP
 	if player.job or player.action:focus=eyes.lerp(player.position,.35)
-	if mode==5:focus=free_at
+	if mode==5:
+		free_at=World.Plan.WorldData.confine(free_at,world.world_box)
+		focus=free_at
 	if mode==3 and (player.job or player.action):yaw=player.rotation.y+PI
 	cam.rotation=Vector3(pitch,yaw,0)
 	cam.size=zoom

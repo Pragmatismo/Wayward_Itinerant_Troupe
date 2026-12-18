@@ -8,6 +8,9 @@ static func make(doc: Dictionary, map_name: String) -> String:
 	var title := map_name.xml_escape()
 	var out := "<!doctype html><meta charset='utf-8'><title>%s</title><style>body{font:16px system-ui;margin:2em;color:#21333a}svg{width:100%%;height:58vh;background:#f0f3ee}td,th{padding:.45em .7em;border-bottom:1px solid #ccc;text-align:left}table{border-collapse:collapse}</style><h1>%s</h1>"%[title,title]
 	out+="<svg xmlns='http://www.w3.org/2000/svg' viewBox='%f %f %f %f'>"%[bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y]
+	var extent:=Plan.bounds(doc)
+	if Plan.WorldData.active(doc):
+		out+="<rect x='%f' y='%f' width='%f' height='%f' fill='#dfebdf' stroke='#0b786e' stroke-width='.12'/>"%[extent.position.x,extent.position.y,extent.size.x,extent.size.y]
 	var coverage:={}
 	for key in doc.floor_tiles:
 		var cell:=Plan.cell_at(key)
@@ -73,7 +76,19 @@ static func make(doc: Dictionary, map_name: String) -> String:
 				caption=Vector2(site.x,site.y)
 			labels+="<text text-anchor='middle' dominant-baseline='middle' x='%f' y='%f' font-size='%f' fill='#153239'>%d</text>"%[caption.x,caption.y,maxf(.28,bounds.size.x/125),n]
 			rows+="<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"%[n,f.name.xml_escape(),("Requested object" if not f.has("model") else "Library object") if kind=="Object" else kind,dims,f.notes.xml_escape()]
-	out+=labels+"</svg><p>Plan width %.2f m · depth %.2f m</p><table><tr><th>Key</th><th>Name</th><th>Type</th><th>Dimensions / destination</th><th>Design notes</th></tr>"%[bounds.size.x,bounds.size.y]+rows+"</table>"
+	if Plan.WorldData.active(doc):
+		for gate in doc.world.gates:
+			var site:=Plan.WorldData.point(extent,int(gate.edge),gate.offset)
+			out+="<circle cx='%f' cy='%f' r='.42' fill='#d0602b'><title>%s</title></circle>"%[site.x,site.y,gate.name.xml_escape()]
+	out+=labels+"</svg><p>Plan width %.2f m · depth %.2f m</p><table><tr><th>Key</th><th>Name</th><th>Type</th><th>Dimensions / destination</th><th>Design notes</th></tr>"%[extent.size.x,extent.size.y]+rows+"</table>"
+	if Plan.WorldData.active(doc):
+		out+="<h2>World</h2><p>Base ground · "+doc.world.ground.xml_escape()+"</p><ul>"
+		for i in 4:
+			var e:Dictionary=doc.world.edges[i]
+			out+="<li>%s · %s · %s</li>"%[Plan.WorldData.SIDES[i],e.landscape,e.barrier]
+		for gate in doc.world.gates:
+			out+="<li>%s · %s · %d m → %s / %s</li>"%[gate.name.xml_escape(),Plan.WorldData.SIDES[int(gate.edge)],gate.offset,gate.target_map.xml_escape(),gate.target_point.xml_escape()]
+		out+="</ul>"
 	if not coverage.is_empty():
 		out+="<h2>Floor coverage</h2><ul>"
 		for id in coverage:out+="<li>%s · %.2f m²</li>"%[str(Cat.entries.get(id,{}).get("title",id)).xml_escape(),coverage[id]]

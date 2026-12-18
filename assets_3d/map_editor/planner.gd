@@ -7,6 +7,7 @@ const Cat=preload("res://catalog.gd")
 var roof_panel:=VBoxContainer.new()
 var land_panel:=VBoxContainer.new()
 const HELP = {
+	"World":"Drag an edge or corner in whole metres. Click an edge to style it.",
 	"Ceilings":"Paint coverage above rooms. Walk inside to see the actual ceiling.",
 	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
@@ -140,7 +141,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select","Region","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal"]:
+	for tool in ["Select","Region","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal","World"]:
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
@@ -217,6 +218,7 @@ func _ready():
 	access_key.text="Red · blocked     Gold · transit only\nTeal · allowed     Green · preferred"
 	access_key.add_theme_font_size_override("font_size",12)
 	access_preview.text_changed.connect(func(_value):preview_groups())
+	side.add_child(board.edges.panel)
 	side.add_child(roof_panel)
 	ceiling_controls()
 	side.add_child(land_panel)
@@ -464,6 +466,10 @@ func idle_select():
 	notice("Click a feature to edit it or choose another item.")
 
 func cancel_action():
+	if tab=="World":
+		board.cancel()
+		refresh()
+		return
 	var was_moving:=board.relocating
 	board.cancel()
 	if was_moving:
@@ -589,7 +595,7 @@ func update_palette(returning:=false):
 	browser.mounts.visible=not browser.wall_only
 	if browser.visible and not returning:browser.populate()
 	resize_browser()
-	property_heading.visible=tab not in ["Object library","Ceilings"]
+	property_heading.visible=tab not in ["Object library","Ceilings","World"]
 	property_box.visible=property_heading.visible
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
 		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
@@ -603,7 +609,8 @@ func update_palette(returning:=false):
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
-	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings"]
+	board.edges.panel.visible=tab=="World"
+	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World"]
 	preview_groups()
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
@@ -673,6 +680,7 @@ func start_doc(doc: Dictionary, new_path: String):
 	refresh()
 
 func changed():
+	board.edges.accommodate(board)
 	Plan.normalize_positions(board.doc)
 	edit_view.invalidate()
 	var current := JSON.stringify(board.doc)
@@ -719,6 +727,9 @@ func refresh():
 	for c in property_box.get_children():
 		property_box.remove_child(c)
 		c.queue_free()
+	if tab=="World":
+		board.edges.refresh(self)
+		return
 	if tab=="Object library":return
 	for f in board.doc.features:
 		var kind:String=tab

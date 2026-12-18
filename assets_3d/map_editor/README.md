@@ -2,6 +2,18 @@
 
 Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5**. From the repository root you can also run `godot --path assets_3d/map_editor`. Tested on Godot 4.7.2. Keep the editor beside the **library** directory. It reads the shared catalogue and loads the original GLBs on demand.
 
+## World edges
+
+Leave **World → Outdoor boundaries** off for enclosed maps such as the basement. Old maps open with no change. Enabling it fits a six-metre margin around existing content, or starts a blank map at 40 × 30 metres. **Fit** frames the play area.
+
+1. Drag a perimeter line or corner in top-down or angled edit mode. The box snaps to whole metres. You can also enter west/east X and north/south Z coordinates. Each side must span at least 4 m. The sandbox navigation limit is 150,000 m².
+2. Choose the base texture for unpainted areas. Painted floors, pools and slopes remain intact. The editor refuses a resize through existing content. Drawing beyond the boundary expands it automatically. If that exceeds the navigation limit the editor preserves your work and disables boundaries.
+3. Select **N**, **E**, **S** or **W**, or click a line. Choose a preset, adjust the scenery and fence independently, then set density and seed. **Copy edge to all sides** leaves gate positions alone. **Save to world library** creates a new shared preset with a unique name. Each map keeps a copy of its choices.
+4. Choose **+ Place gate** and click an edge. Open the marker in that edge's list to change its name, offset, destination map and point. Offsets start from the west on horizontal edges and north on vertical edges. Gates are arrival markers and future travel links. The perimeter still blocks movement through them.
+5. Try **3D view → Walk**. The scenery is decorative. NPC routes cover unpainted ground within the box. Disabling the box hides the scenery and keeps the settings in the map.
+
+Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot --headless --path minigames/Sunward -- --check --world` from the repository root.
+
 ## Drawing and painting
 
 | Tab | How to use it |

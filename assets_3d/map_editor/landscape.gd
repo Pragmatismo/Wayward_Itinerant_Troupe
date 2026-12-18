@@ -103,7 +103,9 @@ func triangle(a:Vector3,b:Vector3,c:Vector3):
 		triangle(a,c,b)
 		return
 	surface.set_normal(n)
-	for v in [a,b,c]:surface.add_vertex(v)
+	for v in [a,b,c]:
+		surface.set_uv(Vector2(v.x,v.z))
+		surface.add_vertex(v)
 
 func flat(x:float,z:float,right:float,end:float):
 	if right<=x or end<=z:return
@@ -156,7 +158,10 @@ func ground(view,bounds:Rect2,cut,doc:Dictionary):
 	flat(bounds.position.x,last,bounds.end.x,bounds.end.y)
 	var mesh:=surface.commit()
 	var mat:=StandardMaterial3D.new()
-	mat.albedo_color=Color("596a68")
+	if Plan.WorldData.active(doc):
+		mat.albedo_texture=preload("res://catalog.gd").tile_texture(Plan.WorldData.GROUND[doc.world.ground])
+		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	else:mat.albedo_color=Color("596a68")
 	mesh.surface_set_material(0,mat)
 	view.instance_mesh(mesh,Vector3.DOWN*.006,Vector3.ONE,0)
 	collide(view,mesh)
