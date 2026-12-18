@@ -9,6 +9,7 @@ void vertex() {
 	world_point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 }
 uniform vec3 outdoor_tint = vec3(1.0);
+uniform float rain = 0.;
 uniform bool natural = false;
 uniform bool show_depth = false;
 void fragment(){
@@ -38,6 +39,16 @@ void fragment(){
 			roof=textureLod(roofs,uv,0.).r;
 		}
 		if (roof<=0. || world_point.y>roof+.025) {
+			// Short expanding rings on exposed pool and shoreline surfaces.
+			if (rain>0.) {
+				vec2 cell=world_point.xz*2.6;
+				vec2 tile=floor(cell);
+				float offset=fract(52.982*fract(dot(tile,vec2(.06711,.00584))));
+				float age=fract(TIME*(.93+offset*.41)+offset*18.);
+				float radius=length(fract(cell)-.5-.16*sin(tile.yx+offset*37.));
+				float ring=1.-smoothstep(.012,.05,abs(radius-.38*age));
+				ALBEDO+=vec3(.42,.51,.55)*ring*(1.-age)*step(offset,rain)*smoothstep(0.,.12,age);
+			}
 			ALBEDO*=OUTPUT_IS_SRGB ? outdoor_tint : pow(outdoor_tint,vec3(2.2));
 		}
 	}

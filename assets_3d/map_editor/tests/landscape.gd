@@ -65,6 +65,10 @@ func run():
 	var view=app.preview
 	view.daylight.set_time(0.,"Time of day")
 	check(view.daylight.water.size()==1 and view.daylight.water[0].get_shader_parameter("outdoor_tint")==view.daylight.tint,"Pool follows outdoor clock")
+	view.daylight.set_weather(3)
+	check(view.daylight.water[0].get_shader_parameter("rain")==1.,"Pool rain ripples")
+	view.daylight.set_weather(0)
+	check(view.daylight.water[0].get_shader_parameter("rain")==0.,"Clear water restored")
 	check(view.daylight.water[0].get_shader_parameter("roofs")==view.daylight.shade.get_shader_parameter("roofs"),"Water shares the shelter mask")
 	await physics_frame
 	for sample in [Vector3(-4,.5,0),Vector3(1,-1.6,1),Vector3(5,0,4),Vector3(2,0,-1)]:
@@ -125,6 +129,8 @@ func run():
 	app.open_preview()
 	view=app.preview
 	check(view.terrain.water_material!=null,"Combined natural water surface")
+	view.daylight.set_weather(2)
+	check(is_equal_approx(view.terrain.water_material.get_shader_parameter("rain"),.65),"Shore rain ripples")
 	view.walk(true)
 	view.walker.position=Vector3.ZERO
 	for i in 90:await physics_frame

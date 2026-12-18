@@ -11,6 +11,7 @@ var status=Label.new()
 var hint=Label.new()
 var title=Label.new()
 var scroll=ScrollContainer.new()
+var weather_picker
 var time_slider
 var readout
 var last_job
@@ -215,7 +216,7 @@ func travel(id,lift):
 	g.travel(id,lift)
 
 func environment():
-	title.text="Time and lighting"
+	title.text="Time, lighting & weather"
 	readout=label(g.clock_text(),MINT)
 	time_slider=HSlider.new()
 	time_slider.max_value=1439
@@ -226,6 +227,13 @@ func environment():
 	for presets in [[["Sunrise",6],["Noon",12],["Sunset",18]],[["Twilight",19],["Night",22],["Midnight",0]]]:
 		var line=row()
 		for item in presets:button(item[0],g.seek.bind(item[1]*60),line)
+	label("WEATHER",MINT)
+	weather_picker=OptionButton.new()
+	weather_picker.focus_mode=Control.FOCUS_NONE
+	for name in g.world.daylight.WEATHER:weather_picker.add_item(name)
+	weather_picker.select(g.weather)
+	weather_picker.item_selected.connect(g.set_weather)
+	list.add_child(weather_picker)
 	label("CLOCK RATE",MINT)
 	var rates=row()
 	for rate in [0,.5,1,2,4,8]:
@@ -259,7 +267,7 @@ func tools():
 	var bar=row()
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
-	button("Time and lighting",show_page.bind("environment"))
+	button("Time, lighting & weather",show_page.bind("environment"))
 	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
 	label("CAMERA",MINT)
 	for i in range(1,6):button(str(i)+"    "+g.VIEWS[i],g.set_view.bind(i))

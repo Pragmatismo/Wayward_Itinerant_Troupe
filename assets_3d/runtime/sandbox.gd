@@ -104,6 +104,11 @@ var day_length=120.
 var clock_rate=1.
 var linked=true
 var studio=false
+var weather=0
+
+func set_weather(index):
+	world.daylight.set_weather(index)
+	weather=world.daylight.weather
 
 func clock_text():
 	return "Day %d  ·  %s"%[floori(minutes/1440.)+1,world.daylight.clock_text(minutes)]
@@ -176,7 +181,8 @@ func travel(id,lift:=false):
 	world.load_plan(doc,memory[id],at)
 	lanes=preload("res://runtime/swimming.gd").lanes(world)
 	update_light()
-	world.daylight.roof.visible=mode==3
+	world.daylight.set_first_person(mode==3)
+	world.daylight.set_weather(weather)
 	cam.environment=world.env
 	cam.current=true
 	if lift:at=world.portals.get(config.lift,at)
@@ -449,7 +455,7 @@ func drop():
 func set_view(i):
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	mode=i
-	world.daylight.roof.visible=i==3
+	world.daylight.set_first_person(i==3)
 	pitch=-.66 if mode in [1,4] else (-.16 if mode==3 else -.36)
 	if mode in [2,3]:yaw=player.rotation.y+PI
 	if mode==5:free_at=player.position
@@ -470,6 +476,7 @@ func update_camera():
 	var length=40. if mode in [1,4] else (zoom*.28 if mode==2 else zoom)
 	cam.position=eyes if mode==3 else focus+cam.basis.z*length
 	player.body.body_mesh.visible=mode!=3
+	world.daylight.set_focus(focus)
 	world.cutaway(cam.position,focus,cut and mode in [1,2,4])
 
 func _physics_process(dt):

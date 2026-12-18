@@ -47,8 +47,10 @@ Optional map field `natural_water` maps metre cell keys to absolute surface heig
 
 In the sandbox press **E** in 10–75 cm of water to stomp. Exploring guests sometimes do this themselves. Above 75 cm, use WASD or a swimming trip. Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --shore` from the repository root for the temporary beach test.
 
-## Shelter and time
+## Shelter, time and weather
 
 The shared preview builds a single ceiling mesh and a coverage texture when the scene loads. Look up `world.daylight.sheltered(world_position)` in any camera mode. The texture stores one overhead height per sample. It starts at eight samples per metre and drops resolution to fit 4096 pixels on each axis. Coverage spanning over 4096 m disables the lighting mask with a warning. Version 3 plans can omit both `ceilings` and `ceiling_parts`. A value such as `Plaster@2650` records a finish and absolute height in millimetres. Split cells follow the floor polygon convention.
 
 The clock belongs to the sandbox. Time changes update sky and exterior colour uniforms. Opaque geometry uses a depth-based tint pass and water samples the same mask. The shadow-free light stays fixed, so no lamps or shadow maps are needed per room. The editor uses its own preview time.
+
+Call `set_weather(index)` on the sandbox to select clear (0), light (1), steady (2) or heavy (3). Weather is a session setting independent of map data and the clock. Each rainy view draws one camera-local batch of streaks. The GPU moves them and samples the same shelter texture used by exterior lighting and water. Cutaway views also mask rain against the visible surface to keep rooms readable. Clear weather hides the batch. Drop and ring animation uses shader time, independent of simulation speed.

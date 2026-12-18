@@ -3,6 +3,7 @@ uniform vec3 sun_dir=vec3(0.,1.,0.);
 uniform float daylight=1.0;
 uniform float twilight=0.0;
 uniform float phase=0.0;
+uniform float rain=0.0;
 
 float hash21(vec2 p) {
 	vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -39,11 +40,23 @@ void sky() {
 	vec3 warm=mix(vec3(1.,.95,.74),vec3(1.,.49,.14),twilight);
 	col+=above*warm*(smoothstep(.99950,.99960,facing)+.34*pow(max(facing,0.),55.));
 	col+=above*vec3(.74,.83,1.)*(.91*smoothstep(.99935,.99945,-facing)+.10*pow(max(-facing,0.),90.));
+	// Deeper cloud cover obscures the sun, stars and moon without changing
+	// the clock. Share the fair-weather cloud noise for the storm layers.
+	float cloud_mass=.45;
 	if (h>.012) {
 		vec2 uv=d.xz/(h+.14)*vec2(2.7,4.6)+vec2(cos(phase),sin(phase))*2.5;
 		float clouds=.65*noise2d(uv)+.25*noise2d(uv*2.4)+.10*noise2d(uv*5.9);
+		cloud_mass=clouds;
 		vec3 tint=mix(vec3(.056,.076,.14),vec3(1.),daylight);
 		col=mix(col,mix(tint,vec3(1.,.52,.37),twilight),smoothstep(.56,.76,clouds)*.74*smoothstep(.012,.16,h));
+	}
+	if (rain>0.) {
+		vec3 zenith=mix(vec3(.008,.015,.032),vec3(.13,.185,.255),daylight);
+		vec3 horizon=mix(vec3(.029,.046,.076),vec3(.52,.59,.66),daylight);
+		horizon+=twilight*vec3(.11,.035,.013);
+		vec3 overcast=mix(horizon,zenith,sqrt(h));
+		overcast*=1.+(cloud_mass-.52)*.98*smoothstep(.015,.31,h);
+		col=mix(col,overcast*(1.26-.42*rain),min(1.,rain*1.32+.14));
 	}
 	COLOR=col;
 }
