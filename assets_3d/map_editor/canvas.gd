@@ -37,6 +37,7 @@ var trim_walls:=false
 var floor_origin:=Vector2.ZERO
 var preview_hour:=12.0
 var preview_weather:=0
+var preview_flashes:=true
 var ceilings:=preload("res://ceilings.gd").new()
 var floor_stroke := false
 var floor_start := Vector2i.ZERO

@@ -4,6 +4,10 @@ uniform float daylight=1.0;
 uniform float twilight=0.0;
 uniform float phase=0.0;
 uniform float rain=0.0;
+uniform float storm=0.0;
+uniform float drift=0.0;
+uniform float lightning=0.0;
+uniform vec2 strike=vec2(1.,0.);
 
 float hash21(vec2 p) {
 	vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
@@ -19,8 +23,31 @@ float noise2d(vec2 p) {
 		mix(hash21(i+vec2(0,1)),hash21(i+vec2(1)),f.x),f.y);
 }
 
-void sky() {
-	vec3 d=EYEDIR;
+// Two wind-driven layers cover the whole dome, including the sun and moon.
+vec3 storm_clouds(vec3 d) {
+	float h=max(d.y,0.);
+	vec2 uv=d.xz/(h+.19)*vec2(1.85,2.35);
+	vec2 wind=vec2(-1.,.32)*drift*(1.+storm);
+	vec2 broad=uv+wind;
+	float bank=noise2d(broad);
+	vec2 low=uv*2.8+wind*4.2+bank;
+	float wisps=.68*noise2d(low)+.32*noise2d(low*2.35);
+	float mass=smoothstep(.19,.81,.58*bank+.42*wisps+.09*storm);
+	vec3 pale=mix(vec3(.043,.065,.105),vec3(.57,.64,.72),daylight);
+	vec3 dark=mix(vec3(.006,.011,.026),vec3(.075,.115,.176),daylight);
+	vec3 cloud=mix(pale,dark,mass)*mix(1.,.51,storm);
+	vec3 haze=mix(vec3(.029,.046,.076),vec3(.46,.54,.63),daylight);
+	haze+=twilight*vec3(.09,.034,.021);
+	vec3 colour=mix(haze*(1.-storm*.49),cloud,smoothstep(.0,.32,h));
+	if (lightning>0.) {
+		vec3 source=normalize(vec3(strike.x,.48,strike.y));
+		float glow=pow(max(dot(d,source),0.),5.);
+		colour+=vec3(.68,.79,1.)*lightning*(.12+.83*glow)*mix(.68,.54+.62*wisps,smoothstep(.0,.12,h));
+	}
+	return colour;
+}
+
+vec3 fair_sky(vec3 d) {
 	float h=max(d.y,0.0);
 	float facing=dot(d,sun_dir);
 	vec3 high=mix(vec3(.006,.012,.048),vec3(.055,.36,.79),daylight);
@@ -58,5 +85,13 @@ void sky() {
 		overcast*=1.+(cloud_mass-.52)*.98*smoothstep(.015,.31,h);
 		col=mix(col,overcast*(1.26-.42*rain),min(1.,rain*1.32+.14));
 	}
-	COLOR=col;
+	return col;
+}
+
+void sky() {
+	if (rain>=.99) {
+		COLOR=storm_clouds(EYEDIR);
+	} else {
+		COLOR=fair_sky(EYEDIR);
+	}
 }

@@ -98,8 +98,32 @@ func run():
 	b.preview_hour=0
 	app.sync_lighting()
 	check(day.rain_material.get_shader_parameter("daylight")==0.,"Night rain")
+	day.tick_weather(35.)
+	check(day.flash==0. and day.last_drift>=0,"Heavy rain has moving cover without lightning")
+	var rain_tint=day.tint
+	for level in [4,5]:
+		app.weather_controls[0].item_selected.emit(level)
+		check(day.rain.multimesh.visible_instance_count==previous and day.tint.x<rain_tint.x,"Storms reuse heavy rain with darker light")
+		rain_tint=day.tint
+		var gap=day.next_flash
+		check((gap>=10. and gap<=24.) if level==4 else (gap>=5. and gap<=12.),"Real-time flash interval")
+		app._process(gap-.02)
+		check(day.flash==0.,"No early flash")
+		app._process(.09)
+		check(day.flash>.5 and day.sky.get_shader_parameter("lightning")>0. and day.shade.get_shader_parameter("outdoor_tint").x>day.tint.x,"Lightning lights sky and exposed surfaces")
+		for frame in 40:app._process(1./60.)
+		check(day.flash==0. and day.shade.get_shader_parameter("outdoor_tint")==day.tint,"Single flash settles")
+	day.tick_weather(day.next_flash+.1)
+	app.flash_controls[1].button_pressed=false
+	check(day.flash==0. and not app.flash_controls[0].button_pressed,"Disable flashes immediately in both previews")
+	day.tick_weather(60.)
+	check(day.flash==0. and day.rain.visible,"Keep the rain with flashes disabled")
+	app.flash_controls[0].button_pressed=true
+	day.tick_weather(day.next_flash+.1)
+	check(day.flash>0.,"Re-enable flashes")
 	b.preview_hour=12
 	app.weather_controls[0].item_selected.emit(0)
+	check(day.flash==0. and day.sky.get_shader_parameter("lightning")==0.,"Switching away cancels lightning")
 	check(not day.rain.visible and day.tint==clear_tint and day.sky.get_shader_parameter("rain")==0.,"Clear restores the same time")
 	check(JSON.stringify(b.doc)==saved,"Weather leaves maps untouched")
 	app.hour_controls[1].value=1080

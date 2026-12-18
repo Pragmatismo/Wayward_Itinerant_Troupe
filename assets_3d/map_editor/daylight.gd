@@ -14,9 +14,19 @@ var preset:="Time of day"
 var water:Array[ShaderMaterial]=[]
 var last_time:=-1.
 var last_preset:=""
-const WEATHER=["Clear","Light rain","Steady rain","Heavy rain"]
-const COUNTS=[0,1500,4100,8200]
-const RAIN=[0.,.3,.65,1.]
+const WEATHER=["Clear","Light rain","Steady rain","Heavy rain","Storm","Heavy storm"]
+const COUNTS=[0,1500,4100,8200,8200,8200]
+const RAIN=[0.,.3,.65,1.,1.,1.]
+const STORM=4
+const HEAVY_STORM=5
+const FLASH_LENGTH=.54
+var flashes:=true
+var next_flash:=0.
+var flash_age:=FLASH_LENGTH
+var flash_peak:=0.
+var flash:=0.
+var last_drift:=-1
+var storm_rng:=RandomNumberGenerator.new()
 var weather:=0
 var rain:MultiMeshInstance3D
 var rain_material:ShaderMaterial
@@ -41,10 +51,17 @@ static func make_drops()->MultiMesh:
 	batch.buffer=seeds
 	return batch
 
-func set_weather(index:int):
+func set_weather(index:int,allow_flashes:=true):
 	index=clampi(index,0,WEATHER.size()-1)
-	if index==weather:return
+	if index==weather and flashes==allow_flashes:return
 	weather=index
+	flashes=allow_flashes
+	flash=0.
+	flash_age=FLASH_LENGTH
+	sky.set_shader_parameter("lightning",0.)
+	sky.set_shader_parameter("storm",storm_strength())
+	if weather>=STORM and flashes:schedule_flash()
+	if not weather and not rain:return
 	if not rain:
 		rain=MultiMeshInstance3D.new()
 		rain.multimesh=make_drops()
@@ -67,6 +84,34 @@ func set_weather(index:int):
 	for surface in water:surface.set_shader_parameter("rain",RAIN[weather])
 	last_time=-1.
 	set_time(hour,preset)
+
+func storm_strength()->float:
+	return clampf((weather-STORM+1)*.5,0.,1.)
+
+func schedule_flash():
+	next_flash=storm_rng.randf_range(5.,12.) if weather==HEAVY_STORM else storm_rng.randf_range(10.,24.)
+
+# Real seconds keep lightning spaced out even when fast-forwarding the clock.
+func tick_weather(delta:float):
+	if weather<3:return
+	# Drift continues with the clock frozen and across editor scene rebuilds.
+	var drift:=Time.get_ticks_msec()/100
+	if last_drift!=drift:
+		last_drift=drift
+		sky.set_shader_parameter("drift",drift*.0018)
+	if weather<STORM or not flashes:return
+	next_flash-=delta
+	if next_flash<=0.:
+		schedule_flash()
+		flash_age=0.
+		flash_peak=storm_rng.randf_range(.78,1.)*(1. if weather==HEAVY_STORM else .72)
+		var direction:=Vector2.from_angle(storm_rng.randf_range(0.,TAU))
+		sky.set_shader_parameter("strike",direction)
+	if flash_age>=FLASH_LENGTH:return
+	flash_age=minf(flash_age+minf(delta,.09),FLASH_LENGTH)
+	flash=flash_peak*smoothstep(0.,.085,flash_age)*(1.-smoothstep(.085,FLASH_LENGTH,flash_age))
+	sky.set_shader_parameter("lightning",flash)
+	apply_tint()
 
 func set_first_person(on:bool):
 	roof.visible=on
@@ -208,8 +253,14 @@ func set_time(hours:float,mode:String):
 	if weather:
 		# Keep a readable moonlit scene even in heavy rain.
 		tint=tint.lerp(Vector3(.31,.395,.55).lerp(Vector3(.64,.73,.82),day),RAIN[weather])
+		tint*=1.-storm_strength()*lerpf(.12,.31,day)
 		rain_material.set_shader_parameter("daylight",day)
 	if mode=="Indoor":tint=Vector3.ONE
 	filter.visible=mode!="Indoor"
-	shade.set_shader_parameter("outdoor_tint",tint)
-	for surface in water:surface.set_shader_parameter("outdoor_tint",tint)
+	apply_tint()
+
+func apply_tint():
+	# Both shaders already skip covered surfaces. Keep Studio lighting neutral.
+	var lit:=tint if preset=="Indoor" else tint.lerp(Vector3(.97,.99,1.),flash)
+	shade.set_shader_parameter("outdoor_tint",lit)
+	for surface in water:surface.set_shader_parameter("outdoor_tint",lit)
