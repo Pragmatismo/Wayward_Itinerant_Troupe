@@ -14,6 +14,13 @@ func click(button:int,at:=Vector2.ZERO)->InputEventMouseButton:
 	e.position=at
 	return e
 
+func drop(view,at:Vector2,delta:=Vector2.ZERO):
+	var button:=click(MOUSE_BUTTON_LEFT,at)
+	view._gui_input(button)
+	button.pressed=false
+	button.position+=delta
+	view._gui_input(button)
+
 func _initialize():call_deferred("run")
 func run():
 	var app=load("res://planner.tscn").instantiate()
@@ -29,8 +36,9 @@ func run():
 	motion.position=view.project(Vector2(.1,.15))
 	view._gui_input(motion)
 	check(app.ghost.visible and app.ghost.specimen.mesh!=null and b.doc.features.is_empty(),"Rendered ghost without map changes")
-	view._gui_input(click(MOUSE_BUTTON_LEFT,motion.position))
-	view._gui_input(click(MOUSE_BUTTON_LEFT,view.project(Vector2(3,0))))
+	drop(view,motion.position)
+	drop(view,view.project(Vector2(3,0)),Vector2(80,3))
+	check(b.doc.features[1].rotation==90 and Plan.points(b.doc.features[1])[0]==Vector2(3,0),"Drag snaps facing and preserves anchor")
 	check(b.doc.features.size()==2 and b.doc.features[0].id!=b.doc.features[1].id and b.doc.features[0].variant=="Wicker","Independent repeated copies")
 	view._gui_input(click(MOUSE_BUTTON_RIGHT))
 	check(b.tool=="Select" and app.tab=="Object library" and not app.ghost.visible,"Disarm in library")
@@ -49,7 +57,7 @@ func run():
 	view._gui_input(click(MOUSE_BUTTON_RIGHT))
 	check(not b.relocating and app.previous.size()==2 and app.tab=="Select","Cancel keeps original")
 	app._input(key)
-	view._gui_input(click(MOUSE_BUTTON_LEFT,motion.position))
+	drop(view,motion.position)
 	check(Plan.points(b.item())[0]==Vector2(-2,1) and app.previous.size()==3,"Move is one edit")
 	app.undo()
 	check(Plan.points(b.item())[0]==Vector2.ZERO,"Undo move")
@@ -93,6 +101,9 @@ func run():
 	check(b.carrying() and app.ghost.visible,"Orbit preserves placement")
 	view._gui_input(click(MOUSE_BUTTON_WHEEL_UP,motion.position))
 	check(app.ghost.camera.transform.is_equal_approx(view.scene.camera.transform) and app.ghost.camera.size==view.scene.camera.size,"Ghost follows 3D camera and zoom")
+	var anchor:Vector2=view.project(Vector2(4,-2))
+	drop(view,anchor,view.project(Vector2(5,-2.8))-anchor)
+	check(b.doc.features[-1].rotation==130 and Plan.points(b.doc.features[-1])[0]==Vector2(4,-2),"3D facing follows projected drag")
 	view._gui_input(click(MOUSE_BUTTON_RIGHT,motion.position))
 	view._gui_input(release)
 	check(b.tool=="Select" and not app.ghost.visible,"Stationary 3D right-click cancels")
@@ -104,7 +115,13 @@ func run():
 	motion.position=b.screen(Vector2(-2,-1))
 	b._gui_input(motion)
 	check(app.ghost.visible and app.ghost.specimen.position.is_equal_approx(Vector3(-2,0,-1)),"Top-down outline mode shows snapped model")
+	var before:int=app.previous.size()
+	b._gui_input(click(MOUSE_BUTTON_LEFT,motion.position))
+	motion.position+=Vector2(-75,25)
+	b._gui_input(motion)
+	check(b.turning and b.ghost.rotation==290,"Live snapped rotation")
 	b._gui_input(click(MOUSE_BUTTON_RIGHT))
+	check(not b.turning and app.previous.size()==before,"Cancel during turn leaves no undo entry")
 	app.queue_free()
 	await process_frame
 	quit(1 if failed else 0)
