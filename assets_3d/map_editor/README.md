@@ -168,3 +168,9 @@ Select a region and enter comma-separated group names in Properties. All fields 
 Groups match without regard to case. **staff** includes **staff/cleaner** and **staff/bartender**. Use **@brian, @jo** or a shared group such as **room_12** for a private bedroom. An asterisk matches everyone. In overlapping regions an NPC must have permission from each region. Include room occupants in any enclosing restricted area.
 
 On the Region tab, type a role into **Preview groups** to colour the top-down polygons. Include any additional memberships when previewing a named person, e.g. **staff/bartender, @brian, room_12**. The preview colours each polygon individually. Clear the field to restore normal colours. Run `godot --headless --script res://tests/regions.gd` to check editing, undo and permissions.
+
+## Customer service
+
+Select a placed **Bar counter** or **Bain-marie** and choose **Customer service** in Properties. Each section can use the game default, self-service, staffed service or optional staff. The choice travels with that section in the map. Existing maps use the game default.
+
+Leave walking space on both sides of a staffed section. The server uses the original preparation animation and customers wait on the opposite side. For a counter at zero rotation, the bartender stands on the negative Z side and the customer on positive Z. For a bain-marie these sides are reversed. Rotate the whole unit to change this. Keep the customer approach public when marking out a staff-only area.
