@@ -6,6 +6,8 @@ const Motion=preload("res://motion.gd")
 const MODES=["Relaxed","Arms out","Show wrists","Catwalk"]
 const ACCENT=Color("79e3c6")
 var ui
+var tabs=TabContainer.new()
+var clothing=preload("res://clothing.gd").new()
 var preview=Stage.new()
 var fittings=J.new()
 var people=OptionButton.new()
@@ -79,7 +81,6 @@ func build(studio):
 	close_up.toggled.connect(frame_view)
 	views.add_child(close_up)
 	ui._label(views,"Right drag to orbit   ·   Wheel to zoom",ui.MUTED,13)
-	var tabs=TabContainer.new()
 	tabs.custom_minimum_size.x=468
 	layout.add_child(tabs)
 	var scroll=ScrollContainer.new()
@@ -158,6 +159,13 @@ func build(studio):
 		load_settings(catalogue[draft.id])
 		pending.call())
 	add_child(discard)
+	var garments_page=ScrollContainer.new()
+	garments_page.name="Clothing"
+	garments_page.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(garments_page)
+	garments_page.add_child(clothing)
+	clothing.build(self)
+	tabs.tab_changed.connect(func(_i):frame_view(close_up.button_pressed))
 	walk=ui.designer.walk
 
 func read_catalogue():
@@ -209,6 +217,9 @@ func dirty():
 	return not draft.is_empty() and draft!=catalogue[draft.id]
 
 func guard(action):
+	if clothing.draft:
+		clothing.guard(guard.bind(action))
+		return
 	if dirty():
 		slots[selected].button_pressed=true
 		sync_list()
@@ -228,6 +239,7 @@ func open():
 	for i in ui.body.item_count:people.add_item(ui.body.get_item_text(i))
 	if draft_person:people.add_item("Current design")
 	read_catalogue()
+	clothing.open()
 	show()
 	if not catalogue:
 		status.text="Missing clothing/jewellery.json"
@@ -247,6 +259,8 @@ func change_body(i):
 	people.select(i)
 	var data=draft_person if i>=ui.body.item_count else ui.design_at(i)
 	var model=data.model if data else ["mara","leo"][i]
+	# Even default models need the neutral coordinates written by Appearance.
+	if not data:data=Stage.Appearance.preset(model)
 	var unsaved=i>=ui.body.item_count
 	var error=preview.load_body(ui.library+"/characters/"+model+".json",{} if unsaved else data)
 	if error:
@@ -258,8 +272,8 @@ func change_body(i):
 		var item=catalogue.get(worn[key],{})
 		if draft and draft.id==worn[key]:item=draft
 		fittings.wear(key,item)
+	clothing.fit()
 	set_mode(poses.selected)
-	frame_view(close_up.button_pressed)
 
 func request_slot(key):
 	if key!=selected:guard(select_slot.bind(key))
@@ -341,7 +355,12 @@ func view(angle):
 
 func frame_view(zoom):
 	if not preview.rig:return
-	if zoom:
+	if zoom and tabs.current_tab==1:
+		preview.target=clothing.focus()
+		preview.distance=clothing.distance()
+		preview.yaw=PI*clothing.canvas.side if clothing.draft else 0.
+		preview.pitch=.04
+	elif zoom:
 		preview.target=fittings.focus(selected)
 		preview.yaw=-1.22 if selected.ends_with("_R") else 1.22 if selected.ends_with("_L") else .27
 		preview.pitch=.06
@@ -383,7 +402,7 @@ func advance(dt):
 	preview.pose(walk,fmod(elapsed*walk.fps,walk.frames))
 	fittings.follow()
 	if close_up.button_pressed:
-		preview.target=fittings.focus(selected)
+		preview.target=clothing.focus() if tabs.current_tab==1 else fittings.focus(selected)
 		preview._update_camera()
 
 func _process(dt):

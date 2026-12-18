@@ -670,7 +670,11 @@ func _quit_studio():
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if wardrobe.visible:
-		if event.is_pressed() and event.keycode==KEY_ESCAPE:wardrobe.guard(wardrobe.close)
+		if wardrobe.clothing.draft and event.is_pressed() and event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y] and not get_viewport().gui_get_focus_owner() is LineEdit:
+			wardrobe.clothing.history(event.keycode==KEY_Y or event.shift_pressed)
+		if event.is_pressed() and event.keycode==KEY_ESCAPE:
+			if wardrobe.clothing.draft:wardrobe.clothing.cancel()
+			else:wardrobe.guard(wardrobe.close)
 		return
 	if designer.visible:
 		if event.is_pressed() and event.keycode==KEY_ESCAPE:designer.guard(designer.close)
