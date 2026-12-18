@@ -180,7 +180,7 @@ func _gui_input(e):
 		accept_event()
 		return
 	var projected=e.duplicate()
-	var target:=aim(e.position,true)
+	var target:=aim(e.position,board.tool!="World")
 	if board.tool=="Select" and not board.relocating and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var start:Vector3=scene.camera.project_ray_origin(e.position)
 		var ray:Vector3=scene.camera.project_ray_normal(e.position)
@@ -297,6 +297,7 @@ func _draw():
 		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	if board.tool=="World":board.edges.overlay(board,self,project)
 	if board.tool=="Ceilings":board.ceilings.paint_preview(board,self,project)
 	if board.tool=="Landscaping":board.land.overlay(board,self,project)
 	if not board.draft.is_empty():

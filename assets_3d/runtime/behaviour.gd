@@ -24,6 +24,7 @@ func exposed(at,model=""):
 	if plan.get("ceilings",{}) or plan.get("ceiling_parts",{}):return true
 	# Unroofed prototype maps often include both indoor and outdoor floors.
 	if model in ["pool","sun_lounger","garden_bench","garden_chair","court_bench","outdoor_chair","picnic_table","tennis_net","golf_hole","golf_kiosk","sitting_shed"]:return true
+	if g.world.world_box.has_point(at) and not plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):return true
 	var tile=plan.floor_tiles.get(g.World.Plan.cell_key(Vector2i(at.floor())),"")
 	return tile.get_slice("_",0) in ["lawn","grass","tennis","patio","road","path","garden","beach","sand","paving"]
 
@@ -150,6 +151,8 @@ func spawn(role,id="",outfit=""):
 	var at=null
 	for i in 80:
 		var q=district.sample(tiles,i<60)
+		if not tiles and not district.preferred and not district.anchors and g.world.world_box.has_area():
+			q=g.world.world_box.position+g.world.world_box.size*Vector2(randf(),randf())
 		var site=g.world.routes.safe(q)
 		if site.distance_to(q)>2. or not district.allows(site):continue
 		if i<60 and (district.preferred or district.anchors) and not district.likes(site):continue
@@ -324,7 +327,7 @@ func plan_fun(p):
 		var at
 		if wander or not g.active_objects:
 			at=m.zone.sample(tiles,true) if prefer and i<14 else origin+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.,7.)
-			if not g.world.plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):continue
+			if not g.world.world_box.has_point(at) and not g.world.plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):continue
 		else:
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()

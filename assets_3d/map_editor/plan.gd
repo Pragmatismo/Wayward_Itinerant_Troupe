@@ -1,5 +1,6 @@
 extends RefCounted
 
+const WorldData=preload("res://world_data.gd")
 const Walls=preload("res://wall_system.gd")
 const KINDS = ["Region", "Pool", "Floor", "Wall", "Object", "Person", "Portal"]
 const LIGHTING=["Indoor","Daylight","Time of day"]
@@ -120,6 +121,7 @@ static func valid_tiles(doc:Dictionary,ceiling:=false)->bool:
 static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
+	if doc.has("world") and not WorldData.valid(doc.world):return false
 	if doc.get("lighting","Daylight") not in LIGHTING:return false
 	for field in ["heights","natural_water"]:
 		var samples=doc.get(field,{})
@@ -196,6 +198,8 @@ static func valid(doc: Variant) -> bool:
 				return false
 			if template[key] is String and not f.get(key) is String:
 				return false
+	if WorldData.active(doc) and (doc.features or doc.floor_tiles or doc.get("heights",{}) or doc.get("natural_water",{}) or doc.get("ceilings",{})):
+		if not WorldData.box(doc.world).encloses(content_bounds(doc)):return false
 	return true
 
 static func footprint(f: Dictionary) -> Rect2:
@@ -260,6 +264,10 @@ static func cell_at(key: String) -> Vector2i:
 	return Vector2i(int(xy[0]),int(xy[1]))
 
 static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
+	if WorldData.active(doc):return WorldData.box(doc.world)
+	return content_bounds(doc,fallback)
+
+static func content_bounds(doc:Dictionary,fallback:=Vector2.ZERO)->Rect2:
 	var found:=false
 	var r:=Rect2(fallback,Vector2.ZERO)
 	for f in doc.features:

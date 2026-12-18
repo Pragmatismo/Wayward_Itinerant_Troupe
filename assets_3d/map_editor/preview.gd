@@ -3,6 +3,7 @@ const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 var photos:=preload("res://photos.gd").new()
 var terrain
+var world_box:=Rect2()
 var spawn:=Vector3.ZERO
 var boundaries:=Node3D.new()
 var footprints_only:=false
@@ -60,15 +61,19 @@ func person(f: Dictionary, at: Vector3, ink: Color):
 
 func build(doc: Dictionary, focus: Vector2, view_span: float):
 	if doc.has("photos"):photos.images=doc.photos
+	if Plan.WorldData.active(doc):
+		world_box=Plan.WorldData.box(doc.world)
+		focus=focus.clamp(world_box.position+Vector2.ONE*.4,world_box.end-Vector2.ONE*.4)
 	centre=Vector3(focus.x,0,focus.y)
 	span=clampf(view_span,4,10000)
 	var bounds := Plan.bounds(doc,focus)
-	bounds=bounds.grow(maxf(40,span))
+	if not world_box.has_area():bounds=bounds.grow(maxf(40,span))
 	terrain=preload("res://landscape.gd").new(doc)
-	if terrain.cells.is_empty():block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
+	if not world_box.has_area() and terrain.cells.is_empty():block(Vector3(bounds.size.x,.15,bounds.size.y),Vector3(bounds.get_center().x,-.08,bounds.get_center().y),Color("#596a68"))
 	add_child(boundaries)
 	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}),doc.get("floor_parts",{}),doc,bounds)
 	terrain.basins(self)
+	if world_box.has_area():preload("res://scenery.gd").new().build(self,doc.world)
 	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
@@ -299,6 +304,7 @@ func _physics_process(delta):
 		if walker.position.y < -10010 or (walker.position.y < -4 and walker.velocity.y < -26):walker.position=spawn
 	else:
 		centre+=v.rotated(Vector3.UP,deg_to_rad(spin))*span*.5*delta
+		centre=Plan.WorldData.confine(centre,world_box)
 		refresh()
 
 func instance_mesh(mesh: Mesh,at: Vector3,dimensions: Vector3,yaw:=0.0):
@@ -347,7 +353,7 @@ func boundary(p: PackedVector2Array,colour: Color):
 func draw_floor(tiles:Dictionary,turns:Dictionary,splits:Dictionary,doc:Dictionary,bounds:Rect2):
 	var cut:=preload("res://floor_mesh.gd").new()
 	var groups:={}
-	if not terrain.cells.is_empty():terrain.ground(self,bounds,cut,doc)
+	if world_box.has_area() or not terrain.cells.is_empty():terrain.ground(self,bounds,cut,doc)
 	for key in tiles:
 		if not terrain.cells.is_empty() and terrain.cells.has(Plan.cell_at(key)) and not terrain.levels.has(key):continue
 		if detail!=0 and splits.has(key):

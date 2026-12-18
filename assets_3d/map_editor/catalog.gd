@@ -20,6 +20,7 @@ static func scan(folder: String):
 	if dir==null: return
 	for sub in dir.get_directories(): scan(folder.path_join(sub))
 	for file in dir.get_files():
+		if file.get_extension()=="world":preload("res://world_data.gd").read(folder.path_join(file))
 		if file.get_extension()=="kit":
 			var kit:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
 			kit.tint=kit.variants.values()[0].values()[0][0][1]

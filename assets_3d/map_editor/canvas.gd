@@ -2,6 +2,7 @@ extends Control
 const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const Paint=preload("res://paint.gd")
+var edges:=preload("res://world_tools.gd").new()
 var access_preview: Array=[]
 signal inspected
 signal selected
@@ -72,7 +73,7 @@ var edge_snap:=false
 const Placement=preload("res://placement.gd")
 const Walls=Plan.Walls
 func shown(kind:String)->bool:
-	return kind=="Region" or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping"]) or visibility_level==2
+	return kind in ["Region","World"] or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping"]) or visibility_level==2
 
 var filter_kind := ""
 var wall_painting := false
@@ -171,6 +172,7 @@ func snap_point(p: Vector2) -> Vector2:
 	return p.snapped(Vector2.ONE*step)
 
 func cancel():
+	edges.cancel()
 	turning=false
 	relocating=false
 	ghost={}
@@ -234,7 +236,7 @@ func finish():
 		message.emit("Use at least three corners and keep the outline from crossing itself.")
 
 func view_fit():
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty():
+	if not Plan.WorldData.active(doc) and doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty():
 		centre=Vector2.ZERO
 		zoom=32
 	else:
@@ -278,6 +280,7 @@ func pick_fitting(origin:Vector3,ray:Vector3,limit:=INF)->bool:
 
 func _gui_input(e):
 	if turn_input(e):return
+	if tool=="World" and edges.mouse(self,e):return
 	if e is InputEventMouseMotion:
 		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			centre-=e.relative/zoom
@@ -519,6 +522,7 @@ func _draw():
 			var rect:=Plan.footprint(f)
 			draw_rect(Rect2(screen(rect.position),rect.size*zoom),Color("#8bd4ff44"))
 		else:draw_feature(f)
+	if tool=="World":edges.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Ceilings":ceilings.paint_preview(self,self,func(p,_h):return screen(p))
 	if tool=="Landscaping":land.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
@@ -535,7 +539,7 @@ func _draw():
 		draw_circle(line[0],5,Color("#ffcf85"))
 		var length := draft[-1].distance_to(cursor)
 		caption(screen(cursor)+Vector2(12,-12),"%.2f m"%length)
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty() and draft.is_empty():
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty() and draft.is_empty() and tool!="World":
 		caption(size/2+Vector2(14,-12),"Choose a tool to start drawing")
 	var scale_m := unit
 	while scale_m*zoom < 45: scale_m*=2

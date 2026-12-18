@@ -6,6 +6,7 @@ const R=.20
 const INVALID=Vector2i(2147483647,2147483647)
 var grid:=AStarGrid2D.new()
 var cells:=Rect2i()
+var playable:=Rect2()
 var swim_cells:={}
 const Terrain=preload("res://landscape.gd")
 
@@ -42,6 +43,8 @@ func build(doc,obstacles):
 					var cell=c+Vector2i(x,y)
 					tiles[cell]=true
 					cells=cells.merge(Rect2i(cell,Vector2i.ONE))
+	playable=Plan.bounds(doc) if Plan.WorldData.active(doc) else Rect2()
+	if playable.has_area():cells=Rect2i(playable)
 	if not cells.has_area() or cells.get_area()>150000:return
 	grid.region=Rect2i(cells.position*N,cells.size*N)
 	grid.cell_size=Vector2.ONE/N
@@ -49,8 +52,15 @@ func build(doc,obstacles):
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
-	grid.fill_solid_region(grid.region,true)
-	for cell in tiles:grid.fill_solid_region(Rect2i(cell*N,Vector2i(N,N)),false)
+	if playable.has_area():
+		# Keep the outermost path cells clear of the physical boundary.
+		for x in [grid.region.position.x,grid.region.end.x-1]:
+			grid.fill_solid_region(Rect2i(x,grid.region.position.y,1,grid.region.size.y),true)
+		for y in [grid.region.position.y,grid.region.end.y-1]:
+			grid.fill_solid_region(Rect2i(grid.region.position.x,y,grid.region.size.x,1),true)
+	else:
+		grid.fill_solid_region(grid.region,true)
+		for cell in tiles:grid.fill_solid_region(Rect2i(cell*N,Vector2i(N,N)),false)
 	for f in doc.features:
 		if f.kind=="Wall":
 			var p=Plan.points(f)
@@ -87,7 +97,7 @@ func build(doc,obstacles):
 		for y in N:
 			for x in N:
 				var cell=base+Vector2i(x,y)
-				if grid.is_point_solid(cell):continue
+				if not grid.is_in_boundsv(cell) or grid.is_point_solid(cell):continue
 				var d=water[key]-Terrain.height(heights,grid.get_point_position(cell))
 				match Terrain.band(d):
 					1:grid.set_point_weight_scale(cell,maxf(2.,grid.get_point_weight_scale(cell)))
@@ -128,6 +138,7 @@ func nearest(p,radius:=2.0):
 	return best
 
 func route(a,b,radius:=1.25,zone=null)->PackedVector2Array:
+	if playable.has_area() and not playable.has_point(b):return []
 	var start=nearest(a)
 	var end=nearest(b,radius)
 	if start==INVALID or end==INVALID:return []
@@ -139,5 +150,6 @@ func route(a,b,radius:=1.25,zone=null)->PackedVector2Array:
 	return points
 
 func safe(p):
+	if playable.has_area():p=p.clamp(playable.position+Vector2.ONE*.4,playable.end-Vector2.ONE*.4)
 	var c=nearest(p,4.)
 	return p if c==INVALID else grid.get_point_position(c)
