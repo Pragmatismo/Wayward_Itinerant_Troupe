@@ -47,6 +47,7 @@ func category(id:String)->String:
 	match Cat.entries[id].category.get_file():
 		"carpets":return "Carpet"
 		"tiles":return "Tiles"
+		"beach":return "Beach"
 		"roads":return "Roads"
 		"paths":return "Paths & patios"
 		"tennis":return "Tennis"

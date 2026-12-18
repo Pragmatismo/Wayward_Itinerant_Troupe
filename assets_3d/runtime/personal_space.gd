@@ -170,6 +170,7 @@ func room(p,dir,reach,scale):
 
 func side_clear(p,dir):
 	var q=p.here+dir*.38
+	if p.swim.wet and p.game.world.terrain.zone(p.here)==2:return p.game.world.terrain.zone(q)==2
 	if p.swim.wet:return p.game.world.terrain.pool_at(q)==p.game.world.terrain.pool_at(p.here)
 	return clear_line(p.game.world.routes,p.here,q)
 

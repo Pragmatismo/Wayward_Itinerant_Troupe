@@ -91,6 +91,55 @@ func run():
 	check(view.walker.position.y>1.1,"Space clears a raised edge from outside")
 	check(Plan.valid(b.doc),"Raised empty pool")
 	app.close_preview()
+	app.start_doc(Plan.blank(),"")
+	app.set_tool("Landscaping")
+	picker.item_selected.emit(7)
+	b.land.width=3
+	b.land.dig_depth=1.5
+	stroke(b,Vector2(-1.5,.5),Vector2(1.5,.5))
+	var terrain=b.land.Terrain.new(b.doc)
+	check(terrain.zone(Vector2.ZERO)==2 and terrain.zone(Vector2(.5,3.9))==1,"Swim to wade on bank")
+	check(terrain.zone(Vector2(.5,4.9))==0,"Walk at wet edge")
+	check(terrain.band(.099)==0 and terrain.band(.1)==1 and terrain.band(.75)==1 and terrain.band(.751)==2,"Depth boundaries")
+	app.undo()
+	check(not b.doc.has("natural_water") and not b.doc.has("heights"),"Dig undo restores ground and water")
+	app.redo()
+	var old=b.doc.heights.duplicate()
+	picker.item_selected.emit(9)
+	stroke(b,Vector2(.5,.5),Vector2(.5,.5))
+	check(b.doc.heights==old and not b.doc.natural_water.has("0,0"),"Drain only")
+	picker.item_selected.emit(8)
+	stroke(b,Vector2(.5,.5),Vector2(.5,.5))
+	check(b.doc.heights==old and b.doc.natural_water.has("0,0"),"Refill existing bed")
+	for id in ["beach_golden","beach_wet","beach_ripple","beach_shingle"]:
+		check(app.Cat.kit_texture(id)!=null,id)
+		b.doc.floor_tiles["0,3"]=id
+	app.write_map(path)
+	app.start_doc(Plan.blank(),"")
+	app.load_map(path)
+	DirAccess.remove_absolute(path)
+	check(Plan.valid(b.doc) and b.doc.natural_water.has("-1,0"),"Shoreline round trip")
+	app.open_preview()
+	view=app.preview
+	check(view.terrain.water_material!=null,"Combined natural water surface")
+	view.walk(true)
+	view.walker.position=Vector3.ZERO
+	for i in 90:await physics_frame
+	check(absf(view.walker.position.y+1.22)<.08,"Walk preview floats")
+	app.close_preview()
+	app.start_doc(Plan.blank(),"")
+	app.set_tool("Landscaping")
+	picker.item_selected.emit(0)
+	b.land.width=9
+	b.land.value=2.
+	stroke(b,Vector2.ZERO,Vector2.ZERO)
+	picker.item_selected.emit(7)
+	b.land.width=1
+	b.land.dig_depth=.4
+	stroke(b,Vector2(.5,.5),Vector2(.5,.5))
+	check(b.doc.natural_water["0,0"]==2. and is_equal_approx(b.doc.heights["0,0"],1.6),"Sample raised shore")
+	stroke(b,Vector2(.5,.5),Vector2(1.5,.5))
+	check(b.doc.natural_water["1,0"]==2.,"Continue pond at same level")
 	app.queue_free()
 	await process_frame
 	quit(1 if failed else 0)

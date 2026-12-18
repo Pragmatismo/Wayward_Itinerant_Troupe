@@ -6,9 +6,20 @@ const R=.20
 const INVALID=Vector2i(2147483647,2147483647)
 var grid:=AStarGrid2D.new()
 var cells:=Rect2i()
+var swim_cells:={}
+const Terrain=preload("res://landscape.gd")
 
 func build(doc,obstacles):
 	var tiles={}
+	swim_cells.clear()
+	var water=doc.get("natural_water",{})
+	for key in water:
+		var cell=Plan.cell_at(key)
+		for y in range(-1,2):
+			for x in range(-1,2):tiles[cell+Vector2i(x,y)]=true
+	if tiles:
+		cells=Rect2i(tiles.keys()[0],Vector2i.ONE)
+		for cell in tiles:cells=cells.merge(Rect2i(cell,Vector2i.ONE))
 	for key in doc.floor_tiles:
 		var cell=Plan.cell_at(key)
 		tiles[cell]=true
@@ -68,6 +79,21 @@ func build(doc,obstacles):
 		block(Rect2(o.center-r,2*r),func(q):
 			var edge=(q-o.center).rotated(o.yaw).abs()-half
 			return edge.max(Vector2.ZERO).length_squared()<R*R,o.has("swing"))
+
+	# Reuse the existing walking grid. Preserve obstacles in the water too.
+	var heights=doc.get("heights",{})
+	for key in water:
+		var base=Plan.cell_at(key)*N
+		for y in N:
+			for x in N:
+				var cell=base+Vector2i(x,y)
+				if grid.is_point_solid(cell):continue
+				var d=water[key]-Terrain.height(heights,grid.get_point_position(cell))
+				match Terrain.band(d):
+					1:grid.set_point_weight_scale(cell,maxf(2.,grid.get_point_weight_scale(cell)))
+					2:
+						grid.set_point_solid(cell)
+						swim_cells[cell]=water[key]
 
 func segment(a,b,width):
 	var r=width*.5+R

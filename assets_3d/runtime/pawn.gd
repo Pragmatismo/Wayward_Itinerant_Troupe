@@ -72,7 +72,7 @@ func setup(owner_game,person):
 	return true
 
 func refresh():
-	for key in ["idle","walk","run","swim","splash","tread"]:motions[key]=game.clip(styles,"basic",key)
+	for key in ["idle","walk","run","wade","stomp","swim","splash","tread"]:motions[key]=game.clip(styles,"basic",key)
 
 func stock():
 	var items={}
@@ -109,7 +109,7 @@ func take(id):
 	return false
 
 func use():
-	if job or action or swim.immersed(self) or not held:return
+	if job or action or swim.immersed(self) or game.world.terrain.zone(here)>0 or not held:return
 	var clip=game.clip(styles,"prop",held.asset)
 	if not clip:
 		game.note("No action for this prop yet")
@@ -130,7 +130,9 @@ func animate(dt,speed):
 	if water:
 		action={}
 		# Match both body sizes to the surface while keeping the collider upright.
-		var surface=game.world.terrain.pool_at(here).rim-.1
+		var terrain=game.world.terrain
+		var surface=terrain.water.get(Plan.cell_key(Vector2i(here.floor())))
+		if not terrain.pool_at(here).is_empty():surface=terrain.pool_at(here).rim-.1
 		body.origin.position.y=surface-position.y-1.22*body.spec.scale
 	else:body.origin.position.y=0.
 	if action:
@@ -144,15 +146,17 @@ func animate(dt,speed):
 		gait=""
 	var key="run" if speed>2.3 else ("walk" if speed>.09 else "idle")
 	if water:key=water
+	elif swim.wading:key="stomp" if swim.stomp>0 else ("wade" if speed>.09 else "idle")
 	if key!=gait:
 		gait=key
 		clock=0.
 	var c=motions[gait]
 	if not c:return
-	var rate=1. if water or key=="idle" else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
+	var rate=1. if water or key in ["idle","wade","stomp"] else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
 	clock=fmod(clock+dt*c.fps*rate,c.frames)
 	body.pose(c,clock)
-	if swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
+	if key=="stomp":swim.droplets(self,clock)
+	elif swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
 	hand.visible=not water and not held.is_empty()
 	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
@@ -245,6 +249,15 @@ func advance(dt,input,run,look):
 			v=v*.52+Vector2(pool.flow[0],pool.flow[1])
 			if pool.basin_depth>1.38 and position.y<pool.rim-1.15:
 				vy=clampf((pool.rim-1.32-position.y)*6,-1.8,3)
+	elif not pool:
+		var terrain=game.world.terrain
+		var zone=terrain.zone(here)
+		if zone==1:
+			v=v.limit_length(.94)
+		elif zone==2:
+			v=v.limit_length(1.04)
+			var level=terrain.water[Plan.cell_key(Vector2i(here.floor()))]
+			vy=clampf((level-minf(terrain.depth(here),1.22)-position.y)*7,-2.,3.)
 	var last=here
 	velocity=Vector3(v.x,vy,v.y)
 	move_and_slide()

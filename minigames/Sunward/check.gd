@@ -397,12 +397,57 @@ func garden():
 	print("Garden failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func shoreline():
+	g.ui.close()
+	g.world.free()
+	g.world=g.World.new()
+	g.add_child(g.world)
+	g.active_objects.clear()
+	var doc=g.World.Plan.blank()
+	doc.heights={}
+	doc.natural_water={}
+	for x in range(-8,9):
+		for z in range(-5,6):
+			var key=g.World.Plan.cell_key(Vector2i(x,z))
+			doc.floor_tiles[key]="beach_golden"
+			doc.heights[key]=-clampf((5-absf(x))*.5,0.,1.5)
+			if x>=-5 and x<5:doc.natural_water[key]=0.
+	g.world.load_plan(doc,{"states":{},"doors":{},"removed":{},"drops":{}},Vector2.ZERO)
+	g.lanes=g.player.swim.lanes(g.world)
+	var p=g.player
+	for actor in g.people:
+		actor.halt()
+		if actor!=p:actor.floor_id="away"
+	p.position=Vector3(-6,0,0)
+	await get_tree().physics_frame
+	expect(g.world.routes.nearest(Vector2.ZERO,.2)==g.world.routes.INVALID,"walking excludes swim zone")
+	expect(g.world.routes.route(p.here,Vector2(-4,0),.2).size()>0,"walking crosses shallows")
+	expect(p.go(Vector2(-4,0),.2),"wade to point")
+	expect(await wait_until(func():return p.gait=="wade",120),"wading motion")
+	expect(await wait_until(func():return not p.moving(),120),"reach shallows")
+	expect(not g.available_for_activity(p) and g.close_by()[0][1]=="stomp","only shallow actions")
+	p.swim.kick(p)
+	expect(await wait_until(func():return p.gait=="stomp" and p.swim.spray and p.swim.spray.visible,100),"stomp droplets")
+	await wait_until(func():return p.swim.stomp<=0)
+	var candidates=g.lanes.filter(func(l):return l.deck.x<0 and absf(l.deck.y)<3)
+	if expect(not candidates.is_empty(),"shore entry lanes"):
+		expect(p.swim.start(p,candidates[0]),"begin natural swim")
+		expect(await wait_until(func():return p.gait=="swim",320),"enter deep water")
+		expect(await wait_until(func():return p.gait=="splash",400),"play in deep water")
+		expect(await wait_until(func():return not p.swim.phase and not p.swim.wet,650),"return to wading")
+		print("Returned at ",p.position," ",p.gait," ",p.swim.phase)
+	print("Shore failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--shore" in OS.get_cmdline_user_args():
+		await shoreline()
+		return
 	if "--garden" in OS.get_cmdline_user_args():
 		await garden()
 		return

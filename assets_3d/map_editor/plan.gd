@@ -81,12 +81,13 @@ static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
 	if doc.get("lighting","Daylight") not in LIGHTING:return false
-	var heights=doc.get("heights",{})
-	if not heights is Dictionary:return false
-	for key in heights:
-		if not key is String or not number(heights[key]) or absf(heights[key])>10000:return false
-		var pair:PackedStringArray=key.split(",")
-		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int():return false
+	for field in ["heights","natural_water"]:
+		var samples=doc.get(field,{})
+		if not samples is Dictionary:return false
+		for key in samples:
+			if not key is String or not number(samples[key]) or absf(samples[key])>10000:return false
+			var pair:PackedStringArray=key.split(",")
+			if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int():return false
 	var photos=doc.get("photos",{})
 	if not photos is Dictionary:return false
 	for key in photos:
@@ -246,7 +247,7 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 	for f in doc.features:
 		r=r.merge(footprint(f)) if found else footprint(f)
 		found=true
-	for key in doc.get("heights",{}):
+	for key in doc.get("heights",{}).keys()+doc.get("natural_water",{}).keys():
 		var vertex:=Rect2(Vector2(cell_at(key))-Vector2.ONE,Vector2(2,2))
 		r=r.merge(vertex) if found else vertex
 		found=true

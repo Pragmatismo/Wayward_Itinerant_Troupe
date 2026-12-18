@@ -304,7 +304,7 @@ func interact(p,o,point:="",auto:=false):
 	return true
 
 func available_for_activity(p):
-	return not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here)
+	return not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
 func partner_for(p,auto):
 	var partner=null
@@ -321,7 +321,7 @@ func clear_patch(tr,length,width,tolerance):
 		for x in [-width,0.,width]:
 			var at=tr*Vector3(x,0,minf(length,i*.2))
 			var q=Vector2(at.x,at.z)
-			if world.routes.nearest(q,.16)==world.routes.INVALID or world.terrain.pool_at(q) or absf(world.ground(q).y-tr.origin.y)>tolerance:return false
+			if world.routes.nearest(q,.16)==world.routes.INVALID or world.terrain.pool_at(q) or world.terrain.zone(q)>0 or absf(world.ground(q).y-tr.origin.y)>tolerance:return false
 	return true
 
 func activity(p,id,key,auto:=false):
@@ -372,6 +372,9 @@ func close_by():
 		if player.swim.exit_lane(player):out.append(["Swim to the edge","shore",null])
 		return out
 	if player.swim.phase:return [["Stop swimming route","stop_swim",null]]
+	if world.terrain.zone(player.here)==1:
+		out.append(["Stomp and splash","stomp",null])
+		return out
 	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
 		out.append(["Take lift","lift",null])
 	var door=world.nearest_door(player.here)
@@ -665,6 +668,10 @@ func explore(p):
 	if p.swim.phase:return
 	if p.swim.immersed(p):
 		p.swim.leave(p)
+		return
+	if world.terrain.zone(p.here)==1 and randf()<.35:
+		p.swim.kick(p)
+		p.cooldown=randf_range(2.,5.)
 		return
 	var chance=randf()
 	if lanes and chance<.14:

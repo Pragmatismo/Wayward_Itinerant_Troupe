@@ -40,3 +40,9 @@ CAJ files can omit all of these settings. Default walking, idle, swimming, seate
 - `impatient(p)` is the random choice to replace with game temperament. After two seconds of obstruction a polite walker tries a slower, narrower pass. An impatient walker barges then. At five seconds either can burst through. Recoil is a short visual offset on mobile characters and leaves the original position and path intact. Choreographed participants never receive the shove.
 
 Disabling Personal space clears the neighbourhoods, reactions and timers and skips planning checks and steering. Existing interaction slot ownership remains active. These changes are original Wayward contributions for reuse, modification and redistribution in the project and forks.
+
+### Natural shores
+
+Optional map field `natural_water` maps metre cell keys to absolute surface heights in metres. Bed heights still live in `heights`. The same terrain triangles drive shore rendering, depth and collisions. On load, walking routes weight shallow cells at twice the usual cost and exclude deep cells. Natural swimming lanes use the unobstructed part of the existing route grid. A small pond may allow manual swimming without enough room for an automatic trip. Swimmers use direct lines to shore, so avoid sheer banks and enclosed underwater obstacles.
+
+In the sandbox press **E** in 10–75 cm of water to stomp. Exploring guests sometimes do this themselves. Above 75 cm, use WASD or a swimming trip. Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --shore` from the repository root for the temporary beach test.
