@@ -439,12 +439,54 @@ func shoreline():
 	print("Shore failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func environment():
+	g.speed=1.
+	g.minutes=0.
+	g.advance_clock(300.)
+	expect(is_equal_approx(g.minutes,60.),"Two hour day")
+	g.speed=4.
+	g.clock_rate=.5
+	g.advance_clock(300.)
+	expect(is_equal_approx(g.minutes,180.),"Linked clock")
+	g.linked=false
+	g.clock_rate=8.
+	g.advance_clock(300.)
+	expect(is_equal_approx(g.minutes,660.),"Independent clock")
+	g.speed=0.
+	g.advance_clock(30.)
+	expect(g.minutes==660.,"Global pause")
+	g.speed=1.
+	g.clock_rate=0.
+	g.ui.show_page("environment")
+	g.ui.refresh()
+	g.ui.time_slider.value=1439
+	g.advance_clock(100.)
+	expect(g.minutes==1439. and g.world.daylight.tint.z>g.world.daylight.tint.x,"Hold midnight lighting")
+	g.clock_rate=1.
+	g.advance_clock(10.)
+	expect(g.clock_text().begins_with("Day 2") and g.clock_text().ends_with("00:01"),"Day rollover")
+	g.clock_rate=0.
+	g.set_view(3)
+	expect(g.world.daylight.roof.visible,"Ceiling visible in first person")
+	g.travel("basement")
+	expect(g.world.daylight.roof.visible and g.world.daylight.hour<1 and g.minutes==1441.,"Keep time across travel")
+	for id in [1,2,4,5]:
+		g.set_view(id)
+		expect(not g.world.daylight.roof.visible,"Open view "+str(id))
+	g.ui.clock_flag(true,"studio")
+	expect(not g.world.daylight.filter.visible,"Neutral studio")
+	print("Environment failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--environment" in OS.get_cmdline_user_args():
+		environment()
+		return
 	if "--shore" in OS.get_cmdline_user_args():
 		await shoreline()
 		return

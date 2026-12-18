@@ -149,3 +149,12 @@ Open structures can supply optional `walk_boxes` shared across their variants. E
 ### Natural shores
 
 The four original procedural beach textures, stomp and wading motions can be modified and redistributed with Wayward and its forks. Wading adapts the existing adult walk. Run `python3 assets_3d/source/generators/beach.py` with NumPy and Pillow for the textures and embedded kits. The landscaping test covers the brushes, shore sampling, map round trips and Walk preview. Sunward's `--check --shore` exercises the same water in the sandbox.
+
+### Ceilings and sky
+
+The ceiling finishes, sky, coverage and clock are original procedural work for reuse, modification and distribution in Wayward and forks. No external sky images or materials are required. Check the editor and sandbox from the repository root.
+
+```sh
+godot --headless --path assets_3d/map_editor --script res://tests/ceilings.gd
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --environment
+```

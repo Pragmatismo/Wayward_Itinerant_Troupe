@@ -11,6 +11,8 @@ var status=Label.new()
 var hint=Label.new()
 var title=Label.new()
 var scroll=ScrollContainer.new()
+var time_slider
+var readout
 var last_job
 
 func skin(color,radius=9):
@@ -117,7 +119,10 @@ func _process(_dt):
 		if job:show_page("actions")
 		elif page=="actions":close()
 		last_job=job
-	status.text="%s   /   %s     •     %s     %s ×"%[g.config.title,g.config.maps[g.map_id].name,p.identity.name+(" · "+p.role if p.role else ""),g.speed]
+	if page=="environment" and is_instance_valid(time_slider):
+		time_slider.set_value_no_signal(fposmod(g.minutes,1440.))
+		readout.text=g.clock_text()+("   ·   Frozen" if not g.clock_rate or not g.speed else "   ·   %s×"%(g.clock_rate*(g.speed if g.linked else 1.)))
+	status.text="%s   /   %s     •     %s     %s ×     |     %s"%[g.config.title,g.config.maps[g.map_id].name,p.identity.name+(" · "+p.role if p.role else ""),g.speed,g.clock_text()]
 	var text="%s   %s    ·    1–5 Views    ·    RMB Look    ·    Tab Switch    ·    Space Door"%[g.mode,g.VIEWS[g.mode]]
 	if g.chosen:text+="    ·    T  "+g.chosen.identity.name
 	if g.placing:text="Click ground to place "+g.placing.name+"     ·     Esc  Cancel"
@@ -131,7 +136,7 @@ func _process(_dt):
 	elif g.mode==4:text="Click floor to walk or object to use    ·    Double-click a person to control    ·    1–5 Views"
 	elif g.mode==5:text="WASD Pan    ·    R / F Elevation    ·    Ctrl-click Jump    ·    RMB Look    ·    1–5 Views"
 	hint.text=text
-	if dirty and page:refresh()
+	if dirty and page and (page!="environment" or not is_instance_valid(time_slider) or not time_slider.is_inside_tree()):refresh()
 
 func refresh():
 	dirty=false
@@ -166,6 +171,7 @@ func refresh():
 			title.text="Lift"
 			for id in g.config.maps:
 				if id!=g.map_id:button(g.config.maps[id].name,travel.bind(id,true))
+		"environment":environment()
 		"tools":tools()
 		"people":people()
 		"places":places()
@@ -208,17 +214,58 @@ func travel(id,lift):
 	close()
 	g.travel(id,lift)
 
+func environment():
+	title.text="Time and lighting"
+	readout=label(g.clock_text(),MINT)
+	time_slider=HSlider.new()
+	time_slider.max_value=1439
+	time_slider.step=1
+	time_slider.value=fposmod(g.minutes,1440.)
+	time_slider.value_changed.connect(g.seek)
+	list.add_child(time_slider)
+	for presets in [[["Sunrise",6],["Noon",12],["Sunset",18]],[["Twilight",19],["Night",22],["Midnight",0]]]:
+		var line=row()
+		for item in presets:button(item[0],g.seek.bind(item[1]*60),line)
+	label("CLOCK RATE",MINT)
+	var rates=row()
+	for rate in [0,.5,1,2,4,8]:
+		button("Ⅱ" if not rate else "%s×"%rate,set_clock_rate.bind(rate),rates)
+	label("Real minutes per day at 1×",CREAM)
+	var length=SpinBox.new()
+	length.max_value=1440
+	length.min_value=1
+	length.value=g.day_length
+	length.value_changed.connect(func(n):g.day_length=n)
+	list.add_child(length)
+	for entry in [["Link clock to simulation speed","linked"],["Studio lighting · fixed noon","studio"]]:
+		var toggle=CheckButton.new()
+		toggle.text=entry[0]
+		toggle.focus_mode=Control.FOCUS_NONE
+		toggle.button_pressed=g.get(entry[1])
+		toggle.toggled.connect(clock_flag.bind(entry[1]))
+		list.add_child(toggle)
+	label("Pause the clock to hold the light while guests move. P pauses both. Seeking changes only the time of day.")
+	button("Back to sandbox",show_page.bind("tools"))
+
+func clock_flag(on,id):
+	g.set(id,on)
+	g.update_light()
+
+func set_clock_rate(rate):
+	g.clock_rate=rate
+
 func tools():
 	title.text="Sandbox"
 	var bar=row()
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
+	button("Time and lighting",show_page.bind("environment"))
 	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
 	label("CAMERA",MINT)
 	for i in range(1,6):button(str(i)+"    "+g.VIEWS[i],g.set_view.bind(i))
 	label("SIMULATION",MINT)
 	bar=row()
-	for rate in [0,.5,1,2,4]:button("Ⅱ" if not rate else str(rate)+"×",set_rate.bind(rate),bar)
+	for rate in [0,.5,1,2,4,8]:button("Ⅱ" if not rate else str(rate)+"×",set_rate.bind(rate),bar)
 	for entry in [["Show names","labels"],["Personal space","avoidance"],["Show walking paths","debug_paths"],["Hide walls in the way","cut"]]:
 		var b=CheckButton.new()
 		b.focus_mode=Control.FOCUS_NONE

@@ -8,6 +8,7 @@ var boundaries:=Node3D.new()
 var footprints_only:=false
 var detail:=2
 var show_wall_items:=true
+var daylight:=preload("res://daylight.gd").new()
 var sun:=DirectionalLight3D.new()
 var env:=Environment.new()
 var ghost_id:=""
@@ -108,10 +109,7 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 				"Portal": block(Vector3(.3,.04,.3),at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
 				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
 	add_child(sun)
-	env.background_mode=Environment.BG_COLOR
-	env.background_color=Color("#819ca4")
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	set_lighting(doc.get("lighting","Daylight"))
+	daylight.setup(self,doc)
 	camera.environment=env
 	eye.environment=env
 	add_child(camera)
@@ -158,12 +156,7 @@ func stair_collision(at:Vector3,yaw:float):
 			body.add_child(collider)
 
 func set_lighting(preset:String):
-	var indoor:=preset=="Indoor"
-	sun.rotation_degrees=Vector3(-58,-35,0)
-	sun.light_energy=.34 if indoor else .60
-	sun.shadow_enabled=not indoor
-	env.ambient_light_color=Color.WHITE if indoor else Color("#e0edff")
-	env.ambient_light_energy=.36 if indoor else .32
+	daylight.set_time(daylight.hour,preset)
 
 func refresh():
 	camera.rotation_degrees=Vector3(-tilt,spin,0)
@@ -246,6 +239,7 @@ func use_door():
 
 func walk(on: bool):
 	walking=on
+	daylight.roof.visible=on
 	eye.current=on
 	camera.current=not on
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE

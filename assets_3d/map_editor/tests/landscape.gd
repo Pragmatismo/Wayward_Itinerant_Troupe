@@ -63,6 +63,9 @@ func run():
 	check(b.doc.features.size()==3 and b.doc.has("heights"),"Terrain and water round trip")
 	app.open_preview()
 	var view=app.preview
+	view.daylight.set_time(0.,"Time of day")
+	check(view.daylight.water.size()==1 and view.daylight.water[0].get_shader_parameter("outdoor_tint")==view.daylight.tint,"Pool follows outdoor clock")
+	check(view.daylight.water[0].get_shader_parameter("roofs")==view.daylight.shade.get_shader_parameter("roofs"),"Water shares the shelter mask")
 	await physics_frame
 	for sample in [Vector3(-4,.5,0),Vector3(1,-1.6,1),Vector3(5,0,4),Vector3(2,0,-1)]:
 		var q:=PhysicsRayQueryParameters3D.create(sample+Vector3.UP*3,sample-Vector3.UP*3,2)

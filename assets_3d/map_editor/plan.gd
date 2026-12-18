@@ -2,14 +2,20 @@ extends RefCounted
 
 const Walls=preload("res://wall_system.gd")
 const KINDS = ["Region", "Pool", "Floor", "Wall", "Object", "Person", "Portal"]
-const LIGHTING=["Indoor","Daylight"]
+const LIGHTING=["Indoor","Daylight","Time of day"]
+const FINISHES=["Plaster","Acoustic tiles","Timber"]
+
+static func valid_finish(id:String)->bool:
+	var pair:=id.split("@")
+	return pair.size()==2 and pair[0] in FINISHES and pair[1].is_valid_int() and int(pair[1])>=1800 and int(pair[1])<=20000
+
 const COLORS = {"Pool":"31c5e6","Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
 
 static func uid() -> String:
 	return Crypto.new().generate_random_bytes(10).hex_encode()
 
 static func blank() -> Dictionary:
-	return {"format":"wayward-plan", "version":3, "lighting":"Indoor", "floor_tiles":{}, "id":uid(), "features":[]}
+	return {"format":"wayward-plan", "version":3, "lighting":"Time of day", "floor_tiles":{}, "id":uid(), "features":[]}
 
 static func metres(value:float)->float:
 	return round(value*1000.0)/1000.0
@@ -77,6 +83,40 @@ static func polygon_ok(p: PackedVector2Array) -> bool:
 static func number(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(v)
 
+# Share the tile painter and diagonal wall clipping without mixing the saved layers.
+static func ceiling_layer(doc:Dictionary)->Dictionary:
+	return {"features":doc.features,"floor_tiles":doc.get("ceilings",{}),"floor_parts":doc.get("ceiling_parts",{})}
+
+static func valid_tiles(doc:Dictionary,ceiling:=false)->bool:
+	if not doc.get("floor_tiles") is Dictionary: return false
+	for key in doc.floor_tiles:
+		if not key is String or not doc.floor_tiles[key] is String: return false
+		if ceiling and not valid_finish(doc.floor_tiles[key]):return false
+		var pair:PackedStringArray=key.split(",")
+		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
+	var turns=doc.get("floor_turns",{})
+	if not turns is Dictionary:return false
+	for key in turns:
+		if not doc.floor_tiles.has(key) or not number(turns[key]) or turns[key]!=int(turns[key]) or turns[key]<0 or turns[key]>3:return false
+	var splits=doc.get("floor_parts",{})
+	if not splits is Dictionary:return false
+	for key in splits:
+		if not doc.floor_tiles.has(key) or not splits[key] is Array:return false
+		var total:=0.0
+		for part in splits[key]:
+			if not part is Dictionary or not part.get("id") is String or not part.get("points") is Array:return false
+			if ceiling and part.id!="" and not valid_finish(part.id):return false
+			if not number(part.get("turn")) or part.turn!=int(part.turn) or part.turn<0 or part.turn>3:return false
+			for v in part.points:
+				if not v is Array or v.size()!=2:return false
+				for n in v:
+					if not number(n) or n<0 or n>1:return false
+			var poly:=points(part)
+			if poly.size()<3 or area(poly)<=0 or Geometry2D.is_polygon_clockwise(poly):return false
+			total+=area(poly)
+		if absf(total-1)>.0001:return false
+	return true
+
 static func valid(doc: Variant) -> bool:
 	if not doc is Dictionary or doc.get("format")!="wayward-plan" or doc.get("version")!=3 or not doc.get("id") is String or not doc.get("features") is Array:
 		return false
@@ -92,31 +132,8 @@ static func valid(doc: Variant) -> bool:
 	if not photos is Dictionary:return false
 	for key in photos:
 		if not photos[key] is String or photos[key].length()>800000 or photos[key].sha256_text()!=key:return false
-	if not doc.get("floor_tiles") is Dictionary: return false
-	for key in doc.floor_tiles:
-		if not key is String or not doc.floor_tiles[key] is String: return false
-		var pair:PackedStringArray=key.split(",")
-		if pair.size()!=2 or not pair[0].is_valid_int() or not pair[1].is_valid_int(): return false
-	var turns=doc.get("floor_turns",{})
-	if not turns is Dictionary:return false
-	for key in turns:
-		if not doc.floor_tiles.has(key) or not number(turns[key]) or turns[key]!=int(turns[key]) or turns[key]<0 or turns[key]>3:return false
-	var splits=doc.get("floor_parts",{})
-	if not splits is Dictionary:return false
-	for key in splits:
-		if not doc.floor_tiles.has(key) or not splits[key] is Array:return false
-		var total:=0.0
-		for part in splits[key]:
-			if not part is Dictionary or not part.get("id") is String or not part.get("points") is Array:return false
-			if not number(part.get("turn")) or part.turn!=int(part.turn) or part.turn<0 or part.turn>3:return false
-			for v in part.points:
-				if not v is Array or v.size()!=2:return false
-				for n in v:
-					if not number(n) or n<0 or n>1:return false
-			var poly:=points(part)
-			if poly.size()<3 or area(poly)<=0 or Geometry2D.is_polygon_clockwise(poly):return false
-			total+=area(poly)
-		if absf(total-1)>.0001:return false
+	if not valid_tiles(doc):return false
+	if not valid_tiles(ceiling_layer(doc),true):return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:
@@ -251,7 +268,7 @@ static func bounds(doc: Dictionary, fallback:=Vector2.ZERO) -> Rect2:
 		var vertex:=Rect2(Vector2(cell_at(key))-Vector2.ONE,Vector2(2,2))
 		r=r.merge(vertex) if found else vertex
 		found=true
-	for key in doc.floor_tiles:
+	for key in doc.floor_tiles.keys()+doc.get("ceilings",{}).keys():
 		var tile:=Rect2(Vector2(cell_at(key)),Vector2.ONE)
 		r=r.merge(tile) if found else tile
 		found=true

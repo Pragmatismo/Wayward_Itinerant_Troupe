@@ -4,8 +4,10 @@ const Canvas = preload("res://canvas.gd")
 const Brief = preload("res://brief.gd")
 const Preview = preload("res://preview.gd")
 const Cat=preload("res://catalog.gd")
+var roof_panel:=VBoxContainer.new()
 var land_panel:=VBoxContainer.new()
 const HELP = {
+	"Ceilings":"Paint coverage above rooms. Walk inside to see the actual ceiling.",
 	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
@@ -46,6 +48,9 @@ var property_heading:=VBoxContainer.new()
 var return_scroll:=0
 
 var lighting_controls:Array[OptionButton]=[]
+var hour_controls:=[]
+var hour_labels:=[]
+
 var region_overlay:=CheckButton.new()
 var tools_row := HBoxContainer.new()
 var status := Label.new()
@@ -126,7 +131,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select","Region","Floor","Wall","Landscaping","Object","Object library","Person","Portal"]:
+	for tool in ["Select","Region","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal"]:
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
@@ -195,6 +200,8 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
+	side.add_child(roof_panel)
+	ceiling_controls()
 	side.add_child(land_panel)
 	land_controls()
 	side.add_child(wall_tabs)
@@ -327,7 +334,7 @@ func _ready():
 	region_overlay.button_pressed=true
 	preview_ui.add_child(region_overlay)
 	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
-	label(preview_ui,"  WASD move   •   RMB orbit   •   Wheel zoom   •   Space door / climb out   •   Esc return")
+	label(preview_ui,"  WASD move · RMB orbit · Wheel zoom · Space use · Esc return")
 	preview_ui.hide()
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
@@ -341,9 +348,20 @@ func option(row:Control,items:Array,index:int)->OptionButton:
 	return box
 
 func add_lighting_control(row:Control):
-	var control:=option(row,Plan.LIGHTING,0)
-	control.tooltip_text="Map lighting"
+	var control:=option(row,["Studio","Daylight","Time of day"],0)
+	control.tooltip_text="Studio keeps all surfaces neutral. Time of day uses the preview clock."
 	lighting_controls.append(control)
+	var slider:=HSlider.new()
+	slider.custom_minimum_size.x=110
+	slider.max_value=1439
+	slider.step=1
+	slider.tooltip_text="Preview time · Does not change the game clock"
+	row.add_child(slider)
+	hour_controls.append(slider)
+	hour_labels.append(label(row,"12:00"))
+	slider.value_changed.connect(func(n):
+		board.preview_hour=n/60.
+		sync_lighting())
 	control.item_selected.connect(func(index):
 		board.doc.lighting=Plan.LIGHTING[index]
 		sync_lighting()
@@ -352,7 +370,14 @@ func add_lighting_control(row:Control):
 func sync_lighting():
 	var preset:String=board.doc.get("lighting","Daylight")
 	for control in lighting_controls:control.select(Plan.LIGHTING.find(preset))
-	if is_instance_valid(preview):preview.set_lighting(preset)
+	for slider in hour_controls:
+		slider.visible=preset=="Time of day"
+		slider.set_value_no_signal(board.preview_hour*60.)
+	for caption in hour_labels:
+		caption.visible=preset=="Time of day"
+		caption.text=preload("res://daylight.gd").clock_text(board.preview_hour*60.+.00001)
+	if is_instance_valid(preview):preview.daylight.set_time(board.preview_hour,preset)
+	if is_instance_valid(edit_view.scene):edit_view.scene.daylight.set_time(board.preview_hour,preset)
 
 func update_view_mode():
 	edit_view.visible=edit_view.angled or (board.detail>0 and board.visibility_level>0)
@@ -520,7 +545,7 @@ func update_palette(returning:=false):
 	browser.mounts.visible=not browser.wall_only
 	if browser.visible and not returning:browser.populate()
 	resize_browser()
-	property_heading.visible=tab!="Object library"
+	property_heading.visible=tab not in ["Object library","Ceilings"]
 	property_box.visible=property_heading.visible
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
 		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
@@ -532,8 +557,9 @@ func update_palette(returning:=false):
 	palette.visible=placement!="" and not browser.visible and not surfaces.visible
 	model_card.visible=browser.visible
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
+	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
-	feature_list.visible=tab not in ["Floor","Wall","Object library"]
+	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings"]
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if surfaces.visible:
@@ -1107,7 +1133,9 @@ func open_preview():
 	if board.visibility_level==0:
 		visible_doc.floor_tiles={}
 		visible_doc.erase("natural_water")
+		visible_doc.erase("ceilings")
 	preview.build(visible_doc,focus,board.size.y/board.zoom)
+	sync_lighting()
 	preview.boundaries.visible=region_overlay.button_pressed
 	sheet.hide()
 	preview_ui.show()
@@ -1166,6 +1194,44 @@ func _notification(what):
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus: focus.release_focus()
 		guard(func(): get_tree().quit())
+
+func ceiling_controls():
+	var tool=board.ceilings
+	var modes:=["Brush","Rectangle","Room"]
+	var picker:=option(roof_panel,["Brush","Rectangle","Fill enclosed room"],0)
+	var styles:=option(roof_panel,Plan.FINISHES,0)
+	styles.item_selected.connect(func(i):tool.finish=Plan.FINISHES[i])
+	var row:=HBoxContainer.new()
+	roof_panel.add_child(row)
+	label(row,"Height (m)")
+	var h:=SpinBox.new()
+	h.min_value=1.8
+	h.max_value=20
+	h.step=.05
+	h.value=tool.height
+	h.value_changed.connect(func(n):tool.height=n)
+	row.add_child(h)
+	var width:=option(roof_panel,["1 m","3 × 3 m","5 × 5 m","9 × 9 m"],0)
+	width.item_selected.connect(func(i):tool.width=[1,3,5,9][i])
+	for entry in [["Erase","erase"],["Trim at walls","trim"],["Show coverage","overlay"]]:
+		var toggle:=CheckButton.new()
+		toggle.text=entry[0]
+		toggle.button_pressed=tool.get(entry[1])
+		toggle.toggled.connect(func(on):
+			tool.set(entry[1],on)
+			board.queue_redraw()
+			edit_view.queue_redraw())
+		roof_panel.add_child(toggle)
+		if entry[1]=="trim":
+			picker.item_selected.connect(func(i):
+				tool.cancel()
+				tool.mode=modes[i]
+				width.visible=i==0
+				toggle.visible=i!=2
+				board.queue_redraw()
+				edit_view.queue_redraw())
+	var hint:=label(roof_panel,"Room fill follows walls across doors and windows. Height is measured from map zero. Teal = plaster, blue = acoustic tiles, amber = timber.",13)
+	hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func land_controls():
 	var modes:=["Set height","Raise","Lower","Ramp","Reset","Pool","Flow arrow","Dig and fill","Water only","Drain"]
