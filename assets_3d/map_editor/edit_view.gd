@@ -109,7 +109,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
 		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
 			if (board.dragging or board.relocating) and board.active==f.id:continue
-			var hit=board.Placement.surface_hit(f,start,dir)
+			var hit=board.Placement.surface_hit(f,start,dir,board.carrying() or board.dragging or board.tool=="Object")
 			if hit!=null and start.distance_to(hit)<distance:
 				distance=start.distance_to(hit)
 				board.support_ceiling=INF

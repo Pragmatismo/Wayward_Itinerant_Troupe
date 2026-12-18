@@ -50,7 +50,7 @@ func run():
 	browser.populate()
 	var totals:={"resort_tree":11,"flowering_shrub":10,"wildflowers":5,"golf_hole":5}
 	var count:=1
-	for id in ["wildflowers","courtyard_fountain","office_shelves","bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball"]:
+	for id in ["garden_arch","pergola","garden_table","garden_chair","garden_bench","sitting_shed","butterfly_border","privacy_bush","tiki_bar","wildflowers","courtyard_fountain","office_shelves","bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball"]:
 		var entry:Dictionary=app.Cat.entries[id]
 		if totals.has(id):check(entry.variants.size()==totals[id],id+" choices")
 		for v in entry.variants:
@@ -60,6 +60,16 @@ func run():
 			count+=1
 			var f:Dictionary=b.item()
 			var fits:bool=f.model==id
+			if id in ["pergola","garden_arch","tiki_bar"]:
+				var probe={"id":"probe","width":.1,"depth":.1}
+				var center=Plan.points(f)[0]
+				check(is_zero_approx(b.Placement.support(b.doc,probe,center)),id+" ground under roof")
+				if id=="tiki_bar":
+					var ray_start=Vector3(center.x,4,center.y+.49)
+					var dir=Vector3(0,-1,.14).normalized()
+					check(b.Placement.surface_hit(f,ray_start,dir).y>2.0,"Select bar roof")
+					check(is_equal_approx(b.Placement.surface_hit(f,ray_start,dir,true).y,1.096),"Aim through roof to counter")
+					check(is_equal_approx(b.Placement.support(b.doc,probe,center+Vector2(0,.89)),1.096),"Drinks on bar")
 			for state in entry.variants[v]:
 				fits=fits and app.Cat.set_state(f,state)
 				var bounds:AABB=app.Cat.mesh(app.Cat.appearance(f)).get_aabb()

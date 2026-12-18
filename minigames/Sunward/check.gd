@@ -369,12 +369,43 @@ func hotel_actions(p,other):
 	print("Hotel action failures ",failed)
 	get_tree().quit(int(failed>0))
 
+func garden():
+	g.ui.close()
+	var doc={"features":[],"floor_tiles":{}}
+	for x in range(-4,5):
+		for z in range(1,10):doc.floor_tiles[g.world.Plan.cell_key(Vector2i(x,z))]=true
+	var origin=Vector2(.1,5.1)
+	for id in ["garden_arch","pergola","tiki_bar","garden_bench","garden_chair","sitting_shed"]:
+		for v in g.world.Cat.entries[id].variants:
+			var first_child=g.world.get_child_count()
+			var n=g.world.obstacles.size()
+			var f={"id":id,"model":id,"name":id,"variant":v,"state":"Default","points":[[.1,5.1]],"rotation":90}
+			g.world.place(f)
+			var routes=load("res://runtime/routes.gd").new()
+			routes.build(doc,g.world.obstacles.slice(n))
+			g.world.routes=routes
+			if id in ["garden_arch","pergola","tiki_bar"]:
+				var end=origin if id=="tiki_bar" else origin+Vector2(2,0)
+				var path=routes.route(origin-Vector2(2,0),end,.15)
+				expect(not path.is_empty() and path.size()<=22,id+" open passage")
+				if id=="tiki_bar":expect(routes.safe(origin+Vector2(.9,0)).distance_to(origin+Vector2(.9,0))>.4,"counter blocks walking")
+			else:
+				await perform(id,["sit","chat","stand"],true,g.world.objects[id])
+			g.world.objects.erase(id)
+			g.world.obstacles.resize(n)
+			while g.world.get_child_count()>first_child:g.world.get_child(-1).free()
+	print("Garden failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
 	await get_tree().physics_frame
 	g.speed=4
 	var first=g.player
 	var second=g.people[1]
+	if "--garden" in OS.get_cmdline_user_args():
+		await garden()
+		return
 	if "--hotel-actions" in OS.get_cmdline_user_args():
 		await hotel_actions(first,second)
 		return
