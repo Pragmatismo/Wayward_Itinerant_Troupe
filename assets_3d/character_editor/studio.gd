@@ -15,6 +15,7 @@ var playing := false
 var speed := 1.0
 var body := OptionButton.new()
 var designer=preload("res://designer.gd").new()
+var wardrobe=preload("res://wardrobe.gd").new()
 var saved_people=[]
 var saved_paths=[]
 var detail_mode := OptionButton.new()
@@ -81,6 +82,9 @@ func _ready() -> void:
 	designer.hide()
 	add_child(designer)
 	designer.build(self)
+	wardrobe.hide()
+	add_child(wardrobe)
+	wardrobe.build(self)
 	reload_people()
 	add_child(chooser)
 	chooser.access = FileDialog.ACCESS_FILESYSTEM
@@ -164,6 +168,7 @@ func _body_controls(parent: HBoxContainer) -> void:
 	body.clip_text=true
 	col.add_child(body)
 	_button(col,"Character designer",designer.open)
+	_button(col,"Wardrobe",wardrobe.open)
 	col.add_child(note)
 	note.add_theme_color_override("font_color",MUTED)
 	var detail_row := _row(col)
@@ -655,9 +660,18 @@ func _file_selected(path: String) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
-		_guard(get_tree().quit)
+		if wardrobe.visible:wardrobe.guard(_quit_studio)
+		else:_quit_studio()
+
+func _quit_studio():
+	if wardrobe.visible:wardrobe.close()
+	if designer.dirty:designer.guard(_guard.bind(get_tree().quit))
+	else:_guard(get_tree().quit)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if wardrobe.visible:
+		if event.is_pressed() and event.keycode==KEY_ESCAPE:wardrobe.guard(wardrobe.close)
+		return
 	if designer.visible:
 		if event.is_pressed() and event.keycode==KEY_ESCAPE:designer.guard(designer.close)
 		return

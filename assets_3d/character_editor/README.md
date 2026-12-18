@@ -1,10 +1,26 @@
 # Character Studio
 
-Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations` and `library` folders in place. The editor starts with Mara walking. Change to Leo at any point to see the same pose on the second body. No Blender installation is needed to run the editor.
+Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The editor starts with Mara walking. Change to Leo at any point to see the same pose on the second body. No Blender installation is needed to run the editor.
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
 This earlier preview shows the shared gait before the detail upgrade. Object interactions can show multiple bodies. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+
+## Wardrobe
+
+Open **Wardrobe** from Studio or the character designer. The latter offers **Current design** even before you save a character. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
+
+Click the pose name to cycle through Relaxed, Arms out, Show wrists and Catwalk, or choose from the arrow menu. The catwalk uses the shared walk clip and turns at both ends. **Follow slot** zooms in and tracks the selected attachment. Right drag to orbit, middle drag to pan and scroll to zoom. Front, Side, Back and ¾ restore a full-length view.
+
+Under **Jewellery**, choose a slot and click a piece to wear it. Earrings come in pairs. The two necklace heights can be worn together. Each wrist holds a bracelet or a watch. Fitting a watch clears a watch on the other wrist. Rings and anklets have separate left and right slots. **Remove** clears only the current slot.
+
+- Main and accent colours, detail size, polish, colourfulness and condition update the preview. Bands fit the model independently of ornament size.
+- Style bias runs from −1 feminine through 0 neutral to +1 masculine. Smartness and frequency run from 0 to 1. These are preferences for future outfit selection. All items are available on every model.
+- **Save item** writes the piece's settings for all models to `user://wardrobe/jewellery/<id>.json` in Studio's local Godot data. **Revert** restores the last save. **Original** previews the shipped defaults, which you can then save. The current combination lasts only for the session. No outfits or base characters are written.
+
+The [catalogue](../clothing/jewellery.json) holds stable IDs and shared defaults. [jewellery.gd](jewellery.gd) builds original procedural meshes in metres for reuse in Wayward and its forks. Each piece follows a joint in the adult rig. Jewellery is rigid, so loose chains and long hair can intersect. The preview does not run cloth physics or modify the sandbox.
+
+Run `godot --headless --script res://tests/wardrobe.gd` from this directory for the fitting and local save checks.
 
 ## Animation library
 
