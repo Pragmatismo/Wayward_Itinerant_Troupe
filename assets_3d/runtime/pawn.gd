@@ -4,6 +4,22 @@ const Props=preload("res://prop_library.gd")
 const Plan=preload("res://plan.gd")
 # Reuse the studio's body loader and pose/attachment code without its preview UI.
 class Body extends "res://stage.gd":
+	# Cache the unmodified glTF scenes for this sandbox. Skin bind poses
+	# are scaled by Appearance.apply, so even the first copy needs its own.
+	var models:Dictionary
+	func _read_model(path:String)->Node3D:
+		var scene:Node3D
+		if models.has(path):
+			scene=models[path].instantiate()
+		else:
+			scene=super._read_model(path)
+			if not scene:return null
+			var packed:=PackedScene.new()
+			if packed.pack(scene)==OK:models[path]=packed
+		for mesh in scene.find_children("*","MeshInstance3D",true,false):
+			if mesh.skin:mesh.skin=mesh.skin.duplicate()
+		return scene
+
 	func _ready():
 		viewport.free()
 		camera.free()
@@ -36,6 +52,9 @@ var action={}
 var clock=0.
 var gait=""
 var motions={}
+var pending_pose
+var settled_at:=Vector3.INF
+var settled_revision:=-1
 var label=Label3D.new()
 var here:Vector2:
 	get:return Vector2(position.x,position.z)
@@ -47,11 +66,13 @@ func setup(owner_game,person):
 	add_child(body)
 	add_child(body.origin)
 	body.camera=game.cam
+	body.models=game.models
 	var err=body.load_body(game.base+"/characters/"+person.model+".json",person.get("appearance",{}))
 	if err:
 		push_error(err)
 		return false
 	body.origin.add_child(hand)
+	body.binding=body.Motion.Binding.new(body.rig)
 	label.text=identity.name
 	label.position.y=2
 	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -125,7 +146,19 @@ func use():
 	action=clip
 	clock=0.
 
+# Delay only ordinary locomotion until the final camera transform is known.
+# Interaction poses must stay live for contacts and personal space.
+func present(planes:Array[Plane]=[]):
+	if not pending_pose:return
+	var center:=global_position+Vector3.UP
+	for plane in planes:
+		if plane.distance_to(center)>3.:return
+	body.pose(pending_pose,clock)
+	pending_pose=null
+	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
+
 func animate(dt,speed):
+	pending_pose=null
 	var water=swim.gait(self,dt,speed)
 	if water:
 		action={}
@@ -154,11 +187,13 @@ func animate(dt,speed):
 	if not c:return
 	var rate=1. if water or key in ["idle","wade","stomp"] else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
 	clock=fmod(clock+dt*c.fps*rate,c.frames)
-	body.pose(c,clock)
+	var defer_pose=dt>0 and self!=game.player and not c.has("props") and body.items.is_empty()
+	if defer_pose:pending_pose=c
+	else:body.pose(c,clock)
 	if key=="stomp":swim.droplets(self,clock)
 	elif swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
 	hand.visible=not water and not held.is_empty()
-	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
+	if held and not defer_pose:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
 func reset_space():
 	if space.recoil>0:
@@ -168,6 +203,7 @@ func reset_space():
 	space=Space.State.new()
 
 func halt():
+	settled_at=Vector3.INF
 	if space.recoil>0:reset_space()
 	else:space.reset()
 	swim.clear()
@@ -259,8 +295,17 @@ func advance(dt,input,run,look):
 			var level=terrain.water[Plan.cell_key(Vector2i(here.floor()))]
 			vy=clampf((level-minf(terrain.depth(here),1.22)-position.y)*7,-2.,3.)
 	var last=here
-	velocity=Vector3(v.x,vy,v.y)
-	move_and_slide()
+	# Stationary NPCs on a flat, static floor have already resolved gravity.
+	# Steering still runs. Wake on any motion, relocation or moving door.
+	var resting=not v and not velocity and self!=game.player and not pool and not swim.wet and not swim.wading
+	if not resting or position!=settled_at or settled_revision!=game.world.door_revision:
+		var before=position
+		velocity=Vector3(v.x,vy,v.y)
+		move_and_slide()
+		settled_at=Vector3.INF
+		if resting and position==before and not velocity and is_on_floor() and get_floor_normal().y==1.:
+			settled_at=position
+			settled_revision=game.world.door_revision
 	if position.y< -5 and velocity.y< -26:position=game.spawn_point
 	var speed=last.distance_to(here)/dt
 	if moving() or swim.phase in ["out","back"]:

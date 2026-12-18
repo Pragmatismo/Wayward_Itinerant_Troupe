@@ -77,25 +77,56 @@ static func sample(clip: Dictionary, bone: String, time: float) -> Array:
 	if span <= 0:
 		span += clip.frames
 	var weight := fposmod(t-a[0],clip.frames) / span
-	for i in 6:
-		var x := component(a,i+1)
-		var y := component(b,i+1)
-		if i < 3:
-			result[i] = wrapf(x + wrapf(y-x,-180,180)*weight,-180,180)
-		else:
-			result[i] = lerpf(x,y,weight)
+	for i in 3:
+		var x:float=a[i+1]
+		result[i] = wrapf(x + wrapf(b[i+1]-x,-180,180)*weight,-180,180)
+	# Most tracks have rotation only. A single missing translation key
+	# still interpolates to zero, as in the editable clip format.
+	if a.size()>4 or b.size()>4:
+		for i in range(3,6):
+			result[i] = lerpf(component(a,i+1),component(b,i+1),weight)
 	return result
 
-static func apply(sk: Skeleton3D, clip: Dictionary, frame: float, body_scale: float) -> void:
+# Runtime actors have fixed proportions after loading. Editors can still
+# change bone rests between samples and use the uncached path.
+class Binding:
+	var names:=PackedStringArray()
+	var axes:Array[Basis]=[]
+	var inverses:Array[Basis]=[]
+	var rests:Array[Transform3D]=[]
+	var neutral:Array[Quaternion]=[]
+
+	func _init(sk:Skeleton3D):
+		for i in sk.get_bone_count():
+			var parent:=sk.get_bone_parent(i)
+			var axis:=Basis.IDENTITY if parent<0 else sk.get_bone_global_rest(parent).basis.orthonormalized()
+			var rest:=sk.get_bone_rest(i)
+			names.append(sk.get_bone_name(i))
+			axes.append(axis)
+			inverses.append(axis.inverse())
+			rests.append(rest)
+			neutral.append((axis.inverse()*axis*rest.basis).orthonormalized().get_rotation_quaternion())
+
+static func apply(sk: Skeleton3D, clip: Dictionary, frame: float, body_scale: float, binding:Binding=null) -> void:
 	for i in sk.get_bone_count():
-		var v := sample(clip,sk.get_bone_name(i),frame)
-		var delta := Basis.from_euler(Vector3(v[0],v[1],v[2]) * PI / 180.0)
-		var parent := sk.get_bone_parent(i)
-		var axes := Basis.IDENTITY if parent < 0 else sk.get_bone_global_rest(parent).basis.orthonormalized()
-		var rest := sk.get_bone_rest(i)
-		var basis := axes.inverse() * delta * axes * rest.basis
+		var name:=binding.names[i] if binding else String(sk.get_bone_name(i))
+		var rest:=binding.rests[i] if binding else sk.get_bone_rest(i)
+		if binding and not clip.tracks.has(name):
+			# Reset missing tracks too. A held prop or contact can drive them.
+			sk.set_bone_pose_rotation(i,binding.neutral[i])
+			sk.set_bone_pose_position(i,rest.origin)
+			continue
+		var v:=sample(clip,name,frame)
+		var delta:=Basis.from_euler(Vector3(v[0],v[1],v[2])*PI/180.0)
+		var axes:Basis
+		if binding:axes=binding.axes[i]
+		else:
+			var parent:=sk.get_bone_parent(i)
+			axes=Basis.IDENTITY if parent<0 else sk.get_bone_global_rest(parent).basis.orthonormalized()
+		var inv:=binding.inverses[i] if binding else axes.inverse()
+		var basis:=inv*delta*axes*rest.basis
 		sk.set_bone_pose_rotation(i,basis.orthonormalized().get_rotation_quaternion())
-		sk.set_bone_pose_position(i,rest.origin + axes.inverse()*Vector3(v[3],v[4],v[5])*body_scale)
+		sk.set_bone_pose_position(i,rest.origin+inv*Vector3(v[3],v[4],v[5])*body_scale)
 
 # Keep each key on one line for reviewing changes side by side.
 static func _row(values: Array) -> String:

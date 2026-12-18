@@ -54,3 +54,13 @@ The shared preview builds a single ceiling mesh and a coverage texture when the 
 The clock belongs to the sandbox. Time changes update sky and exterior colour uniforms. Opaque geometry uses a depth-based tint pass and water samples the same mask. The shadow-free light stays fixed, so no lamps or shadow maps are needed per room. The editor uses its own preview time.
 
 Call `set_weather(index)` on the sandbox to select clear (0), light (1), steady (2), heavy rain (3), storm (4) or heavy storm (5). Weather is a session setting independent of map data and the clock. Each rainy view draws one camera-local batch of streaks. The GPU moves them and samples the same shelter texture used by exterior lighting and water. Cutaway views also mask rain against the visible surface to keep rooms readable. Clear weather hides the batch. Drop and ring animation uses shader time, independent of simulation speed. The three heaviest presets share a single rain density. Call `tick_weather(delta)` with real frame seconds on the active view to animate the cloud layers and storm light. Call `set_flashes(false)` on the sandbox to disable lightning for the session. The brief glow uses sky uniforms and the existing outdoor tint pass, including its shelter check.
+
+## Crowd performance
+
+- The sandbox caches imported character scenes by model path. Each guest has a separate skeleton and skin because body height changes the inverse bind poses. F5 clears the model and animation caches for subsequent loads.
+- The runtime records each rig's rest transforms after applying its proportions. Character Studio reads current bone rests while editing. Rebuild the binding if a future runtime feature changes a rig's rest pose.
+- Ordinary NPC gait clocks advance every simulation step. Apply the latest pose once the camera has moved, with a three-metre margin around its view. Player, interaction and prop animation stay live for hand contacts, group actions and collision spacing. Taking control applies any pending pose immediately.
+- Static door frames are indexed in four-metre cells. The exact range and route crossing checks still decide whether a door opens. A stationary NPC on a flat floor can reuse a settled contact until movement, a new position, a door animation or a reset. If adding moving platforms or other dynamic obstacles, invalidate these contacts when they move.
+- The animation graph caches permitted starting states per style and variant. Current occupancy and partner availability are checked at each decision.
+
+See [Sunward's benchmark](../../minigames/Sunward/README.md#repeatable-performance-check) for the repeatable crowd and playback checks.

@@ -8,6 +8,7 @@ var config
 var world
 var map_id
 var memory={}
+var models={}
 var clips={}
 var graphs={}
 
@@ -270,6 +271,8 @@ func possess(p):
 		old.body.body_mesh.show()
 		if not old.job:old.halt()
 	player=p
+	# The first-person camera samples the head even if the clock is paused.
+	player.present()
 	if p.job:p.job.automatic=false
 	if not p.job:p.halt()
 	chosen=old if old!=p and old and old.visible else null
@@ -287,6 +290,7 @@ func graph_for(p,o):
 		else:
 			var resolved=data.duplicate()
 			resolved.slots=Graph.slots_for(data,o.f.variant)
+			resolved.start_states={}
 			graphs[key]=resolved
 	return graphs[key]
 
@@ -497,12 +501,13 @@ func _physics_process(dt):
 	if queued_click:
 		click(queued_click)
 		queued_click=null
+	var cast=local_cast()
+	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
 	for i in ticks:
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
 		planning_delay-=step_time
-		var cast=local_cast()
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
 			if p!=player and p.orders=="Explore" and not p.job and not p.action and not p.swim.phase:
@@ -511,12 +516,16 @@ func _physics_process(dt):
 					planning_delay=.12
 					explore(p)
 			var steer=p==player and mode in [1,2,3]
-			p.advance(step_time,move if steer else Vector2.ZERO,Input.is_key_pressed(KEY_SHIFT),yaw+PI if steer and mode==3 else null)
+			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
-	for p in local_cast():
-		p.label.visible=labels and p!=player
-		p.label.modulate=Color("ffd78c") if p==chosen else Color.WHITE
 	update_camera()
+	var planes=cam.get_frustum()
+	for p in cast:
+		p.present(planes)
+		var show_label=labels and p!=player
+		if p.label.visible!=show_label:p.label.visible=show_label
+		var color=Color("ffd78c") if p==chosen else Color.WHITE
+		if p.label.modulate!=color:p.label.modulate=color
 	timer-=dt
 	debug_timer-=dt
 	if debug_paths and debug_timer<=0:
@@ -620,6 +629,7 @@ func click(request):
 	if not actor.go(to):note("No walking route")
 
 func reload_all():
+	models.clear()
 	reload_people()
 	clips.clear()
 	graphs.clear()
@@ -733,10 +743,14 @@ func explore(p):
 	for o in active_objects:
 		var data=graph_for(p,o)
 		if not data or busy.get(o.node,0)>=data.slots.size():continue
-		if not data.actions.keys().any(func(id):
-			var a=Graph.beat(data,"actions",id,o.f.variant)
-			return a.from==data.start and o.f.state not in a.get("excluded_states",[]) and a.get("state",o.f.state)==o.f.state
-		):continue
+		# The graph already resolves style and variant. Cache only static
+		# entry rules. Occupancy and partner availability remain live.
+		var state=o.f.state
+		if not data.start_states.has(state):
+			data.start_states[state]=data.actions.keys().any(func(id):
+				var a=Graph.beat(data,"actions",id,o.f.variant)
+				return a.from==data.start and state not in a.get("excluded_states",[]) and a.get("state",state)==state)
+		if not data.start_states[state]:continue
 		if data.roles.size()>1:
 			if not can_pair:continue
 			group.append(o)
