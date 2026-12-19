@@ -60,18 +60,23 @@ static func weighted(weights):
 		if ticket<0:return key
 	return weights.keys().back()
 
-static func choose(all,access):
+static func probability_value(rule,area,field,key,model):
+	var frame=rule.get("overrides",{}).get(model,{})
+	if field=="chance":return frame.get(field,rule.get(field,CHANCES.get(area,100)))
+	return frame.get(field,{}).get(key,rule.get(field,{}).get(key,100))
+
+static func choose(all,access,model=""):
 	var result={}
 	for key in all:
 		var rule=access.get(key,{})
-		var chance=rule.get("chance",CHANCES.get(key,100))
+		var chance=probability_value(rule,key,"chance","",model)
 		if chance<=0 or (chance<100 and randf()*100.>=chance):continue
 		var groups={}
 		var weights={}
 		for item in all[key]:
 			if not allows(access,key,item):continue
-			var weight=rule.get("item_weights",{}).get(item[2],100)
-			var category=rule.get("group_weights",{}).get(item[0],100)
+			var weight=probability_value(rule,key,"item_weights",item[2],model)
+			var category=probability_value(rule,key,"group_weights",item[0],model)
 			if weight<=0 or category<=0:continue
 			if not groups.has(item[0]):groups[item[0]]={}
 			groups[item[0]][item[2]]=weight
@@ -158,27 +163,36 @@ func select_area(key):
 
 func probability(parent,field,key=""):
 	if not percentages.button_pressed:return
-	var rule=rules.get(area,{})
-	var slot=field=="chance"
-	var slider=HSlider.new()
+	var slider=preload("res://probability_slider.gd").new()
 	slider.custom_minimum_size.x=112
-	slider.size_flags_vertical=SIZE_SHRINK_CENTER
-	slider.step=1
-	slider.value=rule.get(field,CHANCES.get(area,100)) if slot else rule.get(field,{}).get(key,100)
-	slider.tooltip_text="Chance to wear this slot" if slot else "Relative weight among available choices"
-	slider.modulate=Color("7fffd7") if slot else Color("96bde1")
+	slider.tooltip_text="Chance to wear this slot" if field=="chance" else "Relative weight among available choices"
 	parent.add_child(slider)
-	var value=editor.ui._label(parent,"%d%%"%slider.value,editor.ui.TEAL,13)
-	value.custom_minimum_size.x=42
+	var value=editor.ui._label(parent,"",editor.ui.TEAL,13)
+	value.custom_minimum_size.x=98
 	var target=area
+	var mode=editor.scope
+	var sync=func():
+		var rule=rules.get(target,{})
+		slider.configure(probability_value(rule,target,field,key,"mara"),
+			probability_value(rule,target,field,key,"leo"),mode,value)
+	sync.call()
 	slider.value_changed.connect(func(v):
-		value.text="%d%%"%v
 		if not rules.has(target):rules[target]={"groups":{},"items":{}}
 		var entry=rules[target]
-		if slot:entry.chance=v
+		if mode:
+			if not entry.has("overrides"):entry.overrides={}
+			if not entry.overrides.has(mode):entry.overrides[mode]={}
+			entry=entry.overrides[mode]
+		else:
+			# A shared edit resets only this slider, preserving other differences.
+			for frame in entry.get("overrides",{}).values():
+				if field=="chance":frame.erase(field)
+				else:frame.get(field,{}).erase(key)
+		if field=="chance":entry.chance=v
 		else:
 			if not entry.has(field):entry[field]={}
 			entry[field][key]=v
+		sync.call()
 		editor.dirty=true)
 
 func refresh():
@@ -284,7 +298,7 @@ func try_on(requested="",id=""):
 			worn.erase("tops")
 			worn.erase("bottoms")
 		elif requested in ["tops","bottoms"]:worn.erase("full")
-	else:worn=choose(data,rules)
+	else:worn=choose(data,rules,editor.d.model)
 	var look=recipe(worn)
 	fabric.items=w.clothing.garments.items
 	fabric.worn=look.base

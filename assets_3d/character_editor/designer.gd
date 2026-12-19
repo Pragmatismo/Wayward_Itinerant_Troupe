@@ -12,7 +12,7 @@ var random_switches={}
 var hair_panel=preload("res://hair_panel.gd").new()
 var frames={}
 var scope=""
-var selector=HBoxContainer.new()
+var selector=Button.new()
 var model_choice="mara"
 var manual_ink=VBoxContainer.new()
 var random_ink=preload("res://region_panel.gd").new()
@@ -187,13 +187,11 @@ func build(studio):
 	center.size_flags_horizontal=SIZE_EXPAND_FILL
 	top.add_child(center)
 	var tools=row(center)
-	tools.add_child(selector)
-	var group=ButtonGroup.new()
-	for mode in ["","mara","leo"]:
-		var b=button(selector,{"":"Both","mara":"Female","leo":"Male"}[mode],select_scope.bind(mode))
-		b.toggle_mode=true
-		b.button_group=group
-		b.add_theme_color_override("font_pressed_color",{"":ACCENT,"mara":Color("ff99b2"),"leo":Color("69aaff")}[mode])
+	ui._button(tools,"Both",func():select_scope({"":"mara","mara":"leo","leo":""}[scope]),selector)
+	selector.custom_minimum_size.x=92
+	selector.tooltip_text="Cycle between Both, Female and Male"
+	for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color"]:
+		selector.add_theme_color_override(state,Color("13232c"))
 	reroll=button(tools,"Test roll",generate)
 	reroll.icon=dice()
 	var frame=StyleBoxFlat.new()
@@ -512,7 +510,14 @@ func sync_controls():
 			box.disabled=key=="model" and scope!=""
 			box.set_pressed_no_signal(key in shuffle if key=="model" else frames[d.model].random[key])
 	selector.visible=not frames.is_empty()
-	selector.get_child(["","mara","leo"].find(scope)).button_pressed=true
+	selector.text={"":"Both","mara":"Female","leo":"Male"}[scope]
+	var colours=preload("res://clamp_slider.gd")
+	var tint={"":colours.TEAL,"mara":colours.PINK,"leo":colours.BLUE}[scope]
+	for state in ["normal","hover","pressed","hover_pressed"]:
+		var style=StyleBoxFlat.new()
+		style.set_corner_radius_all(6)
+		style.bg_color=tint if state=="normal" else tint.lightened(.18)
+		selector.add_theme_stylebox_override(state,style)
 	family.disabled=scope!=""
 	hair_panel.refresh()
 
@@ -531,6 +536,7 @@ func select_scope(mode):
 	hair_color.color=Color(d.hair)
 	show_cut(A.Cuts.STYLES.find(d.hairstyle))
 	sync_controls()
+	if tabs.current_tab==4:access.refresh()
 	refresh_model()
 
 func set_unique(data,path=""):

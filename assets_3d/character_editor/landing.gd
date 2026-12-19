@@ -139,7 +139,7 @@ func roll():
 	for i in ui.body.item_count+1:outfit.people.add_item(str(i))
 	outfit.people.select(ui.body.item_count)
 	if design.has("wardrobe"):
-		var chosen=Access.choose(Access.catalogue(outfit),design.wardrobe)
+		var chosen=Access.choose(Access.catalogue(outfit),design.wardrobe,design.model)
 		var recipe=Access.recipe(chosen)
 		info.text="Wardrobe   ·   %d pieces"%chosen.size()
 		outfit.outfits.apply_recipe(outfit,recipe)

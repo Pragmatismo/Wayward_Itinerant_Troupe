@@ -26,10 +26,8 @@ func build(w):
 				var strip=Image.create(96,18,false,Image.FORMAT_RGB8)
 				for x in 96:strip.fill_rect(Rect2i(x,0,1,18),Color(colors[int(x*colors.size()/96)]))
 				b.icon=ImageTexture.create_from_image(strip)
-			var slider=HSlider.new()
+			var slider=preload("res://probability_slider.gd").new()
 			slider.size_flags_horizontal=SIZE_EXPAND_FILL
-			slider.size_flags_vertical=SIZE_SHRINK_CENTER
-			slider.step=1
 			row.add_child(slider)
 			sliders[section][key]=slider
 			var value=w.ui._label(row,"",w.ui.TEAL,14)
@@ -63,7 +61,4 @@ func refresh():
 			label.visible=group
 			choices[section][key].modulate=editor.ui.TEAL if key==editor.d.hairstyle else Color.WHITE
 			if not group:continue
-			var a=editor.frames[editor.targets()[0]][section][key]
-			var b=editor.frames[editor.targets()[-1]][section][key]
-			slider.set_value_no_signal((a+b)*.5)
-			label.text="%d%%"%a if a==b else "F %d  /  M %d"%[a,b]
+			slider.configure(editor.frames.mara[section][key],editor.frames.leo[section][key],editor.scope,label)
