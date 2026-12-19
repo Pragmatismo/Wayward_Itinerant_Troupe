@@ -17,6 +17,8 @@ func check(ok: bool, reason: String) -> void:
 func run() -> void:
 	var ui = Studio.instantiate()
 	root.add_child(ui)
+	ui.landing.hide()
+	ui.editor.show()
 	await process_frame
 	var panel = ui.props
 	for choice in Library.choices:

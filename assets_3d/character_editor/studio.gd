@@ -51,13 +51,20 @@ var timeline:HBoxContainer
 var motion_path:=""
 var prop_toggle := Button.new()
 
+var landing=preload("res://landing.gd").new()
+var editor=MarginContainer.new()
+var demo={}
+var edit_pose=Button.new()
+var source_button=Button.new()
+var source_path=""
+
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	var bg := ColorRect.new()
 	bg.color = Color("172129")
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var margin := MarginContainer.new()
+	var margin = editor
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left","top","right","bottom"]:
@@ -65,6 +72,12 @@ func _ready() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation",9)
 	margin.add_child(page)
+	var nav=_row(page)
+	_button(nav,"‹ Back",func():_guard(home))
+	_button(nav,"Select Action",func():browser.browse(browser.tabs.current_tab))
+	_label(nav,"ANIMATION STUDIO",TEAL)
+	_button(nav,"Edit source clip",func():_guard(edit_source),source_button)
+	source_button.hide()
 	_header(page)
 	var content := _row(page)
 	content.size_flags_vertical = SIZE_EXPAND_FILL
@@ -98,6 +111,10 @@ func _ready() -> void:
 	_change_body(0)
 	if load_motion(Graph.resolve([],"basic","walk")):
 		_playing(true)
+	editor.hide()
+	add_child(landing)
+	landing.build(self)
+	move_child(landing,2)
 
 func _row(parent: Node) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -133,21 +150,11 @@ func _header(page: VBoxContainer) -> void:
 	var row := _row(page)
 	_label(row,"WAYWARD",TEAL,18)
 	header=row
-	for i in 3:
-		_button(row,["Basic","Prop","Object"][i],browser.browse.bind(i))
 	_button(row,"New",func(): _guard(_new))
 	_button(row,"Open…",func(): _guard(_browse.bind(false)))
 	_button(row,"Save as…",_browse.bind(true))
 	_button(row,"Undo",_restore.bind(history,future),undo)
 	_button(row,"Redo",_restore.bind(future,history),redo)
-	var demos := MenuButton.new()
-	demos.text = "Examples"
-	row.add_child(demos)
-	for label in ["Walk","Drink beer","Golf putt","Lay out towel"]:
-		demos.get_popup().add_item(label)
-	demos.get_popup().id_pressed.connect(func(i):
-		var path := Graph.root.path_join("default/"+Graph.EXAMPLES[i]+".caj")
-		_guard(_example.bind(path,i>0)))
 	_label(row,"   Clip")
 	row.add_child(title)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -160,15 +167,14 @@ func _body_controls(parent: HBoxContainer) -> void:
 	parent.add_child(col)
 	left=col
 	col.custom_minimum_size.x = 210
-	_label(col,"CHARACTER",TEAL)
+
 	body.add_item("Mara")
 	body.add_item("Leo")
 	body.item_selected.connect(_change_body)
 	body.fit_to_longest_item=false
 	body.clip_text=true
 	col.add_child(body)
-	_button(col,"Character designer",designer.open)
-	_button(col,"Wardrobe",wardrobe.open)
+	body.hide()
 	col.add_child(note)
 	note.add_theme_color_override("font_color",MUTED)
 	var detail_row := _row(col)
@@ -213,7 +219,13 @@ func _view_controls(parent: HBoxContainer) -> void:
 	prop_toggle.toggled.connect(_switch)
 	bar.add_child(prop_toggle)
 	col.add_child(stage)
+	_button(stage,"Edit pose",func():interactions.edit_track(interactions.kind,interactions.key),edit_pose)
+	edit_pose.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	edit_pose.position=stage.size-Vector2(140,52)
+	edit_pose.size=Vector2(124,38)
+	edit_pose.hide()
 	stage.size_flags_vertical = SIZE_EXPAND_FILL
+	stage.resized.connect(func():edit_pose.position=stage.size-Vector2(140,52))
 	stage.picked.connect(_select)
 	_label(col,"Right drag to orbit    ·    Middle drag to pan    ·    Scroll to zoom",MUTED,14)
 
@@ -348,6 +360,7 @@ func reload_people():
 		partner.set_meta("choice",choice)
 	saved_paths=paths
 	saved_people=people
+	if landing.ui and FileAccess.file_exists(library+"/characters/mara.json") and FileAccess.file_exists(library+"/characters/leo.json"):landing.rebuild()
 	while body.item_count>2:body.remove_item(body.item_count-1)
 	for d in saved_people:body.add_item("• "+d.name)
 	var current=remap.get(selected,0)
@@ -357,6 +370,7 @@ func reload_people():
 		if not interactions.doc.is_empty():interactions.refresh()
 
 func design_at(i):
+	if demo and i==int(demo.model=="leo"):return demo
 	return saved_people[i-2] if i>=2 and i<saved_people.size()+2 else {}
 
 func _change_body(i: int) -> void:
@@ -367,6 +381,11 @@ func _change_body(i: int) -> void:
 		_message(problem)
 		return
 	body.select(i)
+	if landing.visible and landing.ui and i>=2:
+		for index in landing.entries.size():
+			if is_same(landing.entries[index][1],design) and landing.entries[index][0].begins_with("Character"):
+				landing.select(index)
+				break
 	for j in range(1,Stage.DETAIL_MODES.size()):
 		detail_mode.set_item_disabled(j,not stage.detail_meshes.has(Stage.DETAIL_MODES[j]))
 	note.text = "%.2f m    ·    %d joints" % [stage.spec.height_m,stage.rig.get_bone_count()]
@@ -388,6 +407,7 @@ func _select(joint: String) -> void:
 	_refresh_pose()
 
 func _process(delta: float) -> void:
+	if landing.visible:return
 	if interactions.testing:
 		interactions.advance(delta)
 		return
@@ -556,6 +576,7 @@ func _rename() -> void:
 		_refresh()
 
 func leave_object():
+	source_button.hide()
 	interactions.close()
 
 func back_to_walk():
@@ -679,7 +700,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if designer.visible:
 		if event.is_pressed() and event.keycode==KEY_ESCAPE:designer.guard(designer.close)
 		return
-	if interactions.testing:
+	if interactions.testing or landing.visible:
 		return
 	if event.is_pressed() and not event.is_echo() and not get_viewport().gui_get_focus_owner() is LineEdit:
 		match event.keycode:
@@ -692,3 +713,91 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					_restore(future,history)
 			KEY_LEFT: _seek(time-1)
 			KEY_RIGHT: _seek(time+1)
+
+func home():
+	leave_object()
+	demo={}
+	_replace(Motion.empty())
+	editor.hide()
+	landing.show()
+	get_window().title="Wayward · Character Studio"
+
+func edit_source():
+	leave_object()
+	load_motion(source_path)
+
+func motion_node(data):
+	var node={"frames":data.frames,"fps":data.fps,"roles":{}}
+	Graph.store_clip(node,"guest",data)
+	return node
+
+func action_graph(section,id):
+	Graph.scan()
+	var chain=browser.order()
+	var file=Graph.root.path_join(chain[0]+"/studio/"+("movement" if section=="basic" else "prop_"+id)+".caj")
+	var d=Graph.fresh("activity_dance")
+	d.slots.front.guest=[0,0,0,0]
+	var source=Graph.resolve(chain,section,id)
+	var data=JSON.parse_string(FileAccess.get_file_as_string(source))
+	if FileAccess.file_exists(file):
+		d=JSON.parse_string(FileAccess.get_file_as_string(file))
+		var error=Graph.validate(d,false)
+		if error:
+			_message(error)
+			return
+	elif section=="basic":
+		d.nodes["standing"]=motion_node(JSON.parse_string(FileAccess.get_file_as_string(Graph.resolve(chain,"basic","idle"))))
+		for k in ["walk","run"]:
+			d.nodes[k]=motion_node(JSON.parse_string(FileAccess.get_file_as_string(Graph.resolve(chain,"basic",k))))
+			pair(d,"standing",k,k.capitalize(),"Stop")
+		var dance=JSON.parse_string(FileAccess.get_file_as_string(Graph.resolve(chain,"object","activity_dance")))
+		d.nodes["dancing"]=dance.nodes[dance.start]
+		pair(d,"standing","dancing","Start dancing","Stop dancing")
+		for k in dance.actions:
+			var edge=dance.actions[k]
+			edge.from="dancing"
+			edge.to="dancing"
+			d.actions[k]=edge
+	else:
+		var holding=motion_node(data)
+		holding.label="Holding "+id.capitalize()
+		for rows in holding.roles.get("guest",{}).values():
+			rows.resize(1)
+			rows[0][0]=0
+		for prop in holding.get("props",{}).get("guest",[]):
+			prop.keys.resize(1)
+			prop.keys[0][0]=0
+		d.nodes["standing"]=holding
+		var use=motion_node(data)
+		use.merge({"from":"standing","to":"standing","label":data.name})
+		Graph.store_clip(use,"guest",data)
+		if not data.loop:
+			var end=motion_node(data)
+			end.label="Finished"
+			for rows in end.roles.get("guest",{}).values():
+				rows[0]=rows[-1].duplicate()
+				rows.resize(1)
+				rows[0][0]=0
+			for prop in end.get("props",{}).get("guest",[]):
+				prop.keys=[prop.keys[-1].duplicate()]
+				prop.keys[0][0]=0
+			d.nodes["finished"]=end
+			use.to="finished"
+			d.actions["reset"]={"frames":24,"roles":{},"from":"finished","to":"standing","label":"Revert"}
+		d.actions["use_prop"]=use
+	var target="standing" if id=="idle" or section=="prop" else id
+	if not d.nodes.has(target):
+		d.nodes[target]=motion_node(data)
+		pair(d,"standing",target,data.name,"Return")
+	d.studio_title=landing.cycle.text if section=="basic" else id.capitalize()
+	source_button.show()
+	source_path=source
+	source_button.text="Edit source clip · "+id.capitalize()
+	source_button.tooltip_text=source
+	interactions.open(d,file)
+	interactions.enter_test()
+	if interactions.testing:interactions.idle(target)
+
+func pair(d,a,b,label,back):
+	d.actions["start_"+b]={"frames":18,"roles":{},"from":a,"to":b,"label":label}
+	d.actions["stop_"+b]={"frames":18,"roles":{},"from":b,"to":a,"label":back}

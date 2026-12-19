@@ -43,6 +43,8 @@ func run():
 	browser.refresh()
 	check(not browser.copy_button.disabled,"Inherited")
 	browser.choose(true)
+	check(w.testing,"Opens in graph mode")
+	w.leave_test()
 	var file=Graph.root+"/elderly/object/wardrobe.caj"
 	check(w.path==file and FileAccess.file_exists(file),"Custom file")
 	w.forms.open(0)
