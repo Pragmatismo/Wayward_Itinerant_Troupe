@@ -200,7 +200,7 @@ func register_door(frame:Node3D,it:Dictionary,dim:Array):
 		frame.add_child(body)
 		body.set_meta("door_frame",frame)
 		panels.append({"pivot":pivot,"body":body,"x":pivot.position.x,"hand":hand,"width":width,"height":shape.size.y})
-	var door:={"frame":frame,"width":dim[1],"height":dim[2],"open":it.open,"reverse_swing":it.get("reverse_swing",false),"sliding":sliding,"panels":panels,"amount":1.0 if it.open else 0.0}
+	var door:={"cubicle":it.asset=="Cubicle door","frame":frame,"width":dim[1],"height":dim[2],"open":it.open,"reverse_swing":it.get("reverse_swing",false),"sliding":sliding,"panels":panels,"amount":1.0 if it.open else 0.0}
 	doors.append(door)
 	pose_door(door,door.amount)
 

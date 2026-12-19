@@ -41,6 +41,8 @@
     "small_fridge":{"thirst":["take"]},
     "water_cooler":{"thirst":["fill"]},
     "coffee_machine":{"thirst":["brew"]},
-    "toilet":{"toilet":[]}
+    "toilet":{"toilet":[]},
+    "public_wc":{"toilet":[]},
+    "wall_urinal":{"toilet":[]}
   }
 }

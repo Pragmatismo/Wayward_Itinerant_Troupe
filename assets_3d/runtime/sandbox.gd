@@ -288,6 +288,7 @@ func possess(p):
 		old.body.body_mesh.show()
 		if not old.job and not old.order:old.halt()
 	player=p
+	if p.mind and p.mind.visit:behaviour.cancel(p)
 	# The first-person camera samples the head even if the clock is paused.
 	player.present()
 	if p.job and not p.job.ticket and not p.job.purchase:p.job.automatic=false
@@ -396,6 +397,7 @@ func clear_patch(tr,length,width,tolerance):
 	return true
 
 func activity(p,id,key,auto:=false):
+	if auto and behaviour.facilities.clearance(p.here)>=2:return false
 	if not available_for_activity(p) or id not in Graph.ACTIVITIES:return false
 	var doc=clip(p.styles,"object",id)
 	if not doc or not doc.actions.has(key) or doc.actions[key].from!=doc.start:return false
@@ -558,6 +560,7 @@ func _physics_process(dt):
 		planning_delay-=step_time
 		behaviour.elapsed+=step_time
 		orders.tick(step_time)
+		behaviour.facilities.tick(cast,step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
 			if buggy.vehicle and p==player:continue
@@ -667,6 +670,7 @@ func click(request):
 		actor.direct("Stay")
 	if actor.job or actor.action:return
 	if actor.order:orders.cancel(actor.order)
+	if actor.mind and actor.mind.visit:behaviour.cancel(actor)
 	if obj.has_meta("item"):
 		var o=world.objects[obj.get_meta("item")]
 		if o.f.get("model")=="golf_buggy" and actor==player:

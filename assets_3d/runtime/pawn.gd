@@ -49,6 +49,12 @@ var patrol=[]
 var stop=0
 var wait=0.
 var stuck=0.
+var progress_step=-1
+var best_distance=INF
+var safe_point=null
+var passing_leaf=null
+var leaf_time=0.
+var safe_floor=""
 var path=PackedVector2Array()
 var step=0
 var bag=[]
@@ -215,12 +221,15 @@ func reset_space():
 	space=Space.State.new()
 
 func halt():
+	if passing_leaf!=null:release_leaf()
 	settled_at=Vector3.INF
 	if space.recoil>0:reset_space()
 	else:space.reset()
 	swim.clear()
 	path.clear()
 	step=0
+	progress_step=-1
+	best_distance=INF
 	stuck=0.
 	velocity=Vector3.ZERO
 
@@ -264,6 +273,9 @@ func think(dt):
 			stop+=1
 
 func advance(dt,input,run,look):
+	if passing_leaf!=null:
+		leaf_time-=dt
+		if leaf_time<=0 or self==game.player or not moving():release_leaf()
 	if job and job.phase!="approach":return
 	if swim.phase and not input:
 		input=swim.steer(self,dt)
@@ -325,10 +337,103 @@ func advance(dt,input,run,look):
 			settled_revision=game.world.door_revision
 	if position.y< -5 and velocity.y< -26:position=game.spawn_point
 	var speed=last.distance_to(here)/dt
-	if moving() or swim.phase in ["out","back"]:
+	if moving() and self!=game.player and not swim.phase:
+		track_progress(dt)
+	elif moving() or swim.phase in ["out","back"]:
 		stuck=stuck+dt if speed<.1 and space.blocked==0 and not swim.waiting else 0.
 		if stuck>1.5:
 			halt()
 			game.note(identity.name+" · route obstructed")
+	else:stuck=0.
 	animate(dt,speed)
 	if game.avoidance and space.cooldown>0:game.spacing.react(self,dt)
+
+# Distances along a route count. Local recoil and side steps don't buy time.
+func track_progress(dt):
+	var dist=here.distance_to(path[step])
+	if step>progress_step or dist<best_distance-.07:
+		progress_step=step
+		best_distance=dist
+		stuck=0.
+		if game.spacing.walkable(game.world.routes,here) and game.available_ground(here) and game.behaviour.facilities.clearance(here)<2:
+			safe_point=here
+			safe_floor=floor_id
+		return
+	var old=stuck
+	stuck+=dt
+	if stuck>2. and not passing_leaf:pass_open_leaf()
+	if old<5. and stuck>=5. or old<8. and stuck>=8.:
+		if game.avoidance:
+			space.burst=.52
+			game.spacing.shove(self,here.direction_to(path[step]))
+		if stuck>=8.:
+			var alternative=game.world.routes.route(here,path[-1],.25,staff_avoidance())
+			if alternative:
+				game.behaviour.facilities.reroutes+=1
+				path=alternative
+				step=0
+				progress_step=0
+				while step+1<path.size() and here.distance_to(path[step])<.09:step+=1
+				progress_step=step
+				best_distance=here.distance_to(path[step])
+	if stuck>=14.:recover_route()
+
+func safe_landing(q):
+	if not game.spacing.walkable(game.world.routes,q) or not game.available_ground(q):return false
+	if game.behaviour.facilities.clearance(q)>=2 or not game.spacing.vacant(game,q,[self]):return false
+	var tr=global_transform
+	tr.origin=game.world.ground(q)+Vector3.UP*.06
+	return not test_move(tr,Vector3.ZERO,null,.001,true)
+
+func recover_route():
+	if self==game.player:return
+	var traffic=game.behaviour.facilities
+	var routes=game.world.routes
+	var landing=null
+	# Jump over a short obstruction only along the connected walking grid.
+	for ring in [.8,1.4,2.2,3.]:
+		for i in 12:
+			var q=here+Vector2.RIGHT.rotated(i*TAU/12)*ring
+			if not safe_landing(q):continue
+			var detour=routes.route(here,q,.2)
+			if detour and detour.size()<32:
+				landing=q
+				break
+		if landing!=null:break
+	if landing==null and safe_floor==floor_id and safe_point!=null and safe_landing(safe_point):
+		landing=safe_point
+	if order:game.orders.cancel(order)
+	if job:job.finish()
+	if mind:
+		if mind.visit.has("id"):mind.avoid[mind.visit.id]=game.behaviour.elapsed+15.
+		game.behaviour.cancel(self)
+		mind.why="Blocked route · replanning"
+	halt()
+	if landing!=null:
+		position=game.world.ground(landing)+Vector3.UP*.06
+		traffic.recoveries+=1
+	traffic.failures+=1
+	cooldown=.5
+	game.note(identity.name+" · blocked route, replanning")
+
+# A swung panel can trap a walker against a jamb even on a valid route.
+# Briefly let this NPC squeeze past that single leaf. Walls stay solid.
+func pass_open_leaf():
+	for i in get_slide_collision_count():
+		var body=get_slide_collision(i).get_collider()
+		if not body or not body.has_meta("door_frame"):continue
+		for d in game.world.door_cells.get(game.world.door_cell(here),[]):
+			if d.frame!=body.get_meta("door_frame"):continue
+			if not d.open:
+				game.world.toggle(d,true)
+				d.auto_close=1.2
+				return
+			if d.amount<.95:return
+			passing_leaf=body
+			add_collision_exception_with(body)
+			leaf_time=1.1
+			return
+
+func release_leaf():
+	if is_instance_valid(passing_leaf):remove_collision_exception_with(passing_leaf)
+	passing_leaf=null

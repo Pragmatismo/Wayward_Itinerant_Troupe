@@ -56,6 +56,7 @@ func refresh(app):
 	var tip=app.label(panel,{
 		"Staff":"Guests avoid these areas according to how closely they follow rules.",
 		"Pleasant":"Encourages relaxation, sitting and walks.",
+		"Keep Clear":"Low discourages lingering. Medium keeps queues and activities away. High also moves idle guests aside. Paths stay open.",
 		"Fun":"Attracts guests seeking entertainment.",
 		"Crowd":"Red attracts and blue discourages guests as more people gather nearby."
 	}.get(key,"Custom layer for future game logic."),13)
