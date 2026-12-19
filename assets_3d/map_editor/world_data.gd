@@ -7,6 +7,24 @@ const GROUND={"Soil":"garden_soil","Lawn":"lawn_spring","Sand":"beach_golden","C
 const DEFAULT={"landscape":"Empty","barrier":"Invisible","density":50,"seed":1}
 const MAX_AREA=150000
 static var presets:={}
+const WIDTHS={"Foot":1,"Small road":3,"Double road":7,"Arch":2}
+const CLOSURES=["Open","Gate","Barrier"]
+const PATHS={"Flagstone":"path_flagstone_straight","Brick":"path_brick_straight","Gravel":"path_gravel_straight"}
+const ROADS={"Asphalt":"road_asphalt","Weathered":"road_weathered"}
+const MARKS={"Plain":"plain","Dashed":"centre_dash","Solid":"white_line"}
+
+static func width(gate:Dictionary)->int:
+	return WIDTHS[gate.get("kind","Arch")]
+
+static func half(gate:Dictionary)->float:
+	return width(gate)*.5
+
+static func fits(w:Dictionary,g:Dictionary,ignore:="")->bool:
+	var h:=half(g)
+	if g.offset<h or g.offset+h>length(box(w),int(g.edge)):return false
+	for other in w.gates:
+		if other.name!=ignore and other.edge==g.edge and absf(other.offset-g.offset)<h+half(other):return false
+	return true
 
 static func active(doc:Dictionary)->bool:
 	return doc.has("world") and doc.world.enabled
@@ -50,10 +68,18 @@ static func valid(w)->bool:
 	var occupied:={}
 	for gate in w.gates:
 		if not gate is Dictionary or not whole(gate.get("edge"),3) or gate.edge<0:return false
-		if not whole(gate.get("offset"),MAX_AREA) or gate.offset<1 or gate.offset>=length(r,int(gate.edge)):return false
-		var point_key:=Vector2i(int(gate.edge),int(gate.offset))
-		if occupied.has(point_key):return false
-		for delta in [-1,0,1]:occupied[point_key+Vector2i(0,delta)]=true
+		var kind=gate.get("kind","Arch")
+		if kind not in WIDTHS or gate.get("closure","Open") not in CLOSURES:return false
+		var finish=gate.get("route","Off")
+		if finish!="Off" and (kind=="Arch" or finish not in (PATHS if kind=="Foot" else ROADS)):return false
+		if gate.get("mark","Plain") not in MARKS:return false
+		if not (gate.get("offset") is int or gate.get("offset") is float):return false
+		var start:float=gate.offset-half(gate)
+		if not whole(start,MAX_AREA) or start<0 or start+width(gate)>length(r,int(gate.edge)):return false
+		for j in width(gate):
+			var key:=Vector2i(int(gate.edge),int(start)+j)
+			if occupied.has(key):return false
+			occupied[key]=true
 		for field in ["name","target_map","target_point"]:
 			if not gate.get(field) is String:return false
 		if gate.name.strip_edges()=="" or names.has(gate.name):return false

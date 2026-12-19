@@ -10,6 +10,7 @@ var surface:SurfaceTool
 var root:Node3D
 var span:float
 var trees:={}
+var corridors:Array[Vector2]=[]
 
 func triangle(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 	var n:=(c-a).cross(b-a).normalized()
@@ -28,6 +29,8 @@ func strip(d:float,h:float,end:float,y:float,color:Color):
 	triangle(a,c,e,color)
 
 func mound(x:float,d:float,r:float,h:float,tint:Color,base:=-.3):
+	r=minf(r,clearance(x)-.25)
+	if r<.2:return
 	var top:=Vector3(x+r*.14,h+base,-d)
 	var ring:=[]
 	for i in 8:
@@ -68,6 +71,7 @@ func ocean(view,density:float):
 	for i in mini(14,ceili((span+30)*density/25.)):
 		var d:=rng.randf_range(32.,78.)
 		var x:=rng.randf_range(-d*.68,span+d*.68)
+		if clearance(x)<2.5:continue
 		var p:=Vector3(x,.18,-d)
 		triangle(p+Vector3(-2,0,0),p+Vector3(2,0,0),p-Vector3.UP*.55,Color("733d31"))
 		triangle(p,p+Vector3(-1.5,0,0),p+Vector3.UP*4.,Color("fff3ce"))
@@ -98,6 +102,7 @@ func landscape(view,e:Dictionary):
 	for i in count:
 		var d:=rng.randf_range(2.4,10.) if kind=="Forest" else rng.randf_range(6,43)
 		var x:=rng.randf_range(-d+2,span+d-2)
+		if clearance(x)<2.:continue
 		var variant:="Date palm" if kind=="Forest" and i%2==0 else ("Umbrella pine" if kind=="Savanna" else "Olive")
 		var id:="resort_tree|"+variant+"|Default"
 		if not trees.has(id):trees[id]=[]
@@ -134,6 +139,77 @@ func plank(left:float,right:float,low:float,high:float,color:Color):
 	triangle(corners[0]+rise,corners[1]+rise,corners[2]+rise,color.lightened(.12))
 	triangle(corners[0]+rise,corners[2]+rise,corners[3]+rise,color.lightened(.12))
 
+# A stretched plane with repeating UVs keeps the same metre scale as painted tiles.
+func lane(x:float,width:float,id:String):
+	var mesh:=PlaneMesh.new()
+	mesh.size=Vector2(width,300)
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_texture=Cat.tile_texture(id)
+	mat.uv1_scale=Vector3(width,300,1)
+	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mesh.material=mat
+	var node:=MeshInstance3D.new()
+	node.mesh=mesh
+	node.position=Vector3(x,.002,-150)
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(node)
+
+func continuation(g:Dictionary,x:float):
+	var finish:String=g.get("route","Off")
+	if finish=="Off":return
+	if g.kind=="Foot":
+		lane(x,1,W.PATHS[finish])
+		return
+	var prefix:String=W.ROADS[finish]+"_"
+	var mark:String=g.get("mark","Dashed" if g.kind=="Double road" else "Plain")
+	if mark=="Plain":
+		lane(x,W.width(g),prefix+"plain")
+	else:
+		var flank:float=W.half(g)-.5
+		for sign_x in [-1,1]:lane(x+sign_x*(flank+1.)*.5,flank,prefix+"plain")
+		lane(x,1,prefix+W.MARKS[mark])
+
+func entrance(g:Dictionary,x:float,barrier:String):
+	var half:=W.half(g)
+	var arch:bool=g.get("kind","Arch")=="Arch"
+	var closure:String=g.get("closure","Open")
+	var timber:=Color("694336")
+	var steel:=Color("475864")
+	var paint:=timber if arch or barrier=="Wooden" else steel
+	var h:=2.52 if arch else (1.12 if closure=="Barrier" else 1.65)
+	for u in [x-half,x+half]:
+		plank(u-.075,u+.075,0,h,paint)
+		plank(u-.09,u+.09,h,h+.05,paint.lightened(.25))
+	if arch:
+		plank(x-1.1,x+1.1,2.25,2.52,Color("ba8147"))
+	elif closure=="Gate":
+		var leaves:=1 if g.kind=="Foot" else 2
+		var width:=2.*half/leaves
+		for j in leaves:
+			var a:=x-half+j*width+.075
+			var b:=a+width-.15
+			for y in [.18,1.32]:plank(a,b,y,y+.1,paint)
+			for post in [a,b-.06]:plank(post,post+.06,.08,1.48,paint)
+			if barrier=="Chain-link":
+				Fence.panel(root,"Clean",a+.06,.28,b-a-.12,1.04)
+			else:
+				var n:=ceili((b-a)/.15)
+				for k in n:
+					var u:=lerpf(a,b,(k+.5)/n)
+					plank(u-.045,u+.045,.1,1.53,paint.lightened(.12))
+	elif closure=="Barrier":
+		var count:=W.width(g)*4
+		for j in count:
+			var u:=x-half+j*.25
+			plank(u,u+.25,.86,1.,Color("e54c37") if j%2==0 else Color("fff6de"))
+		plank(x-half-.14,x-half+.14,0,1.12,Color("eeac32"))
+	continuation(g,x)
+
+func clearance(x:float)->float:
+	var gap:=INF
+	for route in corridors:gap=minf(gap,absf(x-route.x)-route.y)
+	return gap
+
 func build(view,w:Dictionary):
 	var r:=W.box(w)
 	for i in 4:
@@ -155,17 +231,21 @@ func build(view,w:Dictionary):
 		surface=SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		trees.clear()
-		landscape(view,e)
+		corridors.clear()
 		var gates:=[]
 		for gate in w.gates:
-			if gate.edge==i:gates.append(span-gate.offset if i in [0,3] else gate.offset)
-		gates.sort()
+			if gate.edge!=i:continue
+			var x:float=span-gate.offset if i in [0,3] else gate.offset
+			gates.append({"x":x,"gate":gate})
+			if gate.get("route","Off")!="Off":corridors.append(Vector2(x,W.half(gate)))
+		landscape(view,e)
+		gates.sort_custom(func(a,b):return a.x<b.x)
 		var last:=0.
-		for x in gates:
-			rail(last,x-.94,e.barrier)
-			for u in [x-1.,x+1.]:plank(u-.075,u+.075,0,2.52,Color("694336"))
-			plank(x-1.1,x+1.1,2.25,2.52,Color("ba8147"))
-			last=x+.94
+		for entry in gates:
+			var half:=W.half(entry.gate)
+			rail(last,entry.x-half,e.barrier)
+			entrance(entry.gate,entry.x,e.barrier)
+			last=entry.x+half
 		rail(last,span,e.barrier)
 		if e.landscape!="Empty" or e.barrier!="Invisible" or gates:
 			var material:=StandardMaterial3D.new()

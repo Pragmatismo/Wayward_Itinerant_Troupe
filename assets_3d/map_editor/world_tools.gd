@@ -7,6 +7,7 @@ var handles:=[]
 var grab:=Vector2.ZERO
 var proposed:={}
 var placing:=false
+var new_kind:="Foot"
 var selected_gate:=""
 
 func cancel():
@@ -89,7 +90,7 @@ func mouse(board,event)->bool:
 			selected_gate=""
 			if placing:
 				cancel()
-				add_gate(board,roundi((raw-r.position)[1-side%2]))
+				add_gate(board,floori((raw-r.position)[1-side%2]))
 				return true
 			grab=raw
 			proposed=w.duplicate(true)
@@ -129,6 +130,9 @@ func overlay(board,node:Control,project:Callable):
 		tag(node,font,(a+b)*.5+Vector2(9,-6),text,ink)
 	for gate in w.gates:
 		var p:Vector2=project.call(W.point(r,int(gate.edge),gate.offset),0.)
+		var a:Vector2=project.call(W.point(r,int(gate.edge),gate.offset-W.half(gate)),0.)
+		var b:Vector2=project.call(W.point(r,int(gate.edge),gate.offset+W.half(gate)),0.)
+		node.draw_line(a,b,Color("ff9068"),6)
 		node.draw_circle(p,7,Color("ff9068"))
 		tag(node,font,p+Vector2(10,16),gate.name,Color("fff6cb"))
 
@@ -138,14 +142,15 @@ func tag(node,font,p,text,ink):
 
 func add_gate(board,u:int):
 	var w:Dictionary=board.doc.world.duplicate(true)
-	for gate in w.gates:
-		if gate.edge==side and absf(gate.offset-u)<2:
-			board.message.emit("Leave two metres between gate centres.")
-			return
+	var gate:={"kind":new_kind,"edge":side,"offset":u+.5,"target_map":"","target_point":""}
+	if not W.fits(w,gate):
+		board.message.emit("Leave enough room for the full opening between corners and other entrances.")
+		return
 	var number:=1
 	while taken(board.doc,"Gate "+str(number)):number+=1
 	selected_gate="Gate "+str(number)
-	w.gates.append({"name":selected_gate,"offset":u,"edge":side,"target_map":"","target_point":""})
+	gate.name=selected_gate
+	w.gates.append(gate)
 	commit(board,w)
 
 func taken(doc:Dictionary,title:String)->bool:
@@ -249,13 +254,14 @@ func refresh(app):
 	var title:=field(panel,"","New preset name")
 	app.button(panel,"Save to world library",func():save_preset(b,title.text.strip_edges(),e))
 	panel.add_child(HSeparator.new())
+	choose(app,"New entrance",["Foot","Small road","Double road"],new_kind,func(value):new_kind=value)
 	app.button(panel,"Click an edge…" if placing else "+ Place gate",func():
 		placing=not placing
 		b.selected.emit()
 		app.notice("Click a boundary to mark a future travel gate." if placing else "Gate placement cancelled."))
 	for gate in w.gates:
 		if gate.edge!=side:continue
-		app.button(panel,"%s  ·  %d m"%[gate.name,gate.offset],select_gate.bind(b,gate.name))
+		app.button(panel,"%s · %s m"%[gate.name,str(gate.offset)],select_gate.bind(b,gate.name))
 		if selected_gate==gate.name:gate_fields(app,b,w,gate)
 
 func select_side(board,index:int):
@@ -269,8 +275,30 @@ func select_gate(board,title:String):
 	board.selected.emit()
 
 func gate_fields(app,b,w,gate):
-	app.label(panel,"Metres from "+("north" if int(gate.edge)%2==0 else "west"),12)
-	var offset:=field(panel,str(int(gate.offset)),"Gate centre in metres")
+	var draft:Dictionary=gate.duplicate()
+	var kind:String=gate.get("kind","Arch")
+	var kinds:=W.WIDTHS.keys()
+	if kind!="Arch":kinds.erase("Arch")
+	choose(app,"Opening · %d m"%W.width(gate),kinds,kind,func(value):
+		if value==kind:return
+		var next:Dictionary=gate.duplicate()
+		next.kind=value
+		next.offset=floorf(gate.offset)+.5
+		if value=="Foot" or kind=="Foot":next.route="Off"
+		if not W.fits(w,next,gate.name):
+			app.notice("Move this entrance away from the corner or another gate before widening it.")
+		else:
+			gate.merge(next,true)
+			b.edited.emit()
+		b.selected.emit())
+	if kind!="Arch":
+		choose(app,"Closure",W.CLOSURES,gate.get("closure","Open"),func(value):draft.closure=value)
+		var finishes:=W.PATHS.keys() if kind=="Foot" else W.ROADS.keys()
+		choose(app,"Continue beyond edge",["Off"]+finishes,gate.get("route","Off"),func(value):draft.route=value)
+		if kind!="Foot":
+			choose(app,"Centre marking",W.MARKS.keys(),gate.get("mark","Dashed" if kind=="Double road" else "Plain"),func(value):draft.mark=value)
+	app.label(panel,"Centre in m from "+("north" if int(gate.edge)%2==0 else "west"),12)
+	var offset:=field(panel,str(gate.offset),"Gate centre in metres")
 	var inputs:={}
 	for key in ["name","target_map","target_point"]:
 		app.label(panel,key.capitalize(),12)
@@ -280,15 +308,14 @@ func gate_fields(app,b,w,gate):
 		if title=="" or (title!=gate.name and taken(b.doc,title)):
 			app.notice("Choose a unique gate or portal name.")
 			return
-		var u:=int(offset.text)
-		if not offset.text.is_valid_int() or u<1 or u>=W.length(W.box(w),int(gate.edge)):
-			app.notice("Position the gate at least one metre from each corner.")
+		if not offset.text.is_valid_float():
+			app.notice("Enter a centre position in metres.")
 			return
-		for other in w.gates:
-			if other.edge==gate.edge and other.name!=gate.name and absf(other.offset-u)<2:
-				app.notice("Leave two metres between gate centres.")
-				return
-		gate.offset=u
+		draft.offset=floorf(float(offset.text))+(.0 if kind=="Arch" else .5)
+		if not W.fits(w,draft,gate.name):
+			app.notice("The full opening must fit between corners and neighbouring gates.")
+			return
+		gate.merge(draft,true)
 		for key in inputs:gate[key]=inputs[key].text.strip_edges()
 		selected_gate=title
 		b.edited.emit()
