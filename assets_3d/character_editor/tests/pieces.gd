@@ -20,10 +20,16 @@ func run():
 	var picker=j.buttons.metal.get_parent().get_child(1)
 	assert(picker.get_popup().visible)
 	picker.get_popup().hide()
-	var mode=j.controls.size[0].get_parent().get_child(-1)
-	mode.item_selected.emit(1)
-	j.controls.size[0].value=1.42
-	j.controls.size[1].value=1.5
+	var field=j.controls.size[1]
+	field.bar.value=1.42
+	field.toggle.button_pressed=true
+	await process_frame
+	var press=InputEventMouseButton.new()
+	press.button_index=MOUSE_BUTTON_LEFT
+	press.pressed=true
+	press.position=field.track.size
+	field.drag(press)
+	assert(is_equal_approx(field.pair[1],1.5))
 	for i in 8:
 		j.roll()
 		assert(j.data.size>=1.419 and j.data.size<=1.501)

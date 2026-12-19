@@ -1,14 +1,14 @@
 # Character Studio
 
-Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The home screen shows the same adult walking twice, once with the base appearance and once in a complete outfit. Click the demo name to cycle or use the dropdown. Reroll keeps a named person's body and samples another available outfit. Groups and jobs generate a fresh adult. Sunward supplies the initial named roles and uniforms when available. Athlete and Hippy are Studio examples. People is a placeholder. No Blender installation is needed to run the editor.
+Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The home screen shows the same adult walking twice, once with the base appearance and once in a complete outfit. Click the demo name to cycle or use the dropdown. Reroll keeps a named person's body and samples another available outfit. Groups and jobs generate a fresh adult. People reads the character collection and the editable group and job templates directly. No Blender installation is needed to run the editor.
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
 This earlier preview shows the shared gait before the detail upgrade. Object interactions can show multiple bodies. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
 
-## Wardrobe
+## Clothing
 
-Open **Wardrobe** from Studio or the character designer. The latter offers **Current design** even before you save a character. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
+Open **Clothing** from Studio to create and edit individual pieces. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
 
 Click the pose name to cycle through Relaxed, Arms out, Show wrists and Catwalk, or choose from the arrow menu. The catwalk uses the shared walk clip and turns at both ends. **Follow slot** zooms in and tracks the selected attachment. Right drag to orbit, middle drag to pan and scroll to zoom. Front, Side, Back and ¾ restore a full-length view.
 
@@ -25,7 +25,7 @@ Run `godot --headless --script res://tests/wardrobe.gd` from this directory for 
 
 ### Base Layer
 
-In **Wardrobe → Base Layer**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
+In **Clothing → Base Layer**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
 
 **Edit Design** opens the current pattern. The model shows just that garment until you save or cancel. Switch models, orbit, or run Catwalk while you work. **Front ⇄ Back** switches the drawing panel and rotates a stationary model to match. On the shirt, the two outer columns are sleeves. The dashed line on long bottoms marks where the legs separate. Use **Follow slot** for a closer look.
 
@@ -211,9 +211,9 @@ blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators
 
 The meshes, materials, rig, motion clips and preview were made for Wayward. They may be distributed, modified and reused in Wayward and its forks. No external character models or motion capture files are included.
 
-## Character designer
+## People
 
-Choose **Character** from the home screen. Roll an adult, or choose a frame and adjust the sliders. The height scale is limited to 96–104% of each original height to keep existing contacts close. The height readout is in metres. Use Walk to check the silhouette, and Face to inspect facial proportions. **Body** includes independent chest, butt and hand size controls. **Foot length** extends or retracts the forefoot by up to 3.5 cm at template scale while keeping the heel, sole height and width fixed. Existing recipes keep the same `feet` value. Build, waist and hips leave the wrists and lower arms in place. Build and muscle extend to 1.65. The butt slider shapes the left and right sides separately and updates shading across the hips and upper thighs.
+Choose **People** from the home screen. Roll an adult, or choose a frame and adjust the sliders. The height scale is limited to 96–104% of each original height to keep existing contacts close. The height readout is in metres. Use Walk to check the silhouette, and Face to inspect facial proportions. **Body** includes independent chest, butt and hand size controls. **Foot length** extends or retracts the forefoot by up to 3.5 cm at template scale while keeping the heel, sole height and width fixed. Existing recipes keep the same `feet` value. Build, waist and hips leave the wrists and lower arms in place. Build and muscle extend to 1.65. The butt slider shapes the left and right sides separately and updates shading across the hips and upper thighs.
 
 **Hairstyle** cycles when you click the name. Use the adjacent arrow to pick directly. Both frames support Original, Shaved, Crop, Side sweep, Bob, High ponytail, Curls, Long ponytail, Pigtails, Spiky, Salon bun, Salon waves and French twist. Original keeps the frame's authored hair. All styles follow the head at every detail level. Longer styles have no independent collision or hair physics.
 
@@ -226,9 +226,13 @@ Choose **Character** from the home screen. Roll an adult, or choose a frame and 
 - **Use once** selects the picture for a single placement. You can still move, resize or remove it later.
 - **Add to collection** also saves a reduced copy under Character Studio's Godot user data folder (`user://tattoos`). It appears in the chooser on future launches. Your personal collection stays outside the repository.
 
-Name the character and use **Save to collection**. A save creates a new JSON recipe in `assets_3d/characters/collection` and adds a numeric suffix on name collisions. The original models stay intact. Select a saved person and choose **Use in Studio** to try the active motion. The home screen demo selector lists saved designs for interactions.
+Use **Open** to choose a Unique person, Group or Job. **New** creates a fresh design. **Save** updates the open file and **Save copy** creates another. Unique people stay in `characters/collection`. Templates live in `characters/groups` and `characters/jobs`. The Open dialog also allows confirmed deletion of a unique character.
 
-**Delete selected…** asks for confirmation with the character name and filename. It permanently removes just that saved JSON. The preview remains available to edit or save again. Studio keeps other saved characters in their roles and switches a deleted participant to their original Mara or Leo frame. The original models and the local PNG collection stay intact.
+Groups and jobs share the same appearance controls. Drag either end of a highlighted bar to set the limits, or double-click a number and press Enter. Toggle the padlock to fix a value. **Shuffle** controls which other features can vary. **Test roll** samples within the limits and keeps the name, tattoos and wardrobe. The job templates currently describe appearance and clothing only.
+
+In **Wardrobe**, select an area around the figure. Green boxes control the base layer, gold boxes control jewellery and purple boxes control 3D clothing. A number counts the available pieces. Checking a category allows future additions too. Individual checks override the category. Switching a category applies to all its items and clears those exceptions. Filters only affect the list. **Try outfit** samples the allowed items. Older people without wardrobe data use the previous home screen recipes until saved with their own choices.
+
+Run `godot --headless -s tests/people.gd` to check template generation, item exceptions, fitting and saving.
 
 Sunward opts in with `"use_collection": true` in game.json. The two starting roles take designs matching their underlying frames. F2 → People → +5 roaming cycles through the collection. Add selected and Place selected use a specific saved design. Refresh base characters picks up new files while the game is running. It leaves current actors alone. The original Mara and Leo controls remain available.
 

@@ -49,7 +49,7 @@ func build(studio):
 	var page=VBoxContainer.new()
 	add_child(page)
 	var bar=ui._row(page)
-	ui._label(bar,"WAYWARD   /   WARDROBE",ACCENT,18).size_flags_horizontal=SIZE_EXPAND_FILL
+	ui._label(bar,"WAYWARD   /   CLOTHING",ACCENT,18).size_flags_horizontal=SIZE_EXPAND_FILL
 	ui._button(bar,"Back",func():guard(close))
 	var layout=ui._row(page)
 	layout.size_flags_vertical=SIZE_EXPAND_FILL
