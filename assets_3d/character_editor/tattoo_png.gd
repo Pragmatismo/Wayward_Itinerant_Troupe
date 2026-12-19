@@ -53,7 +53,7 @@ static func persist(stamp,folder):
 # Cache by artwork only. Moving or rotating a tattoo must never rebuild the sheet.
 static func atlas(images):
 	if cache.has(images):return cache[images]
-	var out=Image.create(SIDE*images.size(),SIDE,false,Image.FORMAT_RGBA8)
+	var out=Image.create(SIDE*mini(images.size(),16),SIDE*ceili(images.size()/16.),false,Image.FORMAT_RGBA8)
 	for i in images.size():
 		var img=unpack(images[i])
 		if not img:continue
@@ -61,7 +61,7 @@ static func atlas(images):
 		var scale=float(SIDE-4)/maxi(img.get_width(),img.get_height())
 		if scale>1.:
 			img.resize(maxi(1,roundi(img.get_width()*scale)),maxi(1,roundi(img.get_height()*scale)))
-		var at=Vector2i(i*SIDE,0)+(Vector2i.ONE*SIDE-img.get_size())/2
+		var at=Vector2i((i%16)*SIDE,int(i/16)*SIDE)+(Vector2i.ONE*SIDE-img.get_size())/2
 		out.blit_rect(img,Rect2i(Vector2i.ZERO,img.get_size()),at)
 	out.generate_mipmaps()
 	if cache.size()>=12:cache.erase(cache.keys()[0])

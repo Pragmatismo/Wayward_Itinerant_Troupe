@@ -49,6 +49,7 @@ var header:HBoxContainer
 var left:VBoxContainer
 var timeline:HBoxContainer
 var motion_path:=""
+var resume_after_save=false
 var prop_toggle := Button.new()
 
 var landing=preload("res://landing.gd").new()
@@ -105,9 +106,23 @@ func _ready() -> void:
 	chooser.file_selected.connect(_file_selected)
 	add_child(discard)
 	discard.title = "Unsaved motion"
-	discard.dialog_text = "Discard your unsaved changes?"
-	discard.ok_button_text = "Discard"
-	discard.confirmed.connect(func(): pending.call())
+	discard.dialog_text = "You have unsaved changes"
+	discard.ok_button_text = "Save"
+	discard.cancel_button_text="Cancel"
+	discard.add_button("Discard",false,"discard")
+	discard.custom_action.connect(func(_id):
+		discard.hide()
+		pending.call())
+	discard.confirmed.connect(func():
+		if not interactions.doc.is_empty():
+			interactions.save()
+			if not interactions.dirty():pending.call()
+		elif motion_path:
+			if save_motion(motion_path):pending.call()
+		else:
+			resume_after_save=true
+			_browse(true))
+	chooser.canceled.connect(func():resume_after_save=false)
 	_change_body(0)
 	if load_motion(Graph.resolve([],"basic","walk")):
 		_playing(true)
@@ -168,8 +183,8 @@ func _body_controls(parent: HBoxContainer) -> void:
 	left=col
 	col.custom_minimum_size.x = 210
 
-	body.add_item("Mara")
-	body.add_item("Leo")
+	body.add_item("Female")
+	body.add_item("Male")
 	body.item_selected.connect(_change_body)
 	body.fit_to_longest_item=false
 	body.clip_text=true
@@ -675,7 +690,9 @@ func _browse(writing: bool) -> void:
 
 func _file_selected(path: String) -> void:
 	if chooser.file_mode == FileDialog.FILE_MODE_SAVE_FILE:
-		save_motion(path)
+		var resume=resume_after_save
+		resume_after_save=false
+		if save_motion(path) and resume:pending.call()
 	else:
 		load_motion(path)
 

@@ -9,7 +9,9 @@ var kind="Unique"
 var ranges={}
 var shuffle=[]
 var random_switches={}
-var random_caption:Label
+var hair_mode=OptionButton.new()
+var manual_ink=VBoxContainer.new()
+var random_ink=preload("res://region_panel.gd").new()
 var chooser=ConfirmationDialog.new()
 var chooser_tabs=TabContainer.new()
 var collections=[]
@@ -102,7 +104,7 @@ func slider(parent,key,caption,lo,hi,step):
 
 func random_option(parent,key):
 	var box=CheckBox.new()
-	box.text=key.capitalize()
+	box.text="Shuffle "+key
 	box.tooltip_text="Randomise "+key+" on each roll"
 	box.toggled.connect(func(on):
 		if on:shuffle.append(key)
@@ -122,6 +124,7 @@ func palette(parent,key,colors,picker):
 		picker.color=c
 		if key=="ink":refresh_ink()
 		else:
+			if key=="hair":hair_mode.select(0)
 			d[key]=c.to_html(false)
 			dirty=true
 			update_tints()
@@ -161,6 +164,21 @@ func build(studio):
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
 	title.text_changed.connect(func(_v):dirty=true)
 	top.add_child(title)
+	var center=CenterContainer.new()
+	center.size_flags_horizontal=SIZE_EXPAND_FILL
+	top.add_child(center)
+	reroll=button(center,"Test roll",generate)
+	reroll.icon=dice()
+	var frame=StyleBoxFlat.new()
+	frame.set_border_width_all(2)
+	frame.border_color=ACCENT
+	frame.bg_color=Color("204744")
+	frame.set_corner_radius_all(7)
+	frame.set_content_margin_all(8)
+	reroll.add_theme_stylebox_override("normal",frame)
+	var active=frame.duplicate()
+	active.bg_color=Color("34645d")
+	reroll.add_theme_stylebox_override("hover",active)
 	button(top,"Save",save.bind(false))
 	button(top,"Save copy",save)
 	button(top,"Back to Studio",func():guard(close))
@@ -208,21 +226,20 @@ func build(studio):
 	var right=VBoxContainer.new()
 	right.size_flags_horizontal=SIZE_EXPAND_FILL
 	layout.add_child(right)
-	var actions=row(right)
-	reroll=button(actions,"Reroll",generate)
-	actions.add_child(height_info)
-	random_caption=label(actions,"Shuffle")
-	for key in ["model","skin","hair","hairstyle","pattern"]:random_option(actions,key)
+	middle.add_child(height_info)
 	right.add_child(tabs)
 	tabs.size_flags_vertical=SIZE_EXPAND_FILL
 	var body=page("Body")
-	family.add_item("Mara frame")
-	family.add_item("Leo frame")
+	family.add_item("Female")
+	family.add_item("Male")
 	family.item_selected.connect(func(i):
 		d.model=["mara","leo"][i]
 		dirty=true
 		refresh_model())
-	body.add_child(family)
+	var model_row=row(body)
+	family.size_flags_horizontal=SIZE_EXPAND_FILL
+	model_row.add_child(family)
+	random_option(model_row,"model")
 	label(body,"HAIRSTYLE")
 	var cuts=row(body)
 	cut_name=button(cuts,"",func():choose_cut((hairstyle.selected+1)%A.Cuts.STYLES.size()))
@@ -235,6 +252,7 @@ func build(studio):
 	hairstyle.tooltip_text="Choose hairstyle"
 	hairstyle.item_selected.connect(choose_cut)
 	cuts.add_child(hairstyle)
+	random_option(cuts,"hairstyle")
 	slider(body,"height","Height scale",.96,1.04,.005)
 	label(body,"PROPORTIONS")
 	for key in A.CONTROLS:
@@ -242,8 +260,26 @@ func build(studio):
 		var caption={"chest":"Chest size","butt":"Butt size","hands":"Hand size","feet":"Foot length"}.get(key,key.capitalize())
 		slider(body,key,caption,-1.,A.maximum(key),.01)
 	palette(body,"hair",A.HAIR,hair_color)
+	for mode in People.HAIR_PALETTES:
+		var colors=People.HAIR_PALETTES[mode]
+		if not colors:hair_mode.add_item(mode)
+		else:
+			var strip=Image.create(96,18,false,Image.FORMAT_RGB8)
+			for x in 96:strip.fill_rect(Rect2i(x,0,1,18),Color(colors[int(x*colors.size()/96)]))
+			hair_mode.add_icon_item(ImageTexture.create_from_image(strip),mode)
+	hair_mode.item_selected.connect(func(i):
+		var choices=People.HAIR_PALETTES[hair_mode.get_item_text(i)]
+		if choices:
+			d.hair=choices.pick_random()
+			hair_color.color=Color(d.hair)
+			update_tints()
+		dirty=true)
+	body.add_child(hair_mode)
 	var skin=page("Skin")
 	palette(skin,"skin",A.SKINS,skin_color)
+	var skin_options=row(skin)
+	random_option(skin_options,"skin")
+	random_option(skin_options,"pattern")
 	label(skin,"SHADING AND MARKS")
 	for key in ["variation","freckles","marks"]:slider(skin,key,"Moles" if key=="marks" else key.capitalize(),0.,1.,.01)
 	button(skin,"Shuffle markings",func():
@@ -253,7 +289,11 @@ func build(studio):
 	label(skin,"BODY HAIR  ·  DENSITY")
 	for key in A.REGIONS:
 		slider(skin,key,{"arm_hair":"Arms","leg_hair":"Legs","chest_hair":"Chest","belly_hair":"Belly","pubic_hair":"Pubic"}[key],0.,1.,.01)
-	var tattoo=page("Tattoos")
+	var ink_page=page("Tattoos")
+	ink_page.add_child(manual_ink)
+	ink_page.add_child(random_ink)
+	random_ink.build(self)
+	var tattoo=manual_ink
 	label(tattoo,"CHOOSE A DESIGN")
 	designs.custom_minimum_size.y=142
 	designs.fixed_icon_size=Vector2i(34,34)
@@ -288,7 +328,7 @@ func build(studio):
 	slider(tattoo,"size","Width (m)",.02,.25,.002)
 	slider(tattoo,"angle","Rotation (°)",-180,180,1)
 	slider(tattoo,"opacity","Opacity",.1,1.,.01)
-	label(tattoo,"PLACED TATTOOS   /   MAX 8")
+	label(tattoo,"PLACED TATTOOS")
 	placed.custom_minimum_size.y=108
 	placed.size_flags_vertical=SIZE_EXPAND_FILL
 	tattoo.add_child(placed)
@@ -307,7 +347,7 @@ func build(studio):
 		if i==2:
 			walking.button_pressed=false
 			rebuild_pick()
-			status.text="Hover to preview and click to place. Select a placed tattoo to move or remove it."
+			status.text="Drag to paint allowed areas. Right drag to orbit." if kind!="Unique" else "Hover to preview and click to place. Select a placed tattoo to move or remove it."
 		else:
 			preview.set_detail("high" if i==3 else "auto")
 			status.text=""
@@ -318,10 +358,26 @@ func build(studio):
 	status.clip_text=true
 	status.add_theme_color_override("font_color",ACCENT)
 	add_child(confirm)
-	confirm.dialog_text="Discard unsaved character changes?"
-	confirm.ok_button_text="Discard"
-	confirm.confirmed.connect(func():next_action.call())
+	confirm.title="People"
+	confirm.dialog_text="You have unsaved changes"
+	confirm.cancel_button_text="Cancel"
+	confirm.add_button("Discard",false,"discard")
+	confirm.custom_action.connect(func(_id):
+		confirm.hide()
+		next_action.call())
+	confirm.ok_button_text="Save"
+	confirm.confirmed.connect(func():
+		if save(false):next_action.call())
 	walk=JSON.parse_string(FileAccess.get_file_as_string(ui.library+"/animations/default/basic/walk.caj"))
+
+func dice():
+	var img=Image.create(42,20,false,Image.FORMAT_RGBA8)
+	for i in 2:
+		var p=Vector2i(1+i*22,1)
+		img.fill_rect(Rect2i(p,Vector2i(18,18)),ACCENT)
+		for dot in [Vector2i(3,3),Vector2i(12,12),Vector2i(8,8)]+([Vector2i(12,3),Vector2i(3,12)] if i else []):
+			img.fill_rect(Rect2i(p+dot,Vector2i(3,3)),Color("132327"))
+	return ImageTexture.create_from_image(img)
 
 func add_png(stamp):
 	for i in range(A.STAMPS.size(),designs.item_count):
@@ -400,7 +456,7 @@ func new_person(key):
 	for k in A.CONTROLS:bounds[k]=[-1.,A.maximum(k)]
 	for k in A.DETAILS:bounds[k]=[0.,1.]
 	bounds.height=[.96,1.04]
-	load_template(["",{"kind":key,"body":data,"ranges":bounds,"shuffle":random_switches.keys()}])
+	load_template(["",{"kind":key,"body":data,"ranges":bounds,"shuffle":random_switches.keys(),"hair_mode":"Natural"}])
 
 func set_unique(data,path=""):
 	kind="Unique"
@@ -415,6 +471,10 @@ func load_template(entry):
 	kind=spec.kind
 	ranges=spec.ranges.duplicate(true)
 	shuffle=spec.get("shuffle",[]).duplicate()
+	var mode=spec.get("hair_mode","Natural" if "hair" in shuffle else "Fixed")
+	hair_mode.select(maxi(0,People.HAIR_PALETTES.keys().find(mode)))
+	shuffle.erase("hair")
+	random_ink.load_rules(spec.get("tattoo_rules",{}))
 	load_design(spec.body.duplicate(true))
 
 func generate():
@@ -427,7 +487,13 @@ func generate():
 	var modified=dirty
 	d.name=title.text
 	d.wardrobe=access.rules
-	load_design(People.sample({"body":d,"ranges":ranges,"shuffle":shuffle}))
+	var view=[preview.yaw,preview.pitch,preview.distance,preview.target]
+	load_design(People.sample({"body":d,"ranges":ranges,"shuffle":shuffle,"hair_mode":hair_mode.text},ui.library,random_ink.zones))
+	preview.yaw=view[0]
+	preview.pitch=view[1]
+	preview.distance=view[2]
+	preview.target=view[3]
+	preview._update_camera()
 	dirty=modified
 
 func open():
@@ -528,7 +594,9 @@ func roll():
 func load_design(data):
 	A.defaults(data)
 	kind_label.text=kind
-	random_caption.visible=kind!="Unique"
+	hair_mode.visible=kind!="Unique"
+	manual_ink.visible=kind=="Unique"
+	random_ink.visible=kind!="Unique"
 	reroll.text="Roll a new adult" if kind=="Unique" else "Test roll"
 	for key in random_switches:
 		random_switches[key].visible=kind!="Unique"
@@ -558,15 +626,15 @@ func load_design(data):
 func save(as_copy=true):
 	if moving>=0:
 		status.text="Place or cancel the tattoo edit first."
-		return
+		return false
 	d.name=title.text.strip_edges()
 	if not A.valid(d):
 		status.text="Enter a character name and check the settings."
-		return
+		return false
 	var stem=d.name.to_snake_case().validate_filename()
 	if not stem or stem.begins_with("."):
 		status.text="Choose another name."
-		return
+		return false
 	d.wardrobe=access.rules.duplicate(true)
 	var folder=ui.library+"/characters/"+("collection" if kind=="Unique" else kind.to_lower()+"s")+"/"
 	var path=folder+stem+".json"
@@ -577,10 +645,12 @@ func save(as_copy=true):
 		n+=1
 	var copy=d.duplicate(true)
 	if n>2:copy.name=copy.name.left(26)+" "+str(n-1)
-	if kind!="Unique":copy={"version":1,"kind":kind,"body":copy,"ranges":ranges,"shuffle":shuffle}
+	if kind!="Unique":
+		copy.tattoos=[]
+		copy={"version":1,"kind":kind,"body":copy,"ranges":ranges,"shuffle":shuffle,"hair_mode":hair_mode.text,"tattoo_rules":random_ink.zones.export_settings()}
 	if not ui.write_data(path,JSON.stringify(copy,"  ")+"\n"):
 		status.text="Cannot write to "+folder
-		return
+		return false
 	last_saved=path
 	current_path=path
 	d.name=copy.name if kind=="Unique" else copy.body.name
@@ -593,6 +663,8 @@ func save(as_copy=true):
 	if index>=0:collection.ensure_current_is_visible()
 	status.text="Saved "+kind+"   ·   "+d.name
 
+	return true
+
 func refresh_model():
 	pending=0.
 	if preview.spec.get("id")!=d.model:
@@ -601,7 +673,8 @@ func refresh_model():
 			status.text=error
 			return
 	A.apply(preview,d)
-	height_info.text="%.2f m   ·   %s"%[preview.spec.height_m,d.model.capitalize()]
+	refresh_ink()
+	height_info.text="%.2f m   ·   %s"%[preview.spec.height_m,"Female" if d.model=="mara" else "Male"]
 	if tabs.current_tab==2:rebuild_pick()
 	if tabs.current_tab==3:access.try_on()
 
@@ -618,6 +691,7 @@ func _process(dt):
 func update_tints():
 	for mesh in preview.detail_meshes.values():
 		for i in mesh.get_surface_count():A.tint(mesh.surface_get_material(i),d)
+	refresh_ink()
 
 func list_marks():
 	placed.clear()
@@ -656,7 +730,9 @@ func clear_hover():
 
 func refresh_ink():
 	if not d:return
-	var stamps=d.tattoos.duplicate()
+	var stamps=[] if tabs.current_tab==1 else d.tattoos.duplicate()
+	var show_mask=kind!="Unique" and tabs.current_tab==2 and random_ink.overlay.button_pressed
+	random_ink.summary.text="Current roll   ·   %d tattoos"%stamps.size()
 	if hover:
 		hover.merge(placement,true)
 		hover.erase("png")
@@ -664,9 +740,14 @@ func refresh_ink():
 		else:hover.design=A.STAMPS[selected_stamp]
 		hover.ink=ink_color.color.to_html(false)
 		if moving>=0:stamps[moving]=hover
-		elif stamps.size()<8:stamps.append(hover)
+		else:stamps.append(hover)
 	for mesh in preview.detail_meshes.values():
-		for i in mesh.get_surface_count():A.ink(mesh.surface_get_material(i),stamps)
+		for i in mesh.get_surface_count():
+			var mat=mesh.surface_get_material(i)
+			if mat.shader!=A.SKIN:continue
+			A.ink(mat,stamps)
+			mat.set_shader_parameter("show_regions",show_mask)
+			if show_mask:mat.set_shader_parameter("allowed_grid",random_ink.zones.texture)
 
 func rebuild_pick():
 	# Build once in neutral pose. The BVH returns a triangle number in
@@ -693,7 +774,9 @@ func triple(v):
 func pick_input(e):
 	if tabs.current_tab!=2 or not d:return
 	var click=e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT
-	if not click and not (e is InputEventMouseMotion and not e.button_mask):
+	if kind!="Unique":
+		if not click and not (e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_LEFT):return
+	elif not click and not (e is InputEventMouseMotion and not e.button_mask):
 		clear_hover()
 		return
 	var cam=preview.camera
@@ -707,16 +790,16 @@ func pick_input(e):
 		return
 	var w=Geometry3D.get_triangle_barycentric_coords(hit.position,faces[j],faces[j+1],faces[j+2])
 	var at=(rest[j]*w.x+rest[j+1]*w.y+rest[j+2]*w.z)/preview.original_scale
+	if kind!="Unique":
+		random_ink.stroke(at)
+		return
 	var normal=(rest[j+1]-rest[j]).cross(rest[j+2]-rest[j]).normalized()
 	if normal.dot(hit.normal)<0:normal=-normal
 	hover={"at":triple(at),"normal":triple(normal),"up":triple(cam.global_basis.y)}
 	refresh_ink()
 	if click:
 		if moving>=0:d.tattoos[moving]=hover
-		elif d.tattoos.size()<8:d.tattoos.append(hover)
-		else:
-			status.text="Remove a tattoo before adding another."
-			return
+		else:d.tattoos.append(hover)
 		dirty=true
 		moving=-1
 		var caption=hover.design
