@@ -13,9 +13,33 @@ var part:String
 var side:int
 var shoulder:float
 var count=0
+var length_factor=1.
+var sheet:Image
+var section=0
+var shape=""
+# One unrolled strip per shell, including separate sleeves, lapels and laces.
+func strip():
+	var spans=[]
+	match part:
+		"legs":spans=[[0,0,512]]
+		"head":spans=[[0,340,172],[0,0,340],[1,0,80]]
+		"body","sleeve":
+			spans=[[0,0,512],[1,344,40],[1,384,40]] if shape=="varsity" else [[0,0,512],[1,344,40],[1,384,40],[1,424,40],[1,464,48]]
+			spans.append_array([[1,0,172],[1,172,172]])
+		"feet":
+			var page=0 if side<0 else 1
+			if shape=="wellies":return [page,0,512]
+			if section%5==4:return [page,0,432]
+			return [page,432+20*(section%5),20]
+	return spans[section]
 
-func make(stage,d,item,variant):
+
+func make(stage,d,item,variant,editable=false):
 	design=d
+	shape=item.get("shape",item.id)
+	var settings=item.get("settings",{}).get(str(variant),{})
+	length_factor=settings.get("length",1.)
+	if editable or settings.has("art"):sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
 	unit=stage.spec.scale
 	shoulder=.188 if d.model=="mara" else .212
 	var skin=stage.body_mesh.skin
@@ -28,17 +52,26 @@ func make(stage,d,item,variant):
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	part=item.slot
 	match part:
-		"head":hat(item.id=="straw")
-		"body":jacket(item.id=="varsity")
-		"legs":skirt(item.id=="pleats")
+		"head":hat(shape=="straw")
+		"body":jacket(shape=="varsity")
+		"legs":skirt(shape=="pleats")
 		"feet":
 			for s in [-1,1]:
 				side=s
-				boot(item.id=="wellies")
+				boot(shape=="wellies")
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.roughness=.54 if item.id=="wellies" else .87
+	mat.roughness=.54 if shape=="wellies" else .87
+	mat.roughness=settings.get("roughness",mat.roughness)
+	mat.metallic=settings.get("metallic",0.)
+	if settings.has("art"):sheet.load_png_from_buffer(Marshalls.base64_to_raw(settings.art))
+	if sheet:
+		mat.vertex_color_use_as_albedo=false
+		mat.albedo_texture=ImageTexture.create_from_image(sheet)
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold=.45
+		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	tool.set_material(mat)
 	return tool.commit()
 
@@ -80,12 +113,20 @@ func bind_point(p):
 # Join corresponding points on successive cross-sections. An open section
 # leaves its two ends separate, for example the front edges of a jacket.
 func shell(rows,n,sample,closed=true):
+	var rect=strip()
+	section+=1
 	var grid=[]
 	for row in rows:
 		var line=PackedVector3Array()
 		for i in n+1:line.append(sample.call(float(i)/n,row))
 		grid.append(line)
+	var ys=[0.]
+	for j in range(1,grid.size()):
+		ys.append(ys[-1]+maxf(.004,grid[j][0].distance_to(grid[j-1][0])))
 	for j in rows.size():
+		var y=roundi((1.-ys[j]/ys[-1])*(rect[2]-1))
+		var prev_y=roundi((1.-ys[maxi(0,j-1)]/ys[-1])*(rect[2]-1))
+		if sheet:sheet.fill_rect(Rect2i(rect[0]*512,rect[1]+y,512,prev_y-y+1),rows[j].back().linear_to_srgb())
 		for i in n+1:
 			var p=grid[j][i]
 			var prev=n-1 if closed and i==0 else maxi(0,i-1)
@@ -96,6 +137,10 @@ func shell(rows,n,sample,closed=true):
 			if normal.is_zero_approx():normal=Vector3.UP
 			tool.set_normal(normal)
 			tool.set_color(rows[j].back())
+			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
+			if part=="body":p.y+=(length_factor-1.)*minf(0.,p.y-1.34)
+			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
+			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)
 			bind_point(p)
 			tool.add_vertex(p*unit)
 			if i and j:
@@ -157,7 +202,7 @@ func rounded(v):
 	return signf(v)*pow(absf(v),.78)
 
 func skirt(pleated):
-	var hem=.69 if pleated else .59
+	var hem=.99-(.30 if pleated else .40)*length_factor
 	var w=hip_width()
 	var depth=.186+.029*maxf(0.,design.butt)+.016*maxf(0.,design.build)
 	var flare=.047 if pleated else .066
@@ -170,7 +215,7 @@ func skirt(pleated):
 		var waist=A.shape(Vector3(.16,y,.118),design)
 		rows.append([y,waist.x+.022,waist.z+.024,main if y<1.003 else contrast])
 	shell(rows,96,func(t,r):
-		var a=t*TAU
+		var a=t*TAU+PI
 		var fold=(.006*cos(24.*a) if pleated else .009*cos(8.*a))*(1.-smoothstep(hem,.994,r[0]))
 		return Vector3((r[1]+fold)*rounded(sin(a)),r[0],-.012+(r[2]+fold)*rounded(cos(a))))
 

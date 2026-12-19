@@ -15,8 +15,9 @@ Click the pose name to cycle through Relaxed, Arms out, Show wrists and Catwalk,
 Under **Jewellery**, choose a slot and click a piece to wear it. Earrings come in pairs. The two necklace heights can be worn together. Each wrist holds a bracelet or a watch. Fitting a watch clears a watch on the other wrist. Rings and anklets have separate left and right slots. **Remove** clears only the current slot.
 
 - Main and accent colours, detail size, polish, colourfulness and condition update the preview. Bands fit the model independently of ornament size.
-- Style bias runs from −1 feminine through 0 neutral to +1 masculine. Smartness and frequency run from 0 to 1. These are preferences for future outfit selection. All items are available on every model.
-- **Save item** writes the piece's settings for all models to `user://wardrobe/jewellery/<id>.json` in Studio's local Godot data. **Revert** restores the last save. **Original** previews the shipped defaults, which you can then save. The current combination lasts only for the session. No outfits or base characters are written.
+- Choose **Locked** for a single value or **Range** for a minimum and maximum. Click **Reroll** to try the ranges and colour palettes together. Select **Fixed colour** for the colour picker.
+- Each piece has five suitability flags and one feminine to masculine preference. All items are available on every model.
+- **Overwrite** saves a local replacement for the same ID. **Save as new variant** keeps the original and creates a separate piece. **Discard** restores the last saved version. Leaving with unsaved changes offers the same choices. Named outfits are separate from this editor.
 
 The [catalogue](../clothing/jewellery.json) holds stable IDs and shared defaults. [jewellery.gd](jewellery.gd) builds original procedural meshes in metres for reuse in Wayward and its forks. Each piece follows a joint in the adult rig. Jewellery is rigid, so loose chains and long hair can intersect. The preview does not run cloth physics or modify the sandbox.
 
@@ -26,15 +27,15 @@ Run `godot --headless --script res://tests/wardrobe.gd` from this directory for 
 
 In **Wardrobe → Base Layer**, click the body diagram or a slot button, then choose a family or expand it and select a design. Tops and bottoms mix freely. **Match set** puts on the other half of a stock bikini. A one-piece replaces both separates. Socks stay on underneath trousers.
 
-**Create variant** starts a copy of the current item. The model shows just that garment until you save or cancel. Switch models, orbit, or run Catwalk while you work. **Front ⇄ Back** switches the drawing panel and rotates a stationary model to match. On the shirt, the two outer columns are sleeves. The dashed line on long bottoms marks where the legs separate. Use **Follow slot** for a closer look.
+**Edit Design** opens the current pattern. The model shows just that garment until you save or cancel. Switch models, orbit, or run Catwalk while you work. **Front ⇄ Back** switches the drawing panel and rotates a stationary model to match. On the shirt, the two outer columns are sleeves. The dashed line on long bottoms marks where the legs separate. Use **Follow slot** for a closer look.
 
 - Left-click or drag directly on the model to paint the corresponding area on the pattern. Use right drag to orbit. The panel switches to the side you hit. Catwalk pauses during the stroke and resumes on release. Brush and eraser can cross between panels. Keep lines, lettering and stamps on a single panel. A stroke shares the same undo history in both views.
 - Roll the wheel over the pattern to zoom, middle-drag to pan and press **Fit** to reset. Right-click to pick a colour.
 - Draw with **Brush** or drag a **Line**. **Recolour** replaces a matching colour across both panels. **Eraser** removes fabric and the brush can add it back.
 - Choose **Text**, type a short caption and click or drag to position it. The block font supports A–Z, numbers and basic punctuation. **Import PNG** loads a stamp with transparency preserved. The size slider controls stamp width or height, whichever is longer.
-- Undo or redo artwork changes with the buttons or Ctrl+Z and Ctrl+Y while outside a text field. Style bias, smartness and frequency are selection preferences. Condition and colourfulness affect the live appearance.
+- Undo or redo artwork changes with the buttons or Ctrl+Z and Ctrl+Y while outside a text field. Condition and colourfulness affect the live appearance.
 
-**Save variant** stores one local file under `user://wardrobe/clothing/` including both painted panels as a compressed PNG and the item's settings. The source image isn't needed afterwards. Starred items are local. **Edit** updates one in place, while **Create variant** always makes another copy. No outfit or character data is saved.
+**Save as new variant** stores one local file under `user://wardrobe/clothing/` including both painted panels as a compressed PNG and the item's settings. The source image isn't needed afterwards. Starred items are local. **Overwrite** updates one in place. No outfit or character data is saved.
 
 The [starter designs](../clothing/painted.json), [pattern generator](garment.gd), block lettering and [fabric shader](fabric.gdshader) are original work for use, modification and redistribution in Wayward and its forks. Use artwork you have permission to share when distributing your variants. The shader uses the adult mesh's neutral coordinates and runs on the Wardrobe preview only. Painted garments follow the skin and cannot add loose fabric or change the silhouette.
 
@@ -43,6 +44,10 @@ Run `godot --headless --script res://tests/clothing.gd` to check the catalogue, 
 ### Attached Clothing
 
 Select **Head**, **Body**, **Legs** or **Feet** to see the available 3D garments. Choosing a colourway replaces just that slot. **Remove** reveals whatever you fitted underneath. Try a printed T-shirt under an open jacket, then add a skirt over shorts or boots over socks. The four optional selections are independent of the painted layer and last for the Studio session. Editing a base variant temporarily hides the outer pieces and jewellery.
+
+**Edit Design** lets you paint on the moving garment or its two unrolled sheets. Each section uses a strip. The sleeves and smaller jacket details share the second sheet. Adjust roughness and metallic finish to change how the material reflects light. Local variants live under `user://wardrobe/attached/`.
+
+Use **Main** and **Accent** for palette inks. A linked ink recolours pixels matching its exact RGB across both sheets. Choose a distinct colour for fixed artwork, or uncheck **Linked** for an entire ink. Run `godot --headless --script res://tests/pieces.gd` to check variant persistence and model painting.
 
 The [attached catalogue](../clothing/attached.json) and [mesh generator](outerwear_mesh.gd) contain original work for reuse, modification and redistribution with Wayward and its forks. Hats tuck hair on a local copy of the preview mesh. Jackets, skirts and boots follow the existing rig using skin weights. These pieces use no cloth simulation. Extreme proportions or poses can still cause clipping.
 
@@ -238,10 +243,6 @@ godot --headless --path assets_3d/character_editor --script res://tests/designer
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --collection
 ```
 
-## Suitability and named outfits
+## Suitability and saved recipes
 
-Open **Wardrobe → Outfits** after choosing your base layer, attached clothing and jewellery. Type a name and press **Save current**. Select a saved outfit and press **Wear** to replace all three layers on the preview character. Saving over a name asks for confirmation. An outfit stores item IDs and attached variant indices, so editing a garment keeps the recipe current. It contains no character data.
-
-The garment picker in the same tab includes every painted design and each attached variant. Tick any combination of swimming, sleeping, relaxing, formal, working and wet-weather. Each change saves immediately. These flags guide automatic selection. Hand-picked outfits can include anything.
-
-Starter combinations live in the shared clothing catalogue. Local names and suitability overrides live in the Studio user folder under `wardrobe/outfits.json`. **Reload outfits** in Sunward reads them for future spawns. To share a custom outfit with another installation, include any custom garment recipes from the clothing subfolder too. The headless round-trip test is `godot --headless --script res://tests/outfits.gd`.
+Choose swimming, sleeping, rain, relaxing or formal directly below the selected piece. Save the piece to keep its choices. These settings belong to each item. The wardrobe no longer edits named recipes. The title screen can still use existing combinations in the shared catalogue and local `wardrobe/outfits.json`. Run `godot --headless --script res://tests/outfits.gd` to check recipe loading.

@@ -6,6 +6,10 @@ const Motion=preload("res://motion.gd")
 const MODES=["Relaxed","Arms out","Show wrists","Catwalk"]
 const ACCENT=Color("79e3c6")
 var ui
+const Settings=preload("res://piece_settings.gd")
+var panels=[Settings.new(),Settings.new(),Settings.new()]
+var current_page=0
+var reverting=false
 var outfits=preload("res://outfit_panel.gd").new()
 var tabs=TabContainer.new()
 var attached=preload("res://attached_clothing.gd").new()
@@ -18,13 +22,9 @@ var cycle=Button.new()
 var close_up=Button.new()
 var list=ItemList.new()
 var slots={}
-var sliders={}
-var swatches={}
 var inspector=VBoxContainer.new()
 var heading:Label
 var status:Label
-var save_button:Button
-var revert_button:Button
 var clear_button:Button
 var discard=ConfirmationDialog.new()
 var pending:Callable
@@ -108,58 +108,35 @@ func build(studio):
 	heading=ui._label(line,"",ACCENT)
 	heading.size_flags_horizontal=SIZE_EXPAND_FILL
 	clear_button=ui._button(line,"Remove",func():guard(equip.bind("")))
-	list.custom_minimum_size.y=128
+	list.custom_minimum_size.y=90
 	list.auto_height=false
 	list.max_columns=2
 	list.fixed_column_width=202
 	list.add_theme_font_size_override("font_size",15)
 	list.item_selected.connect(choose)
+	panels[0].sort_bar(right)
 	right.add_child(list)
 	right.add_child(inspector)
-	var colours=ui._row(inspector)
-	for key in ["metal","accent"]:
-		ui._label(colours,"Main" if key=="metal" else "Accent")
-		var swatch=ColorPickerButton.new()
-		swatch.edit_alpha=false
-		swatch.size_flags_horizontal=SIZE_EXPAND_FILL
-		swatch.custom_minimum_size.y=30
-		swatch.color_changed.connect(func(c):edit(key,c.to_html(false)))
-		colours.add_child(swatch)
-		swatches[key]=swatch
-	for key in J.CONTROLS:
-		var info=J.CONTROLS[key]
-		var row=ui._row(inspector)
-		var label=ui._label(row,"Feminine" if key=="style" else info[0],Color("c9d6da"),14)
-		label.custom_minimum_size.x=112
-		label.tooltip_text=info[3]
-		var slider=HSlider.new()
-		slider.size_flags_horizontal=SIZE_EXPAND_FILL
-		slider.custom_minimum_size.y=24
-		slider.min_value=info[1]
-		slider.max_value=info[2]
-		slider.step=.01
-		slider.tooltip_text=info[3]
-		slider.value_changed.connect(func(v):edit(key,snappedf(v,.01)))
-		row.add_child(slider)
-		if key=="style":ui._label(row,"Masculine",Color("c9d6da"),14)
-		var value=ui._label(row,"",ACCENT,14)
-		value.custom_minimum_size.x=46
-		value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-		sliders[key]=[slider,value]
-		if key=="condition":inspector.add_child(HSeparator.new())
-	var actions=ui._row(inspector)
-	ui._button(actions,"Original",func():load_settings(originals[draft.id]))
-	revert_button=ui._button(actions,"Revert",func():load_settings(catalogue[draft.id]))
-	save_button=ui._button(actions,"Save item",save_item)
-	save_button.size_flags_horizontal=SIZE_EXPAND_FILL
-	save_button.tooltip_text="Save these defaults locally for this piece on all characters"
+	panels[0].setup(self,0,inspector)
 	status=ui._label(right,"",ACCENT,14)
 	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	discard.title="Unsaved jewellery changes"
+	discard.title="Unsaved item changes"
 	discard.ok_button_text="Discard"
+	discard.add_button("Overwrite",false,"overwrite")
+	discard.add_button("Save as new variant",false,"copy")
+	discard.canceled.connect(func():
+		clothing.slots[clothing.selected].button_pressed=true
+		attached.buttons[attached.selected].button_pressed=true
+		if current_page==1:clothing.sync_selection()
+		if current_page==2:attached.sync_selection())
 	discard.confirmed.connect(func():
-		load_settings(catalogue[draft.id])
+		panels[current_page].restore()
 		pending.call())
+	discard.custom_action.connect(func(id):
+		if panels[current_page].save(id=="copy"):
+			discard.hide()
+			pending.call()
+		else:discard.dialog_text="Save failed. Check the item name and local storage.")
 	add_child(discard)
 	var garments_page=ScrollContainer.new()
 	garments_page.name="Base Layer"
@@ -173,16 +150,21 @@ func build(studio):
 	tabs.add_child(outer)
 	outer.add_child(attached)
 	attached.build(self)
-	var looks_page=ScrollContainer.new()
-	looks_page.name="Outfits"
-	looks_page.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	tabs.add_child(looks_page)
-	looks_page.add_child(outfits)
-	outfits.build(self)
-	tabs.tab_changed.connect(func(i):
-		if i==3:outfits.refresh_items()
-		frame_view(close_up.button_pressed))
+	panels[1].setup(self,1,clothing.browse)
+	panels[2].setup(self,2,attached)
+	tabs.tab_changed.connect(change_page)
 	walk=ui.designer.walk
+
+func change_page(i):
+	if reverting:return
+	if i!=current_page and (panels[current_page].dirty or clothing.draft):
+		reverting=true
+		tabs.current_tab=current_page
+		reverting=false
+		guard(func():tabs.current_tab=i)
+		return
+	current_page=i
+	frame_view(close_up.button_pressed)
 
 func read_catalogue():
 	originals.clear()
@@ -194,42 +176,32 @@ func read_catalogue():
 		originals[piece.id]=piece
 		catalogue[piece.id]=outfits.book.jewellery(piece,folder)
 
-func save_item():
-	if not draft:return
-	var path=ProjectSettings.globalize_path(folder)
-	var file=path.path_join(draft.id+".json")
-	var changes={}
-	for key in sliders.keys()+swatches.keys():changes[key]=draft[key]
-	if DirAccess.make_dir_recursive_absolute(path)!=OK:
-		status.text="Cannot create local jewellery folder."
-		return
-	var out=FileAccess.open(file+".tmp",FileAccess.WRITE)
-	if not out:
-		status.text="Cannot write jewellery settings."
-		return
-	out.store_string(JSON.stringify(changes,"  ")+"\n")
-	out.flush()
-	var ok=out.get_error()==OK
-	out.close()
-	if not ok or DirAccess.rename_absolute(file+".tmp",file)!=OK:
-		status.text="Save failed. Previous settings kept."
-		return
-	catalogue[draft.id]=draft.duplicate()
-	refresh_buttons()
-	status.text="Saved "+draft.name+" locally for all models."
+	if DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			if not file.ends_with(".json"):continue
+			var item=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+			if item is Dictionary and item.get("shape","") in originals and item.get("id")==file.get_basename():
+				catalogue[item.id]=item
 
-func dirty():
-	return not draft.is_empty() and draft!=catalogue[draft.id]
+func store_jewel(value,copy):
+	value.shape=value.get("shape",value.id)
+	if copy:value.id="custom_"+Crypto.new().generate_random_bytes(10).hex_encode()
+	var file=ProjectSettings.globalize_path(folder.path_join(value.id+".json"))
+	if not ui.write_data(file,JSON.stringify(value)):return false
+	catalogue[value.id]=value
+	worn[selected]=value.id
+	select_slot(selected)
+	return true
 
 func guard(action):
 	if clothing.draft:
 		clothing.guard(guard.bind(action))
 		return
-	if dirty():
+	if panels[current_page].dirty:
 		slots[selected].button_pressed=true
 		sync_list()
 		pending=action
-		discard.dialog_text="Discard changes to "+draft.name+"?"
+		discard.dialog_text="Save changes to this item?"
 		discard.popup_centered()
 	else:action.call()
 
@@ -244,8 +216,10 @@ func open():
 	for i in ui.body.item_count:people.add_item(ui.body.get_item_text(i))
 	if draft_person:people.add_item("Current design")
 	read_catalogue()
+	outfits.book.read(ui.library,"user://wardrobe")
 	clothing.open()
-	outfits.open()
+	attached.load_local()
+	attached.pick(attached.selected)
 	show()
 	if not catalogue:
 		status.text="Missing clothing/jewellery.json"
@@ -280,6 +254,7 @@ func change_body(i):
 		fittings.wear(key,item)
 	attached.fit(data)
 	clothing.fit()
+	if panels[current_page].dirty:panels[current_page].apply()
 	set_mode(poses.selected)
 
 func request_slot(key):
@@ -288,7 +263,7 @@ func request_slot(key):
 func select_slot(key):
 	selected=key
 	list.clear()
-	for item in catalogue.values():
+	for item in panels[0].ordered(catalogue.values()):
 		if item.slot==key.get_slice("_",0):
 			var i=list.add_item(item.name)
 			list.set_item_metadata(i,item.id)
@@ -304,9 +279,9 @@ func equip(id):
 		worn.erase(selected)
 		fittings.wear(selected,{})
 	else:
-		if id.ends_with("_watch"):
+		if catalogue[id].get("shape",id).ends_with("_watch"):
 			var other="wrist_R" if selected=="wrist_L" else "wrist_L"
-			if worn.get(other,"").ends_with("_watch"):
+			if catalogue.get(worn.get(other,""),{}).get("shape",worn.get(other,"")).ends_with("_watch"):
 				worn.erase(other)
 				fittings.wear(other,{})
 		worn[selected]=id
@@ -322,14 +297,9 @@ func sync_list():
 			list.ensure_current_is_visible()
 
 func load_settings(item):
-	draft=item.duplicate()
+	draft=item.duplicate(true)
+	panels[0].select_piece(item)
 	inspector.visible=not draft.is_empty()
-	for key in sliders:
-		if draft:
-			sliders[key][0].set_value_no_signal(draft[key])
-			sliders[key][1].text="%.2f"%draft[key]
-	for key in swatches:
-		if draft:swatches[key].color=Color(draft[key])
 	refresh_buttons()
 	redraw_piece()
 
@@ -339,17 +309,8 @@ func refresh_buttons():
 		slots[key].text=J.SLOTS[key]+"\n"+caption
 	slots[selected].button_pressed=true
 	clear_button.disabled=draft.is_empty()
-	save_button.disabled=not dirty()
-	revert_button.disabled=not dirty()
 	heading.text=J.SLOTS[selected]+("   /   "+draft.name if draft else "")
 	status.text="Select a piece to try it on." if not draft else "Save changes the item locally. Fittings are temporary."
-	if dirty():status.text="Unsaved changes to "+draft.name
-
-func edit(key,v):
-	draft[key]=v
-	if sliders.has(key):sliders[key][1].text="%.2f"%v
-	refresh_buttons()
-	if not key in ["style","smartness","frequency"]:redraw_piece()
 
 func redraw_piece():
 	for key in worn:
@@ -362,7 +323,7 @@ func view(angle):
 
 func frame_view(zoom):
 	if not preview.rig:return
-	if tabs.current_tab==3:zoom=false
+
 	if zoom and tabs.current_tab!=0:
 		var panel=attached if tabs.current_tab==2 else clothing
 		preview.target=panel.focus()

@@ -8,7 +8,7 @@ const SLOTS={
 	"ring_R":"Right ring", "ankle_L":"Left ankle", "ankle_R":"Right ankle"
 }
 const CONTROLS={
-	"size":["Detail size",.65,1.45,"Thickness and ornament size. The band stays fitted."],
+	"size":["Detail size",.65,1.5,"Thickness and ornament size. The band stays fitted."],
 	"polish":["Polish",0.,1.,"Matte to polished"],
 	"colour":["Colourfulness",0.,1.,"Muted to full colour"],
 	"condition":["Condition",0.,1.,"Tarnished to new"],
@@ -73,10 +73,10 @@ func wear(slot,item):
 	tool=SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	match item.slot:
-		"ears":earrings(item.id)
-		"high","low":necklace(item.id,ref[1])
-		"ring":ring(item.id,ref[1])
-		_:band(item.id,ref[1])
+		"ears":earrings(item.get("shape",item.id))
+		"high","low":necklace(item.get("shape",item.id),ref[1])
+		"ring":ring(item.get("shape",item.id),ref[1])
+		_:band(item.get("shape",item.id),ref[1])
 	var material=StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo=true
 	material.roughness=lerpf(.9,.17,item.polish*item.condition)

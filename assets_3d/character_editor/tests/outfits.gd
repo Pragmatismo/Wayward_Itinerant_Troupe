@@ -14,30 +14,25 @@ func run():
 	await process_frame
 	var w=ui.wardrobe
 	w.open()
-	w.tabs.current_tab=3
+	check(w.tabs.get_tab_count()==3,"Three item tabs")
 	await process_frame
 	var panel=w.outfits
 	var folder="user://test_outfits_"+str(Time.get_ticks_usec())
 	panel.book.read(ui.library,folder)
-	panel.refresh_names("Marina")
-	panel.apply_look()
+	panel.apply_look(w,"Marina")
 	check(w.clothing.garments.worn.tops=="tee_stripe" and w.attached.worn.head.variant==0,"outfit recipe")
 	check(not w.worn and w.fittings.pieces.is_empty(),"clears accessories")
 	w.select_slot("ears")
 	w.equip("studs")
-	panel.title.text="Saved combination"
-	panel.request_save()
-	panel.pieces.select(0)
-	panel.show_flags(0)
-	var id=panel.pieces.get_item_metadata(0)[0]
-	panel.switches.swimming.button_pressed=true
+	panel.book.local["Saved combination"]={"base":w.clothing.garments.worn.duplicate(),"extras":w.worn.duplicate(),"outer":{"head":["cap",0]}}
+	var id="tee_plain"
+	panel.book.tags[id]=["swimming"]
+	check(panel.book.write(),"Save recipe data")
 	panel.book.read(ui.library,folder)
 	check("swimming" in panel.book.flags(id,"tee"),"persist tag")
-	panel.refresh_names("Bar service")
-	panel.apply_look()
+	panel.apply_look(w,"Bar service")
 	check(w.worn.wrist_L=="leather_watch" and w.attached.pieces.is_empty(),"removes outer layer")
-	panel.refresh_names("Saved combination")
-	panel.apply_look()
+	panel.apply_look(w,"Saved combination")
 	check(w.worn.ears=="studs" and w.attached.pieces.has("head") and w.clothing.garments.worn.has("tops"),"three layer round trip")
 	await process_frame
 	check(w.get_combined_minimum_size().x<=1280,"studio minimum width")

@@ -1,7 +1,6 @@
 extends VBoxContainer
 const Garments=preload("res://garment.gd")
 const Canvas=preload("res://pattern_canvas.gd")
-const J=preload("res://jewellery.gd")
 const TEAL=Color("79e3c6")
 var wardrobe
 var ui
@@ -16,8 +15,6 @@ var groups={}
 var collapsed={}
 var details:Label
 var remove_button:Button
-var create_button:Button
-var edit_button:Button
 var match_button:Button
 var note:Label
 var canvas=Canvas.new()
@@ -31,13 +28,16 @@ var words=LineEdit.new()
 var flip:Button
 var undo:Button
 var redo:Button
-var controls={}
 var file=FileDialog.new()
 var message:Label
 var discard=ConfirmationDialog.new()
 var pending:Callable
 var draft={}
 var changed=false
+var outer_mode=false
+var finish_row=HBoxContainer.new()
+var dye_row=HBoxContainer.new()
+var rebuilding=false
 
 func build(parent):
 	wardrobe=parent
@@ -51,7 +51,7 @@ func build(parent):
 	diagram.draw.connect(draw_body)
 	diagram.gui_input.connect(pick_body)
 	for key in Garments.SLOTS:
-		var b=ui._button(diagram,"",pick.bind(key))
+		var b=ui._button(diagram,"",func():wardrobe.guard(pick.bind(key)))
 		b.add_theme_font_size_override("font_size",14)
 		b.clip_text=true
 		b.toggle_mode=true
@@ -63,17 +63,18 @@ func build(parent):
 	details=ui._label(bar,"",TEAL)
 	details.size_flags_horizontal=SIZE_EXPAND_FILL
 	details.clip_text=true
-	remove_button=ui._button(bar,"Remove",remove_item)
-	tree.custom_minimum_size.y=305
+	remove_button=ui._button(bar,"Remove",func():wardrobe.guard(remove_item))
+	tree.custom_minimum_size.y=135
 	tree.hide_root=true
-	tree.item_selected.connect(choose)
+	tree.item_selected.connect(func():
+		var row=tree.get_selected()
+		if row and not rebuilding:wardrobe.guard(choose.bind(row.get_metadata(0))))
 	tree.item_collapsed.connect(func(row):
 		if row.get_parent()==tree.get_root():collapsed[row.get_text(0)]=row.collapsed)
+	wardrobe.panels[1].sort_bar(browse)
 	browse.add_child(tree)
 	var buttons=ui._row(browse)
-	create_button=ui._button(buttons,"Create variant",start.bind(false))
-	edit_button=ui._button(buttons,"Edit",start.bind(true))
-	match_button=ui._button(buttons,"Match set",pair)
+	match_button=ui._button(buttons,"Match set",func():wardrobe.guard(pair))
 	match_button.tooltip_text="Put on the matching bikini top or bottoms"
 	note=ui._label(browse,"",ui.MUTED,14)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -115,7 +116,7 @@ func pick_body(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var p=e.position
 		if absf(p.x-diagram.size.x*.5)<52:
-			pick("feet" if p.y>140 else ("bottoms" if p.y>78 else "tops"))
+			wardrobe.guard(pick.bind("feet" if p.y>140 else ("bottoms" if p.y>78 else "tops")))
 
 func open():
 	garments.read_catalogue(ui.library)
@@ -129,11 +130,20 @@ func fit():
 	preview()
 
 func preview():
+	if outer_mode:
+		var a=wardrobe.attached
+		a.preview_settings(draft,canvas.image)
+		painter.garment=a.pieces[a.selected]
+		painter.invalidate()
+		for key in a.pieces:a.pieces[key].visible=key==a.selected
+		garments.display()
+		return
 	garments.display(draft,canvas.image)
 	wardrobe.attached.show_layers(draft.is_empty())
 	for piece in wardrobe.fittings.pieces.values():piece.visible=draft.is_empty()
 
 func pick(key):
+	rebuilding=true
 	selected=key
 	var restore=garments.worn.get(key,"")
 	tree.clear()
@@ -147,7 +157,7 @@ func pick(key):
 		group.set_text(0,family.name)
 		group.set_custom_color(0,TEAL)
 		group.set_metadata(0,family.id+"_"+family.variants[0][4])
-		for item in garments.items.values():
+		for item in wardrobe.panels[1].ordered(garments.items.values()):
 			if item.family!=family.id:continue
 			var row=tree.create_item(group)
 			row.set_metadata(0,item.id)
@@ -163,17 +173,27 @@ func pick(key):
 	if row_to_select:
 		row_to_select.select(0)
 		tree.scroll_to_item(row_to_select)
+	rebuilding=false
 	update_slot()
 	if wardrobe.close_up.button_pressed and wardrobe.preview.rig:wardrobe.frame_view(true)
 
-func choose():
-	var row=tree.get_selected()
-	if not row:return
-	var item=garments.items[row.get_metadata(0)]
+func sync_selection():
+	rebuilding=true
+	tree.deselect_all()
+	var id=garments.worn.get(selected,"")
+	for group in groups.values():
+		for row in group.get_children():
+			if row.get_metadata(0)==id:row.select(0)
+	rebuilding=false
+
+func choose(id=""):
+	if not id:id=tree.get_selected().get_metadata(0)
+	var item=garments.items[id]
 	if item.has("png") and not garments.textures.has(item.id) and not garments.art(item):
 		note.text="Cannot read the saved artwork."
 		return
 	garments.equip(item)
+	sync_selection()
 	update_slot()
 	preview()
 
@@ -190,12 +210,10 @@ func update_slot():
 	var item=current()
 	details.text=Garments.SLOTS[selected]+"   /   "+item.get("name","Choose a cut or variant")
 	remove_button.disabled=not item
-	create_button.disabled=not item
-	edit_button.disabled=not item.has("png")
 	match_button.visible=item.get("family","").begins_with("bikini_") and item.has("design")
 	note.text="Choose a family for its first design, or pick a variant. One-piece suits replace both separates."
-	if item:
-		note.text="Style %+.2f    Smartness %.2f    Frequency %.2f\nCondition %.2f    Colourfulness %.2f"%[item.style,item.smartness,item.frequency,item.condition,item.colour]
+	if item:note.text=""
+	if wardrobe.panels[1].w:wardrobe.panels[1].select_piece(item)
 
 func pair():
 	var item=current()
@@ -218,7 +236,10 @@ func build_editor():
 	title.text_changed.connect(func(_v):changed=true)
 	bar.add_child(title)
 	ui._button(bar,"Cancel",cancel)
-	ui._button(bar,"Save variant",save)
+	ui._button(bar,"Overwrite",save.bind(false))
+	ui._button(bar,"Save as new variant",save.bind(true))
+	editor.add_child(dye_row)
+	editor.add_child(finish_row)
 	var row=ui._row(editor)
 	flip=ui._button(row,"Front  ⇄",turn)
 	ui._button(row,"Fit",canvas.reset_view)
@@ -275,54 +296,81 @@ func build_editor():
 	add_child(file)
 	message=ui._label(editor,"",TEAL,13)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	for key in Garments.DEFAULTS:
-		row=ui._row(editor)
-		var info=J.CONTROLS[key]
-		ui._label(row,info[0],Color("c9d6da"),14).custom_minimum_size.x=112
-		var slider=HSlider.new()
-		slider.size_flags_horizontal=SIZE_EXPAND_FILL
-		slider.custom_minimum_size.y=23
-		slider.min_value=info[1]
-		slider.max_value=info[2]
-		slider.step=.01
-		slider.tooltip_text=info[3]
-		row.add_child(slider)
-		var value=ui._label(row,"",TEAL,14)
-		value.custom_minimum_size.x=46
-		controls[key]=[slider,value]
-		slider.value_changed.connect(func(v):
-			draft[key]=snappedf(v,.01)
-			value.text="%.2f"%v
-			changed=true
-			if key in ["condition","colour"]:garments.layer(draft,garments.editing_texture))
-	discard.title="Discard clothing changes?"
-	discard.dialog_text="Your unsaved variant edits will be lost."
+	discard.title="Unsaved design"
+	discard.dialog_text="Save changes to this design?"
+	discard.add_button("Overwrite",false,"overwrite")
+	discard.add_button("Save as new variant",false,"copy")
+	discard.custom_action.connect(func(id):
+		discard.hide()
+		save(id=="copy")
+		if not draft:pending.call())
 	discard.ok_button_text="Discard"
 	discard.confirmed.connect(func():
 		finish()
 		pending.call())
 	add_child(discard)
 
+func start_outer():
+	outer_mode=true
+	for child in wardrobe.attached.get_children():child.hide()
+	editor.reparent(wardrobe.attached,false)
+	start(true)
+
 func start(editing):
-	var item=current()
-	var img=garments.art(item)
+	var panel=wardrobe.panels[2 if outer_mode else 1]
+	draft=panel.data.duplicate(true)
+	var img=panel.art()
 	if not img:
+		finish()
 		note.text="Cannot open pattern."
 		return
-	draft=item.duplicate()
 	if not editing:draft.erase("png")
-	title.text=item.name if editing else item.name.left(33)+" copy"
-	canvas.begin(img,item)
-	painter.family=item.family
+	title.text=draft.name if editing else draft.name.left(33)+" copy"
+	painter.family="outer" if outer_mode else draft.family
+	painter.length_factor=draft.get("length",1.)
+	canvas.begin(img,{"family":painter.family})
+	painter.invalidate()
 	wardrobe.preview.mouse_default_cursor_shape=CURSOR_CROSS
-	for key in controls:
-		controls[key][0].set_value_no_signal(item[key])
-		controls[key][1].text="%.2f"%item[key]
-	changed=false
+	for child in dye_row.get_children():
+		dye_row.remove_child(child)
+		child.queue_free()
+	for k in ["metal","accent"]:
+		var b=ui._button(dye_row,"Main" if k=="metal" else "Accent",func():
+			canvas.colour=Color(draft[k])
+			ink.color=canvas.colour
+			canvas.update_mark())
+		b.icon=panel.swatch(0,Color(draft[k]))
+		var link=CheckBox.new()
+		link.text="Linked"
+		link.tooltip_text="Recolour all pixels of this exact colour when the palette changes"
+		link.button_pressed=draft.linked[k]
+		link.toggled.connect(func(on):draft.linked[k]=on;changed=true)
+		dye_row.add_child(link)
+	finish_row.visible=outer_mode
+	for child in finish_row.get_children():
+		finish_row.remove_child(child)
+		child.queue_free()
+	if outer_mode:
+		for k in ["roughness","metallic"]:
+			ui._label(finish_row,k.capitalize(),TEAL,14)
+			var slider=HSlider.new()
+			slider.size_flags_horizontal=SIZE_EXPAND_FILL
+			slider.max_value=1.
+			slider.step=.01
+			slider.value=draft[k]
+			slider.tooltip_text="Adjust and lock this finish"
+			finish_row.add_child(slider)
+			slider.value_changed.connect(func(v):
+				draft[k]=v
+				draft.ranges.erase(k)
+				painter.garment.mesh.surface_get_material(0).set(k,v)
+				changed=true)
+	changed=panel.dirty
+	panel.dirty=false
 	browse.hide()
 	editor.show()
 	wardrobe.tabs.set_tab_disabled(0,true)
-	wardrobe.tabs.set_tab_disabled(2,true)
+	wardrobe.tabs.set_tab_disabled(1 if outer_mode else 2,true)
 	set_tool("Brush")
 	sync_face()
 	preview()
@@ -345,18 +393,19 @@ func import_png(path):
 	else:message.text="Choose a visible PNG up to 24 MP, 8192 px per side and 32 MB."
 
 func painted():
-	flip.text=["Front  ⇄","Back  ⇄"][canvas.side]
+	flip.text="Sheet %d  ⇄"%(canvas.side+1) if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
 	changed=true
 	undo.disabled=canvas.history.is_empty()
 	redo.disabled=canvas.future.is_empty()
-	garments.display(draft,canvas.image)
+	if outer_mode:painter.garment.mesh.surface_get_material(0).albedo_texture=canvas.texture
+	else:garments.display(draft,canvas.image)
 
 func turn():
 	canvas.side=1-canvas.side
 	sync_face()
 
 func sync_face():
-	flip.text=["Front  ⇄","Back  ⇄"][canvas.side]
+	flip.text="Sheet %d  ⇄"%(canvas.side+1) if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
 	undo.disabled=canvas.history.is_empty()
 	redo.disabled=canvas.future.is_empty()
 	canvas.queue_redraw()
@@ -369,7 +418,7 @@ func history(forward):
 	else:canvas.restore(canvas.history,canvas.future)
 	sync_face()
 
-func save():
+func save(copy=null):
 	draft.name=title.text.strip_edges()
 	if not draft.name:
 		message.text="Give the design a name."
@@ -377,7 +426,11 @@ func save():
 	if not canvas.image.get_used_rect().has_area():
 		message.text="Add some fabric before saving."
 		return
-	var saved=garments.save(draft,canvas.image)
+	if outer_mode:
+		if wardrobe.attached.store(draft,canvas.image,copy==true):finish()
+		else:message.text="Cannot save to the local wardrobe."
+		return
+	var saved=garments.save(draft,canvas.image,null if copy==null else not copy)
 	if not saved:
 		message.text="Cannot save to the local wardrobe."
 		return
@@ -400,6 +453,15 @@ func guard(action):
 
 func finish():
 	painter.stop()
+	painter.garment=null
+	if outer_mode:
+		outer_mode=false
+		editor.reparent(self,false)
+		for child in wardrobe.attached.get_children():child.show()
+		wardrobe.attached.rebuild(wardrobe.attached.selected)
+		wardrobe.attached.refresh()
+	else:update_slot()
+	wardrobe.tabs.set_tab_disabled(1,false)
 	painter.family=""
 	wardrobe.preview.mouse_default_cursor_shape=CURSOR_ARROW
 	draft={}
