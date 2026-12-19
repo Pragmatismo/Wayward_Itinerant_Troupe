@@ -21,6 +21,7 @@ Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot 
 | Tab | How to use it |
 |---|---|
 | Region | Click corners, then press Enter or click the first corner. Name the region in Properties. New regions take a contrasting colour from a palette, accounting for the distance to existing regions. Click **Region colour** to choose your own. |
+| Overlays | Choose Staff, Pleasant, Fun, Crowd or a custom layer. Paint a strength or choose None to erase. |
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
 | Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
 | Ceilings | Choose **Fill enclosed room** and click inside an enclosed wall loop. Use **Brush** or **Rectangle** for open spaces and **Erase** for gaps. |
@@ -169,19 +170,15 @@ Search **#spa** for furniture, **#medical** for treatment equipment and **#dance
 
 Search for `#butterfly` in the object library to see the whole set. The sitting sheds have built-in benches with two seating positions. Furnish the open pergolas with separate tables, chairs or benches. Placement ignores the roof so you can place furniture below it or set a drink on the tiki bar. Leave the rear right entrance clear for the bartender when facing the counter from the guest side. The decorative butterflies are static. The privacy bushes come in round and long forms with optional blossoms.
 
-## Region access for NPCs
+## Named places and overlays
 
-Select a region and enter comma-separated group names in Properties. All fields are optional. Region names and colours can be changed independently of access.
+Use **Region** to name a place, change its colour or add notes. In nested places the smallest enclosing region supplies the location in the sandbox. Older maps keep their polygon IDs, names, colours and outlines. Opening drops the old access, transit and preference fields. Saving writes this change to disk. No overlay is painted automatically.
 
-| Field | Example | Meaning |
-|---|---|---|
-| Access | staff, @brian | Members can stop and use objects here. Blank lets everyone in. |
-| Also pass through | guest | These extra groups can cross the region on a route. They cannot choose it as a destination. |
-| Preferred area for | staff/bartender | Encourage bar staff to spend time here when they have access. |
+In **Overlays**, choose a layer and a strength. Low, Medium and High increase opacity. None erases the selected layer. Brush and Line support 1, 3, 5 and 9 metre widths. Trim at walls cuts diagonal tiles. Rectangle covers a dragged area. Use **Flood fill** to replace connected matching strength, **Fill enclosed room** to stop at walls even across doors, or **Fill region** to copy the smallest polygon at the click. This last operation is a snapshot. Moving or deleting the region later leaves the paint in place. Each operation is undoable.
 
-Groups match without regard to case. **staff** includes **staff/cleaner** and **staff/bartender**. Use **@brian, @jo** or a shared group such as **room_12** for a private bedroom. An asterisk matches everyone. In overlapping regions an NPC must have permission from each region. Include room occupants in any enclosing restricted area.
+Staff discourages guests. Pleasant favours relaxation and Fun favours entertainment. **Crowd** is a signed preference. Choose red (+) for a lively dance floor and blue (−) for a garden that loses appeal as it fills up. Add named layers for future scripts. They have no built-in effect. All paint is map-local, independent of physical floors and ceilings.
 
-On the Region tab, type a role into **Preview groups** to colour the top-down polygons. Include any additional memberships when previewing a named person, e.g. **staff/bartender, @brian, room_12**. The preview colours each polygon individually. Clear the field to restore normal colours. Run `godot --headless --script res://tests/regions.gd` to check editing, undo and permissions.
+Run `godot --headless --script res://tests/regions.gd` in the editor project to check migration, clipping, history and round trips.
 
 ## Customer service
 

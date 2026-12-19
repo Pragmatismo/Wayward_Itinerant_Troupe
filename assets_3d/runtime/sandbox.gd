@@ -339,7 +339,7 @@ func interact(p,o,point:="",auto:=false,ticket={}):
 	var approach=PackedVector2Array()
 	if data.get("seat_entry",false):
 		for candidate in available:
-			approach=Session.seat_path(world.routes,p.here,o,data,candidate,p.district())
+			approach=Session.seat_path(world.routes,p.here,o,data,candidate,p.staff_avoidance())
 			if approach:
 				point=candidate
 				break
@@ -372,7 +372,7 @@ func available_ground(at):
 	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
 
 func can_join(p,at):
-	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink and p.mind.zone.allows(at))
+	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
 	return not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0

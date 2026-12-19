@@ -8,9 +8,15 @@ var grid:=AStarGrid2D.new()
 var cells:=Rect2i()
 var playable:=Rect2()
 var swim_cells:={}
+var staff_cells:={}
+var staff_runs:=[]
+var plan:Dictionary
 const Terrain=preload("res://landscape.gd")
 
 func build(doc,obstacles):
+	plan=doc
+	staff_cells=doc.get("overlays",{}).get("Staff",{}).get("floor_tiles",{})
+	staff_runs.clear()
 	var tiles={}
 	swim_cells.clear()
 	var water=doc.get("natural_water",{})
@@ -137,15 +143,50 @@ func nearest(p,radius:=2.0):
 		if best!=INVALID and i*i>d*N*N:break
 	return best
 
-func route(a,b,radius:=1.25,zone=null)->PackedVector2Array:
+# Cache horizontal runs of equal paint and original cost, including split
+# cells, shallows and swinging doors. Apply only for a guest's detour search.
+func compile_staff():
+	var rows={}
+	var parts=plan.overlays.Staff.get("floor_parts",{})
+	for key in staff_cells:
+		var tile=Plan.cell_at(key)
+		if not rows.has(tile.y):rows[tile.y]=[]
+		rows[tile.y].append(tile.x)
+	for z in rows:
+		rows[z].sort()
+		for y in N:
+			var last=[]
+			for x in rows[z]:
+				var tile=Vector2i(x,z)
+				var key=Plan.cell_key(tile)
+				var paint=int(staff_cells[key])
+				for i in N:
+					var c=tile*N+Vector2i(i,y)
+					if not grid.is_in_boundsv(c):continue
+					var strength=Plan.level(plan,"Staff",grid.get_point_position(c)) if parts.has(key) else paint
+					var cost=grid.get_point_weight_scale(c)
+					if last and last[0].end.x==c.x and last[1]==strength and last[2]==cost:
+						last[0].size.x+=1
+					else:
+						last=[Rect2i(c,Vector2i.ONE),strength,cost]
+						if strength:staff_runs.append(last)
+
+func route(a,b,radius:=1.25,avoidance:=0.0)->PackedVector2Array:
 	if playable.has_area() and not playable.has_point(b):return []
 	var start=nearest(a)
 	var end=nearest(b,radius)
 	if start==INVALID or end==INVALID:return []
 	# Tight furniture can leave an isolated cell at the exact slot.
 	# Accept a reachable neighbour only within the requested tolerance.
-	var points=zone.path(self,start,end) if zone and zone.forbidden else grid.get_point_path(start,end,true)
-	if zone and points and not zone.allows(points[-1]):return []
+	var points=grid.get_point_path(start,end,true)
+	if avoidance>0 and staff_cells:
+		for q in points:
+			if not Plan.level(plan,"Staff",q):continue
+			if not staff_runs:compile_staff()
+			for run in staff_runs:grid.fill_weight_scale_region(run[0],run[2]+run[1]*avoidance*2.)
+			points=grid.get_point_path(start,end,true)
+			for run in staff_runs:grid.fill_weight_scale_region(run[0],run[2])
+			break
 	if points.is_empty() or points[-1].distance_to(b)>radius:return []
 	return points
 

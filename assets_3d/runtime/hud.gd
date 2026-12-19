@@ -19,6 +19,8 @@ var time_slider
 var readout
 var service_revision=-1
 var countdowns=[]
+var location_time=0.
+var location=""
 var last_job
 
 func skin(color,radius=9):
@@ -128,7 +130,12 @@ func _process(_dt):
 	if page=="environment" and is_instance_valid(time_slider):
 		time_slider.set_value_no_signal(fposmod(g.minutes,1440.))
 		readout.text=g.clock_text()+("   ·   Frozen" if not g.clock_rate or not g.speed else "   ·   %s×"%(g.clock_rate*(g.speed if g.linked else 1.)))
+	location_time-=_dt
+	if location_time<=0:
+		location_time=.2
+		location=g.behaviour.place(p.here)
 	status.text="%s   /   %s     •     %s     %s ×     |     %s"%[g.config.title,g.config.maps[g.map_id].name,p.identity.name+(" · "+p.role if p.role else ""),g.speed,g.clock_text()]
+	if location:status.text+="   ·   "+location
 	var text="%s   %s    ·    1–5 Views    ·    RMB Look    ·    Tab Switch    ·    Space Door"%[g.mode,g.VIEWS[g.mode]]
 	if g.chosen:text+="    ·    T  "+g.chosen.identity.name
 	if g.placing:text="Click ground to place "+g.placing.name+"     ·     Esc  Cancel"
@@ -575,6 +582,9 @@ func roles():
 	inspecting=g.chosen
 	role_count=g.people.size()
 	button("‹ Sandbox",show_page.bind("tools"))
+	var layers={"":"Map overlay · Off"}
+	for id in g.World.Plan.layers(g.world.plan):layers[id]=id
+	picker(layers,g.world.overlay_key,func(id):g.world.show_overlay(id))
 	label("ADD PEOPLE",MINT)
 	var choices={}
 	for key in b.data.roles:choices[key]=key.capitalize().replace("/","  /  ")
@@ -609,6 +619,15 @@ func roles():
 			button("Control",g.possess.bind(inspecting),bar2)
 			button("Resume" if inspecting.orders!="Explore" else "Stay",toggle_role.bind(inspecting),bar2)
 		if inspecting.mind:
+			var actor=inspecting
+			var caption=label("Rule following   %d%%"%roundi(actor.mind.rules))
+			var slider=HSlider.new()
+			slider.value=actor.mind.rules
+			slider.focus_mode=Control.FOCUS_NONE
+			slider.value_changed.connect(func(n):
+				actor.mind.rules=n
+				caption.text="Rule following   %d%%"%int(n))
+			list.add_child(slider)
 			label("TEST A NEED",MINT)
 			bar=row()
 			for key in b.NEEDS:button(key.capitalize(),b.flag.bind(inspecting,key),bar)
@@ -636,12 +655,20 @@ func locate(p):
 
 func describe():
 	var p=inspecting
+	var place=g.behaviour.place(p.here) if p else ""
+	var where=p.identity.name+" is in "+place+"." if place else ""
 	if not p or not p.mind:
-		report.text="Choose a role above to give this person a wardrobe and daily needs. You can also add a new person with the + buttons."
+		report.text=(where+"\n" if where else "")+"Choose a role above to give this person a wardrobe and daily needs. You can also add a new person with the + buttons."
 		return
 	var m=p.mind
 	var lines=PackedStringArray()
 	lines.append(p.identity.name+"  ·  "+m.spec.role)
+	if where:lines.append(where)
+	for id in g.World.Plan.layers(g.world.plan):
+		var strength=g.World.Plan.level(g.world.plan,id,p.here)
+		if strength:
+			var sign_text=("− " if strength<0 else "+ ") if id=="Crowd" else ""
+			lines.append(id+"  "+sign_text+g.World.Plan.LEVELS[absi(strength)])
 	lines.append("Mood %d / 100   ·   Energy %d%%"%[g.behaviour.mood(m),roundi(100*m.energy)])
 	if m.service_until>g.behaviour.elapsed:
 		lines.append("Good service +3" if m.service_mood>0 else "Long wait −3")
@@ -715,12 +742,11 @@ func demo_order(model):
 	var rule=g.orders.rules[model]
 	var choices=g.active_objects.filter(func(o):return o.f.model==model and not g.orders.busy(o))
 	choices.sort_custom(func(a,b):return a.at.distance_to(g.player.here)<b.at.distance_to(g.player.here))
-	var zone=g.behaviour.zone(g.behaviour.profile("guest"))
 	for o in choices:
-		if not g.orders.customer_access(zone,o) or not g.behaviour.sequence_for(g.player,o,rule.need):continue
+		if not g.behaviour.sequence_for(g.player,o,rule.need):continue
 		var pos=o.node.transform*Vector3(0,0,1.8*rule.side)
 		var site=g.world.routes.safe(Vector2(pos.x,pos.z))
-		if not zone.allows(site) or not g.available_ground(site):continue
+		if not g.available_ground(site):continue
 		var guest=g.behaviour.spawn("guest")
 		if not guest:return
 		g.jump_to(site,guest)

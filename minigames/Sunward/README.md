@@ -39,7 +39,13 @@ People added through the original **People → +5 roaming** control still provid
 
 Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its parent's properties and replaces only the keys it declares. A named person can override these again and reference a saved body by name. Each gets their role, extra groups and a personal ID such as **@brian**. The two examples share **room_12**. Dialogue strings are placeholders for future conversations.
 
-Mark access and preferred areas with the [map editor](../../assets_3d/map_editor/README.md). Until you do, untagged ground stays public and staff gravitate towards their role's anchor objects. Preferred regions supersede those anchors. Autonomous walking uses the region permissions on the navigation grid. Player movement remains unrestricted. The simulation uses short plans, straight-line distance estimates and an actual route check when reserving the next activity. A busy or unreachable target can be retried later. After 35 simulation seconds a need takes priority at the next decision.
+Name places and paint independent overlays in the [map editor](../../assets_3d/map_editor/README.md). In **Roles & needs**, select an overlay to inspect it on the ground, or inspect a person to see their location and local strengths. The smallest named region wins. Existing maps start with blank overlays.
+
+The **Rule following** slider runs from 0 to 100. Set `rules` in a role or named person's profile for a fixed starting value. Otherwise it rolls between 40 and 100. Staff paint discourages autonomous guests from stopping or taking shortcuts, while leaving a route available. Staff keep their workplace anchors. Manual movement remains unrestricted.
+
+Pleasant and Fun add modest bonuses to leisure choices. Crowd counts up to six other people within four metres, sampled twice per simulated second where needed. Positive paint attracts guests as a spot gets busy. Negative paint makes it less attractive. Neither sign matters when alone. Needs still take priority.
+
+The simulation uses short plans, straight-line distance estimates and an actual route check when reserving the next activity. A busy or unreachable target can be retried later. After 35 simulation seconds a need takes priority at the next decision.
 
 The schedule uses minutes after midnight. Each person rolls their own time in each window. Advancing the clock past a pending event triggers it once. Exercise actions in the game file cause thirst. Every third drink and one random daily event trigger a toilet break. Successful food collection leads to a seat and a bite, or a short eating pause if no seat is available. Quick drinks use the source action. Bar pints are consumed separately. A toilet visit reserves a fixture and requires arrival plus a short pause. Guests dry off for four simulation seconds before changing back for an incompatible activity.
 
