@@ -443,7 +443,8 @@ func candidates(p,need):
 	var targets=[]
 	for o in services[need]:
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
-		if g.orders.busy(o):continue
+		var occupied=g.orders.busy(o)
+		if occupied and need not in ["hunger","thirst"]:continue
 		if g.orders.mode(o)=="staffed" and g.orders.provider(p,g.orders.rules[o.f.model]):continue
 		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
@@ -458,6 +459,7 @@ func candidates(p,need):
 			var rule=g.orders.rules[o.f.model]
 			if g.people.any(func(a):return g.orders.working(a,rule)):cost=maxf(0.,cost-4.)
 			elif g.orders.mode(o)=="staffed":cost+=18.
+		if occupied:cost+=5.
 		targets.append({"o":o,"distance":cost,"steps":steps})
 	targets.sort_custom(func(a,b):return a.distance<b.distance)
 	return targets
@@ -469,6 +471,8 @@ func service(p,need,targets):
 		var o=item.o
 		if g.orders.rules.has(o.f.model):
 			if g.orders.request(p,o):return true
+		elif need in ["hunger","thirst"]:
+			if g.orders.approach(p,o,need):return true
 		elif g.interact(p,o,"",true):
 			var job=p.job
 			m.why=need.capitalize()+" · "+o.f.name
@@ -566,6 +570,8 @@ func decide(p):
 			var o=g.world.objects.get(step.id)
 			if o and g.orders.rules.has(o.f.model):
 				if not g.orders.request(p,o):m.avoid[step.id]=elapsed+12.
+			elif o and data.services.has(o.f.model) and not data.services[o.f.model].has("toilet"):
+				if not g.orders.approach(p,o):m.avoid[step.id]=elapsed+12.
 			elif o and not g.interact(p,o,"",true):
 				m.avoid[step.id]=elapsed+12.
 				m.why="Busy or unreachable · "+step.label

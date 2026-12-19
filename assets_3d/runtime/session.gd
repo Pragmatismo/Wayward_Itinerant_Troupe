@@ -22,6 +22,7 @@ var next_event=0
 var leaving=false
 var queue=[]
 var elapsed=0.
+var approach_limit=90.
 var clearance_wait=0.
 var yield_delay=0.
 var pending=[]
@@ -226,7 +227,7 @@ func tick(dt):
 		elapsed+=dt
 		yield_delay-=dt
 		for pawn in actors.values():
-			if elapsed>90.:
+			if elapsed>approach_limit:
 				finish()
 				return
 			if pawn.moving():
