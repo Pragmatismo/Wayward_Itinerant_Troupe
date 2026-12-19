@@ -156,6 +156,9 @@ func place(f):
 	var base=ground(at).y
 	var solid=not prop and center.y+size.y*.5>base+.115 and center.y-size.y*.5<base+1.7
 	add_block(obj,size,center,node.rotation.y,solid)
+	if f.get("model")=="golf_buggy" and solid:
+		obj.parking=obstacles.back()
+		obj.collider_offset=node.transform.affine_inverse()*obj.body.transform
 
 func add_block(obj,size,center,yaw,solid):
 	collision(size.max(Vector3.ONE*.035),center,yaw)

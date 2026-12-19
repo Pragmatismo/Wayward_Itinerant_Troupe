@@ -237,6 +237,8 @@ func use_near(item):
 		"swim":
 			if not g.player.swim.start(g.player,item[2]):g.note("No path to the pool")
 		"stop_swim":g.player.halt()
+		"drive":g.buggy.enter(g,item[2])
+		"park":g.buggy.leave(g)
 		"lift":show_page("lift")
 		"prop":g.pickup(item[2])
 		"object":g.use_object(g.player,item[2])

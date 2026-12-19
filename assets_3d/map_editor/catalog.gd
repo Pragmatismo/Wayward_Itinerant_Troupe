@@ -24,6 +24,14 @@ static func scan(folder: String):
 		if file.get_extension()=="kit":
 			var kit:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
 			kit.tint=kit.variants.values()[0].values()[0][0][1]
+			# The hidden cells share the stamp tile geometry and differ only in print.
+			for id in kit.get("stamp_textures",{}):
+				var cell:=kit.duplicate(false)
+				for field in ["stamp","stamp_textures","stamp_title"]:cell.erase(field)
+				cell.id=id
+				cell.texture=kit.stamp_textures[id]
+				cell.stamp_only=true
+				entries[id]=cell
 			entries[kit.id]=kit
 			continue
 		if file.get_extension()!="json": continue

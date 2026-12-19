@@ -654,6 +654,7 @@ func apply_style(id:String):
 		"Floor":
 			board.floor_id=id
 			update_floor_button()
+			if id.begins_with("road_") and stamp_button.visible:stamp_button.button_pressed=true
 		"Object library":
 			board.library_id=id
 			model_card.display(id)
