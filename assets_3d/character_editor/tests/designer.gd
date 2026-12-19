@@ -120,7 +120,7 @@ func run():
 		w.cut_name.pressed.emit()
 		expect(w.hairstyle.selected==0 and w.d.hairstyle=="Original","Cycle wraps")
 		w.choose_cut(A.Cuts.STYLES.find("Salon waves"))
-		w.tabs.current_tab=2
+		w.tabs.current_tab=3
 		p.view(0)
 		await process_frame
 		var e=InputEventMouseMotion.new()

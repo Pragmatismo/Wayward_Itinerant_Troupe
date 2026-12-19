@@ -7,6 +7,10 @@ var toggle=Button.new()
 var numbers=[LineEdit.new(),LineEdit.new()]
 var pair=[]
 var grab=-1
+var intervals=[]
+var scope=""
+const PINK=Color("ff99b2")
+const BLUE=Color("69aaff")
 const TEAL=Color("79e3c6")
 
 func setup(lo,hi,step,value,limits=[],allow=true):
@@ -63,11 +67,11 @@ func reset(value,limits,allow=true):
 	refresh()
 
 func refresh():
-	track.visible=not pair.is_empty()
+	track.visible=not pair.is_empty() or not intervals.is_empty()
 	bar.visible=not track.visible
-	toggle.tooltip_text="Lock to current value" if track.visible else "Set a minimum and maximum"
+	toggle.tooltip_text="Lock to current value" if pair else "Set a minimum and maximum"
 	numbers[0].text=str(snappedf(pair[0] if pair else bar.value,bar.step))
-	numbers[1].visible=track.visible
+	numbers[1].visible=not pair.is_empty()
 	if pair:numbers[1].text=str(snappedf(pair[1],bar.step))
 	track.queue_redraw()
 	toggle.queue_redraw()
@@ -100,26 +104,43 @@ func draw_icon():
 func x(v):
 	return 10+(track.size.x-20)*inverse_lerp(bar.min_value,bar.max_value,v)
 
+func segment(bounds,y,color):
+	var left=x(bounds[0])
+	track.draw_rect(Rect2(left-1,y-7,maxf(2,x(bounds[1])-left+2),14),color)
+
 func draw_track():
-	if not pair:return
+	if not pair and not intervals:return
 	var y=track.size.y*.5
 	track.draw_line(Vector2(10,y),Vector2(track.size.x-10,y),Color("445b68"),14)
-	track.draw_line(Vector2(x(pair[0]),y),Vector2(x(pair[1]),y),TEAL,14)
+	var ink=TEAL
+	if intervals:
+		var f=intervals[0]
+		var m=intervals[1]
+		segment(f,y,PINK)
+		segment(m,y,BLUE)
+		var shared=[maxf(f[0],m[0]),minf(f[1],m[1])]
+		if shared[0]<=shared[1]:segment(shared,y,TEAL)
+		ink=PINK if scope=="mara" else (BLUE if scope=="leo" else TEAL)
+	else:segment(pair,y,TEAL)
+	if not pair:
+		track.draw_rect(Rect2(x(bar.value)-4,y-11,8,22),ink)
+		return
 	for i in 2:
 		var p=Vector2(x(pair[i])+(-4 if i==0 else 4),y)
-		track.draw_rect(Rect2(p-Vector2(4,9),Vector2(8,18)),Color.WHITE if grab==i else TEAL)
+		track.draw_rect(Rect2(p-Vector2(4,9),Vector2(8,18)),Color.WHITE if grab==i else ink)
 		track.draw_line(p-Vector2(0,5),p+Vector2(0,5),Color("223742"),2)
 
 func drag(e):
-	if not pair:return
+	if not pair and not intervals:return
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
-		grab=int(e.position.x>=(x(pair[0])+x(pair[1]))*.5) if e.pressed else -1
+		grab=int(not pair.is_empty() and e.position.x>=(x(pair[0])+x(pair[1]))*.5) if e.pressed else -1
 		track.queue_redraw()
 	elif not e is InputEventMouseMotion:return
 	if grab<0:return
 	var t=(e.position.x-10)/(track.size.x-20)
 	var v=snappedf(lerpf(bar.min_value,bar.max_value,t),bar.step)
-	adjust(grab,v)
+	if pair:adjust(grab,v)
+	else:bar.value=v
 
 func adjust(i,v):
 	pair[i]=clampf(v,bar.min_value if i==0 else pair[0],bar.max_value if i==1 else pair[1])

@@ -34,8 +34,9 @@ func run():
 	w.open()
 	w.new_person("Group")
 	w.title.text="Test roll"
-	w.hair_mode.select(3)
-	w.tabs.current_tab=2
+	w.hair_panel.set_weight(0,"palette","Natural")
+	w.hair_panel.set_weight(100,"palette","Alt")
+	w.tabs.current_tab=3
 	var panel=w.random_ink
 	var z=panel.zones
 	panel.fields.chance.value=100
@@ -56,7 +57,7 @@ func run():
 	assert(z.roll(ui.library,w.d.model).is_empty())
 	z.fill(6)
 	w.generate()
-	print("Tattoos ",w.d.tattoos.size()," palette ",w.hair_mode.text," hair ",w.d.hair)
+	print("Tattoos ",w.d.tattoos.size()," hair ",w.d.hair)
 	assert(w.d.tattoos.size()==15 and A.valid(w.d))
 	assert(w.d.hair in w.People.HAIR_PALETTES.Alt)
 	for mark in w.d.tattoos:
@@ -65,9 +66,9 @@ func run():
 	assert(mat.get_shader_parameter("show_regions") and mat.get_shader_parameter("placements").get_width()==256)
 	w.tabs.current_tab=1
 	assert(mat.get_shader_parameter("count")==0 and not mat.get_shader_parameter("show_regions"))
-	w.tabs.current_tab=3
+	w.tabs.current_tab=4
 	assert(mat.get_shader_parameter("count")==15)
-	w.tabs.current_tab=2
+	w.tabs.current_tab=3
 	var center=A.vec(w.d.tattoos[0].at)
 	z.fill(0)
 	z.paint(center,6,true)
@@ -83,7 +84,7 @@ func run():
 			print(model," preset ",preset," count ",marks.size())
 			assert(marks.size()>0)
 			for m in marks:assert(z.enabled(A.vec(m.at)))
-	w.tabs.current_tab=3
+	w.tabs.current_tab=4
 	var a=w.access
 	a.select_area("head")
 	a.change(true,"straw","")
@@ -109,7 +110,7 @@ func run():
 	assert(resumed and not w.dirty)
 	var path=w.last_saved
 	var spec=JSON.parse_string(FileAccess.get_file_as_string(path))
-	assert(spec.hair_mode=="Alt" and spec.body.wardrobe.head.chance==13 and spec.tattoo_rules.maximum==15)
+	assert(spec.frames.leo.palette.Alt==100 and spec.body.wardrobe.head.chance==13 and spec.tattoo_rules.maximum==15)
 	var demo=w.People.sample(spec,old)
 	assert(demo.tattoos.size()==15)
 	ui.library=old

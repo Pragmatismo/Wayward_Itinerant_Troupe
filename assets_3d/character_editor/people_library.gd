@@ -25,8 +25,30 @@ static func templates(root):
 static func valid_template(spec,kind):
 	if not spec is Dictionary or spec.get("kind")!=kind or not A.valid(spec.get("body")):return false
 	if not spec.get("ranges") is Dictionary or not spec.get("shuffle",[]) is Array:return false
-	for key in spec.ranges:
-		var pair=spec.ranges[key]
+	if spec.has("frames"):
+		if not spec.frames is Dictionary:return false
+		for model in FRAMES:
+			var frame=spec.frames.get(model)
+			if not frame is Dictionary:return false
+			for field in ["values","ranges","palette","styles","random"]:
+				if not frame.get(field) is Dictionary:return false
+			if not valid_ranges(frame.ranges):return false
+			var check=spec.body.duplicate()
+			for key in KEYS+["skin","pattern","hair","hairstyle"]:
+				if not frame.values.has(key):return false
+				check[key]=frame.values[key]
+			if not A.valid(check):return false
+			for key in ["skin","pattern"]:
+				if not frame.random.get(key) is bool:return false
+			for values in [frame.palette,frame.styles]:
+				for v in values.values():
+					if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(v) or v<0 or v>100:return false
+	return valid_ranges(spec.ranges)
+
+static func valid_ranges(ranges):
+	for key in ranges:
+		if key not in KEYS:return false
+		var pair=ranges[key]
 		if not pair is Array or pair.size()!=2:return false
 		for v in pair:
 			if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(v):return false
@@ -36,21 +58,45 @@ static func valid_template(spec,kind):
 		if pair[0]<lo or pair[1]>hi:return false
 	return true
 
-static func sample(spec,root="",regions=null):
+const FRAMES=["mara","leo"]
+const KEYS=A.CONTROLS+A.DETAILS+["height"]
+static func profiles(spec):
+	if spec.has("frames"):
+		var saved=spec.frames.duplicate(true)
+		for frame in saved.values():
+			for name in HAIR_PALETTES:
+				if name!="Fixed" and not frame.palette.has(name):frame.palette[name]=0
+			for name in A.Cuts.STYLES:
+				if not frame.styles.has(name):frame.styles[name]=0
+		return saved
+	var flags=spec.get("shuffle",[])
+	var mode=spec.get("hair_mode","Natural" if "hair" in flags else "Fixed")
+	var frame={"values":{},"ranges":spec.ranges.duplicate(true),"palette":{},"styles":{},"random":{}}
+	for key in KEYS+["hair","hairstyle","skin","pattern"]:frame.values[key]=spec.body[key]
+	for key in ["skin","pattern"]:frame.random[key]=key in flags
+	for key in HAIR_PALETTES:
+		if key!="Fixed":frame.palette[key]=100 if key==mode else 0
+	for key in A.Cuts.STYLES:frame.styles[key]=100 if "hairstyle" in flags else 0
+	return {"mara":frame,"leo":frame.duplicate(true)}
+
+static func sample(spec,root="",regions=null,forced=""):
 	var d=spec.body.duplicate(true)
 	var random=A.random_adult()
-	for key in spec.get("shuffle",[]):
-		if key in ["model","hairstyle","skin","hair","pattern"]:d[key]=random[key]
-	for key in spec.ranges:
-		if key not in A.CONTROLS+A.DETAILS+["height"]:continue
-		var pair=spec.ranges[key]
-		var lo=.96 if key=="height" else (0. if key in A.DETAILS else -1.)
-		var hi=1.04 if key=="height" else A.maximum(key)
-		d[key]=clampf(randf_range(pair[0],pair[1]),lo,hi)
-	var mode=spec.get("hair_mode","Natural" if "hair" in spec.get("shuffle",[]) else "Fixed")
-	var choices=HAIR_PALETTES.get(mode,[])
-	if choices:d.hair=choices.pick_random()
-	elif mode=="Fixed":d.hair=spec.body.hair
+	if forced in FRAMES:d.model=forced
+	elif "model" in spec.get("shuffle",[]):d.model=random.model
+	var frame=spec.frames[d.model] if spec.has("frames") else profiles(spec)[d.model]
+	for key in KEYS+["hair","hairstyle","skin","pattern"]:d[key]=frame.values[key]
+	for key in ["skin","pattern"]:
+		if frame.random.get(key,false):d[key]=random[key]
+	for key in frame.ranges:
+		if key not in KEYS:continue
+		var pair=frame.ranges[key]
+		d[key]=randf_range(pair[0],pair[1])
+	var picker=preload("res://personal_wardrobe.gd")
+	var palette=picker.weighted(frame.palette)
+	if palette:d.hair=HAIR_PALETTES[palette].pick_random()
+	var cut=picker.weighted(frame.styles)
+	if cut:d.hairstyle=cut
 	if root and (regions or spec.has("tattoo_rules")):
 		if not regions:
 			regions=Regions.new()
