@@ -1,7 +1,7 @@
 extends RefCounted
 ## Optional version-3 map field. Edge indices also index the coordinate array.
 const SIDES=["West","North","East","South"]
-const LAND=["Empty","Ocean","Forest","Mountains","Grassland","Savanna"]
+const LAND=["Empty","Ocean","Beach","Forest","Mountains","Grassland","Savanna"]
 const FENCES=["Invisible","Wooden","Chain-link"]
 const GROUND={"Soil":"garden_soil","Lawn":"lawn_spring","Sand":"beach_golden","Concrete":"plant_screed"}
 const DEFAULT={"landscape":"Empty","barrier":"Invisible","density":50,"seed":1}

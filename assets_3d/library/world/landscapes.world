@@ -1,5 +1,6 @@
 {
   "Open horizon": {"landscape":"Empty","barrier":"Invisible","density":50,"seed":1},
+  "Swimming beach": {"landscape":"Beach","barrier":"Invisible","density":55,"seed":83},
   "Island coast": {"landscape":"Ocean","barrier":"Invisible","density":55,"seed":83},
   "Tropical forest": {"landscape":"Forest","barrier":"Invisible","density":80,"seed":63},
   "Mountain pass": {"landscape":"Mountains","barrier":"Invisible","density":65,"seed":32},

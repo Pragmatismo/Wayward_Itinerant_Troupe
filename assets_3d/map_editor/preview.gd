@@ -298,7 +298,10 @@ func _physics_process(delta):
 				1:v*=.4
 				2:
 					v*=.52
-					vy=clampf((terrain.water[Plan.cell_key(Vector2i(pos.floor()))]-minf(terrain.depth(pos),1.22)-walker.position.y)*7,-2.,3.)
+					if terrain.surf and terrain.surf.shore_at(pos):
+						var flow:Vector2=terrain.surf.drift(pos)
+						v=v.limit_length(1.04)+Vector3(flow.x,0,flow.y)
+					vy=clampf((terrain.water_level(pos)-minf(terrain.depth(pos),1.22)-walker.position.y)*7,-2.,3.)
 		walker.velocity=Vector3(v.x,vy,v.z)
 		walker.move_and_slide()
 		if walker.position.y < -10010 or (walker.position.y < -4 and walker.velocity.y < -26):walker.position=spawn

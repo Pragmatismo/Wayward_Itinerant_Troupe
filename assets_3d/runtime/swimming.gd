@@ -65,6 +65,24 @@ static func lanes(world):
 			result.append({"pool":natural_pool(level),"deck":deck,"end":end})
 			claimed[group]=true
 			break
+	# Only route to the last few dry cells. Each trip then uses the same
+	# controlled outward / play / return phases as other natural water.
+	if world.terrain.surf:
+		for s in world.terrain.surf.shores:
+			var n=clampi(floori(s.width/3.),1,48)
+			var sea=natural_pool(world.terrain.surf.SEA)
+			sea.id="beach_"+str(s.side)
+			sea.name=Plan.WorldData.SIDES[s.side]+" beach"
+			sea.beach=s.side
+			for j in n:
+				var edge=s.start+s.along*(s.width*(j+.5)/n)
+				var cell=r.nearest(edge-s.out*.55,.22)
+				if cell==r.INVALID or absf(world.ground(edge).y)>.25:continue
+				var deck=r.grid.get_point_position(cell)
+				if world.terrain.zone(deck) or world.terrain.pool_at(deck):continue
+				if r.nearest(edge-s.out*.3,.16)==r.INVALID:continue
+				var end=edge+s.out*(11.+j%5)
+				result.append({"pool":sea,"deck":deck,"end":end})
 	return result
 
 static func natural_pool(level):
@@ -110,6 +128,16 @@ func start(p,route):
 # Takeovers and manual steering may leave someone away from the entry line.
 func exit_lane(p,pool=null,skip=null):
 	var terrain=p.game.world.terrain
+	if terrain.surf:
+		var s=terrain.surf.shore_at(p.here)
+		if s:
+			var nearest=null
+			for candidate in p.game.lanes:
+				if candidate.pool.get("beach",-1)!=s.side:continue
+				if p.district() and not p.district().allows(candidate.deck):continue
+				if p.game.avoidance and not p.game.spacing.vacant(p.game,candidate.deck,[p]):continue
+				if not nearest or candidate.deck.distance_squared_to(p.here)<nearest.deck.distance_squared_to(p.here):nearest=candidate
+			return nearest
 	if not pool and terrain.zone(p.here)==2:
 		# Search from the swimmer so disjoint ponds at one level cannot share exits.
 		var r=p.game.world.routes
@@ -146,8 +174,12 @@ func reroute(p,blocked=false):
 	retry=.45
 	if best:lane=best
 
+func offshore(p):
+	var surf=p.game.world.terrain.surf
+	return surf and not surf.shore_at(p.here).is_empty()
+
 func leave(p):
-	if not immersed(p):return
+	if not immersed(p) and not offshore(p):return
 	var best=exit_lane(p)
 	if best:
 		p.halt()

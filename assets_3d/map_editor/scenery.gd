@@ -68,8 +68,11 @@ func ocean(view,density:float):
 	node.mesh=water.commit()
 	node.material_override=mat
 	root.add_child(node)
+	boats(density,32.)
+
+func boats(density:float,near_distance:float):
 	for i in mini(14,ceili((span+30)*density/25.)):
-		var d:=rng.randf_range(32.,78.)
+		var d:=rng.randf_range(near_distance,near_distance+46.)
 		var x:=rng.randf_range(-d*.68,span+d*.68)
 		if clearance(x)<2.5:continue
 		var p:=Vector3(x,.18,-d)
@@ -78,10 +81,27 @@ func ocean(view,density:float):
 		triangle(p+Vector3.RIGHT*.1,p+Vector3(1.15,0,0),p+Vector3(.1,3,0),Color("e27747"))
 		mound(x*1.4,130,17,rng.randf_range(4,11),Color("547979"))
 
-func landscape(view,e:Dictionary):
+func landscape(view,e:Dictionary,side:int):
 	var density:float=e.density*.01
 	var kind:String=e.landscape
 	if kind=="Empty":return
+	if kind=="Beach":
+		if not view.terrain.surf:
+			view.terrain.surf=preload("res://surf.gd").new()
+			view.add_child(view.terrain.surf)
+		view.terrain.surf.attach(view,root,side,int(span),e.barrier=="Invisible")
+		# Sand fans close the two wedges beyond the playable strip.
+		for sign_x in [-1.,1.]:
+			var x:=0. if sign_x<0 else span
+			var a:=Vector3(x,0,0)
+			for d in [3.,19.,300.]:
+				var b:=Vector3(x,view.terrain.surf.bed(d),-d)
+				var c:Vector3=b+Vector3.RIGHT*sign_x*d
+				triangle(a,b,c,Color("b29b77"))
+				if a.z<0:triangle(a,c,a-Vector3.RIGHT*sign_x*a.z,Color("b29b77"))
+				a=b
+		boats(density,57.)
+		return
 	if kind=="Ocean":
 		ocean(view,density)
 		return
@@ -226,6 +246,7 @@ func build(view,w:Dictionary):
 		root.position=Vector3(start.x,0,start.y)
 		root.basis=Basis(Vector3(along.x,0,along.y),Vector3.UP,Vector3(-out.x,0,-out.y))
 		view.add_child(root)
+		if e.landscape=="Beach" and e.barrier=="Invisible":mid+=out*preload("res://surf.gd").LIMIT
 		view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
 		rng.seed=int(e.seed)*11+i
 		surface=SurfaceTool.new()
@@ -238,7 +259,7 @@ func build(view,w:Dictionary):
 			var x:float=span-gate.offset if i in [0,3] else gate.offset
 			gates.append({"x":x,"gate":gate})
 			if gate.get("route","Off")!="Off":corridors.append(Vector2(x,W.half(gate)))
-		landscape(view,e)
+		landscape(view,e,i)
 		gates.sort_custom(func(a,b):return a.x<b.x)
 		var last:=0.
 		for entry in gates:

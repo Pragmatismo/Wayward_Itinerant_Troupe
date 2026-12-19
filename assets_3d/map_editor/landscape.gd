@@ -2,6 +2,8 @@ extends RefCounted
 ## Sparse one-metre lattice. Every cell runs its diagonal from NW to SE.
 const Plan=preload("res://plan.gd")
 const Cut=preload("res://floor_cut.gd")
+const Surf=preload("res://surf.gd")
+var surf:Surf
 var heights:Dictionary
 var water:Dictionary
 var water_material:ShaderMaterial
@@ -18,7 +20,14 @@ static func band(depth:float)->int:
 	if depth<.1-0.000001:return 0
 	return 1 if depth<=.75+0.000001 else 2
 
+func water_level(p:Vector2):
+	if surf and surf.shore_at(p):return surf.level(p)
+	return water.get(Plan.cell_key(Vector2i(p.floor())))
+
 func depth(p:Vector2)->float:
+	if surf:
+		var sea:=surf.depth(p)
+		if sea>0.:return sea
 	var d:=depth_at(water,heights,p)
 	if d>0 and not pools.is_empty() and not pool_at(p).is_empty():return 0.
 	return d

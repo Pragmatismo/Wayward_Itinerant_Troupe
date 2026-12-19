@@ -614,6 +614,9 @@ func run(game):
 	if "--environment" in OS.get_cmdline_user_args():
 		environment()
 		return
+	if "--beach" in OS.get_cmdline_user_args():
+		await beach_checks()
+		return
 	if "--shore" in OS.get_cmdline_user_args():
 		await shoreline()
 		return
@@ -1228,4 +1231,50 @@ func buggy_checks():
 	expect(g.world.routes.nearest(o.at,.25)==g.world.routes.INVALID,"Parked cart blocks routes")
 	expect(g.world.routes.nearest(Vector2.ZERO,.25)!=g.world.routes.INVALID,"Original space clear")
 	print("Buggy failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func beach_checks():
+	g.ui.close()
+	var W=g.World.Plan.WorldData
+	var doc=g.World.Plan.blank()
+	doc.world={"enabled":true,"bounds":[-12,-9,12,9],"ground":"Sand","edges":[],"gates":[]}
+	for i in 4:doc.world.edges.append(W.presets["Swimming beach"].duplicate())
+	expect(g.World.Plan.valid(JSON.parse_string(JSON.stringify(doc))),"Beach round trip")
+	g.world.free()
+	g.world=g.World.new()
+	g.add_child(g.world)
+	g.world.load_plan(doc,{"states":{},"doors":{},"removed":{},"drops":{}},Vector2.ZERO)
+	var p=g.player
+	g.active_objects.clear()
+	g.lanes=p.swim.lanes(g.world)
+	g.behaviour.floor_changed()
+	for actor in g.people:
+		actor.halt()
+		if actor!=p:actor.floor_id="away"
+	p.position=Vector3.ZERO
+	await get_tree().physics_frame
+	var t=g.world.terrain
+	var sea=t.surf
+	expect(sea.shores.size()==4,"Four beaches")
+	for s in sea.shores:
+		var at=s.start+s.along*s.width*.5
+		expect(t.zone(at+s.out*2)==0 and t.zone(at+s.out*6)==1 and t.zone(at+s.out*12)==2,"Depth progression")
+		expect(sea.drift(at+s.out*37).dot(s.out)<-1.04,"Current stronger than swimming")
+		var ray=PhysicsRayQueryParameters3D.create(Vector3(0,1,0),Vector3(s.out.x,0,s.out.y)*70+Vector3.UP,1)
+		var hit=g.world.get_world_3d().direct_space_state.intersect_ray(ray)
+		expect(hit and absf(hit.position.length()-at.length()-40)<.2,"Only offshore backstop")
+	sea.tick(12.,5)
+	expect(sea.amplitude>.8 and sea.drift(Vector2(0,36)).y< -1.04,"Storm moves current inland")
+	sea.tick(12.,0)
+	expect(sea.amplitude<.11,"Swell subsides")
+	var lanes=g.lanes.filter(func(l):return l.pool.get("beach")==3)
+	if expect(lanes.size()>0,"South lanes"):
+		var lane=lanes[0]
+		expect(p.swim.start(p,lane),"Plan beach visit")
+		expect(await wait_until(func():return p.gait=="wade",550),"Wade in")
+		expect(await wait_until(func():return p.gait=="swim",300),"Swim out")
+		expect(await wait_until(func():return p.swim.phase=="play",400),"Play in surf")
+		expect(await wait_until(func():return not p.swim.phase and p.here.y<9,650),"Back on land")
+		print("Beach return ",p.position," ",p.swim.phase)
+	print("Beach failures ",failed)
 	get_tree().quit(int(failed>0))
