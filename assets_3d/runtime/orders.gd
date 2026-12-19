@@ -42,18 +42,13 @@ func wants_staff(p,o):
 	if mode(o)=="staffed":return true
 	return g.people.any(func(a):return a!=p and working(a,rules[o.f.model]))
 
-func customer_access(zone,o):
-	# When a service counter straddles a staff-only area, evaluate the
-	# public side independently. The route verifies the final position.
-	if mode(o)=="self":return zone.allows(o.at)
-	for z in [.88,1.36,1.7]:
-		var q=o.node.transform*Vector3(0,0,z*rules[o.f.model].side)
-		if zone.allows(Vector2(q.x,q.z)):return true
-	return false
+func customer_site(o):
+	if not rules.has(o.f.model) or mode(o)=="self":return o.at
+	var q=o.node.transform*Vector3(0,0,.88*rules[o.f.model].side)
+	return Vector2(q.x,q.z)
 
 func request(p,o):
 	var rule=rules[o.f.model]
-	if p.district() and not customer_access(p.district(),o):return false
 	if busy(o) or not g.available_for_activity(p) or not g.behaviour.sequence_for(p,o,rule.need):
 		if p==g.player:g.note("This counter is busy or unavailable")
 		return false
@@ -64,7 +59,6 @@ func request(p,o):
 	for z in [.88,1.36,1.7]:
 		var q=o.node.transform*Vector3(0,0,z*rule.side)
 		var at=Vector2(q.x,q.z)
-		if p.district() and not p.district().allows(at):continue
 		if g.avoidance and not g.spacing.vacant(g,at,[p]):continue
 		if p.go(at,.32,true):
 			goal=p.path[-1]
@@ -247,7 +241,6 @@ func on_duty(p):
 			if not doc:continue
 			var a=g.Session.anchor(o,doc,doc.slots.keys()[0],doc.roles[0]).origin
 			var q=Vector2(a.x,a.z)
-			if not p.mind.zone.allows(q):continue
 			if p.here.distance_to(q)<.42 or p.go(q,.55,true):
 				p.mind.why="On duty · "+o.f.name
 				p.cooldown=randf_range(4.,9.)

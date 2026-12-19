@@ -23,6 +23,8 @@ static func metres(value:float)->float:
 
 static func normalize_positions(doc:Dictionary):
 	for feature in doc.features:
+		if feature.kind=="Region":
+			for field in ["access","transit","preferred"]:feature.erase(field)
 		for point in feature.points:
 			point[0]=metres(point[0])
 			point[1]=metres(point[1])
@@ -136,6 +138,17 @@ static func valid(doc: Variant) -> bool:
 		if not photos[key] is String or photos[key].length()>800000 or photos[key].sha256_text()!=key:return false
 	if not valid_tiles(doc):return false
 	if not valid_tiles(ceiling_layer(doc),true):return false
+	if not doc.get("overlays",{}) is Dictionary:return false
+	for key in doc.get("overlays",{}):
+		if not key is String or key.strip_edges()=="" or key.length()>48:return false
+		var layer=doc.overlays[key]
+		if not layer is Dictionary or not valid_tiles(layer):return false
+		var strengths:=["1","2","3","-1","-2","-3"] if key=="Crowd" else ["1","2","3"]
+		for v in layer.floor_tiles.values():
+			if v not in strengths:return false
+		for parts in layer.get("floor_parts",{}).values():
+			for part in parts:
+				if part.id!="" and part.id not in strengths:return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:
@@ -150,7 +163,7 @@ static func valid(doc: Variant) -> bool:
 			if not xy is Array or xy.size()!=2 or not number(xy[0]) or not number(xy[1]):
 				return false
 		if f.kind=="Floor": return false
-		for key in ["model","colour","access","transit","preferred"]:
+		for key in ["model","colour"]:
 			if f.has(key) and not f[key] is String: return false
 		if f.has("service_mode") and not SERVICE_MODES.has(f.service_mode):return false
 		for key in ["rotation","elevation"]:
@@ -198,7 +211,7 @@ static func valid(doc: Variant) -> bool:
 				return false
 			if template[key] is String and not f.get(key) is String:
 				return false
-	if WorldData.active(doc) and (doc.features or doc.floor_tiles or doc.get("heights",{}) or doc.get("natural_water",{}) or doc.get("ceilings",{})):
+	if WorldData.active(doc) and (doc.features or doc.floor_tiles or doc.get("heights",{}) or doc.get("natural_water",{}) or doc.get("ceilings",{}) or doc.get("overlays",{})):
 		if not WorldData.box(doc.world).encloses(content_bounds(doc)):return false
 	return true
 
@@ -277,7 +290,9 @@ static func content_bounds(doc:Dictionary,fallback:=Vector2.ZERO)->Rect2:
 		var vertex:=Rect2(Vector2(cell_at(key))-Vector2.ONE,Vector2(2,2))
 		r=r.merge(vertex) if found else vertex
 		found=true
-	for key in doc.floor_tiles.keys()+doc.get("ceilings",{}).keys():
+	var keys:Array=doc.floor_tiles.keys()+doc.get("ceilings",{}).keys()
+	for layer in doc.get("overlays",{}).values():keys.append_array(layer.floor_tiles.keys())
+	for key in keys:
 		var tile:=Rect2(Vector2(cell_at(key)),Vector2.ONE)
 		r=r.merge(tile) if found else tile
 		found=true
@@ -285,7 +300,6 @@ static func content_bounds(doc:Dictionary,fallback:=Vector2.ZERO)->Rect2:
 
 # Comma-separated grants. A child role also matches its parent.
 const SERVICE_MODES={"":"Game default","self":"Self-service","staffed":"Staffed","optional":"Optional staff"}
-const REGION_FIELDS={"access":"Access · blank is public","transit":"Also pass through","preferred":"Preferred area for"}
 static func grants(value:String,groups:Array)->bool:
 	for token in value.to_lower().split(",",false):
 		var key:=token.strip_edges()
@@ -296,9 +310,32 @@ static func grants(value:String,groups:Array)->bool:
 			if id==key or id.begins_with(key+"/"):return true
 	return false
 
-# Forbidden, transit only, free access, preferred.
-static func permission(region:Dictionary,groups:Array)->int:
-	var access:String=region.get("access","")
-	if access.strip_edges()!="" and not grants(access,groups):
-		return 1 if grants(region.get("transit",""),groups) else 0
-	return 3 if grants(region.get("preferred",""),groups) else 2
+const CORE=["Staff","Pleasant","Fun","Crowd"]
+const LEVELS=["None","Low","Medium","High"]
+
+static func layers(doc:Dictionary)->Array:
+	var names:=CORE.duplicate()
+	for key in doc.get("overlays",{}):
+		if key not in names:names.append(key)
+	return names
+
+static func level(doc:Dictionary,key:String,at:Vector2)->int:
+	var layer:Dictionary=doc.get("overlays",{}).get(key,{})
+	if layer.is_empty():return 0
+	var cell:=cell_key(Vector2i(at.floor()))
+	if layer.get("floor_parts",{}).has(cell):
+		for part in layer.floor_parts[cell]:
+			if Geometry2D.is_point_in_polygon(at-at.floor(),points(part)):
+				return int(part.id) if part.id else 0
+		return 0
+	return int(layer.floor_tiles.get(cell,"0"))
+
+static func layer_colour(v:int)->Color:
+	return Color(Color("329bff" if v<0 else "ff303b"),[0.,.21,.42,.66][absi(v)])
+
+static func regions_at(features:Array,at:Vector2)->Array:
+	var places:=[]
+	for f in features:
+		if f.kind=="Region" and Geometry2D.is_point_in_polygon(at,points(f)):places.append(f)
+	places.sort_custom(func(a,b):return area(points(a))<area(points(b)))
+	return places

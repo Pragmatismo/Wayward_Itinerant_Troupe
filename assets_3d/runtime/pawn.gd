@@ -227,16 +227,17 @@ func halt():
 func moving():
 	return step<path.size()
 
-func district():
-	return mind.get("zone") if orders=="Explore" and self!=game.player else null
+func staff_avoidance():
+	if not mind or orders!="Explore" or self==game.player or mind.zone.staff:return 0.
+	return mind.rules*.01
 
 func go(p,radius:=1.25,exact:=false):
 	halt()
-	path=game.world.routes.route(here,p,radius,district())
+	path=game.world.routes.route(here,p,radius,staff_avoidance())
 	if game.avoidance and path and not exact and not game.spacing.vacant(game,path[-1],[self]):
 		var alternative=game.spacing.nearby(game,path[-1],self)
 		if alternative==path[-1]:path.clear()
-		else:path=game.world.routes.route(here,alternative,.18,district())
+		else:path=game.world.routes.route(here,alternative,.18,staff_avoidance())
 	return moving()
 
 func direct(mode,who=null):

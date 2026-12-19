@@ -3,7 +3,7 @@ const Plan = preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const Paint=preload("res://paint.gd")
 var edges:=preload("res://world_tools.gd").new()
-var access_preview: Array=[]
+var overlays:=preload("res://overlays.gd").new()
 signal inspected
 signal selected
 signal context_cancel
@@ -73,7 +73,7 @@ var edge_snap:=false
 const Placement=preload("res://placement.gd")
 const Walls=Plan.Walls
 func shown(kind:String)->bool:
-	return kind in ["Region","World"] or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping"]) or visibility_level==2
+	return kind in ["Region","World","Overlays"] or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping"]) or visibility_level==2
 
 var filter_kind := ""
 var wall_painting := false
@@ -179,6 +179,7 @@ func cancel():
 	ghost_changed.emit()
 	land.cancel()
 	ceilings.cancel()
+	overlays.cancel()
 	draft.clear()
 	floor_stroke=false
 	pending_tiles.clear()
@@ -236,7 +237,7 @@ func finish():
 		message.emit("Use at least three corners and keep the outline from crossing itself.")
 
 func view_fit():
-	if not Plan.WorldData.active(doc) and doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty():
+	if not Plan.WorldData.active(doc) and not doc.get("overlays",{}) and doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty():
 		centre=Vector2.ZERO
 		zoom=32
 	else:
@@ -288,6 +289,7 @@ func _gui_input(e):
 		cursor=snap_point(floor_pointer)
 		position_changed.emit(floor_pointer if tool=="Landscaping" else cursor)
 		if carrying():preview_object(floor_pointer)
+		if overlays.drawing:overlays.drag(floor_pointer)
 		if ceilings.drawing:ceilings.drag(floor_pointer)
 		elif land.drawing:
 			land.paint(self,floor_pointer)
@@ -323,6 +325,9 @@ func _gui_input(e):
 	var raw := world(e.position)
 	cursor=snap_point(raw)
 	if not e.pressed:
+		if e.button_index==MOUSE_BUTTON_LEFT and overlays.drawing:
+			overlays.release(self,raw)
+			return
 		if e.button_index==MOUSE_BUTTON_LEFT and ceilings.drawing:
 			ceilings.release(self,raw)
 			return
@@ -415,6 +420,7 @@ func _gui_input(e):
 					else:
 						floor_stroke=true
 						pending_tiles=Paint.stroke(floor_start,floor_start,brush_size)
+				"Overlays":overlays.begin(self,raw)
 				"Ceilings":ceilings.begin(self,raw)
 				"Landscaping":land.begin(self,raw)
 				"Region","Pool":
@@ -523,6 +529,7 @@ func _draw():
 			draw_rect(Rect2(screen(rect.position),rect.size*zoom),Color("#8bd4ff44"))
 		else:draw_feature(f)
 	if tool=="World":edges.overlay(self,self,func(p,_h):return screen(p))
+	if tool=="Overlays":overlays.paint_preview(self,self,func(p,_h):return screen(p))
 	if tool=="Ceilings":ceilings.paint_preview(self,self,func(p,_h):return screen(p))
 	if tool=="Landscaping":land.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Floor" and not floor_stroke and get_rect().size!=Vector2.ZERO and Rect2(Vector2.ZERO,size).has_point(get_local_mouse_position()):
@@ -541,7 +548,7 @@ func _draw():
 		draw_circle(line[0],5,Color("#ffcf85"))
 		var length := draft[-1].distance_to(cursor)
 		caption(screen(cursor)+Vector2(12,-12),"%.2f m"%length)
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty() and draft.is_empty() and tool!="World":
+	if doc.features.is_empty() and doc.floor_tiles.is_empty() and doc.get("heights",{}).is_empty() and doc.get("ceilings",{}).is_empty() and doc.get("natural_water",{}).is_empty() and draft.is_empty() and tool not in ["World","Overlays"]:
 		caption(size/2+Vector2(14,-12),"Choose a tool to start drawing")
 	var scale_m := unit
 	while scale_m*zoom < 45: scale_m*=2
@@ -559,8 +566,6 @@ func draw_feature(f: Dictionary):
 	var sp := PackedVector2Array()
 	for v in p: sp.append(screen(v))
 	var ink := Color(f.get("colour",Plan.COLORS[f.kind]))
-	if f.kind=="Region" and access_preview:
-		ink=Color(["e35d6a","efc253","56baaf","8de964"][Plan.permission(f,access_preview)])
 	if f.kind=="Object":ink=Color("#559dc5") if f.has("model") else Color("#8796c4")
 	var chosen: bool = f.id==active
 	var edge := Color("#fff0bf") if chosen else ink

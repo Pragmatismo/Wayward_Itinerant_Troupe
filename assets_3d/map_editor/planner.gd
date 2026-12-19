@@ -11,6 +11,7 @@ const HELP = {
 	"Ceilings":"Paint coverage above rooms. Walk inside to see the actual ceiling.",
 	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
 	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
+	"Overlays":"Paint one layer. None erases. Right-click cancels a stroke.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
 	"Wall":"Choose a height and click two endpoints. Use the wall tabs to finish or furnish the run.",
@@ -28,8 +29,6 @@ var moving:Dictionary={}
 var move_offset:=Vector2.ZERO
 var property_box := VBoxContainer.new()
 var feature_list := ItemList.new()
-var access_preview:=LineEdit.new()
-var access_key:=Label.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
 var surfaces:=preload("res://surface_browser.gd").new()
@@ -141,7 +140,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select","Region","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal","World"]:
+	for tool in ["Select","Region","Overlays","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal","World"]:
 		var b := button(tools_row,tool,set_tool.bind(tool))
 		b.toggle_mode=true
 	spacer(toolbar)
@@ -210,14 +209,7 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
-	side.add_child(access_preview)
-	side.add_child(access_key)
-	access_preview.placeholder_text="Preview groups, e.g. guest"
-	access_preview.clear_button_enabled=true
-	access_preview.tooltip_text="Top-down preview. Enter a role and optional extra groups, separated by commas."
-	access_key.text="Red · blocked     Gold · transit only\nTeal · allowed     Green · preferred"
-	access_key.add_theme_font_size_override("font_size",12)
-	access_preview.text_changed.connect(func(_value):preview_groups())
+	side.add_child(board.overlays.panel)
 	side.add_child(board.edges.panel)
 	side.add_child(roof_panel)
 	ceiling_controls()
@@ -466,7 +458,7 @@ func idle_select():
 	notice("Click a feature to edit it or choose another item.")
 
 func cancel_action():
-	if tab=="World":
+	if tab in ["World","Overlays"]:
 		board.cancel()
 		refresh()
 		return
@@ -509,12 +501,6 @@ func start_move():
 			board.cursor=board.snap_point(raw)
 			board.preview_object(raw)
 	notice("Move object · Click to place or right-click to cancel.")
-
-func preview_groups():
-	access_preview.visible=tab=="Region"
-	access_key.visible=access_preview.visible and access_preview.text.strip_edges()!=""
-	board.access_preview=Array(access_preview.text.split(",",false)) if access_key.visible else []
-	board.queue_redraw()
 
 func set_tool(value: String):
 	board.cancel()
@@ -595,7 +581,7 @@ func update_palette(returning:=false):
 	browser.mounts.visible=not browser.wall_only
 	if browser.visible and not returning:browser.populate()
 	resize_browser()
-	property_heading.visible=tab not in ["Object library","Ceilings","World"]
+	property_heading.visible=tab not in ["Object library","Ceilings","World","Overlays"]
 	property_box.visible=property_heading.visible
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
 		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
@@ -610,8 +596,8 @@ func update_palette(returning:=false):
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
 	board.edges.panel.visible=tab=="World"
-	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World"]
-	preview_groups()
+	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays"]
+	board.overlays.panel.visible=tab=="Overlays"
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if surfaces.visible:
@@ -683,7 +669,8 @@ func start_doc(doc: Dictionary, new_path: String):
 func changed():
 	board.edges.accommodate(board)
 	Plan.normalize_positions(board.doc)
-	edit_view.invalidate()
+	if tab=="Overlays":edit_view.queue_redraw()
+	else:edit_view.invalidate()
 	var current := JSON.stringify(board.doc)
 	if current!=last:
 		previous.append(last)
@@ -728,6 +715,9 @@ func refresh():
 	for c in property_box.get_children():
 		property_box.remove_child(c)
 		c.queue_free()
+	if tab=="Overlays":
+		board.overlays.refresh(self)
+		return
 	if tab=="World":
 		board.edges.refresh(self)
 		return
@@ -767,16 +757,6 @@ func refresh():
 		label(property_box,"Area   %.2f m²"%Plan.area(pts))
 	if f.kind=="Pool":pool_controls(f)
 	if f.kind=="Region":
-		label(property_box,"NPC groups · comma separated",13)
-		for key in Plan.REGION_FIELDS:
-			label(property_box,Plan.REGION_FIELDS[key],12)
-			var field:=LineEdit.new()
-			field.text=f.get(key,"")
-			field.placeholder_text="staff, guest/greaser, @brian"
-			field.tooltip_text="Matches roles, their subtypes, extra groups and named individuals. Use * for everyone."
-			property_box.add_child(field)
-			field.focus_exited.connect(commit_field.bind(f,key,field))
-			field.text_submitted.connect(func(_text):board.grab_focus())
 		var picker:=ColorPickerButton.new()
 		picker.color=Color(f.get("colour",Plan.REGION_PALETTE[0]))
 		picker.edit_alpha=false

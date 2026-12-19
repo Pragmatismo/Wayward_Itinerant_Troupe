@@ -243,3 +243,34 @@ func cutaway(from,to,enabled):
 		hidden.append(mesh)
 		exclude.append(hit.rid)
 		ray.exclude=exclude
+
+# One optional unlit mesh, built only when the sandbox inspector requests it.
+var overlay_key=""
+var overlay_view
+func show_overlay(key):
+	overlay_key=key
+	if overlay_view:
+		overlay_view.queue_free()
+		overlay_view=null
+	var layer=plan.get("overlays",{}).get(key,{})
+	if not layer.get("floor_tiles",{}):return
+	var mesh=SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cell in layer.floor_tiles:
+		var base=Vector2(Plan.cell_at(cell))
+		for part in layer.get("floor_parts",{}).get(cell,[{"id":layer.floor_tiles[cell]}]):
+			if part.id=="":continue
+			var polygon=Plan.points(part) if part.has("points") else PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
+			mesh.set_color(Plan.layer_colour(int(part.id)))
+			for i in range(2,polygon.size()):
+				for j in [0,i-1,i]:mesh.add_vertex(ground(base+polygon[j])+Vector3.UP*.05)
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	overlay_view=MeshInstance3D.new()
+	overlay_view.mesh=mesh.commit()
+	overlay_view.material_override=mat
+	overlay_view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(overlay_view)

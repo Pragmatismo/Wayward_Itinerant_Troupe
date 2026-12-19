@@ -60,18 +60,18 @@ static func anchor(o,data,s,role):
 
 # A dining chair may be tucked against a counter. Try its other side
 # before marking the seat unreachable. Never extend ordinary walk range.
-static func seat_path(routes,start,item,data,point,zone=null):
+static func seat_path(routes,start,item,data,point,avoidance=0.):
 	var role=data.roles[0]
 	var tr=anchor(item,data,point,role)
 	var goal=Vector2(tr.origin.x,tr.origin.z)
-	var path=routes.route(start,goal,.85,zone)
+	var path=routes.route(start,goal,.85,avoidance)
 	if path:return path
 	var seat=Graph.beat(data,"nodes","seated",item.f.variant)
 	var root=seat.roles.get(role,{}).get("root",[])
 	if not root or root[0].size()!=7:return path
 	root=root[0]
 	var center=tr*Vector3(root[4],0,root[6])
-	return routes.route(start,Vector2(center.x,center.z),.9,zone)
+	return routes.route(start,Vector2(center.x,center.z),.9,avoidance)
 
 func setup(runtime,item,data,point,cast,approach):
 	game=runtime
@@ -103,9 +103,6 @@ func setup(runtime,item,data,point,cast,approach):
 		var tr=anchor(obj,doc,slot,role)
 		var goal=Vector2(tr.origin.x,tr.origin.z)
 		if doc.get("grounded",false):tr.origin.y=game.world.ground(goal).y
-		if automatic and pawn.district() and not pawn.district().allows(goal):
-			finish()
-			return false
 		if requested and pawn==leader:
 			pawn.halt()
 		elif approach:

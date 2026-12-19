@@ -89,7 +89,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					ground=at
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
-	if not surfaces:return target
+	if not surfaces or board.tool=="Overlays":return target
 	if board.tool=="Ceilings":
 		var hit:Vector3=start+dir*((board.ceilings.height-start.y)/dir.y)
 		return Vector2(hit.x,hit.z)
@@ -298,6 +298,7 @@ func _draw():
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
 	if board.tool=="World":board.edges.overlay(board,self,project)
+	if board.tool=="Overlays":board.overlays.paint_preview(board,self,project)
 	if board.tool=="Ceilings":board.ceilings.paint_preview(board,self,project)
 	if board.tool=="Landscaping":board.land.overlay(board,self,project)
 	if not board.draft.is_empty():

@@ -894,25 +894,22 @@ func role_checks():
 	var b=g.behaviour
 	g.clock_rate=0
 	g.avoidance=false
-	# Isolate a corridor so the access test is independent of furniture edits.
+	# A painted staff shortcut costs more but never disconnects a corridor.
 	var routes=g.world.routes.get_script().new()
 	var doc=g.World.Plan.blank()
 	for i in 5:doc.floor_tiles[str(i)+",0"]="grass"
-	var f=g.World.Plan.feature("Region",PackedVector2Array([Vector2(2,0),Vector2(3,0),Vector2(3,1),Vector2(2,1)]))
-	f.access="staff, @brian"
-	f.transit="guest/greaser"
-	f.preferred="staff/bartender"
-	doc.features.append(f)
+	doc.overlays={"Staff":{"floor_tiles":{"2,0":"3"}}}
 	routes.build(doc,[])
-	var blocked=b.Districts.new()
-	blocked.build({"plan":doc},["guest"],{})
-	var transit=b.Districts.new()
-	transit.build({"plan":doc},["guest/greaser"],{})
 	var a=Vector2(.5,.5)
 	var z=Vector2(4.5,.5)
-	expect(not routes.route(a,z,.3,blocked),"private region blocks transit")
-	expect(routes.route(a,z,.3,transit) and not routes.route(a,Vector2(2.5,.5),.3,transit),"transit cannot stop")
-	expect(routes.route(a,z,.3),"ordinary routes restored")
+	expect(routes.route(a,z,.3,1.).size()>0,"Only route remains usable")
+	for i in 5:doc.floor_tiles[str(i)+",1"]="grass"
+	routes=g.world.routes.get_script().new()
+	routes.build(doc,[])
+	var path=routes.route(a,z,.3,1.)
+	expect(path and Array(path).any(func(q):return q.y>1.),"Guest takes public detour")
+	var direct=routes.route(a,z,.3,0.)
+	expect(direct and Array(direct).all(func(q):return q.y<1.) and routes.grid.get_point_weight_scale(Vector2i(12,2))==1.,"Ordinary route restored")
 	var spec=b.profile("guest/greaser")
 	expect(spec.style=="greaser" and spec.meals and spec.clothes=="relaxing","role inheritance")
 	for key in g.outfits.book.presets:expect(g.outfits.named(key),key+" resolves")
@@ -921,6 +918,30 @@ func role_checks():
 		get_tree().quit(1)
 		return
 	var m=p.mind
+	var saved=g.world.plan.get("overlays")
+	var old_rules=m.rules
+	var at=g.player.here
+	var cell=g.World.Plan.cell_key(Vector2i(at.floor()))
+	var paints={"Crowd":{"floor_tiles":{cell:"3"}}}
+	g.world.plan.overlays=paints
+	var bonus=b.influence(p,at)
+	paints.Crowd.floor_tiles[cell]="-3"
+	expect(bonus>0 and is_equal_approx(b.influence(p,at),-bonus),"Signed crowd influence")
+	g.world.show_overlay("Crowd")
+	expect(g.world.overlay_view.mesh.get_surface_count()==1,"Sandbox overlay")
+	g.world.show_overlay("")
+	paints.erase("Crowd")
+	paints.Staff={"floor_tiles":{cell:"3"}}
+	m.rules=100.
+	expect(b.influence(p,at)==-16.,"Rule following")
+	m.rules=0.
+	expect(b.influence(p,at)==0.,"Nonconformist")
+	paints.Pleasant={"floor_tiles":{cell:"2"}}
+	paints.Fun={"floor_tiles":{cell:"1"}}
+	expect(b.influence(p,at,"seat")>2. and b.influence(p,at,"need")==0.,"Activity preferences")
+	m.rules=old_rules
+	if saved==null:g.world.plan.erase("overlays")
+	else:g.world.plan.overlays=saved
 	g.ui.show_page("roles")
 	await get_tree().process_frame
 	await get_tree().process_frame

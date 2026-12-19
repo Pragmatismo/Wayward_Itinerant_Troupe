@@ -16,7 +16,7 @@ func cancel():
 	placing=false
 
 func content(doc:Dictionary)->Rect2:
-	if doc.features.is_empty() and doc.floor_tiles.is_empty() and not doc.get("heights",{}) and not doc.get("natural_water",{}) and not doc.get("ceilings",{}):return Rect2()
+	if not doc.get("overlays",{}) and doc.features.is_empty() and doc.floor_tiles.is_empty() and not doc.get("heights",{}) and not doc.get("natural_water",{}) and not doc.get("ceilings",{}):return Rect2()
 	var r:=Plan.content_bounds(doc)
 	return Rect2(r.position.floor(),(r.end.ceil()-r.position.floor()).max(Vector2.ONE))
 

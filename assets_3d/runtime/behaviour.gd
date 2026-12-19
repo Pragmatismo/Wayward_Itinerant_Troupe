@@ -17,6 +17,55 @@ var fun={}
 var compatible={}
 var preferred={}
 var undress={}
+var painted={}
+var nearby={}
+var census_until=-1.
+var regions=[]
+const Plan=preload("res://plan.gd")
+
+func place(at):
+	var sites=Plan.regions_at(regions,at)
+	return sites[0].name if sites else ""
+
+func levels(at):
+	var doc=g.world.plan
+	return Vector4i(Plan.level(doc,"Staff",at),Plan.level(doc,"Pleasant",at),
+		Plan.level(doc,"Fun",at),Plan.level(doc,"Crowd",at))
+
+# Refresh only when a painted Crowd location is evaluated. Count other
+# occupants within four metres, saturating at six to bound the feedback.
+func crowd(p,at):
+	if elapsed>=census_until:
+		nearby.clear()
+		for actor in g.local_cast():
+			var cell=Vector2i((actor.here/4.).floor())
+			if not nearby.has(cell):nearby[cell]=[]
+			nearby[cell].append(actor)
+		census_until=elapsed+.5
+	var total=0
+	var center=Vector2i((at/4.).floor())
+	for x in range(-1,2):
+		for y in range(-1,2):
+			for other in nearby.get(center+Vector2i(x,y),[]):
+				if is_instance_valid(other) and other!=p and at.distance_squared_to(other.here)<16.:
+					total+=1
+					if total==6:return 1.
+	return total/6.
+
+func influence(p,at,reason="fun",o={}):
+	if not g.world.plan.get("overlays",{}):return 0.
+	var v=painted[o.f.id] if o and painted.has(o.f.id) else levels(at)
+	var m=p.mind
+	var penalty=0. if not m or m.zone.staff else [0.,3.,8.,16.][v.x]*m.rules*.01
+	var beauty=[0.,1.,2.,4.][v.y]
+	var fun_value=[0.,1.,3.,5.][v.z]
+	var social=v.w*1.65*crowd(p,at) if v.w else 0.
+	match reason:
+		"need":return -penalty
+		"seat":return beauty+fun_value*.25+social-penalty
+		"walk":return beauty+fun_value*.65+social-penalty
+	return beauty*.55+fun_value+social-penalty
+
 
 func exposed(at,model=""):
 	if g.world.daylight.sheltered(g.world.ground(at)):return false
@@ -47,8 +96,8 @@ func pool_choice(p,continuing=false,last_pool=null):
 	if not g.lanes:return best
 	for i in mini(8,g.lanes.size()):
 		var lane=g.lanes.pick_random()
-		if p.mind and (not p.mind.zone.allows(lane.deck) or not p.mind.zone.allows(lane.end)):continue
 		var value=randf()+(.7 if last_pool!=null and lane.pool!=last_pool else 0.)
+		value+=influence(p,lane.deck)*.12
 		if g.weather and lane.get("open_air",true):value-=g.weather
 		if value>score:
 			score=value
@@ -105,11 +154,18 @@ func zone(spec):
 		var district=Districts.new()
 		district.build(g.world,spec.groups,spec)
 		for o in g.active_objects:
-			if district.allows(o.at) and district.likes(o.at):district.local_items.append(o.f.id)
+			if district.likes(o.at):district.local_items.append(o.f.id)
 		zones[key]=district
 	return zones[key]
 
 func floor_changed():
+	painted.clear()
+	nearby.clear()
+	census_until=-1.
+	regions=g.world.plan.features.filter(func(f):return f.kind=="Region")
+	if g.world.plan.get("overlays",{}):
+		for o in g.active_objects:
+			if not g.orders.rules.has(o.f.model):painted[o.f.id]=levels(o.at)
 	zones.clear()
 	queue.clear()
 	outside.clear()
@@ -148,14 +204,16 @@ func spawn(role,id="",outfit=""):
 				return null
 	var spec=profile(role,id)
 	var district=zone(spec)
+	var rules=clampf(spec.get("rules",randf_range(40.,100.)),0.,100.)
 	var at=null
 	for i in 80:
 		var q=district.sample(tiles,i<60)
-		if not tiles and not district.preferred and not district.anchors and g.world.world_box.has_area():
+		if not tiles and not district.anchors and g.world.world_box.has_area():
 			q=g.world.world_box.position+g.world.world_box.size*Vector2(randf(),randf())
 		var site=g.world.routes.safe(q)
-		if site.distance_to(q)>2. or not district.allows(site):continue
-		if i<60 and (district.preferred or district.anchors) and not district.likes(site):continue
+		if site.distance_to(q)>2.:continue
+		if i<60 and not district.staff and Plan.level(g.world.plan,"Staff",site) and randf()<rules*.01:continue
+		if i<60 and district.anchors and not district.likes(site):continue
 		if not g.available_ground(site):continue
 		if g.avoidance and not g.spacing.vacant(g,site,[]):continue
 		at=site
@@ -175,10 +233,10 @@ func spawn(role,id="",outfit=""):
 	if g.people.any(func(a):return a.identity.name==name):name+=" "+str(g.people.size()+1)
 	var p=g.spawn_actor({"role_spawn":true,"name":name,"model":body.model,"appearance":body,"style":spec.get("style","default")},at)
 	if not p:return null
-	assign(p,role,outfit,id)
+	assign(p,role,outfit,id,rules)
 	return p
 
-func assign(p,role,outfit="",id=""):
+func assign(p,role,outfit="",id="",rules=null):
 	var spec=profile(role,id)
 	var district=zone(spec)
 	p.styles=[spec.get("style","default")]
@@ -186,7 +244,8 @@ func assign(p,role,outfit="",id=""):
 	p.role=spec.label
 	p.label.text=p.identity.name+" · "+p.role
 	p.direct("Explore")
-	p.mind={"id":id,"spec":spec,"zone":district,"energy":spec.get("energy",randf_range(.25,.9)),
+	if rules==null:rules=clampf(spec.get("rules",p.mind.get("rules",randf_range(40.,100.))),0.,100.)
+	p.mind={"rules":rules,"id":id,"spec":spec,"zone":district,"energy":spec.get("energy",randf_range(.25,.9)),
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
 		"visit":{},"day":-1,"events":[],"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
 	if not outfit and spec.get("outfits",[]):outfit=spec.outfits.pick_random()
@@ -314,13 +373,13 @@ func plan_fun(p):
 			return {"kind":"swim","label":"Swim","at":lane.deck,"lane":lane,"beach":true}
 	var remain=continuing and randf()<.76/(1.+g.weather)
 	var outdoors=exposed(origin)
-	if holiday and not remain and roll<.14 and m.zone.allows(origin) and (not outdoors or randf()<1./(1.+g.weather*2.)):
+	if holiday and not remain and roll<clampf(.14+influence(p,origin)*.012,.01,.3) and (not outdoors or randf()<1./(1.+g.weather*2.)):
 		var id=g.Graph.ACTIVITIES.keys().pick_random()
 		if id!="activity_sunbathe" or (outdoors and sunshine()):
 			return {"kind":"activity","label":g.Graph.ACTIVITIES[id],"at":origin,"id":id,"beach":preferred.has(id)}
 	var best={}
 	var score=-INF
-	var prefer=(m.zone.preferred or m.zone.anchors) and randf()<.83
+	var prefer=m.zone.anchors and randf()<.83
 	var wander=(not remain and roll>(.95 if holiday else .82)) or (prefer and not m.zone.local_items)
 	for i in 18:
 		var o={}
@@ -337,7 +396,7 @@ func plan_fun(p):
 				if g.orders.provider(p,rule) or rule.need!="thirst" or g.orders.busy(o):continue
 				if g.orders.mode(o)=="staffed" and not g.people.any(func(a):return g.orders.working(a,rule)):continue
 			at=o.at
-		if not m.zone.allows(at) or (not o and not g.available_ground(at)):continue
+		if not o and not g.available_ground(at):continue
 		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)
 		if o:
 			value+=appeal(o)
@@ -345,6 +404,11 @@ func plan_fun(p):
 			if g.orders.busy(o):value-=8.
 			if o.f.id==m.get("last_item"):value-=7.
 		elif g.weather and exposed(at):value-=1.6*g.weather
+		var reason="walk"
+		if o:
+			reason="seat" if o.f.model.contains("bench") or o.f.model.contains("chair") or o.f.model.contains("sofa") or o.f.model.begins_with("sun_lounger") else "fun"
+		var site=g.orders.customer_site(o) if o else at
+		value+=influence(p,site,reason,o)
 		if m.zone.likes(at):value+=12.
 		if o and o.f.model in m.spec.get("favourites",[]):value+=5.
 		if o and data.exercise.has(o.f.model):value+=(m.energy-.5)*7.
@@ -371,13 +435,16 @@ func candidates(p,need):
 	var m=p.mind
 	var targets=[]
 	for o in services[need]:
-		if m.avoid.get(o.f.id,0.)>elapsed or not g.orders.customer_access(m.zone,o):continue
+		if m.avoid.get(o.f.id,0.)>elapsed:continue
 		if g.orders.busy(o):continue
 		if g.orders.mode(o)=="staffed" and g.orders.provider(p,g.orders.rules[o.f.model]):continue
 		if need=="toilet" and g.people.any(func(a):return a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
-		var cost=p.here.distance_to(o.at)
+		var site=g.orders.customer_site(o)
+		var cost=p.here.distance_to(site)
+		var preference=influence(p,site,"seat" if need=="eat" else "need",o)
+		cost=maxf(0.,cost-preference)
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
 		if g.orders.rules.has(o.f.model) and g.orders.mode(o)!="self":
 			var rule=g.orders.rules[o.f.model]
@@ -394,7 +461,7 @@ func service(p,need,targets):
 		if need=="toilet":
 			var front=o.node.transform*Vector3(0,0,.68)
 			var at=Vector2(front.x,front.z)
-			if m.zone.allows(at) and p.go(at,.55,true):
+			if p.go(at,.55,true):
 				m.visit={"id":o.f.id,"at":p.path[-1],"left":4.,"timeout":90.,"need":need}
 				return true
 		elif g.orders.rules.has(o.f.model):
@@ -497,7 +564,6 @@ func decide(p):
 				m.avoid[step.id]=elapsed+12.
 				m.why="Busy or unreachable · "+step.label
 		"activity":
-			if not m.zone.allows(p.here):return
 			if step.id=="activity_sunbathe" and (not sunshine() or not exposed(p.here)):return
 			var doc=g.clip(p.styles,"object",step.id)
 			if doc:
@@ -525,9 +591,11 @@ func sit_for_drink(p):
 	var options=[]
 	for o in g.active_objects:
 		if o.f.model not in ["bar_chair","bar_stool","bar_table"]:continue
-		if p.here.distance_to(o.at)<9. and p.mind.zone.allows(o.at):options.append(o)
-	options.sort_custom(func(a,b):return p.here.distance_to(a.at)<p.here.distance_to(b.at))
-	for seat in options.slice(0,5):
+		if p.here.distance_to(o.at)<9.:
+			options.append([p.here.distance_to(o.at)-influence(p,o.at,"seat",o)+randf()*5.,o])
+	options.sort_custom(func(a,b):return a[0]<b[0])
+	for entry in options.slice(0,5):
+		var seat=entry[1]
 		if g.interact(p,seat,"",true):
 			p.job.scripted=true
 			p.job.sequence=["sit","drink","stand"]
