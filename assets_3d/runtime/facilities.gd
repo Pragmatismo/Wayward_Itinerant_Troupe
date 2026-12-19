@@ -15,10 +15,11 @@ func clearance(q):
 		if absf(local.x)<d.width*.5+.26 and absf(local.z)<.88:return 3
 	return level
 
-func resting_spot(p,origin):
+func resting_spot(p,origin,keep_away=null):
 	for ring in [.8,1.4,2.,3.,4.]:
 		for i in 12:
 			var q=origin+Vector2.RIGHT.rotated(i*TAU/12)*ring
+			if keep_away!=null and q.distance_to(keep_away)<.85:continue
 			if not g.spacing.walkable(g.world.routes,q) or not g.available_ground(q) or clearance(q)>=2:continue
 			if not g.spacing.vacant(g,q,[p]):continue
 			if g.spacing.clear_line(g.world.routes,p.here,q) and p.go(q,.2,true):return true

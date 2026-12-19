@@ -779,11 +779,13 @@ func traffic():
 		if v.has("id"):
 			reserved+=1
 			reason=a.mind.why
-		if v.get("phase")=="queue":
+		if a.order.get("phase")=="Queued":
+			v=a.order
+		if v.get("phase") in ["queue","Queued"]:
 			waiting+=1
 			var age=g.behaviour.elapsed-v.since
 			longest=maxf(longest,age)
-			reason="Queued %ds"%age
+			reason="Queued %ds · "%age+(v.counter.f.name if v.has("counter") else v.need)
 		if a.stuck>=2:
 			blocked+=1
 			reason="Blocked %ds · "%a.stuck+a.mind.get("why","Walking")

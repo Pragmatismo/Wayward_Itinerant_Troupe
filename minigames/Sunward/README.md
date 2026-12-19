@@ -24,6 +24,8 @@ An animated handoff that has already started can finish after the deadline. Staf
 * **As a worker**, take control of Brian, a bartender or a waiter. Press **E** and select **Serve** when a request arrives, or use the service panel. Your character walks over and performs the serving action. **Prepare directly** in the E menu uses the original animation for your own inventory.
 * **To experiment**, change the counter rules in `behaviour.json`. Each rule specifies the worker group, customer side, item, prop, need and default mode. The actions come from the services list. A bain-marie must be in Breakfast or Dinner state. Staff favour short movements between serving points and can still take breaks for their own needs.
 
+NPCs walking to a food or drink station leave it available until the final approach. Guests who arrive to find it busy can switch once to a nearby free station of the same type serving the same need. Otherwise they wait in arrival order, stepping back from the serving position. **F2 → Traffic diagnostics** shows queued guests. Run `godot --headless --fixed-fps 60 -- --check --buffet` for the single-table and alternate-table checks.
+
 Run `godot --headless --fixed-fps 60 -- --check --service` for both roles, fallback, cancellation and travel. Use `--service-demo` in place of `--service` for the two sandbox demonstrations with normal spawns.
 
 ## Try a mixed crowd

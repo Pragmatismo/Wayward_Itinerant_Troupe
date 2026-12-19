@@ -600,6 +600,9 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--buffet" in OS.get_cmdline_user_args():
+		await buffet_checks()
+		return
 	if "--queues" in OS.get_cmdline_user_args():
 		await queue_checks()
 		return
@@ -960,7 +963,7 @@ func role_checks():
 	b.flag(p,"hunger")
 	m.needs.hunger-=60
 	b.decide(p)
-	if expect(p.job!=null,"food route"):
+	if expect(await wait_until(func():return p.job!=null,250),"food route"):
 		p.job.finish()
 		expect(m.needs.has("hunger") and not m.meal,"cancel preserves hunger")
 	p.cooldown=0.
@@ -1108,9 +1111,9 @@ func service_checks():
 	p.direct("Stay")
 	g.ui.show_page("service")
 	g.ui.demo_order("bar_counter")
-	expect(board.tickets,"test order")
+	expect(await wait_until(func():return not board.tickets.is_empty(),250),"test order")
 	g.travel("basement")
-	expect(not board.tickets and g.people.all(func(a):return not a.order),"travel releases orders")
+	expect(not board.tickets and not board.incoming and g.people.all(func(a):return not a.order),"travel releases orders")
 	print("Service failures ",failed)
 	get_tree().quit(int(failed>0))
 
@@ -1359,4 +1362,59 @@ func queue_checks():
 	g.possess(guest)
 	expect(not guest.mind.visit and not guest.moving(),"takeover releases fixture")
 	print("Queue test failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func buffet_checks():
+	seed(331)
+	g.clock_rate=0
+	var b=g.behaviour
+	var board=g.orders
+	var table=find("buffet_table")
+	var food=b.services.hunger
+	var far=b.spawn("guest")
+	var near=b.spawn("guest")
+	var next=b.spawn("guest")
+	for a in [far,near,next]:
+		a.mind.needs.clear()
+		b.flag(a,"hunger")
+		a.cooldown=100.
+	g.jump_to(Vector2(0,5),far)
+	g.jump_to(Vector2(5.75,14.6),near)
+	g.jump_to(Vector2(6.4,14.5),next)
+	if expect(board.approach(near,table,"hunger") and near.job,"final approach starts"):
+		near.job.elapsed=8.1
+		near.job.tick(.01)
+		expect(not near.job and not board.busy(table),"stalled final approach releases table")
+		near.mind.avoid.clear()
+		near.cooldown=100.
+	expect(board.approach(far,table,"hunger") and far.moving() and not board.busy(table),"distant guest holds no slot")
+	expect(board.approach(near,table,"hunger") and near.job and board.busy(table),"nearby guest serves first")
+	b.services.hunger=[table]
+	expect(board.approach(next,table,"hunger"),"queue admitted")
+	expect(await wait_until(func():return next.order.get("phase")=="Queued",50),"waiting behind current customer")
+	g.ui.show_page("traffic")
+	await get_tree().process_frame
+	g.ui.close()
+	expect(await wait_until(func():return next.job and next.job.obj.f.id==table.f.id,300),"next guest claims released table")
+	expect(near.mind.meal and not far.mind.meal,"arrival order")
+	expect(await wait_until(func():return next.mind.meal and far.mind.meal,600),"queue drained")
+	expect(not board.incoming,"no orphaned queue entries")
+	b.services.hunger=food
+	for a in [far,near,next]:
+		if a.job:a.job.finish()
+		if a.order:board.cancel(a.order)
+		a.cooldown=100.
+		a.mind.meal=""
+		a.mind.avoid.clear()
+	var hot=find("bain_marie")
+	g.jump_to(Vector2(10.7,12.35),near)
+	g.jump_to(Vector2(10.7,13),next)
+	expect(board.request(near,hot) and near.job,"first hot table in use")
+	expect(board.request(next,hot),"another customer arrives")
+	expect(await wait_until(func():return next.job and next.job.obj.f.model=="bain_marie" and next.job.obj.f.id!=hot.f.id,180),"redirect to second hot table")
+	g.jump_to(Vector2(0,5),far)
+	expect(board.request(far,find("bar_counter")) and not board.tickets,"staffed counter free during walk")
+	g.travel("basement")
+	expect(not board.incoming and not far.order,"travel clears incoming customers")
+	print("Buffet failures ",failed)
 	get_tree().quit(int(failed>0))

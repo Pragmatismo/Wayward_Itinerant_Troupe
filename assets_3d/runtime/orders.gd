@@ -1,5 +1,5 @@
 extends RefCounted
-## One customer per counter section. A request reserves the section, then
+## One customer per counter section. Arrival reserves the section, then
 ## reserves a worker only when a route to the preparation side is available.
 var g
 var rules={}
@@ -16,6 +16,7 @@ func setup(game):
 	for rule in rules.values():staffed_roles[rule.workers]=true
 
 func reset():
+	for t in incoming.values():cancel(t)
 	for t in tickets.values():cancel(t)
 	next_dispatch=0.
 
@@ -48,6 +49,13 @@ func customer_site(o):
 	return Vector2(q.x,q.z)
 
 func request(p,o):
+	if p!=g.player and p.orders=="Explore":
+		var need=rules[o.f.model].need
+		if not g.behaviour.sequence_for(p,o,need):return false
+		return approach(p,o,need)
+	return start_counter(p,o)
+
+func start_counter(p,o,local_only=false):
 	var rule=rules[o.f.model]
 	if busy(o) or not g.available_for_activity(p) or not g.behaviour.sequence_for(p,o,rule.need):
 		if p==g.player:g.note("This counter is busy or unavailable")
@@ -60,15 +68,18 @@ func request(p,o):
 		var q=o.node.transform*Vector3(0,0,z*rule.side)
 		var at=Vector2(q.x,q.z)
 		if g.avoidance and not g.spacing.vacant(g,at,[p]):continue
-		if p.go(at,.32,true):
+		if p.go(at,.32,true) and (not local_only or p.path.size()<=FINAL_STEPS+4):
 			goal=p.path[-1]
 			break
 	if goal==null:
+		if local_only:
+			p.halt()
+			return false
 		if mode(o)=="optional":return self_serve(p,o)
 		if p==g.player:g.note("No clear route to the customer side")
 		return false
 	var t={"buyer":p,"counter":o,"rule":rule,"goal":goal,"phase":"Approaching",
-		"left":90.,"retry":0.,"server":null}
+		"left":8. if local_only else 90.,"retry":0.,"server":null}
 	p.order=t
 	tickets[o.f.id]=t
 	record(p,"Ordering "+rule.item)
@@ -130,6 +141,15 @@ func release(t):
 	g.changed()
 
 func cancel(t,timeout=false):
+	if is_same(incoming.get(t.buyer),t):
+		var actor=t.buyer
+		incoming.erase(actor)
+		actor.order={}
+		if not actor.job and not actor.swim.phase:actor.halt()
+		if actor.mind:
+			actor.mind.avoid[t.counter.f.id]=g.behaviour.elapsed+12.
+			actor.mind.why="Trying another service"
+		return
 	if not is_same(tickets.get(t.counter.f.id),t):return
 	var p=t.buyer
 	release(t)
@@ -173,6 +193,7 @@ func complete(s):
 	record(buyer,"Received "+rule.item+(help if buyer==g.player else ""))
 
 func tick(dt):
+	if incoming:tick_incoming(dt)
 	if not tickets:return
 	next_dispatch-=dt
 	var scan=next_dispatch<=0
@@ -207,7 +228,7 @@ func tick(dt):
 func set_mode(model,value):
 	if value:override_modes[model]=value
 	else:override_modes.erase(model)
-	for t in tickets.values():
+	for t in tickets.values()+incoming.values():
 		if t.counter.f.model==model:cancel(t)
 	revision+=1
 	g.changed()
@@ -246,3 +267,127 @@ func on_duty(p):
 				p.cooldown=randf_range(4.,9.)
 				return true
 	return false
+
+# Travellers own a destination, never an interaction slot. Stop short of the
+# serving pose so even personal-space checks leave it available to others.
+const FINAL_STEPS=5
+const LOCAL_STEPS=30
+var incoming={}
+var arrival=0
+
+func route_to(p,o):
+	if rules.has(o.f.model) and wants_staff(p,o):
+		for z in [.88,1.36,1.7]:
+			var q=o.node.transform*Vector3(0,0,z*rules[o.f.model].side)
+			var path=g.world.routes.route(p.here,Vector2(q.x,q.z),.32,p.staff_avoidance())
+			if path:return path
+		if mode(o)=="staffed":return []
+	var doc=g.graph_for(p,o)
+	if not doc:return []
+	var a=g.Session.anchor(o,doc,doc.slots.keys()[0],doc.roles[0]).origin
+	return g.world.routes.route(p.here,Vector2(a.x,a.z),.85,p.staff_avoidance())
+
+func approach(p,o,need=""):
+	if not g.available_for_activity(p):return false
+	var path=route_to(p,o)
+	if not path:return false
+	var t={"buyer":p,"counter":o,"need":need,"phase":"Walking to","left":maxf(90.,path.size()*.4),
+		"rule":rules.get(o.f.model,{"item":o.f.name}),"retry":0.,"turn":0,"diverted":false}
+	incoming[p]=t
+	p.order=t
+	walk(t,path)
+	if not p.moving():arrive(t)
+	return true
+
+func walk(t,path):
+	var p=t.buyer
+	p.halt()
+	t.goal=path[-1]
+	path.resize(maxi(0,path.size()-FINAL_STEPS))
+	p.path=path
+	if p.mind:p.mind.why="Walking to "+t.counter.f.name
+
+func alternative(t):
+	var p=t.buyer
+	var choices=[]
+	var need=t.need
+	if not need:
+		for key in g.behaviour.data.services[t.counter.f.model]:
+			if g.behaviour.sequence_for(p,t.counter,key):
+				need=key
+				break
+	for o in g.behaviour.services.get(need,[]):
+		if o.f.model!=t.counter.f.model or o.f.id==t.counter.f.id or busy(o):continue
+		if p.here.distance_to(o.at)>7. or (p.mind and p.mind.avoid.get(o.f.id,0.)>g.behaviour.elapsed):continue
+		if not g.behaviour.sequence_for(p,o,need):continue
+		if incoming.values().any(func(a):return a.turn and a.counter.f.id==o.f.id):continue
+		var path=route_to(p,o)
+		if path and path.size()<=LOCAL_STEPS:choices.append([path,o])
+	if not choices:return false
+	choices.sort_custom(func(a,b):return a[0].size()<b[0].size())
+	t.counter=choices[0][1]
+	t.diverted=true
+	t.phase="Walking to"
+	t.turn=0
+	walk(t,choices[0][0])
+	return true
+
+func arrive(t):
+	var p=t.buyer
+	var o=t.counter
+	if not t.turn:
+		if p.here.distance_to(t.goal)>1.65:
+			cancel(t)
+			return
+		arrival+=1
+		t.turn=arrival
+		if not t.has("since"):
+			t.since=g.behaviour.elapsed
+			t.left=30.
+	var ahead=incoming.values().any(func(a):return a.turn and a.turn<t.turn and a.counter.f.id==o.f.id)
+	if not ahead and not busy(o):
+		# Recheck the short final route in case of a detour or a staff change.
+		var path=route_to(p,o)
+		if path and path.size()<=FINAL_STEPS+4:
+			p.order={}
+			var accepted=false
+			if rules.has(o.f.model):
+				accepted=start_counter(p,o,true)
+			else:
+				var steps=g.behaviour.sequence_for(p,o,t.need) if t.need else []
+				if (not t.need or steps) and g.interact(p,o,"",true):
+					if steps:
+						p.job.scripted=true
+						p.job.sequence=steps
+					accepted=true
+			if accepted:
+				incoming.erase(p)
+				if p.job:p.job.approach_limit=8.
+				if p.mind and not p.order:p.mind.why="Using "+o.f.name
+				return
+			p.order=t
+		elif path and path.size()<=LOCAL_STEPS:
+			t.turn=0
+			t.phase="Walking to"
+			walk(t,path)
+			return
+		else:
+			cancel(t)
+			return
+	if not t.diverted and alternative(t):return
+	if t.phase!="Queued":
+		t.phase="Queued"
+		if p.mind:p.mind.why="Queued for "+o.f.name
+		if p.here.distance_to(t.goal)<.82 or g.behaviour.facilities.clearance(p.here)>=2 or not g.spacing.vacant(g,p.here,[p]):
+			g.behaviour.facilities.resting_spot(p,p.here,t.goal)
+	t.retry=.4
+
+func tick_incoming(dt):
+	for t in incoming.values():
+		var p=t.buyer
+		t.left-=dt
+		t.retry-=dt
+		if t.left<=0 or p.floor_id!=g.map_id or p.orders!="Explore" or p==g.player or p.job or p.action or p.swim.phase:
+			cancel(t)
+		elif not p.moving() and t.retry<=0:arrive(t)
+

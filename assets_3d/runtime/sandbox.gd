@@ -288,6 +288,7 @@ func possess(p):
 		old.body.body_mesh.show()
 		if not old.job and not old.order:old.halt()
 	player=p
+	if orders.incoming.has(p):orders.cancel(p.order)
 	if p.mind and p.mind.visit:behaviour.cancel(p)
 	# The first-person camera samples the head even if the clock is paused.
 	player.present()
@@ -861,7 +862,11 @@ func explore(p):
 				score=value
 				best=candidate
 		if not behaviour.compatible.has(best.f.model):behaviour.change_back(p)
-		if interact(p,best,"",true):return
+		if behaviour.data.get("services",{}).has(best.f.model):
+			if orders.rules.has(best.f.model):
+				if orders.request(p,best):return
+			elif orders.approach(p,best):return
+		elif interact(p,best,"",true):return
 	behaviour.change_back(p)
 	for i in 4:
 		var at=p.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2,7)
