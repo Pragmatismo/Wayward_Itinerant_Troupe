@@ -18,8 +18,8 @@ func run():
 	w.open()
 	await process_frame
 	await process_frame
-	print("Wardrobe minimum ",w.get_combined_minimum_size()," preview ",w.preview.size," save y ",w.save_button.global_position.y)
-	check(w.get_combined_minimum_size().x<=1280 and w.save_button.global_position.y<753,"Fits studio window")
+	print("Wardrobe minimum ",w.get_combined_minimum_size()," preview ",w.preview.size," save y ",w.panels[0].get_child(-1).global_position.y)
+	check(w.get_combined_minimum_size().x<=1280 and w.panels[0].get_child(-1).global_position.y<753,"Fits studio window")
 	check(w.people.item_count==ui.body.item_count and w.catalogue.size()==19,"Model and item collection")
 	check(w.fittings.pieces.size()==3,"Initial fittings")
 	var seen={}
@@ -67,23 +67,24 @@ func run():
 	check(w.selected=="ears","Earring button")
 	w.equip("studs")
 	var original=w.draft.duplicate()
-	for key in w.sliders:
-		w.sliders[key][0].value=.66
+	var p=w.panels[0]
+	for key in p.controls:
+		p.controls[key][0].value=.66
 		check(is_equal_approx(w.draft[key],.66),"Slider "+key)
-	w.revert_button.pressed.emit()
+	p.restore()
 	check(w.draft==original,"Revert")
-	w.sliders.style[0].value=.73
-	w.swatches.metal.color_changed.emit(Color("bb4269"))
-	check(w.dirty() and w.draft.style==.73 and w.draft.metal=="bb4269","Live edits")
+	p.controls.style[0].value=.73
+	p.buttons.metal.get_parent().get_child(1).color_changed.emit(Color("bb4269"))
+	check(p.dirty and is_equal_approx(w.draft.style,.73) and w.draft.metal=="bb4269","Live edits")
 	w.change_body(0)
-	check(w.dirty() and w.draft.style==.73,"Keep edit across model changes")
+	check(p.dirty and w.draft.style==.73,"Keep edit across model changes")
 	w.guard(w.select_slot.bind("low"))
 	check(w.discard.visible and w.selected=="ears","Unsaved item guard")
 	w.discard.hide()
-	w.save_button.pressed.emit()
-	check(not w.dirty(),"Save item")
-	w.sliders.size[0].value=1.23
-	w.save_item()
+	p.save(false)
+	check(not p.dirty,"Save item")
+	p.controls.size[0].value=1.23
+	p.save(false)
 	w.close()
 	w.open()
 	check(w.draft.style==.73 and w.draft.size==1.23 and w.draft.metal=="bb4269" and w.originals.studs==original,"Reload local item")

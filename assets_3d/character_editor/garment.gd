@@ -37,17 +37,17 @@ func read_catalogue(library):
 			if valid_custom(item,file.get_basename()):items[item.id]=item
 
 func valid_custom(item,id):
-	if not item is Dictionary or item.get("version")!=1 or item.get("id")!=id or not id.begins_with("custom_"):return false
+	if not item is Dictionary or item.get("version")!=1 or item.get("id")!=id or (not id.begins_with("custom_") and not items.has(id)):return false
 	if not item.get("family") is String or not families.has(item.get("family")) or not item.get("name") is String or not item.get("png") is String:return false
 	if item.get("slot")!=families[item.family].slot:return false
 	for key in DEFAULTS:
 		if not preload("res://motion.gd").number(item.get(key)) or item[key]>1 or item[key]<(-1 if key=="style" else 0):return false
 	return true
 
-func save(item,image):
+func save(item,image,overwrite=null):
 	var copy=item.duplicate()
 	copy.erase("design")
-	if not copy.has("png"):copy.id="custom_"+Crypto.new().generate_random_bytes(12).hex_encode()
+	if overwrite==false or (overwrite==null and not copy.has("png")):copy.id="custom_"+Crypto.new().generate_random_bytes(12).hex_encode()
 	copy.version=1
 	copy.png=Marshalls.raw_to_base64(image.save_png_to_buffer())
 	if not valid_custom(copy,copy.id) or copy.name.strip_edges().is_empty():return {}
@@ -105,6 +105,7 @@ func layer(item,tex):
 	var rows=ROWS[item.family]
 	material.set_shader_parameter(key+"_fit",Vector4(rows[0],rows[1]-rows[0],item.condition,item.colour))
 	material.set_shader_parameter(key+"_print",tex)
+	material.set_shader_parameter(key+"_length",item.get("length",1.))
 
 func display(draft={},image=null):
 	if not material:return

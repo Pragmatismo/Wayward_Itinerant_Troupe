@@ -10,6 +10,7 @@ const ICONS={
 const TEAL=Color("79e3c6")
 var wardrobe
 var catalogue=[]
+var folder="user://wardrobe/attached"
 var buttons={}
 var worn={}
 var pieces={}
@@ -42,7 +43,7 @@ func build(parent):
 	grid.columns=2
 	add_child(grid)
 	for key in SLOTS:
-		var b=ui._button(grid,"",pick.bind(key))
+		var b=ui._button(grid,"",func():wardrobe.guard(pick.bind(key)))
 		b.size_flags_horizontal=SIZE_EXPAND_FILL
 		b.custom_minimum_size.y=68
 		b.toggle_mode=true
@@ -55,11 +56,12 @@ func build(parent):
 	var row=ui._row(self)
 	title=ui._label(row,"",TEAL,16)
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
-	remove=ui._button(row,"Remove",clear_slot)
-	choices.custom_minimum_size.y=246
+	remove=ui._button(row,"Remove",func():wardrobe.guard(clear_slot))
+	choices.custom_minimum_size.y=130
 	choices.fixed_icon_size=Vector2i(48,48)
 	choices.add_theme_constant_override("v_separation",8)
-	choices.item_selected.connect(choose)
+	choices.item_selected.connect(func(i):wardrobe.guard(wear.bind(choices.get_item_metadata(i).duplicate())))
+	wardrobe.panels[2].sort_bar(self)
 	add_child(choices)
 	note=ui._label(self,"",ui.MUTED,14)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -94,7 +96,9 @@ func rebuild(key):
 	var preview=wardrobe.preview
 	var node=MeshInstance3D.new()
 	node.name=entry.item.id
-	node.mesh=Builder.new().make(preview,design,entry.item,entry.variant)
+	var builder=Builder.new()
+	node.mesh=builder.make(preview,design,entry.item,entry.variant,true)
+	node.set_meta("pattern",builder.sheet)
 	node.skin=preview.body_mesh.skin
 	node.skeleton=NodePath("..")
 	preview.rig.add_child(node)
@@ -104,7 +108,7 @@ func pick(key):
 	selected=key
 	buttons[key].button_pressed=true
 	choices.clear()
-	for item in catalogue:
+	for item in wardrobe.panels[2].ordered(catalogue):
 		if item.slot!=key:continue
 		for i in item.variants.size():
 			var v=item.variants[i]
@@ -128,11 +132,21 @@ func refresh():
 			b.icon=icon(key,"8094a4","435765")
 	title.text=SLOTS[selected]
 	remove.disabled=not worn.has(selected)
+	if wardrobe.panels[2].w:wardrobe.panels[2].select_piece(worn.get(selected,{}))
 	note.text=worn[selected].item.description if not remove.disabled else "Select a piece to wear it over the base layer."
 	if selected=="head":note.text+="\nHair tucks under hats during fitting."
 
+func sync_selection():
+	choices.deselect_all()
+	for i in choices.item_count:
+		if choices.get_item_metadata(i)==worn.get(selected,{}):choices.select(i)
+
 func choose(row):
-	worn[selected]=choices.get_item_metadata(row)
+	wear(choices.get_item_metadata(row).duplicate())
+
+func wear(entry):
+	worn[selected]=entry
+	sync_selection()
 	rebuild(selected)
 	show_layers(true)
 	refresh()
@@ -150,3 +164,43 @@ func focus():
 
 func distance():
 	return {"head":.79,"body":1.48,"legs":1.1,"feet":.87}[selected]*wardrobe.preview.spec.scale
+
+func load_local():
+	catalogue=JSON.parse_string(FileAccess.get_file_as_string(wardrobe.ui.library+"/clothing/attached.json"))
+	for item in catalogue:
+		var file=folder.path_join(item.id+".json")
+		if FileAccess.file_exists(file):
+			var saved=JSON.parse_string(FileAccess.get_file_as_string(file))
+			if saved is Dictionary and saved.has("variants") and saved.id==item.id:
+				item.merge(saved,true)
+		if worn.has(item.slot) and worn[item.slot].item.id==item.id:worn[item.slot].item=item
+
+func preview_settings(data,image):
+	var entry=worn[selected]
+	var temp=entry.item.duplicate(true)
+	temp.settings={str(entry.variant):data.duplicate(true)}
+	temp.settings[str(entry.variant)].erase("art")
+	var original=entry.item
+	entry.item=temp
+	rebuild(selected)
+	entry.item=original
+	var mat=pieces[selected].mesh.surface_get_material(0)
+	mat.albedo_texture=ImageTexture.create_from_image(image)
+
+func store(data,image,copy):
+	var entry=worn[selected]
+	var item=entry.item.duplicate(true)
+	var i=entry.variant
+	if copy:
+		item.variants.append(item.variants[i].duplicate())
+		i=item.variants.size()-1
+	item.variants[i]=[data.name,data.metal,data.accent,item.variants[i][3]]
+	if not item.has("settings"):item.settings={}
+	data.art=Marshalls.raw_to_base64(image.save_png_to_buffer())
+	item.settings[str(i)]=data
+	if not wardrobe.ui.write_data(ProjectSettings.globalize_path(folder.path_join(item.id+".json")),JSON.stringify(item)):return false
+	entry.item.merge(item,true)
+	entry.variant=i
+	rebuild(selected)
+	pick(selected)
+	return true

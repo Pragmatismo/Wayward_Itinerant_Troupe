@@ -72,7 +72,8 @@ func build(owner_ui):
 	outfit.preview.size_flags_horizontal=SIZE_EXPAND_FILL
 	outfit.read_catalogue()
 	outfit.clothing.open()
-	outfit.outfits.open()
+	outfit.attached.load_local()
+	outfit.outfits.book.read(ui.library,"user://wardrobe")
 	walk=outfit.walk
 	rebuild()
 
@@ -145,8 +146,7 @@ func roll():
 	outfit.people.clear()
 	for i in ui.body.item_count+1:outfit.people.add_item(str(i))
 	outfit.people.select(ui.body.item_count)
-	outfit.outfits.titles.select(outfit.outfits.book.presets.keys().find(look))
-	outfit.outfits.apply_look()
+	outfit.outfits.apply_look(outfit,look)
 	for actor in [left,outfit.preview]:
 		actor.view(0.)
 		actor.distance=4.6

@@ -9,6 +9,9 @@ uniform vec4 upper_fit;
 uniform vec4 lower_fit;
 uniform vec4 foot_fit;
 uniform float shoulder;
+uniform float upper_length=1.;
+uniform float lower_length=1.;
+uniform float foot_length=1.;
 varying vec3 rest;
 void vertex(){
 	rest=vec3(UV2,UV.x);
@@ -35,7 +38,8 @@ vec2 pattern_point(vec3 p){
 	}
 	return vec2(z<0. ? 1024.-col : col,y);
 }
-vec4 panel(sampler2D art,vec4 fit,vec2 p){
+vec4 panel(sampler2D art,vec4 fit,vec2 p,float stretch,float anchor){
+	p.y=anchor+(p.y-anchor)/stretch;
 	if(fit.y<1. || p.y<fit.x || p.y>=fit.x+fit.y){return vec4(0.);}
 	vec4 dye=texture(art,vec2(p.x/1024.,(p.y-fit.x)/fit.y));
 	float grey=dot(dye.rgb,vec3(.299,.587,.114));
@@ -50,7 +54,7 @@ vec4 over(vec4 a,vec4 b){
 void fragment(){
 	if(UV.y<0. || rest.y>1.53){discard;}
 	vec2 p=pattern_point(rest);
-	vec4 fabric=over(panel(upper_print,upper_fit,p),over(panel(lower_print,lower_fit,p),panel(foot_print,foot_fit,p)));
+	vec4 fabric=over(panel(upper_print,upper_fit,p,upper_length,0.),over(panel(lower_print,lower_fit,p,lower_length,320.),panel(foot_print,foot_fit,p,foot_length,1000.)));
 	if(fabric.a<.004){discard;}
 	float weave=sin(p.x*2.6)*sin(p.y*2.6);
 	float fine=1.-smoothstep(.5,2.,length(fwidth(p)));

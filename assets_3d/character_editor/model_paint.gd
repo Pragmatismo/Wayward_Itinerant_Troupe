@@ -2,6 +2,8 @@ extends RefCounted
 ## Pick the posed surface, then recover the same neutral coordinates used by
 ## fabric.gdshader. Build the triangle index once per pose, only on demand.
 const Garments=preload("res://garment.gd")
+var garment=null
+var length_factor=1.
 var stage
 var canvas
 var mesh=TriangleMesh.new()
@@ -34,7 +36,7 @@ func rebuild():
 	var matrices=[]
 	for i in skin.get_bind_count():
 		matrices.append(stage.rig.get_bone_global_pose(skin.get_bind_bone(i))*skin.get_bind_pose(i))
-	var body=stage.body_mesh.mesh
+	var body=garment.mesh if garment else stage.body_mesh.mesh
 	faces.clear()
 	neutral.clear()
 	blocked.clear()
@@ -54,7 +56,8 @@ func rebuild():
 			for j in range(i*4,i*4+4):
 				if weights[j]>0.:point+=(matrices[joints[j]]*p)*weights[j]
 			positions[i]=point
-			if surface==0:rest[i]=Vector3(xy[i].x,xy[i].y,uv[i].x)
+			if garment:rest[i]=Vector3(uv[i].x,uv[i].y,0)
+			elif surface==0:rest[i]=Vector3(xy[i].x,xy[i].y,uv[i].x)
 		for i in idx:
 			faces.append(positions[i])
 			neutral.append(rest[i])
@@ -73,12 +76,16 @@ func pick(screen):
 	var i=hit.face_index*3
 	var w=Geometry3D.get_triangle_barycentric_coords(hit.position,faces[i],faces[i+1],faces[i+2])
 	var p=neutral[i]*w.x+neutral[i+1]*w.y+neutral[i+2]*w.z
+	if garment:
+		var at=Vector2i(p.x*1024,p.y*512)
+		return {"side":int(at.x>=512),"at":at,"p":p,"arm":false}
 	return project(p)
 
 # Keep this projection paired with pattern_point() in fabric.gdshader.
 func project(p):
 	var x=absf(p.x)
-	var y=floori((1.53-p.y)*660.)-Garments.ROWS[family][0]
+	var anchor=1000. if family=="socks" else (320. if family in ["shorts","yoga"] else 0.)
+	var y=floori(anchor+((1.53-p.y)*660.-anchor)/length_factor)-Garments.ROWS[family][0]
 	if y<0 or y>=canvas.image.get_height():return {}
 	var z=p.z
 	var col=256.

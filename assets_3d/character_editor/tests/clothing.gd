@@ -48,10 +48,12 @@ func run():
 	check(g.worn.tops=="bikini_top_dot" and g.worn.bottoms=="bikini_bottom_dot" and not g.worn.has("full"),"Matching swimwear")
 	c.groups.tee.get_first_child().select(0)
 	var before=g.worn.duplicate()
-	c.create_button.pressed.emit()
+	w.panels[1].controls.style[0].value=-.41
+	w.panels[1].controls.condition[0].value=.73
+	c.start(false)
 	for i in 4:await process_frame
-	print("Editor ",c.size," canvas ",c.canvas.size," last setting y ",c.controls.colour[0].global_position.y)
-	check(c.controls.colour[0].global_position.y<762,"Tools fit default window")
+	print("Editor ",c.size," canvas ",c.canvas.size," last setting y ",c.message.global_position.y)
+	check(c.message.global_position.y<762,"Tools fit default window")
 	check(w.tabs.is_tab_disabled(0) and c.draft and not w.fittings.pieces.ears.visible,"Solo fitting")
 	check(g.material.get_shader_parameter("lower_fit").y==0.,"Hide other garments")
 	var canvas=c.canvas
@@ -109,8 +111,6 @@ func run():
 	canvas.colour=Color.BLUE
 	canvas.press(Vector2i(768,252))
 	check(canvas.image.get_pixel(768,252).b>.98,"Recolour")
-	c.controls.style[0].value=-.41
-	c.controls.condition[0].value=.73
 	c.title.text="Test shirt"
 	w.close_up.button_pressed=true
 	w.set_mode(3)
