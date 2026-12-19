@@ -31,6 +31,7 @@ func run():
 	check(not W.active(b.doc) and not b.doc.has("world"),"Opt in")
 	check(W.presets.size()>=6,"Shared presets")
 	check_scenery()
+	check_routes()
 	t.panel.get_child(0).button_pressed=true
 	await process_frame
 	check(W.box(b.doc.world).size==Vector2(40,30),"New box")
@@ -58,6 +59,16 @@ func run():
 	t.placing=true
 	drag(b,edge+Vector2(3,0),edge+Vector2(3,0))
 	check(b.doc.world.gates.size()==1,"Gate marker")
+	pick_menu(t.panel,"Double road")
+	pick_menu(t.panel,"Barrier")
+	pick_menu(t.panel,"Weathered")
+	pick_menu(t.panel,"Solid")
+	for button in t.panel.get_children():
+		if button is Button and button.text=="Save gate":
+			button.pressed.emit()
+			break
+	var g=b.doc.world.gates[0]
+	check(g.kind=="Double road" and g.route=="Weathered" and g.closure=="Barrier" and g.mark=="Solid","Edit gate in panel")
 	b.doc.floor_tiles["0,0"]="lawn_spring"
 	b.edited.emit()
 	t.commit(b,t.resize(b.doc.world,[-23,-17,-1,15]))
@@ -141,3 +152,51 @@ func check_scenery():
 			var gate:Vector3=side.global_transform*Vector3(local_x,0,0)
 			check(Vector2(gate.x,gate.z).distance_to(W.point(box,i,offset))<.001,"Gate alignment "+W.SIDES[i])
 		view.free()
+
+func pick_menu(panel,text:String):
+	var menus=panel.find_children("*","OptionButton",false,false)
+	menus.reverse()
+	for menu in menus:
+		for i in menu.item_count:
+			if menu.get_item_text(i)==text:
+				menu.item_selected.emit(i)
+				return
+	check(false,"Missing menu item "+text)
+
+func check_routes():
+	var doc:=Plan.blank()
+	var w:={"enabled":true,"bounds":[-23,-17,23,15],"ground":"Soil","edges":[],"gates":[]}
+	doc.world=w
+	for i in 4:
+		w.edges.append(W.presets["Mountain pass"].duplicate())
+		w.gates.append({"edge":i,"offset":8.5,"kind":["Foot","Small road","Double road","Double road"][i],
+			"route":["Brick","Weathered","Asphalt","Weathered"][i],"closure":["Gate","Barrier","Open","Gate"][i],
+			"name":W.SIDES[i],"target_map":"","target_point":""})
+	check(Plan.valid(JSON.parse_string(JSON.stringify(doc))),"Entrance settings round trip")
+	var view=preload("res://preview.gd").new()
+	root.add_child(view)
+	view.build(doc,Vector2.ZERO,30.)
+	for i in 4:
+		var gate:Dictionary=w.gates[i]
+		var center:=W.point(W.box(w),i,gate.offset)
+		var width:=0.
+		for node in view.get_node("Boundary"+W.SIDES[i]).get_children():
+			if not node is MeshInstance3D or not node.mesh is PlaneMesh:continue
+			var from:Vector3=node.global_transform*Vector3(0,0,150)
+			var to:Vector3=node.global_transform*Vector3(0,0,-150)
+			var axis:=1-i%2
+			var size:float=node.mesh.size.x
+			width+=size
+			check(absf(from[i%2*2]-center[i%2])<.001 and absf(from[axis*2]-center[axis])+size*.5<=W.half(gate)+.001,"Meets opening "+gate.name)
+			check((to[i%2*2]-from[i%2*2])*(-1 if i<2 else 1)>299. and node.mesh.material.albedo_texture!=null,"Textured outward route "+gate.name)
+		check(width==W.width(gate),"Full width "+gate.name)
+	view.free()
+	var extra:Dictionary=w.gates[2].duplicate()
+	extra.offset=14.5
+	extra.name="Overlap"
+	w.gates.append(extra)
+	check(not W.valid(w),"Reject overlapping roads")
+	extra.offset=15.5
+	check(W.valid(w),"Allow adjacent roads")
+	extra.offset=2.5
+	check(not W.valid(w),"Reject road beyond corner")
