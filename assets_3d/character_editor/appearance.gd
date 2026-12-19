@@ -70,7 +70,7 @@ static func valid(d):
 		if key in CONTROLS and (d[key]<-1 or d[key]>maximum(key)):return false
 		if key in DETAILS and (d[key]<0 or d[key]>1):return false
 	if d.height<.96 or d.height>1.04 or abs(d.pattern)>9999:return false
-	if not d.get("tattoos") is Array or d.tattoos.size()>8:return false
+	if not d.get("tattoos") is Array:return false
 	for t in d.tattoos:
 		if not t is Dictionary or not t.get("design") is String:return false
 		if t.has("png"):
@@ -124,8 +124,20 @@ static func ink(material,designs):
 	material.set_shader_parameter("count",designs.size())
 	if images:
 		material.set_shader_parameter("pictures",PNG.atlas(images))
-		material.set_shader_parameter("columns",float(images.size()))
+		material.set_shader_parameter("columns",float(mini(images.size(),16)))
 	if designs:
+		if designs.size()>8:
+			var packed=PackedVector4Array()
+			for i in designs.size():
+				packed.append(centers[i])
+				packed.append(rights[i])
+				packed.append(downs[i])
+				packed.append(inks[i])
+			var rows=ceili(designs.size()/64.)
+			packed.resize(256*rows)
+			var img=Image.create_from_data(256,rows,false,Image.FORMAT_RGBAF,packed.to_byte_array())
+			material.set_shader_parameter("placements",ImageTexture.create_from_image(img))
+			return
 		for a in [centers,rights,downs,inks]:a.resize(8)
 		material.set_shader_parameter("center",centers)
 		material.set_shader_parameter("across",rights)

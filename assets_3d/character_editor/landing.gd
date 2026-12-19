@@ -125,7 +125,7 @@ func select(i):
 
 func roll():
 	var e=entries[picker.selected]
-	design=e[1].duplicate(true) if e[1] else (People.sample(e[2]) if e[2] else Stage.Appearance.random_adult())
+	design=e[1].duplicate(true) if e[1] else (People.sample(e[2],ui.library) if e[2] else Stage.Appearance.random_adult())
 	var spec=e[2]
 	style=spec.get("style","default")
 	var options=spec.get("outfits",outfit.outfits.book.presets.keys()).duplicate()

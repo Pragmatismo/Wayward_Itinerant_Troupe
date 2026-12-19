@@ -16,6 +16,11 @@ var list=VBoxContainer.new()
 var area="tops"
 var filter=OptionButton.new()
 var caption:Label
+var percentages:Button
+var slot_row:HBoxContainer
+var probability_title:Label
+const CHANCES={"body":35,"head":30,"legs":50,"full":35,"boots":75,"feet":70}
+
 var data={}
 var rules={}
 var worn={}
@@ -45,18 +50,37 @@ static func allows(access,key,item):
 	var rule=access.get(key,{})
 	return rule.get("items",{}).get(item[2],rule.get("groups",{}).get(item[0],false))
 
-static func choose(all,access,requested="",id=""):
+static func weighted(weights):
+	var total=0.
+	for weight in weights.values():total+=weight
+	if total<=0:return ""
+	var ticket=minf(randf(),.99999999)*total
+	for key in weights:
+		ticket-=weights[key]
+		if ticket<0:return key
+	return weights.keys().back()
+
+static func choose(all,access):
 	var result={}
 	for key in all:
-		var pool=[]
+		var rule=access.get(key,{})
+		var chance=rule.get("chance",CHANCES.get(key,100))
+		if chance<=0 or (chance<100 and randf()*100.>=chance):continue
+		var groups={}
+		var weights={}
 		for item in all[key]:
-			if allows(access,key,item):pool.append(item[2])
-		if pool:result[key]=id if key==requested and id in pool else pool.pick_random()
+			if not allows(access,key,item):continue
+			var weight=rule.get("item_weights",{}).get(item[2],100)
+			var category=rule.get("group_weights",{}).get(item[0],100)
+			if weight<=0 or category<=0:continue
+			if not groups.has(item[0]):groups[item[0]]={}
+			groups[item[0]][item[2]]=weight
+			weights[item[0]]=category
+		if weights:result[key]=weighted(groups[weighted(weights)])
+	# A one-piece occupies both base slots.
 	if result.has("full"):
-		if requested=="full" or (requested not in ["tops","bottoms"] and (not result.has("tops") and not result.has("bottoms") or randf()<.35)):
-			result.erase("tops")
-			result.erase("bottoms")
-		else:result.erase("full")
+		result.erase("tops")
+		result.erase("bottoms")
 	return result
 
 static func recipe(selection):
@@ -86,14 +110,23 @@ func build(owner_ui):
 		slots[key]=b
 	var right=VBoxContainer.new()
 	right.size_flags_horizontal=SIZE_EXPAND_FILL
-	right.custom_minimum_size.x=280
+	right.custom_minimum_size.x=368
 	add_child(right)
 	var row=ui._row(right)
 	for name in ["Show all","Show selected","Show unselected"]:filter.add_item(name)
 	filter.item_selected.connect(func(_i):refresh())
 	row.add_child(filter)
 	ui._button(row,"Try outfit",try_on)
-	caption=ui._label(right,"",ui.TEAL)
+	percentages=ui._button(row,"%",refresh)
+	percentages.custom_minimum_size.x=38
+	percentages.toggle_mode=true
+	percentages.button_pressed=true
+	percentages.tooltip_text="Show or hide wear probability and relative weights"
+	probability_title=ui._label(right,"Wear probability",ui.TEAL,13)
+	probability_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	slot_row=ui._row(right)
+	caption=ui._label(slot_row,"",ui.TEAL)
+	caption.size_flags_horizontal=SIZE_EXPAND_FILL
 	var scroll=ScrollContainer.new()
 	scroll.size_flags_vertical=SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -123,7 +156,38 @@ func select_area(key):
 	area=key
 	refresh()
 
+func probability(parent,field,key=""):
+	if not percentages.button_pressed:return
+	var rule=rules.get(area,{})
+	var slot=field=="chance"
+	var slider=HSlider.new()
+	slider.custom_minimum_size.x=112
+	slider.size_flags_vertical=SIZE_SHRINK_CENTER
+	slider.step=1
+	slider.value=rule.get(field,CHANCES.get(area,100)) if slot else rule.get(field,{}).get(key,100)
+	slider.tooltip_text="Chance to wear this slot" if slot else "Relative weight among available choices"
+	slider.modulate=Color("7fffd7") if slot else Color("96bde1")
+	parent.add_child(slider)
+	var value=editor.ui._label(parent,"%d%%"%slider.value,editor.ui.TEAL,13)
+	value.custom_minimum_size.x=42
+	var target=area
+	slider.value_changed.connect(func(v):
+		value.text="%d%%"%v
+		if not rules.has(target):rules[target]={"groups":{},"items":{}}
+		var entry=rules[target]
+		if slot:entry.chance=v
+		else:
+			if not entry.has(field):entry[field]={}
+			entry[field][key]=v
+		editor.dirty=true)
+
 func refresh():
+	probability_title.visible=percentages.button_pressed
+	for child in slot_row.get_children():
+		if child!=caption:
+			slot_row.remove_child(child)
+			child.queue_free()
+	probability(slot_row,"chance")
 	for b in list.get_children():
 		list.remove_child(b)
 		b.queue_free()
@@ -163,7 +227,11 @@ func refresh():
 		group.modulate=editor.ui.TEAL
 		group.tooltip_text="Include or exclude this whole category, including future designs"
 		group.toggled.connect(change.bind(key,""))
-		list.add_child(group)
+		var line=editor.ui._row(list)
+		group.size_flags_horizontal=SIZE_EXPAND_FILL
+		group.clip_text=true
+		line.add_child(group)
+		if count:probability(line,"group_weights",key)
 		for item in shown:
 			var box=CheckBox.new()
 			box.text=item[3]
@@ -180,6 +248,7 @@ func refresh():
 			box.button_pressed=allows(rules,area,item)
 			box.toggled.connect(change.bind(key,item[2]))
 			row.add_child(box)
+			if box.button_pressed:probability(row,"item_weights",item[2])
 	if list.get_child_count()==0:editor.ui._label(list,"No matching items",editor.ui.MUTED)
 
 func change(on,group,id):
@@ -208,7 +277,14 @@ func try_on(requested="",id=""):
 	clear()
 	var stage=editor.preview
 	var w=editor.ui.landing.outfit
-	worn=choose(data,rules,requested,id)
+	if requested and id:
+		# Checking a piece previews just that piece, even at zero probability.
+		worn[requested]=id
+		if requested=="full":
+			worn.erase("tops")
+			worn.erase("bottoms")
+		elif requested in ["tops","bottoms"]:worn.erase("full")
+	else:worn=choose(data,rules)
 	var look=recipe(worn)
 	fabric.items=w.clothing.garments.items
 	fabric.worn=look.base

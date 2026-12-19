@@ -19,6 +19,9 @@ uniform float columns=1.0;
 uniform float pattern;
 uniform sampler2D flash : filter_linear_mipmap,repeat_disable;
 uniform int count;
+uniform sampler2D placements : filter_nearest,repeat_disable;
+uniform sampler2D allowed_grid : filter_nearest,repeat_disable;
+uniform bool show_regions=false;
 uniform vec4 center[8];
 uniform vec4 across[8];
 uniform vec4 down[8];
@@ -118,20 +121,34 @@ void fragment(){
 		float mole=spot(p*17.0,marks*.18,.058);
 		c*=1.0-(.38*specks+.56*mole)*detail;
 		for(int i=0;i<count;i++){
-			vec3 delta=p-center[i].xyz;
-			vec3 u=across[i].xyz;
-			vec3 v=down[i].xyz;
+			vec4 origin, horizontal, vertical, pigment;
+			if(count<=8){
+				origin=center[i];
+				horizontal=across[i];
+				vertical=down[i];
+				pigment=ink[i];
+			}else{
+				ivec2 loc=ivec2((i%64)*4,i/64);
+				origin=texelFetch(placements,loc,0);
+				horizontal=texelFetch(placements,loc+ivec2(1,0),0);
+				vertical=texelFetch(placements,loc+ivec2(2,0),0);
+				pigment=texelFetch(placements,loc+ivec2(3,0),0);
+			}
+			vec3 delta=p-origin.xyz;
+			vec3 u=horizontal.xyz;
+			vec3 v=vertical.xyz;
 			float depth=abs(dot(delta,cross(u,v)));
-			vec2 uv=vec2(dot(delta,u),dot(delta,v))/center[i].w+.5;
-			if(depth<across[i].w && all(greaterThan(uv,vec2(0.0))) && all(lessThan(uv,vec2(1.0)))){
-				float slot=down[i].w;
+			vec2 uv=vec2(dot(delta,u),dot(delta,v))/origin.w+.5;
+			if(depth<horizontal.w && all(greaterThan(uv,vec2(0.0))) && all(lessThan(uv,vec2(1.0)))){
+				float slot=vertical.w;
 				if(slot<0.0){
-					uv.x=(uv.x-slot-1.0)/columns;
+					float tile=-slot-1.0;
+					uv=(uv+vec2(mod(tile,columns),floor(tile/columns)))/vec2(columns,float(textureSize(pictures,0).y)/256.0);
 					vec4 art=texture(pictures,uv);
-					c=mix(c,art.rgb,art.a*ink[i].w);
+					c=mix(c,art.rgb,art.a*pigment.w);
 				}else{
 					uv.x=(uv.x+slot)/6.0;
-					c=mix(c,ink[i].rgb,texture(flash,uv).a*ink[i].w);
+					c=mix(c,pigment.rgb,texture(flash,uv).a*pigment.w);
 				}
 			}
 		}
@@ -139,6 +156,13 @@ void fragment(){
 		if(!face && (arm_hair+leg_hair+chest_hair+belly_hair+pubic_hair)>0.0){
 			float coverage=hair_coverage(p,COLOR.g);
 			c=mix(c,hair.rgb*.7,coverage);
+		}
+	}
+	if(show_regions && !face && !locks){
+		ivec3 cell=ivec3(floor(p*100.0+vec3(48.0,0.0,24.0)));
+		if(all(greaterThanEqual(cell,ivec3(0))) && all(lessThan(cell,ivec3(96,192,48)))){
+			ivec2 pixel=cell.xy+ivec2((cell.z%8)*96,(cell.z/8)*192);
+			c=mix(c,vec3(.018,.8,.19),.46*texelFetch(allowed_grid,pixel,0).r);
 		}
 	}
 	// Clothing can cover the completed skin and hair here.
