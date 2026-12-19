@@ -21,7 +21,7 @@ func run():
 	var height=w.d.height
 	w.generate()
 	assert(w.d.muscle>=1.25 and w.d.height==height and w.d.name=="Athletes")
-	w.tabs.current_tab=3
+	w.tabs.current_tab=4
 	for i in 3:await process_frame
 	print("People minimum ",w.get_combined_minimum_size()," preview ",w.preview.size," wardrobe ",a.size)
 	assert(w.get_combined_minimum_size().x<=1280 and w.get_combined_minimum_size().y<=800)
