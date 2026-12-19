@@ -201,3 +201,7 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --hotel-acti
 ```
 
 The checks use both maps and place temporary examples for missing fixtures in memory only.
+
+### Drive a golf buggy
+
+Place a golf buggy in the map editor and load that map. Stand beside it with the controlled character and press F to drive. W accelerates, S slows and reverses, A/D steer and Space brakes. Press F again to park and step out. If the exit is blocked, move to an open area and retry. Parking lasts until the map reloads. The three passenger seats are decorative for now. NPCs do not drive or board.

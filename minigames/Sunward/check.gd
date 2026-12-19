@@ -605,6 +605,9 @@ func run(game):
 	if "--playback" in OS.get_cmdline_user_args():
 		await playback_checks()
 		return
+	if "--buggy" in OS.get_cmdline_user_args():
+		await buggy_checks()
+		return
 	if "--world" in OS.get_cmdline_user_args():
 		await world_checks()
 		return
@@ -1183,4 +1186,46 @@ func world_checks():
 	g.travel("basement")
 	expect(not g.world.world_box.has_area() and not g.world.has_node("BoundaryEast"),"unmodified basement")
 	print("World failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func buggy_checks():
+	g.speed=0
+	var p=g.player
+	var doc=g.World.Plan.blank()
+	doc.world={"enabled":true,"bounds":[-10,-10,10,10],"ground":"Lawn","edges":[],"gates":[]}
+	for i in 4:doc.world.edges.append(g.World.Plan.WorldData.DEFAULT.duplicate())
+	var f=g.World.Plan.feature("Object",PackedVector2Array([Vector2.ZERO]))
+	f.merge({"model":"golf_buggy","variant":"Default","state":"Default","rotation":0})
+	doc.features.append(f)
+	g.world.free()
+	g.world=g.World.new()
+	g.add_child(g.world)
+	g.world.load_plan(doc,{"states":{},"removed":{},"drops":{},"doors":{}},Vector2.ZERO)
+	g.active_objects=[]
+	g.lanes=[]
+	g.behaviour.floor_changed()
+	for a in g.local_cast():a.position=Vector3(-6,0,-6)
+	p.position=Vector3(1.3,0,0)
+	await get_tree().physics_frame
+	var o=g.world.objects[f.id]
+	var car=g.buggy
+	expect(g.close_by().any(func(entry):return entry[1]=="drive"),"Drive appears near buggy")
+	expect(car.enter(g,o),"Enter")
+	expect(p.collision_layer==0 and g.mode==2,"Seated and chase camera")
+	for i in 80:car.drive(g,.016,1,0,false)
+	expect(o.at.y>1.5,"Drive forward")
+	for i in 30:car.drive(g,.016,1,1,false)
+	expect(o.at.x<-.25,"Steer")
+	for i in 40:car.drive(g,.016,0,0,true)
+	expect(car.speed==0,"Brake")
+	var start=o.at
+	for i in 60:car.drive(g,.016,-1,0,false)
+	expect(o.at.distance_to(start)>1,"Reverse")
+	for i in 300:car.drive(g,.016,1,0,false)
+	expect(g.world.world_box.has_point(o.at) and car.speed==0,"Stop at boundary")
+	expect(car.leave(g),"Exit")
+	expect(p.collision_layer==2 and not car.vehicle,"Walk again")
+	expect(g.world.routes.nearest(o.at,.25)==g.world.routes.INVALID,"Parked cart blocks routes")
+	expect(g.world.routes.nearest(Vector2.ZERO,.25)!=g.world.routes.INVALID,"Original space clear")
+	print("Buggy failures ",failed)
 	get_tree().quit(int(failed>0))

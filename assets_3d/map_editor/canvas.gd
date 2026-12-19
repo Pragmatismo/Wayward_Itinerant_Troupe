@@ -529,7 +529,9 @@ func _draw():
 		var under:=world(get_local_mouse_position()).floor()
 		var width:=1 if brush in ["Fill","Rotate"] else brush_size
 		var brush_rect:=Rect2(screen(under-Vector2.ONE*floori(width/2.0)),Vector2.ONE*width*zoom)
-		if stamping():brush_rect=Rect2(screen(stamp_rect(floor_pointer).position),stamp_rect(floor_pointer).size*zoom)
+		if stamping():
+			road_preview(self,screen)
+			brush_rect=Rect2(screen(stamp_rect(floor_pointer).position),stamp_rect(floor_pointer).size*zoom)
 		draw_rect(brush_rect,Color("#fff0bf"),false,1.5)
 	if not draft.is_empty():
 		var line := PackedVector2Array()
@@ -839,15 +841,32 @@ func stamp_rect(raw:Vector2)->Rect2:
 	if floor_turns%2:extent=Vector2(extent.y,extent.x)
 	return Rect2((raw-extent*.5).round(),extent)
 
-func place_stamp(raw:Vector2):
+func stamp_cells(raw:Vector2)->Array:
+	var cells:=[]
 	var rows:Array=Cat.entries[floor_id].stamp
 	var rect:=stamp_rect(raw)
 	for j in rows.size():
 		for i in rows[j].size():
 			var item:Array=rows[j][i]
+			if item.is_empty():continue
 			var delta:=Vector2(i+.5-rows[j].size()*.5,j+.5-rows.size()*.5)
 			var cell:=Vector2i((rect.get_center()+delta.rotated(floor_turns*PI/2)).floor())
-			Paint.apply_tiles(doc,{Plan.cell_key(cell):true},item[0],(floor_turns+int(item[1]))%4)
+			cells.append([cell,item[0],(floor_turns+int(item[1]))%4])
+	return cells
+
+func road_preview(target:Control,project:Callable):
+	if not floor_id.begins_with("road_"):return
+	var uv:=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
+	for cell in stamp_cells(floor_pointer):
+		var poly:=PackedVector2Array()
+		for i in 4:
+			poly.append(project.call(Vector2(cell[0])+uv[(i+cell[2])%4]))
+		target.draw_colored_polygon(poly,Color(1,1,1,.82),uv,Cat.tile_texture(cell[1]))
+
+func place_stamp(raw:Vector2):
+	var rect:=stamp_rect(raw)
+	for cell in stamp_cells(raw):
+		Paint.apply_tiles(doc,{Plan.cell_key(cell[0]):true},cell[1],cell[2])
 	edited.emit()
 	message.emit("Pattern centre X %.1f, Z %.1f"%[rect.get_center().x,rect.get_center().y])
 	queue_redraw()

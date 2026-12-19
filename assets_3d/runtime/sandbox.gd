@@ -98,6 +98,7 @@ var avoidance=true:
 var planning_delay=0.
 var massage_duration=24.
 var player
+var buggy=preload("res://runtime/buggy.gd").new()
 var chosen
 var sessions=[]
 var ui
@@ -171,6 +172,7 @@ func local_cast():
 	return people.filter(func(p):return p.floor_id==map_id)
 
 func travel(id,lift:=false):
+	if buggy.vehicle and not buggy.leave(self):return false
 	var info=config.maps[id]
 	var doc=World.read_map("res://"+info.file)
 	if not doc:
@@ -236,6 +238,7 @@ func travel(id,lift:=false):
 	return true
 
 func arrange(setup):
+	if buggy.vehicle and not buggy.leave(self):return
 	if map_id!=setup.map and not travel(setup.map):return
 	var cast=[player]
 	for p in local_cast():
@@ -278,6 +281,7 @@ func spawn_actor(person,at):
 	return p
 
 func possess(p):
+	if buggy.vehicle and not buggy.leave(self):return
 	if not p or p.floor_id!=map_id:return
 	var old=player
 	if old:
@@ -433,7 +437,10 @@ func activity(p,id,key,auto:=false):
 	return true
 
 func close_by():
+	if buggy.vehicle:return [["Park and get out · F","park",null]]
 	var out=[]
+	var cart=buggy.nearby(self)
+	if cart:out.append(["Drive golf buggy · F","drive",cart])
 	if player.order:return [["Cancel order · "+player.order.rule.item,"cancel_order",player.order]]
 	for t in orders.tickets.values():
 		if orders.waiting(t) and orders.provider(player,t.rule):
@@ -517,6 +524,7 @@ func update_camera():
 	var eyes=player.body.rig.to_global(Pawn.Attach.joint(player.body.rig,"head").origin+Vector3.UP*.085)
 	var focus=player.position+Vector3.UP
 	if player.job or player.action:focus=eyes.lerp(player.position,.35)
+	if buggy.vehicle:focus=buggy.vehicle.node.position+Vector3.UP
 	if mode==5:
 		free_at=World.Plan.WorldData.confine(free_at,world.world_box)
 		focus=free_at
@@ -545,11 +553,14 @@ func _physics_process(dt):
 	for i in ticks:
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
+		if buggy.vehicle:
+			buggy.drive(self,step_time,int(Input.is_key_pressed(KEY_W))-int(Input.is_key_pressed(KEY_S)),int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),Input.is_key_pressed(KEY_SPACE))
 		planning_delay-=step_time
 		behaviour.elapsed+=step_time
 		orders.tick(step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
+			if buggy.vehicle and p==player:continue
 			if p.mind:behaviour.update(p,step_time)
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
@@ -619,6 +630,7 @@ func jump_to(at,p=null):
 	changed()
 
 func click(request):
+	if buggy.vehicle:return
 	var pos=request.pos
 	var origin=cam.project_ray_origin(pos)
 	var dir=cam.project_ray_normal(pos)
@@ -657,6 +669,9 @@ func click(request):
 	if actor.order:orders.cancel(actor.order)
 	if obj.has_meta("item"):
 		var o=world.objects[obj.get_meta("item")]
+		if o.f.get("model")=="golf_buggy" and actor==player:
+			if not buggy.enter(self,o):note("Stand beside the buggy and press F")
+			return
 		if o in active_objects and graph_for(actor,o):
 			use_object(actor,o)
 			return
@@ -685,6 +700,12 @@ func reload_all():
 func _unhandled_input(e):
 	if not player or not ui:return
 	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode==KEY_F:
+			ui.close()
+			if buggy.vehicle:buggy.leave(self)
+			elif not buggy.enter(self,buggy.nearby(self)):note("Stand beside an available golf buggy")
+			return
+		if buggy.vehicle and e.keycode in [KEY_SPACE,KEY_U,KEY_G,KEY_I,KEY_5]:return
 		match e.keycode:
 			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5:
 				ui.close()
