@@ -600,6 +600,9 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--queues" in OS.get_cmdline_user_args():
+		await queue_checks()
+		return
 	var first=g.player
 	var second=g.people[1]
 	if "--playback" in OS.get_cmdline_user_args():
@@ -1298,4 +1301,62 @@ func beach_checks():
 		expect(await wait_until(func():return not p.swim.phase and p.here.y<9,650),"Back on land")
 		print("Beach return ",p.position," ",p.swim.phase)
 	print("Beach failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func queue_checks():
+	seed(412)
+	g.clock_rate=0
+	var b=g.behaviour
+	var f=b.facilities
+	var actors=[]
+	var stalls=0
+	for o in b.services.toilet:
+		if f.cubicle(o):stalls+=1
+	print("Fixtures ",b.services.toilet.size()," stalls ",stalls)
+	expect(stalls>0,"cubicle pairing")
+	for i in 16:
+		var p=b.spawn("guest")
+		actors.append(p)
+		g.jump_to(Vector2(12+i%8,9+floori(i/8.)),p)
+		p.mind.needs.clear()
+		b.flag(p,"toilet")
+		p.mind.needs.toilet=-99.
+		b.service(p,"toilet",b.candidates(p,"toilet"))
+	expect(actors.any(func(a):return a.mind.visit.get("phase")=="queue"),"overflow queued")
+	g.ui.show_page("traffic")
+	for frame in 1700:
+		await get_tree().physics_frame
+		var ids={}
+		var remaining=0
+		for a in actors:
+			var v=a.mind.visit
+			if v.has("id"):
+				if not expect(not ids.has(v.id),"exclusive reservation"):break
+				ids[v.id]=true
+			if v or a.mind.needs.has("toilet"):remaining+=1
+			else:a.cooldown=100.
+		if frame==30:g.ui.close()
+		if frame%250==0:print(frame," pending ",remaining," completed ",f.completed," failures ",f.failures," rescued ",f.recoveries)
+		if not remaining:break
+	for p in actors:
+		if not expect(not p.mind.visit and not p.mind.needs.has("toilet"),"queue drained"):
+			print(p.here," ",p.mind.why," ",p.mind.visit.get("phase")," ",p.stuck)
+	for key in ["toilet","public_wc","wall_urinal"]:expect(f.completed.has(key),key+" used")
+	print("Rush ",f.completed," recovered ",f.recoveries," failed routes ",f.failures)
+	var guest=actors[0]
+	g.jump_to(Vector2(0,5),guest)
+	b.flag(guest,"toilet")
+	b.service(guest,"toilet",b.candidates(guest,"toilet"))
+	expect(guest.mind.visit.has("id"),"recovery starts with reservation")
+	var previous=guest.here
+	guest.stuck=13.99
+	guest.progress_step=guest.step
+	guest.best_distance=0.
+	guest.track_progress(.02)
+	expect(guest.mind.visit.is_empty() and guest.mind.needs.has("toilet"),"recovery releases fixture without satisfying need")
+	expect(guest.here.distance_to(previous)>.4 and g.spacing.walkable(g.world.routes,guest.here) and g.available_ground(guest.here),"safe recovery")
+	b.service(guest,"toilet",b.candidates(guest,"toilet"))
+	g.possess(guest)
+	expect(not guest.mind.visit and not guest.moving(),"takeover releases fixture")
+	print("Queue test failures ",failed)
 	get_tree().quit(int(failed>0))

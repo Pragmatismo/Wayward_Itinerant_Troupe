@@ -121,6 +121,9 @@ func toggle(id):
 	else:show_page(id)
 
 func _process(_dt):
+	if page=="traffic":
+		traffic_timer-=_dt
+		if traffic_timer<=0:dirty=true
 	var p=g.player
 	var job=p.job
 	if job!=last_job:
@@ -215,6 +218,7 @@ func refresh():
 		"environment":environment()
 		"outfits":outfits()
 		"tools":tools()
+		"traffic":traffic()
 		"people":people()
 		"roles":roles()
 		"places":places()
@@ -316,6 +320,7 @@ func set_clock_rate(rate):
 	g.clock_rate=rate
 
 func tools():
+	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
 	var bar=row()
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
@@ -685,6 +690,7 @@ func describe():
 	elif g.player==p:current="Player control"
 	lines.append("\nNOW   "+current)
 	lines.append(m.why)
+	if p.stuck>=2.:lines.append("Blocked for %.1fs · "%p.stuck+("Passing crowd" if p.stuck>=11. else "Rerouting" if p.stuck>=8. else "Barging" if p.stuck>=5. else "Squeezing past"))
 	if m.zone.likes(p.here):lines.append("In preferred area")
 	lines.append("\nUP NEXT")
 	if m.meal:lines.append("• Find a seat and eat")
@@ -755,3 +761,40 @@ func demo_order(model):
 		if not g.orders.request(guest,o):g.note("Guest added · counter approach blocked")
 		return
 	g.note("No accessible free counter on this floor")
+
+var traffic_timer=0.
+
+func traffic():
+	title.text="Traffic diagnostics"
+	traffic_timer=.8
+	var f=g.behaviour.facilities
+	var blocked=0
+	var waiting=0
+	var reserved=0
+	var longest=0.
+	var rows=[]
+	for a in g.local_cast():
+		var v=a.mind.get("visit",{})
+		var reason=""
+		if v.has("id"):
+			reserved+=1
+			reason=a.mind.why
+		if v.get("phase")=="queue":
+			waiting+=1
+			var age=g.behaviour.elapsed-v.since
+			longest=maxf(longest,age)
+			reason="Queued %ds"%age
+		if a.stuck>=2:
+			blocked+=1
+			reason="Blocked %ds · "%a.stuck+a.mind.get("why","Walking")
+		if reason:rows.append([a,reason])
+	label("%d blocked   ·   %d queued   ·   %d reserved"%[blocked,waiting,reserved],MINT)
+	label("Longest current wait %.1fs\n%d failed routes   ·   %d reroutes   ·   %d rescues"%[longest,f.failures,f.reroutes,f.recoveries])
+	button("Back to sandbox",show_page.bind("tools"))
+	for entry in rows:button(entry[0].identity.name+" · "+entry[1],inspect_traffic.bind(entry[0]))
+
+func inspect_traffic(a):
+	if not is_instance_valid(a):return
+	g.chosen=a
+	locate(a)
+	show_page("roles")

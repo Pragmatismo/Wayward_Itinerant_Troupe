@@ -44,6 +44,11 @@ func run():
 	ui.undo()
 	check(not b.doc.has("overlays"),"Undo paint")
 	ui.redo()
+	tool.select_layer(ui,"Keep Clear")
+	tool.mode="Brush"
+	tool.strength=3
+	stroke(b,at,at)
+	check(Plan.level(b.doc,"Keep Clear",at)==3,"Keep Clear paint")
 	tool.select_layer(ui,"Crowd")
 	tool.mode="Rectangle"
 	tool.strength=3

@@ -36,7 +36,7 @@ static func flat(v):
 	return Vector2(v.x,v.z)
 
 static func fixed(p):
-	return p.action or (p.job and p.job.phase!="approach")
+	return p.mind.get("visit",{}).get("phase")=="use" or p.action or (p.job and p.job.phase!="approach")
 
 # "occupancy" already means exclusive/shared equipment in CAJ.
 static func profile(p):
@@ -115,7 +115,7 @@ func nearby(game,q,p,force_move=false):
 # a short walk to a free spot when the next customer actually arrives.
 func make_room(game,q,cast):
 	for a in game.people:
-		if a.floor_id!=game.map_id or a in cast or a.job or a.action or a.swim.phase or a.moving():continue
+		if a==game.player or fixed(a) or a.floor_id!=game.map_id or a in cast or a.job or a.action or a.swim.phase or a.moving():continue
 		if a.here.distance_to(q)>.6 or a.swim.wet or a.space.aside!=null:continue
 		var at=nearby(game,a.here,a,true)
 		if at.distance_to(q)>.6:a.space.aside=at
@@ -178,6 +178,16 @@ func side_clear(p,dir):
 func impatient(_p):
 	return randf()<.5
 
+func nudge(a,shift):
+	if a==a.game.player or fixed(a) or a.swim.wet or a.mind.get("visit",{}).get("phase")=="exit":return
+	for delta in [shift,-shift,shift*.5,-shift*.5]:
+		var q=a.here+delta
+		if not clear_line(a.game.world.routes,a.here,q) or not a.game.available_ground(q):continue
+		if not vacant(a.game,q,[a],.08):continue
+		a.move_and_collide(Vector3(delta.x,0,delta.y))
+		a.space.detour=.7
+		return
+
 func shove(p,dir):
 	for a in p.space.near:
 		if fixed(a) or a.space.cooldown>0 or a.swim.wet:continue
@@ -187,6 +197,7 @@ func shove(p,dir):
 		if side.dot(d)<0:side=-side
 		var shift=side*.23+dir*.11
 		if not clear_line(p.game.world.routes,a.here,a.here+shift):shift=dir*.08
+		nudge(a,shift*(1.6 if p.stuck>=8. else 1.))
 		a.space.shove=shift
 		a.space.recoil=.52
 		a.space.cooldown=.85
@@ -195,7 +206,7 @@ func react(p,dt):
 	var s=p.space
 	s.cooldown=maxf(0,s.cooldown-dt)
 	if s.recoil<=0:return
-	# Displace the visible body only, keeping the original place and route.
+	# Add a short visual recoil on top of the collision-checked step.
 	s.recoil=maxf(0,s.recoil-dt)
 	var t=1.-s.recoil/.52
 	var wave=smoothstep(0,.22,t)*(1.-smoothstep(.22,1.,t))
@@ -217,6 +228,11 @@ func separate(p):
 
 func steer(p,v,dt):
 	var s=p.space
+	if fixed(p):return v
+	if p.stuck>=11.:return v
+	if v and p.mind.get("visit",{}).get("phase")=="exit":
+		shove(p,v.normalized())
+		return v
 	s.detour=maxf(0.,s.detour-dt)
 	if s.aside!=null:
 		if v or p.here.distance_to(s.aside)<.07 or not clear_line(p.game.world.routes,p.here,s.aside):

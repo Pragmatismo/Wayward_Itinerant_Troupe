@@ -50,7 +50,7 @@ func load_plan(doc,delta,focus):
 		# axis already points into the room on either wall face.
 		if body is StaticBody3D and prev.has_meta("mounted_kit"):
 			var kit=prev.get_meta("mounted_kit").split("|")
-			if kit[0] in animated:
+			if kit[0] in animated or kit[0]=="wall_urinal":
 				var id=prev.get_meta("fitting_id")
 				var f={"id":id,"model":kit[0],"name":Cat.entries[kit[0]].title,"variant":kit[1],"state":kit[2],"rotation":rad_to_deg(prev.rotation.y)}
 				Cat.set_rotation(f,f.rotation)
@@ -190,6 +190,7 @@ func drop(item,at):
 	return objects[f.id]
 
 func toggle(d,on):
+	d.erase("auto_close")
 	d.open=on
 	changes.doors[d.id]=on
 
@@ -213,13 +214,16 @@ func open_route(p,path,step):
 	if not door_cells.has(cell):return
 	for d in door_cells[cell]:
 		var center=d.frame.position
-		if d.open or p.distance_squared_to(Vector2(center.x,center.z))>OPEN_RANGE*OPEN_RANGE:continue
+		if p.distance_squared_to(Vector2(center.x,center.z))>OPEN_RANGE*OPEN_RANGE:continue
 		var inv=d.frame.global_transform.affine_inverse()
 		var last=inv*Vector3(p.x,0,p.y)
 		for i in range(step,mini(step+11,path.size())):
 			var at=inv*Vector3(path[i].x,0,path[i].y)
 			if last.z*at.z<=0 and absf(at.x)<d.width*.5:
-				toggle(d,true)
+				if not d.open:
+					toggle(d,true)
+					d.auto_close=1.2
+				elif d.has("auto_close"):d.auto_close=1.2
 				break
 			last=at
 

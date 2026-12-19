@@ -310,7 +310,7 @@ static func grants(value:String,groups:Array)->bool:
 			if id==key or id.begins_with(key+"/"):return true
 	return false
 
-const CORE=["Staff","Pleasant","Fun","Crowd"]
+const CORE=["Staff","Pleasant","Fun","Crowd","Keep Clear"]
 const LEVELS=["None","Low","Medium","High"]
 
 static func layers(doc:Dictionary)->Array:

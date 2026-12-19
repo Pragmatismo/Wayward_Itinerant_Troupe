@@ -38,7 +38,15 @@ CAJ files can omit all of these settings. Default walking, idle, swimming, seate
 
 - `radius` sets walking clearance in metres per actor, capped at 0.85. `placement` controls how close other activities may start. A positive `length` extends the reservation along local +Z from the interaction anchor.
 - `step_over` removes the walking radius while retaining placement clearance. A prop clip can instead specify `step_over_frame`. Furniture still has its own collision.
-- `impatient(p)` is the random choice to replace with game temperament. After two seconds of obstruction a polite walker tries a slower, narrower pass. An impatient walker barges then. At five seconds either can burst through. Recoil is a short visual offset on mobile characters and leaves the original position and path intact. Choreographed participants never receive the shove.
+- `impatient(p)` is the random choice to replace with game temperament. After two seconds of obstruction a polite walker tries a slower, narrower pass. An impatient walker barges then. At five seconds either can burst through. A short collision-checked step moves mobile NPCs aside when space allows. A recoil animation shows the push. Fixed participants and the player keep their positions.
+
+NPC route progress is measured against successive waypoints. A trapped walker can pass through the individual open door leaf blocking them. After eight seconds the walker tries another shove and recalculates the route. At eleven seconds they ignore personal space. After fourteen seconds they release the job and try to relocate onto nearby connected, vacant dry ground or a previous safe position. If neither is available they stop and replan in place.
+
+**Keep Clear** is optional. Low discourages lingering, Medium keeps waiting positions and spontaneous activities away, and High sends idle explorers aside. Doorways automatically count as High. All three levels allow through traffic.
+
+**F2 → Traffic diagnostics** lists local blocked walkers, waiting guests and fixture holders. Click a row to inspect the person. Wait times use simulation seconds. Failure, reroute and rescue counts accumulate throughout the session.
+
+Sunward registers toilets, public toilets and wall urinals as alternatives for the same need. The first eligible guest in the queue gets the next reachable fixture. A visit holds its reservation through departure. Anyone taking control cancels the visit. Run `godot --headless --fixed-fps 60 -- --check --queues` from the Sunward project to exercise a simultaneous rush and forced recovery.
 
 Disabling Personal space clears the neighbourhoods, reactions and timers and skips planning checks and steering. Existing interaction slot ownership remains active. These changes are original Wayward contributions for reuse, modification and redistribution in the project and forks.
 

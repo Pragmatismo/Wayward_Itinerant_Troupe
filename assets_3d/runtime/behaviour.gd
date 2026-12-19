@@ -7,6 +7,7 @@ const NEEDS=["hunger","thirst","toilet"]
 var g
 var data={}
 var zones={}
+var facilities=preload("res://runtime/facilities.gd").new()
 var services={}
 var tiles=[]
 var elapsed=0.
@@ -53,10 +54,12 @@ func crowd(p,at):
 	return total/6.
 
 func influence(p,at,reason="fun",o={}):
-	if not g.world.plan.get("overlays",{}):return 0.
+	var keep=facilities.clearance(at) if reason!="need" else 0
+	if not g.world.plan.get("overlays",{}):return -12.*keep
 	var v=painted[o.f.id] if o and painted.has(o.f.id) else levels(at)
 	var m=p.mind
 	var penalty=0. if not m or m.zone.staff else [0.,3.,8.,16.][v.x]*m.rules*.01
+	penalty+=12.*keep
 	var beauty=[0.,1.,2.,4.][v.y]
 	var fun_value=[0.,1.,3.,5.][v.z]
 	var social=v.w*1.65*crowd(p,at) if v.w else 0.
@@ -128,6 +131,7 @@ func change_back(p):
 
 func setup(game):
 	g=game
+	facilities.g=g
 	if not g.config.has("behaviour"):return
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.behaviour))
 	g.outfits.reload_looks(g.base)
@@ -304,6 +308,9 @@ func update(p,dt):
 		return
 	if m.visit:
 		var visit=m.visit
+		if visit.has("phase"):
+			facilities.update(p,dt)
+			return
 		visit.timeout-=dt
 		if visit.timeout<=0 or p.job or p.action or p.swim.phase:
 			m.visit={}
@@ -314,8 +321,7 @@ func update(p,dt):
 			visit.left-=dt
 			if visit.left<=0:
 				m.visit={}
-				if visit.need=="toilet":clear(p,"toilet")
-				else:finish_meal(p)
+				finish_meal(p)
 				p.cooldown=1.
 
 func finish_meal(p):
@@ -373,7 +379,7 @@ func plan_fun(p):
 			return {"kind":"swim","label":"Swim","at":lane.deck,"lane":lane,"beach":true}
 	var remain=continuing and randf()<.76/(1.+g.weather)
 	var outdoors=exposed(origin)
-	if holiday and not remain and roll<clampf(.14+influence(p,origin)*.012,.01,.3) and (not outdoors or randf()<1./(1.+g.weather*2.)):
+	if holiday and not remain and facilities.clearance(origin)<2 and roll<clampf(.14+influence(p,origin)*.012,.01,.3) and (not outdoors or randf()<1./(1.+g.weather*2.)):
 		var id=g.Graph.ACTIVITIES.keys().pick_random()
 		if id!="activity_sunbathe" or (outdoors and sunshine()):
 			return {"kind":"activity","label":g.Graph.ACTIVITIES[id],"at":origin,"id":id,"beach":preferred.has(id)}
@@ -408,6 +414,7 @@ func plan_fun(p):
 		if o:
 			reason="seat" if o.f.model.contains("bench") or o.f.model.contains("chair") or o.f.model.contains("sofa") or o.f.model.begins_with("sun_lounger") else "fun"
 		var site=g.orders.customer_site(o) if o else at
+		if facilities.clearance(site)>=2:continue
 		value+=influence(p,site,reason,o)
 		if m.zone.likes(at):value+=12.
 		if o and o.f.model in m.spec.get("favourites",[]):value+=5.
@@ -438,11 +445,12 @@ func candidates(p,need):
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
 		if g.orders.busy(o):continue
 		if g.orders.mode(o)=="staffed" and g.orders.provider(p,g.orders.rules[o.f.model]):continue
-		if need=="toilet" and g.people.any(func(a):return a.mind and a.mind.visit.get("id")==o.f.id):continue
+		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
 		var site=g.orders.customer_site(o)
 		var cost=p.here.distance_to(site)
+		if need=="toilet":cost+=crowd(p,site)*1.5
 		var preference=influence(p,site,"seat" if need=="eat" else "need",o)
 		cost=maxf(0.,cost-preference)
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
@@ -456,15 +464,10 @@ func candidates(p,need):
 
 func service(p,need,targets):
 	var m=p.mind
+	if need=="toilet":return facilities.request(p,need,targets)
 	for item in targets.slice(0,4):
 		var o=item.o
-		if need=="toilet":
-			var front=o.node.transform*Vector3(0,0,.68)
-			var at=Vector2(front.x,front.z)
-			if p.go(at,.55,true):
-				m.visit={"id":o.f.id,"at":p.path[-1],"left":4.,"timeout":90.,"need":need}
-				return true
-		elif g.orders.rules.has(o.f.model):
+		if g.orders.rules.has(o.f.model):
 			if g.orders.request(p,o):return true
 		elif g.interact(p,o,"",true):
 			var job=p.job
@@ -530,6 +533,9 @@ func decide(p):
 	for need in needs:
 		var targets=candidates(p,need)
 		if not targets:
+			if need=="toilet" and services[need]:
+				if dry_off(p):return
+				if facilities.request(p,need,targets):return
 			reason="Waiting for accessible "+need+" service"
 			continue
 		var age=elapsed-m.needs[need]
