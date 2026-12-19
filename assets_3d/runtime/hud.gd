@@ -431,7 +431,7 @@ func places():
 	for lane in g.lanes:
 		if lane.pool.id in pools:continue
 		pools.append(lane.pool.id)
-		button(lane.pool.name+" · Poolside",jump.bind(lane.deck))
+		button(lane.pool.name if lane.pool.has("beach") else lane.pool.name+" · Poolside",jump.bind(lane.deck))
 	for id in g.world.portals:button(id.capitalize(),jump.bind(g.world.portals[id]))
 	for o in g.active_objects:
 		var d=g.graph_for(g.player,o)

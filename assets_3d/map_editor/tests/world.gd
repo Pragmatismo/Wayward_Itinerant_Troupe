@@ -111,7 +111,8 @@ func run():
 	var hotel:=ProjectSettings.globalize_path("res://").path_join("../../minigames/Sunward/Hotel_Sunward.map").simplify_path()
 	if FileAccess.file_exists(hotel):
 		app.load_map(hotel)
-		check(app.path==hotel and not W.active(b.doc),"Existing hotel unchanged")
+		var original=JSON.parse_string(FileAccess.get_file_as_string(hotel))
+		check(app.path==hotel and b.doc.get("world",{})==original.get("world",{}),"Existing hotel unchanged")
 		t.enable(b,true)
 		app.write_map(map_path)
 		var saved_hotel=JSON.parse_string(FileAccess.get_file_as_string(map_path))
@@ -127,7 +128,7 @@ func run():
 func check_scenery():
 	var w:={"enabled":true,"bounds":[-25,-38,100,71],"ground":"Sand","edges":[],"gates":[]}
 	var box:=W.box(w)
-	for preset in ["Island coast","Mountain pass","Tropical forest"]:
+	for preset in ["Island coast","Mountain pass","Tropical forest","Swimming beach"]:
 		var view=preload("res://preview.gd").new()
 		root.add_child(view)
 		var doc:=Plan.blank()

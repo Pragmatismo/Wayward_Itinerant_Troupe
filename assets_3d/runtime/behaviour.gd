@@ -431,7 +431,7 @@ func dry_off(p):
 func decide(p):
 	var m=p.mind
 	p.cooldown=randf_range(1.,3.)
-	if p.swim.immersed(p):
+	if p.swim.immersed(p) or p.swim.offshore(p):
 		p.swim.leave(p)
 		return
 	if m.drink:

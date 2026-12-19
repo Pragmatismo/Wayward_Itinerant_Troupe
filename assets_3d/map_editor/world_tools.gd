@@ -233,7 +233,12 @@ func refresh(app):
 			w.edges[side]=W.presets[value].duplicate(true)
 			b.edited.emit()
 			b.selected.emit())
-	choose(app,"Scenery",W.LAND,e.landscape,func(value):e.landscape=value;b.edited.emit();b.selected.emit())
+	choose(app,"Scenery",W.LAND,e.landscape,func(value):
+		e.landscape=value
+		if value=="Beach":e.barrier="Invisible"
+		b.edited.emit()
+		b.selected.emit())
+	if e.landscape=="Beach":app.label(panel,"Invisible opens the beach. Fences block access.",12)
 	choose(app,"Barrier",W.FENCES,e.barrier,func(value):e.barrier=value;b.edited.emit();b.selected.emit())
 	app.label(panel,"Density (0–100)        Seed",12)
 	var settings:=HBoxContainer.new()

@@ -205,3 +205,9 @@ The checks use both maps and place temporary examples for missing fixtures in me
 ### Drive a golf buggy
 
 Place a golf buggy in the map editor and load that map. Stand beside it with the controlled character and press F to drive. W accelerates, S slows and reverses, A/D steer and Space brakes. Press F again to park and step out. If the exit is blocked, move to an open area and retry. Parking lasts until the map reloads. The three passenger seats are decorative for now. NPCs do not drive or board.
+
+### Beach swimming
+
+Use Jump to and choose a beach by compass direction. Walk out with WASD or choose Go for a swim near a clear entry. In mouse mode, clicking deep beach water starts a swim from a nearby entry. Click land while offshore to return, then choose the next destination. NPCs use the existing outdoor swimming preferences. Weather gradually changes the swell and the reach of the return current. Walking routes stay on the original map.
+
+Run the four-sided swim and return test with `godot --headless --fixed-fps 60 -- --check --beach`.

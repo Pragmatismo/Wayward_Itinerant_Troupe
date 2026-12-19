@@ -173,7 +173,7 @@ func animate(dt,speed):
 		action={}
 		# Match both body sizes to the surface while keeping the collider upright.
 		var terrain=game.world.terrain
-		var surface=terrain.water.get(Plan.cell_key(Vector2i(here.floor())))
+		var surface=terrain.water_level(here)
 		if not terrain.pool_at(here).is_empty():surface=terrain.pool_at(here).rim-.1
 		body.origin.position.y=surface-position.y-1.22*body.spec.scale
 	else:body.origin.position.y=0.
@@ -307,7 +307,8 @@ func advance(dt,input,run,look):
 			v=v.limit_length(.94)
 		elif zone==2:
 			v=v.limit_length(1.04)
-			var level=terrain.water[Plan.cell_key(Vector2i(here.floor()))]
+			if terrain.surf:v+=terrain.surf.drift(here)
+			var level=terrain.water_level(here)
 			vy=clampf((level-minf(terrain.depth(here),1.22)-position.y)*7,-2.,3.)
 	var last=here
 	# Stationary NPCs on a flat, static floor have already resolved gravity.

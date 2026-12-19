@@ -686,6 +686,21 @@ func click(request):
 	if request.right and chosen:
 		actor.direct("Stay")
 	elif mode!=4:return
+	if world.terrain.surf:
+		var shore=world.terrain.surf.shore_at(to)
+		if actor.swim.offshore(actor):
+			actor.swim.leave(actor)
+			return
+		if shore:
+			var nearest=null
+			for lane in lanes:
+				if lane.pool.get("beach")!=shore.side:continue
+				if not nearest or to.distance_squared_to(lane.deck)<to.distance_squared_to(nearest.deck):nearest=lane
+			if not nearest:note("No clear path to the beach")
+			elif world.terrain.zone(to)==2:
+				if not actor.swim.start(actor,nearest):note("Beach entry busy or unreachable")
+			elif not actor.go(nearest.deck):note("No walking route")
+			return
 	if not actor.go(to):note("No walking route")
 
 func reload_all():
@@ -784,7 +799,7 @@ func add_crowd(count):
 func explore(p):
 	p.cooldown=randf_range(1.,3.)
 	if p.swim.phase:return
-	if p.swim.immersed(p):
+	if p.swim.immersed(p) or p.swim.offshore(p):
 		p.swim.leave(p)
 		return
 	if world.terrain.zone(p.here)==1 and randf()<.35:
