@@ -141,11 +141,14 @@ func build(view,w:Dictionary):
 		var out:Vector2=OUT[i]
 		var mid:=r.get_center()+out*r.size*.5
 		span=W.length(r,i)
-		var start:=mid-out.orthogonal()*span*.5
+		# In plan coordinates +Z points south. Walk clockwise so the
+		# local -Z of each scenery strip points out of the rectangle.
+		var along:=Vector2(-out.y,out.x)
+		var start:=mid-along*span*.5
 		root=Node3D.new()
 		root.name="Boundary"+W.SIDES[i]
 		root.position=Vector3(start.x,0,start.y)
-		root.rotation.y=-out.orthogonal().angle()
+		root.basis=Basis(Vector3(along.x,0,along.y),Vector3.UP,Vector3(-out.x,0,-out.y))
 		view.add_child(root)
 		view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
 		rng.seed=int(e.seed)*11+i

@@ -30,6 +30,7 @@ func run():
 	var t=b.edges
 	check(not W.active(b.doc) and not b.doc.has("world"),"Opt in")
 	check(W.presets.size()>=6,"Shared presets")
+	check_scenery()
 	t.panel.get_child(0).button_pressed=true
 	await process_frame
 	check(W.box(b.doc.world).size==Vector2(40,30),"New box")
@@ -109,3 +110,34 @@ func run():
 	app.queue_free()
 	await process_frame
 	quit(int(errors>0))
+
+# Test actual transformed vertices. Collision planes alone cannot detect
+# an edge that faces inward because the collider is symmetric.
+func check_scenery():
+	var w:={"enabled":true,"bounds":[-25,-38,100,71],"ground":"Sand","edges":[],"gates":[]}
+	var box:=W.box(w)
+	for preset in ["Island coast","Mountain pass","Tropical forest"]:
+		var view=preload("res://preview.gd").new()
+		root.add_child(view)
+		var doc:=Plan.blank()
+		doc.world=w
+		w.edges.clear()
+		for i in 4:w.edges.append(W.presets[preset].duplicate())
+		view.build(doc,Vector2.ZERO,30.)
+		for i in 4:
+			var side=view.get_node("Boundary"+W.SIDES[i])
+			var nearest:=INF
+			var farthest:=-INF
+			for child in side.get_children():
+				if not child is MeshInstance3D:continue
+				for vertex in child.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					var p:Vector3=child.global_transform*vertex
+					var distance:float=(Vector2(p.x,p.z)[i%2]-w.bounds[i])*(-1 if i<2 else 1)
+					nearest=minf(nearest,distance)
+					farthest=maxf(farthest,distance)
+			check(nearest>=-.001 and farthest>=299.,preset+" outside "+W.SIDES[i])
+			var offset:=13.
+			var local_x:=W.length(box,i)-offset if i in [0,3] else offset
+			var gate:Vector3=side.global_transform*Vector3(local_x,0,0)
+			check(Vector2(gate.x,gate.z).distance_to(W.point(box,i,offset))<.001,"Gate alignment "+W.SIDES[i])
+		view.free()
