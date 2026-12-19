@@ -22,6 +22,8 @@ func play(id):
 func run():
 	ui=Studio.instantiate()
 	root.add_child(ui)
+	ui.landing.hide()
+	ui.editor.show()
 	await process_frame
 	ui._pause()
 	w=ui.interactions
@@ -71,6 +73,7 @@ func run():
 			w.forms.open(i)
 			w.forms.hide()
 		w.enter_test()
+		if name=="sun_lounger":check(w.graph.get_connection_list().size()==3 and w.links.all(func(link):return link.both),"Paired transitions")
 		await process_frame
 		print(name," graph size ",ui.get_child(1).get_combined_minimum_size())
 		check(ui.get_child(1).get_combined_minimum_size().x<=1280,"Test width")

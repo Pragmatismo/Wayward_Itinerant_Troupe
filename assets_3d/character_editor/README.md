@@ -1,6 +1,6 @@
 # Character Studio
 
-Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The editor starts with Mara walking. Change to Leo at any point to see the same pose on the second body. No Blender installation is needed to run the editor.
+Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The home screen shows the same adult walking twice, once with the base appearance and once in a complete outfit. Click the demo name to cycle or use the dropdown. Reroll keeps a named person's body and samples another available outfit. Groups and jobs generate a fresh adult. Sunward supplies the initial named roles and uniforms when available. Athlete and Hippy are Studio examples. People is a placeholder. No Blender installation is needed to run the editor.
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
@@ -50,15 +50,21 @@ When changing the painted layout, keep [model picking](model_paint.gd) in sync w
 
 ## Animation library
 
-Use **Basic**, **Prop** or **Object** in the header. The searchable library includes thumbnails from the kits. Enter a comma-separated style order such as `drunk, greaser`. Studio looks for the first matching file and falls back to `default`. With this example the jukebox uses the greaser file and the wardrobe uses default. The lookup resolves a whole file. It never merges unrelated graphs.
+Choose **Animation** for the current demo and style. The opening graph includes Walk, Run and Start dancing. Click a position’s Preview button to jump to its idle, or choose a highlighted action to transition. **Edit pose** opens the current track. Use **Graph / Test** to return.
+
+Use **+ Action** for a movement that returns to the same idle. Drag its output to a different position or empty space to turn it into a transition. Drag the top port to start a new transition directly. **+ Position** connects a new position to the active one. The editor copies the starting pose, creates a tween and offers a return called Revert. Use **…** to rename actions and the pencil to edit them. Transitions take their endpoints from frame zero of the linked positions.
+
+Basic and prop graphs start as copies of the selected style’s motions. Save keeps these graphs in `animations/<style>/studio/` for Studio testing. They do not replace the game’s standalone motions. **Edit source clip** opens the original basic or prop motion separately. Object graphs save to their original interaction files.
+
+Use **Select Action** to browse **Basic**, **Prop** or **Object**. The searchable library includes thumbnails from the kits. Enter a comma-separated style order such as `drunk, greaser`. Studio looks for the first matching file and falls back to `default`. With this example the jukebox uses the greaser file and the wardrobe uses default. The lookup resolves a whole file. It never merges unrelated graphs.
 
 - **Open** edits the displayed source. **Customise** makes an independent copy in the first style before editing. A new style folder is created when you first write to it.
 - **Missing** shows assets without an animation in the chain. **Create** starts an editable file. For a new basic clip, type a lowercase ID in the bottom field.
-- **Examples** still opens the original four motions. The basic and prop editors also read old standalone motion JSON. Save reusable files as `animations/<style>/<basic|prop|object>/<id>.caj`. Use the kit ID for a prop or object.
+- The basic and prop editors also read old standalone motion JSON. Save reusable files as `animations/<style>/<basic|prop|object>/<id>.caj`. Use the kit ID for a prop or object.
 
 ## Object interaction workshop
 
-Open **Object → Sun lounger → Graph / Test**. Click Sit down, Lie back and Sleep. Interrupt to return via safe transitions at double speed. Add a beer bottle through Inventory to try drinking while seated. Reset clears the test inventory and restores the first object state. The graph highlights the current position in green, reachable positions in blue, blocked choices in red and a playing transition in amber. Pan and zoom the graph or drag its nodes to inspect a path. Layout is temporary.
+Open **Select Action → Object → Sun lounger**. Click Sit down, Lie back and Sleep. Interrupt to return via safe transitions at double speed. Add a beer bottle through Inventory to try drinking while seated. Reset clears the test inventory and restores the first object state. The graph highlights the current position in green, reachable positions in blue, blocked choices in red and a playing transition in amber. Pan and zoom the graph or drag its nodes to inspect a path. Save keeps dragged positions. Paired transitions share a single two-way link.
 
 | Example | Try |
 |---|---|
@@ -81,7 +87,7 @@ Test mode simulates inventory, temporary props, object states and playback. Soun
 
 ## Compare character detail
 
-Choose **Detail** under the character selector. The readout shows the active mesh and triangle count. Pause on a frame or leave the animation playing and switch between High, Medium and Low. **Face** frames the current head position. Use **Front** or **¾** to return to a full-body view.
+Choose **Detail** above the joints list. The readout shows the active mesh and triangle count. Pause on a frame or leave the animation playing and switch between High, Medium and Low. **Face** frames the current head position. Use **Front** or **¾** to return to a full-body view.
 
 | Detail | Mara | Leo | Portrait | Automatic distance |
 |---|---:|---:|---:|---|
@@ -95,7 +101,7 @@ The studio keeps the selected character's three meshes in memory, drawing one at
 
 ## Standalone prop examples
 
-Open **Examples** on the top bar. Each example plays immediately and can be edited or saved under another name.
+Open **Select Action** and choose Basic or Prop.
 
 | Example | What to inspect |
 |---|---|
@@ -202,7 +208,7 @@ The meshes, materials, rig, motion clips and preview were made for Wayward. They
 
 ## Character designer
 
-Choose **Character designer** below the character selector. Roll an adult, or choose a frame and adjust the sliders. The height scale is limited to 96–104% of each original height to keep existing contacts close. The height readout is in metres. Use Walk to check the silhouette, and Face to inspect facial proportions. **Body** includes independent chest, butt and hand size controls. **Foot length** extends or retracts the forefoot by up to 3.5 cm at template scale while keeping the heel, sole height and width fixed. Existing recipes keep the same `feet` value. Build, waist and hips leave the wrists and lower arms in place. Build and muscle extend to 1.65. The butt slider shapes the left and right sides separately and updates shading across the hips and upper thighs.
+Choose **Character** from the home screen. Roll an adult, or choose a frame and adjust the sliders. The height scale is limited to 96–104% of each original height to keep existing contacts close. The height readout is in metres. Use Walk to check the silhouette, and Face to inspect facial proportions. **Body** includes independent chest, butt and hand size controls. **Foot length** extends or retracts the forefoot by up to 3.5 cm at template scale while keeping the heel, sole height and width fixed. Existing recipes keep the same `feet` value. Build, waist and hips leave the wrists and lower arms in place. Build and muscle extend to 1.65. The butt slider shapes the left and right sides separately and updates shading across the hips and upper thighs.
 
 **Hairstyle** cycles when you click the name. Use the adjacent arrow to pick directly. Both frames support Original, Shaved, Crop, Side sweep, Bob, High ponytail, Curls, Long ponytail, Pigtails, Spiky, Salon bun, Salon waves and French twist. Original keeps the frame's authored hair. All styles follow the head at every detail level. Longer styles have no independent collision or hair physics.
 
@@ -215,7 +221,7 @@ Choose **Character designer** below the character selector. Roll an adult, or ch
 - **Use once** selects the picture for a single placement. You can still move, resize or remove it later.
 - **Add to collection** also saves a reduced copy under Character Studio's Godot user data folder (`user://tattoos`). It appears in the chooser on future launches. Your personal collection stays outside the repository.
 
-Name the character and use **Save to collection**. A save creates a new JSON recipe in `assets_3d/characters/collection` and adds a numeric suffix on name collisions. The original models stay intact. Select a saved person and choose **Use in Studio** to try the active motion. The main character selector also lists saved designs for interactions.
+Name the character and use **Save to collection**. A save creates a new JSON recipe in `assets_3d/characters/collection` and adds a numeric suffix on name collisions. The original models stay intact. Select a saved person and choose **Use in Studio** to try the active motion. The home screen demo selector lists saved designs for interactions.
 
 **Delete selected…** asks for confirmation with the character name and filename. It permanently removes just that saved JSON. The preview remains available to edit or save again. Studio keeps other saved characters in their roles and switches a deleted participant to their original Mara or Leo frame. The original models and the local PNG collection stay intact.
 

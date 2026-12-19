@@ -189,7 +189,6 @@ func choose(copy:bool):
 		ui.leave_object()
 		if section=="object":
 			ui.interactions.open(data,path)
+			ui.interactions.enter_test()
 		else:
-			ui._replace(data)
-			ui.motion_path=path
-			ui._message(path.trim_prefix(Graph.root+"/")))
+			ui.action_graph(section,id))

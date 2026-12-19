@@ -79,7 +79,8 @@ func build(studio,page,content):
 	ui._button(editbar,"Redo",func():ui._restore(ui.future,ui.history))
 	ui._button(editbar,"Save",save)
 	ui._button(editbar,"Graph / Test",enter_test)
-	ui._button(editbar,"Close",func():ui._guard(ui.back_to_walk))
+	ui._button(testbar,"+ Position",func():prompt(active,"",Vector2.INF,"",true))
+	ui._button(testbar,"Save",save)
 	ui._button(testbar,"Edit animation",leave_test)
 	ui._button(testbar,"Interrupt",interrupt)
 	ui._button(testbar,"Reset",start_test)
@@ -103,6 +104,12 @@ func build(studio,page,content):
 	graph.show_grid=false
 	graph.right_disconnects=false
 	graph.snapping_enabled=false
+	graph.connection_request.connect(func(a,i,b,_j):connect_ports(a,i,b,Vector2.INF))
+	graph.connection_to_empty.connect(func(a,i,p):connect_ports(a,i,"",(p+graph.scroll_offset)/graph.zoom))
+	graph.add_child(arrows)
+	arrows.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arrows.draw.connect(paint_arrows)
 	panel.add_child(log_box)
 	log_box.custom_minimum_size.y=82
 	log_box.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -243,7 +250,7 @@ func refresh():
 
 func update_title():
 	if not doc.is_empty():
-		title.text=("* " if dirty() else "")+doc.asset.capitalize()+" / "+path.get_base_dir().get_base_dir().get_file()
+		title.text=("* " if dirty() else "")+doc.get("studio_title",doc.asset.capitalize())+" / "+path.get_base_dir().get_base_dir().get_file()
 		title.tooltip_text=path
 
 func save():
@@ -256,12 +263,15 @@ func save():
 		original=doc.duplicate(true)
 		ui._refresh()
 		var warning:=Graph.validate(doc)
-		ui._message("Saved "+path.get_file() if not warning else "Draft saved • "+warning)
+		var message="Saved "+path.get_file() if not warning else "Draft saved • "+warning
+		ui._message(message)
+		if testing:record(message)
 	else:
 		ui._message("Could not save "+path)
 
 func test_ui(on):
 	testing=on
+	ui.edit_pose.visible=on
 	panel.visible=on
 	testbar.visible=on
 	editbar.visible=not on
@@ -288,6 +298,8 @@ func enter_test():
 		return
 	test_ui(true)
 	draw_graph()
+	graph.zoom=.87
+	graph.scroll_offset=Vector2.ZERO
 	start_test()
 
 func start_test():
@@ -297,7 +309,7 @@ func start_test():
 	state=values_for_state()[0]
 	returning=false
 	idle(doc.start)
-	record("Test started • click an action")
+	record("Drag a port to another position or empty space. Use + Action for a loop.")
 
 func leave_test():
 	scene.clear(scene.spawned)
@@ -347,6 +359,7 @@ func adjust(id,n):
 		inventory.erase(id)
 
 func advance(delta):
+	arrows.queue_redraw()
 	if kind=="nodes":
 		ui.time=fposmod(ui.time+delta*ui.clip.fps,ui.clip.frames)
 		refresh()
@@ -395,6 +408,9 @@ func escape():
 
 var boxes:={}
 var buttons:={}
+var links=[]
+var arrows=Control.new()
+
 func draw_graph():
 	graph.clear_connections()
 	for box in boxes.values():
@@ -402,47 +418,168 @@ func draw_graph():
 		box.queue_free()
 	boxes.clear()
 	buttons.clear()
-	var index:=0
+	links.clear()
+	var y=[28.,28.]
+	var index=0
 	for id in doc.nodes:
-		var box:=GraphNode.new()
+		var box=GraphNode.new()
 		box.name="pose_"+id
-		box.title=id.capitalize()
-		box.position_offset=Vector2(12+(index%2)*248,55+floori(index/2.0)*252)
-		box.custom_minimum_size.x=205
+		box.title=doc.nodes[id].get("label",id.capitalize())
+		var col=index%2
+		var pos=doc.nodes[id].get("layout",[24+col*296,y[col]])
+		box.position_offset=Vector2(pos[0],pos[1])
+		box.custom_minimum_size.x=234
 		graph.add_child(box)
 		boxes[id]=box
-		var edit:=Button.new()
-		edit.text="Edit pose"
-		edit.pressed.connect(edit_track.bind("nodes",id))
-		box.add_child(edit)
-		box.set_slot(0,true,0,Color("7dc7fe"),false,0,Color.WHITE)
-		index+=1
-	var ports:={}
-	for id in doc.actions:
-		var edge=beat("actions",id)
-		var box:GraphNode=boxes[edge.from]
-		var line:=HBoxContainer.new()
-		box.add_child(line)
-		var button:=Button.new()
-		button.text= edge.label+(" ↻" if edge.to==edge.from else " →")
-		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.custom_minimum_size.x=142
-		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		button.pressed.connect(choose.bind(id))
-		line.add_child(button)
-		buttons[id]=button
-		var edit:=Button.new()
-		edit.text="✎"
-		edit.tooltip_text="Edit transition"
-		edit.pressed.connect(edit_track.bind("actions",id))
-		line.add_child(edit)
-		if edge.from!=edge.to:
+		box.dragged.connect(func(_old,new):
+			doc.nodes[id].layout=[roundi(new.x),roundi(new.y)]
+			update_title())
+		var row=ui._row(box)
+		ui._button(row,"Preview",func():returning=false;idle(id))
+		ui._button(row,"+ Action",prompt.bind(id,id))
+		box.set_slot(0,true,0,Color("7dc7fe"),true,0,Color("78dfc0"))
+		var count=0
+		for k in doc.actions:
+			var a=beat("actions",k)
+			if a.from!=id:continue
+			count+=1
+			var line=ui._row(box)
+			var button=ui._button(line,a.label+(" ↻" if a.to==id else ""),choose.bind(k))
+			button.clip_text=true
+			button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			buttons[k]=button
+			ui._button(line,"…",prompt.bind(id,a.to,Vector2.INF,k)).tooltip_text="Rename action"
+			ui._button(line,"✎",edit_track.bind("actions",k)).tooltip_text="Edit animation"
 			box.set_slot(line.get_index(),false,0,Color.WHITE,true,0,Color("78dfc0"))
-			var port=ports.get(edge.from,0)
-			graph.connect_node(box.name,port,boxes[edge.to].name,0)
-			ports[edge.from]=port+1
-	graph.zoom=.94
-	graph.scroll_offset=Vector2.ZERO
+			line.set_meta("edge",k)
+		y[col]+=119+count*40
+		index+=1
+	var pairs={}
+	for k in doc.actions:
+		var edge=beat("actions",k)
+		if edge.from==edge.to:continue
+		var ids=[edge.from,edge.to]
+		ids.sort()
+		var pair="|".join(ids)
+		if pairs.has(pair):
+			if pairs[pair].src!=edge.from:pairs[pair].both=true
+			continue
+		var src=boxes[edge.from]
+		var dst=boxes[edge.to]
+		var port=buttons[k].get_parent().get_index()
+		graph.connect_node(src.name,port,dst.name,0)
+		var link={"src":edge.from,"dst":edge.to,"port":port,"both":false}
+		pairs[pair]=link
+		links.append(link)
+	arrows.move_to_front()
+	arrows.queue_redraw()
+
+func paint_arrows():
+	for link in links:
+		var a=boxes[link.src]
+		var b=boxes[link.dst]
+		var start=a.position+a.get_output_port_position(link.port)*graph.zoom
+		var end=b.position+b.get_input_port_position(0)*graph.zoom
+		var points=graph.get_connection_line(start,end)
+		if points.size()<2:continue
+		var mid=points.size()/2
+		var dir=points[mid-1].direction_to(points[mid])
+		var center=(points[mid]+points[mid-1])*.5
+		for sign_ in ([1,-1] if link.both else [1]):
+			var tip=center+dir*sign_*9
+			var tail=tip-dir*sign_*9
+			var side=dir.orthogonal()*5
+			arrows.draw_colored_polygon(PackedVector2Array([tip,tail+side,tail-side]),Color("c0fff3"))
+
+func connect_ports(src,port,dst,where):
+	var a=String(src).trim_prefix("pose_")
+	var b=String(dst).trim_prefix("pose_")
+	var k=boxes[a].get_child(port).get_meta("edge","")
+	prompt(a,b,where,k,true)
+
+func prompt(src,dst,where=Vector2.INF,k="",link=false):
+	var dialog=ConfirmationDialog.new()
+	dialog.title="New position" if not dst else ("Edit action" if k else "New action")
+	var col=VBoxContainer.new()
+	dialog.add_child(col)
+	var name_field=LineEdit.new()
+	if not dst:
+		ui._label(col,"Position name")
+	col.add_child(name_field)
+	name_field.visible=not dst
+	ui._label(col,"Action from "+src.capitalize())
+	var label=LineEdit.new()
+	col.add_child(label)
+	if k:label.text=beat("actions",k).label
+	var back=CheckBox.new()
+	back.text="Add return action · Revert"
+	back.button_pressed=true
+	back.visible=link and dst!=src
+	col.add_child(back)
+	var hint=ui._label(col,"",Color.SALMON)
+	graph.add_child(dialog)
+	dialog.get_ok_button().text="Apply"
+	dialog.dialog_hide_on_ok=false
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.confirmed.connect(func():
+		if not label.text.strip_edges() or (not dst and not name_field.text.strip_edges()):
+			hint.text="Please fill in the names."
+			return
+		create_link(src,dst,name_field.text.strip_edges(),label.text.strip_edges(),where,k,link,back.visible and back.button_pressed)
+		dialog.queue_free())
+	dialog.popup_centered(Vector2i(350,220))
+	(name_field if not dst else label).grab_focus()
+
+func unique_id(table,label):
+	var base=label.to_snake_case().validate_node_name().replace(" ","_")
+	if not Graph.valid_id(base):base="entry"
+	var id=base
+	var n=2
+	while table.has(id):
+		id=base+"_"+str(n)
+		n+=1
+	return id
+
+func create_link(src,dst,name_,label,where,k,link,back):
+	if not dst:
+		dst=unique_id(doc.nodes,name_)
+		if where==Vector2.INF:where=boxes[src].position_offset+Vector2(290,50)
+		var node={"frames":48,"label":name_,"roles":{},"layout":[where.x,where.y]}
+		for who in doc.roles:
+			var clip=Graph.clip(doc,"nodes",src,who,scene.variant)
+			var tracks={}
+			for bone in clip.tracks:
+				var pose=Graph.Motion.sample(clip,bone,0)
+				pose.resize(6 if bone in ["root","hips"] else 3)
+				tracks[bone]=[[0]+pose]
+			node.roles[who]=tracks
+			if clip.get("props",[]):
+				if not node.has("props"):node.props={}
+				for prop in clip.props:
+					prop.keys.resize(1)
+					prop.keys[0][0]=0
+				node.props[who]=clip.props
+		doc.nodes[dst]=node
+	if not k:
+		k=unique_id(doc.actions,label)
+		doc.actions[k]={"from":src,"to":dst,"frames":24,"roles":{}}
+	var edge=beat("actions",k)
+	if not edge.has("props") and doc.nodes[src].has("props"):
+		edge.props=doc.nodes[src].props.duplicate(true)
+		for props in edge.props.values():
+			for prop in props:
+				prop.keys.resize(1)
+				prop.keys[0][0]=0
+	edge.label=label
+	if link:edge.to=dst
+	if back and src!=dst and not doc.actions.values().any(func(a):return a.from==dst and a.to==src):
+		var reverse={"from":dst,"to":src,"frames":24,"roles":{},"label":"Revert"}
+		if doc.nodes[dst].has("props"):reverse.props=doc.nodes[dst].props.duplicate(true)
+		doc.actions[unique_id(doc.actions,"revert_"+dst)]=reverse
+	returning=false
+	draw_graph()
+	idle(src)
+	update_title()
 
 func edit_track(type,id):
 	leave_test()

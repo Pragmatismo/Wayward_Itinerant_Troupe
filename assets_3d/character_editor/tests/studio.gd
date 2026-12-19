@@ -15,6 +15,8 @@ func check(condition: bool, detail: String) -> void:
 func run() -> void:
 	var ui = Studio.instantiate()
 	root.add_child(ui)
+	ui.landing.hide()
+	ui.editor.show()
 	await process_frame
 	await process_frame
 	check(ui.playing and ui.clip.name == "Walk","Start with the walk playing")
