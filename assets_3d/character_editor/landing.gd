@@ -13,7 +13,8 @@ var style="default"
 var look=""
 var clock=0.
 var walk
-var coming=AcceptDialog.new()
+const People=preload("res://people_library.gd")
+const Access=preload("res://personal_wardrobe.gd")
 
 func build(owner_ui):
 	ui=owner_ui
@@ -34,8 +35,9 @@ func build(owner_ui):
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	col.add_child(grid)
-	for i in 4:
-		var button=ui._button(grid,["Character","Animation","Wardrobe","People"][i],launch.bind(i))
+	for i in [3,2,1]:
+		var parent=col if i==1 else grid
+		var button=ui._button(parent,["","Animation","Clothing","People"][i],launch.bind(i))
 		button.custom_minimum_size=Vector2(236,149)
 		button.add_theme_font_size_override("font_size",22)
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
@@ -62,20 +64,20 @@ func build(owner_ui):
 	col.add_child(info)
 	info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	info.modulate=ui.MUTED
-	add_child(coming)
-	coming.title="People"
-	coming.dialog_text="Coming soon · Characters, groups and jobs"
 	outfit.hide()
 	ui.add_child(outfit)
 	outfit.build(ui)
 	outfit.preview.reparent(self,false)
 	outfit.preview.size_flags_horizontal=SIZE_EXPAND_FILL
+	walk=outfit.walk
+	refresh_clothes()
+	rebuild()
+
+func refresh_clothes():
 	outfit.read_catalogue()
 	outfit.clothing.open()
 	outfit.attached.load_local()
 	outfit.outfits.book.read(ui.library,"user://wardrobe")
-	walk=outfit.walk
-	rebuild()
 
 func icon_for(i):
 	var image=Image.create(74,62,false,Image.FORMAT_RGBA8)
@@ -100,27 +102,20 @@ func rebuild():
 	var previous=cycle.text
 	entries=[]
 	picker.clear()
-	var cfg=ui.library+"/../minigames/Sunward/behaviour.json"
-	var data=JSON.parse_string(FileAccess.get_file_as_string(cfg)) if FileAccess.file_exists(cfg) else {}
-	for id in data.get("people",{}):
-		var person=data.people[id]
-		for d in ui.saved_people:
-			if d.name==person.body:add_entry("NPC · "+person.name,d,person)
-	for d in ui.saved_people:add_entry("Character · "+d.name,d,{})
-	for id in data.get("roles",{}):
-		var spec=data.roles[id]
-		add_entry(("Job · " if id.begins_with("staff") else "Group · ")+spec.label,{},spec)
-	add_entry("Group · Athlete",{},{"ranges":{"muscle":[.6,1.65],"build":[.15,1.15]},"outfits":["Boardwalk","Marina"]})
-	add_entry("Group · Hippy",{},{"outfits":["Marina","Boardwalk"]})
-	if entries.is_empty():add_entry("Group · Guest",{},{})
+	for d in ui.saved_people:add_entry("Unique · "+d.name,d,{})
+	for entry in People.templates(ui.library):
+		var spec=entry[1]
+		add_entry(spec.kind+" · "+spec.body.name,{},spec,entry[0])
+	if entries.is_empty():add_entry("Unique · New",{},{})
+
 	var index=0
 	for i in entries.size():
 		if entries[i][0]==previous:index=i
 	select(index)
 
-func add_entry(label,d,spec):
+func add_entry(label,d,spec,path=""):
 	picker.add_item(label)
-	entries.append([label,d,spec])
+	entries.append([label,d,spec,path])
 
 func select(i):
 	picker.select(i)
@@ -130,11 +125,8 @@ func select(i):
 
 func roll():
 	var e=entries[picker.selected]
-	design=e[1].duplicate(true) if e[1] else Stage.Appearance.random_adult()
+	design=e[1].duplicate(true) if e[1] else (People.sample(e[2]) if e[2] else Stage.Appearance.random_adult())
 	var spec=e[2]
-	for k in spec.get("ranges",{}):
-		if k in Stage.Appearance.CONTROLS:
-			design[k]=clampf(randf_range(spec.ranges[k][0],spec.ranges[k][1]),-1,Stage.Appearance.maximum(k))
 	style=spec.get("style","default")
 	var options=spec.get("outfits",outfit.outfits.book.presets.keys()).duplicate()
 	options=options.filter(func(k):return outfit.outfits.book.presets.has(k))
@@ -146,7 +138,12 @@ func roll():
 	outfit.people.clear()
 	for i in ui.body.item_count+1:outfit.people.add_item(str(i))
 	outfit.people.select(ui.body.item_count)
-	outfit.outfits.apply_look(outfit,look)
+	if design.has("wardrobe"):
+		var chosen=Access.choose(Access.catalogue(outfit),design.wardrobe)
+		var recipe=Access.recipe(chosen)
+		info.text="Wardrobe   ·   %d pieces"%chosen.size()
+		outfit.outfits.apply_recipe(outfit,recipe)
+	else:outfit.outfits.apply_look(outfit,look)
 	for actor in [left,outfit.preview]:
 		actor.view(0.)
 		actor.distance=4.6
@@ -165,7 +162,11 @@ func launch(i):
 			ui._change_body(int(design.model=="leo"))
 			ui.action_graph("basic","idle")
 		2:ui.wardrobe.open()
-		3:coming.popup_centered()
+		3:
+			ui.designer.open()
+			var index=picker.selected
+			if index>=0 and index<ui.saved_people.size():ui.designer.set_unique(ui.saved_people[index],ui.saved_paths[index])
+			elif index>=ui.saved_people.size() and entries[index][2]:ui.designer.load_template([entries[index][3],entries[index][2]])
 
 func _process(dt):
 	if not visible or ui.designer.visible or ui.wardrobe.visible or not left.rig:return

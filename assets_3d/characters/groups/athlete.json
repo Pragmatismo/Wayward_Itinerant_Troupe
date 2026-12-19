@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "kind": "Group",
+  "body": {
+    "version": 1,
+    "model": "mara",
+    "name": "Athlete",
+    "skin": "cc906a",
+    "hair": "513329",
+    "height": 1.0,
+    "variation": 0.72,
+    "freckles": 0.12,
+    "marks": 0.2,
+    "pattern": 93,
+    "tattoos": [],
+    "hairstyle": "Crop",
+    "build": 0.82,
+    "muscle": 1.23,
+    "shoulders": 0,
+    "waist": 0,
+    "hips": 0,
+    "chest": 0,
+    "butt": 0,
+    "hands": 0,
+    "feet": 0,
+    "jaw": 0,
+    "nose": 0,
+    "cheeks": 0,
+    "eye_spacing": 0,
+    "arm_hair": 0.1,
+    "leg_hair": 0.1,
+    "chest_hair": 0.1,
+    "belly_hair": 0.1,
+    "pubic_hair": 0.1,
+    "wardrobe": {
+      "tops": {
+        "groups": {
+          "tee": true
+        },
+        "items": {
+          "tee_sun": false
+        }
+      },
+      "bottoms": {
+        "groups": {
+          "shorts": true,
+          "yoga": true
+        },
+        "items": {}
+      },
+      "wrist_L": {
+        "groups": {},
+        "items": {
+          "sport_watch": true
+        }
+      }
+    }
+  },
+  "ranges": {
+    "height": [
+      0.96,
+      1.04
+    ],
+    "variation": [
+      0.5,
+      0.9
+    ],
+    "freckles": [
+      0,
+      0.6
+    ],
+    "marks": [
+      0,
+      0.6
+    ],
+    "build": [
+      0.4,
+      1.25
+    ],
+    "muscle": [
+      0.8,
+      1.65
+    ],
+    "shoulders": [
+      -0.68,
+      0.68
+    ],
+    "waist": [
+      -0.68,
+      0.68
+    ],
+    "hips": [
+      -0.68,
+      0.68
+    ],
+    "chest": [
+      -0.68,
+      0.68
+    ],
+    "butt": [
+      -0.68,
+      0.68
+    ],
+    "hands": [
+      -0.68,
+      0.68
+    ],
+    "feet": [
+      -0.68,
+      0.68
+    ],
+    "jaw": [
+      -0.68,
+      0.68
+    ],
+    "nose": [
+      -0.68,
+      0.68
+    ],
+    "cheeks": [
+      -0.68,
+      0.68
+    ],
+    "eye_spacing": [
+      -0.68,
+      0.68
+    ],
+    "arm_hair": [
+      0,
+      0.35
+    ],
+    "leg_hair": [
+      0,
+      0.35
+    ],
+    "chest_hair": [
+      0,
+      0.35
+    ],
+    "belly_hair": [
+      0,
+      0.35
+    ],
+    "pubic_hair": [
+      0,
+      0.35
+    ]
+  },
+  "shuffle": [
+    "model",
+    "hair",
+    "skin",
+    "hairstyle",
+    "pattern"
+  ]
+}

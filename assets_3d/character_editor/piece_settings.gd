@@ -140,61 +140,23 @@ func update_colour(k):
 func control(k,label,low,high):
 	var row=w.ui._row(self)
 	w.ui._label(row,label,Color("d6e7ed"),14).custom_minimum_size.x=94
-	var limits=data.ranges.get(k,[data[k],data[k]])
-	var boxes=[]
-	for j in 2:
-		var spin=SpinBox.new()
-		spin.tooltip_text="Minimum or locked value" if not j else "Maximum"
-		spin.min_value=low
-		spin.max_value=high
-		spin.step=.01
-		spin.value=limits[j]
-		spin.custom_minimum_size.x=82
-		boxes.append(spin)
-	controls[k]=boxes
-	var slider=HSlider.new()
-	slider.min_value=low
-	slider.max_value=high
-	slider.step=.01
-	slider.value=data[k]
-	slider.size_flags_horizontal=SIZE_EXPAND_FILL
-	row.add_child(slider)
-	row.add_child(boxes[0])
-	slider.value_changed.connect(func(v):boxes[0].value=v)
-	var ranged=data.ranges.has(k)
+	var field=preload("res://clamp_slider.gd").new()
+	row.add_child(field)
+	field.size_flags_horizontal=SIZE_EXPAND_FILL
+	field.setup(low,high,.01,data[k],data.ranges.get(k,[]),k!="style")
 	if k=="style":w.ui._label(row,"Masculine",Color("d6e7ed"),14)
-	else:
-		var mode=OptionButton.new()
-		mode.add_item("Locked")
-		mode.add_item("Range")
-		mode.select(int(ranged))
-		row.add_child(boxes[1])
-		row.add_child(mode)
-		boxes[1].visible=ranged
-		slider.visible=not ranged
-		mode.item_selected.connect(func(i):
-			boxes[1].visible=i==1
-			slider.visible=i==0
-			if i:data.ranges[k]=[boxes[0].value,maxf(boxes[1].value,boxes[0].value)]
-			else:data.ranges.erase(k)
-			slider.set_value_no_signal(boxes[0].value)
-			boxes[1].set_value_no_signal(maxf(boxes[1].value,boxes[0].value))
-			data[k]=boxes[0].value
-			apply())
-	if k=="style":boxes.pop_back().free()
-	for j in boxes.size():
-		boxes[j].value_changed.connect(func(v):
-			if data.ranges.has(k):
-				if boxes[1].value<boxes[0].value:boxes[1-j].set_value_no_signal(v)
-				data.ranges[k]=[boxes[0].value,boxes[1].value]
-			slider.set_value_no_signal(boxes[0].value)
-			data[k]=v
-			apply())
+	controls[k]=[field.bar,field]
+	field.edited.connect(func(v,limits):
+		if limits:data.ranges[k]=limits
+		else:data.ranges.erase(k)
+		data[k]=snappedf(v,.01)
+		apply())
 
 func roll():
 	for k in data.ranges:
 		var pair=data.ranges[k]
 		data[k]=snappedf(randf_range(pair[0],pair[1]),.01)
+		if controls.has(k):controls[k][1].reset(data[k],pair)
 	for k in data.modes:
 		if data.modes[k]:data[k]=shade(int(data.modes[k])).to_html(false)
 		update_colour(k)

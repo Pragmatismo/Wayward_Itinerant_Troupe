@@ -2,6 +2,20 @@ extends PanelContainer
 const Stage=preload("res://stage.gd")
 const A=preload("res://appearance.gd")
 const ACCENT=Color("79e3c6")
+const People=preload("res://people_library.gd")
+const Access=preload("res://personal_wardrobe.gd")
+var access=Access.new()
+var kind="Unique"
+var ranges={}
+var shuffle=[]
+var random_switches={}
+var random_caption:Label
+var chooser=ConfirmationDialog.new()
+var chooser_tabs=TabContainer.new()
+var collections=[]
+var kind_label:Label
+var reroll:Button
+var current_path=""
 var ui
 var preview=Stage.new()
 var collection=ItemList.new()
@@ -69,31 +83,33 @@ func slider(parent,key,caption,lo,hi,step):
 	var line=row(parent)
 	var text=ui._label(line,caption,Color("c9d6da"),14)
 	text.custom_minimum_size.x=104
-	var bar=HSlider.new()
-	bar.min_value=lo
-	bar.max_value=hi
-	bar.step=step
-	bar.size_flags_horizontal=SIZE_EXPAND_FILL
-	line.add_child(bar)
-	var value=Label.new()
-	value.custom_minimum_size.x=48
-	value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	value.add_theme_font_size_override("font_size",13)
-	line.add_child(value)
-	inputs[key]=[bar,value]
-	if placement.has(key):
-		bar.value=placement[key]
-		value.text=str(bar.value)
-	bar.value_changed.connect(func(v):
-		value.text=str(snappedf(v,step))
+	var field=preload("res://clamp_slider.gd").new()
+	field.size_flags_horizontal=SIZE_EXPAND_FILL
+	line.add_child(field)
+	field.setup(lo,hi,step,placement.get(key,lo),[],false)
+	inputs[key]=[field.bar,field]
+	field.edited.connect(func(v,limits):
 		if placement.has(key):
 			placement[key]=snappedf(v,step)
 			refresh_ink()
 		else:
+			if limits:ranges[key]=limits
+			else:ranges.erase(key)
 			d[key]=clampf(v,lo,hi)
 			dirty=true
 			if key in A.DETAILS:update_tints()
 			else:pending=.13)
+
+func random_option(parent,key):
+	var box=CheckBox.new()
+	box.text=key.capitalize()
+	box.tooltip_text="Randomise "+key+" on each roll"
+	box.toggled.connect(func(on):
+		if on:shuffle.append(key)
+		else:shuffle.erase(key)
+		dirty=true)
+	parent.add_child(box)
+	random_switches[key]=box
 
 func palette(parent,key,colors,picker):
 	label(parent,key.to_upper()+" COLOUR")
@@ -132,53 +148,71 @@ func build(studio):
 	var content=VBoxContainer.new()
 	add_child(content)
 	var top=row(content)
-	label(top,"WAYWARD   /   CHARACTER DESIGNER")
+	label(top,"PEOPLE")
+	button(top,"Open…",open_picker)
+	var create=MenuButton.new()
+	create.text="New  ▾"
+	top.add_child(create)
+	for k in People.KINDS:create.get_popup().add_item(k)
+	create.get_popup().index_pressed.connect(func(i):guard(new_person.bind(People.KINDS[i])))
+	kind_label=label(top,"Unique")
 	title.placeholder_text="Character name"
 	title.max_length=32
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
 	title.text_changed.connect(func(_v):dirty=true)
 	top.add_child(title)
-	button(top,"Wardrobe",ui.wardrobe.open)
-	button(top,"Save to collection",save)
+	button(top,"Save",save.bind(false))
+	button(top,"Save copy",save)
 	button(top,"Back to Studio",func():guard(close))
 	var layout=row(content)
 	layout.size_flags_vertical=SIZE_EXPAND_FILL
-	var left=VBoxContainer.new()
-	layout.add_child(left)
-	left.custom_minimum_size.x=188
-	label(left,"BASE CHARACTERS")
-	collection.size_flags_vertical=SIZE_EXPAND_FILL
-	collection.fixed_column_width=175
-	left.add_child(collection)
-	collection.item_activated.connect(func(_i):load_selected())
-	button(left,"Edit selected",load_selected)
-	button(left,"Use in Studio",func():guard(use_selected))
-	delete_button=button(left,"Delete selected…",request_delete)
+	chooser.title="Open a person or template"
+	chooser.ok_button_text="Open"
+	add_child(chooser)
+	var holder=VBoxContainer.new()
+	chooser.add_child(holder)
+	holder.add_child(chooser_tabs)
+	chooser_tabs.custom_minimum_size=Vector2(450,330)
+	for key in People.KINDS:
+		var items=collection if key=="Unique" else ItemList.new()
+		items.name=key
+		collections.append(items)
+		chooser_tabs.add_child(items)
+		items.item_activated.connect(func(_i):open_choice())
+	chooser.confirmed.connect(open_choice)
+	delete_button=button(holder,"Delete selected character…",request_delete)
+	chooser_tabs.tab_changed.connect(func(i):delete_button.visible=i==0)
 	delete_dialog.title="Delete base character?"
 	delete_dialog.ok_button_text="Delete"
 	delete_dialog.confirmed.connect(delete_selected)
 	delete_dialog.canceled.connect(func():delete_path="")
 	add_child(delete_dialog)
 	var middle=VBoxContainer.new()
-	middle.size_flags_horizontal=SIZE_EXPAND_FILL
+	middle.custom_minimum_size.x=352
 	layout.add_child(middle)
 	var views=row(middle)
+	views.add_theme_constant_override("separation",2)
 	for i in 4:button(views,["Front","Side","Back","¾"][i],preview.view.bind([0.,PI/2,PI,.68][i]))
 	button(views,"Face",preview.face_view)
 	walking.text="Walk"
 	views.add_child(walking)
 	walking.toggled.connect(func(on):
-		if not on:preview.rig.reset_bone_poses())
+		if not on:
+			preview.rig.reset_bone_poses()
+			access.jewels.follow())
 	middle.add_child(preview)
 	preview.size_flags_vertical=SIZE_EXPAND_FILL
 	preview.gui_input.connect(pick_input)
 	preview.mouse_exited.connect(clear_hover)
-	ui._label(middle,"Right drag to orbit   ·   Middle drag to pan   ·   Wheel to zoom",Color("acc1c8"),13)
+	ui._label(middle,"Right drag orbit   ·   Middle pan   ·   Wheel zoom",Color("acc1c8"),13)
 	var right=VBoxContainer.new()
-	right.custom_minimum_size.x=322
+	right.size_flags_horizontal=SIZE_EXPAND_FILL
 	layout.add_child(right)
-	button(right,"Roll a new adult",func():guard(roll))
-	right.add_child(height_info)
+	var actions=row(right)
+	reroll=button(actions,"Reroll",generate)
+	actions.add_child(height_info)
+	random_caption=label(actions,"Shuffle")
+	for key in ["model","skin","hair","hairstyle","pattern"]:random_option(actions,key)
 	right.add_child(tabs)
 	tabs.size_flags_vertical=SIZE_EXPAND_FILL
 	var body=page("Body")
@@ -262,16 +296,24 @@ func build(studio):
 	button(edit,"Move / edit",edit_stamp)
 	button(edit,"Remove",remove_stamp)
 	button(edit,"Cancel",cancel_move)
+	var clothes=page("Wardrobe")
+	clothes.add_child(access)
+	access.size_flags_vertical=SIZE_EXPAND_FILL
+	access.build(self)
 	tabs.tab_changed.connect(func(i):
 		cancel_move()
+		access.clear()
 		walking.disabled=i==2
 		if i==2:
 			walking.button_pressed=false
 			rebuild_pick()
 			status.text="Hover to preview and click to place. Select a placed tattoo to move or remove it."
 		else:
-			preview.set_detail("auto")
-			status.text="")
+			preview.set_detail("high" if i==3 else "auto")
+			status.text=""
+			if i==3:
+				access.refresh()
+				access.try_on())
 	content.add_child(status)
 	status.clip_text=true
 	status.add_theme_color_override("font_color",ACCENT)
@@ -335,16 +377,81 @@ func guard(cb):
 		confirm.popup_centered()
 	else:cb.call()
 
+func open_picker():
+	relist()
+	chooser_tabs.current_tab=People.KINDS.find(kind)
+	chooser.popup_centered()
+
+func open_choice():
+	var i=chooser_tabs.current_tab
+	var items=collections[i]
+	if not items.is_anything_selected():return
+	var index=items.get_selected_items()[0]
+	chooser.hide()
+	if i==0:load_selected()
+	else:guard(load_template.bind(items.get_item_metadata(index)))
+
+func new_person(key):
+	var data=A.random_adult()
+	if key=="Unique":
+		set_unique(data)
+		return
+	var bounds={}
+	for k in A.CONTROLS:bounds[k]=[-1.,A.maximum(k)]
+	for k in A.DETAILS:bounds[k]=[0.,1.]
+	bounds.height=[.96,1.04]
+	load_template(["",{"kind":key,"body":data,"ranges":bounds,"shuffle":random_switches.keys()}])
+
+func set_unique(data,path=""):
+	kind="Unique"
+	current_path=path
+	ranges={}
+	shuffle=[]
+	load_design(data.duplicate(true))
+
+func load_template(entry):
+	current_path=entry[0]
+	var spec=entry[1]
+	kind=spec.kind
+	ranges=spec.ranges.duplicate(true)
+	shuffle=spec.get("shuffle",[]).duplicate()
+	load_design(spec.body.duplicate(true))
+
+func generate():
+	if moving>=0:
+		status.text="Finish moving the tattoo first."
+		return
+	if kind=="Unique":
+		guard(roll)
+		return
+	var modified=dirty
+	d.name=title.text
+	d.wardrobe=access.rules
+	load_design(People.sample({"body":d,"ranges":ranges,"shuffle":shuffle}))
+	dirty=modified
+
 func open():
 	ui._pause()
 	show()
+	if FileAccess.file_exists(ui.library+"/clothing/painted.json"):ui.landing.refresh_clothes()
+	access.data=Access.catalogue(ui.landing.outfit)
+	access.fabric.textures.clear()
+	tabs.current_tab=0
 	relist()
 	if ui.body.selected>=2:
-		load_design(ui.saved_people[ui.body.selected-2].duplicate(true))
+		set_unique(ui.saved_people[ui.body.selected-2],ui.saved_paths[ui.body.selected-2])
 		collection.select(ui.body.selected-2)
-	else:load_design(A.preset(["mara","leo"][ui.body.selected]))
+	else:set_unique(A.preset(["mara","leo"][ui.body.selected]))
 
 func close():
+	access.clear()
+	if FileAccess.file_exists(ui.library+"/characters/mara.json"):
+		var menu=ui.landing
+		for index in menu.entries.size():
+			var path=ui.saved_paths[index] if index<ui.saved_paths.size() else menu.entries[index][3]
+			if current_path and current_path==path:
+				menu.select(index)
+				break
 	walking.button_pressed=false
 	hide()
 	clear_hover()
@@ -384,16 +491,22 @@ func delete_selected():
 		return
 	else:
 		if path==last_saved:last_saved=""
+		if path==current_path:current_path=""
 		status.text="Deleted "+ui.saved_people[i].name+". The current preview is still available."
 	ui.reload_people()
 	relist()
 	if collection.item_count:collection.select(mini(i,collection.item_count-1))
 
 func relist():
-	collection.clear()
+	for items in collections:items.clear()
+	for entry in People.templates(ui.library):
+		var items=collections[People.KINDS.find(entry[1].kind)]
+		var index=items.add_item(entry[1].body.name)
+		items.set_item_metadata(index,entry)
+		if index==0 or entry[0]==current_path:items.select(index)
 	for person in ui.saved_people:collection.add_item(person.name)
 	delete_button.disabled=collection.item_count==0
-	if collection.item_count:collection.select(0)
+	if collection.item_count:collection.select(maxi(0,ui.saved_paths.find(current_path)))
 
 func use_selected():
 	if collection.is_anything_selected():
@@ -404,14 +517,24 @@ func use_selected():
 func load_selected():
 	if collection.is_anything_selected():
 		var design=ui.saved_people[collection.get_selected_items()[0]].duplicate(true)
-		guard(load_design.bind(design))
+		guard(set_unique.bind(design,ui.saved_paths[collection.get_selected_items()[0]]))
 
 func roll():
-	load_design(A.random_adult())
+	var data=A.random_adult()
+	data.wardrobe=access.rules.duplicate(true)
+	set_unique(data)
 	status.text="New adult generated. Give them a name to keep this version."
 
 func load_design(data):
 	A.defaults(data)
+	kind_label.text=kind
+	random_caption.visible=kind!="Unique"
+	reroll.text="Roll a new adult" if kind=="Unique" else "Test roll"
+	for key in random_switches:
+		random_switches[key].visible=kind!="Unique"
+		random_switches[key].set_pressed_no_signal(key in shuffle)
+	access.rules=data.get("wardrobe",{}).duplicate(true)
+	access.refresh()
 	d=data
 	dirty=false
 	preview.show()
@@ -423,8 +546,7 @@ func load_design(data):
 	show_cut(A.Cuts.STYLES.find(d.hairstyle))
 	for key in inputs:
 		if key in d:
-			inputs[key][0].set_value_no_signal(d[key])
-			inputs[key][1].text=str(d[key])
+			inputs[key][1].reset(d[key],ranges.get(key,[]),kind!="Unique")
 	moving=-1
 	hover={}
 	if selected_stamp<0:select_stamp(0)
@@ -433,7 +555,7 @@ func load_design(data):
 	preview.view(.45)
 	status.text=""
 
-func save():
+func save(as_copy=true):
 	if moving>=0:
 		status.text="Place or cancel the tattoo edit first."
 		return
@@ -445,25 +567,31 @@ func save():
 	if not stem or stem.begins_with("."):
 		status.text="Choose another name."
 		return
-	var folder=ui.library+"/characters/collection/"
+	d.wardrobe=access.rules.duplicate(true)
+	var folder=ui.library+"/characters/"+("collection" if kind=="Unique" else kind.to_lower()+"s")+"/"
 	var path=folder+stem+".json"
 	var n=2
-	while FileAccess.file_exists(path):
+	if not as_copy and current_path:path=current_path
+	while (as_copy or not current_path) and FileAccess.file_exists(path):
 		path=folder+stem+"_"+str(n)+".json"
 		n+=1
 	var copy=d.duplicate(true)
 	if n>2:copy.name=copy.name.left(26)+" "+str(n-1)
+	if kind!="Unique":copy={"version":1,"kind":kind,"body":copy,"ranges":ranges,"shuffle":shuffle}
 	if not ui.write_data(path,JSON.stringify(copy,"  ")+"\n"):
 		status.text="Cannot write to "+folder
 		return
 	last_saved=path
+	current_path=path
+	d.name=copy.name if kind=="Unique" else copy.body.name
+	title.text=d.name
 	dirty=false
 	ui.reload_people()
 	relist()
 	var index=ui.saved_paths.find(path)
 	if index>=0:collection.select(index)
-	collection.ensure_current_is_visible()
-	status.text="Saved "+copy.name+"   ·   Use in Studio to preview animations."
+	if index>=0:collection.ensure_current_is_visible()
+	status.text="Saved "+kind+"   ·   "+d.name
 
 func refresh_model():
 	pending=0.
@@ -475,6 +603,7 @@ func refresh_model():
 	A.apply(preview,d)
 	height_info.text="%.2f m   ·   %s"%[preview.spec.height_m,d.model.capitalize()]
 	if tabs.current_tab==2:rebuild_pick()
+	if tabs.current_tab==3:access.try_on()
 
 func _process(dt):
 	if not visible or d.is_empty():return
@@ -484,6 +613,7 @@ func _process(dt):
 	if walking.button_pressed:
 		time=fmod(time+dt*walk.fps,walk.frames)
 		preview.pose(walk,time)
+		if tabs.current_tab==3:access.jewels.follow()
 
 func update_tints():
 	for mesh in preview.detail_meshes.values():
@@ -504,7 +634,7 @@ func edit_stamp():
 	for key in placement:
 		placement[key]=t[key]
 		inputs[key][0].set_value_no_signal(t[key])
-		inputs[key][1].text=str(t[key])
+		inputs[key][1].refresh()
 	status.text="Click the new position or cancel to keep the original."
 
 func remove_stamp():

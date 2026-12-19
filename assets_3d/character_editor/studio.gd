@@ -383,7 +383,7 @@ func _change_body(i: int) -> void:
 	body.select(i)
 	if landing.visible and landing.ui and i>=2:
 		for index in landing.entries.size():
-			if is_same(landing.entries[index][1],design) and landing.entries[index][0].begins_with("Character"):
+			if is_same(landing.entries[index][1],design) and landing.entries[index][0].begins_with("Unique"):
 				landing.select(index)
 				break
 	for j in range(1,Stage.DETAIL_MODES.size()):
