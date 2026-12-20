@@ -8,6 +8,9 @@ signal inspected
 signal selected
 signal context_cancel
 signal fitting_started(wall:Dictionary,it:Dictionary)
+signal person_drop(candidate:Dictionary)
+var roster
+var person_id:=""
 signal ghost_changed
 var library_panel:=false
 var relocating:=false
@@ -87,11 +90,17 @@ var original := PackedVector2Array()
 var proposal := PackedVector2Array()
 
 func carrying()->bool:
-	return relocating or tool=="Object library"
+	return relocating or person_id!="" or tool=="Object library"
 
 func preview_object(raw:Vector2):
 	if turning or not carrying() or not shown("Object"):return
-	if relocating:
+	if person_id!="":
+		if ghost.is_empty():
+			ghost=Plan.feature("Person",[cursor])
+			ghost.id=person_id
+			ghost.name=doc.people[person_id].name
+			ghost.rotation=roster.find_person(person_id).get("rotation",0.)
+	elif relocating:
 		var source:=item()
 		if source.is_empty():
 			cancel()
@@ -100,12 +109,14 @@ func preview_object(raw:Vector2):
 	else:
 		if ghost.is_empty():ghost=Plan.feature("Object",[cursor])
 		bind_model(ghost,library_id,library_variant,library_state)
-	settle_object(ghost,cursor,raw)
+	if ghost.kind=="Person":ghost.points=Plan.point_array([cursor])
+	else:settle_object(ghost,cursor,raw)
 	ghost_changed.emit()
 
 func start_turn(raw:Vector2,pixel:Vector2,basis:=Transform2D.IDENTITY):
 	preview_object(raw)
-	if not ghost.has("model"):
+	if ghost.is_empty():return
+	if ghost.kind!="Person" and not ghost.has("model"):
 		drop_object()
 		return
 	turning=true
@@ -126,7 +137,8 @@ func turn_input(e)->bool:
 			var direction:=drag_basis.basis_xform(delta)
 			yaw=snappedf(rad_to_deg(atan2(direction.x,direction.y)),10)
 		if not is_equal_approx(ghost.rotation,fposmod(yaw,360)):
-			Cat.set_rotation(ghost,yaw)
+			if ghost.kind=="Person":ghost.rotation=fposmod(yaw,360)
+			else:Cat.set_rotation(ghost,yaw)
 			ghost_changed.emit()
 			message.emit("Facing %d° · Release to place · Right-click cancels"%ghost.rotation)
 		if released:
@@ -136,6 +148,9 @@ func turn_input(e)->bool:
 
 func drop_object():
 	if ghost.is_empty() or not shown("Object"):return
+	if person_id!="":
+		person_drop.emit(ghost)
+		return
 	if relocating:
 		item().merge(ghost,true)
 		cancel()
@@ -174,6 +189,7 @@ func snap_point(p: Vector2) -> Vector2:
 func cancel():
 	edges.cancel()
 	turning=false
+	person_id=""
 	relocating=false
 	ghost={}
 	ghost_changed.emit()
@@ -620,6 +636,7 @@ func draw_feature(f: Dictionary):
 			draw_circle(Vector2.ZERO,w/2,ink)
 			draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 			draw_circle(anchor,w*.22,edge)
+			if f.has("rotation"):draw_line(anchor,anchor+Vector2.DOWN.rotated(-deg_to_rad(f.rotation))*w,edge,2)
 		"Portal":
 			draw_polyline(PackedVector2Array([anchor+Vector2.UP*8,anchor+Vector2.RIGHT*8,anchor+Vector2.DOWN*8,anchor+Vector2.LEFT*8,anchor+Vector2.UP*8]),edge,2)
 	if chosen and p.size()>1:

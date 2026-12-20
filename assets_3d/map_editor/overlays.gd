@@ -44,6 +44,18 @@ func refresh(app):
 	var box=app.option(panel,names,names.find(key))
 	box.fit_to_longest_item=false
 	box.item_selected.connect(func(i):select_layer(app,names[i]))
+	var team=layer(app.board.doc).has("team_id")
+	if team:
+		var rename_row=HBoxContainer.new()
+		panel.add_child(rename_row)
+		var title=LineEdit.new()
+		title.text=key
+		title.max_length=48
+		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		rename_row.add_child(title)
+		title.text_submitted.connect(func(v):app.roster.rename_team(key,v))
+		app.button(rename_row,"Rename",func():app.roster.rename_team(key,title.text))
+		app.button(panel,"Return to People",app.set_tool.bind("Person"))
 	var row:=HBoxContainer.new()
 	panel.add_child(row)
 	var field:=LineEdit.new()
@@ -59,13 +71,13 @@ func refresh(app):
 		"Keep Clear":"Low discourages lingering. Medium keeps queues and activities away. High also moves idle guests aside. Paths stay open.",
 		"Fun":"Attracts guests seeking entertainment.",
 		"Crowd":"Red attracts and blue discourages guests as more people gather nearby."
-	}.get(key,"Custom layer for future game logic."),13)
+	}.get(key,"Team area · "+layer(app.board.doc).get("job","").capitalize() if team else "Custom layer for future game logic."),13)
 	tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if key=="Crowd":
 		var sign_box=app.option(panel,["+ Better when busy","− Worse when busy"],int(negative))
 		sign_box.item_selected.connect(func(i):negative=i==1;redraw(app))
 	app.label(panel,"Strength",13)
-	var levels=app.option(panel,["None · erase","Low","Medium","High"],strength)
+	var levels=app.option(panel,["None · erase","Low · occasional","Medium · general","High · core"] if team else ["None · erase","Low","Medium","High"],strength)
 	levels.item_selected.connect(func(i):strength=i;redraw(app))
 	app.label(panel,"Tool",13)
 	var pick=app.option(panel,["Brush","Line","Rectangle","Flood fill","Fill enclosed room","Fill region · click inside"],MODES.find(mode))

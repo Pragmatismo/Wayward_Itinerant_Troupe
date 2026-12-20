@@ -12,6 +12,7 @@ var show_wall_items:=true
 var daylight:=preload("res://daylight.gd").new()
 var sun:=DirectionalLight3D.new()
 var env:=Environment.new()
+var roster
 var ghost_id:=""
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
@@ -49,6 +50,15 @@ func block(dims: Vector3, at: Vector3, ink: Color, angle:=0.0):
 	return body.get_child(0)
 
 func person(f: Dictionary, at: Vector3, ink: Color):
+	if roster and not footprints_only:
+		var actor=roster.figure(f.id)
+		if actor:
+			add_child(actor)
+			actor.position=at
+			actor.rotation_degrees.y=f.get("rotation",0)
+			if f.id==ghost_id:
+				for m in actor.find_children("*","MeshInstance3D",true,false):fade_origin(m)
+			return
 	var figure := Node3D.new()
 	add_child(figure)
 	figure.position=at
