@@ -91,7 +91,7 @@ func project(p):
 	var col=256.
 	var arm=p.y>.65 and x>shoulder-.017+clampf(1.31-p.y,0.,.44)*.148
 	if arm:
-		if family!="tee":return {}
+		if family not in ["tee","pyjamas","crop"]:return {}
 		var axis=shoulder+clampf((1.445-p.y)*.23,0.,.119)
 		z-=clampf((1.15-p.y)*.16,-.006,.052)
 		col+=signf(p.x)*(201.+54.*atan2(x-axis,maxf(.0001,absf(z)))*.63662)

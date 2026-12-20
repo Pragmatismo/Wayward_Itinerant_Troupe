@@ -6,5 +6,12 @@
   {"id":"pleats","slot":"legs","name":"Pleated skirt","description":"Flared pleats with two narrow hem stripes","variants":[["Navy","253654","f8e9cb","cf5348"],["Mulberry","75324f","f0c8ae","b87d83"]]},
   {"id":"swing","slot":"legs","name":"A-line skirt","description":"Soft folds with a broad border","variants":[["Lagoon","158887","164555","ffbf58"],["Terracotta","b04a32","612d31","ffcf80"]]},
   {"id":"boots","slot":"feet","name":"Lace-up boots","description":"Padded ankle, laces and rubber soles","variants":[["Chestnut","965632","382d2c","f5c877"],["Black","343644","1d2024","bbc3c1"]]},
-  {"id":"wellies","slot":"feet","name":"Wellington boots","description":"Tall rubber boots with rolled cuffs","variants":[["Forest","385846","1e3027","ccb467"],["Sunshine","eeb027","3a3940","ffe5a8"]]}
+  {"id":"wellies","slot":"feet","name":"Wellington boots","description":"Tall rubber boots with rolled cuffs","variants":[["Forest","385846","1e3027","ccb467"],["Sunshine","eeb027","3a3940","ffe5a8"]]},
+  {"id":"aloha_open","slot":"body","name":"Hawaiian shirt \u00b7 open","description":"Camp collar and short sleeves","variants":[["Hibiscus","183953","ee665c","ffda78"],["Palm garden","13867c","ecedb0","ffae61"]]},
+  {"id":"aloha_buttoned","slot":"body","name":"Hawaiian shirt \u00b7 buttoned","description":"Camp collar and short sleeves","variants":[["Hibiscus","183953","ee665c","ffda78"],["Palm garden","13867c","ecedb0","ffae61"]]},
+  {"id":"nightshirt","slot":"body","name":"Nightshirt","description":"Thigh-length sleep dress","variants":[["Midnight stars","35345e","ffd58e","ebeaff"],["Rosebud","eeafa8","a9395e","fff6dc"],["Seaside stripe","c7e7eb","5686a1","fffce8"]],"settings":{"0":{"style":-0.8},"1":{"style":-0.8},"2":{"style":-0.8}}},
+  {"id":"flip","slot":"feet","name":"Flip-flops","description":"Thong straps and layered foam","variants":[["Coral","ef6551","ffe9be","29827e"],["Surf","195679","52d8dc","fff5db"]]},
+  {"id":"clog","slot":"feet","name":"Garden clogs","description":"Ventilated shell with heel strap","variants":[["Lime","97c547","3d693b","f8fcda"],["Lilac","aa88cf","664a96","f5d671"]]},
+  {"id":"tennis","slot":"feet","name":"Tennis shoes","description":"Striped court trainers","variants":[["Centre court","f2ecdc","18594f","fdfaf1"],["Clay","f7eee1","b33b32","ffe8cb"]]},
+  {"id":"deck","slot":"feet","name":"Deck shoes","description":"Leather moccasins with contrast stitching","variants":[["Chestnut","965332","49281e","f2ddae"],["Yacht","233752","985735","fff1dc"]]}
 ]

@@ -3,8 +3,8 @@ extends RefCounted
 const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather"]
 const DEFAULTS={
 	"swimming":["swimsuit","bikini_top","bikini_bottom","briefs"],
-	"sleeping":["tee","shorts","socks"],
-	"relaxing":["tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
+	"sleeping":["nightshirt","pyjamas","cami","tank","tee","shorts","socks"],
+	"relaxing":["aloha_open","aloha_buttoned","flip","clog","tennis","deck","cami","tank","crop","halter","bandeau","tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
 	"formal":["tee_plain","socks_plain","pleats","swing","boots"],
 	"working":["tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
 	"wet-weather":["tee","yoga","socks","wellies","cap","denim"]

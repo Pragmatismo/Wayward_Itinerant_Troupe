@@ -20,7 +20,7 @@ func run():
 	await process_frame
 	print("Wardrobe minimum ",w.get_combined_minimum_size()," preview ",w.preview.size," save y ",w.panels[0].get_child(-1).global_position.y)
 	check(w.get_combined_minimum_size().x<=1280 and w.panels[0].get_child(-1).global_position.y<753,"Fits studio window")
-	check(w.people.item_count==ui.body.item_count and w.catalogue.size()==19,"Model and item collection")
+	check(w.people.item_count==ui.body.item_count and w.catalogue.size()==31,"Model and item collection")
 	check(w.fittings.pieces.size()==3,"Initial fittings")
 	var seen={}
 	for model in range(mini(3,w.people.item_count)):
@@ -54,7 +54,7 @@ func run():
 			check(w.preview.target.is_equal_approx(w.fittings.focus(w.selected)),"Follow slot")
 		w.cycle.pressed.emit()
 		check(w.poses.selected==0 and w.preview.origin.transform==Transform3D.IDENTITY,"Cycle back to standing")
-	check(seen.size()==19,"Every item reachable")
+	check(seen.size()==31,"Every item reachable")
 	w.slots.wrist_L.pressed.emit()
 	check(w.selected=="wrist_L","Slot button chooses the right list")
 	w.equip("metal_watch")

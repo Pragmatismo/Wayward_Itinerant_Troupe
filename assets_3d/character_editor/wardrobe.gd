@@ -94,11 +94,12 @@ func build(studio):
 	scroll.add_child(right)
 	var grid=GridContainer.new()
 	grid.columns=3
+	grid.add_theme_constant_override("v_separation",1)
 	right.add_child(grid)
 	for key in J.SLOTS:
 		var b=ui._button(grid,"",request_slot.bind(key))
 		b.size_flags_horizontal=SIZE_EXPAND_FILL
-		b.custom_minimum_size.y=49
+		b.custom_minimum_size.y=45
 		b.add_theme_font_size_override("font_size",14)
 		b.add_theme_color_override("font_pressed_color",ACCENT)
 		b.toggle_mode=true
@@ -334,7 +335,7 @@ func frame_view(zoom):
 		preview.target=fittings.focus(selected)
 		preview.yaw=-1.22 if selected.ends_with("_R") else 1.22 if selected.ends_with("_L") else .27
 		preview.pitch=.06
-		preview.distance={"ears":.54,"low":.51,"high":.43,"wrist":.32,"ring":.20,"ankle":.36}[selected.get_slice("_",0)]*preview.spec.scale
+		preview.distance={"face":.52,"ears":.54,"low":.51,"high":.43,"wrist":.32,"ring":.20,"ankle":.36}[selected.get_slice("_",0)]*preview.spec.scale
 	else:
 		preview.target=Vector3.UP*preview.spec.height_m*.50
 		preview.distance=preview.spec.height_m*1.82

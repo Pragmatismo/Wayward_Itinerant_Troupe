@@ -3,7 +3,7 @@ extends RefCounted
 ## Measure the preview body once, then only move the rigid pieces during playback.
 const Attach=preload("res://attachments.gd")
 const SLOTS={
-	"ears":"Earrings", "high":"High necklace", "low":"Low necklace",
+	"ears":"Earrings", "face":"Face", "high":"High necklace", "low":"Low necklace",
 	"wrist_L":"Left wrist", "wrist_R":"Right wrist", "ring_L":"Left ring",
 	"ring_R":"Right ring", "ankle_L":"Left ankle", "ankle_R":"Right ankle"
 }
@@ -40,6 +40,7 @@ func fit(stage,design,cached_surface=null):
 
 func anchor(slot):
 	match slot:
+		"face":return ["head",Vector3(0,1.674,.092)]
 		"ears":return ["head",Vector3(0,1.615,.012)]
 		"high":return ["neck",Vector3(0,1.54,0)]
 		"low":return ["chest",Vector3(0,1.43,.05)]
@@ -73,6 +74,7 @@ func wear(slot,item):
 	tool=SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	match item.slot:
+		"face":spectacles(item.get("shape",item.id))
 		"ears":earrings(item.get("shape",item.id))
 		"high","low":necklace(item.get("shape",item.id),ref[1])
 		"ring":ring(item.get("shape",item.id),ref[1])
@@ -151,6 +153,43 @@ func tube(path,r,c,h=0.,axis=Vector3.UP):
 			var d=rings[i-1][j]
 			for v in [a,c1,b,a,d,c1]:vertex(v[0],v[1],c)
 
+func spectacles(id):
+	var sun=id.begins_with("sun_")
+	var pilot=id=="sun_aviator"
+	var thick=id in ["sun_way","sun_cat","opt_square"]
+	var radius=(.0038 if thick else .00165)*width
+	var half=.035 if sun else .031
+	var height=.031 if pilot else (.027 if sun or id=="opt_round" else .02)
+	var bridge=Vector3(0,1.68,.122)
+	solid(bridge,Vector3(.015,radius,.0025),main,true)
+	if pilot:solid(bridge+Vector3.UP*.012,Vector3(.016,.0014,.002),main,true)
+	for s in [-1,1]:
+		var rim=[]
+		var centre=Vector3(s*.038,1.672,.118)
+		for i in 40:
+			var a=i*TAU/40.
+			var u=cos(a)
+			var v=sin(a)
+			if thick:
+				u=signf(u)*pow(absf(u),.58)
+				v=signf(v)*pow(absf(v),.58)
+			var lift=.013*maxf(u,0.) if id=="sun_cat" else 0.
+			if pilot:lift=-.008*maxf(u,0.)*maxf(-v,0.)
+			rim.append(centre+Vector3(s*u*half,v*height+lift,-.011*u-.006*u*u))
+		tube(rim,radius,main,0.,Vector3.BACK)
+		# Leave corrective frames clear. Tint the inset lenses on sunglasses.
+		if sun:
+			for i in rim.size():
+				var edge=trim.lightened(.16*maxf(0.,sin(TAU*i/40.)))
+				for pt in [centre,rim[i],rim[i-1]] if s>0 else [centre,rim[i-1],rim[i]]:
+					vertex(pt,Vector3.BACK,edge)
+		var hinge=rim[0]
+		var end=Vector3(s*.089,1.664,-.024)
+		var direction=end-hinge
+		var axes=Basis(Quaternion(Vector3.BACK,direction.normalized()))
+		solid(hinge+direction*.5,Vector3(radius,.003*width,direction.length()*.5),main,true,axes)
+		bead(hinge,.0035*width,trim if not sun else main)
+
 func earrings(id):
 	for side in [-1,1]:
 		var p=Vector3(.101*side,1.634,.013)
@@ -180,7 +219,7 @@ func spaced(path,spacing):
 	return result
 
 func necklace(id,p):
-	var high=id in ["choker","fine_chain"]
+	var high=id in ["velvet","cowrie","collar","choker","fine_chain"]
 	var path=[]
 	for i in 80:
 		var a=TAU*i/80
@@ -205,6 +244,33 @@ func necklace(id,p):
 			path=filtered
 	var tip=path[0]
 	match id:
+		"velvet":
+			tube(path,.003*width,main,.009*width)
+			for s in [-1,1]:
+				solid(tip+Vector3(.012*s,0,.005)*width,Vector3(.013,.007,.004)*width,main,false,Basis(Vector3.BACK,s*.34))
+			bead(tip+Vector3.BACK*.009,.005*width,trim)
+		"cowrie":
+			tube(path,.002*width,main)
+			for pos in spaced(path,.015*width):
+				solid(pos,Vector3(.006,.01,.006)*width,trim)
+				bead(pos+Vector3.DOWN*.01*width,.003*width,main)
+		"collar":
+			tube(path,.003*width,main,.008*width)
+			tube(path,.004*width,trim,.002*width)
+		"sunburst","crystal","tags":
+			tube(path,.002*width,main)
+			var center=tip+Vector3(0,-.019,.012)*width
+			bead(tip+Vector3(0,-.005,.006)*width,.006*width,main)
+			if id=="sunburst":
+				solid(center,Vector3(.016,.016,.006)*width,trim)
+				tube(oval(center,Vector3.RIGHT*.018*width,Vector3.UP*.018*width),.003*width,main,0.,Vector3.BACK)
+				for i in 12:bead(center+Vector3(cos(i*PI/6),sin(i*PI/6),0)*.022*width,.003*width,main)
+			elif id=="crystal":
+				solid(center,Vector3(.013,.013,.006)*width,trim,true,Basis(Vector3.BACK,PI/4))
+				bead(center+Vector3(0,-.024,0)*width,.005*width,main)
+			else:
+				for s in [-1,1]:
+					solid(center+Vector3(s*.009,-.006,s*.003)*width,Vector3(.01,.019,.002)*width,trim if s>0 else main,true,Basis(Vector3.BACK,s*.33))
 		"choker":
 			tube(path,.003*width,main,.01*width)
 			solid(tip,Vector3(.011,.011,.006)*width,trim)
