@@ -38,9 +38,9 @@ func begin(img,item):
 	image=img
 	texture=ImageTexture.create_from_image(img)
 	side=0
-	inset=0 if item.family=="tee" else 110
+	inset=0 if item.family in ["tee","pyjamas","crop"] else 110
 	split=0
-	if item.family in ["yoga","shorts","socks"]:
+	if item.family in ["yoga","shorts","socks","pyjamas"]:
 		split=maxi(1,450-preload("res://garment.gd").ROWS[item.family][0])
 	tool="Brush"
 	queue_redraw()

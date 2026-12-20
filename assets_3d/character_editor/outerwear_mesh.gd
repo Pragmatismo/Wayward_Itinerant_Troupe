@@ -17,8 +17,17 @@ var length_factor=1.
 var sheet:Image
 var section=0
 var shape=""
+const SHIRTS=["aloha_open","aloha_buttoned","nightshirt"]
+const SHOES=["flip","clog","tennis","deck"]
+var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
 func strip():
+	if shape in SHIRTS:
+		return [[0,0,512],[1,344,84],[1,428,84],[1,0,172],[1,172,172]][section]
+	if shape in SHOES:
+		var page=0 if side<0 else 1
+		var offset=section-shoe_start
+		return [page,0,384] if offset==0 else [page,384+(offset-1)*16,16]
 	var spans=[]
 	match part:
 		"legs":spans=[[0,0,512]]
@@ -39,7 +48,7 @@ func make(stage,d,item,variant,editable=false):
 	shape=item.get("shape",item.id)
 	var settings=item.get("settings",{}).get(str(variant),{})
 	length_factor=settings.get("length",1.)
-	if editable or settings.has("art"):sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
+	if editable or settings.has("art") or shape in SHIRTS:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
 	unit=stage.spec.scale
 	shoulder=.188 if d.model=="mara" else .212
 	var skin=stage.body_mesh.skin
@@ -53,12 +62,16 @@ func make(stage,d,item,variant,editable=false):
 	part=item.slot
 	match part:
 		"head":hat(shape=="straw")
-		"body":jacket(shape=="varsity")
+		"body":
+			if shape in SHIRTS:resort_shirt(variant)
+			else:jacket(shape=="varsity")
 		"legs":skirt(shape=="pleats")
 		"feet":
 			for s in [-1,1]:
 				side=s
-				boot(shape=="wellies")
+				shoe_start=section
+				if shape in SHOES:summer_shoe()
+				else:boot(shape=="wellies")
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
@@ -82,6 +95,11 @@ func bind_point(p):
 	var t=0.
 	match part:
 		"body":
+			if shape=="nightshirt" and p.y<.96:
+				part="legs"
+				bind_point(p)
+				part="body"
+				return
 			a="hips" if p.y<1.16 else "spine"
 			b="spine" if p.y<1.16 else "chest"
 			t=smoothstep(1.01,1.142,p.y) if p.y<1.16 else smoothstep(1.185,1.351,p.y)
@@ -138,7 +156,9 @@ func shell(rows,n,sample,closed=true):
 			tool.set_normal(normal)
 			tool.set_color(rows[j].back())
 			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
-			if part=="body":p.y+=(length_factor-1.)*minf(0.,p.y-1.34)
+			if part=="body":
+				var anchor=.99 if shape=="nightshirt" else 1.34
+				p.y+=(length_factor-1.)*minf(0.,p.y-anchor)
 			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
 			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)
 			bind_point(p)
@@ -305,3 +325,132 @@ static func tuck_hair(original,unit_scale):
 		tucked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 		tucked.surface_set_material(i,original.surface_get_material(i))
 	return tucked
+
+# Each shoe gets a separate half of the editable sheet. Reserve the top
+# portion for straps, stitching and laces, and the rest for the upper.
+func summer_shoe():
+	var x=.103*side
+	var foot=design.feet*.0175
+	var sandal=shape=="flip"
+	var rows=[[-.009,x,.061+foot,.001,.001,contrast],[-.008,x,.061+foot,.064,.159+foot,contrast],
+		[.003,x,.061+foot,.064,.159+foot,trim],[.006,x,.061+foot,.064,.159+foot,main]]
+	if sandal:
+		rows.append([.007,x,.061+foot,.001,.001,main])
+	else:
+		rows.append_array([[.016,x,.061+foot,.064,.159+foot,trim],[.02,x,.061+foot,.064,.159+foot,main],
+			[.049,x,.061+foot,.062,.155+foot,main],[.073,x,.056+foot,.059,.15+foot,main],
+			[.085,x,.049+foot,.057,.131+foot,main],[.094,x,.014,.05,.086,main],
+			[.101,x,0,.05,.075,contrast],[.104,x,0,.042,.065,contrast]])
+	shell(rows,36,func(t,r):
+		var a=t*TAU
+		var toe=smoothstep(0.,.65,cos(a))*(1.-smoothstep(.049,.092,r[0]))
+		var power=lerpf(.78,.48,toe)
+		var y=r[0]
+		if shape=="clog":y-=maxf(0.,y-.028)*smoothstep(.1,.7,-cos(a))
+		return Vector3(x+(r[3]+.005*toe)*signf(sin(a))*pow(absf(sin(a)),power),y,
+			r[2]+(r[4]+.012*toe)*signf(cos(a))*pow(absf(cos(a)),power)))
+	if sandal:
+		for s in [-1,1]:
+			shell([[-.009,contrast],[.005,contrast],[.01,trim]],14,func(t,r):
+				return Vector3(x+s*.062*sin(t*PI*.5),.067+.043*sin(t*PI)-.062*t*t,
+					.158+foot*2.-.13*t+r[0]),false)
+	elif shape=="clog":
+		shell([[.054,contrast],[.068,contrast],[.071,trim]],24,func(t,r):
+			return Vector3(x+.064*cos(PI*t),r[0]+.014*sin(PI*t),.032-.121*sin(PI*t)),false)
+		for j in 2:
+			for k in [-1,0,1]:
+				var cx=x+k*.026
+				var cz=.119+.038*j+foot*1.7
+				var cy=.094-.004*j-.002*abs(k)
+				ellipse([[cy,cx,cz,.008,.009,main.darkened(.78)],[cy+.001,cx,cz,.0001,.0001,main.darkened(.78)]],10)
+	else:
+		var tennis=shape=="tennis"
+		for i in (4 if tennis else 2):
+			shell([[0.,trim],[.006,trim]],10,func(t,r):
+				return Vector3(x+.058*(t-.5),.092+i*.003-.005*pow(t*2.-1.,2.),.112-i*.014+r[0]+foot),false)
+		if tennis:
+			for s in [-1,1]:
+				for i in 2:
+					shell([[0.,contrast],[.014,contrast]],6,func(t,r):
+						return Vector3(x+s*(.065-.005*t),.025+.047*t,.048+.028*i-.034*t+r[0]),false)
+		else:
+			shell([[.079,trim],[.083,trim]],28,func(t,r):
+				return Vector3(x+.049*cos(t*PI),r[0],.057+(.142+foot*2)*sin(t*PI)),false)
+
+func resort_shirt(variant):
+	var night=shape=="nightshirt"
+	var opened=shape=="aloha_open"
+	var gap=.33 if opened else 0.
+	var y=[.71,.745,.68][variant%3] if night else .984
+	var w=hip_width()
+	var front=.174 if design.model=="mara" else .147
+	var rows=[]
+	if night:
+		var depth=.22+.028*maxf(0.,design.butt)
+		for dy in [0.,.012,.024,.14,.22]:
+			rows.append([y+dy,w+.05-dy*.16,depth-dy*.21,depth+.01-dy*.17,0.,contrast if dy==.012 else main])
+	rows.append_array([[.984,.196,.155,.167,gap,main],[1.05,.186,.144,.15,gap,main],
+		[1.155,.178,.129,.136,gap,main],[1.24,.18,.146,.141,gap,main],
+		[1.31,shoulder,front,.14,gap,main],[1.367,shoulder+.004,front-.006,.136,gap,main],
+		[1.41,shoulder+.015,.134,.127,gap,main],[1.455,shoulder+.022,.112,.107,.5 if opened else (.12 if night else .29),main],
+		[1.486,.17,.099,.093,.64,main],[1.51,.113,.08,.079,.78,main],[1.523,.075,.069,.072,.87,main]])
+	if night:
+		rows[-4][4]=[.16,.44,.02][variant%3]
+		rows[-3][4]=[.38,.62,.14][variant%3]
+	shell(rows,56,func(t,r):return shirt_point(r,lerpf(r[4],TAU-r[4],t)),false)
+	for s in [-1,1]:
+		var edging=[]
+		for r in rows:
+			if night and r[0]<1.41:continue
+			edging.append([r,trim if night else contrast])
+		shell(edging,6,func(t,e):
+			var r=e[0]
+			var lapel=.085 if night else .049+.39*A.band(r[0],1.455,.063)
+			return shirt_point(r,s*(r[4]+lapel*t))+Vector3.BACK*(.003+.006*sin(PI*t)),false)
+	part="sleeve"
+	for s in [-1,1]:
+		side=s
+		var cuff=[1.31,1.35,1.225][variant%3] if night else 1.235
+		var arm=[[cuff,.056,.076,.084,contrast],[cuff+.012,.054,.076,.084,trim],
+			[cuff+.018,.053,.076,.084,main],[1.38,.02,.083,.093,main],
+			[1.441,0,.087,.096,main],[1.48,-.012,.07,.08,main],[1.51,-.04,.004,.006,main]]
+		shell(arm,28,func(t,r):
+			var size=1.+A.band(r[0],1.294,.19)*(.12*design.build+.20*design.muscle)
+			var shift=.015*design.shoulders*A.band(r[0],1.42,.18)
+			return Vector3(side*(shoulder+r[1]+shift)+r[2]*size*sin(t*TAU),r[0],r[3]*size*cos(t*TAU)-.005))
+	if sheet:print_fabric(variant%3,night,opened)
+
+func shirt_point(r,a):
+	if r[0]>=.984:return torso(r,a)
+	var fold=.006*cos(a*10.)*(1.-smoothstep(.7,.97,r[0]))
+	return Vector3((r[1]+fold)*rounded(sin(a)),r[0],(r[2]+fold)*rounded(cos(a))-.009)
+
+# Bake the original print into the same atlas used by Edit Design.
+func print_fabric(variant,night,opened):
+	var dye="#"+contrast.linear_to_srgb().to_html(false)
+	var ink="#"+trim.linear_to_srgb().to_html(false)
+	var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512">'
+	if night and variant==2:
+		for x in range(8,1024,16):svg+='<rect x="%d" width="3" height="512" fill="%s"/>'%[x,dye]
+	else:
+		var gap=48 if night else 66
+		for y in range(24,512,gap):
+			for x in range(18+int(y/gap)%2*gap/2,1024,gap):
+				svg+='<g transform="translate(%d %d) rotate(%d)">'%[x,y,(x*7+y)%360]
+				if night and variant==0:
+					svg+='<path d="M0 -10L2 -2L9 0L2 2L0 10L-2 2L-9 0L-2 -2Z" fill="%s"/>'%dye
+				else:
+					if night:svg+='<g transform="scale(.45)">'
+					for i in 3:
+						svg+='<path transform="rotate(%d)" d="M0 0Q-22 -13 -6 -32Q7 -17 0 0" fill="%s"/>'%[i*85,ink]
+					for i in 5:
+						svg+='<ellipse transform="rotate(%d)" cy="-9" rx="7" ry="10" fill="%s"/>'%[i*72,dye]
+					svg+='<circle r="4" fill="%s"/>'%ink
+					if night:svg+='</g>'
+				svg+='</g>'
+	if not opened and not night:
+		for y in range(131,498,75):svg+='<circle cx="773" cy="%d" r="5" fill="%s"/>'%[y,ink]
+	var layer=Image.new()
+	if layer.load_svg_from_string(svg+"</svg>")==OK:
+		layer.convert(Image.FORMAT_RGBA8)
+		sheet.blend_rect(layer,Rect2i(0,0,1024,512),Vector2i.ZERO)

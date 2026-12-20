@@ -224,6 +224,10 @@ func try_on(requested="",id=""):
 	if requested and id:
 		# Checking a piece previews just that piece, even at zero probability.
 		worn[requested]=id
+		if requested=="body" and id.begins_with("nightshirt/"):
+			for key in ["tops","bottoms","full","legs"]:worn.erase(key)
+		elif requested in ["tops","bottoms","full","legs"] and worn.get("body","").begins_with("nightshirt/"):
+			worn.erase("body")
 		if requested=="full":
 			worn.erase("tops")
 			worn.erase("bottoms")

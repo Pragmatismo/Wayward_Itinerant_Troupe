@@ -88,7 +88,7 @@ func filtered(body,tag):
 		pool[slot]=catalogue[slot].filter(func(item):return tag in book.flags(item[2],item[0]))
 	for attempt in 6:
 		var selected=Rules.choose(pool,body.wardrobe,body.model)
-		if not selected.has("full"):
+		if not selected.has("full") and not selected.get("body","").begins_with("nightshirt/"):
 			if not selected.has("bottoms") and not selected.has("legs"):continue
 			if tag!="swimming" and not selected.has("tops") and not selected.has("body"):continue
 		return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)

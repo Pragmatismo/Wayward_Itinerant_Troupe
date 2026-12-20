@@ -94,7 +94,8 @@ func build():
 			var spec=w.J.CONTROLS[k]
 			control(k,spec[0],spec[1],spec[2])
 	elif page==2:
-		control("length","Height" if target.item.slot=="head" else "Length",.8,1.25)
+		if target.item.id not in preload("res://outerwear_mesh.gd").SHOES:
+			control("length","Height" if target.item.slot=="head" else "Length",.8,1.25)
 		control("roughness","Roughness",0.,1.)
 		control("metallic","Metallic",0.,1.)
 	else:

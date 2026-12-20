@@ -1096,6 +1096,15 @@ func outfit_checks():
 		for i in 3:await get_tree().process_frame
 		expect(ui.panel.size.x<=400,page+" panel width "+str(ui.panel.size))
 	var first=g.player
+	for model in ["mara","leo"]:
+		var body={"model":model,"wardrobe":{"body":{"chance":100,"groups":{"nightshirt":true}}}}
+		var sleep=mix.filtered(body,"sleeping")
+		expect(sleep and not sleep.base and sleep.outer.body[0].id=="nightshirt","Nightshirt on its own")
+		body.wardrobe={"full":{"chance":100,"groups":{"pyjamas":true}}}
+		sleep=mix.filtered(body,"sleeping")
+		expect(sleep and sleep.base.full.begins_with("pyjamas_"),"Matching pyjama set")
+		var look=g.shifts.resolve(g,{"face":"sun_way","body":"aloha_open/1","boots":"flip/0"})
+		expect(look and look.extras.face.id=="sun_way" and look.outer.size()==2,"Resort accessories")
 	var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
 	var uniform=worker.outfit
 	var old=first.position

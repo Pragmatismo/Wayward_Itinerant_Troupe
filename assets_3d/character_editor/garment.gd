@@ -3,7 +3,8 @@ extends RefCounted
 const FABRIC=preload("res://fabric.gdshader")
 const SLOTS={"tops":"Tops","bottoms":"Bottoms","full":"One-piece","feet":"Feet"}
 # Global first and last row for each cut, excluding unused parts of the atlas.
-const ROWS={"tee":[0,392],"bikini_top":[0,256],"swimsuit":[0,480],
+const ROWS={"cami":[0,364],"tank":[0,384],"halter":[0,320],"bandeau":[64,220],
+	"crop":[0,256],"pyjamas":[0,960],"tee":[0,392],"bikini_top":[0,256],"swimsuit":[0,480],
 	"shorts":[288,624],"briefs":[304,480],"bikini_bottom":[304,480],
 	"yoga":[264,968],"socks":[752,1024]}
 const DEFAULTS={"style":0.,"smartness":.3,"frequency":.8,"condition":1.,"colour":1.}
@@ -137,6 +138,43 @@ static func pattern(item,back):
 	var detail=""
 	var hem=""
 	match item.family:
+		"cami","tank","halter","bandeau","crop":
+			var bottom={"cami":345,"tank":364,"halter":302,"bandeau":201,"crop":234}[item.family]
+			var neck=""
+			match item.family:
+				"cami":neck="M110 132Q152 124 159 10H171L182 92Q256 126 330 92L341 10H353Q360 124 402 132"
+				"tank":neck="M110 125Q160 92 141 9H190Q256 %d 322 9H371Q352 92 402 125"%(84 if back else 176)
+				"halter":neck="M110 142L205 22H307L402 142" if not back else "M110 142H402"
+				"bandeau":neck="M110 102Q177 68 256 103Q335 68 402 102"
+				"crop":neck="M110 114H0V0H112V16H192Q256 97 320 16H400V0H512V114H402"
+			shape=neck+"V%dH110Z"%bottom
+			hem=neck+" M110 %dH402"%(bottom-6)
+			if item.family=="crop":
+				detail=stroke("M110 201H402 M0 91H110 M402 91H512",trim,14)+stroke("M110 185H402",pop,5)
+			if item.family=="tank":detail=stroke("M125 112V372 M387 112V372",pop,9)
+			if item.family=="halter" and not back:
+				detail='<circle cx="256" cy="146" r="39" fill="%s"/>'%pop
+				for i in 4:detail+=stroke("M170 %d q22 -10 44 0 t44 0 t44 0 t44 0"%(151+i*12),trim,7)
+			if item.family=="cami":
+				for x in range(116,400,12):detail+='<circle cx="%d" cy="336" r="5" fill="%s"/>'%[x,pop]
+		"pyjamas":
+			var short_set=style=="short"
+			var cuff=163 if short_set else 377
+			var bottom=578 if short_set else 943
+			shape="M0 0H110V17H189Q256 %d 323 17H402V0H512V%dH402V%dH110V%dH0Z"%[52 if back else 150,cuff,bottom,cuff]
+			hem="M0 %dH110 M402 %dH512 M110 374H402 M110 %dH402"%[cuff-9,cuff-9,bottom-9]
+			if short_set:
+				detail=stroke("M0 125H512 M110 537H402",trim,25)
+				for x in range(128,393,36):detail+=stroke("M%d 137l6 -6 6 6 6 -6 6 6"%x,pop,3)
+			else:
+				for x in range(0,512,42):
+					detail+=stroke("M%d 0V956"%x,trim,14 if style=="check" else 4)
+					detail+=stroke("M%d 0V956"%(x+11),pop,2)
+				if style=="check":
+					for y in range(12,956,42):detail+=stroke("M0 %dH512"%y,trim,12)+stroke("M0 %dH512"%(y+10),pop,2)
+			if not back:
+				detail+=stroke("M256 80V374 M193 23L179 79L256 125L333 79L319 23 M301 145H358V209H301Z",trim,8)
+				for y in range(134,370,46):detail+='<circle cx="256" cy="%d" r="5" fill="%s"/>'%[y,pop]
 		"tee":
 			var collar="Q256 48 405 13" if back else "C193 15 183 65 256 65S319 15 405 13"
 			shape="M0 0H107V13"+collar+"V0H512V163H403V364Q256 378 109 364V163H0Z"

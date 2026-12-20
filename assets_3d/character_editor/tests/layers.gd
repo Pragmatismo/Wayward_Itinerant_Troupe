@@ -59,9 +59,9 @@ func run():
 	check(w.tabs.get_tab_title(1)=="Base Layer" and w.tabs.get_tab_title(2)=="Attached Clothing","Layer tabs")
 	for key in outer.SLOTS:
 		outer.buttons[key].pressed.emit()
-		check(outer.selected==key and outer.choices.item_count==4,"Slot and variants "+key)
+		check(outer.selected==key and outer.choices.item_count=={"head":4,"body":11,"feet":12,"legs":4}[key],"Slot and variants "+key)
 		var n=outer.pieces.size()
-		for i in 4:
+		for i in outer.choices.item_count:
 			outer.choices.item_selected.emit(i)
 			check(outer.pieces.size()==n+1,"One attached item per slot")
 			check_piece(outer.pieces[key],stage)

@@ -17,5 +17,17 @@
   {"slot": "ring", "id": "band", "name": "Wedding band", "metal": "efbc51", "accent": "ffe7a5", "style": 0, "smartness": 0.85, "condition": 0.93, "colour": 0.73, "frequency": 0.85, "polish": 0.76, "size": 1.0},
   {"slot": "ring", "id": "gem", "name": "Sapphire ring", "metal": "d4dfeb", "accent": "256ae9", "style": -0.5, "smartness": 0.94, "condition": 0.98, "colour": 0.95, "frequency": 0.45, "polish": 0.76, "size": 1.0},
   {"slot": "ankle", "id": "anklet", "name": "Charm chain", "metal": "efbc51", "accent": "2ec6bc", "style": -0.6, "smartness": 0.54, "condition": 0.93, "colour": 0.82, "frequency": 0.6, "polish": 0.76, "size": 1.0},
-  {"slot": "ankle", "id": "ankle_beads", "name": "Coral beads", "metal": "ec664f", "accent": "fff1dc", "style": -0.48, "smartness": 0.2, "condition": 0.83, "colour": 0.89, "frequency": 0.57, "polish": 0.38, "size": 1.0}
+  {"slot": "ankle", "id": "ankle_beads", "name": "Coral beads", "metal": "ec664f", "accent": "fff1dc", "style": -0.48, "smartness": 0.2, "condition": 0.83, "colour": 0.89, "frequency": 0.57, "polish": 0.38, "size": 1.0},
+  {"slot":"face","id":"sun_aviator","name":"Pilot \u2022 smoke","metal":"ddb551","accent":"293647","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"face","id":"sun_cat","name":"Cat eye \u2022 wine","metal":"a02848","accent":"412337","style":-0.75,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"face","id":"sun_way","name":"Riviera \u2022 ocean","metal":"172638","accent":"14757e","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"face","id":"opt_round","name":"Round wire","metal":"bc8e54","accent":"fff2ca","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"face","id":"opt_square","name":"Black acetate","metal":"28232b","accent":"bfc9ce","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"face","id":"opt_oval","name":"Oval \u2022 lagoon","metal":"137577","accent":"e9c279","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"high","id":"velvet","name":"Velvet bow","metal":"451d39","accent":"f3be72","style":-0.8,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"high","id":"cowrie","name":"Island shells","metal":"815731","accent":"fff2d3","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"high","id":"collar","name":"Gilded collar","metal":"d79636","accent":"5ac8bd","style":-0.5,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"low","id":"sunburst","name":"Sun medallion","metal":"eebb53","accent":"b74929","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"low","id":"crystal","name":"Sea glass drop","metal":"b1cadd","accent":"2ac2b0","style":-0.5,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot":"low","id":"tags","name":"Twin tags","metal":"807e7b","accent":"d9dce1","style":0.55,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1}
 ]

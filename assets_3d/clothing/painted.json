@@ -31,5 +31,11 @@
   {"id":"socks","name":"Socks","slot":"feet","style":0,"smartness":0.28,"variants":[
     ["Tennis","ede9db","215078","e64a36","stripe"],
     ["Crew","304254","253144","758b99","plain"],
-    ["Candy","913e5e","f8bd98","ffddbf","dot"]]}
+    ["Candy","913e5e","f8bd98","ffddbf","dot"]]},
+  {"id":"cami","name":"Spaghetti strap","slot":"tops","style":-0.8,"smartness":0.4,"variants":[["Apricot","eb886f","873048","fff4d8","lace"]]},
+  {"id":"tank","name":"Tank top","slot":"tops","style":-0.8,"smartness":0.4,"variants":[["Sport","287880","f9e19a","ed8769","racer"]]},
+  {"id":"crop","name":"Crop top","slot":"tops","style":-0.8,"smartness":0.4,"variants":[["Sorbet","cf4878","ffd498","ffede2","bands"]]},
+  {"id":"halter","name":"Halter top","slot":"tops","style":-0.8,"smartness":0.4,"variants":[["Lagoon","183952","66cdc5","ffbc68","sunset"]]},
+  {"id":"bandeau","name":"Bandeau","slot":"tops","style":-0.8,"smartness":0.4,"variants":[["Wildflowers","69498c","ffe9cf","ffa263","flower"]]},
+  {"id":"pyjamas","name":"Pyjama set","slot":"full","style":0,"smartness":0.2,"variants":[["Brushed check","862b3a","3a2336","ffd9a0","check"],["Hotel stripes","c4d6e0","345880","f8f0da","pin"],["Short summer set","245963","8bd6b5","ffe096","short"]]}
 ]

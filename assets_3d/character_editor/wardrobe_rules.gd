@@ -22,6 +22,7 @@ static func catalogue(g,attached,jewellery):
 		for item in jewellery.values():
 			if key.get_slice("_",0)!=item.slot:continue
 			var group="Watches" if item.get("shape",item.id).ends_with("_watch") else ("Bracelets" if item.slot=="wrist" else J.SLOTS[key])
+			if key=="face":group="Sunglasses" if item.get("shape",item.id).begins_with("sun_") else "Glasses"
 			all[key].append([group,group,item.id,item.name,item.metal])
 	return all
 
@@ -61,6 +62,9 @@ static func choose(all,access,model=""):
 			groups[item[0]][item[2]]=weight
 			weights[item[0]]=category
 		if weights:result[key]=weighted(groups[weighted(weights)])
+	# A long attached nightshirt supplies its own skirt and sleep top.
+	if result.get("body","").begins_with("nightshirt/"):
+		for key in ["tops","bottoms","full","legs"]:result.erase(key)
 	# A one-piece occupies both base slots.
 	if result.has("full"):
 		result.erase("tops")
