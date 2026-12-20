@@ -9,11 +9,36 @@ func expect(ok,what):
 
 func _initialize():call_deferred("run")
 
+# Compare the pec to the sternum and ribs on both sides of the exported
+# mesh. A rounded mound at the outer chest produced a deep step here.
+func check_chest(mesh,level):
+	var surface=TriangleMesh.new()
+	surface.create_from_faces(mesh.get_faces())
+	var flat=A.preset("leo")
+	var full=flat.duplicate()
+	flat.chest=-1.
+	full.chest=1.
+	for side in [-1.,1.]:
+		var depth=[]
+		for x in [0.,.04,.08,.12]:
+			var hit=surface.intersect_ray(Vector3(side*x,1.35,.32),Vector3.FORWARD)
+			expect(not hit.is_empty(),"Continuous male chest "+level)
+			if not hit:return
+			depth.append(hit.position.z)
+		expect(depth[1]>.115 and depth[2]>.11 and depth[2]<depth[0]+.007,"Flat pec profile "+level)
+		expect(depth[3]<depth[2] and depth[3]>.09,"Pec tapers to upper arm "+level)
+		var pt=Vector3(side*.08,1.35,depth[2])
+		var span=A.shape(pt,full).z-A.shape(pt,flat).z
+		expect(span>.02 and span<.04,"Controlled chest depth "+level)
+		var arm=Vector3(side*.235,1.39,.06)
+		expect(A.shape(arm,full)==A.shape(arm,flat),"Chest slider leaves arm fixed "+level)
+
 # Check actual skinned vertices on the two frames, including the decimated LOD.
 func check_proportions(p,model):
 	var neutral=A.preset(model)
 	var controls=["build","waist","hips"]
 	for level in p.templates:
+		if model=="leo":check_chest(p.templates[level],level)
 		var src=p.templates[level].surface_get_arrays(0)
 		var points=src[Mesh.ARRAY_VERTEX]
 		var max_shift=0.
@@ -179,6 +204,7 @@ func run():
 		w.tabs.current_tab=0
 	var old=ui.library
 	ui.library=ProjectSettings.globalize_path("user://designer-test-"+str(Time.get_ticks_usec()))
+	DirAccess.make_dir_recursive_absolute(ui.library+"/animations")
 	w.title.text="Studio test"
 	w.save()
 	var file=w.last_saved
@@ -214,7 +240,7 @@ func run():
 	w.delete_dialog.get_ok_button().pressed.emit()
 	expect(ui.body.selected==1 and ui.saved_people.is_empty() and w.delete_button.disabled,"Deleted actor returns to Leo")
 	expect(not FileAccess.file_exists(second) and FileAccess.file_exists(temp+"/characters/leo.glb"),"Base mesh survives")
-	for path in ["/characters/leo.glb","/characters/leo.json","/characters/collection","/characters",""]:DirAccess.remove_absolute(temp+path)
+	for path in ["/animations","/characters/leo.glb","/characters/leo.json","/characters/collection","/characters",""]:DirAccess.remove_absolute(temp+path)
 	ui.library=old
 	ui.queue_free()
 	await process_frame
