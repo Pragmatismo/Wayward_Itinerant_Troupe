@@ -1,0 +1,60 @@
+{
+  "id": "clean_round",
+  "name": "Clean around the trolley",
+  "start": "station",
+  "need": "cleaning",
+  "nodes": {
+    "station": {
+      "op": "Maintain",
+      "title": "Wheel trolley to work",
+      "x": 45,
+      "y": 45,
+      "arg": "station",
+      "radius": 6,
+      "yes": "collect",
+      "no": "done"
+    },
+    "collect": {
+      "op": "Maintain",
+      "title": "Bag loose rubbish",
+      "x": 365,
+      "y": 45,
+      "arg": "collect",
+      "yes": "collect",
+      "no": "empty"
+    },
+    "empty": {
+      "op": "Maintain",
+      "title": "Empty bins",
+      "x": 685,
+      "y": 45,
+      "arg": "empty",
+      "yes": "empty",
+      "no": "mop"
+    },
+    "mop": {
+      "op": "Maintain",
+      "title": "Mop spills and prints",
+      "x": 685,
+      "y": 275,
+      "arg": "mop",
+      "yes": "mop",
+      "no": "return"
+    },
+    "return": {
+      "op": "Maintain",
+      "title": "Retrieve trolley",
+      "x": 365,
+      "y": 275,
+      "arg": "return",
+      "yes": "done",
+      "no": "done"
+    },
+    "done": {
+      "op": "Finish",
+      "title": "Finished",
+      "x": 45,
+      "y": 275
+    }
+  }
+}

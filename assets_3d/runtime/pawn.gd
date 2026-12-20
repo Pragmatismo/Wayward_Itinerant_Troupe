@@ -63,6 +63,12 @@ var held={}
 var hand=MeshInstance3D.new()
 var action={}
 var clock=0.
+var work_clip={}
+var work_gear="":
+	set(value):
+		if work_gear==value:return
+		work_gear=value
+		work_clip=game.clip(styles,"prop","carry_"+value) if value else {}
 var gait=""
 var motions={}
 var pending_pose
@@ -190,7 +196,7 @@ func animate(dt,speed):
 			hand.hide()
 			body.pose(action,clock)
 			return
-		if held.get("asset")=="beer_pint" and action.get("props",[]) and action.props[0].asset=="beer_pint":
+		if held.get("asset") in ["beer_pint","beer_bottle"] and action.get("props",[]) and action.props[0].asset==held.asset:
 			remove_held()
 			if mind:game.behaviour.drank(self)
 		action={}
@@ -203,6 +209,12 @@ func animate(dt,speed):
 		gait=key
 		clock=0.
 	var c=motions[gait]
+	if work_clip and gait in ["walk","idle"]:
+		c=work_clip
+		if gait=="idle" and c:
+			body.pose(c,0.)
+			hand.hide()
+			return
 	if not c:return
 	var rate=1. if water or key in ["idle","wade","stomp"] else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
 	clock=fmod(clock+dt*c.fps*rate,c.frames)
@@ -211,7 +223,7 @@ func animate(dt,speed):
 	else:body.pose(c,clock)
 	if key=="stomp":swim.droplets(self,clock)
 	elif swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
-	hand.visible=not water and not held.is_empty()
+	hand.visible=not water and not work_gear and not held.is_empty()
 	if held and not defer_pose:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
 func reset_space():
@@ -251,6 +263,7 @@ func go(p,radius:=1.25,exact:=false):
 	return moving()
 
 func direct(mode,who=null):
+	if mode!="Explore":work_gear=""
 	halt()
 	orders=mode
 	target=who

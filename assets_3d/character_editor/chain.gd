@@ -1,5 +1,6 @@
 extends RefCounted
-const OPS=["Service","Use","Find","Move","Activity","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
+const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash"]
+const OPS=["Service","Maintain","Use","Find","Move","Activity","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
 var book={}
 var doc={}
 var at=""
@@ -37,8 +38,9 @@ static func error(d):
 		var n=d.nodes[key]
 		if not n is Dictionary or n.get("op") not in OPS:return "Unknown step "+key
 		if not n.get("title") is String or not n.get("arg","") is String:return "Invalid title or argument"
-		for field in ["x","y","chance","rain","bias","min","max","seconds","longest"]:
+		for field in ["x","y","chance","rain","bias","min","max","seconds","longest","radius"]:
 			if typeof(n.get(field,0)) not in [TYPE_INT,TYPE_FLOAT]:return "Invalid "+field
+		if n.op=="Maintain" and n.get("arg","") not in MAINTENANCE:return "Choose a maintenance action"
 		if n.op=="Service" and n.get("arg","") not in ["hunger","thirst","eat","toilet"]:return "Choose a valid service"
 		if n.op in ["Call","Activity","Change"] and not n.get("arg",""):return "Set the argument for "+n.title
 		if n.op=="Finish":finish=true

@@ -341,7 +341,7 @@ func figure(id):
 			if outfits.catalogue[slot].any(func(item):return item[2]==p.wear.get(slot)):selected[slot]=p.wear[slot]
 		var look=outfits.book.resolve_recipe(roles.Rules.recipe(selected),outfits.library.items,outfits.attached_ids,outfits.jewel_ids)
 		if look:
-			outfits.dress({"body":stage,"layers":[],"bare_meshes":{},"identity":{"model":design.model,"appearance":design},"mind":{},"outfit":{}},look)
+			outfits.dress({"body":stage,"preview":{},"layers":[],"bare_meshes":{},"identity":{"model":design.model,"appearance":design},"mind":{},"outfit":{}},look)
 	for helper in [stage.camera,stage.overlay,stage.viewport,stage]:helper.free()
 	if err:
 		node.free()

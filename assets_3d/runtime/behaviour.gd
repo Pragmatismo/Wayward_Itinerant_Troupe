@@ -365,11 +365,13 @@ func finish_meal(p):
 	if not p.mind.meal or not p.take(p.mind.meal):
 		p.mind.meal=""
 		return
+	g.mess.consume(p,"Wrapper" if p.mind.meal=="snack" else "Dirty plate")
 	p.mind.meal=""
 	p.mind.erase("bar_meal")
 	clear(p,"hunger")
 
-func drank(p):
+func drank(p,kind="Pint",site={}):
+	g.mess.consume(p,kind,site)
 	var m=p.mind
 	m.drink=""
 	m.tried_seat=false
@@ -395,7 +397,8 @@ func completed(p,s,key):
 	log_event(p,s.beat.get("label",key.capitalize()))
 	m.enjoyment=mini(10,m.enjoyment+1)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
-	if key=="dine" or (key=="eat" and model=="restaurant_chair"):
+	if key=="dine" or (key=="eat" and model in ["restaurant_chair","bar_table"]):
+		g.mess.consume(p,"Wrapper" if m.meal=="snack" or "snack" in s.beat.get("consumes",[]) else "Dirty plate",s.obj)
 		m.erase("bar_meal")
 		m.meal=""
 		clear(p,"hunger")
@@ -404,7 +407,7 @@ func completed(p,s,key):
 		m.drink=g.orders.menu(s.obj,"thirst").get("prop","")
 	elif key in source.get("thirst",[]) or key=="drink":
 		for prop in s.beat.get("gives",[]):p.take(prop)
-		drank(p)
+		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "Pint",s.obj)
 	if key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
 		m.meal="plated_meal" if "plated_meal" in s.beat.get("gives",[]) else "snack"
 		if not p.stock().has(m.meal):p.receive(m.meal)
@@ -577,6 +580,7 @@ func decide(p):
 	if m.has("shift") and not m.drink and not m.meal and not m.needs:
 		g.shifts.work(g,p)
 		return
+	p.work_gear=""
 	if m.has("table_order"):
 		var need=m.table_order
 		m.erase("table_order")

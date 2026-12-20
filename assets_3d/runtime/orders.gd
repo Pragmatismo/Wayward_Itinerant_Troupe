@@ -146,6 +146,7 @@ func serve(p,t):
 	if not start_step(t):
 		t.server=null
 		return false
+	if g.maintenance.rounds.has(p):g.maintenance.cancel(p)
 	p.mind.erase("flow")
 	record(t.buyer,"Being served by "+p.identity.name)
 	return true
@@ -207,16 +208,34 @@ func clear_carry(t):
 		else:p.bag.erase(t.carry)
 		t.carry={}
 
+# A walk to a routine fixture can yield to a request before the action starts.
+# Never interrupt a performance, another order or a finish-the-task chain.
+func approaching_chore(p):
+	var s=p.job
+	if not s or not s.automatic or s.phase!="approach" or s.ticket or s.purchase or s.actors.size()!=1:return false
+	if p.order or p.action or p.swim.phase or not p.mind.has("flow"):return false
+	var shift=p.mind.shift
+	if p.mind.flow.doc.id!=shift.task:return false
+	var task=shift.job.tasks.get(shift.task,{})
+	return task.get("lane") in ["Routine","Idle"] and task.get("interrupt")!="task"
+
 func dispatch(t):
 	var staff=[]
+	var approaching=[]
 	for a in g.people:
 		if a==t.buyer or a==g.player or not working(a,t.rule) or not g.shifts.strength(g,a,t.counter):continue
-		if not g.available_for_activity(a):continue
 		if a.mind and (a.mind.meal or a.mind.drink or a.mind.visit or a.before_swim):continue
-		staff.append(a)
-	staff.sort_custom(func(a,b):return a.here.distance_to(t.counter.at)<b.here.distance_to(t.counter.at))
+		if g.available_for_activity(a):staff.append(a)
+		elif approaching_chore(a) and can_serve(a,t):approaching.append(a)
+	var nearest=func(a,b):return a.here.distance_to(t.counter.at)<b.here.distance_to(t.counter.at)
+	staff.sort_custom(nearest)
 	for a in staff:
 		if serve(a,t):return
+	if approaching:
+		approaching.sort_custom(nearest)
+		var worker=approaching.front()
+		worker.job.finish()
+		if serve(worker,t):return
 	t.retry=1.
 
 func release(t):

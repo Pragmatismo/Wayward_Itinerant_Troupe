@@ -1,0 +1,39 @@
+{
+  "id": "cleaner_classic",
+  "name": "Cleaner · French maid",
+  "description": "Traditional housekeeping uniform. The work loop is inherited from Cleaner.",
+  "parent": "cleaner",
+  "uniform": {
+    "tops": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "bottoms": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "maid_dress/0": true
+      }
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "maid_cap/0": true
+      }
+    }
+  },
+  "equipment": {
+    "feather_duster": true
+  }
+}

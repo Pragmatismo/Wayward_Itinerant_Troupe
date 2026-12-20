@@ -56,6 +56,7 @@ func duty(g,p,on):
 		m.pending_duty=on
 		g.note("Duty will change after this activity")
 		return
+	g.maintenance.cancel(p)
 	m.erase("pending_duty")
 	m.erase("shift")
 	m.erase("flow")
@@ -118,19 +119,21 @@ func work(g,p):
 		lane="Routine"
 		s.next=b.elapsed+randf_range(s.job.interval[0],s.job.interval[1])
 	var options=[]
-	for id in s.job.tasks:
-		var cfg=s.job.tasks[id]
-		if not cfg.enabled or cfg.lane!=lane or not b.paths.library.has(id):continue
-		var chain=b.paths.library[id]
-		var first=chain.nodes[chain.start]
-		if first.op in ["Use","Find"] and first.get("models",""):
-			var models=first.models.split(",")
-			if not g.active_objects.any(func(o):return o.f.model in models and strength(g,p,o)>0 and not g.orders.busy(o) and b.paths.matches_condition(o,first)):continue
-		options.append(id)
-	s.task=Jobs.choose(s.job,lane,options)
-	if s.task and b.paths.run(b,p,s.task):
-		p.mind.why=b.paths.library[s.task].name
-		return
+	for current in (["Routine","Idle"] if lane=="Routine" else ["Idle"]):
+		for id in s.job.tasks:
+			var cfg=s.job.tasks[id]
+			if not cfg.enabled or cfg.lane!=current or cfg.weight<=0 or not b.paths.library.has(id):continue
+			var chain=b.paths.library[id]
+			var first=chain.nodes[chain.start]
+			if first.op=="Maintain" and not g.maintenance.possible(p,first.arg):continue
+			if first.op in ["Use","Find"] and first.get("models",""):
+				var models=first.models.split(",")
+				if not g.active_objects.any(func(o):return o.f.model in models and strength(g,p,o)>0 and not g.orders.busy(o) and b.paths.matches_condition(o,first)):continue
+			options.append(id)
+		s.task=Jobs.choose(s.job,current,options)
+		if s.task and b.paths.run(b,p,s.task):
+			p.mind.why=b.paths.library[s.task].name
+			return
 	if p.here.distance_to(s.home)>1.:p.go(s.home,.6,true)
 	p.mind.why="On duty · "+s.area
 	p.cooldown=3.

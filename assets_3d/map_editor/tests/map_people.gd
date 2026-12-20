@@ -56,6 +56,14 @@ func run():
 	r.roster()[r.current].appearance.skin="123456"
 	assert(p.appearance.skin!="123456")
 	r.create("group/guest")
+	var worker=r.roster()[r.current]
+	worker.staff=true
+	r.set_job(worker,"cleaner")
+	assert(worker.wear.tops=="tee_polo" and worker.wear.bottoms=="yoga_tailored")
+	r.set_job(worker,"cleaner_classic")
+	assert(worker.wear.body=="maid_dress/0" and worker.wear.head=="maid_cap/0")
+	r.make_team(worker)
+	app.set_tool("Person")
 	r.arm()
 	b.cursor=Vector2(4,4)
 	b.start_turn(b.cursor,Vector2.ZERO)
@@ -66,6 +74,7 @@ func run():
 	app.write_map(path)
 	app.start_doc(Plan.blank(),"")
 	app.load_map(path)
+	assert(b.doc.people[group_id].job=="cleaner_classic" and b.doc.people[group_id].team==worker.team)
 	assert(b.doc.people.has(group_id) and b.doc.people[id].team==b.doc.overlays["Main bar"].team_id)
 	DirAccess.remove_absolute(path)
 	var invalid=b.doc.duplicate(true)

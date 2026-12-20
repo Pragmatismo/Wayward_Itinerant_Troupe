@@ -75,6 +75,10 @@ func tick(b,p):
 	if f.waiting:
 		if b.elapsed<f.until:return
 		var ok=f.done
+		if f.goal=="Maintain":
+			var result=g.maintenance.resume(p)
+			if result==null:return
+			ok=result
 		match f.goal:
 			"hunger":ok=m.meal!=""
 			"thirst","toilet":ok=not m.needs.has(f.goal)
@@ -91,6 +95,7 @@ func tick(b,p):
 		f.advance(ok)
 	for i in 12:
 		if not f.at:
+			g.maintenance.cancel(p,true)
 			m.erase("flow")
 			m.why="Chain failed" if f.failed else "Chain finished"
 			b.log_event(p,m.why)
@@ -98,6 +103,7 @@ func tick(b,p):
 			return
 		var current=f.doc.nodes[f.at]
 		if current.get("interrupt",false) and m.needs:
+			g.maintenance.cancel(p)
 			m.erase("flow")
 			b.log_event(p,"Stopped for a need")
 			return
@@ -112,6 +118,7 @@ func tick(b,p):
 		var launched=false
 		var success=false
 		match n.op:
+			"Maintain":launched=g.maintenance.begin(p,n)
 			"Wait":
 				f.until=b.elapsed+randf_range(n.get("seconds",3),maxf(n.get("seconds",3),n.get("longest",0)))
 				f.done=true

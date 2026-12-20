@@ -128,6 +128,10 @@
     }
   },
   "equipment": {
+    "dirty_tray": true,
+    "leftovers": true,
+    "hood_dishwasher": true,
+    "sink": true,
     "drip_mat": true,
     "ice_bucket": true
   },

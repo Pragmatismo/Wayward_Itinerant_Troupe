@@ -227,3 +227,33 @@ Hover over Needs, Fun or Pace for a breakdown. Double-click a bar to open its hi
 Counts exclude on-duty staff and the current player. Needs counts each affected guest once and divides its coloured fill by the mix of outstanding needs. A dot marks a need outstanding for at least 60 simulation seconds. Hygiene is reserved for future needs. Fun tracks participation in leisure, including exercise. Pace covers queues, walking and idle time. Eating and personal care are separate, so these bars need not total the population.
 
 Run `godot --headless -- --check --guest-monitor` to test counts and graph selection.
+
+### Housekeeping
+
+In the map editor, open Person and create a unique person or group member.
+Tick Staff and choose Cleaner for a polo and trousers, or Cleaner · French maid
+for the dress, apron, cap and duster. Create or select a team for that job,
+paint the team zone over walkable areas and the furniture to service, then place
+each employee once inside the zone. Save the map and restart Sunward. The two
+jobs inherit the same routine but use separate team layers. Multiple people with
+the same job can share a zone.
+
+The trolley comes with the worker. The **Maintain** steps in Character Studio's
+**Clean around the trolley** graph control the round. Station sets the radius
+(default 6 m). Workers park, bag litter and empty bins, return for the mop,
+clean wet patches, retrieve the trolley and move on. Patrol is their idle task.
+Waste vanishes into the trolley. It needs no depot or placed cleaning equipment.
+The trolley is a visual prop using the worker's navigation path. Leave room for
+it to turn. Extremely tight passages can clip the model.
+
+Wastebaskets and pedal bins are optional. Their count can rise indefinitely,
+with larger piles at 500% and 1000%. Bartenders collect up to four used dishes
+in their own area. Place an accessible sink, wash-up sink or hood dishwasher.
+An in-zone wash station is preferred, with a fallback outside the team zone.
+Other jobs can use the same Maintain operations. The staff graph counts
+completed actions. Loose mess and full bins below the bars are current totals
+on this floor. Mess survives floor changes within a session and clears on
+restart. It does not change guest preferences.
+
+To run the integration check from the repository root, use
+`godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --housekeeping`.

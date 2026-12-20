@@ -67,7 +67,7 @@ func sample():
 			add_count(today,event)
 			add_count(hours[int((event.time-start)/60)],event)
 	position=Vector2(16,72 if selected else 232)
-	size=Vector2(674,416) if selected else Vector2(248,67+49*mini(5,rows.size()))
+	size=Vector2(674,416) if selected else Vector2(248,89+49*mini(5,rows.size()))
 	queue_redraw()
 
 func open(key):
@@ -165,6 +165,8 @@ func _draw():
 	if selected:
 		chart()
 		return
+	var full=game.mess.bins.filter(func(o):return is_instance_valid(o.node) and o.fill_stage>=90).size()
+	word(15,size.y-16,"Loose mess  %d     Full bins  %d"%[game.mess.items.size(),full],13,SOFT)
 	word(15,24,"STAFF",16)
 	word(82,24,"Last 5h",13,SOFT)
 	if rows.size()>5:word(158,24,"%d–%d / %d"%[offset+1,offset+5,rows.size()],12)

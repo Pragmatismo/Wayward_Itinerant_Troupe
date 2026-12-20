@@ -9,6 +9,8 @@ var world
 var map_id
 var memory={}
 var models={}
+var mess=preload("res://runtime/mess.gd").new()
+var maintenance=preload("res://runtime/maintenance.gd").new()
 var shifts=preload("res://runtime/shifts.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
@@ -153,6 +155,7 @@ func reset_npcs(only=null):
 		queued_click=null
 	for p in cast:
 		if p==player:continue
+		maintenance.cancel(p)
 		if p.order:orders.cancel(p.order)
 		if p.job:p.job.finish()
 		p.action={}
@@ -253,7 +256,10 @@ func travel(id,lift:=false):
 	queued_click=null
 	spacing.buckets.clear()
 	spacing.refresh=0.
-	for actor in people:actor.reset_space()
+	for actor in people:
+		actor.reset_space()
+		actor.work_gear=""
+	maintenance.enter(self)
 	if world:world.free()
 	var same=id==map_id
 	map_id=id
@@ -269,6 +275,7 @@ func travel(id,lift:=false):
 			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
 	world.animated=animation_ids
 	world.load_plan(doc,memory[id],at)
+	mess.enter(self)
 	lanes=preload("res://runtime/swimming.gd").lanes(world)
 	update_light()
 	world.daylight.set_first_person(mode==3)
@@ -336,6 +343,7 @@ func possess(p):
 		old.body.body_mesh.show()
 		if not old.job and not old.order:old.halt()
 	player=p
+	maintenance.cancel(p)
 	if orders.incoming.has(p):orders.cancel(p.order)
 	if p.mind and p.mind.visit:behaviour.cancel(p)
 	# The first-person camera samples the head even if the clock is paused.
@@ -610,6 +618,8 @@ func _physics_process(dt):
 	for i in ticks:
 		var step_time=dt*speed/ticks
 		world.tick(step_time)
+		mess.tick(cast,step_time)
+		maintenance.update()
 		if buggy.vehicle:
 			buggy.drive(self,step_time,int(Input.is_key_pressed(KEY_W))-int(Input.is_key_pressed(KEY_S)),int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),Input.is_key_pressed(KEY_SPACE))
 		planning_delay-=step_time

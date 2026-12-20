@@ -1,0 +1,23 @@
+{
+  "id": "clean_patrol",
+  "name": "Patrol with trolley",
+  "start": "patrol",
+  "need": "cleaning",
+  "nodes": {
+    "patrol": {
+      "op": "Maintain",
+      "title": "Check the team area",
+      "x": 45,
+      "y": 45,
+      "arg": "patrol",
+      "yes": "done",
+      "no": "done"
+    },
+    "done": {
+      "op": "Finish",
+      "title": "Finished",
+      "x": 365,
+      "y": 45
+    }
+  }
+}

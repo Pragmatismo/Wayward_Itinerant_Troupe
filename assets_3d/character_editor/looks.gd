@@ -6,7 +6,7 @@ const DEFAULTS={
 	"sleeping":["nightshirt","pyjamas","cami","tank","tee","shorts","socks"],
 	"relaxing":["aloha_open","aloha_buttoned","flip","clog","tennis","deck","cami","tank","crop","halter","bandeau","tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
 	"formal":["tee_plain","socks_plain","pleats","swing","boots"],
-	"working":["tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
+	"working":["tee_polo","yoga_tailored","maid_dress","maid_cap","tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
 	"wet-weather":["tee","yoga","socks","wellies","cap","denim"]
 }
 var file

@@ -28,7 +28,7 @@ func run() -> void:
 			panel.browser.select(Library.choices.find(choice))
 	print("Loaded ",Library.choices.size()," library choices")
 	var tmp := "user://wayward-prop-test.json"
-	for name in ["beer_bottle","golf_putter","towel"]:
+	for name in ["beer_bottle","golf_putter","towel","carry_cleaning_cart","carry_floor_mop","carry_dirty_tray","carry_black_bag","pick_litter","clear_surface","clear_high","empty_bin","mop_spill","wash_tray","tray_pick_litter","tray_clear_surface","tray_clear_high"]:
 		var path: String = ui.library.path_join("animations/default/prop/"+name+".caj")
 		ui._example(path,true)
 		ui._pause()
