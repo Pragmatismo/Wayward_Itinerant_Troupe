@@ -270,11 +270,12 @@ func inspect(id):
 		c.queue_free()
 	var n=doc.nodes[id]
 	field(n,"title","STEP  ·  "+n.op,"")
-	var hints={"Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Activity ID","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
+	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Activity ID","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
 	if hints.get(n.op,""):field(n,"arg",hints[n.op],"")
-	if n.op in ["Service","Activity","Chance","Check","Use"]:
+	if n.op in ["Maintain","Service","Activity","Chance","Check","Use"]:
 		var ids=[]
 		match n.op:
+			"Maintain":ids=Chain.MAINTENANCE
 			"Service":ids=["hunger","thirst","eat","toilet"]
 			"Chance","Check":
 				ids=preload("res://temperament.gd").TRAITS.keys()
@@ -306,8 +307,11 @@ func inspect(id):
 				var prefix=input.text+"," if n.op=="Use" and input.text else ""
 				input.text=prefix+select.get_item_text(index)
 				input.text_changed.emit(input.text)
-				select.select(0))
+				select.select(0)
+				if n.op=="Maintain":inspect.call_deferred(id))
 			panel.add_child(select)
+	if n.op=="Maintain" and n.get("arg","")=="station":
+		field(n,"radius","Trolley radius (metres, 2–20)",6)
 	if n.op=="Call":
 		var picker=OptionButton.new()
 		picker.add_item("Choose a chain…")
@@ -452,6 +456,11 @@ func test(count):
 				hits[n.title]=hits.get(n.title,0)+1
 				var arg=n.get("arg","")
 				var ok=not failed_steps.button_pressed or n.op in ["Wait","Change"]
+				# Simulate a finite patch of litter when testing without a live map.
+				if ok and n.op=="Maintain" and arg in ["collect","empty","mop","dishes"]:
+					var remaining=simulation.memory.get(arg,2)
+					ok=remaining>0
+					simulation.memory[arg]=remaining-1
 				if n.op=="Change":
 					var key=arg.get_slice(" ",1)
 					match arg.get_slice(" ",0):

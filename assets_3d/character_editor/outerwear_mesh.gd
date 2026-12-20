@@ -17,7 +17,7 @@ var length_factor=1.
 var sheet:Image
 var section=0
 var shape=""
-const SHIRTS=["aloha_open","aloha_buttoned","nightshirt"]
+const SHIRTS=["aloha_open","aloha_buttoned","nightshirt","maid_dress"]
 const SHOES=["flip","clog","tennis","deck"]
 var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
@@ -61,7 +61,9 @@ func make(stage,d,item,variant,editable=false):
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	part=item.slot
 	match part:
-		"head":hat(shape=="straw")
+		"head":
+			if shape=="maid_cap":linen_cap()
+			else:hat(shape=="straw")
 		"body":
 			if shape in SHIRTS:resort_shirt(variant)
 			else:jacket(shape=="varsity")
@@ -86,7 +88,37 @@ func make(stage,d,item,variant,editable=false):
 		mat.alpha_scissor_threshold=.45
 		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	tool.set_material(mat)
-	return tool.commit()
+	var mesh=tool.commit()
+	if item.has("belt_prop"):add_belt_prop(mesh,item.belt_prop)
+	return mesh
+
+# Reuse a library prop at the sash. Bind its surfaces rigidly to the hips,
+# separate from the paintable textile surface.
+func add_belt_prop(mesh,id):
+	const Props=preload("res://prop_library.gd")
+	Props.scan()
+	if not Props.assets.has(id):return
+	var variants=Props.assets[id].variants
+	var variant=variants.keys()[0]
+	var prop=Props.mesh({"asset":id,"variant":variant,"state":variants[variant].keys()[0]})
+	var tilt=Basis(Vector3.BACK,-.42)
+	for i in prop.get_surface_count():
+		var a=prop.surface_get_arrays(i)
+		var vertices=a[Mesh.ARRAY_VERTEX]
+		var normals=a[Mesh.ARRAY_NORMAL]
+		var bones=PackedInt32Array()
+		var weights=PackedFloat32Array()
+		for j in vertices.size():
+			vertices[j]=(Vector3(hip_width()-.022,.905,.103)+tilt*vertices[j])*unit
+			normals[j]=tilt*normals[j]
+			bones.append_array(PackedInt32Array([binds.hips,0,0,0]))
+			weights.append_array(PackedFloat32Array([1.,0.,0.,0.]))
+		a[Mesh.ARRAY_VERTEX]=vertices
+		a[Mesh.ARRAY_NORMAL]=normals
+		a[Mesh.ARRAY_BONES]=bones
+		a[Mesh.ARRAY_WEIGHTS]=weights
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		mesh.surface_set_material(mesh.get_surface_count()-1,prop.surface_get_material(i))
 
 func bind_point(p):
 	var suffix="_L" if side==1 else "_R"
@@ -95,7 +127,7 @@ func bind_point(p):
 	var t=0.
 	match part:
 		"body":
-			if shape=="nightshirt" and p.y<.96:
+			if shape in ["nightshirt","maid_dress"] and p.y<.96:
 				part="legs"
 				bind_point(p)
 				part="body"
@@ -157,7 +189,7 @@ func shell(rows,n,sample,closed=true):
 			tool.set_color(rows[j].back())
 			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
 			if part=="body":
-				var anchor=.99 if shape=="nightshirt" else 1.34
+				var anchor=.99 if shape in ["nightshirt","maid_dress"] else 1.34
 				p.y+=(length_factor-1.)*minf(0.,p.y-anchor)
 			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
 			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)
@@ -170,6 +202,14 @@ func shell(rows,n,sample,closed=true):
 func ellipse(rows,n=32):
 	shell(rows,n,func(t,r):
 		return Vector3(r[1]+r[3]*sin(TAU*t),r[0],r[2]+r[4]*cos(TAU*t)))
+
+func linen_cap():
+	shell([[1.731,.117,main],[1.753,.121,main],[1.76,.142,contrast],[1.782,.142,contrast],[1.79,.11,contrast]],56,func(t,r):
+		var a=TAU*t
+		var gather=.009*sin(18*a) if r[0]>1.759 else 0.
+		return Vector3((r[1]+gather)*sin(a),r[0]+gather,(r[1]+gather)*cos(a)-.009))
+	ellipse([[1.755,0,-.009,.115,.12,contrast],[1.818,0,-.009,.095,.094,contrast],
+		[1.848,0,-.009,.04,.04,contrast],[1.852,0,-.009,.001,.001,contrast]],48)
 
 func hat(straw):
 	var radius=.196 if straw else .113
@@ -378,10 +418,11 @@ func summer_shoe():
 				return Vector3(x+.049*cos(t*PI),r[0],.057+(.142+foot*2)*sin(t*PI)),false)
 
 func resort_shirt(variant):
-	var night=shape=="nightshirt"
+	var night=shape in ["nightshirt","maid_dress"]
 	var opened=shape=="aloha_open"
 	var gap=.33 if opened else 0.
 	var y=[.71,.745,.68][variant%3] if night else .984
+	if shape=="maid_dress":y=.605
 	var w=hip_width()
 	var front=.174 if design.model=="mara" else .147
 	var rows=[]
@@ -430,7 +471,15 @@ func print_fabric(variant,night,opened):
 	var dye="#"+contrast.linear_to_srgb().to_html(false)
 	var ink="#"+trim.linear_to_srgb().to_html(false)
 	var svg='<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512">'
-	if night and variant==2:
+	if shape=="maid_dress":
+		# The open edges of the original UV strip meet at the apron centre.
+		svg+='<rect y="244" width="512" height="25" fill="%s"/>'%dye
+		for x in [0,512]:
+			svg+='<g transform="translate(%d 0) scale(%d 1)">'%[x,1 if x==0 else -1]
+			svg+='<path fill="%s" d="M0 42L62 16L34 80Z M0 94H42L32 253H0Z M0 255H76L105 417Q96 453 0 454Z"/>'%dye
+			for i in 9:svg+='<circle cx="%d" cy="%d" r="9" fill="%s"/>'%[i*12,453-i*i*.36,dye]
+			svg+='<path fill="none" stroke="#bdad9b" stroke-width="3" d="M32 311H77V364Q50 380 32 364Z"/></g>'
+	elif night and variant==2:
 		for x in range(8,1024,16):svg+='<rect x="%d" width="3" height="512" fill="%s"/>'%[x,dye]
 	else:
 		var gap=48 if night else 66

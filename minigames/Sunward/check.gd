@@ -598,8 +598,75 @@ func benchmark():
 	print("steps=%d script_ms mean=%.3f median=%.3f p95=%.3f max=%.3f total_frame_ms=%.3f moving=%d sessions=%d trace=%s"%[frames,total/frames,times[frames/2],times[int(frames*.95)],times[-1],elapsed/frames,moving,g.sessions.size(),str(trace).sha256_text().left(16)])
 	get_tree().quit(int(failed>0))
 
+func housekeeping():
+	seed(1967)
+	var b=g.behaviour
+	var m=g.mess
+	var w=g.maintenance
+	var site=m.bins.filter(func(o):return o.f.model=="wastebasket" and o.f.state=="Full")[0]
+	var bin_id=site.f.id
+	m.clear_bin(site)
+	for percent in [100,200,500,1000,2000]:
+		m.fill(site,percent*8/100-m.state.fill[bin_id])
+		expect(site.fill_stage==mini(1000,percent) if percent>=200 else site.fill_stage==90,"Overflow "+str(percent))
+	var zone={"floor_tiles":{},"job":"cleaner","team_id":"test_zone"}
+	g.world.plan.overlays["Cleaning test"]=zone
+	var at=g.world.routes.safe(site.at)
+	for i in range(-5,6):
+		for j in range(-5,6):zone.floor_tiles[g.World.Plan.cell_key(Vector2i(at.floor())+Vector2i(i,j))]="3"
+	var clerk=b.spawn("","cleaner","test_zone",at+Vector2(1.2,0))
+	var classic=b.spawn("","cleaner_classic","",at+Vector2(2,0))
+	expect(clerk.outfit.base.get("tops")=="tee_polo" and clerk.outfit.base.get("bottoms")=="yoga_tailored","Polo and trousers")
+	expect(classic.outfit.outer.get("body",[{}])[0].get("id")=="maid_dress","Inherited uniform")
+	classic.direct("Stay")
+	clerk.mind.events=[]
+	clerk.mind.needs={}
+	clerk.mind.day=floor(g.minutes/1440.)
+	var scrap=m.add("Wrapper",g.world.ground(at))
+	var spill=m.add("Spill",g.world.ground(at+Vector2(.4,0)))
+	var distant=m.add("Can",g.world.ground(Vector2(44,17)))
+	expect(w.candidates(clerk,"station").size()==3,"Area filter")
+	g.speed=6.
+	expect(await wait_until(func():return scrap.claim!=0 or spill.claim!=0,400),"Claim a job")
+	expect(not w.candidates(classic,"collect").has(scrap) if scrap.claim else not w.candidates(classic,"mop").has(spill),"Exclusive cleaning")
+	expect(await wait_until(func():return not m.items.has(spill.id) and not m.items.has(scrap.id) and m.state.fill[bin_id]==0,1250),"Complete collection, bin and mop pass")
+	print("Housekeeping ",clerk.mind.history," remaining ",m.items.size()," bin ",m.state.fill[bin_id])
+	expect(m.items.has(distant.id),"Respect zone")
+	g.reset_npcs(clerk)
+	expect(not w.rounds.has(clerk),"Reset work")
+	clerk.direct("Stay")
+	var server=g.people.filter(func(p):return p.mind.has("shift") and p.mind.shift.job.id=="bartender")[0]
+	g.reset_npcs(server)
+	server.mind.needs={}
+	var table=m.near(m.surfaces,server.here,30.).filter(func(o):return o.f.model=="bar_table" and w.inside(server,o.at))[0]
+	var old=m.items.size()
+	m.discard(server,"Pint",table)
+	m.discard(server,"Dirty plate",table)
+	expect(m.items.size()==old+2,"Dish spawns")
+	server.mind.shift.task="bar_clear"
+	expect(b.paths.run(b,server,"bar_clear"),"Start table service")
+	expect(await wait_until(func():return m.items.size()==old and server.mind.get("tray_count",-1)==0,1900),"Clear both dishes and wash tray")
+	print("Dish run ",server.mind.history)
+	server.direct("Stay")
+	var consumer=g.player
+	var sample=g.world.routes.safe(Vector2(0,5))
+	consumer.position=g.world.ground(sample)
+	consumer.receive("drink_can")
+	b.completed(consumer,{"doc":{"asset":"vending_drinks"},"beat":{"gives":["drink_can"]},"obj":{}},"buy")
+	expect(m.items.values().any(func(row):return row.kind=="Can" and row.at.distance_to(sample)<2.),"Vended can discarded")
+	expect(not consumer.stock().has("drink_can"),"Consumed can removed")
+	var left=m.items.size()
+	g.travel("basement")
+	g.travel("hotel")
+	expect(m.items.size()==left and m.items.has(distant.id),"Loose items survive travel")
+	print("Housekeeping failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func run(game):
 	g=game
+	if "--housekeeping" in OS.get_cmdline_user_args():
+		await housekeeping()
+		return
 	if "--employment" in OS.get_cmdline_user_args():
 		var b=g.behaviour
 		var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]

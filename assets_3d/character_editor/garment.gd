@@ -179,6 +179,11 @@ static func pattern(item,back):
 			var collar="Q256 48 405 13" if back else "C193 15 183 65 256 65S319 15 405 13"
 			shape="M0 0H107V13"+collar+"V0H512V163H403V364Q256 378 109 364V163H0Z"
 			hem="M107 13"+collar+" M0 156H109 M403 156H512"
+			if style=="polo" and not back:
+				detail='<path fill="%s" d="M172 18L256 67L223 101Z M340 18L256 67L289 101Z"/>'%trim
+				detail+=stroke("M256 64v57",trim,9)
+				for i in 3:detail+='<circle cx="256" cy="%d" r="3" fill="%s"/>'%[77+16*i,pop]
+				detail+='<circle cx="319" cy="131" r="15" fill="%s"/>'%pop+stroke("M298 137h42 M298 145h42",trim,4)
 			if style=="sun" and not back:
 				detail='<circle cx="256" cy="144" r="54" fill="%s"/><path fill="%s" d="M202 144H310Q256 250 202 144"/>'%[trim,pop]
 				for i in 4:detail+=stroke("M196 %d q28 -12 60 0 t60 0"%(147+12*i),base,6)
@@ -212,6 +217,10 @@ static func pattern(item,back):
 			if style in ["stripe","panel"]:
 				detail+=stroke("M124 %dV%d M388 %dV%d"%[waist,end,waist,end],trim,22)
 				detail+=stroke("M144 %dV%d M368 %dV%d"%[waist,end,waist,end],pop,5)
+			if style=="tailored":
+				detail+=stroke("M111 311h290 M134 316l-22 68 M378 316l22 68",trim,9)
+				detail+=stroke("M183 451V913 M329 451V913",pop,3)
+				if not back:detail+=stroke("M245 300h22v16h-22Z",pop,4)
 			if yoga and style=="panel":
 				detail+=stroke("M92 684L185 774 M420 684L327 774",trim,42)
 			if not yoga:

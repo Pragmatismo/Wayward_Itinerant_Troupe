@@ -41,6 +41,7 @@ func rebuild():
 	neutral.clear()
 	blocked.clear()
 	for surface in body.get_surface_count():
+		if garment and surface>0:continue # Rigid uniform accessories have no fabric UVs.
 		var a=body.surface_get_arrays(surface)
 		var positions=a[Mesh.ARRAY_VERTEX]
 		var weights=a[Mesh.ARRAY_WEIGHTS]

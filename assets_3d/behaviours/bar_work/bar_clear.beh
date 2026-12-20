@@ -1,59 +1,32 @@
 {
   "id": "bar_clear",
-  "name": "Clear a round of tables",
-  "style": "bar_service",
-  "start": "s1",
+  "name": "Collect and wash dishes",
+  "start": "dishes",
   "need": "bar_work",
   "nodes": {
-    "s1": {
-      "op": "Use",
-      "title": "Collect glasses",
-      "models": "bar_table",
-      "arg": "collect",
-      "remember": "table",
-      "clear_flag": "empty_glasses",
-      "set_flag": "dirty",
-      "x": 40,
-      "y": 50,
-      "yes": "s2",
-      "no": "s5"
+    "dishes": {
+      "op": "Maintain",
+      "title": "Collect glasses and plates",
+      "x": 45,
+      "y": 45,
+      "arg": "dishes",
+      "yes": "dishes",
+      "no": "wash"
     },
-    "s2": {
-      "op": "Use",
-      "title": "Wipe this table",
-      "models": "$table",
-      "arg": "wipe",
-      "clear_flag": "dirty",
-      "no": "s3",
-      "x": 360,
-      "y": 50,
-      "yes": "s3"
-    },
-    "s3": {
-      "op": "Chance",
-      "title": "Check another table?",
-      "arg": "",
-      "chance": 65,
-      "max": 3,
-      "yes": "s1",
-      "no": "s4",
-      "x": 680,
-      "y": 50
-    },
-    "s4": {
-      "op": "Call",
+    "wash": {
+      "op": "Maintain",
       "title": "Take tray to wash up",
-      "arg": "bar_glassware",
-      "x": 680,
-      "y": 285,
-      "yes": "s5",
-      "no": "s5"
+      "x": 365,
+      "y": 45,
+      "arg": "wash",
+      "yes": "done",
+      "no": "done"
     },
-    "s5": {
+    "done": {
       "op": "Finish",
-      "title": "Done",
-      "x": 360,
-      "y": 285
+      "title": "Finished",
+      "x": 685,
+      "y": 45
     }
   }
 }

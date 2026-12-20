@@ -1,0 +1,79 @@
+{
+  "id": "cleaner",
+  "name": "Cleaner",
+  "description": "Patrol with a trolley. Collect waste, empty bins and mop spills within the team area.",
+  "parent": "hospitality",
+  "need": "cleaning",
+  "interval": [
+    2,
+    5
+  ],
+  "tasks": {
+    "clean_round": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "clean_patrol": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step"
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_polo": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/1": true
+      }
+    }
+  },
+  "equipment": {
+    "cleaning_cart": true,
+    "black_bag": true,
+    "floor_mop": true,
+    "leftovers": true,
+    "wastebasket": true,
+    "pedal_bin": true
+  }
+}

@@ -22,7 +22,7 @@ func run():
 	for i in 4:await process_frame
 	print("Clothing ",c.size," tree ",c.tree.size," diagram ",c.diagram.size)
 	check(c.size.y<730 and c.tree.size.x>=410,"Clothing list fits window")
-	check(g.items.size()==33,"Starter designs")
+	check(g.items.size()==35,"Starter designs")
 	for item in g.items.values():
 		var art=g.art(item)
 		check(art and art.get_used_rect().size.x>512 and art.get_size().x==1024,"Both panels "+item.id)
@@ -137,10 +137,10 @@ func run():
 	c.start(true)
 	c.title.text="Revised"
 	c.save()
-	check(g.items.size()==34 and g.items[id].name=="Revised","Edit custom without duplicating")
+	check(g.items.size()==36 and g.items[id].name=="Revised","Edit custom without duplicating")
 	c.start(false)
 	c.save()
-	check(g.items.size()==35 and g.worn.tops!=id,"Fork custom")
+	check(g.items.size()==37 and g.worn.tops!=id,"Fork custom")
 	c.start(true)
 	canvas.press(Vector2i(256,110))
 	c.cancel()
