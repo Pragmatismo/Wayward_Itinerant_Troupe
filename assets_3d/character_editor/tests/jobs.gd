@@ -53,6 +53,20 @@ func run():
 		w.tabs.current_tab=i
 		await process_frame
 		print(w.tabs.get_tab_title(i)," · ",w.pages[i].size)
+	var page=w.pages[2]
+	var controls=page.get_child(0)
+	var rows=page.get_child(-1).get_child(0)
+	var visible_count=func():return rows.get_children().filter(func(row):return row.visible).size()
+	check(visible_count.call()==rows.get_child_count() and rows.get_child_count()>100,"all equipment")
+	controls.get_child(2).pressed.emit()
+	var used=visible_count.call()
+	check(used==report.items.size(),"used equipment")
+	controls.get_child(3).pressed.emit()
+	check(visible_count.call()+used==rows.get_child_count(),"unused equipment")
+	controls.get_child(0).text_changed.emit("bar_counter")
+	check(visible_count.call()==0,"search within unused")
+	controls.get_child(1).pressed.emit()
+	check(visible_count.call()==1,"search within all")
 	w.tabs.current_tab=1
 	w.edit_task("bar_cocktail",job.tasks.bar_cocktail)
 	w.get_child(-1).hide()

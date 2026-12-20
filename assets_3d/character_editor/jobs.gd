@@ -33,6 +33,7 @@ var walking=CheckButton.new()
 var request=""
 var clock=0.
 var equipment_filter=""
+var equipment_mode=0
 
 func build(owner_ui):
 	ui=owner_ui
@@ -471,55 +472,82 @@ func equipment(page,job):
 	var report=Jobs.inspect(job,chains,items)
 	var line=ui._row(page)
 	var search=field(line,equipment_filter,func(v):equipment_filter=v)
-	search.placeholder_text="Search library by item, tag or category"
-	var show_all=CheckButton.new()
-	show_all.text="Entire library"
-	line.add_child(show_all)
-	ui._label(page,"%d associated items · Automatic links follow behaviour steps. Tick to pin extras."%report.items.size(),ui.TEAL)
+	search.placeholder_text="Search items, variants, categories, #include, -exclude"
+	search.clear_button_enabled=true
+	var count=ui._label(page,"",ui.TEAL)
 	for warning in report.warnings:ui._label(page,warning,Color("ffbc88"))
+	var scroll=ScrollContainer.new()
+	scroll.size_flags_vertical=SIZE_EXPAND_FILL
+	page.add_child(scroll)
 	var rows=VBoxContainer.new()
-	page.add_child(rows)
+	rows.size_flags_horizontal=SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	var entries={}
 	var update=func():
-		wipe(rows)
-		var keys=items.keys().filter(func(k):
-			var a=items[k]
-			return (show_all.button_pressed or report.items.has(k) or equipment_filter!="") and (k+" "+a.title+" "+a.get("category","")+" "+" ".join(a.get("tags",[]))).findn(equipment_filter)>=0)
-		keys.sort()
-		for id in keys:
-			var row=ui._row(rows)
-			var item=items[id]
-			var check=CheckBox.new()
-			check.text=item.title
-			check.tooltip_text=id
-			if item.get("icons",{}):
-				if not icons.has(id):
-					var img=Image.new()
-					if img.load_png_from_buffer(Marshalls.base64_to_raw(item.icons.values()[0]))==OK:
-						img.resize(34,34,Image.INTERPOLATE_LANCZOS)
-						icons[id]=ImageTexture.create_from_image(img)
-				check.icon=icons.get(id)
-			check.clip_text=true
-			check.custom_minimum_size.x=212
-			check.button_pressed=job.equipment.get(id,false)
-			row.add_child(check)
-			check.toggled.connect(func(v):
-				doc.equipment[id]=v
-				job.equipment[id]=v)
-			var links=report.items.get(id,[])
-			var text=", ".join(links) if links else "No linked task"
-			var label=ui._label(row,text,ui.TEAL if links else ui.MUTED,14)
-			label.size_flags_horizontal=SIZE_EXPAND_FILL
-			label.clip_text=true
-			label.tooltip_text=text
-			var path=report.paths.get(id,Graph.resolve(job.styles,"object",id))
-			if Graph.Props.assets.has(id):ui._label(row,"Hand prop")
-			elif path:ui._button(row,"Animation",open_graph.bind(path))
-			else:ui._label(row,"No animation",Color("ffbc88"))
-			ui._button(row,"Reset",func():
-				doc.equipment.erase(id)
-				show_page(2))
-	search.text_changed.connect(func(_v):update.call())
-	show_all.toggled.connect(func(_v):update.call())
+		var words=equipment_filter.to_lower().split(" ",false)
+		var total=0
+		for key in entries:
+			var entry=entries[key]
+			var used=job.equipment.get(key,false) or not report.items.get(key,[]).is_empty()
+			var match_filter=equipment_mode==0 or (equipment_mode==1)==used
+			for word in words:
+				if word.begins_with("-"):match_filter=match_filter and word.substr(1) not in entry.tags
+				elif word.begins_with("#"):match_filter=match_filter and word.substr(1) in entry.tags
+				else:match_filter=match_filter and word in entry.text
+			entry.row.visible=match_filter
+			if match_filter:total+=1
+		count.text="%d of %d items  ·  Used includes linked tasks and manually pinned items."%[total,entries.size()]
+	var group=ButtonGroup.new()
+	for i in 3:
+		var button=ui._button(line,["All","Used","Unused"][i],func():
+			equipment_mode=i
+			scroll.scroll_vertical=0
+			update.call())
+		button.toggle_mode=true
+		button.button_group=group
+		button.button_pressed=i==equipment_mode
+	var keys=items.keys().filter(func(id):return id not in Graph.ACTIVITIES)
+	keys.sort_custom(func(a,b):return items[a].title.naturalnocasecmp_to(items[b].title)<0)
+	for id in keys:
+		var row=ui._row(rows)
+		var item=items[id]
+		var check=CheckBox.new()
+		check.text=item.title
+		check.tooltip_text=id
+		if item.get("icons",{}):
+			if not icons.has(id):
+				var img=Image.new()
+				if img.load_png_from_buffer(Marshalls.base64_to_raw(item.icons.values()[0]))==OK:
+					img.resize(34,34,Image.INTERPOLATE_LANCZOS)
+					icons[id]=ImageTexture.create_from_image(img)
+			check.icon=icons.get(id)
+		check.clip_text=true
+		check.custom_minimum_size.x=212
+		check.button_pressed=job.equipment.get(id,false)
+		row.add_child(check)
+		check.toggled.connect(func(v):
+			doc.equipment[id]=v
+			job.equipment[id]=v
+			update.call())
+		var links=report.items.get(id,[])
+		var text=", ".join(links) if links else "No linked task"
+		var label=ui._label(row,text,ui.TEAL if links else ui.MUTED,14)
+		label.size_flags_horizontal=SIZE_EXPAND_FILL
+		label.clip_text=true
+		label.tooltip_text=text
+		var path=report.paths.get(id,Graph.resolve(job.styles,"object",id))
+		if Graph.Props.assets.has(id):ui._label(row,"Hand prop")
+		elif path:ui._button(row,"Animation",open_graph.bind(path))
+		else:ui._label(row,"No animation",Color("ffbc88"))
+		ui._button(row,"Reset",func():
+			doc.equipment.erase(id)
+			show_page(2))
+		var tags=item.get("tags",["indoor"])
+		var terms=[id,item.title,item.get("category","")]+tags+item.get("variants",{}).keys()
+		entries[id]={"row":row,"tags":tags,"text":" ".join(terms).to_lower()}
+	search.text_changed.connect(func(_v):
+		scroll.scroll_vertical=0
+		update.call())
 	update.call()
 
 func open_graph(path):
