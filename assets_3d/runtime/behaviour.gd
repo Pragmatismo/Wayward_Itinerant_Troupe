@@ -1,11 +1,12 @@
 extends RefCounted
-## Sunward supplies the role tree, schedules and activity effects. The sandbox
+## Studio templates supply people. Games supply schedules and activity effects. The sandbox
 ## keeps one short queue per actor. Only the current step reserves a fixture.
 const People=preload("res://people_library.gd")
 var sources={}
 var paths=preload("res://runtime/pathways.gd").new()
 
 func reload_sources():
+	g.shifts.definitions=g.shifts.Jobs.scan(g.base+"/jobs")
 	paths.reload(g.base)
 	sources.clear()
 	for entry in People.templates(g.base):
@@ -136,7 +137,6 @@ func pool_choice(p,continuing=false,last_pool=null,requested=false):
 
 func swimwear(p):
 	var suit=g.outfits.personal(p.identity.appearance,true) if p.identity.get("personal",false) else {}
-	if not suit:suit=g.outfits.suitable("swimming")
 	return suit
 
 func change_for_pool(p):
@@ -161,6 +161,7 @@ func setup(game):
 	facilities.g=g
 	if not g.config.has("behaviour"):return
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.behaviour))
+	data.merge(JSON.parse_string(FileAccess.get_file_as_string(g.base+"/services.json")),true)
 	g.outfits.reload_looks(g.base)
 	reload_sources()
 	for id in data.get("fun",[]):fun[id]=true
@@ -168,17 +169,15 @@ func setup(game):
 	for id in data.get("swim_preferred",[]):preferred[id]=true
 	for id in data.get("undress",[]):undress[id]=true
 
-func profile(role,id=""):
-	var result={}
-	var prefix=""
-	for part in role.split("/"):
-		prefix+=("/" if prefix else "")+part
-		result.merge(data.roles.get(prefix,{}),true)
-	result.merge(data.people.get(id,{}),true)
-	result.role=role
-	result.groups=[role]+result.get("groups",[])
-	if id:result.groups.append("@"+id)
-	return result
+func profile(employee):
+	return {"role":"Employee" if employee else "Guest","groups":["staff"] if employee else [],"leisure":"holiday"}
+
+func default_group():
+	var preferred="Group · "+g.config.get("player_group","")
+	if sources.has(preferred):return preferred
+	for key in sources:
+		if sources[key].kind=="Group":return key
+	return ""
 
 func zone(spec):
 	var key=JSON.stringify(spec.groups)
@@ -228,10 +227,11 @@ func floor_changed():
 			p.mind.avoid.clear()
 			if p.floor_id==g.map_id:p.mind.zone=zone(p.mind.spec)
 
-func enqueue(role,count,id="",outfit="",source=""):
-	for i in count:queue.append([role,id,outfit,source])
+func enqueue(source,count,job="",team=""):
+	for i in count:queue.append([source,job,team])
 
-func spawn(role,id="",outfit="",source="",requested=null):
+func spawn(source="",job="",team="",requested=null):
+	if not source:source=default_group()
 	var design=sources.get(source,{})
 	if source and not design:
 		g.note("Person or group no longer available")
@@ -243,19 +243,14 @@ func spawn(role,id="",outfit="",source="",requested=null):
 				if existing.visible:g.chosen=existing
 				g.note(design.body.name+" already exists")
 				return null
-	if id:
-		for p in g.people:
-			if p.mind.get("id","")==id:
-				if p.visible:g.chosen=p
-				g.note(p.identity.name+" already exists")
-				return null
-	var spec=profile(role,id)
+	var spec=profile(job!="")
 	var district=zone(spec)
 	var body
 	if unique:body=design.body.duplicate(true)
 	elif design:body=People.sample(design,g.base,design.get("regions"))
+	else:body=Appearance.random_adult()
 	var traits=body.get("personality",{}) if body else {}
-	var rules=clampf(traits.get("rules",spec.get("rules",randf_range(40.,100.))),0.,100.)
+	var rules=clampf(traits.get("rules",randf_range(40.,100.)),0.,100.)
 	var at=requested
 	for i in (80 if requested==null else 0):
 		var q=district.sample(tiles,i<60)
@@ -270,62 +265,38 @@ func spawn(role,id="",outfit="",source="",requested=null):
 		at=site
 		break
 	if at==null:
-		g.note("No accessible starting point for "+role)
+		g.note("No accessible starting point for "+source)
 		return null
-	if id:
-		for record in g.roster:
-			if record.name==spec.body:body=record.appearance
-		if not body:
-			g.note("Missing base character "+spec.body)
-			return null
-	elif not body:body=Appearance.random_adult()
-	var name=body.name if unique else spec.get("name",data.names.pick_random()+" "+data.surnames.pick_random())
+	var name=body.name if unique else data.names.pick_random()+" "+data.surnames.pick_random()
 	if g.people.any(func(a):return a.identity.name==name):name+=" "+str(g.people.size()+1)
-	var p=g.spawn_actor({"role_spawn":true,"source":source,"name":name,"model":body.model,"appearance":body,"style":spec.get("style","default")},at)
+	var p=g.spawn_actor({"role_spawn":true,"source":source,"name":name,"model":body.model,"appearance":body,"style":"default"},at)
 	if not p:return null
-	assign(p,role,outfit,id,rules)
+	assign(p,job,team,"",rules)
 	return p
 
-func assign(p,role,outfit="",id="",rules=null):
+func assign(p,job="",team="",id="",rules=null,record={}):
 	var previous=p.mind
 	if previous:cancel(p)
-	var spec=profile(role,id)
+	var spec=profile(job!="")
 	var district=zone(spec)
-	p.styles=[spec.get("style","default")]
-	p.refresh()
-	p.role=spec.label
+	p.role=spec.role
 	p.label.text=p.identity.name+" · "+p.role
 	p.direct("Explore")
 	var body=p.identity.get("appearance",{})
 	var traits=body.get("personality",{})
 	if traits.has("rules"):rules=traits.rules
-	if rules==null:rules=clampf(spec.get("rules",p.mind.get("rules",randf_range(40.,100.))),0.,100.)
-	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":traits.energy*.01 if traits.has("energy") else spec.get("energy",randf_range(.25,.9)),
+	if rules==null:rules=clampf(p.mind.get("rules",randf_range(40.,100.)),0.,100.)
+	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":traits.energy*.01 if traits.has("energy") else randf_range(.25,.9),
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
 		"visit":{},"day":-1,"events":[],"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
 	if previous:
 		for key in ["needs","day","events","history","drinks","enjoyment","energy","rules","id"]:
 			p.mind[key]=previous[key]
-	var use_own=body.has("wardrobe") and (outfit=="@personal" or (not outfit and not district.staff))
-	p.identity.personal=use_own
-	var look={}
-	if use_own:
-		if not p.identity.has("everyday"):p.identity.everyday=g.outfits.personal(body)
-		look=p.identity.everyday
-		outfit="Personal wardrobe"
-	else:
-		if outfit in ["@role","@personal"]:outfit=""
-		if not outfit and spec.get("outfits",[]):outfit=spec.outfits.pick_random()
-		look=g.outfits.named(outfit) if outfit else {}
-		if not look:
-			if outfit:g.note("Missing outfit "+outfit+" · using role clothing")
-			outfit=spec.clothes
-			look=g.outfits.suitable(outfit)
-	p.preview=g.outfits.preview_for(p)
-	p.identity.role_look=look
-	p.mind.look=outfit
-	if look:g.outfits.dress(p,look)
-	elif p.outfit:g.outfits.undress(p)
+	if not p.identity.has("personal_items"):
+		p.identity.personal_items=record.get("personal",g.outfits.Rules.choose(g.outfits.catalogue,body.get("wardrobe",{}),p.identity.model))
+	p.identity.personal=true
+	p.identity.everyday=g.shifts.resolve(g,p.identity.personal_items)
+	g.shifts.employ(g,p,job,team,record)
 	calendar(p)
 
 func log_event(p,text):
@@ -348,7 +319,6 @@ func calendar(p):
 		m.events.clear()
 		m.day=day
 		for event in data.schedule:
-			if event[0]=="hunger" and not m.spec.get("meals",true):continue
 			var start=day*1440.+event[1]
 			var end=day*1440.+event[2]
 			if end>g.minutes:m.events.append([event[0],randf_range(maxf(g.minutes,start),end)])
@@ -364,6 +334,8 @@ func cancel(p):
 
 func update(p,dt):
 	var m=p.mind
+	if m.has("pending_duty") and not (p.job or p.order or p.action or p.swim.phase or m.visit):
+		g.shifts.duty(g,p,m.pending_duty)
 	calendar(p)
 	if p==g.player or p.orders!="Explore":
 		if m.visit or (p.before_swim and not p.job):cancel(p)
@@ -412,7 +384,7 @@ func completed(p,s,key):
 	if flow and flow.waiting and not flow.done and flow.goal in ["Use","Activity",key]:
 		flow.done=true
 		var step=flow.doc.nodes[flow.at]
-		if step.op in ["Use","Activity"] and p.mind.zone.staff:
+		if step.op in ["Use","Activity"] and p.mind.has("shift"):
 			var shift=p.mind.get("shift",{})
 			var lane="Routine"
 			if shift:lane=shift.job.tasks.get(shift.task,{}).get("lane",lane)
@@ -428,8 +400,8 @@ func completed(p,s,key):
 		m.meal=""
 		clear(p,"hunger")
 	var source=data.services.get(model,{})
-	if model=="bar_counter" and key=="serve":
-		m.drink="beer_pint"
+	if model in g.orders.rules and key in source.get("thirst",[]):
+		m.drink=g.orders.menu(s.obj,"thirst").get("prop","")
 	elif key in source.get("thirst",[]) or key=="drink":
 		for prop in s.beat.get("gives",[]):p.take(prop)
 		drank(p)
@@ -441,7 +413,7 @@ func completed(p,s,key):
 func plan_fun(p):
 	var m=p.mind
 	var origin=p.here if not m.plan else m.plan[-1].at
-	var holiday=m.spec.leisure=="holiday"
+	var holiday=not m.has("shift")
 	var roll=randf()
 	var previous=m.plan.back() if m.plan else {}
 	var continuing=previous.get("beach",false) if previous else not p.before_swim.is_empty()
@@ -493,7 +465,6 @@ func plan_fun(p):
 		if facilities.clearance(site)>=2:continue
 		value+=influence(p,site,reason,o)
 		if m.zone.likes(at):value+=12.
-		if o and o.f.model in m.spec.get("favourites",[]):value+=5.
 		if o and data.exercise.has(o.f.model):value+=(m.energy-.5)*7.
 		if o and m.plan.any(func(step):return step.get("id")==o.f.id):continue
 		if value>score:
@@ -506,7 +477,7 @@ func sequence_for(p,o,need):
 	if g.orders.rules.has(o.f.model):
 		var rule=g.orders.menu(o,need)
 		if not rule:return []
-		if rule.has("chain"):return ["deliver"]
+		if rule.has("extra"):return data.services[o.f.model][need].duplicate()
 	if need=="toilet":return []
 	var doc=g.graph_for(p,o)
 	if not doc:return []
@@ -526,7 +497,10 @@ func candidates(p,need):
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
 		var occupied=g.orders.busy(o)
 		if occupied and o.f.model!="bar_table" and need not in ["hunger","thirst"]:continue
-		if g.orders.mode(o)=="staffed" and g.orders.provider(p,g.orders.rules[o.f.model]):continue
+		if g.orders.mode(o)=="staffed":
+			var offer=g.orders.menu(o,need)
+			if not offer or g.orders.provider(p,offer):continue
+			if not g.people.any(func(a):return g.orders.working(a,offer) and g.shifts.strength(g,a,o)>0):continue
 		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
@@ -537,7 +511,7 @@ func candidates(p,need):
 		cost=maxf(0.,cost-preference)
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
 		if g.orders.rules.has(o.f.model) and g.orders.mode(o)!="self":
-			var rule=g.orders.rules[o.f.model]
+			var rule=g.orders.menu(o,need)
 			if g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0):cost=maxf(0.,cost-4.)
 			elif g.orders.mode(o)=="staffed":cost+=18.
 		if occupied:cost+=5.
@@ -626,10 +600,6 @@ func decide(p):
 		if dry_off(p):return
 		m.why="Eating the meal just collected"
 		service(p,"eat",candidates(p,"eat"))
-		return
-	if not m.needs and g.orders.has_shift(p) and g.orders.on_duty(p):
-		change_back(p)
-		m.plan.clear()
 		return
 	for i in range(0 if m.has("shift") else 3-m.plan.size()):
 		var step=plan_fun(p)

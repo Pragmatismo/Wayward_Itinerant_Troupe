@@ -21,38 +21,81 @@ func enter(g):
 		var p=g.spawn_actor({"resident":key,"name":r.name,"model":design.model,"appearance":design,"style":"default","role_spawn":true},at)
 		if not p:continue
 		p.rotation_degrees.y=f.get("rotation",0)
-		var role="staff/"+r.job if r.staff and r.job else ("staff" if r.staff else "guest")
-		g.behaviour.assign(p,role,"",f.id)
-		p.identity.personal_items=r.get("personal",{})
-		var wardrobe=g.outfits
-		var selected={}
-		for slot in wardrobe.catalogue:
-			if wardrobe.catalogue[slot].any(func(item):return item[2]==r.wear.get(slot)):selected[slot]=r.wear[slot]
-		var look=wardrobe.book.resolve_recipe(Jobs.Rules.recipe(selected),wardrobe.library.items,wardrobe.attached_ids,wardrobe.jewel_ids)
-		if look:
-			p.identity.role_look=look
-			p.identity.everyday=look
-			wardrobe.dress(p,look)
-			p.mind.look="Map wardrobe"
-		if not r.staff or not definitions.has(r.job):continue
-		var job=Jobs.resolve(definitions,definitions[r.job])
-		if not job:continue
-		var area=""
-		for name in doc.get("overlays",{}):
-			if r.team and doc.overlays[name].get("team_id")==r.team:area=name
-		p.mind.shift={"job":job,"team":r.team,"area":area,"home":at,"next":0.,"task":"","sites":{}}
-		p.role=job.name
-		p.label.text=r.name+" · "+job.name
-		for parent in Jobs.lineage(definitions,definitions[r.job]):
-			p.mind.spec.groups.append("staff/"+parent)
-		p.mind.why="On duty · "+area
-		p.cooldown=.1
+		g.behaviour.assign(p,r.job if r.staff else "",r.team,f.id,null,r)
 	g.chosen=previous
+
+func resolve(g,items):
+	var w=g.outfits
+	var selected={}
+	for slot in w.catalogue:
+		if w.catalogue[slot].any(func(item):return item[2]==items.get(slot)):selected[slot]=items[slot]
+	return w.book.resolve_recipe(Jobs.Rules.recipe(selected),w.library.items,w.attached_ids,w.jewel_ids)
+
+func employ(g,p,id,team,record):
+	var m=p.mind
+	if definitions.has(id):
+		var job=Jobs.resolve(definitions,definitions[id])
+		var area=""
+		var doc=g.world.plan
+		for key in doc.get("overlays",{}):
+			var layer=doc.overlays[key]
+			if team and layer.get("team_id")==team and layer.job==id:area=key
+		if job and (not team or area):
+			var selected=Jobs.Rules.choose(g.outfits.catalogue,job.uniform,p.identity.model)
+			var wear=record.get("wear",Jobs.outfit(p.identity.personal_items,job.uniform,selected))
+			m.employment={"job":job,"team":team,"area":area,"floor":g.map_id,"home":p.here,"next":0.,"task":"","sites":{},"uniform":resolve(g,wear)}
+	if id and not m.has("employment"):
+		g.note("Unavailable job or team · "+id)
+		m.spec=g.behaviour.profile(false)
+		m.zone=g.behaviour.zone(m.spec)
+	duty(g,p,m.has("employment"))
+
+func duty(g,p,on):
+	var m=p.mind
+	if p.job or p.order or p.action or p.swim.phase or m.visit:
+		m.pending_duty=on
+		g.note("Duty will change after this activity")
+		return
+	m.erase("pending_duty")
+	m.erase("shift")
+	m.erase("flow")
+	m.plan.clear()
+	m.avoid.clear()
+	p.direct("Explore")
+	p.before_swim={}
+	p.styles=[]
+	p.role="Guest"
+	var look=p.identity.everyday
+	m.look="Personal wardrobe"
+	if m.has("employment"):
+		var work=m.employment
+		p.role=work.job.name+" · off duty"
+		if on:
+			m.shift=work
+			work.next=0.
+			work.task=""
+			p.role=work.job.name
+			p.styles=work.job.styles.duplicate()
+			p.styles.erase("default")
+			look=work.uniform
+			m.look="Work wardrobe"
+	for style in p.identity.appearance.get("animation_styles",[])+["default"]:
+		if style not in p.styles:p.styles.append(style)
+	p.refresh()
+	p.identity.role_look=look
+	p.preview=g.outfits.preview_for(p)
+	g.outfits.dress(p,look)
+	p.label.text=p.identity.name+" · "+p.role
+	m.spec.role=p.role
+	m.why="On duty · "+m.shift.area if m.has("shift") else "Free time"
+	p.cooldown=.1
+	g.changed()
 
 func strength(g,p,o):
 	if not p.mind.get("shift"):return 1
 	var s=p.mind.shift
 	if not s.area:return 1
+	if s.floor!=g.map_id:return 0
 	if p.floor_id!=g.map_id:return 0
 	if not s.sites.has(o.f.id):
 		s.sites[o.f.id]=Plan.level(g.world.plan,s.area,o.at)
@@ -66,7 +109,7 @@ func work(g,p):
 	var s=p.mind.shift
 	var b=g.behaviour
 	for t in g.orders.tickets.values():
-		if not t.server and t.buyer!=p and strength(g,p,t.counter) and g.orders.provider(p,t.rule):
+		if not t.server and t.buyer!=p and not t.failed_servers.has(p) and strength(g,p,t.counter) and g.orders.provider(p,t.rule):
 			p.mind.why="Ready for "+t.buyer.identity.name
 			p.cooldown=.7
 			return

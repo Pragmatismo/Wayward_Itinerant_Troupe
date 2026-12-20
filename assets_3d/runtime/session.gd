@@ -443,7 +443,7 @@ func table_decide():
 			pause=randf_range(2.,5.)
 			return
 		if choose("read"):return
-	if not m.has("flow") and not m.meal and not m.drink and not m.zone.staff:
+	if not m.has("flow") and not m.meal and not m.drink and not m.has("shift"):
 		if m.needs.has("hunger"):next_order="hunger"
 		elif m.needs.has("thirst") or randf()<settings.another:next_order="thirst"
 		if next_order=="thirst" and others and not offered_round and randf()<settings.round:

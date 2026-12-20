@@ -46,15 +46,9 @@ func render_all(game):
 	pending=game.people.duplicate()
 
 func preview_for(p):
-	if not situation or (not include_staff and p.mind and p.mind.zone.staff):return {}
+	if not situation or (not include_staff and p.mind and p.mind.has("shift")):return {}
 	var body=p.identity.get("appearance",{})
-	if not body.has("wardrobe"):
-		var access={}
-		for slot in catalogue:
-			var groups={}
-			for item in catalogue[slot]:groups[item[0]]=true
-			access[slot]={"groups":groups}
-		body={"model":p.identity.model,"wardrobe":access}
+	if not body.has("wardrobe"):return {}
 	return filtered(body,situation)
 
 func apply_situation(game,tag,reroll=false):
@@ -62,23 +56,26 @@ func apply_situation(game,tag,reroll=false):
 	skipped=0
 	for p in game.people:
 		p.preview={}
-		if not include_staff and p.mind and p.mind.zone.staff:continue
+		if not include_staff and p.mind and p.mind.has("shift"):continue
 		var body=p.identity.get("appearance",{})
 		if tag:
 			p.preview=preview_for(p)
 			if not p.preview:skipped+=1
 		elif reroll:
 			var fresh={}
-			if p.mind and p.mind.zone.staff:
+			if p.mind and p.mind.has("shift"):
 				fresh=p.identity.get("role_look",{})
 				if p.mind.has("shift") and p.mind.shift.job.uniform:
 					var chosen=Rules.choose(catalogue,p.mind.shift.job.uniform,p.identity.model)
 					chosen=game.shifts.Jobs.outfit(p.identity.get("personal_items",{}),p.mind.shift.job.uniform,chosen)
 					fresh=book.resolve_recipe(Rules.recipe(chosen),library.items,attached_ids,jewel_ids)
-			elif body.has("wardrobe"):fresh=personal(body)
-			else:fresh=suitable("relaxing")
+			elif body.has("wardrobe"):
+				p.identity.personal_items=Rules.choose(catalogue,body.wardrobe,p.identity.model)
+				fresh=game.shifts.resolve(game,p.identity.personal_items)
+			else:fresh=p.identity.get("everyday",{})
 			if fresh:
-				p.identity.everyday=fresh
+				if p.mind.has("shift"):p.mind.shift.uniform=fresh
+				else:p.identity.everyday=fresh
 				p.identity.role_look=fresh
 				if p.before_swim:p.before_swim=fresh
 				elif p.job and p.job.leader==p and p.job.saved_look:p.job.saved_look=fresh
@@ -200,7 +197,17 @@ func personal(body,swimming=false):
 			pool[slot]=[]
 			for item in catalogue[slot]:
 				if "swimming" in book.flags(item[2],item[0]):pool[slot].append(item)
-	var selected=Rules.choose(pool,body.wardrobe,body.model)
+	var access=body.wardrobe
+	if swimming:
+		# Require a permitted suit when it is the only swimming option.
+		access=access.duplicate(true)
+		for key in pool:
+			if not access.has(key):continue
+			var rule=access[key]
+			if Rules.probability_value(rule,key,"chance","",body.model)<=0:continue
+			rule.chance=100
+			rule.get("overrides",{}).get(body.model,{}).erase("chance")
+	var selected=Rules.choose(pool,access,body.model)
 	if swimming and not selected.has("full") and not selected.has("bottoms"):return {}
 	return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)
 
@@ -216,29 +223,3 @@ func reload_looks(base):
 
 	catalogue=Rules.catalogue(library,attached_ids.values(),jewel_ids)
 
-func named(title):
-	return book.resolve(title,library.items,attached_ids,jewel_ids)
-
-func suitable(tag):
-	var choices={}
-	for item in library.items.values():
-		if item.frequency<=0 or tag not in book.flags(item.id,item.family):continue
-		if not choices.has(item.slot):choices[item.slot]=[]
-		choices[item.slot].append(item.id)
-	var layer={}
-	if choices.has("full") and (not choices.has("bottoms") or rng.randf()<.4):
-		layer.full=any_of(choices.full)
-	else:
-		for slot in ["tops","bottoms","feet"]:
-			if choices.has(slot) and (slot!="feet" or rng.randf()<.3):layer[slot]=any_of(choices[slot])
-		if layer.get("bottoms","").begins_with("briefs_") and tag=="swimming":layer.erase("tops")
-	if not layer.has("full") and (not layer.has("bottoms") or (not layer.has("tops") and tag!="swimming")):return {}
-	var outer={}
-	for slot in outer_pool:
-		if rng.randf()>.17:continue
-		var options=[]
-		for item in outer_pool[slot]:
-			for i in item.variants.size():
-				if tag in book.flags(item.id+"/"+str(i),item.id):options.append([item,i])
-		if options:outer[slot]=any_of(options)
-	return {"base":layer,"outer":outer,"extras":{}}

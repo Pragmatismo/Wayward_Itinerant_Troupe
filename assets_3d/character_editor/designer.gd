@@ -678,6 +678,7 @@ func load_selected():
 
 func roll():
 	var data=A.random_adult()
+	data.animation_styles=d.get("animation_styles",[]).duplicate()
 	data.wardrobe=access.rules.duplicate(true)
 	set_unique(data)
 	status.text="New adult generated. Give them a name to keep this version."

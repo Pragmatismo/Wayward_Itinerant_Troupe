@@ -43,7 +43,7 @@ func sample():
 	game.shifts.sync_time(game.minutes)
 	rows.clear()
 	for p in game.local_cast():
-		if not p.mind or not p.mind.zone.staff:continue
+		if not p.mind or not p.mind.has("shift"):continue
 		var key=game.shifts.team_key(p)
 		if not rows.has(key):
 			var area=p.mind.get("shift",{}).get("area","")
