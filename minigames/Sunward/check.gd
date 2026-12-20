@@ -614,9 +614,37 @@ func run(game):
 		expect(await wait_until(func():return worker.job and worker.job.ticket,600),"Answered request")
 		expect(await wait_until(func():return g.player.stock().has("beer_pint"),600),"Pint delivered")
 		print(worker.mind.history)
+		g.speed=0
+		var monitor=g.ui.staff
+		monitor.sample()
+		var key=g.shifts.team_key(worker)
+		var click=InputEventMouseButton.new()
+		click.pressed=true
+		click.button_index=MOUSE_BUTTON_LEFT
+		click.position=Vector2(60,72)
+		expect(monitor._get_tooltip(click.position).contains("Pull a pint"),"Drink in team tooltip")
+		monitor._gui_input(click)
+		await get_tree().process_frame
+		expect(monitor.selected==key and monitor.today.Reactive.get("Pull a pint")==1,"One request per delivery")
+		print("Staff activity ",monitor.today)
 		g.travel("basement")
+		monitor.sample()
+		expect(not monitor.selected and not monitor.rows.has(key),"Hide absent team")
 		g.travel("hotel")
 		expect(g.people.filter(func(a):return a.identity.get("resident")==worker.identity.resident).size()==1,"No duplicate")
+		monitor.sample()
+		expect(monitor.rows[key].counts.Reactive.size()==1,"Keep staff history across travel")
+		g.minutes=1439.
+		g.shifts.record(g,worker,"Idle","Watch")
+		g.minutes=1441.
+		monitor.open(key)
+		expect(monitor.total(monitor.today)==0 and monitor.total(monitor.rows[key].counts)==1,"Rolling five hours across midnight")
+		g.shifts.record(g,worker,"Routine","Clean")
+		monitor.sample()
+		expect(monitor.hours[0].Routine.get("Clean")==1,"New day bucket")
+		g.minutes=500
+		monitor.sample()
+		expect(not g.shifts.events,"Clear on rewind")
 		print("Shift failures ",failed)
 		get_tree().quit(int(failed>0))
 		return

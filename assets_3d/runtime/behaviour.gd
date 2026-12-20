@@ -404,7 +404,14 @@ func drank(p):
 
 func completed(p,s,key):
 	var flow=p.mind.get("flow")
-	if flow and flow.waiting and flow.goal in ["Use","Activity",key]:flow.done=true
+	if flow and flow.waiting and not flow.done and flow.goal in ["Use","Activity",key]:
+		flow.done=true
+		var step=flow.doc.nodes[flow.at]
+		if step.op in ["Use","Activity"] and p.mind.zone.staff:
+			var shift=p.mind.get("shift",{})
+			var lane="Routine"
+			if shift:lane=shift.job.tasks.get(shift.task,{}).get("lane",lane)
+			g.shifts.record(g,p,lane,step.get("title",key.capitalize()))
 	# Effects happen at the end of the actual action, never on reservation.
 	var m=p.mind
 	var model=s.doc.asset

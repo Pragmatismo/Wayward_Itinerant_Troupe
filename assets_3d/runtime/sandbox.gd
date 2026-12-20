@@ -725,6 +725,9 @@ func reload_all():
 		note("Map and animation files reloaded")
 
 func _unhandled_input(e):
+	if ui and ui.staff.selected and e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
+		ui.staff.open([])
+		return
 	if ui and ui.monitor.expanded and e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
 		ui.monitor.expand(-1)
 		return
