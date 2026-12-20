@@ -1,0 +1,31 @@
+{
+  "id": "swimming",
+  "name": "Swimming",
+  "need": "entertainment",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Swim",
+      "title": "Change and swim",
+      "arg": "",
+      "x": 45,
+      "y": 65,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Change",
+      "title": "Dry and dress",
+      "arg": "dress",
+      "x": 355,
+      "y": 65,
+      "yes": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 665,
+      "y": 65
+    }
+  }
+}

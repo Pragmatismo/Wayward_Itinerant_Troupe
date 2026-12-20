@@ -35,16 +35,16 @@ func build(owner_ui):
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	col.add_child(grid)
-	for i in [3,2,1]:
-		var parent=col if i==1 else grid
-		var button=ui._button(parent,["","Animation","Clothing","People"][i],launch.bind(i))
+	for i in [3,2,1,4]:
+		var parent=grid
+		var button=ui._button(parent,["","Animation","Clothing","People","Behaviour"][i],launch.bind(i))
 		button.custom_minimum_size=Vector2(236,149)
 		button.add_theme_font_size_override("font_size",22)
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		button.icon=icon_for(i)
 		var bg=StyleBoxFlat.new()
-		bg.bg_color=Color(["28565a","344969","59445c","384350"][i])
+		bg.bg_color=Color(["28565a","344969","59445c","384350","405a46"][i])
 		bg.set_corner_radius_all(14)
 		button.add_theme_stylebox_override("normal",bg)
 		var hover=bg.duplicate()
@@ -93,6 +93,7 @@ func icon_for(i):
 						var p=v-Vector2(dx,0 if dx==0 else 7)
 						if dx!=0:p*=1.3
 						if p.distance_to(Vector2(0,16))<10 or (p.y>=32 and p.y<48 and p.distance_to(Vector2(0,52))<23):mark=true
+				4:mark=(a<11 and y<17) or (absf(a-21)<10 and y>41) or (a<2 and y<30) or (a<23 and abs(y-29)<2) or (absf(a-21)<2 and y>=29)
 				1:mark=v.distance_to(Vector2(0,27))<23 and (v.distance_to(Vector2(0,27))>20 or (v.x>=-6 and v.x<12-absf(v.y-27)*1.65))
 				2:mark=Geometry2D.is_point_in_polygon(Vector2(a,y),PackedVector2Array([Vector2(0,14),Vector2(9,6),Vector2(27,16),Vector2(21,27),Vector2(15,24),Vector2(15,48),Vector2(0,48)]))
 			if mark:image.set_pixel(x,y,ink)
@@ -152,6 +153,13 @@ func roll():
 	clock=0.
 
 func launch(i):
+	if i==4:
+		hide()
+		var tool=preload("res://behaviour_editor.gd").new()
+		ui.pathways=tool
+		ui.add_child(tool)
+		tool.build(ui)
+		return
 	match i:
 		0:ui.designer.open()
 		1:

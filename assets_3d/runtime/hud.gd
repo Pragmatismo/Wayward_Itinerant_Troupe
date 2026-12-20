@@ -603,6 +603,8 @@ func spawn_controls():
 		g.outfits.reload_looks(g.base)
 		refresh(),bar)
 
+var chain_id=""
+
 func roles():
 	title.text="People · Spawn & inspect"
 	var b=g.behaviour
@@ -613,6 +615,11 @@ func roles():
 	for id in g.World.Plan.layers(g.world.plan):layers[id]=id
 	picker(layers,g.world.overlay_key,func(id):g.world.show_overlay(id))
 	spawn_controls()
+	var toggle=CheckBox.new()
+	toggle.text="Try chains automatically"
+	toggle.button_pressed=b.paths.automatic
+	toggle.toggled.connect(func(v):b.paths.automatic=v)
+	list.add_child(toggle)
 	var bar
 	var actors={}
 	for p in g.local_cast():
@@ -637,6 +644,17 @@ func roles():
 				actor.mind.rules=n
 				caption.text="Rule following   %d%%"%int(n))
 			list.add_child(slider)
+			if actor!=g.player and b.paths.library:
+				label("TEST BEHAVIOUR",MINT)
+				var options={}
+				for id in b.paths.library:
+					var entry=b.paths.library[id]
+					options[id]=entry.need.capitalize()+" · "+entry.name
+				if not options.has(chain_id):chain_id=options.keys()[0]
+				picker(options,chain_id,func(key):chain_id=key)
+				bar=row()
+				button("Run",func():b.paths.run(b,actor,chain_id),bar)
+				button("Stop after step",func():actor.mind.erase("flow"),bar)
 			label("TEST A NEED",MINT)
 			bar=row()
 			for key in b.NEEDS:button(key.capitalize(),b.flag.bind(inspecting,key),bar)

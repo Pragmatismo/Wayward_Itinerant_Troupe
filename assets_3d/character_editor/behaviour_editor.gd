@@ -1,0 +1,447 @@
+extends VBoxContainer
+const Chain=preload("res://chain.gd")
+var ui
+var graph=GraphEdit.new()
+var library=ItemList.new()
+var panel=VBoxContainer.new()
+var search=LineEdit.new()
+var status=Label.new()
+var title=LineEdit.new()
+var need=LineEdit.new()
+var op=OptionButton.new()
+var weather=OptionButton.new()
+var book={}
+var doc={}
+var selected=""
+var undo=[]
+var redo=[]
+var clean=""
+var prompt=ConfirmationDialog.new()
+var pending
+var trace=RichTextLabel.new()
+var objects={}
+var folder=""
+var simulation
+var flags={}
+var inventory={}
+var failed_steps=CheckBox.new()
+
+func build(owner_ui):
+	ui=owner_ui
+	folder=ui.library+"/behaviours"
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var top=ui._row(self)
+	ui._button(top,"‹ Studio",func():guard(close))
+	for pair in [["New",create],["Save",save.bind(false)],["Save copy",save.bind(true)],["Undo",history.bind(false)],["Redo",history.bind(true)]]:
+		ui._button(top,pair[0],pair[1])
+	title.size_flags_horizontal=SIZE_EXPAND_FILL
+	top.add_child(title)
+	ui._label(top,"Need")
+	top.add_child(need)
+	need.custom_minimum_size.x=145
+	for pair in [[title,"name"],[need,"need"]]:
+		var field=pair[0]
+		var key=pair[1]
+		field.text_changed.connect(func(v):
+			record()
+			doc[key]=v)
+	var mid=ui._row(self)
+	mid.size_flags_vertical=SIZE_EXPAND_FILL
+	var left=VBoxContainer.new()
+	mid.add_child(left)
+	left.custom_minimum_size.x=204
+	ui._label(left,"BEHAVIOUR LIBRARY",ui.TEAL)
+	left.add_child(search)
+	search.placeholder_text="Search name or need"
+	search.text_changed.connect(func(_v):browse())
+	left.add_child(library)
+	library.size_flags_vertical=SIZE_EXPAND_FILL
+	library.item_selected.connect(func(i):
+		var id=library.get_item_metadata(i)
+		if id:guard(load_doc.bind(book[id])))
+	mid.add_child(graph)
+	graph.size_flags_horizontal=SIZE_EXPAND_FILL
+	graph.right_disconnects=true
+	graph.connection_request.connect(link)
+	graph.disconnection_request.connect(func(a,k,_b,_j):link(a,k,"",0))
+	graph.node_selected.connect(func(node):inspect(str(node.name)))
+	graph.end_node_move.connect(moved)
+	var side=VBoxContainer.new()
+	side.custom_minimum_size.x=256
+	mid.add_child(side)
+	var line=ui._row(side)
+	for k in Chain.OPS:op.add_item(k)
+	line.add_child(op)
+	op.size_flags_horizontal=SIZE_EXPAND_FILL
+	ui._button(line,"+ Step",add_step)
+	var scroll=ScrollContainer.new()
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical=SIZE_EXPAND_FILL
+	side.add_child(scroll)
+	scroll.add_child(panel)
+	panel.size_flags_horizontal=SIZE_EXPAND_FILL
+	ui._label(side,"TEST  ·  ASSUMED OUTCOMES",ui.TEAL)
+	for k in ["Clear","Light rain","Rain","Heavy rain","Storm","Heavy storm"]:weather.add_item(k)
+	side.add_child(weather)
+	failed_steps.text="Simulate unavailable targets"
+	side.add_child(failed_steps)
+	line=ui._row(side)
+	ui._button(line,"Step",test.bind(0))
+	ui._button(line,"Run",test.bind(1))
+	ui._button(line,"×1,000",test.bind(1000))
+	trace.custom_minimum_size.y=146
+	trace.scroll_following=true
+	side.add_child(trace)
+	add_child(status)
+	status.clip_text=true
+	status.modulate=ui.TEAL
+	add_child(prompt)
+	prompt.dialog_text="Discard unsaved behaviour changes?"
+	prompt.ok_button_text="Discard"
+	prompt.confirmed.connect(func():pending.call())
+	book=Chain.scan(folder,{})
+	browse()
+	if book:load_doc(book.values()[0])
+	else:create()
+
+func guard(cb):
+	if clean==JSON.stringify(doc):cb.call()
+	else:
+		pending=cb
+		prompt.popup_centered()
+
+func close():
+	ui.landing.show()
+	queue_free()
+
+func browse():
+	library.clear()
+	var groups={}
+	for key in book:
+		var d=book[key]
+		if (d.name+" "+d.need).findn(search.text)<0:continue
+		if not groups.has(d.need):groups[d.need]=[]
+		groups[d.need].append(key)
+	for group in groups:
+		var i=library.add_item(group.to_upper())
+		library.set_item_disabled(i,true)
+		library.set_item_custom_fg_color(i,ui.TEAL)
+		for key in groups[group]:
+			i=library.add_item("   "+book[key].name)
+			library.set_item_metadata(i,key)
+
+func create():
+	guard(load_doc.bind({"id":"new","name":"New behaviour","need":"entertainment","start":"s1","nodes":{"s1":{"title":"Finish","op":"Finish","x":70,"y":90}}}))
+
+func load_doc(d):
+	doc=d.duplicate(true)
+	undo.clear()
+	redo.clear()
+	clean=JSON.stringify(doc)
+	selected=doc.start
+	graph.scroll_offset=Vector2.ZERO
+	graph.zoom=.8
+	trace.clear()
+	draw_graph()
+
+func save(copy):
+	var err=Chain.error(doc)
+	if err:
+		status.text=err
+		return false
+	var d=doc.duplicate(true)
+	var path=d.get("_path","")
+	d.erase("_path")
+	if copy or not path:
+		var stem=d.name.to_snake_case().validate_filename()
+		var group=d.need.to_snake_case().validate_filename()
+		if group in ["",".",".."] or not stem:return false
+		d.id=stem
+		var i=2
+		while book.has(d.id) or FileAccess.file_exists(folder+"/"+group+"/"+d.id+".beh"):
+			d.id=stem+"_"+str(i)
+			i+=1
+		if copy:d.name+=" copy"
+		path=folder+"/"+group+"/"+d.id+".beh"
+	if not ui.write_data(path,JSON.stringify(d,"  ")+"\n"):return false
+	d._path=path
+	book[d.id]=d
+	browse()
+	load_doc(d)
+	status.text="Saved "+path.get_file()
+	return true
+
+func record():
+	simulation=null
+	undo.append(doc.duplicate(true))
+	if undo.size()>100:undo.pop_front()
+	redo.clear()
+
+func history(forward):
+	var source=redo if forward else undo
+	if not source:return
+	var dest=undo if forward else redo
+	dest.append(doc)
+	doc=source.pop_back()
+	draw_graph()
+
+func moved():
+	record()
+	for id in doc.nodes:
+		var pos=graph.get_node(id).position_offset
+		doc.nodes[id].x=pos.x
+		doc.nodes[id].y=pos.y
+
+func link(a,k,b,_j):
+	record()
+	doc.nodes[str(a)]["yes" if k==0 else "no"]=str(b)
+	draw_graph.call_deferred()
+
+func add_step():
+	record()
+	var id="s"+str(Time.get_ticks_usec())
+	var pos=(graph.scroll_offset+graph.size*.38)/graph.zoom
+	selected=id
+	doc.nodes[id]={"title":op.text,"op":op.text,"x":pos.x,"y":pos.y}
+	draw_graph()
+
+func remove_step():
+	if selected==doc.start:
+		status.text="Set another start step first"
+		return
+	record()
+	doc.nodes.erase(selected)
+	for n in doc.nodes.values():
+		for k in ["yes","no"]:
+			if n.get(k)==selected:n.erase(k)
+	selected=doc.start
+	draw_graph()
+
+func draw_graph():
+	simulation=null
+	title.text=doc.name
+	need.text=doc.need
+	graph.clear_connections()
+	for child in graph.get_children():
+		if child is GraphNode:
+			graph.remove_child(child)
+			child.queue_free()
+	for id in doc.nodes:
+		var n=doc.nodes[id]
+		var box=GraphNode.new()
+		box.name=id
+		box.title=("▶  " if doc.start==id else "")+n.title
+		box.position_offset=Vector2(n.x,n.y)
+		box.custom_minimum_size.x=210
+		graph.add_child(box)
+		var branch=n.op in ["Chance","Check"]
+		ui._label(box,n.op+("  %d%%"%n.get("chance",50) if n.op=="Chance" else "")+("      Yes" if branch else ""),ui.TEAL)
+		box.set_slot(0,true,0,Color.WHITE,n.op!="Finish",0,ui.TEAL)
+		if n.op!="Finish":
+			ui._label(box,"No" if branch else "On failure",Color("ffa18c")).horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+			box.set_slot(1,false,0,Color.WHITE,true,0,Color("ffa18c"))
+	for id in doc.nodes:
+		for k in 2:
+			var target=doc.nodes[id].get(["yes","no"][k],"")
+			if target:graph.connect_node(id,k,target,0)
+	inspect(selected if doc.nodes.has(selected) else doc.start)
+	status.text="Drag outputs to inputs  ·  Green continues  ·  Coral branches or handles failure  ·  Right-click port to disconnect"
+
+func field(n,key,caption,default_value):
+	ui._label(panel,caption)
+	var box=LineEdit.new()
+	box.text=str(n.get(key,default_value))
+	panel.add_child(box)
+	box.text_changed.connect(func(v):
+		record()
+		n[key]=v if default_value is String else v.to_float()
+		if key=="title":graph.get_node(selected).title=v
+		if key=="chance" and n.op=="Chance":graph.get_node(selected).get_child(0).text="Chance  %d%%      Yes"%n[key])
+	return box
+
+func inspect(id):
+	if not doc.nodes.has(id):return
+	selected=id
+	for c in panel.get_children():
+		panel.remove_child(c)
+		c.queue_free()
+	var n=doc.nodes[id]
+	field(n,"title","STEP  ·  "+n.op,"")
+	var hints={"Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Activity ID","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
+	if hints.get(n.op,""):field(n,"arg",hints[n.op],"")
+	if n.op in ["Service","Activity","Chance","Check","Use"]:
+		var ids=[]
+		match n.op:
+			"Service":ids=["hunger","thirst","eat","toilet"]
+			"Chance","Check":
+				ids=preload("res://temperament.gd").TRAITS.keys()
+				if n.op=="Check":ids+=["rain","hunger","thirst","toilet"]
+			"Activity":
+				for file in DirAccess.get_files_at(ui.library+"/animations/default/object"):
+					if file.begins_with("activity_") and file.ends_with(".caj"):ids.append(file.get_basename())
+			"Use":
+				for model in n.get("models","").split(","):
+					if not model.is_valid_identifier():continue
+					var path=ui.library+"/animations/default/object/"+model+".caj"
+					if not FileAccess.file_exists(path):continue
+					var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+					for action in data.actions:
+						if action not in ids:ids.append(action)
+		if ids:
+			var input=panel.get_child(-1)
+			var select=OptionButton.new()
+			select.add_item("Append action…" if n.op=="Use" else "Choose value…")
+			for key in ids:select.add_item(key)
+			select.item_selected.connect(func(index):
+				if not index:return
+				var prefix=input.text+"," if n.op=="Use" and input.text else ""
+				input.text=prefix+select.get_item_text(index)
+				input.text_changed.emit(input.text)
+				select.select(0))
+			panel.add_child(select)
+	if n.op=="Call":
+		var picker=OptionButton.new()
+		picker.add_item("Choose a chain…")
+		for key in book:
+			if key!=doc.id:picker.add_item(key)
+		var target_field=panel.get_child(-1)
+		picker.item_selected.connect(func(i):
+			if i:
+				target_field.text=picker.get_item_text(i)
+				target_field.text_changed.emit(target_field.text))
+		panel.add_child(picker)
+	if n.op in ["Use","Find","Service"]:
+		var edit=field(n,"models","Object IDs or $memory","")
+		ui._button(panel,"Choose objects…",pick_objects.bind(edit))
+	if n.op in ["Use","Find"]:
+		field(n,"remember","Remember as","last")
+		var check=CheckBox.new()
+		check.text="Sequence by variant"
+		check.button_pressed=n.get("ordered",false)
+		panel.add_child(check)
+		check.toggled.connect(func(v):
+			record()
+			n.ordered=v)
+	if n.op=="Chance":
+		field(n,"chance","Base chance (%)",50)
+		field(n,"rain","Change per rain level",0)
+		field(n,"bias","Change per trait point above 50",0)
+		field(n,"min","Guaranteed passes",0)
+		field(n,"max","Maximum passes",20)
+	if n.op=="Check":field(n,"chance","Trait threshold",50)
+	if n.op=="Wait":
+		field(n,"seconds","Minimum seconds",3)
+		field(n,"longest","Maximum seconds",3)
+	if n.op!="Finish":
+		var allow=CheckBox.new()
+		panel.add_child(allow)
+		allow.text="Stop here if a need arises"
+		allow.button_pressed=n.get("interrupt",false)
+		allow.toggled.connect(func(v):
+			record()
+			n.interrupt=v)
+	ui._button(panel,"Set as start",func():
+		record()
+		doc.start=id
+		draw_graph())
+	ui._button(panel,"Delete step",remove_step)
+
+func scan_objects(path):
+	for sub in DirAccess.get_directories_at(path):scan_objects(path.path_join(sub))
+	for file in DirAccess.get_files_at(path):
+		if not file.ends_with(".kit"):continue
+		var kit=JSON.parse_string(FileAccess.get_file_as_string(path.path_join(file)))
+		if kit is Dictionary:objects[kit.id]=kit.get("category","")+" / "+kit.title
+
+func pick_objects(edit):
+	if not objects:scan_objects(ui.library+"/library")
+	var popup=AcceptDialog.new()
+	popup.title="Select objects"
+	add_child(popup)
+	var box=VBoxContainer.new()
+	popup.add_child(box)
+	var filter=LineEdit.new()
+	filter.placeholder_text="Search by category, name or ID"
+	box.add_child(filter)
+	var scroll=ScrollContainer.new()
+	box.add_child(scroll)
+	scroll.size_flags_vertical=SIZE_EXPAND_FILL
+	var rows=VBoxContainer.new()
+	scroll.add_child(rows)
+	var ids=Array(edit.text.replace(" ","").split(",",false))
+	var n=doc.nodes[selected]
+	var weights=n.get("weights",{}).duplicate()
+	for id in objects:
+		var b=CheckBox.new()
+		b.text=objects[id]
+		b.tooltip_text=id
+		b.button_pressed=id in ids
+		var line=ui._row(rows)
+		line.add_child(b)
+		b.custom_minimum_size.x=374
+		b.clip_text=true
+		var weight=SpinBox.new()
+		line.add_child(weight)
+		weight.suffix="%"
+		weight.value=weights.get(id,100)
+		weight.editable=b.button_pressed
+		weight.value_changed.connect(func(v):
+			if v==100:weights.erase(id)
+			else:weights[id]=v)
+		b.toggled.connect(func(on):
+			weight.editable=on
+			if on:ids.append(id)
+			else:ids.erase(id))
+	filter.text_changed.connect(func(q):
+		for line in rows.get_children():
+			var b=line.get_child(0)
+			line.visible=(b.text+b.tooltip_text).findn(q)>=0)
+	popup.confirmed.connect(func():
+		edit.text=",".join(ids)
+		edit.text_changed.emit(edit.text)
+		n.weights=weights
+		inspect.call_deferred(selected))
+	popup.visibility_changed.connect(func():
+		if not popup.visible:popup.queue_free())
+	popup.popup_centered(Vector2i(560,550))
+
+func test(count):
+	var err=Chain.error(doc)
+	if err:
+		status.text=err
+		return
+	var successes=0
+	var hits={}
+	if count:simulation=null
+	for i in maxi(count,1):
+		if not simulation or not simulation.at:
+			simulation=Chain.new()
+			simulation.start(book,doc)
+			flags={doc.need:true}
+			inventory={}
+			if count<2:trace.clear()
+		while simulation.at:
+			var n=simulation.step(ui.landing.design.get("personality",{}),weather.selected,flags,inventory)
+			if n:
+				hits[n.title]=hits.get(n.title,0)+1
+				var arg=n.get("arg","")
+				var ok=not failed_steps.button_pressed or n.op in ["Wait","Change"]
+				if n.op=="Change":
+					var key=arg.get_slice(" ",1)
+					match arg.get_slice(" ",0):
+						"flag":flags[key]=true
+						"clear":flags.erase(key)
+						"give":inventory[key]=1
+						"take","drop":inventory.erase(key)
+				if ok and n.op=="Service" and arg!="hunger":flags.erase("hunger" if arg=="eat" else arg)
+				simulation.advance(ok)
+			if count<2:trace.append_text(simulation.note+"\n")
+			if not count:break
+		if not simulation.at and not simulation.failed:successes+=1
+	if count>1:
+		trace.text="%d / %d finished"%[successes,count]
+		for label in hits:trace.text+="\n%s · %.2f per run"%[label,float(hits[label])/count]
+	else:
+		for node in graph.get_children():
+			if node is GraphNode:node.selected=simulation.doc.id==doc.id and str(node.name)==simulation.at
+		status.text=("Next · "+simulation.doc.name+" / "+simulation.at) if simulation.at else ("Failed" if simulation.failed else "Finished")

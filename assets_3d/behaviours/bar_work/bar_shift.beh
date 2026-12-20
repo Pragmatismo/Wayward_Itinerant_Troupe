@@ -1,0 +1,44 @@
+{
+  "id": "bar_shift",
+  "name": "Bar Shift",
+  "need": "bar_work",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Duty",
+      "title": "Check bar orders",
+      "arg": "",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "no": "s2"
+    },
+    "s2": {
+      "op": "Wait",
+      "title": "Stand by",
+      "arg": "",
+      "x": 355,
+      "y": 65,
+      "yes": "s3",
+      "seconds": 6
+    },
+    "s3": {
+      "op": "Chance",
+      "title": "Another round?",
+      "arg": "energy",
+      "x": 665,
+      "y": 65,
+      "yes": "s1",
+      "chance": 70,
+      "max": 4,
+      "no": "s4"
+    },
+    "s4": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 665,
+      "y": 285
+    }
+  }
+}

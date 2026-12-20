@@ -52,6 +52,7 @@ var motion_path:=""
 var resume_after_save=false
 var prop_toggle := Button.new()
 
+var pathways
 var landing=preload("res://landing.gd").new()
 var editor=MarginContainer.new()
 var demo={}
@@ -698,7 +699,8 @@ func _file_selected(path: String) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
-		if wardrobe.visible:wardrobe.guard(_quit_studio)
+		if is_instance_valid(pathways):pathways.guard(_quit_studio)
+		elif wardrobe.visible:wardrobe.guard(_quit_studio)
 		else:_quit_studio()
 
 func _quit_studio():
@@ -707,6 +709,9 @@ func _quit_studio():
 	else:_guard(get_tree().quit)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(pathways):
+		if event.is_pressed() and event.keycode==KEY_ESCAPE:pathways.guard(pathways.close)
+		return
 	if wardrobe.visible:
 		if wardrobe.clothing.draft and event.is_pressed() and event.ctrl_pressed and event.keycode in [KEY_Z,KEY_Y] and not get_viewport().gui_get_focus_owner() is LineEdit:
 			wardrobe.clothing.history(event.keycode==KEY_Y or event.shift_pressed)

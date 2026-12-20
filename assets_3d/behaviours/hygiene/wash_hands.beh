@@ -1,0 +1,34 @@
+{
+  "id": "wash_hands",
+  "name": "Wash Hands",
+  "need": "hygiene",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Wash hands",
+      "arg": "wash",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "models": "sink"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Dry hands",
+      "arg": "dry",
+      "x": 355,
+      "y": 65,
+      "yes": "s3",
+      "models": "hand_dryer",
+      "no": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 665,
+      "y": 65
+    }
+  }
+}

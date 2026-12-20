@@ -1,0 +1,24 @@
+{
+  "id": "vending_drink",
+  "name": "Vending Drink",
+  "need": "thirst",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Service",
+      "title": "Buy and drink",
+      "arg": "thirst",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "models": "vending_drinks"
+    },
+    "s2": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 355,
+      "y": 65
+    }
+  }
+}
