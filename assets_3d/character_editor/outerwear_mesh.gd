@@ -290,7 +290,7 @@ func jacket(sport):
 		shell(arm,28,func(t,r):
 			var center=Vector3(side*(shoulder+r[1]),r[0],r[2])
 			var size=1.+A.band(r[0],1.294,.19)*(.12*design.build+.20*design.muscle)
-			var shift=.015*design.shoulders*A.band(r[0],1.42,.18)
+			var shift=A.shoulder_shift(r[0],design)
 			var inset=maxf(0.,-side*sin(t*TAU))*A.band(r[0],1.39,.135)
 			center.x-=side*.028*inset
 			return center+Vector3(side*shift+r[3]*size*sin(t*TAU),0,r[4]*size*cos(t*TAU)))
@@ -416,7 +416,7 @@ func resort_shirt(variant):
 			[1.441,0,.087,.096,main],[1.48,-.012,.07,.08,main],[1.51,-.04,.004,.006,main]]
 		shell(arm,28,func(t,r):
 			var size=1.+A.band(r[0],1.294,.19)*(.12*design.build+.20*design.muscle)
-			var shift=.015*design.shoulders*A.band(r[0],1.42,.18)
+			var shift=A.shoulder_shift(r[0],design)
 			return Vector3(side*(shoulder+r[1]+shift)+r[2]*size*sin(t*TAU),r[0],r[3]*size*cos(t*TAU)-.005))
 	if sheet:print_fabric(variant%3,night,opened)
 

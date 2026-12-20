@@ -72,8 +72,27 @@ function normals({vertices,faces}) {
     }
     for (const v of vertices) v.n=unit(v.n);
 }
+// Sculpt the male chest on the rib cage, before computing normals and LODs.
+// The lower pec edge rises into the armpit. Its upper fibres taper towards
+// the clavicle, leaving a shallow groove where they meet the deltoid.
+function maleTorso(p) {
+    const [sx,y,z]=p,x=abs(sx);
+    if (y<1220 || y>1530) return;
+    const lateral=smooth((x-80)/95);
+    const bottom=1289+48*lateral;
+    const pec=smooth((y-bottom+34)/76)*smooth((1476-y)/92)
+        *smooth((186-x)/63)*smooth((z-18)/55);
+    const centre=smooth(x/38);
+    p[2]+=pec*(6+10*centre+11*lateral);
+    const cap=bump(x,y,230,1418,58,63)*smooth((x-154)/54);
+    p[0]+=Math.sign(sx)*7*cap;
+    p[2]+=z*.14*cap;
+    p[1]+=7*bump(x,y,179,1482,55,46);
+    p[2]-=4*bump(x,y,162+.46*(y-1390),1390,17,58)*smooth((z-25)/44);
+}
+
 // Subdivide and relax the entire body before deriving the two lighter versions.
-function bodyLevels(input,scale,skin) {
+function bodyLevels(input,scale,skin,mara) {
     const src=cage(input,scale);
     const vertices=src.vertices,count=vertices.length,edges=new Map(),faces=[];
     function split(a,b) {
@@ -99,6 +118,7 @@ function bodyLevels(input,scale,skin) {
     }
     for (const v of vertices) {
         const [x,y,z]=v.p;
+        if (!mara) maleTorso(v.p);
         const collar=1448-18*cos(x*.02);
         const ridge=exp(-(((y-collar)/11)**2))*smooth((z-33)/52);
         v.p[2]+=2*ridge;
@@ -238,7 +258,7 @@ function makeLevels(input,mara,scale) {
     const head=bone('head');
     const skin=rgb(mara?'b87550':'e1a077'),hair=rgb(mara?'402633':'70402e');
     const nail=mix(skin,[255,209,199],.34);
-    const parts=[bodyLevels(input,scale,skin)];
+    const parts=[bodyLevels(input,scale,skin,mara)];
     const oval=(origin,radius,c,w,cols=[12,7,4],rows=[9,6,4])=>{
         parts.push(rings(cols,rows,(t,f)=>{
             const a=(f-.5)*3.02;

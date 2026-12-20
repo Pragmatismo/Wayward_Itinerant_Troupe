@@ -160,6 +160,12 @@ static func tint(mat,d):
 static func band(y,c,r):
 	return 1.-smoothstep(0.,r,absf(y-c))
 
+# Move upper arms and fitted sleeves together. Taper towards the fixed elbow.
+static func shoulder_shift(y,d):
+	if d.model!="leo":return .015*d.shoulders*band(y,1.42,.18)
+	var spread=.015*d.shoulders+.010*d.muscle+.007*d.build
+	return spread*smoothstep(1.16,1.38,y)*(1.-smoothstep(1.46,1.56,y))
+
 # The same smooth volumes are evaluated on every LOD in neutral metres.
 static func shape(p,d):
 	var x=absf(p.x)
@@ -191,9 +197,28 @@ static func shape(p,d):
 	var axis=.10 if y<1. else (.188 if d.model=="mara" else .212)+(1.44-y)*.23
 	p.x+=signf(p.x)*(x*change+(x-axis)*limb+.015*d.shoulders*arm*shoulder)
 	p.z*=1.+change+limb+torso*(waist*build*.125+strength*.07*band(y,1.33,.12))
-	# Separate front and back volumes taper to zero at the side seams.
-	var center=1.-smoothstep(.135,.19,x)
-	p.z+=.052*d.chest*center*smoothstep(.014,.11,z)*band(y,1.326,.139)
+	if d.model=="leo":
+		if y>1.16:
+			# Carry the deltoid outward with the upper rib cage, avoiding
+			# a pinch where the torso and upper-arm masks meet.
+			var cap=band(y,1.407,.163)*smoothstep(.14,.23,x)
+			var lateral=minf(x/.17,1.)*shoulder_shift(y,d)
+			var arm_size=(x-axis)*limb*.82+.004*strength*cap
+			var midriff=x*torso*waist*(d.waist*.16+build*.2)
+			var target=signf(p.x)*(x+lateral+arm_size+midriff)
+			p.x=lerpf(p.x,target,smoothstep(1.16,1.26,y))
+			# Vary depth across a broad shelf, leaving a sternum channel.
+			var outer=smoothstep(.08,.175,x)
+			var bottom=1.289+.048*outer
+			var pec=smoothstep(bottom-.036,bottom+.044,y)*(1.-smoothstep(1.38,1.478,y))
+			pec*=smoothstep(.018,.086,z)*(1.-smoothstep(.127,.189,x))
+			var relief=.016*d.chest+.004*strength
+			p.z+=pec*relief*(.56+.44*smoothstep(0.,.036,x))
+			p.z+=z*cap*(.075*strength+.04*build)
+			p.y+=.006*strength*cap*smoothstep(1.36,1.48,y)
+	else:
+		var center=1.-smoothstep(.135,.19,x)
+		p.z+=.052*d.chest*center*smoothstep(.014,.11,z)*band(y,1.326,.139)
 	if z<-.025 and x<.185 and y>.76 and y<1.11:
 		# Broad paired gluteal volumes flow from the sacrum into the thighs.
 		# Separate the two lobes even at the low end of the size control.
@@ -217,15 +242,16 @@ static func shape(p,d):
 		p.y+=(y-.89)*hand
 	return p
 
-# Rebuild the rear surface lighting from the deformed triangles. Blend
+# Rebuild surface lighting from the deformed triangles. Blend
 # into the authored normals at the edges of the edited area.
-static func hip_normals(points,normals,ids,scale_m):
+static func body_normals(points,normals,ids,scale_m,upper):
 	var sums=PackedVector3Array()
 	sums.resize(points.size())
 	for k in range(0,ids.size(),3):
 		var a=ids[k]
 		var p=points[a]/scale_m
-		if p.y<.64 or p.y>1.26 or p.z>.08 or absf(p.x)>.25:continue
+		if not (upper and p.y>1.115 and p.y<1.59):
+			if p.y<.64 or p.y>1.26 or p.z>.08 or absf(p.x)>.25:continue
 		var b=ids[k+1]
 		var c=ids[k+2]
 		var n=(points[c]-points[a]).cross(points[b]-points[a])
@@ -236,6 +262,7 @@ static func hip_normals(points,normals,ids,scale_m):
 		if sums[j]==Vector3.ZERO:continue
 		var p=points[j]/scale_m
 		var blend=smoothstep(.004,.072,-p.z)*smoothstep(.72,.83,p.y)*(1.-smoothstep(1.045,1.145,p.y))
+		if upper:blend=maxf(blend,smoothstep(1.16,1.275,p.y)*(1.-smoothstep(1.48,1.55,p.y)))
 		if blend>0:normals[j]=normals[j].lerp(sums[j].normalized(),blend).normalized()
 	return normals
 
@@ -271,7 +298,7 @@ static func deform(src,d,scale_m,level):
 				var n=normals[j]
 				colors[j].g=smoothstep(-.32,.32,absf(n.x)-absf(n.z))
 			points[j]=shape(p,d)*scale_m*d.height
-		if not face:arrays[Mesh.ARRAY_NORMAL]=hip_normals(points,normals,arrays[Mesh.ARRAY_INDEX],scale_m*d.height)
+		if not face:arrays[Mesh.ARRAY_NORMAL]=body_normals(points,normals,arrays[Mesh.ARRAY_INDEX],scale_m*d.height,d.model=="leo")
 		arrays[Mesh.ARRAY_VERTEX]=points
 		arrays[Mesh.ARRAY_TEX_UV]=uv
 		arrays[Mesh.ARRAY_TEX_UV2]=xy
