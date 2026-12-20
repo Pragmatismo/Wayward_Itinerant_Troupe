@@ -1,0 +1,45 @@
+{
+  "id": "bar_soft",
+  "name": "Serve soft drink",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_request",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Take order",
+      "models": "bar_counter",
+      "arg": "take_order",
+      "remember": "counter",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s4"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Pour and pass cola",
+      "models": "$counter",
+      "arg": "pour_soft",
+      "x": 360,
+      "y": 50,
+      "yes": "s3",
+      "no": "s4"
+    },
+    "s3": {
+      "op": "Call",
+      "title": "Settle bill",
+      "arg": "bar_checkout",
+      "x": 680,
+      "y": 50,
+      "yes": "s4",
+      "no": "s4"
+    },
+    "s4": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 285
+    }
+  }
+}

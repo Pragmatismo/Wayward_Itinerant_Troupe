@@ -9,7 +9,7 @@ func run():
 	await process_frame
 	var w=ui.designer
 	w.open()
-	w.new_person("Job")
+	w.new_person("Group")
 	w.title.text="Frame test"
 	w.tabs.current_tab=2
 	assert(w.tabs.get_tab_title(2)=="Hair")

@@ -1,6 +1,8 @@
 extends VBoxContainer
 const Chain=preload("res://chain.gd")
 var ui
+var associated=[]
+var job_styles=[]
 var graph=GraphEdit.new()
 var library=ItemList.new()
 var panel=VBoxContainer.new()
@@ -31,7 +33,7 @@ func build(owner_ui):
 	folder=ui.library+"/behaviours"
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var top=ui._row(self)
-	ui._button(top,"‹ Studio",func():guard(close))
+	ui._button(top,"‹ Jobs" if is_instance_valid(ui.jobs) else "‹ Studio",func():guard(close))
 	for pair in [["New",create],["Save",save.bind(false)],["Save copy",save.bind(true)],["Undo",history.bind(false)],["Redo",history.bind(true)]]:
 		ui._button(top,pair[0],pair[1])
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -111,7 +113,8 @@ func guard(cb):
 		prompt.popup_centered()
 
 func close():
-	ui.landing.show()
+	if is_instance_valid(ui.jobs):ui.jobs.resume()
+	else:ui.landing.show()
 	queue_free()
 
 func browse():
@@ -280,9 +283,15 @@ func inspect(id):
 				for file in DirAccess.get_files_at(ui.library+"/animations/default/object"):
 					if file.begins_with("activity_") and file.ends_with(".caj"):ids.append(file.get_basename())
 			"Use":
-				for model in n.get("models","").split(","):
+				var targets=n.get("models","")
+				if targets.begins_with("$"):
+					for step in doc.nodes.values():
+						if step.get("remember","")==targets.substr(1):
+							targets=step.get("models","")
+							break
+				for model in targets.split(","):
 					if not model.is_valid_identifier():continue
-					var path=ui.library+"/animations/default/object/"+model+".caj"
+					var path=preload("res://interactions.gd").resolve(job_styles+[doc.get("style","")],"object",model)
 					if not FileAccess.file_exists(path):continue
 					var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 					for action in data.actions:
@@ -315,6 +324,16 @@ func inspect(id):
 		ui._button(panel,"Choose objects…",pick_objects.bind(edit))
 	if n.op in ["Use","Find"]:
 		field(n,"remember","Remember as","last")
+		for key in (["condition","set_flag","clear_flag"] if n.op=="Use" else ["condition"]):
+			var choices=[""]+preload("res://job_library.gd").FLAGS
+			var menu=OptionButton.new()
+			var title={"condition":"Requires","set_flag":"Set on success","clear_flag":"Clear on success"}[key]
+			for flag in choices:menu.add_item(title+" · "+(flag.capitalize() if flag else "None"))
+			menu.select(choices.find(n.get(key,"")))
+			menu.item_selected.connect(func(i):
+				record()
+				n[key]=choices[i])
+			panel.add_child(menu)
 		var check=CheckBox.new()
 		check.text="Sequence by variant"
 		check.button_pressed=n.get("ordered",false)
@@ -371,9 +390,16 @@ func pick_objects(edit):
 	var ids=Array(edit.text.replace(" ","").split(",",false))
 	var n=doc.nodes[selected]
 	var weights=n.get("weights",{}).duplicate()
-	for id in objects:
+	var sorted=objects.keys()
+	sorted.sort_custom(func(a,b):
+		if (a in associated)!=(b in associated):return a in associated
+		return objects[a]<objects[b])
+	for id in sorted:
 		var b=CheckBox.new()
 		b.text=objects[id]
+		if id in associated:
+			b.text="★ "+b.text
+			b.modulate=ui.TEAL
 		b.tooltip_text=id
 		b.button_pressed=id in ids
 		var line=ui._row(rows)

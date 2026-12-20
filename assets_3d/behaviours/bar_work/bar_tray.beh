@@ -1,0 +1,25 @@
+{
+  "id": "bar_tray",
+  "name": "Prepare a tray",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Prepare drinks for collection",
+      "models": "bar_counter",
+      "arg": "tray",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s2"
+    },
+    "s2": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

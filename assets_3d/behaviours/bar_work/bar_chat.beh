@@ -1,0 +1,35 @@
+{
+  "id": "bar_chat",
+  "name": "Chat at the bar",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_idle",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Chat at the bar",
+      "models": "bar_counter,bar_corner",
+      "arg": "chat",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s3"
+    },
+    "s2": {
+      "op": "Wait",
+      "title": "Stay nearby",
+      "seconds": 2,
+      "longest": 6,
+      "x": 360,
+      "y": 50,
+      "yes": "s3",
+      "no": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 50
+    }
+  }
+}

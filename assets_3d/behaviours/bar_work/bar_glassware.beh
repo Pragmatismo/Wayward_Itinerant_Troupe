@@ -1,0 +1,45 @@
+{
+  "id": "bar_glassware",
+  "name": "Wash and polish glasses",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Rinse at sink",
+      "models": "washup_sink",
+      "arg": "rinse",
+      "no": "s2",
+      "x": 40,
+      "y": 50,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Dry and polish",
+      "models": "bar_counter",
+      "arg": "polish",
+      "x": 360,
+      "y": 50,
+      "yes": "s3",
+      "no": "s4"
+    },
+    "s3": {
+      "op": "Use",
+      "title": "Put away glasses",
+      "models": "back_bar",
+      "arg": "shelve",
+      "x": 680,
+      "y": 50,
+      "yes": "s4",
+      "no": "s4"
+    },
+    "s4": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 285
+    }
+  }
+}

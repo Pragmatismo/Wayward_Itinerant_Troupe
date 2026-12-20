@@ -35,7 +35,7 @@ func run(b,p,id):
 
 func targets(b,p,n,f):
 	var models=Array(n.get("models","").replace(" ","").split(",",false))
-	var pool=b.g.active_objects if n.op=="Use" else b.g.world.objects.values()
+	var pool=b.g.active_objects if n.op=="Use" and not f.doc.get("style","") else b.g.world.objects.values()
 	var choices=[]
 	for o in pool:
 		var model=o.f.get("model","")
@@ -47,6 +47,8 @@ func targets(b,p,n,f):
 			if k.begins_with("#") and k.substr(1) in kit.get("tags",[]):match_item=true
 			if k.begins_with("/") and kit.get("category","").begins_with(k.substr(1)):match_item=true
 		if not match_item or n.get("weights",{}).get(model,100)<=0:continue
+		var flag=n.get("condition","")
+		if flag and not o.get("work_flags",{}).get(flag,str(o.f.get("state","")).to_snake_case()==flag):continue
 		choices.append(o)
 	if n.get("ordered",false):
 		choices.sort_custom(func(a,c):return str(a.f.get("variant","")).naturalnocasecmp_to(str(c.f.get("variant","")))<0)
@@ -75,6 +77,14 @@ func tick(b,p):
 			"thirst","toilet":ok=not m.needs.has(f.goal)
 			"eat":ok=not m.meal and not m.needs.has("hunger")
 			"Move":ok=p.here.distance_to(f.memory.destination)<3.
+		var step=f.doc.nodes[f.at]
+		if ok and step.op=="Use":
+			var item=g.world.objects.get(f.memory.get("last"))
+			if item:
+				for key in ["set_flag","clear_flag"]:
+					if step.get(key,""):
+						if not item.has("work_flags"):item.work_flags={}
+						item.work_flags[step[key]]=key=="set_flag"
 		f.advance(ok)
 	for i in 12:
 		if not f.at:
@@ -117,7 +127,11 @@ func tick(b,p):
 			"Find","Use":
 				for o in targets(b,p,n,f):
 					if n.op=="Use":
-						if not g.interact(p,o,"",true):continue
+						var previous=p.styles
+						if f.doc.get("style",""):p.styles=[f.doc.style]+previous
+						var started=g.interact(p,o,"",true)
+						p.styles=previous
+						if not started:continue
 						if arg.strip_edges():
 							p.job.scripted=true
 							p.job.sequence=Array(arg.replace(" ","").split(",",false))

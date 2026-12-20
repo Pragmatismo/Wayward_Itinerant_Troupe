@@ -1,0 +1,47 @@
+{
+  "id": "bar_seating",
+  "name": "Inspect and straighten seating",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Check tables",
+      "models": "bar_table",
+      "arg": "inspect",
+      "no": "s2",
+      "x": 40,
+      "y": 50,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Tidy chairs",
+      "models": "bar_chair,bar_stool",
+      "arg": "straighten,wipe",
+      "clear_flag": "untidy",
+      "x": 360,
+      "y": 50,
+      "yes": "s3",
+      "no": "s4"
+    },
+    "s3": {
+      "op": "Chance",
+      "title": "Tidy another seat?",
+      "arg": "",
+      "chance": 55,
+      "max": 3,
+      "yes": "s2",
+      "no": "s4",
+      "x": 680,
+      "y": 50
+    },
+    "s4": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 285
+    }
+  }
+}

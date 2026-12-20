@@ -52,6 +52,7 @@ var motion_path:=""
 var resume_after_save=false
 var prop_toggle := Button.new()
 
+var jobs
 var pathways
 var landing=preload("res://landing.gd").new()
 var editor=MarginContainer.new()
@@ -423,7 +424,7 @@ func _select(joint: String) -> void:
 	_refresh_pose()
 
 func _process(delta: float) -> void:
-	if landing.visible:return
+	if landing.visible or (is_instance_valid(jobs) and jobs.visible):return
 	if interactions.testing:
 		interactions.advance(delta)
 		return
@@ -699,7 +700,8 @@ func _file_selected(path: String) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
-		if is_instance_valid(pathways):pathways.guard(_quit_studio)
+		if is_instance_valid(pathways):pathways.guard(jobs.guard.bind(_quit_studio) if is_instance_valid(jobs) else _quit_studio)
+		elif is_instance_valid(jobs):jobs.guard(_quit_studio)
 		elif wardrobe.visible:wardrobe.guard(_quit_studio)
 		else:_quit_studio()
 
@@ -709,6 +711,9 @@ func _quit_studio():
 	else:_guard(get_tree().quit)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(jobs) and jobs.visible:
+		if event.is_pressed() and event.keycode==KEY_ESCAPE:jobs.guard(jobs.close)
+		return
 	if is_instance_valid(pathways):
 		if event.is_pressed() and event.keycode==KEY_ESCAPE:pathways.guard(pathways.close)
 		return
@@ -741,7 +746,8 @@ func home():
 	demo={}
 	_replace(Motion.empty())
 	editor.hide()
-	landing.show()
+	if is_instance_valid(jobs):jobs.resume()
+	else:landing.show()
 	get_window().title="Wayward · Character Studio"
 
 func edit_source():
