@@ -253,6 +253,7 @@ func use_near(item):
 	close()
 	if item not in g.close_by():return
 	match item[1]:
+		"meal":g.orders.request(g.player,item[2],"hunger")
 		"activity":g.activity(g.player,item[2][0],item[2][1])
 		"shore":g.player.swim.leave(g.player)
 		"stomp":g.player.swim.kick(g.player)
@@ -695,7 +696,7 @@ func eat_meal():
 	close()
 
 func order_text(t):
-	var state=t.phase if not t.server else "Serving · "+t.server.identity.name
+	var state=t.phase if not t.server else t.phase+" · "+t.server.identity.name
 	if t.phase=="Waiting":state+=" · %ds"%ceili(t.left)
 	return t.buyer.identity.name+" · "+t.rule.item+"\n"+state
 

@@ -48,19 +48,35 @@ func customer_site(o):
 	var q=o.node.transform*Vector3(0,0,.88*rules[o.f.model].side)
 	return Vector2(q.x,q.z)
 
-func request(p,o):
+func menu(o,need):
+	var base=rules[o.f.model]
+	if not need or need==base.need:return base
+	if mode(o)=="self" or not base.get("menu",{}).has(need):return {}
+	var chain=g.behaviour.paths.library.get(base.menu[need].chain)
+	if not chain:return {}
+	for step in chain.nodes.values():
+		if step.op=="Use" and step.get("models","")!=o.f.model and not g.active_objects.any(func(a):return a.f.model in step.get("models","").split(",")):return {}
+	var rule=base.duplicate()
+	rule.merge(base.menu[need],true)
+	rule.need=need
+	return rule
+
+func request(p,o,need=""):
+	var rule=menu(o,need)
+	if not rule:return false
 	if p!=g.player and p.orders=="Explore":
-		var need=rules[o.f.model].need
+		need=rule.need
 		if not g.behaviour.sequence_for(p,o,need):return false
 		return approach(p,o,need)
-	return start_counter(p,o)
+	return start_counter(p,o,false,need)
 
-func start_counter(p,o,local_only=false):
-	var rule=rules[o.f.model]
+func start_counter(p,o,local_only=false,need=""):
+	var rule=menu(o,need)
+	if not rule:return false
 	if busy(o) or not g.available_for_activity(p) or not g.behaviour.sequence_for(p,o,rule.need):
 		if p==g.player:g.note("This counter is busy or unavailable")
 		return false
-	if not wants_staff(p,o):return self_serve(p,o)
+	if not wants_staff(p,o):return false if rule.has("chain") else self_serve(p,o)
 	# The customer waits opposite the authored serving pose. Try a little
 	# further out where stools occupy the front edge of a counter.
 	var goal=null
@@ -75,7 +91,7 @@ func start_counter(p,o,local_only=false):
 		if local_only:
 			p.halt()
 			return false
-		if mode(o)=="optional":return self_serve(p,o)
+		if not rule.has("chain") and mode(o)=="optional":return self_serve(p,o)
 		if p==g.player:g.note("No clear route to the customer side")
 		return false
 	var t={"buyer":p,"counter":o,"rule":rule,"goal":goal,"phase":"Approaching",
@@ -116,6 +132,20 @@ func serve(p,t):
 		if not task:return false
 		if p.mind.has("flow") and shift.job.tasks.get(shift.task,{}).get("interrupt")=="task":return false
 		p.styles=g.shifts.Jobs.styles_for(shift.job,task)+old
+	if t.rule.has("chain"):
+		p.styles=old
+		t.task=task if task else t.rule.chain
+		var chain=g.behaviour.paths.library.get(t.task)
+		if not chain:return false
+		t.server=p
+		t.step=chain.start
+		t.left=120.
+		if not start_step(t):
+			t.server=null
+			return false
+		p.mind.erase("flow")
+		record(t.buyer,"Being served by "+p.identity.name)
+		return true
 	var steps=g.behaviour.sequence_for(p,t.counter,t.rule.need)
 	if task and steps:
 		var chain=g.behaviour.paths.library[task]
@@ -128,6 +158,8 @@ func serve(p,t):
 		if p==g.player:g.note("Cannot reach the serving position")
 		return false
 	if task:p.mind.erase("flow")
+	if t.rule.need=="thirst" and t.buyer.mind.get("round",0)>0:
+		for i in t.buyer.mind.round:steps.append(steps.back())
 	t.task=task
 	t.server=p
 	t.phase="Serving"
@@ -138,6 +170,42 @@ func serve(p,t):
 	revision+=1
 	g.changed()
 	return true
+
+# Reactive Use chains keep the ticket at the original counter across trips.
+func start_step(t):
+	var chain=g.behaviour.paths.library[t.task]
+	var n=chain.nodes[t.step]
+	if n.op!="Use" or not n.get("models","") or not n.get("arg",""):return false
+	var p=t.server
+	var sites=[t.counter]
+	if n.models!=t.counter.f.model:
+		sites=g.active_objects.filter(func(o):return o.f.model in n.models.split(",") and not busy(o))
+		sites.sort_custom(func(a,b):return p.here.distance_squared_to(a.at)<p.here.distance_squared_to(b.at))
+	var old=p.styles
+	p.styles=[chain.get("style","default")]+old
+	for o in sites:
+		if not g.interact(p,o,"",true,t):continue
+		p.job.scripted=true
+		p.job.sequence=Array(n.arg.split(",",false))
+		if o!=t.counter:
+			p.job.doc=p.job.doc.duplicate(true)
+			for action in p.job.doc.actions.values():
+				for prop in action.get("props",{}).get("guest",[]):
+					if prop.asset==t.rule.prop:prop.variant=t.rule.variant
+		p.styles=old
+		t.phase=n.title
+		record(p,n.title)
+		revision+=1
+		return true
+	p.styles=old
+	return false
+
+func clear_carry(t):
+	if t.get("carry"):
+		var p=t.server
+		if is_same(p.held,t.carry):p.remove_held()
+		else:p.bag.erase(t.carry)
+		t.carry={}
 
 func dispatch(t):
 	var staff=[]
@@ -152,6 +220,7 @@ func dispatch(t):
 	t.retry=1.
 
 func release(t):
+	clear_carry(t)
 	tickets.erase(t.counter.f.id)
 	t.buyer.order={}
 	t.buyer.cooldown=.35
@@ -159,6 +228,9 @@ func release(t):
 	g.changed()
 
 func cancel(t,timeout=false):
+	if t.buyer.mind:
+		t.buyer.mind.erase("round")
+		t.buyer.mind.erase("return_table")
 	if is_same(incoming.get(t.buyer),t):
 		var actor=t.buyer
 		incoming.erase(actor)
@@ -173,7 +245,7 @@ func cancel(t,timeout=false):
 	release(t)
 	if t.server and t.server.job and is_same(t.server.job.ticket,t):t.server.job.finish()
 	if p.moving():p.halt()
-	if timeout and mode(t.counter)=="optional" and self_serve(p,t.counter):return
+	if timeout and not t.rule.has("chain") and mode(t.counter)=="optional" and self_serve(p,t.counter):return
 	if p.mind:
 		p.mind.avoid[t.counter.f.id]=g.behaviour.elapsed+45.
 		if timeout:
@@ -185,6 +257,7 @@ func cancel(t,timeout=false):
 
 func interrupted(t):
 	if not is_same(tickets.get(t.counter.f.id),t):return
+	clear_carry(t)
 	t.server=null
 	t.phase="Waiting"
 	t.retry=1.
@@ -194,9 +267,20 @@ func interrupted(t):
 func complete(s):
 	var t=s.ticket
 	var buyer=s.leader
-	var rule=rules[s.obj.f.model]
+	var rule=t.rule if t else rules[s.obj.f.model]
 	if t:
-		if not is_same(tickets.get(s.obj.f.id),t):return
+		if not is_same(tickets.get(t.counter.f.id),t):return
+		if rule.has("chain"):
+			var chain=g.behaviour.paths.library[t.task]
+			t.step=chain.nodes[t.step].yes
+			if chain.nodes[t.step].op!="Finish":
+				if s.obj!=t.counter:
+					s.leader.receive(rule.prop,rule.variant)
+					t.carry=s.leader.held
+				s.ticket={}
+				s.finish()
+				if not start_step(t):cancel(t,true)
+				return
 		buyer=t.buyer
 		release(t)
 		record(s.leader,"Served "+buyer.identity.name)
@@ -205,10 +289,12 @@ func complete(s):
 		if buyer.mind:
 			buyer.mind.service_mood=3
 			buyer.mind.service_until=g.behaviour.elapsed+90.
-	buyer.receive(rule.prop)
+	buyer.receive(rule.prop,rule.get("variant",""))
 	if buyer.mind:
 		if rule.need=="thirst":buyer.mind.drink=rule.prop
-		else:buyer.mind.meal=rule.prop
+		else:
+			buyer.mind.meal=rule.prop
+			if rule.has("chain"):buyer.mind.bar_meal=true
 	var help=" · U to drink" if rule.need=="thirst" else " · I to eat"
 	record(buyer,"Received "+rule.item+(help if buyer==g.player else ""))
 
@@ -312,7 +398,7 @@ func approach(p,o,need=""):
 	var path=route_to(p,o)
 	if not path:return false
 	var t={"buyer":p,"counter":o,"need":need,"phase":"Walking to","left":maxf(90.,path.size()*.4),
-		"rule":rules.get(o.f.model,{"item":o.f.name}),"retry":0.,"turn":0,"diverted":false}
+		"rule":menu(o,need) if rules.has(o.f.model) else {"item":o.f.name},"retry":0.,"turn":0,"diverted":false}
 	incoming[p]=t
 	p.order=t
 	walk(t,path)
@@ -372,7 +458,7 @@ func arrive(t):
 			p.order={}
 			var accepted=false
 			if rules.has(o.f.model):
-				accepted=start_counter(p,o,true)
+				accepted=start_counter(p,o,true,t.need)
 			else:
 				var steps=g.behaviour.sequence_for(p,o,t.need) if t.need else []
 				if (not t.need or steps) and g.interact(p,o,"",true):

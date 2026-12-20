@@ -595,6 +595,55 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--bar-round" in OS.get_cmdline_user_args():
+		g.speed=8.
+		g.clock_rate=0
+		seed(1234)
+		var settings=g.behaviour.data.table_visit
+		settings.another=1.
+		settings.round=1.
+		var guests=[g.behaviour.spawn("guest"),g.behaviour.spawn("guest")]
+		var tables=g.active_objects.filter(func(o):return o.f.model=="bar_table")
+		tables.sort_custom(func(a,b):return a.at.distance_to(Vector2(25,11))<b.at.distance_to(Vector2(25,11)))
+		for i in 2:
+			var guest=guests[i]
+			g.jump_to(tables[0].at+Vector2(0,2 if i else -2),guest)
+			expect(g.interact(guest,tables[0],"",true),"Shared seating")
+		expect(await wait_until(func():return guests.any(func(p):return p.mind.get("round",0)>0),600),"Offer a round")
+		settings.another=0.
+		expect(await wait_until(func():return guests.all(func(p):return p.mind.drinks>0),1600),"Friends finish round")
+		for p in guests:print(p.mind.history)
+		print("Round failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
+	if "--bar-food" in OS.get_cmdline_user_args():
+		seed(44)
+		g.speed=7.
+		g.clock_rate=0
+		var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
+		var guest=g.behaviour.spawn("guest")
+		g.jump_to(Vector2(26,11.5),guest)
+		for model in ["bar_table","bar_counter"]:
+			var doc=g.clip(["bar_service"] if model=="bar_counter" else ["default"],"object",model)
+			expect(doc and not g.Graph.validate(doc),model+" "+g.Graph.validate(doc))
+		expect(g.behaviour.paths.run(g.behaviour,guest,"bar_lunch"),"Lunch chain")
+		expect(await wait_until(func():return worker.job and worker.job.obj.f.model=="microwave",800),"Microwave visit")
+		print(worker.mind.history,guest.mind.history)
+		if "--cancel-food" in OS.get_cmdline_user_args():
+			if expect(await wait_until(func():return guest.order.get("carry"),900),"Plate in transit"):
+				g.orders.cancel(guest.order)
+				expect(not guest.order and not worker.job and not worker.stock().has("plated_meal") and not guest.stock().has("plated_meal") and guest.mind.needs.has("hunger"),"Cancel meal without delivery")
+			print("Cancellation failures ",failed)
+			get_tree().quit(int(failed>0))
+			return
+		expect(await wait_until(func():return guest.stock().has("plated_meal"),900),"Delivery")
+		print(worker.mind.history,guest.mind.history)
+		expect(await wait_until(func():return guest.job and guest.job.key=="dine",700),"Eat at bar table")
+		expect(await wait_until(func():return not guest.mind.needs.has("hunger") and not guest.stock().has("plated_meal"),250),"Meal consumed")
+		print(guest.mind.history)
+		print("Food failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--shift" in OS.get_cmdline_user_args():
 		var staff=g.people.filter(func(a):return a.mind.has("shift"))
 		if not expect(staff.size()>0,"Placed staff"):

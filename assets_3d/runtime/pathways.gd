@@ -78,7 +78,7 @@ func tick(b,p):
 		if b.elapsed<f.until:return
 		var ok=f.done
 		match f.goal:
-			"hunger":ok=bool(m.meal)
+			"hunger":ok=m.meal!=""
 			"thirst","toilet":ok=not m.needs.has(f.goal)
 			"eat":ok=not m.meal and not m.needs.has("hunger")
 			"Move":ok=p.here.distance_to(f.memory.destination)<3.

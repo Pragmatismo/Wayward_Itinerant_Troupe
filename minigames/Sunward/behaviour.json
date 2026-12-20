@@ -1,4 +1,5 @@
 {
+  "table_visit":{"turns":3,"another":0.28,"round":0.45,"wait":75},
   "fun": [
     "air_hockey", "arcade_jim", "citrus_club", "coin_pusher", "fruit_machine", "lucky_tide", "ruby_rush",
     "pool_table", "pool_table_large", "dj_console", "jukebox", "bar_table", "bar_stool", "bar_chair",
@@ -28,11 +29,11 @@
   "schedule":[["hunger",480,660],["hunger",1080,1200],["toilet",0,1440]],
   "exercise":{"treadmill":["walk","run","faster","slower"],"weight_bench":["press"],"dumbbell_rack":["curl","press"],"mini_trampoline":["bounce","star","tuck"],"yoga_mat":["stretch","squat","bend","balance"]},
   "counters":{
-    "bar_counter":{"label":"Bar counters","mode":"staffed","workers":"staff/bartender","need":"thirst","request":"draught","item":"a pint","prop":"beer_pint","side":1},
+    "bar_counter":{"label":"Bar counters","mode":"staffed","workers":"staff/bartender","need":"thirst","request":"draught","menu":{"hunger":{"request":"meal","chain":"bar_meal","item":"a hot bar meal","prop":"plated_meal","variant":"Burger and chips"}},"item":"a pint","prop":"beer_pint","side":1},
     "bain_marie":{"label":"Bain-maries","mode":"optional","workers":"staff/waiter","need":"hunger","item":"a hot meal","prop":"plated_meal","side":-1}
   },
   "services":{
-    "bar_counter":{"thirst":["serve"]},
+    "bar_counter":{"thirst":["serve"],"hunger":["deliver"]},
     "vending_snacks":{"hunger":["buy"]},
     "microwave":{"hunger":["load","retrieve"]},
     "bain_marie":{"hunger":["breakfast","dinner"]},

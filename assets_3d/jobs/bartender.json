@@ -117,6 +117,14 @@
       "weight": 30,
       "priority": 50,
       "interrupt": "now"
+    },
+    "bar_meal": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "meal"
     }
   },
   "equipment": {
