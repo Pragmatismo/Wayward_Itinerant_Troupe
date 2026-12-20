@@ -30,7 +30,7 @@ func provider(p,rule):
 	return p.role.to_lower()==rule.workers.get_slice("/",1)
 
 func has_shift(p):
-	return p.mind and staffed_roles.has(p.mind.spec.role)
+	return p.mind and (p.mind.has("shift") or staffed_roles.has(p.mind.spec.role))
 
 func working(p,rule):
 	return p.floor_id==g.map_id and provider(p,rule) and (p==g.player or p.orders=="Explore")
@@ -41,7 +41,7 @@ func busy(o):
 func wants_staff(p,o):
 	if mode(o)=="self":return false
 	if mode(o)=="staffed":return true
-	return g.people.any(func(a):return a!=p and working(a,rules[o.f.model]))
+	return g.people.any(func(a):return a!=p and working(a,rules[o.f.model]) and g.shifts.strength(g,a,o)>0)
 
 func customer_site(o):
 	if not rules.has(o.f.model) or mode(o)=="self":return o.at
@@ -107,10 +107,27 @@ func waiting(t):
 
 func serve(p,t):
 	if not waiting(t) or p==t.buyer or not provider(p,t.rule) or not g.available_for_activity(p):return false
+	if not g.shifts.strength(g,p,t.counter):return false
+	var old=p.styles
+	var task=""
+	if p.mind.get("shift"):
+		var shift=p.mind.shift
+		task=g.shifts.Jobs.choose(shift.job,"Reactive",g.behaviour.paths.library,t.rule.get("request",""))
+		if not task:return false
+		if p.mind.has("flow") and shift.job.tasks.get(shift.task,{}).get("interrupt")=="task":return false
+		p.styles=g.shifts.Jobs.styles_for(shift.job,task)+old
 	var steps=g.behaviour.sequence_for(p,t.counter,t.rule.need)
-	if not steps or not g.interact(p,t.counter,"",true,t):
+	if task and steps:
+		var chain=g.behaviour.paths.library[task]
+		var first=chain.nodes[chain.start]
+		if first.op=="Use" and first.arg and first.arg!=steps[0] and g.graph_for(p,t.counter).actions.has(first.arg):
+			steps.push_front(first.arg)
+	var started=steps and g.interact(p,t.counter,"",true,t)
+	p.styles=old
+	if not started:
 		if p==g.player:g.note("Cannot reach the serving position")
 		return false
+	if task:p.mind.erase("flow")
 	t.server=p
 	t.phase="Serving"
 	p.job.scripted=true
@@ -124,7 +141,7 @@ func serve(p,t):
 func dispatch(t):
 	var staff=[]
 	for a in g.people:
-		if a==t.buyer or a==g.player or not working(a,t.rule):continue
+		if a==t.buyer or a==g.player or not working(a,t.rule) or not g.shifts.strength(g,a,t.counter):continue
 		if not g.available_for_activity(a):continue
 		if a.mind and (a.mind.meal or a.mind.drink or a.mind.visit or a.before_swim):continue
 		staff.append(a)

@@ -463,7 +463,7 @@ func plan_fun(p):
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
 				if g.orders.provider(p,rule) or rule.need!="thirst" or g.orders.busy(o):continue
-				if g.orders.mode(o)=="staffed" and not g.people.any(func(a):return g.orders.working(a,rule)):continue
+				if g.orders.mode(o)=="staffed" and not g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0):continue
 			at=o.at
 		if not o and not g.available_ground(at):continue
 		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)
@@ -520,7 +520,7 @@ func candidates(p,need):
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
 		if g.orders.rules.has(o.f.model) and g.orders.mode(o)!="self":
 			var rule=g.orders.rules[o.f.model]
-			if g.people.any(func(a):return g.orders.working(a,rule)):cost=maxf(0.,cost-4.)
+			if g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0):cost=maxf(0.,cost-4.)
 			elif g.orders.mode(o)=="staffed":cost+=18.
 		if occupied:cost+=5.
 		targets.append({"o":o,"distance":cost,"steps":steps})
@@ -574,7 +574,10 @@ func decide(p):
 	if p.swim.immersed(p) or p.swim.offshore(p):
 		p.swim.leave(p)
 		return
-	if paths.automatic and paths.pick(self,p):return
+	if m.has("shift") and not m.drink and not m.meal and not m.needs:
+		g.shifts.work(g,p)
+		return
+	if not m.has("shift") and paths.automatic and paths.pick(self,p):return
 	if m.drink:
 		var glass=m.drink
 		for prop in p.bag:
@@ -595,7 +598,7 @@ func decide(p):
 		change_back(p)
 		m.plan.clear()
 		return
-	for i in range(3-m.plan.size()):
+	for i in range(0 if m.has("shift") else 3-m.plan.size()):
 		var step=plan_fun(p)
 		if step:m.plan.append(step)
 	var reason=""
@@ -622,6 +625,9 @@ func decide(p):
 		m.why=need.capitalize()+" · "+targets[0].o.f.name
 		if service(p,need,targets):return
 		reason="Retrying "+need+" after a blocked route"
+	if m.has("shift"):
+		g.shifts.work(g,p)
+		return
 	m.why=reason if reason else "Free time · "+m.spec.leisure
 	if not m.plan:
 		change_back(p)

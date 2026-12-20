@@ -295,6 +295,9 @@ func tick(dt):
 						if game.world.objects.has(e.id):game.world.change(game.world.objects[e.id],e.value)
 			pending.clear()
 			for id in beat.get("consumes",[]):leader.take(id)
+			if ticket and sequence and not leaving:
+				begin("nodes",beat.to)
+				return
 			if ticket or purchase:
 				if not leaving:game.orders.complete(self)
 				finish()
