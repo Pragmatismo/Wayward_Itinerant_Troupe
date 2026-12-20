@@ -1,5 +1,5 @@
 extends SceneTree
-const Access=preload("res://personal_wardrobe.gd")
+const Access=preload("res://wardrobe_rules.gd")
 const Regions=preload("res://tattoo_regions.gd")
 const A=preload("res://appearance.gd")
 var resumed=false

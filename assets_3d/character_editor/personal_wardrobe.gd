@@ -1,13 +1,9 @@
 extends HBoxContainer
+const Rules=preload("res://wardrobe_rules.gd")
+const SLOTS=Rules.SLOTS
 const J=preload("res://jewellery.gd")
 const G=preload("res://garment.gd")
 const Outer=preload("res://outerwear_mesh.gd")
-const SLOTS={
-	"tops":["Top",0,1],"full":["One-piece",0,2],"bottoms":["Bottoms",0,3],"feet":["Socks",0,5],
-	"ears":["Earrings",1,0],"high":["High neck",3,0],"face":["Face",1,1],"low":["Low neck",3,1],
-	"wrist_R":["Wrist",1,2],"wrist_L":["Wrist",3,2],"ring_R":["Ring",1,3],"ring_L":["Ring",3,3],
-	"ankle_R":["Ankle",1,5],"ankle_L":["Ankle",3,5],
-	"head":["Head",4,0],"body":["Body",4,1],"legs":["Legs",4,3],"boots":["Feet",4,5]}
 const COLOURS=["305a50","61512e","","61512e","513c61"]
 var editor
 var slots={}
@@ -19,8 +15,6 @@ var caption:Label
 var percentages:Button
 var slot_row:HBoxContainer
 var probability_title:Label
-const CHANCES={"body":35,"head":30,"legs":50,"full":35,"boots":75,"feet":70}
-
 var data={}
 var rules={}
 var worn={}
@@ -30,72 +24,7 @@ var fabric=G.new()
 var jewels=J.new()
 
 static func catalogue(w):
-	var all={}
-	for key in SLOTS:all[key]=[]
-	var g=w.clothing.garments
-	for item in g.items.values():
-		all[item.slot].append([item.family,g.families[item.family].name,item.id,item.name,item.get("metal",item.get("design",["","eeeeee"])[1])])
-	for item in w.attached.catalogue:
-		for i in item.variants.size():
-			var v=item.variants[i]
-			all["boots" if item.slot=="feet" else item.slot].append([item.id,item.name,item.id+"/"+str(i),v[0],v[1]])
-	for key in J.SLOTS:
-		for item in w.catalogue.values():
-			if key.get_slice("_",0)!=item.slot:continue
-			var group="Watches" if item.get("shape",item.id).ends_with("_watch") else ("Bracelets" if item.slot=="wrist" else J.SLOTS[key])
-			all[key].append([group,group,item.id,item.name,item.metal])
-	return all
-
-static func allows(access,key,item):
-	var rule=access.get(key,{})
-	return rule.get("items",{}).get(item[2],rule.get("groups",{}).get(item[0],false))
-
-static func weighted(weights):
-	var total=0.
-	for weight in weights.values():total+=weight
-	if total<=0:return ""
-	var ticket=minf(randf(),.99999999)*total
-	for key in weights:
-		ticket-=weights[key]
-		if ticket<0:return key
-	return weights.keys().back()
-
-static func probability_value(rule,area,field,key,model):
-	var frame=rule.get("overrides",{}).get(model,{})
-	if field=="chance":return frame.get(field,rule.get(field,CHANCES.get(area,100)))
-	return frame.get(field,{}).get(key,rule.get(field,{}).get(key,100))
-
-static func choose(all,access,model=""):
-	var result={}
-	for key in all:
-		var rule=access.get(key,{})
-		var chance=probability_value(rule,key,"chance","",model)
-		if chance<=0 or (chance<100 and randf()*100.>=chance):continue
-		var groups={}
-		var weights={}
-		for item in all[key]:
-			if not allows(access,key,item):continue
-			var weight=probability_value(rule,key,"item_weights",item[2],model)
-			var category=probability_value(rule,key,"group_weights",item[0],model)
-			if weight<=0 or category<=0:continue
-			if not groups.has(item[0]):groups[item[0]]={}
-			groups[item[0]][item[2]]=weight
-			weights[item[0]]=category
-		if weights:result[key]=weighted(groups[weighted(weights)])
-	# A one-piece occupies both base slots.
-	if result.has("full"):
-		result.erase("tops")
-		result.erase("bottoms")
-	return result
-
-static func recipe(selection):
-	var outfit={"base":{},"outer":{},"extras":{}}
-	for k in selection:
-		var id=selection[k]
-		if k in G.SLOTS:outfit.base[k]=id
-		elif k in J.SLOTS:outfit.extras[k]=id
-		else:outfit.outer["feet" if k=="boots" else k]=[id.get_slice("/",0),int(id.get_slice("/",1))]
-	return outfit
+	return Rules.catalogue(w.clothing.garments,w.attached.catalogue,w.catalogue)
 
 func build(owner_ui):
 	editor=owner_ui
@@ -173,8 +102,8 @@ func probability(parent,field,key=""):
 	var mode=editor.scope
 	var sync=func():
 		var rule=rules.get(target,{})
-		slider.configure(probability_value(rule,target,field,key,"mara"),
-			probability_value(rule,target,field,key,"leo"),mode,value)
+		slider.configure(Rules.probability_value(rule,target,field,key,"mara"),
+			Rules.probability_value(rule,target,field,key,"leo"),mode,value)
 	sync.call()
 	slider.value_changed.connect(func(v):
 		if not rules.has(target):rules[target]={"groups":{},"items":{}}
@@ -210,7 +139,7 @@ func refresh():
 		var count=0
 		var names=[]
 		for item in data[key]:
-			if allows(rules,key,item):
+			if Rules.allows(rules,key,item):
 				count+=1
 				names.append(item[3])
 		b.text=str(count) if count else SLOTS[key][0]
@@ -231,7 +160,7 @@ func refresh():
 		var shown=[]
 		var count=0
 		for item in groups[key]:
-			var yes=allows(rules,area,item)
+			var yes=Rules.allows(rules,area,item)
 			if yes:count+=1
 			if filter.selected==0 or (filter.selected==1)==yes:shown.append(item)
 		if not shown:continue
@@ -259,7 +188,7 @@ func refresh():
 			box.clip_text=true
 			box.tooltip_text=item[3]
 			box.add_theme_constant_override("h_separation",12)
-			box.button_pressed=allows(rules,area,item)
+			box.button_pressed=Rules.allows(rules,area,item)
 			box.toggled.connect(change.bind(key,item[2]))
 			row.add_child(box)
 			if box.button_pressed:probability(row,"item_weights",item[2])
@@ -298,8 +227,8 @@ func try_on(requested="",id=""):
 			worn.erase("tops")
 			worn.erase("bottoms")
 		elif requested in ["tops","bottoms"]:worn.erase("full")
-	else:worn=choose(data,rules,editor.d.model)
-	var look=recipe(worn)
+	else:worn=Rules.choose(data,rules,editor.d.model)
+	var look=Rules.recipe(worn)
 	fabric.items=w.clothing.garments.items
 	fabric.worn=look.base
 	fabric.fit(stage)

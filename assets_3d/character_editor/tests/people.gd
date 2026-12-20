@@ -12,6 +12,13 @@ func run():
 	assert(w.kind=="Unique" and w.current_path)
 	w.new_person("Group")
 	w.title.text="Athletes"
+	w.tabs.current_tab=5
+	assert(w.tabs.get_tab_title(5)=="Personality")
+	var t=w.traits
+	t.fields.energy.adjust(0,70)
+	t.fields.patience.toggle.button_pressed=false
+	t.fields.patience.bar.value=14
+	for key in t.colours:t.colours[key][2].value=100 if key=="Red" else 0
 	var field=w.inputs.muscle[1]
 	field.numbers[0].editable=true
 	field.numbers[0].text="1.25"
@@ -28,7 +35,7 @@ func run():
 	a.select_area("tops")
 	a.change(true,"tee","")
 	a.change(false,"tee","tee_plain")
-	assert(a.allows(a.rules,"tops",["tee","","future"]) and not a.allows(a.rules,"tops",["tee","","tee_plain"]))
+	assert(a.Rules.allows(a.rules,"tops",["tee","","future"]) and not a.Rules.allows(a.rules,"tops",["tee","","tee_plain"]))
 	a.filter.select(1)
 	a.refresh()
 	assert(a.list.get_child_count()==4)
@@ -49,6 +56,13 @@ func run():
 	ui.library=old
 	w.load_template(saved[0])
 	assert(w.kind=="Group" and w.ranges.muscle[0]==1.25 and not w.ranges.has("height"))
+	w.generate()
+	assert(w.d.personality.energy>=70 and w.d.personality.patience==14)
+	assert(w.d.body_hair in t.T.HAIR.Red)
+	w.set_unique(w.d)
+	assert(not t.fields.energy.toggle.visible)
+	t.preview("Match head")
+	assert(w.d.body_hair=="")
 	w.new_person("Job")
 	assert(not a.rules and w.kind=="Job")
 	w.open_picker()

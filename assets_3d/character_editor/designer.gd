@@ -12,6 +12,7 @@ var random_switches={}
 var hair_panel=preload("res://hair_panel.gd").new()
 var frames={}
 var scope=""
+var traits=preload("res://personality_panel.gd").new()
 var selector=Button.new()
 var model_choice="mara"
 var manual_ink=VBoxContainer.new()
@@ -356,6 +357,7 @@ func build(studio):
 	clothes.add_child(access)
 	access.size_flags_vertical=SIZE_EXPAND_FILL
 	access.build(self)
+	traits.build(self,skin)
 	tabs.tab_changed.connect(func(i):
 		cancel_move()
 		access.clear()
@@ -519,6 +521,7 @@ func sync_controls():
 		style.bg_color=tint if state=="normal" else tint.lightened(.18)
 		selector.add_theme_stylebox_override(state,style)
 	family.disabled=scope!=""
+	traits.refresh()
 	hair_panel.refresh()
 
 func select_scope(mode):
@@ -540,6 +543,7 @@ func select_scope(mode):
 	refresh_model()
 
 func set_unique(data,path=""):
+	traits.limits={}
 	scope=""
 	frames={}
 	kind="Unique"
@@ -554,6 +558,7 @@ func load_template(entry):
 	kind=spec.kind
 	scope=""
 	frames=People.profiles(spec)
+	traits.limits=traits.T.ranges(spec)
 	model_choice=spec.body.model
 	shuffle=["model"] if "model" in spec.get("shuffle",[]) else []
 	random_ink.load_rules(spec.get("tattoo_rules",{}))
@@ -572,7 +577,7 @@ func generate():
 	var view=[preview.yaw,preview.pitch,preview.distance,preview.target]
 	var base=d.duplicate(true)
 	base.model=model_choice
-	load_design(People.sample({"body":base,"ranges":ranges,"shuffle":shuffle,"frames":frames},ui.library,random_ink.zones,scope))
+	load_design(People.sample({"body":base,"ranges":ranges,"shuffle":shuffle,"trait_ranges":traits.limits,"frames":frames},ui.library,random_ink.zones,scope))
 	preview.yaw=view[0]
 	preview.pitch=view[1]
 	preview.distance=view[2]
@@ -730,7 +735,7 @@ func save(as_copy=true):
 		copy.tattoos=[]
 		copy.model=model_choice
 		for key in frames[model_choice].values:copy[key]=frames[model_choice].values[key]
-		copy={"version":1,"kind":kind,"body":copy,"ranges":frames[model_choice].ranges,"shuffle":shuffle,"frames":frames,"tattoo_rules":random_ink.zones.export_settings()}
+		copy={"version":1,"kind":kind,"body":copy,"ranges":frames[model_choice].ranges,"shuffle":shuffle,"trait_ranges":traits.limits,"frames":frames,"tattoo_rules":random_ink.zones.export_settings()}
 	if not ui.write_data(path,JSON.stringify(copy,"  ")+"\n"):
 		status.text="Cannot write to "+folder
 		return false
@@ -772,6 +777,7 @@ func _process(dt):
 		if tabs.current_tab==4:access.jewels.follow()
 
 func update_tints():
+	traits.refresh_colours()
 	for mesh in preview.detail_meshes.values():
 		for i in mesh.get_surface_count():A.tint(mesh.surface_get_material(i),d)
 	refresh_ink()

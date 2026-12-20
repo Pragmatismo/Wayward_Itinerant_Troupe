@@ -30,10 +30,10 @@ Run `godot --headless --fixed-fps 60 -- --check --service` for both roles, fallb
 
 ## Try a mixed crowd
 
-1. Open **F2 → Roles & needs**. Choose **Guest**, leave **Use role wardrobe** selected and press **+5**. Try **staff/cleaner** or **guest/greaser** next. Batch arrivals are spread over frames.
-2. Add **Brian** and **Jo** for fixed staff drawn from the saved character collection. Click a role NPC or choose one in the inspector. **Find** moves the free camera there. **Stay** pauses autonomous decisions and **Resume** restores them. You can also assign a role to an unassigned character in the same panel.
+1. Open **F2 → Spawn & inspect**. Select a Studio group, choose a role and press **+1**, **+5** or **+10**. Use **Place** to click a starting location. Auto uses the personal wardrobe for guests and a role outfit for staff. Characters without wardrobe data fall back to role clothing.
+2. Choose a Unique entry to add one saved person. If they are already present, select them in the inspector and use **Assign selected role and outfit**. Reassignment keeps the body, temperament, needs and history. Returning to a guest role restores their personal outfit.
 3. Press **Hunger**, **Thirst** or **Toilet** to trigger a need. Watch the activity, reason, mood, recent history and tentative plans. A guest finishes the current action first. To test breakfast or dinner with a crowd, advance the clock through 08:00–11:00 or 18:00–20:00.
-4. In Character Studio, save a combination under **Wardrobe → Outfits**. Back in Roles & needs press **Reload outfits**, then choose it for the next batch. This also rereads local suitability changes. Named characters have their own wardrobe choices.
+4. After saving changes in Character Studio, click **Reload library** for future arrivals. Personal clothing uses the same slot, category and item weights as Studio. Swimming uses suitable personal pieces when available, otherwise a general swimsuit. Shower and massage interactions temporarily remove clothes.
 
 People added through the original **People → +5 roaming** control still provide the unrestricted stress test. Role actors explore independently. Giving one a manual movement order pauses their plans until you resume them. Needs, reservations and plans live in memory for this run. Only the active floor simulates movement.
 
@@ -41,7 +41,7 @@ People added through the original **People → +5 roaming** control still provid
 
 Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its parent's properties and replaces only the keys it declares. A named person can override these again and reference a saved body by name. Each gets their role, extra groups and a personal ID such as **@brian**. The two examples share **room_12**. Dialogue strings are placeholders for future conversations.
 
-Name places and paint independent overlays in the [map editor](../../assets_3d/map_editor/README.md). In **Roles & needs**, select an overlay to inspect it on the ground, or inspect a person to see their location and local strengths. The smallest named region wins. Existing maps start with blank overlays.
+Name places and paint independent overlays in the [map editor](../../assets_3d/map_editor/README.md). In **Spawn & inspect**, select an overlay to inspect it on the ground, or inspect a person to see their location and local strengths. The smallest named region wins. Existing maps start with blank overlays.
 
 The **Rule following** slider runs from 0 to 100. Set `rules` in a role or named person's profile for a fixed starting value. Otherwise it rolls between 40 and 100. Staff paint discourages autonomous guests from stopping or taking shortcuts, while leaving a route available. Staff keep their workplace anchors. Manual movement remains unrestricted.
 
@@ -53,7 +53,7 @@ The schedule uses minutes after midnight. Each person rolls their own time in ea
 
 ### Leisure and weather
 
-Try **F2 → Roles & needs** and add guests around midday. Change the weather while watching their plans. A weather change clears future choices and leaves current reservations alone. Clear weather from 07:00 to 18:00 favours outdoor leisure. Each rain level discourages exposed destinations. The planner uses ceiling coverage when available. On maps without any ceilings it estimates exposure from outdoor floor finishes, pool decks and garden furniture. Stair meshes stay available for manual movement but are excluded from flat walking routes.
+Try **F2 → Spawn & inspect** and add guests around midday. Change the weather while watching their plans. A weather change clears future choices and leaves current reservations alone. Clear weather from 07:00 to 18:00 favours outdoor leisure. Each rain level discourages exposed destinations. The planner uses ceiling coverage when available. On maps without any ceilings it estimates exposure from outdoor floor finishes, pool decks and garden furniture. Stair meshes stay available for manual movement but are excluded from flat walking routes.
 
 Edit the lists of animation IDs in `behaviour.json` to tune the game. `fun` boosts leisure choices. `swim_preferred` starts a swimwear outing on arrival, while `swim_friendly` lets guests keep the same suit between activities. A swim can lead to a lounger or another pool. Needs still take priority when overdue. `undress` removes the customer's entire outfit on arrival and restores it on exit or interruption. The therapist stays dressed.
 

@@ -1,6 +1,22 @@
 extends RefCounted
 ## Sunward supplies the role tree, schedules and activity effects. The sandbox
 ## keeps one short queue per actor. Only the current step reserves a fixture.
+const People=preload("res://people_library.gd")
+var sources={}
+
+func reload_sources():
+	sources.clear()
+	for entry in People.templates(g.base):
+		var spec=entry[1]
+		if spec.kind!="Group":continue
+		spec.frames=People.profiles(spec)
+		if spec.has("tattoo_rules"):
+			spec.regions=People.Regions.new()
+			spec.regions.configure(spec.tattoo_rules)
+		sources["Group · "+spec.body.name]=spec
+	for body in People.A.collection(g.base):
+		sources["Unique · "+body.name]={"kind":"Unique","body":body}
+
 const Appearance=preload("res://appearance.gd")
 const Districts=preload("res://runtime/districts.gd")
 const NEEDS=["hunger","thirst","toilet"]
@@ -62,6 +78,9 @@ func influence(p,at,reason="fun",o={}):
 	penalty+=12.*keep
 	var beauty=[0.,1.,2.,4.][v.y]
 	var fun_value=[0.,1.,3.,5.][v.z]
+	var traits=m.get("traits",{})
+	beauty*=traits.get("pleasant",50)*.04-1.
+	fun_value*=traits.get("fun",50)*.04-1.
 	var social=v.w*1.65*crowd(p,at) if v.w else 0.
 	match reason:
 		"need":return -penalty
@@ -112,9 +131,14 @@ func pool_choice(p,continuing=false,last_pool=null):
 	if best.get("open_air",true):chance*=pow(.55,g.weather)
 	return best if randf()<chance else {}
 
+func swimwear(p):
+	var suit=g.outfits.personal(p.identity.appearance,true) if p.identity.get("personal",false) else {}
+	if not suit:suit=g.outfits.suitable("swimming")
+	return suit
+
 func change_for_pool(p):
 	if p.before_swim or not p.outfit:return
-	var suit=g.outfits.suitable("swimming")
+	var suit=swimwear(p)
 	if not suit:return
 	p.before_swim=p.outfit
 	g.outfits.dress(p,suit)
@@ -135,6 +159,7 @@ func setup(game):
 	if not g.config.has("behaviour"):return
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.behaviour))
 	g.outfits.reload_looks(g.base)
+	reload_sources()
 	for id in data.get("fun",[]):fun[id]=true
 	for id in data.get("swim_friendly",[]):compatible[id]=true
 	for id in data.get("swim_preferred",[]):preferred[id]=true
@@ -196,10 +221,21 @@ func floor_changed():
 			p.mind.avoid.clear()
 			if p.floor_id==g.map_id:p.mind.zone=zone(p.mind.spec)
 
-func enqueue(role,count,id="",outfit=""):
-	for i in count:queue.append([role,id,outfit])
+func enqueue(role,count,id="",outfit="",source=""):
+	for i in count:queue.append([role,id,outfit,source])
 
-func spawn(role,id="",outfit=""):
+func spawn(role,id="",outfit="",source="",requested=null):
+	var design=sources.get(source,{})
+	if source and not design:
+		g.note("Person or group no longer available")
+		return null
+	var unique=design.get("kind")=="Unique"
+	if unique:
+		for existing in g.people:
+			if existing.identity.get("source")==source or existing.identity.get("appearance",{}).get("name")==design.body.name:
+				if existing.visible:g.chosen=existing
+				g.note(design.body.name+" already exists")
+				return null
 	if id:
 		for p in g.people:
 			if p.mind.get("id","")==id:
@@ -208,9 +244,13 @@ func spawn(role,id="",outfit=""):
 				return null
 	var spec=profile(role,id)
 	var district=zone(spec)
-	var rules=clampf(spec.get("rules",randf_range(40.,100.)),0.,100.)
-	var at=null
-	for i in 80:
+	var body
+	if unique:body=design.body.duplicate(true)
+	elif design:body=People.sample(design,g.base,design.get("regions"))
+	var traits=body.get("personality",{}) if body else {}
+	var rules=clampf(traits.get("rules",spec.get("rules",randf_range(40.,100.))),0.,100.)
+	var at=requested
+	for i in (80 if requested==null else 0):
 		var q=district.sample(tiles,i<60)
 		if not tiles and not district.anchors and g.world.world_box.has_area():
 			q=g.world.world_box.position+g.world.world_box.size*Vector2(randf(),randf())
@@ -225,22 +265,23 @@ func spawn(role,id="",outfit=""):
 	if at==null:
 		g.note("No accessible starting point for "+role)
 		return null
-	var body
 	if id:
 		for record in g.roster:
 			if record.name==spec.body:body=record.appearance
 		if not body:
 			g.note("Missing base character "+spec.body)
 			return null
-	else:body=Appearance.random_adult()
-	var name=spec.get("name",data.names.pick_random()+" "+data.surnames.pick_random())
+	elif not body:body=Appearance.random_adult()
+	var name=body.name if unique else spec.get("name",data.names.pick_random()+" "+data.surnames.pick_random())
 	if g.people.any(func(a):return a.identity.name==name):name+=" "+str(g.people.size()+1)
-	var p=g.spawn_actor({"role_spawn":true,"name":name,"model":body.model,"appearance":body,"style":spec.get("style","default")},at)
+	var p=g.spawn_actor({"role_spawn":true,"source":source,"name":name,"model":body.model,"appearance":body,"style":spec.get("style","default")},at)
 	if not p:return null
 	assign(p,role,outfit,id,rules)
 	return p
 
 func assign(p,role,outfit="",id="",rules=null):
+	var previous=p.mind
+	if previous:cancel(p)
 	var spec=profile(role,id)
 	var district=zone(spec)
 	p.styles=[spec.get("style","default")]
@@ -248,16 +289,32 @@ func assign(p,role,outfit="",id="",rules=null):
 	p.role=spec.label
 	p.label.text=p.identity.name+" · "+p.role
 	p.direct("Explore")
+	var body=p.identity.get("appearance",{})
+	var traits=body.get("personality",{})
+	if traits.has("rules"):rules=traits.rules
 	if rules==null:rules=clampf(spec.get("rules",p.mind.get("rules",randf_range(40.,100.))),0.,100.)
-	p.mind={"rules":rules,"id":id,"spec":spec,"zone":district,"energy":spec.get("energy",randf_range(.25,.9)),
+	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":traits.energy*.01 if traits.has("energy") else spec.get("energy",randf_range(.25,.9)),
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
 		"visit":{},"day":-1,"events":[],"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
-	if not outfit and spec.get("outfits",[]):outfit=spec.outfits.pick_random()
-	var look=g.outfits.named(outfit) if outfit else {}
-	if not look:
-		if outfit:g.note("Missing outfit "+outfit+" · using role clothing")
-		outfit=spec.clothes
-		look=g.outfits.suitable(outfit)
+	if previous:
+		for key in ["needs","day","events","history","drinks","enjoyment","energy","rules","id"]:
+			p.mind[key]=previous[key]
+	var use_own=body.has("wardrobe") and (outfit=="@personal" or (not outfit and not district.staff))
+	p.identity.personal=use_own
+	var look={}
+	if use_own:
+		if not p.identity.has("everyday"):p.identity.everyday=g.outfits.personal(body)
+		look=p.identity.everyday
+		outfit="Personal wardrobe"
+	else:
+		if outfit in ["@role","@personal"]:outfit=""
+		if not outfit and spec.get("outfits",[]):outfit=spec.outfits.pick_random()
+		look=g.outfits.named(outfit) if outfit else {}
+		if not look:
+			if outfit:g.note("Missing outfit "+outfit+" · using role clothing")
+			outfit=spec.clothes
+			look=g.outfits.suitable(outfit)
+	p.identity.role_look=look
 	p.mind.look=outfit
 	if look:g.outfits.dress(p,look)
 	elif p.outfit:g.outfits.undress(p)

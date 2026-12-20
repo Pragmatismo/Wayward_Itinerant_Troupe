@@ -124,6 +124,18 @@ func undress(p):
 	b.body_mesh.set_surface_override_material(0,null)
 
 func dress(p,recipe={}):
+	if not recipe and p.identity.get("role_look",{}):
+		var fresh=p.identity.role_look
+		if p.identity.personal:
+			fresh=personal(p.identity.appearance)
+			p.identity.everyday=fresh
+		if p.before_swim:
+			p.before_swim=fresh
+			return
+		if p.job and p.job.leader==p and p.job.saved_look:
+			p.job.saved_look=fresh
+			return
+		recipe=fresh
 	if p.mind and not recipe:
 		p.mind.look="Sandbox roll"
 	if not recipe:
@@ -190,6 +202,22 @@ func accessory(p,design,key,slot,item):
 	attach.visible=b.body_mesh.visible
 
 var book=preload("res://looks.gd").new()
+const Rules=preload("res://wardrobe_rules.gd")
+var catalogue={}
+
+func personal(body,swimming=false):
+	if not body.has("wardrobe"):return {}
+	var pool=catalogue
+	if swimming:
+		pool={}
+		for slot in ["tops","bottoms","full"]:
+			pool[slot]=[]
+			for item in catalogue[slot]:
+				if "swimming" in book.flags(item[2],item[0]):pool[slot].append(item)
+	var selected=Rules.choose(pool,body.wardrobe,body.model)
+	if swimming and not selected.has("full") and not selected.has("bottoms"):return {}
+	return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)
+
 var attached_ids={}
 var jewel_ids={}
 
@@ -199,6 +227,8 @@ func reload_looks(base):
 	book.read(base,folder)
 	for piece in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
 		jewel_ids[piece.id]=book.jewellery(piece,folder.path_join("jewellery"))
+
+	catalogue=Rules.catalogue(library,attached_ids.values(),jewel_ids)
 
 func named(title):
 	return book.resolve(title,library.items,attached_ids,jewel_ids)
