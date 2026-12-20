@@ -595,6 +595,54 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--guest-monitor" in OS.get_cmdline_user_args():
+		var monitor=g.ui.monitor
+		g.speed=0
+		var initial=monitor.latest.total
+		var guest=g.behaviour.spawn("guest")
+		g.behaviour.spawn("staff/cleaner")
+		guest.direct("Stay")
+		g.behaviour.flag(guest,"hunger")
+		g.behaviour.flag(guest,"thirst")
+		guest.mind.needs.hunger-=65
+		monitor.sample()
+		expect(monitor.latest.total==initial+1,"Exclude staff")
+		expect(monitor.latest.counts[0]==1 and monitor.latest.Hunger==1 and monitor.latest.Thirst==1,"Unique guests with multiple needs")
+		expect(monitor.latest.ages.Hunger>=60,"Age indicator")
+		expect(monitor.activity(guest)=="Idle","Idle")
+		guest.order={"phase":"Queued"}
+		expect(monitor.activity(guest)=="Waiting","Waiting")
+		guest.order={}
+		guest.velocity=Vector3.RIGHT
+		expect(monitor.activity(guest)=="Walking","Walking")
+		guest.velocity=Vector3.ZERO
+		guest.swim.phase="play"
+		expect(monitor.activity(guest)=="Exercise","Playing in water")
+		guest.swim.phase=""
+		for i in 10:
+			g.minutes+=1.1
+			monitor.sample()
+		expect(monitor.history.size()==11,"Minute samples")
+		for i in 3:
+			var event=InputEventMouseButton.new()
+			event.position=Vector2(80,52+36*i)
+			event.button_index=MOUSE_BUTTON_LEFT
+			event.pressed=true
+			event.double_click=true
+			monitor.expand(-1)
+			monitor._gui_input(event)
+			expect(monitor.expanded and monitor.tab==i,"Open requested graph")
+			await get_tree().process_frame
+		g.minutes-=9
+		monitor.sample()
+		expect(monitor.history.size()==1,"Rewind")
+		monitor.floor_id="previous"
+		g.minutes+=2
+		monitor.sample()
+		expect(monitor.history.size()==1,"Floor reset")
+		print("Monitor failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--chains" in OS.get_cmdline_user_args():
 		var b=g.behaviour
 		var p=b.spawn("guest")
