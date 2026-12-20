@@ -44,7 +44,7 @@ func activity(p):
 	if p.job:
 		if p.job.phase=="approach":return "Waiting"
 		var id=p.job.doc.asset
-		if p.job.key in ["eat","drink"] or id in CARE or game.behaviour.data.get("services",{}).has(id):return "Other"
+		if p.job.key in ["eat","dine","drink","sip"] or id in CARE or game.behaviour.data.get("services",{}).has(id):return "Other"
 		if id=="activity_social" or p.job.key in ["chat","talk"]:return "Socialising"
 		if id in SPORT:return "Exercise"
 		if id in REST:return "Relaxation"

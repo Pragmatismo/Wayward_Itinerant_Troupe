@@ -136,6 +136,11 @@ func begin(kind,id):
 				row[3]=p.z
 	for role in actors:
 		tracks[role]=Graph.clip(doc,phase,key,role,variant)
+		if doc.asset=="bar_table" and doc.actions.has("sip") and key in ["seated","read","chat"] and leader.held.get("asset")=="beer_pint":
+			var glass=doc.actions.sip.props.guest[0].duplicate(true)
+			glass.keys=[[0,"stage",-.16,.777,1.06,0,0,0,0,0]]
+			if not tracks[role].has("props"):tracks[role].props=[]
+			tracks[role].props.append(glass)
 		# The actor stands on the floor, but a glass or plate must still
 		# meet the fixture when mounted above or below its nominal height.
 		if doc.get("grounded",false):
@@ -343,6 +348,16 @@ func finish():
 	queue_free()
 
 func decide():
+	if doc.asset=="bar_table" and doc.actions.has("sip") and leader.mind and game.behaviour.data.has("table_visit") and (not scripted or sequence in [["drink","stand"],["dine","stand"]]):
+		if key=="seated":
+			table_decide()
+			return
+		if table_turns:
+			if next_order:
+				leader.mind.table_order=next_order
+				leader.mind.return_table=obj.f.id
+			finish()
+			return
 	if scripted:
 		pause=.4
 		if sequence.is_empty() or not choose(sequence.pop_front()):cancel()
@@ -383,3 +398,61 @@ func fit_pint():
 	glass.keys[0][8]=0
 	glass.keys[-1][8]=0
 	edge.props[doc.roles[0]]=[glass]
+
+# A table shares its furniture, but each seated guest owns their own session.
+var table_turns=0
+var next_order=""
+var waiting_round=0.
+var offered_round=false
+
+func companions():
+	return game.sessions.filter(func(s):return s!=self and s.obj.node==obj.node and s.automatic and s.leader!=game.player and s.leader.mind and s.exits and not s.leaving and s.doc.actions.has("sit") and s.key!="stand")
+
+func table_decide():
+	var m=leader.mind
+	var settings=game.behaviour.data.table_visit
+	var others=companions()
+	pause=randf_range(.65,1.7)
+	if table_turns==0:
+		m.erase("return_table")
+		var count=m.get("round",0)
+		m.erase("round")
+		for mate in others:
+			if count<=0:break
+			if mate.waiting_round<=0 or mate.leader.mind.drink:continue
+			mate.waiting_round=0.
+			mate.leader.receive("beer_pint")
+			mate.leader.mind.drink="beer_pint"
+			mate.fit_pint()
+			mate.table_turns=1
+			game.behaviour.log_event(mate.leader,"Received a round from "+leader.identity.name)
+			count-=1
+	table_turns+=1
+	if m.meal=="plated_meal" and choose("dine"):return
+	if m.drink=="beer_pint":
+		if table_turns==1 and choose("sip"):return
+		if table_turns>=4 and choose("drink"):return
+	var waiting_for_friend=waiting_round>game.behaviour.elapsed
+	if table_turns<=settings.turns or waiting_for_friend:
+		if others and (table_turns==2 or randf()<.45):
+			var mate=others.pick_random()
+			if mate.phase=="nodes" and mate.key=="seated":mate.choose("chat")
+			game.behaviour.log_event(leader,"Talking with "+mate.leader.identity.name)
+			if choose("chat"):return
+		if table_turns==2 and not others:
+			pause=randf_range(2.,5.)
+			return
+		if choose("read"):return
+	if not m.has("flow") and not m.meal and not m.drink and not m.zone.staff:
+		if m.needs.has("hunger"):next_order="hunger"
+		elif m.needs.has("thirst") or randf()<settings.another:next_order="thirst"
+		if next_order=="thirst" and others and not offered_round and randf()<settings.round:
+			var count=0
+			for mate in others:
+				if mate.leader.mind.drink or mate.leader.mind.meal or mate.waiting_round>game.behaviour.elapsed:continue
+				mate.waiting_round=game.behaviour.elapsed+settings.wait
+				count+=1
+			if count:
+				m.round=count
+				game.behaviour.log_event(leader,"Getting a round for %d"%[count+1])
+	if not choose("stand"):cancel()

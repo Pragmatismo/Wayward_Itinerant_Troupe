@@ -188,6 +188,9 @@ func reset_npcs(only=null):
 		var m=p.mind
 		if m:
 			m.visit={}
+			m.erase("return_table")
+			m.erase("round")
+			m.erase("table_order")
 			m.plan.clear()
 			m.avoid.clear()
 			for key in ["flow","next_chain","last_item","last_pool","just_swam","tried_seat"]:m.erase(key)
@@ -567,6 +570,8 @@ func close_by():
 				if orders.provider(player,orders.rules[o.f.model]):
 					out.append(["Prepare directly · "+o.f.name,"prepare",o])
 				var verb="Order " if orders.wants_staff(player,o) else "Collect "
+				if orders.menu(o,"hunger").get("chain"):
+					out.append(["Order hot meal · "+o.f.name,"meal",o])
 				out.append([verb+orders.rules[o.f.model].item+" · "+o.f.name,"object",o])
 			else:out.append([o.f.name,"object",o])
 	for o in world.objects.values():

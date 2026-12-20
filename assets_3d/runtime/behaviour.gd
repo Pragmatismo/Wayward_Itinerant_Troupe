@@ -213,12 +213,15 @@ func floor_changed():
 		var model=o.f.get("model","")
 		if data.services.has(model) and not outside.has(o.f.id):outside[o.f.id]=exposed(o.at,model)
 		for need in data.services.get(model,{}):services[need].append(o)
-		if model=="restaurant_chair":services.eat.append(o)
+		if model in ["restaurant_chair","bar_table"]:services.eat.append(o)
 	for p in g.people:
 		if not p.mind:change_back(p)
 		else:
 			cancel(p)
 			p.mind.erase("flow")
+			p.mind.erase("table_order")
+			p.mind.erase("round")
+			p.mind.erase("return_table")
 			p.mind.erase("last_pool")
 			p.mind.erase("just_swam")
 			p.mind.plan.clear()
@@ -391,6 +394,7 @@ func finish_meal(p):
 		p.mind.meal=""
 		return
 	p.mind.meal=""
+	p.mind.erase("bar_meal")
 	clear(p,"hunger")
 
 func drank(p):
@@ -419,7 +423,8 @@ func completed(p,s,key):
 	log_event(p,s.beat.get("label",key.capitalize()))
 	m.enjoyment=mini(10,m.enjoyment+1)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
-	if key=="eat" and model=="restaurant_chair":
+	if key=="dine" or (key=="eat" and model=="restaurant_chair"):
+		m.erase("bar_meal")
 		m.meal=""
 		clear(p,"hunger")
 	var source=data.services.get(model,{})
@@ -498,6 +503,10 @@ func plan_fun(p):
 
 func sequence_for(p,o,need):
 	if need=="eat":return ["sit","eat","stand"]
+	if g.orders.rules.has(o.f.model):
+		var rule=g.orders.menu(o,need)
+		if not rule:return []
+		if rule.has("chain"):return ["deliver"]
 	if need=="toilet":return []
 	var doc=g.graph_for(p,o)
 	if not doc:return []
@@ -513,9 +522,10 @@ func candidates(p,need):
 	var m=p.mind
 	var targets=[]
 	for o in services[need]:
+		if need=="eat" and o.f.model=="bar_table" and not m.get("bar_meal"):continue
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
 		var occupied=g.orders.busy(o)
-		if occupied and need not in ["hunger","thirst"]:continue
+		if occupied and o.f.model!="bar_table" and need not in ["hunger","thirst"]:continue
 		if g.orders.mode(o)=="staffed" and g.orders.provider(p,g.orders.rules[o.f.model]):continue
 		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
@@ -532,8 +542,14 @@ func candidates(p,need):
 			elif g.orders.mode(o)=="staffed":cost+=18.
 		if occupied:cost+=5.
 		targets.append({"o":o,"distance":cost,"steps":steps})
-	targets.sort_custom(func(a,b):return a.distance<b.distance)
+	if need=="eat" and m.get("bar_meal"):
+		targets.sort_custom(func(a,b):return table_cost(p,a)<table_cost(p,b))
+	else:targets.sort_custom(func(a,b):return a.distance<b.distance)
 	return targets
+
+func table_cost(p,item):
+	if item.o.f.id==p.mind.get("return_table"):return -1.
+	return item.distance+(0. if item.o.f.model=="bar_table" else 1000.)
 
 func service(p,need,targets):
 	var m=p.mind
@@ -541,7 +557,7 @@ func service(p,need,targets):
 	for item in targets.slice(0,4):
 		var o=item.o
 		if g.orders.rules.has(o.f.model):
-			if g.orders.request(p,o):return true
+			if g.orders.request(p,o,need):return true
 		elif need in ["hunger","thirst"]:
 			if g.orders.approach(p,o,need):return true
 		elif g.interact(p,o,"",true):
@@ -549,7 +565,9 @@ func service(p,need,targets):
 			m.why=need.capitalize()+" · "+o.f.name
 			job.scripted=true
 			job.sequence=item.steps
-			if need=="eat" and m.meal!="snack":
+			if need=="eat" and o.f.model=="bar_table":
+				job.sequence=["sit","dine","stand"]
+			elif need=="eat" and m.meal!="snack":
 				# Reuse the seated bite, consuming the actual meal on success.
 				job.doc=job.doc.duplicate(true)
 				job.doc.actions.eat.requires=[m.meal]
@@ -585,6 +603,13 @@ func decide(p):
 	if m.has("shift") and not m.drink and not m.meal and not m.needs:
 		g.shifts.work(g,p)
 		return
+	if m.has("table_order"):
+		var need=m.table_order
+		m.erase("table_order")
+		var counters=candidates(p,need).filter(func(item):return item.o.f.model=="bar_counter")
+		if service(p,need,counters):return
+		m.erase("return_table")
+		m.erase("round")
 	if not m.has("shift") and paths.automatic and paths.pick(self,p):return
 	if m.drink:
 		var glass=m.drink
@@ -684,8 +709,11 @@ func sit_for_drink(p):
 	var options=[]
 	for o in g.active_objects:
 		if o.f.model not in ["bar_chair","bar_stool","bar_table"]:continue
-		if p.here.distance_to(o.at)<9.:
+		if p.here.distance_to(o.at)<9. or o.f.id==p.mind.get("return_table"):
 			options.append([p.here.distance_to(o.at)-influence(p,o.at,"seat",o)+randf()*5.,o])
+	for option in options:
+		if option[1].f.model=="bar_table":option[0]-=30.
+		if option[1].f.id==p.mind.get("return_table"):option[0]-=100.
 	options.sort_custom(func(a,b):return a[0]<b[0])
 	for entry in options.slice(0,5):
 		var seat=entry[1]

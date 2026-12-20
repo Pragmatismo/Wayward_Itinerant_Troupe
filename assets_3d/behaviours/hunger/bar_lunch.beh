@@ -1,0 +1,32 @@
+{
+  "id": "bar_lunch",
+  "name": "Lunch at the bar",
+  "need": "hunger",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Service",
+      "title": "Order hot food",
+      "arg": "hunger",
+      "models": "bar_counter",
+      "x": 40,
+      "y": 50,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Service",
+      "title": "Eat at a bar table",
+      "arg": "eat",
+      "models": "bar_table",
+      "x": 360,
+      "y": 50,
+      "yes": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 50
+    }
+  }
+}
