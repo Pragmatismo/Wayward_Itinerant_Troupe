@@ -42,7 +42,9 @@ func flags(id,family):
 	return TAGS.filter(func(k):return family in DEFAULTS[k] or id in DEFAULTS[k])
 
 func resolve(title,items,attached,jewels):
-	var recipe=presets.get(title,{})
+	return resolve_recipe(presets.get(title,{}),items,attached,jewels)
+
+func resolve_recipe(recipe,items,attached,jewels):
 	var result={"base":{},"outer":{},"extras":{}}
 	for slot in recipe.get("base",{}):
 		var id=recipe.base[slot]

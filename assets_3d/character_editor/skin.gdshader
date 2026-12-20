@@ -2,6 +2,7 @@ shader_type spatial;
 // UV2 and the spare UV channel contain the undeformed adult template in metres.
 uniform vec4 skin : source_color;
 uniform vec4 hair : source_color;
+uniform vec4 body_hair : source_color;
 uniform vec4 base : source_color;
 uniform sampler2D portrait : source_color;
 uniform bool face;
@@ -155,7 +156,7 @@ void fragment(){
 		// Skin effects (including tan) belong below this final hair pass.
 		if(!face && (arm_hair+leg_hair+chest_hair+belly_hair+pubic_hair)>0.0){
 			float coverage=hair_coverage(p,COLOR.g);
-			c=mix(c,hair.rgb*.7,coverage);
+			c=mix(c,body_hair.rgb*.7,coverage);
 		}
 	}
 	if(show_regions && !face && !locks){

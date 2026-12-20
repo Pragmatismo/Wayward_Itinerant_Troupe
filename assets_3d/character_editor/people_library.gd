@@ -1,5 +1,6 @@
 extends RefCounted
 const A=preload("res://appearance.gd")
+const T=preload("res://temperament.gd")
 const Regions=preload("res://tattoo_regions.gd")
 const HAIR_PALETTES={
 	"Fixed":[],
@@ -25,6 +26,12 @@ static func templates(root):
 static func valid_template(spec,kind):
 	if not spec is Dictionary or spec.get("kind")!=kind or not A.valid(spec.get("body")):return false
 	if not spec.get("ranges") is Dictionary or not spec.get("shuffle",[]) is Array:return false
+	if not spec.get("trait_ranges",{}) is Dictionary:return false
+	for limits in spec.get("trait_ranges",{}).values():
+		if not limits is Array or limits.size()!=2:return false
+		for v in limits:
+			if typeof(v) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(v) or v<0 or v>100:return false
+		if limits[0]>limits[1]:return false
 	if spec.has("frames"):
 		if not spec.frames is Dictionary:return false
 		for model in FRAMES:
@@ -40,7 +47,8 @@ static func valid_template(spec,kind):
 			if not A.valid(check):return false
 			for key in ["skin","pattern"]:
 				if not frame.random.get(key) is bool:return false
-			for values in [frame.palette,frame.styles]:
+			if not frame.get("body_palette",{}) is Dictionary:return false
+			for values in [frame.palette,frame.styles,frame.get("body_palette",{})]:
 				for v in values.values():
 					if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(v) or v<0 or v>100:return false
 	return valid_ranges(spec.ranges)
@@ -64,6 +72,9 @@ static func profiles(spec):
 	if spec.has("frames"):
 		var saved=spec.frames.duplicate(true)
 		for frame in saved.values():
+			if not frame.has("body_palette"):frame.body_palette=T.WEIGHTS.duplicate()
+			for key in T.HAIR:
+				if not frame.body_palette.has(key):frame.body_palette[key]=0
 			for name in HAIR_PALETTES:
 				if name!="Fixed" and not frame.palette.has(name):frame.palette[name]=0
 			for name in A.Cuts.STYLES:
@@ -71,7 +82,7 @@ static func profiles(spec):
 		return saved
 	var flags=spec.get("shuffle",[])
 	var mode=spec.get("hair_mode","Natural" if "hair" in flags else "Fixed")
-	var frame={"values":{},"ranges":spec.ranges.duplicate(true),"palette":{},"styles":{},"random":{}}
+	var frame={"body_palette":T.WEIGHTS.duplicate(),"values":{},"ranges":spec.ranges.duplicate(true),"palette":{},"styles":{},"random":{}}
 	for key in KEYS+["hair","hairstyle","skin","pattern"]:frame.values[key]=spec.body[key]
 	for key in ["skin","pattern"]:frame.random[key]=key in flags
 	for key in HAIR_PALETTES:
@@ -92,7 +103,9 @@ static func sample(spec,root="",regions=null,forced=""):
 		if key not in KEYS:continue
 		var pair=frame.ranges[key]
 		d[key]=randf_range(pair[0],pair[1])
-	var picker=preload("res://personal_wardrobe.gd")
+	var picker=preload("res://wardrobe_rules.gd")
+	T.roll(d,T.ranges(spec))
+	d.body_hair=T.shade(picker.weighted(frame.get("body_palette",T.WEIGHTS)))
 	var palette=picker.weighted(frame.palette)
 	if palette:d.hair=HAIR_PALETTES[palette].pick_random()
 	var cut=picker.weighted(frame.styles)

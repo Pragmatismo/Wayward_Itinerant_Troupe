@@ -595,6 +595,29 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--studio-people" in OS.get_cmdline_user_args():
+		var b=g.behaviour
+		g.ui.show_page("people")
+		g.ui.refresh()
+		var guest=b.spawn("guest","","","Group · Guest")
+		if expect(guest and guest.identity.personal and guest.outfit,"Guest group wardrobe"):
+			var body=guest.identity.appearance.duplicate(true)
+			var look=guest.outfit
+			expect(guest.mind.traits.size()==10 and guest.mind.rules==body.personality.rules,"Personality")
+			b.assign(guest,"staff/bartender")
+			expect(guest.mind.look=="Bar service" and guest.identity.appearance==body,"Uniform keeps identity")
+			b.assign(guest,"guest")
+			expect(guest.outfit==look and guest.mind.traits==body.personality,"Restored guest")
+			b.change_for_pool(guest)
+			b.change_back(guest)
+			expect(guest.outfit==look,"Pool restores personal wardrobe")
+		var named=b.spawn("guest","","","Unique · Cora")
+		expect(named and named.identity.name=="Cora" and not b.spawn("guest","","","Unique · Cora"),"Unique once")
+		g.ui.show_page("roles")
+		g.ui.refresh()
+		print("Studio spawn failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--benchmark" in OS.get_cmdline_user_args():
 		await benchmark()
 		return

@@ -62,6 +62,12 @@ static func valid(d):
 	defaults(d)
 	if not d is Dictionary or d.get("version")!=1 or d.get("model") not in ["mara","leo"]:return false
 	if d.hairstyle not in Cuts.STYLES:return false
+	var shade=d.get("body_hair","")
+	if not shade is String or (shade and not shade.is_valid_html_color()):return false
+	var traits=d.get("personality",{})
+	if not traits is Dictionary:return false
+	for value in traits.values():
+		if typeof(value) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(value) or value<0 or value>100:return false
 	if not d.get("name") is String or d.name.strip_edges().is_empty() or d.name.length()>32:return false
 	for key in ["skin","hair"]:
 		if not d.get(key) is String or not d[key].is_valid_html_color():return false
@@ -147,6 +153,7 @@ static func ink(material,designs):
 static func tint(mat,d):
 	mat.set_shader_parameter("skin",Color(d.skin))
 	mat.set_shader_parameter("hair",Color(d.hair))
+	mat.set_shader_parameter("body_hair",Color(d.body_hair if d.get("body_hair","") else d.hair))
 	for key in DETAILS+["pattern"]:mat.set_shader_parameter(key,float(d[key]))
 	ink(mat,d.tattoos)
 

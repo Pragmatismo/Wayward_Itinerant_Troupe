@@ -326,7 +326,7 @@ func tools():
 	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
 	if g.orders.rules:button("Customer service",show_page.bind("service"))
-	if g.behaviour.data:button("Roles & needs",show_page.bind("roles"))
+	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
 	button("Outfits",show_page.bind("outfits"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
@@ -353,34 +353,21 @@ func flag(on,id):
 func set_rate(rate):
 	g.speed=rate
 
-var selected_base=0
-
 func people():
 	title.text="People"
 	if g.orders.rules:button("Customer service",show_page.bind("service"))
-	if g.behaviour.data:button("Roles & needs",show_page.bind("roles"))
+	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
 	label("%d on floor   ·   %d interactions"%[g.local_cast().size(),g.sessions.size()],MINT)
 	var controls=row()
 	button("Stop exploring" if g.crowd else "Explore all",g.set_crowd.bind(not g.crowd),controls)
 	button("+5 roaming",g.add_crowd.bind(5),controls)
 	button("NPC massage · "+("24 seconds" if g.massage_duration==24 else "30 minutes"),duration)
 
-	var bar=row()
-	for spec in g.config.cast:button("+ "+spec.name,spawn.bind(spec),bar)
-	bar=row()
-	for spec in g.config.cast:button("Place "+spec.name,place.bind(spec),bar)
-	button("Refresh base characters",g.reload_people)
-	if g.roster:
-		var selector=OptionButton.new()
-		selector.fit_to_longest_item=false
-		selector.clip_text=true
-		for person in g.roster:selector.add_item(person.name)
-		list.add_child(selector)
-		selector.select(mini(selected_base,g.roster.size()-1))
-		selector.item_selected.connect(func(i):selected_base=i)
-		bar=row()
-		button("Add selected",func():spawn(g.roster[selector.selected]),bar)
-		button("Place selected",func():place(g.roster[selector.selected]),bar)
+	if g.behaviour.data:spawn_controls()
+	else:
+		var bar=row()
+		for spec in g.config.cast:button("+ "+spec.name,spawn.bind(spec),bar)
+		for spec in g.config.cast:button("Place "+spec.name,place.bind(spec),bar)
 	for p in g.local_cast():
 		label(p.identity.name+"    /    "+("You" if p==g.player else p.orders),MINT)
 		var r=row()
@@ -564,6 +551,7 @@ func choose_mix(key):
 	g.outfits.preset(key)
 	for id in outfit_sliders:outfit_sliders[id].value=g.outfits.chances[id]
 
+var source_choice="Group · Guest"
 var role_choice="guest"
 var outfit_choice=""
 var inspecting
@@ -581,8 +569,42 @@ func picker(values,current,callback):
 	field.item_selected.connect(func(i):callback.call(values.keys()[i]))
 	list.add_child(field)
 
+func spawn_controls():
+	var b=g.behaviour
+	label("PERSON OR GROUP",MINT)
+	var sources={}
+	for key in b.sources:sources[key]=key
+	sources[""]="Random adult"
+	if not sources.has(source_choice):source_choice=sources.keys()[0]
+	picker(sources,source_choice,func(key):
+		source_choice=key
+		refresh())
+	label("ROLE",MINT)
+	var choices={}
+	for key in b.data.roles:choices[key]=key.capitalize().replace("/","  /  ")
+	picker(choices,role_choice,func(key):role_choice=key)
+	var looks={"":"Auto · personal or staff uniform","@personal":"Personal wardrobe","@role":"Role wardrobe"}
+	for key in g.outfits.book.presets:looks[key]=key
+	picker(looks,outfit_choice,func(key):outfit_choice=key)
+	var bar=row()
+	var unique=b.sources.get(source_choice,{}).get("kind")=="Unique"
+	for n in ([1] if unique else [1,5,10]):
+		button("+ "+str(n),func():b.enqueue(role_choice,n,"",outfit_choice,source_choice),bar)
+	button("Place",func():place({"name":sources[source_choice],"spawn_args":[role_choice,"",outfit_choice,source_choice]}),bar)
+	bar=row()
+	button("Reload library",func():
+		g.reload_people()
+		b.reload_sources()
+		g.outfits.outer_pool.clear()
+		g.outfits.garments.clear()
+		g.outfits.jewels.clear()
+		g.outfits.attached_ids.clear()
+		g.outfits.jewel_ids.clear()
+		g.outfits.reload_looks(g.base)
+		refresh(),bar)
+
 func roles():
-	title.text="Roles & needs"
+	title.text="People · Spawn & inspect"
 	var b=g.behaviour
 	inspecting=g.chosen
 	role_count=g.people.size()
@@ -590,26 +612,8 @@ func roles():
 	var layers={"":"Map overlay · Off"}
 	for id in g.World.Plan.layers(g.world.plan):layers[id]=id
 	picker(layers,g.world.overlay_key,func(id):g.world.show_overlay(id))
-	label("ADD PEOPLE",MINT)
-	var choices={}
-	for key in b.data.roles:choices[key]=key.capitalize().replace("/","  /  ")
-	picker(choices,role_choice,func(key):role_choice=key)
-	var looks={"":"Use role wardrobe"}
-	for key in g.outfits.book.presets:looks[key]=key
-	picker(looks,outfit_choice,func(key):outfit_choice=key)
-	var bar=row()
-	for n in [1,5,10]:
-		button("+ "+str(n),func():b.enqueue(role_choice,n,"",outfit_choice),bar)
-	button("Reload outfits",func():
-		g.outfits.outer_pool.clear()
-		g.outfits.garments.clear()
-		g.outfits.jewels.clear()
-		g.outfits.reload_looks(g.base)
-		refresh(),bar)
-	bar=row()
-	for id in b.data.people:
-		var spec=b.data.people[id]
-		button("+ "+spec.name,b.enqueue.bind(spec.role,1,id),bar).tooltip_text=spec.role+" · "+spec.dialogue
+	spawn_controls()
+	var bar
 	var actors={}
 	for p in g.local_cast():
 		actors[p]=p.identity.name+"  ·  "+(p.role if p.mind else "Unassigned")
@@ -636,13 +640,12 @@ func roles():
 			label("TEST A NEED",MINT)
 			bar=row()
 			for key in b.NEEDS:button(key.capitalize(),b.flag.bind(inspecting,key),bar)
-		else:
-			button("Assign selected role and outfit",assign_role.bind(inspecting))
+		button("Assign selected role and outfit",assign_role.bind(inspecting))
 	report=label("",CREAM)
 	describe()
 
 func assign_role(p):
-	if p.job or p.swim.phase or p.action:
+	if p.job or p.swim.phase or p.action or p.order or p.swim.wet:
 		g.note("Finish the current activity first")
 		return
 	g.behaviour.assign(p,role_choice,outfit_choice)
@@ -668,6 +671,11 @@ func describe():
 	var m=p.mind
 	var lines=PackedStringArray()
 	lines.append(p.identity.name+"  ·  "+m.spec.role)
+	if p.identity.get("source",""):lines.append(p.identity.source)
+	if m.get("traits"):
+		var stats=[]
+		for key in m.traits:stats.append(key.capitalize()+" "+str(int(m.traits[key])))
+		lines.append("  ·  ".join(stats))
 	if where:lines.append(where)
 	for id in g.World.Plan.layers(g.world.plan):
 		var strength=g.World.Plan.level(g.world.plan,id,p.here)
@@ -722,7 +730,7 @@ func service_page():
 	title.text="Customer service"
 	service_revision=g.orders.revision
 	button("‹ Sandbox",show_page.bind("tools"))
-	button("Roles & needs",show_page.bind("roles"))
+	button("Spawn & inspect",show_page.bind("roles"))
 	label("COUNTERS · THIS SESSION",MINT)
 	for model in g.orders.rules:
 		var rule=g.orders.rules[model]

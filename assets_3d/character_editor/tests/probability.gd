@@ -43,10 +43,10 @@ func run():
 	assert(a.list.get_child(0).get_child(1).female==66)
 	assert(a.list.get_child(1).get_child(2).female==0)
 	for i in 10:
-		assert(a.choose(a.data,a.rules,"mara").head!=item[2])
-		assert(not a.choose(a.data,a.rules,"leo").has("head"))
+		assert(a.Rules.choose(a.data,a.rules,"mara").head!=item[2])
+		assert(not a.Rules.choose(a.data,a.rules,"leo").has("head"))
 	a.slot_row.get_child(1).value=100
-	assert(a.choose(a.data,a.rules,"leo").has("head"))
+	assert(a.Rules.choose(a.data,a.rules,"leo").has("head"))
 	assert(a.rules.head.overrides.mara.group_weights[item[0]]==66)
 	for i in 4:
 		DirAccess.remove_absolute(file)

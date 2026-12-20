@@ -649,6 +649,10 @@ func click(request):
 	var obj=hit.collider
 	var to=Vector2(hit.position.x,hit.position.z)
 	if placing:
+		if placing.has("spawn_args"):
+			behaviour.spawn.callv(placing.spawn_args+[to])
+			placing=null
+			return
 		var person=placing.duplicate()
 		person.name+=" "+str(people.size()+1)
 		spawn_actor(person,to)

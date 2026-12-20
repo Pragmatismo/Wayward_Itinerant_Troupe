@@ -50,7 +50,7 @@ func enter_wardrobe():
 		if automatic and leader!=game.player:
 			b.change_for_pool(leader)
 		elif not leader.before_swim:
-			var suit=game.outfits.suitable("swimming")
+			var suit=b.swimwear(leader)
 			if suit:
 				saved_look=leader.outfit
 				game.outfits.dress(leader,suit)
