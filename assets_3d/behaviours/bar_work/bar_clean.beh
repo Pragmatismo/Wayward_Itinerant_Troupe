@@ -1,0 +1,36 @@
+{
+  "id": "bar_clean",
+  "name": "Clean the bar",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Wipe worktops",
+      "models": "bar_counter,bar_corner",
+      "arg": "wipe",
+      "clear_flag": "dirty",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s3"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Wash hands",
+      "models": "washup_sink",
+      "arg": "wash",
+      "x": 360,
+      "y": 50,
+      "yes": "s3",
+      "no": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 50
+    }
+  }
+}

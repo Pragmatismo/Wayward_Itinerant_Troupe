@@ -1,0 +1,25 @@
+{
+  "id": "bar_checkout",
+  "name": "Optional payment",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_support",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Ring up sale if till present",
+      "models": "bar_till",
+      "arg": "cash",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s2"
+    },
+    "s2": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

@@ -89,6 +89,7 @@ func figure():
 func select_area(key):
 	area=key
 	refresh()
+	if editor.has_method("slot_changed"):editor.slot_changed()
 
 func probability(parent,field,key=""):
 	if not percentages.button_pressed:return
@@ -227,7 +228,9 @@ func try_on(requested="",id=""):
 			worn.erase("tops")
 			worn.erase("bottoms")
 		elif requested in ["tops","bottoms"]:worn.erase("full")
-	else:worn=Rules.choose(data,rules,editor.d.model)
+	else:
+		worn=Rules.choose(data,rules,editor.d.model)
+		if editor.has_method("uniform_selection"):worn=editor.uniform_selection(worn)
 	var look=Rules.recipe(worn)
 	fabric.items=w.clothing.garments.items
 	fabric.worn=look.base

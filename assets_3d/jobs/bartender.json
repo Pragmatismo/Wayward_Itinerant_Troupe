@@ -1,0 +1,164 @@
+{
+  "id": "bartender",
+  "name": "Bartender",
+  "parent": "hospitality",
+  "description": "Serve drinks, keep the bar stocked and look after tables.",
+  "need": "bar_work",
+  "styles": [
+    "bar_service"
+  ],
+  "tasks": {
+    "bar_draught": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "draught"
+    },
+    "bar_wine": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "wine"
+    },
+    "bar_bottle": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "bottle"
+    },
+    "bar_soft": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "soft"
+    },
+    "bar_cocktail": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "cocktail"
+    },
+    "bar_clear": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 85,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_glassware": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 70,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_clean": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 85,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_nibbles": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 55,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_stock": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 50,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_seating": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 50,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_tray": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 35,
+      "priority": 50,
+      "interrupt": "step"
+    },
+    "bar_watch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "now"
+    },
+    "bar_lean": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 55,
+      "priority": 50,
+      "interrupt": "now"
+    },
+    "bar_chat": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 30,
+      "priority": 50,
+      "interrupt": "now"
+    }
+  },
+  "equipment": {
+    "drip_mat": true,
+    "ice_bucket": true
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_plain": true
+      }
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "wrist_L": {
+      "mode": "optional",
+      "chance": 70,
+      "groups": {},
+      "items": {
+        "leather_watch": true
+      }
+    }
+  }
+}

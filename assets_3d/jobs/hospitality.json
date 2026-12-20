@@ -1,0 +1,30 @@
+{
+  "id": "hospitality",
+  "name": "Hospitality",
+  "description": "Front of house",
+  "need": "hospitality_work",
+  "interval": [
+    45,
+    90
+  ],
+  "staff": true,
+  "styles": [],
+  "uniform": {
+    "head": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "boots/1": true
+      }
+    }
+  },
+  "tasks": {},
+  "equipment": {}
+}

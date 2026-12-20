@@ -1,0 +1,47 @@
+{
+  "id": "bar_stock",
+  "name": "Stock check and refill",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Count bottles",
+      "models": "drinks_cooler,back_bar",
+      "arg": "audit",
+      "no": "s2",
+      "x": 40,
+      "y": 50,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Restock chilled drinks",
+      "models": "drinks_cooler,small_fridge",
+      "arg": "restock",
+      "clear_flag": "low_stock",
+      "no": "s3",
+      "x": 360,
+      "y": 50,
+      "yes": "s3"
+    },
+    "s3": {
+      "op": "Use",
+      "title": "Change optics",
+      "models": "bar_optics",
+      "arg": "restock",
+      "clear_flag": "low_stock",
+      "x": 680,
+      "y": 50,
+      "yes": "s4",
+      "no": "s4"
+    },
+    "s4": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 285
+    }
+  }
+}

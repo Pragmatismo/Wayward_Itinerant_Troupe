@@ -1,0 +1,38 @@
+{
+  "id": "bar_nibbles",
+  "name": "Replenish snacks",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_work",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Find empty bowls",
+      "models": "snack_bowl",
+      "arg": "refill",
+      "condition": "empty",
+      "clear_flag": "empty",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s3"
+    },
+    "s2": {
+      "op": "Chance",
+      "title": "More bowls?",
+      "arg": "",
+      "chance": 80,
+      "max": 3,
+      "yes": "s1",
+      "no": "s3",
+      "x": 360,
+      "y": 50
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 50
+    }
+  }
+}

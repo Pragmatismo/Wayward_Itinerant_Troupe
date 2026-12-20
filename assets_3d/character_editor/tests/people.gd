@@ -63,12 +63,12 @@ func run():
 	assert(not t.fields.energy.toggle.visible)
 	t.preview("Match head")
 	assert(w.d.body_hair=="")
-	w.new_person("Job")
-	assert(not a.rules and w.kind=="Job")
+	w.new_person("Group")
+	assert(not a.rules and w.kind=="Group")
 	w.open_picker()
-	assert(w.chooser.visible and w.chooser_tabs.current_tab==2)
+	assert(w.chooser.visible and w.chooser_tabs.current_tab==1)
 	w.open_choice()
-	assert(w.current_path and w.kind=="Job")
+	assert(w.current_path and w.kind=="Group")
 	var opened=w.current_path
 	w.close()
 	var home=ui.landing

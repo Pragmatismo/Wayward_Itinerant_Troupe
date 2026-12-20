@@ -8,11 +8,11 @@ const HAIR_PALETTES={
 	"Grey and white":["655f59","777777","a3a09b","c7c5bf","ebe6df","f8f7f2"],
 	"Alt":["143c94","006d78","278d61","54208f","a639bb","cb1f64"],
 	"Glam":["fff2cf","e6dcda","ebc6b0","e6b875","ce907a","f7e0ee"]}
-const KINDS=["Unique","Group","Job"]
+const KINDS=["Unique","Group"]
 
 static func templates(root):
 	var result=[]
-	for kind in ["Group","Job"]:
+	for kind in ["Group"]:
 		var dir=root.path_join("characters/"+kind.to_lower()+"s")
 		if not DirAccess.dir_exists_absolute(dir):continue
 		for filename in DirAccess.get_files_at(dir):

@@ -1,0 +1,55 @@
+{
+  "id": "bar_wine",
+  "name": "Serve wine",
+  "style": "bar_service",
+  "start": "s1",
+  "need": "bar_request",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Take order",
+      "models": "bar_counter",
+      "arg": "take_order",
+      "remember": "counter",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s5"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Fetch wine",
+      "models": "back_bar",
+      "arg": "fetch",
+      "no": "s3",
+      "x": 360,
+      "y": 50,
+      "yes": "s3"
+    },
+    "s3": {
+      "op": "Use",
+      "title": "Pour a glass",
+      "models": "$counter",
+      "arg": "pour_wine",
+      "x": 680,
+      "y": 50,
+      "yes": "s4",
+      "no": "s5"
+    },
+    "s4": {
+      "op": "Call",
+      "title": "Settle bill",
+      "arg": "bar_checkout",
+      "x": 680,
+      "y": 285,
+      "yes": "s5",
+      "no": "s5"
+    },
+    "s5": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 285
+    }
+  }
+}
