@@ -793,10 +793,10 @@ func run(game):
 		for model in g.orders.rules:
 			var rule=g.orders.rules[model]
 			var worker=g.behaviour.spawn(rule.workers)
-			g.ui.demo_order(model)
+			demo_order(model)
 			var buyer=g.chosen
 			print("Demo ",model," ",worker.here," → ",buyer.here)
-			expect(await wait_until(func():return worker.mind.history.any(func(line):return line.contains("Served ")),690),model+" handoff with ordinary spawn")
+			expect(await wait_until(func():return buyer.mind.history.any(func(line):return line.contains("Received "+rule.item)) and g.local_cast().any(func(a):return a.mind and g.orders.provider(a,rule) and a.mind.history.any(func(line):return line.ends_with("Served "+buyer.identity.name))),690),model+" handoff with ordinary spawn")
 			print(buyer.mind.history)
 		print("Demo failures ",failed)
 		get_tree().quit(int(failed>0))
@@ -905,7 +905,7 @@ func run(game):
 	expect(first.stock().has("golf_putter"),"golf inventory")
 	await perform("golf_kiosk",["return_gear"])
 	expect(not first.stock().has("golf_putter"),"return equipment")
-	g.arrange(g.config.setups[0])
+	g.arrange({"map":"hotel","people":[{"role":"Bartender","at":[23.55,11.5],"yaw":90,"prop":"beer_bottle"},{"role":"Guest","at":[25.55,11.5],"yaw":-90}]})
 	expect(first.role=="Bartender" and second.role=="Guest","bar role assignment")
 	g.ui.give(second)
 	g.possess(second)
@@ -990,63 +990,69 @@ func run(game):
 
 func outfit_checks():
 	g.speed=0
-	g.add_crowd(6)
 	var ui=g.ui
 	var mix=g.outfits
-	ui.show_page("outfits")
-	ui.refresh()
-	for i in 3:await get_tree().process_frame
-	expect(ui.panel.size.x<=400,"Outfits panel width")
-	print("Panel dimensions ",ui.panel.size," top ",ui.status.get_parent().size)
-	ui.choose_mix("Layers")
-	for id in ui.outfit_sliders:ui.outfit_sliders[id].value=0 if id in ["swim","yoga"] else 100
+	for page in ["tools","people","roles","service","environment","outfits"]:
+		ui.show_page(page)
+		ui.refresh()
+		for i in 3:await get_tree().process_frame
+		expect(ui.panel.size.x<=400,page+" panel width "+str(ui.panel.size))
 	var first=g.player
-	var where=first.position
+	var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
+	var uniform=worker.outfit
+	var old=first.position
 	var rig=first.body.rig
-	mix.randomise(g)
+	mix.apply_situation(g,"swimming")
 	while mix.pending:await get_tree().process_frame
-	expect(first.position==where and first.body.rig==rig,"Keep player and pose")
-	for actor in g.people:
-		expect(actor.layers.size()==9,"Four clothes and five accessories")
-		expect(actor.outfit.base.size()==3,"Three painted items")
-		expect(actor.body.body_mesh.get_surface_override_material(0).next_pass!=null,"Painted layer")
-		for layer in actor.layers:
-			if layer is MeshInstance3D:expect(layer.get_node(layer.skeleton)==actor.body.rig,"Correct skeleton")
-			else:expect(layer.bone_idx>=0,"Accessory attachment")
-	g.set_view(3)
-	for layer in first.layers:expect(not layer.is_visible_in_tree(),"First person")
-	g.set_view(1)
-	for layer in first.layers:expect(layer.is_visible_in_tree(),"Third person")
-	ui.choose_mix("Pool")
-	ui.outfit_sliders.suit.value=100
-	mix.randomise(g)
+	expect(worker.outfit==uniform and not worker.preview,"Preserve uniform")
+	expect(first.position==old and first.body.rig==rig,"Keep player and pose")
+	expect(first.preview and first.preview.base,"Swimming preview")
+	var saved=first.preview
+	for key in mix.layers:mix.layers[key]=false
+	mix.render_all(g)
 	while mix.pending:await get_tree().process_frame
-	g.add_crowd(1)
-	for actor in g.people:
-		expect(actor.outfit.base.has("full") and actor.outfit.base.size()==1,"Swimsuit and new arrivals")
-	ui.outfit_sliders.suit.value=0
-	ui.outfit_sliders.bikini.value=100
-	mix.randomise(g)
-	expect(first.outfit.base.has("tops") and first.outfit.base.has("bottoms"),"Bikini")
-	mix.clear(g)
-	expect(mix.pending.is_empty() and not mix.enabled,"Stop reroll")
-	for actor in g.people:
-		expect(actor.layers.is_empty() and not actor.body.body_mesh.get_surface_override_material(0),"Clean removal")
-	g.speed=1
-	mix.preset("Mixed")
-	mix.randomise(g)
-	for i in 120:await get_tree().physics_frame
-	expect(not mix.pending,"Rolling while moving")
-	g.add_crowd(60-g.people.size())
-	mix.randomise(g)
-	for frame in 300:
-		await get_tree().process_frame
-		if not mix.pending:break
-	expect(not mix.pending and g.people.size()==60,"Large crowd reroll completes")
-	for p in g.people:
-		expect(not p.outfit.is_empty() and p.layers.size()<=9,"No orphan selections")
-	mix.clear(g)
-	print("Outfit failures ",failed)
+	expect(not first.layers and not first.body.body_mesh.get_surface_override_material(0).next_pass,"Hide layers")
+	expect(first.body.body_mesh.get_surface_override_material(0).get_shader_parameter("count")==0,"Hide tattoos")
+	for key in mix.layers:mix.layers[key]=true
+	mix.render_all(g)
+	while mix.pending:await get_tree().process_frame
+	expect(first.preview==saved and first.body.body_mesh.get_surface_override_material(0).next_pass,"Restore exact look")
+	mix.include_staff=true
+	for tag in ["formal","relaxing","sleeping","wet-weather",""]:
+		mix.apply_situation(g,tag,true)
+		while mix.pending:await get_tree().process_frame
+	expect(not first.preview and first.outfit,"Return to automatic")
+	g.watch(worker)
+	expect(g.player==first and worker.orders=="Explore","Watch without possession")
+	var before=g.cam.position
+	worker.position.x+=.2
+	g.update_camera()
+	expect(abs(g.cam.position.x-before.x-.2)<.001,"Camera tracks")
+	worker.position.x-=.2
+	worker.direct("Stay")
+	worker.mind.plan.append({})
+	worker.mind.needs.hunger=10.
+	g.reset_npcs()
+	expect(not g.watching and worker.orders=="Explore" and not worker.mind.plan and worker.mind.has("shift") and worker.mind.needs.has("hunger"),"Restore autonomy")
+	await get_tree().physics_frame
+	g.begin_place({"name":"Guest","spawn_args":["guest","","","Group · Guest"]})
+	var count=g.people.size()
+	for x in range(-5,6):
+		for z in range(-5,6):
+			var pos=g.cam.unproject_position(first.position+Vector3(x,0,z))
+			if g.preview_site(pos)==null:continue
+			g.click({"pos":pos,"right":false})
+			break
+		if g.people.size()>=count+2:break
+	expect(g.placing and g.people.size()==count+2,"Repeated placement")
+	g.click({"right":true})
+	expect(not g.placing and not g.ghost.visible,"Cancel placement")
+	demo_order("bar_counter")
+	var customer=g.chosen
+	expect(customer.order,"Order before reset")
+	g.reset_npcs()
+	expect(not customer.order and not g.orders.tickets and not g.orders.incoming,"No stale reservations")
+	print("Outfit and menu failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func role_checks():
@@ -1264,7 +1270,7 @@ func service_checks():
 			expect(not p.order and not g.player.job and not board.tickets,"cancel releases both")
 	p.direct("Stay")
 	g.ui.show_page("service")
-	g.ui.demo_order("bar_counter")
+	demo_order("bar_counter")
 	expect(await wait_until(func():return not board.tickets.is_empty(),250),"test order")
 	g.travel("basement")
 	expect(not board.tickets and not board.incoming and g.people.all(func(a):return not a.order),"travel releases orders")
@@ -1572,3 +1578,22 @@ func buffet_checks():
 	expect(not board.incoming and not far.order,"travel clears incoming customers")
 	print("Buffet failures ",failed)
 	get_tree().quit(int(failed>0))
+
+func demo_order(model):
+	var rule=g.orders.rules[model]
+	var choices=g.active_objects.filter(func(o):return o.f.model==model and not g.orders.busy(o))
+	choices.sort_custom(func(a,b):return a.at.distance_to(g.player.here)<b.at.distance_to(g.player.here))
+	for o in choices:
+		if not g.behaviour.sequence_for(g.player,o,rule.need):continue
+		var pos=o.node.transform*Vector3(0,0,1.8*rule.side)
+		var site=g.world.routes.safe(Vector2(pos.x,pos.z))
+		if not g.available_ground(site):continue
+		var guest=g.behaviour.spawn("guest")
+		if not guest:return
+		g.jump_to(site,guest)
+		g.behaviour.flag(guest,rule.need)
+		g.ui.locate(guest)
+		if not g.orders.request(guest,o):g.note("Guest added · counter approach blocked")
+		return
+	g.note("No accessible free counter on this floor")
+

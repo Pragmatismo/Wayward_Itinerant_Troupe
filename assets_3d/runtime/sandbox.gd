@@ -157,6 +157,92 @@ var labels=true
 var debug_paths=false
 var queued_click=null
 var placing=null
+var watching
+var ghost
+var tint=StandardMaterial3D.new()
+
+func watch(p):
+	ui.close()
+	if p and mode not in [1,2,4]:set_view(1)
+	watching=p
+	update_camera()
+
+func reset_npcs(only=null):
+	var cast=[only] if only else people
+	if not only:
+		behaviour.queue.clear()
+		end_place()
+		watching=null
+		chosen=null
+		queued_click=null
+	for p in cast:
+		if p==player:continue
+		if p.order:orders.cancel(p.order)
+		if p.job:p.job.finish()
+		p.action={}
+		p.hand.visible=not p.held.is_empty()
+		p.patrol.clear()
+		p.direct("Explore")
+		p.reset_space()
+		p.cooldown=0.
+		var m=p.mind
+		if m:
+			m.visit={}
+			m.plan.clear()
+			m.avoid.clear()
+			for key in ["flow","next_chain","last_item","last_pool","just_swam","tried_seat"]:m.erase(key)
+			if m.has("shift"):
+				m.shift.next=0.
+				m.shift.task=""
+			m.why="Choosing next activity"
+		p.swim.clear()
+		if p.floor_id==map_id and p.swim.immersed(p):p.swim.leave(p)
+		elif p.before_swim:behaviour.change_back(p)
+		if p.floor_id==map_id:p.animate(0.,0.)
+	planning_delay=0.
+	spacing.refresh=0.
+	note("Autonomy restored" if only else "NPC plans reset")
+	changed()
+
+func begin_place(spec):
+	if buggy.vehicle:
+		note("Leave the buggy first")
+		return
+	watching=null
+	if mode==3:set_view(1)
+	placing=spec
+	if ghost:return
+	ghost=Node3D.new()
+	add_child(ghost)
+	ghost.hide()
+	tint.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	for part in [[0,1.65,.13,.27],[0,1.14,.205,.72],[-.27,1.1,.07,.66],[.27,1.1,.07,.66],[-.115,.45,.094,.89],[.115,.45,.094,.89]]:
+		var piece=MeshInstance3D.new()
+		var shape=CapsuleMesh.new()
+		shape.radius=part[2]
+		shape.height=part[3]
+		piece.mesh=shape
+		piece.position=Vector3(part[0],part[1],0)
+		piece.material_override=tint
+		piece.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ghost.add_child(piece)
+
+func end_place():
+	placing=null
+	if ghost:ghost.hide()
+
+func preview_site(pos):
+	var hit=pick_surface(pos,false)
+	ghost.visible=not hit.is_empty()
+	if not hit:return null
+	var q=Vector2(hit.position.x,hit.position.z)
+	var ok=spacing.walkable(world.routes,q) and available_ground(q) and spacing.vacant(self,q,[])
+	ghost.position=world.ground(q)
+	ghost.rotation.y=yaw
+	tint.albedo_color=Color("65ffb39a") if ok else Color("ff60669a")
+	return q if ok else null
+
 var lanes=[]
 var active_objects=[]
 var animation_ids={}
@@ -183,7 +269,8 @@ func travel(id,lift:=false):
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
 	if ui:ui.close()
-	placing=null
+	end_place()
+	watching=null
 	queued_click=null
 	spacing.buckets.clear()
 	spacing.refresh=0.
@@ -277,13 +364,16 @@ func spawn_actor(person,at):
 		p.queue_free()
 		return
 	people.append(p)
-	if outfits.enabled and not person.get("role_spawn",false):outfits.dress(p)
+	if not outfits.layers.Tattoos or outfits.situation:
+		if not person.get("role_spawn",false):p.preview=outfits.preview_for(p)
+		outfits.pending.append(p)
 	if crowd:p.direct("Explore")
 	chosen=p
 	changed()
 	return p
 
 func possess(p):
+	watching=null
 	if buggy.vehicle and not buggy.leave(self):return
 	if not p or p.floor_id!=map_id:return
 	var old=player
@@ -514,6 +604,8 @@ func drop():
 	changed()
 
 func set_view(i):
+	watching=null
+	end_place()
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	mode=i
 	world.daylight.set_first_person(i==3)
@@ -531,6 +623,7 @@ func update_camera():
 	var focus=player.position+Vector3.UP
 	if player.job or player.action:focus=eyes.lerp(player.position,.35)
 	if buggy.vehicle:focus=buggy.vehicle.node.position+Vector3.UP
+	if watching:focus=watching.position+Vector3.UP
 	if mode==5:
 		free_at=World.Plan.WorldData.confine(free_at,world.world_box)
 		focus=free_at
@@ -580,6 +673,9 @@ func _physics_process(dt):
 			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
 	update_camera()
+	if placing:
+		if get_viewport().gui_get_hovered_control():ghost.hide()
+		else:preview_site(get_viewport().get_mouse_position())
 	var planes=cam.get_frustum()
 	for p in cast:
 		p.present(planes)
@@ -636,31 +732,34 @@ func jump_to(at,p=null):
 	if p==player:free_at=p.position
 	changed()
 
-func click(request):
-	if buggy.vehicle:return
-	var pos=request.pos
+func pick_surface(pos,right):
 	var origin=cam.project_ray_origin(pos)
 	var dir=cam.project_ray_normal(pos)
 	var space=get_world_3d().direct_space_state
 	var ray=PhysicsRayQueryParameters3D.create(origin,origin+dir*350,15)
 	var exclude=[player.get_rid()]
-	if request.right and chosen:exclude.append(chosen.get_rid())
+	if right and chosen:exclude.append(chosen.get_rid())
 	for mesh in world.hidden:exclude.append(world.walls.find_key(mesh).get_rid())
 	ray.exclude=exclude
-	var hit=space.intersect_ray(ray)
+	return space.intersect_ray(ray)
+
+func click(request):
+	if buggy.vehicle:return
+	if placing:
+		if request.right:
+			end_place()
+			return
+		var at=preview_site(request.pos)
+		if at==null:return
+		var args=placing.spawn_args
+		var unique=behaviour.sources.get(args[3],{}).get("kind")=="Unique"
+		behaviour.spawn.callv(args+[at])
+		if unique:end_place()
+		return
+	var hit=pick_surface(request.pos,request.right)
 	if not hit:return
 	var obj=hit.collider
 	var to=Vector2(hit.position.x,hit.position.z)
-	if placing:
-		if placing.has("spawn_args"):
-			behaviour.spawn.callv(placing.spawn_args+[to])
-			placing=null
-			return
-		var person=placing.duplicate()
-		person.name+=" "+str(people.size()+1)
-		spawn_actor(person,to)
-		placing=null
-		return
 	if request.ctrl:
 		jump_to(to)
 		return
@@ -761,7 +860,8 @@ func _unhandled_input(e):
 			KEY_G:drop()
 			KEY_ESCAPE:
 				if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-				elif placing:placing=null
+				elif placing:end_place()
+				elif watching:watch(null)
 				elif ui.page:ui.close()
 				elif player.job:player.job.cancel()
 				elif player.order:orders.cancel(player.order)
@@ -776,6 +876,9 @@ func _unhandled_input(e):
 			KEY_P:speed=1. if not speed else 0.
 			KEY_Q:yaw+=PI/4
 			KEY_C:yaw-=PI/4
+		return
+	if placing and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
+		if not e.pressed:end_place()
 		return
 	if e is InputEventMouseMotion and (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.mouse_mode==Input.MOUSE_MODE_CAPTURED):
 		yaw-=e.relative.x*.006

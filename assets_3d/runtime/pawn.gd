@@ -31,6 +31,7 @@ var space=Space.State.new()
 var swim=preload("res://runtime/swimming.gd").new()
 var body=Body.new()
 var outfit={}
+var preview={}
 var before_swim={}
 var layers=[]
 var bare_meshes={}

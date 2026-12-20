@@ -10,7 +10,7 @@ Tested headlessly with Godot 4.8. This is a development project that reads the l
 
 ## Try customer service
 
-Open **F2 → Customer service**. Press **+ Bartender**, then **Test order** under Bar counters. The test adds a thirsty guest near a free section and moves the camera there. Try **+ Waiter** and the second **Test order** for a hot meal. The panel shows the active requests and remaining waiting time. Click **Find** to see the customer.
+Open **F2 → Customer service** to see live orders, workers, customers walking or queuing, and other active needs. **Find** moves the camera and **Inspect** opens the person’s details. Set the service mode on individual counters in the map editor.
 
 | Mode | Behaviour |
 |---|---|
@@ -18,10 +18,10 @@ Open **F2 → Customer service**. Press **+ Bartender**, then **Test order** und
 | Staffed | Bar default. Customers wait up to 35 simulation seconds for a worker to arrive. A missed order leaves the need active. NPCs try other sources for the next 45 seconds. |
 | Optional staff | Bain-marie default. Customers serve themselves immediately if nobody is on duty, or after 10 simulation seconds if a worker cannot reach them. |
 
-An animated handoff that has already started can finish after the deadline. Staff service gives a temporary +3 mood bonus. Missing a staffed order gives −3 instead. These effects last 90 simulation seconds. Each section handles one customer at a time. Multiple sections can accept orders together. Use the panel to override all counters of a type for this session, or select individual counters in the map editor for a permanent change. Changing the override cancels pending requests of that type.
+An animated handoff that has already started can finish after the deadline. Staff service gives a temporary +3 mood bonus. Missing a staffed order gives −3 instead. These effects last 90 simulation seconds. Each section handles one customer at a time. Multiple sections can accept orders together.
 
 * **As a customer**, press **E** near the counter or click it to order. Press **U** to drink your pint, sit at a bar stool and choose **Drink pint**, or use **I → Eat** with the meal in hand. You can cancel while waiting with **Esc**. NPC customers look for a nearby seat and consume the item before clearing their need.
-* **As a worker**, take control of Brian, a bartender or a waiter. Press **E** and select **Serve** when a request arrives, or use the service panel. Your character walks over and performs the serving action. **Prepare directly** in the E menu uses the original animation for your own inventory.
+* **As a worker**, take control of a bartender or a waiter. Press **E** and select **Serve** when a request arrives. Your character walks over and performs the serving action. **Prepare directly** in the E menu uses the original animation for your own inventory.
 * **To experiment**, change the counter rules in `behaviour.json`. Each rule specifies the worker group, customer side, item, prop, need and default mode. The actions come from the services list. A bain-marie must be in Breakfast or Dinner state. Staff favour short movements between serving points and can still take breaks for their own needs.
 
 NPCs walking to a food or drink station leave it available until the final approach. Guests who arrive to find it busy can switch once to a nearby free station of the same type serving the same need. Otherwise they wait in arrival order, stepping back from the serving position. **F2 → Traffic diagnostics** shows queued guests. Run `godot --headless --fixed-fps 60 -- --check --buffet` for the single-table and alternate-table checks.
@@ -30,12 +30,12 @@ Run `godot --headless --fixed-fps 60 -- --check --service` for both roles, fallb
 
 ## Try a mixed crowd
 
-1. Open **F2 → Spawn & inspect**. Select a Studio group, choose a role and press **+1**, **+5** or **+10**. Use **Place** to click a starting location. Auto uses the personal wardrobe for guests and a role outfit for staff. Characters without wardrobe data fall back to role clothing.
+1. Open **F2 → Spawn & inspect**. Select a Studio group, choose a role and press **+1**, **+5** or **+10**. Use **Place** to preview a starting location. Green is valid, red is blocked. Keep clicking to place fresh group members and right-click or press Esc to stop. Unique people are placed once. Auto uses the personal wardrobe for guests and a role outfit for staff. Characters without wardrobe data fall back to role clothing.
 2. Choose a Unique entry to add one saved person. If they are already present, select them in the inspector and use **Assign selected role and outfit**. Reassignment keeps the body, temperament, needs and history. Returning to a guest role restores their personal outfit.
 3. Press **Hunger**, **Thirst** or **Toilet** to trigger a need. Watch the activity, reason, mood, recent history and tentative plans. A guest finishes the current action first. To test breakfast or dinner with a crowd, advance the clock through 08:00–11:00 or 18:00–20:00.
 4. After saving changes in Character Studio, click **Reload library** for future arrivals. Personal clothing uses the same slot, category and item weights as Studio. Swimming uses suitable personal pieces when available, otherwise a general swimsuit. Shower and massage interactions temporarily remove clothes.
 
-People added through the original **People → +5 roaming** control still provide the unrestricted stress test. Role actors explore independently. Giving one a manual movement order pauses their plans until you resume them. Needs, reservations and plans live in memory for this run. Only the active floor simulates movement.
+Use **F2 → Roster → Follow camera** to track an NPC and read their current activity without taking over. Esc stops watching. **Follow me** instead tells the NPC to walk after the player.
 
 ### How to tune it
 
@@ -63,11 +63,11 @@ Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the pl
 
 ## Compare outfits
 
-Open **Outfits** on the top bar or in **F2 → Sandbox**. Choose Mixed, Pool, Casual or Layers, adjust the percentages, then press **Randomise everyone**. Press it again to sample another crowd. The player, guests on both maps and people in the middle of activities keep their existing roles and behaviour. Unassigned arrivals use the last applied percentages. Role spawns use the role wardrobe. **Clear** turns this off and removes the outfits. Settings last for this session.
+Open **Outfits** to hide or show attached clothing, the base layer, jewellery and tattoos independently. Choose Swimming, Sleeping, Casual, Smart or Rain for a temporary preview. **Automatic** restores normal clothing. Working staff keep their uniforms unless you tick **Include working staff**.
 
-Swimwear sets the share of people in swimwear. Of those, the one-piece slider is checked first. The bikini slider splits the remainder between bikinis and briefs. Everyday clothing has separate chances for a T-shirt and bottoms, with the yoga slider splitting bottoms between yoga pants and shorts. Socks, attached pieces and jewellery roll independently for everyone. Set these to zero for a painted-only comparison.
+**Reroll outfits** resamples the selected situation. In Automatic mode it refreshes everyday clothing. Studio wardrobes supply item permissions and probabilities. Characters without personal wardrobes use the shared catalogue.
 
-The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload outfits** in the role panel to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
+The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload library** in the role panel to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
 
 ## Try a sunset
 
@@ -79,11 +79,11 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 
 ## Try the bar
 
-1. Press **F2** and choose **Bar · try a handoff**. The current character becomes the bartender. The other character stands across the counter as a guest. This setup moves two people and supplies a bottle.
-2. Press **I**, then **Give to** the guest. Close the bag and press **Tab** to become the guest. Press **U** to drink.
+1. Open **F2 → Roster** and follow the bartender or visit the counter as a customer.
+2. Ask for a pint and check the waiting customer and assigned server in **Customer service**.
 3. Walk over to the jukebox and press **E**. Compare Mara's choices with Leo's greaser style. Leave the interaction before trying the other person.
-4. Open **F2 → People** to add someone or place a character with a click. Set them to wander, follow you or patrol. To make a patrol, walk to each destination and press **+ Stop here** on that person's row. Add at least two, then choose **Patrol**.
-5. In **F2 → Places**, jump to the massage couch. Select a partner under People and interact with the couch. You can switch roles with Tab mid-animation.
+4. Use **Roster** to set an NPC to wander, follow you or patrol. To make a patrol, walk to each destination and press **+ Stop here** on that person’s row. Add at least two, then choose **Patrol**.
+5. In **F2 → Places**, jump to the massage couch. Select a partner under Roster and interact with the couch. You can switch roles with Tab mid-animation.
 
 ## Controls
 
@@ -104,14 +104,14 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 | Space | Open or close the nearest door |
 | I, U, G | Bag, use held prop, drop |
 | Esc | Release mouse, close panel or cancel movement or interaction. A second cancellation during an exit snaps back. |
-| F2 | People, places, props, camera, time controls, labels, paths and wall cutaway |
+| F2 | Roster, Spawn & inspect, places, props, camera, time controls, labels, paths and wall cutaway |
 | Ctrl-click | Jump controlled character to nearby walkable ground |
 | P | Pause or resume simulation |
 | F5 in game | Reread current plan and animation clips. Also available in F2. |
 
 **Travel.** Walk into the main lift and press E. Both plans use the mainlift point. Other people remain on their own floor. Only the active floor runs. Returning restores doors, object state and loose props. Reloading keeps session changes and stops active interactions. Restart to reset everything.
 
-**Scope.** Roles are staging labels. Orders, service rules, money, clothing, save games and off-floor simulation are future game features. Very tight spaces can still cause brief overlap or obstruct a route. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
+**Scope.** Money, save games and off-floor simulation are future game features. Very tight spaces can still cause brief overlap or obstruct a route. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
 
 ## Check the current hotel
 
@@ -129,9 +129,9 @@ Game-specific choices live in [game.json](game.json). See the [shared runtime](.
 
 Run the focused check with `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --space`. Use `--sixty` in place of `--space` to exercise the toggle with 60 people.
 
-In F2 → People, **Explore all** switches the current floor's NPCs to free exploration. **+5 roaming** also enables it and scatters five more people across painted ground. Repeat to increase load. New placements on this setting explore automatically. Choose **Explore freely** for an individual. Use **Stay** or a right-click ground order to reclaim one NPC. **Stop exploring** ends autonomous activities on this floor. Use Tab to take over a participant and continue their current interaction manually.
+Use **Spawn & inspect** for individual or batch arrivals. **Reset NPC behaviour** clears manual orders, patrols, pending spawns, reservations and activity plans. NPCs keep their needs and jobs and resume independent decisions. **Resume autonomy** does this for one NPC. The player retains control of their character.
 
-Explorers choose nearby activities, distant destinations and available interaction graphs without region restrictions. Only other explorers are eligible partners. The massage duration button switches future NPC sessions between 24 seconds and 30 simulated minutes. Manual repeatable actions have a loop button and can run indefinitely. Stop after a cycle or leave immediately. Actions that change pose state, transfer inventory, emit events or commit a model state are excluded from looping.
+Explorers choose nearby activities, distant destinations and available interaction graphs without region restrictions. Only other explorers are eligible partners. NPC massage loops default to 24 seconds. Manual repeatable actions have a loop button and can run indefinitely. Stop after a cycle or leave immediately. Actions that change pose state, transfer inventory, emit events or commit a model state are excluded from looping.
 
 Run the additional seeded crowd test from the repository root with
 ```sh
