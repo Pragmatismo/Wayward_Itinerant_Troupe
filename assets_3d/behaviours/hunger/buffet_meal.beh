@@ -1,0 +1,62 @@
+{
+  "id": "buffet_meal",
+  "name": "Buffet Meal",
+  "need": "hunger",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Service",
+      "title": "Collect food",
+      "arg": "hunger",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "models": "bain_marie,buffet_table"
+    },
+    "s2": {
+      "op": "Service",
+      "title": "Sit and eat",
+      "arg": "eat",
+      "x": 355,
+      "y": 65,
+      "yes": "s3"
+    },
+    "s3": {
+      "op": "Chance",
+      "title": "Clear away?",
+      "arg": "tidiness",
+      "x": 665,
+      "y": 65,
+      "yes": "s4",
+      "chance": 65,
+      "bias": 0.9,
+      "no": "s6"
+    },
+    "s4": {
+      "op": "Find",
+      "title": "Locate bin",
+      "arg": "",
+      "x": 665,
+      "y": 285,
+      "yes": "s5",
+      "models": "pedal_bin,waste_bin",
+      "no": "s6"
+    },
+    "s5": {
+      "op": "Move",
+      "title": "Visit bin",
+      "arg": "",
+      "x": 355,
+      "y": 285,
+      "yes": "s6",
+      "no": "s6"
+    },
+    "s6": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 45,
+      "y": 285
+    }
+  }
+}

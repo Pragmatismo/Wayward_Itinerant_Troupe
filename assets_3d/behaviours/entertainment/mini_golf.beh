@@ -1,0 +1,87 @@
+{
+  "id": "mini_golf",
+  "name": "Mini Golf",
+  "need": "entertainment",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Collect equipment",
+      "arg": "collect",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "models": "golf_kiosk",
+      "remember": "booth"
+    },
+    "s2": {
+      "op": "Use",
+      "title": "Play next hole",
+      "arg": "address,putt,leave",
+      "x": 355,
+      "y": 65,
+      "yes": "s3",
+      "models": "golf_hole",
+      "ordered": true,
+      "no": "s4"
+    },
+    "s3": {
+      "op": "Chance",
+      "title": "Next hole?",
+      "arg": "energy",
+      "x": 665,
+      "y": 65,
+      "yes": "s2",
+      "chance": 85,
+      "rain": -17,
+      "bias": 0.2,
+      "max": 4,
+      "no": "s4"
+    },
+    "s4": {
+      "op": "Chance",
+      "title": "Return equipment?",
+      "arg": "rules",
+      "x": 665,
+      "y": 285,
+      "yes": "s5",
+      "chance": 90,
+      "rain": -10,
+      "bias": 0.2,
+      "no": "s6"
+    },
+    "s5": {
+      "op": "Use",
+      "title": "Return to booth",
+      "arg": "return_gear",
+      "x": 355,
+      "y": 285,
+      "yes": "s8",
+      "models": "$booth",
+      "no": "s6"
+    },
+    "s6": {
+      "op": "Change",
+      "title": "Discard ball",
+      "arg": "drop golf_ball",
+      "x": 45,
+      "y": 285,
+      "yes": "s7"
+    },
+    "s7": {
+      "op": "Change",
+      "title": "Discard club",
+      "arg": "drop golf_putter",
+      "x": 45,
+      "y": 505,
+      "yes": "s8"
+    },
+    "s8": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 355,
+      "y": 505
+    }
+  }
+}

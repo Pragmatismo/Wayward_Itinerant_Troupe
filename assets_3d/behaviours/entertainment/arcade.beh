@@ -1,0 +1,36 @@
+{
+  "id": "arcade",
+  "name": "Arcade",
+  "need": "entertainment",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Play a machine",
+      "arg": "",
+      "x": 45,
+      "y": 65,
+      "yes": "s2",
+      "models": "arcade_jim,fruit_machine,coin_pusher,lucky_tide,ruby_rush"
+    },
+    "s2": {
+      "op": "Chance",
+      "title": "Another game?",
+      "arg": "spending",
+      "x": 355,
+      "y": 65,
+      "yes": "s1",
+      "chance": 60,
+      "bias": 0.6,
+      "max": 6,
+      "no": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 665,
+      "y": 65
+    }
+  }
+}

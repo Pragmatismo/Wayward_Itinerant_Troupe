@@ -1,0 +1,32 @@
+{
+  "id": "toilet_visit",
+  "name": "Toilet Visit",
+  "need": "toilet",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Service",
+      "title": "Use facilities",
+      "arg": "toilet",
+      "x": 45,
+      "y": 65,
+      "yes": "s2"
+    },
+    "s2": {
+      "op": "Call",
+      "title": "Wash and dry",
+      "arg": "wash_hands",
+      "x": 355,
+      "y": 65,
+      "yes": "s3",
+      "no": "s3"
+    },
+    "s3": {
+      "op": "Finish",
+      "title": "Finished",
+      "arg": "",
+      "x": 665,
+      "y": 65
+    }
+  }
+}

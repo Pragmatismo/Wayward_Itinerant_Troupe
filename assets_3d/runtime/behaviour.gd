@@ -3,8 +3,10 @@ extends RefCounted
 ## keeps one short queue per actor. Only the current step reserves a fixture.
 const People=preload("res://people_library.gd")
 var sources={}
+var paths=preload("res://runtime/pathways.gd").new()
 
 func reload_sources():
+	paths.reload(g.base)
 	sources.clear()
 	for entry in People.templates(g.base):
 		var spec=entry[1]
@@ -112,7 +114,7 @@ func appeal(o):
 			if preferred.has(o.f.model):value+=2.
 	return value
 
-func pool_choice(p,continuing=false,last_pool=null):
+func pool_choice(p,continuing=false,last_pool=null,requested=false):
 	var best={}
 	var score=-INF
 	if not g.lanes:return best
@@ -124,6 +126,7 @@ func pool_choice(p,continuing=false,last_pool=null):
 		if value>score:
 			score=value
 			best=lane
+	if requested:return best
 	if not best:return {}
 	var chance=.12
 	if best.get("open_air",true) and sunshine():chance=.23
@@ -215,6 +218,7 @@ func floor_changed():
 		if not p.mind:change_back(p)
 		else:
 			cancel(p)
+			p.mind.erase("flow")
 			p.mind.erase("last_pool")
 			p.mind.erase("just_swam")
 			p.mind.plan.clear()
@@ -399,6 +403,8 @@ func drank(p):
 		flag(p,"toilet")
 
 func completed(p,s,key):
+	var flow=p.mind.get("flow")
+	if flow and flow.waiting and flow.goal in ["Use","Activity",key]:flow.done=true
 	# Effects happen at the end of the actual action, never on reservation.
 	var m=p.mind
 	var model=s.doc.asset
@@ -560,11 +566,15 @@ func dry_off(p):
 	return false
 
 func decide(p):
+	if p.mind.has("flow"):
+		paths.tick(self,p)
+		return
 	var m=p.mind
 	p.cooldown=randf_range(1.,3.)
 	if p.swim.immersed(p) or p.swim.offshore(p):
 		p.swim.leave(p)
 		return
+	if paths.automatic and paths.pick(self,p):return
 	if m.drink:
 		var glass=m.drink
 		for prop in p.bag:

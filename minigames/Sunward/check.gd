@@ -595,6 +595,36 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--chains" in OS.get_cmdline_user_args():
+		var b=g.behaviour
+		var p=b.spawn("guest")
+		var paths=b.paths
+		expect(paths.library.size()>=9,"Behaviour library mounted")
+		var flow=paths.library.dancing.duplicate(true)
+		flow.nodes.s2.chance=0
+		paths.library.test=flow
+		g.ui.show_page("roles")
+		g.ui.refresh()
+		expect(paths.run(b,p,"test"),"Start dance")
+		b.decide(p)
+		expect(p.job!=null,"Dance started")
+		g.speed=8
+		await wait_until(func():return not p.mind.has("flow"),900)
+		expect(not p.mind.has("flow") and p.mind.why=="Chain finished","Dance completed")
+		var golf=paths.library.mini_golf.duplicate(true)
+		golf.nodes.s3.max=0
+		golf.nodes.s4.min=1
+		paths.library.test=golf
+		var kiosk=find("golf_kiosk")
+		if kiosk:
+			g.jump_to(kiosk.at+Vector2(2,0),p)
+			expect(paths.run(b,p,"test"),"Run golf")
+			var test_flow=p.mind.flow
+			await wait_until(func():return not p.mind.has("flow"),2200)
+			expect(not test_flow.failed and not test_flow.at and test_flow.memory.has("booth") and not p.stock().has("golf_putter"),"Play and return gear")
+		print("Chain checks ",failed," ",p.mind.history)
+		get_tree().quit(int(failed>0))
+		return
 	if "--studio-people" in OS.get_cmdline_user_args():
 		var b=g.behaviour
 		g.ui.show_page("people")
