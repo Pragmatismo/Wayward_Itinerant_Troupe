@@ -1,43 +1,139 @@
 {
-  "version": 1,
-  "kind": "Group",
   "body": {
-    "version": 1,
-    "model": "mara",
-    "name": "Guest",
-    "skin": "cc906a",
-    "hair": "513329",
-    "height": 1.0,
-    "variation": 0.72,
-    "freckles": 0.12,
-    "marks": 0.2,
-    "pattern": 93,
-    "tattoos": [],
-    "hairstyle": "Crop",
-    "build": 0,
-    "muscle": 0,
-    "shoulders": 0,
-    "waist": 0,
-    "hips": 0,
-    "chest": 0,
-    "butt": 0,
-    "hands": 0,
-    "feet": 0,
-    "jaw": 0,
-    "nose": 0,
-    "cheeks": 0,
-    "eye_spacing": 0,
     "arm_hair": 0.1,
-    "leg_hair": 0.1,
-    "chest_hair": 0.1,
     "belly_hair": 0.1,
-    "pubic_hair": 0.1,
+    "body_hair": "181514",
+    "build": -1.0,
+    "butt": 0.94,
+    "cheeks": 0.0,
+    "chest": 1.0,
+    "chest_hair": 0.1,
+    "eye_spacing": 0.0,
+    "feet": 0.32,
+    "freckles": 0.12,
+    "hair": "513329",
+    "hairstyle": "Side sweep",
+    "hands": 0.32,
+    "height": 1.02,
+    "hips": 1.0,
+    "jaw": 0.0,
+    "leg_hair": 0.1,
+    "marks": 0.2,
+    "model": "mara",
+    "muscle": -1.0,
+    "name": "Guest",
+    "nose": 0.0,
+    "pattern": 93.0,
+    "personality": {
+      "adventure": 72,
+      "energy": 28,
+      "fun": 45,
+      "patience": 77,
+      "pleasant": 37,
+      "rules": 59,
+      "sociability": 38,
+      "spending": 66,
+      "temper": 25,
+      "tidiness": 56
+    },
+    "pubic_hair": 1.0,
+    "shoulders": -1.0,
+    "skin": "cc906a",
+    "tattoos": [],
+    "variation": 0.72,
+    "version": 1.0,
+    "waist": 0.0,
     "wardrobe": {
-      "tops": {
-        "groups": {
-          "tee": true
+      "ankle_L": {
+        "chance": 10.0,
+        "groups": {},
+        "items": {
+          "ankle_beads": true,
+          "anklet": true
         },
-        "items": {}
+        "overrides": {
+          "mara": {}
+        }
+      },
+      "ankle_R": {
+        "chance": 2.0,
+        "groups": {},
+        "items": {
+          "ankle_beads": true,
+          "anklet": true
+        }
+      },
+      "body": {
+        "groups": {},
+        "item_weights": {
+          "aloha_buttoned/0": 18.0,
+          "aloha_buttoned/1": 13.0
+        },
+        "items": {
+          "aloha_buttoned/0": true,
+          "aloha_buttoned/1": true,
+          "aloha_open/0": true,
+          "aloha_open/1": true,
+          "nightshirt/0": true,
+          "nightshirt/1": true,
+          "nightshirt/2": true
+        },
+        "overrides": {
+          "leo": {
+            "group_weights": {
+              "nightshirt": 10.0
+            },
+            "item_weights": {
+              "nightshirt/0": 1.0,
+              "nightshirt/1": 2.0,
+              "nightshirt/2": 5.0
+            }
+          },
+          "mara": {
+            "group_weights": {
+              "nightshirt": 20.0
+            },
+            "item_weights": {
+              "aloha_open/0": 20.0,
+              "aloha_open/1": 21.0
+            }
+          }
+        }
+      },
+      "boots": {
+        "group_weights": {
+          "clog": 49.0,
+          "deck": 25.0,
+          "tennis": 5.0
+        },
+        "groups": {},
+        "items": {
+          "clog/0": true,
+          "clog/1": true,
+          "deck/0": true,
+          "deck/1": true,
+          "flip/0": true,
+          "flip/1": true,
+          "tennis/0": true,
+          "tennis/1": true
+        },
+        "overrides": {
+          "leo": {
+            "item_weights": {
+              "deck/0": 100.0,
+              "deck/1": 100.0
+            }
+          },
+          "mara": {
+            "group_weights": {
+              "deck": 2.0
+            },
+            "item_weights": {
+              "deck/0": 15.0,
+              "deck/1": 15.0
+            }
+          }
+        }
       },
       "bottoms": {
         "groups": {
@@ -46,115 +142,725 @@
         },
         "items": {}
       },
+      "ears": {
+        "groups": {},
+        "items": {
+          "drops": true,
+          "large_hoops": true,
+          "small_hoops": true,
+          "studs": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 5.0,
+            "group_weights": {
+              "Earrings": 20.0
+            },
+            "item_weights": {
+              "drops": 5.0,
+              "large_hoops": 5.0,
+              "small_hoops": 5.0,
+              "studs": 90.0
+            }
+          },
+          "mara": {
+            "chance": 40.0
+          }
+        }
+      },
+      "face": {
+        "chance": 20.0,
+        "group_weights": {
+          "Glasses": 10.0
+        },
+        "groups": {
+          "Glasses": true
+        },
+        "items": {
+          "opt_oval": true,
+          "opt_round": true,
+          "opt_square": true,
+          "sun_aviator": true,
+          "sun_cat": true,
+          "sun_way": true
+        },
+        "overrides": {
+          "leo": {
+            "group_weights": {}
+          },
+          "mara": {
+            "group_weights": {}
+          }
+        }
+      },
+      "feet": {
+        "chance": 4.0,
+        "groups": {},
+        "items": {
+          "socks_dot": true,
+          "socks_plain": true,
+          "socks_stripe": true
+        }
+      },
       "full": {
+        "group_weights": {
+          "pyjamas": 1.0
+        },
         "groups": {
           "swimsuit": true
         },
-        "items": {}
+        "items": {
+          "pyjamas_check": true,
+          "pyjamas_pin": true,
+          "pyjamas_short": true
+        },
+        "overrides": {
+          "leo": {
+            "group_weights": {
+              "swimsuit": 0.0
+            },
+            "item_weights": {
+              "swimsuit_panel": 100.0
+            }
+          }
+        }
       },
       "head": {
         "groups": {
           "straw": true
         },
         "items": {}
+      },
+      "high": {
+        "groups": {},
+        "items": {
+          "choker": true,
+          "collar": true,
+          "cowrie": true,
+          "fine_chain": true,
+          "velvet": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 5.0
+          },
+          "mara": {
+            "chance": 10.0
+          }
+        }
+      },
+      "legs": {
+        "chance": 30.0,
+        "group_weights": {
+          "swing": 30.0
+        },
+        "groups": {},
+        "items": {
+          "pleats/0": true,
+          "pleats/1": true,
+          "pleats/2": true,
+          "pleats/3": false,
+          "swing/0": true,
+          "swing/1": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 0.0,
+            "group_weights": {
+              "pleats": 0.0,
+              "swing": 0.0
+            }
+          }
+        }
+      },
+      "low": {
+        "groups": {},
+        "items": {
+          "crystal": true,
+          "curb_chain": true,
+          "pearls": true,
+          "pendant": true,
+          "sunburst": true,
+          "tags": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 5.0
+          },
+          "mara": {
+            "chance": 25.0
+          }
+        }
+      },
+      "ring_L": {
+        "chance": 10.0,
+        "groups": {},
+        "items": {
+          "band": true,
+          "gem": true
+        },
+        "overrides": {
+          "leo": {
+            "item_weights": {
+              "gem": 5.0
+            }
+          },
+          "mara": {
+            "item_weights": {
+              "gem": 45.0
+            }
+          }
+        }
+      },
+      "ring_R": {
+        "groups": {},
+        "items": {
+          "band": true,
+          "gem": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 25.0,
+            "item_weights": {
+              "gem": 10.0
+            }
+          },
+          "mara": {
+            "chance": 20.0
+          }
+        }
+      },
+      "tops": {
+        "groups": {
+          "tee": true
+        },
+        "items": {
+          "bandeau_flower": true,
+          "bikini_top_dot": true,
+          "bikini_top_flower": true,
+          "bikini_top_wave": true,
+          "cami_lace": true,
+          "crop_bands": true,
+          "custom_7782dc492d20cb77e157b3f8": true,
+          "halter_sunset": true,
+          "tank_racer": true
+        },
+        "overrides": {
+          "leo": {
+            "chance": 10.0,
+            "group_weights": {
+              "bandeau": 0.0,
+              "bikini_top": 0.0,
+              "cami": 0.0,
+              "crop": 0.0,
+              "halter": 0.0
+            },
+            "item_weights": {
+              "crop_bands": 100.0,
+              "halter_sunset": 100.0,
+              "tank_racer": 99.0
+            }
+          },
+          "mara": {
+            "chance": 95.0
+          }
+        }
+      },
+      "wrist_L": {
+        "groups": {},
+        "items": {
+          "bangle": true,
+          "beads": true,
+          "friendship": true,
+          "leather_watch": true,
+          "metal_watch": true,
+          "sport_watch": true
+        },
+        "overrides": {
+          "leo": {
+            "group_weights": {
+              "Bracelets": 20.0
+            }
+          }
+        }
+      },
+      "wrist_R": {
+        "chance": 2.0,
+        "groups": {},
+        "items": {
+          "bangle": true,
+          "beads": true,
+          "friendship": true,
+          "leather_watch": true,
+          "metal_watch": true,
+          "sport_watch": true
+        },
+        "overrides": {
+          "leo": {
+            "group_weights": {
+              "Bracelets": 21.0
+            },
+            "item_weights": {
+              "bangle": 100.0,
+              "beads": 10.0,
+              "friendship": 60.0
+            }
+          }
+        }
       }
     }
   },
+  "frames": {
+    "leo": {
+      "body_palette": {
+        "Black": 95.0,
+        "Blond": 15,
+        "Brown": 40,
+        "Grey": 5,
+        "Match head": 0,
+        "Red": 5
+      },
+      "palette": {
+        "Alt": 0,
+        "Glam": 0,
+        "Grey and white": 33.0,
+        "Natural": 100
+      },
+      "random": {
+        "pattern": true,
+        "skin": true
+      },
+      "ranges": {
+        "arm_hair": [
+          0.29,
+          1.0
+        ],
+        "belly_hair": [
+          0.28,
+          1.0
+        ],
+        "build": [
+          -0.68,
+          1.13
+        ],
+        "butt": [
+          -0.68,
+          0.68
+        ],
+        "cheeks": [
+          -0.68,
+          0.68
+        ],
+        "chest": [
+          -1.0,
+          0.68
+        ],
+        "chest_hair": [
+          0.28,
+          1.0
+        ],
+        "eye_spacing": [
+          -0.68,
+          0.68
+        ],
+        "feet": [
+          -0.68,
+          0.84
+        ],
+        "freckles": [
+          0.0,
+          0.6
+        ],
+        "hands": [
+          -0.68,
+          0.84
+        ],
+        "height": [
+          0.97,
+          1.04
+        ],
+        "hips": [
+          -0.68,
+          0.68
+        ],
+        "jaw": [
+          -0.68,
+          0.68
+        ],
+        "leg_hair": [
+          0.29,
+          1.0
+        ],
+        "marks": [
+          0.0,
+          0.6
+        ],
+        "muscle": [
+          -0.68,
+          1.17
+        ],
+        "nose": [
+          -0.68,
+          0.68
+        ],
+        "pubic_hair": [
+          0.0,
+          1.0
+        ],
+        "shoulders": [
+          -0.68,
+          0.86
+        ],
+        "variation": [
+          0.5,
+          0.9
+        ],
+        "waist": [
+          -0.68,
+          0.68
+        ]
+      },
+      "styles": {
+        "Bob": 5.0,
+        "Crop": 100,
+        "Curls": 2.0,
+        "French twist": 3.0,
+        "High ponytail": 2.0,
+        "Long ponytail": 5.0,
+        "Original": 100,
+        "Pigtails": 1.0,
+        "Salon bun": 1.0,
+        "Salon waves": 1.0,
+        "Shaved": 100,
+        "Side sweep": 100,
+        "Spiky": 50.0
+      },
+      "values": {
+        "arm_hair": 0.29,
+        "belly_hair": 0.28,
+        "build": 1.13,
+        "butt": 0.0,
+        "cheeks": 0.0,
+        "chest": -1.0,
+        "chest_hair": 0.28,
+        "eye_spacing": 0.0,
+        "feet": 0.84,
+        "freckles": 0.12,
+        "hair": "513329",
+        "hairstyle": "French twist",
+        "hands": 0.84,
+        "height": 0.97,
+        "hips": 0.0,
+        "jaw": 0.0,
+        "leg_hair": 0.29,
+        "marks": 0.2,
+        "muscle": 1.17,
+        "nose": 0.0,
+        "pattern": 93.0,
+        "pubic_hair": 1.0,
+        "shoulders": 0.86,
+        "skin": "cc906a",
+        "variation": 0.72,
+        "waist": 0.0
+      }
+    },
+    "mara": {
+      "body_palette": {
+        "Black": 35,
+        "Blond": 15,
+        "Brown": 40,
+        "Grey": 5,
+        "Match head": 0,
+        "Red": 5
+      },
+      "palette": {
+        "Alt": 0,
+        "Glam": 33.0,
+        "Grey and white": 2.0,
+        "Natural": 100
+      },
+      "random": {
+        "pattern": true,
+        "skin": true
+      },
+      "ranges": {
+        "arm_hair": [
+          0.0,
+          0.35
+        ],
+        "belly_hair": [
+          0.0,
+          0.35
+        ],
+        "build": [
+          -1.0,
+          0.68
+        ],
+        "butt": [
+          -0.68,
+          0.94
+        ],
+        "cheeks": [
+          -0.68,
+          0.68
+        ],
+        "chest": [
+          -0.68,
+          1.0
+        ],
+        "chest_hair": [
+          0.0,
+          0.35
+        ],
+        "eye_spacing": [
+          -0.68,
+          0.68
+        ],
+        "feet": [
+          -1.0,
+          0.32
+        ],
+        "freckles": [
+          0.0,
+          0.6
+        ],
+        "hands": [
+          -1.0,
+          0.32
+        ],
+        "height": [
+          0.96,
+          1.02
+        ],
+        "hips": [
+          -0.68,
+          1.0
+        ],
+        "jaw": [
+          -0.68,
+          0.68
+        ],
+        "leg_hair": [
+          0.0,
+          0.35
+        ],
+        "marks": [
+          0.0,
+          0.6
+        ],
+        "muscle": [
+          -1.0,
+          0.68
+        ],
+        "nose": [
+          -0.68,
+          0.68
+        ],
+        "pubic_hair": [
+          0.0,
+          1.0
+        ],
+        "shoulders": [
+          -1.0,
+          -0.04
+        ],
+        "variation": [
+          0.5,
+          0.9
+        ],
+        "waist": [
+          -0.68,
+          0.68
+        ]
+      },
+      "styles": {
+        "Bob": 100,
+        "Crop": 100,
+        "Curls": 100,
+        "French twist": 100,
+        "High ponytail": 100,
+        "Long ponytail": 100,
+        "Original": 99.0,
+        "Pigtails": 100,
+        "Salon bun": 100,
+        "Salon waves": 100,
+        "Shaved": 3.0,
+        "Side sweep": 100,
+        "Spiky": 100
+      },
+      "values": {
+        "arm_hair": 0.1,
+        "belly_hair": 0.1,
+        "build": -1.0,
+        "butt": 0.94,
+        "cheeks": 0.0,
+        "chest": 1.0,
+        "chest_hair": 0.1,
+        "eye_spacing": 0.0,
+        "feet": 0.32,
+        "freckles": 0.12,
+        "hair": "513329",
+        "hairstyle": "Side sweep",
+        "hands": 0.32,
+        "height": 1.02,
+        "hips": 1.0,
+        "jaw": 0.0,
+        "leg_hair": 0.1,
+        "marks": 0.2,
+        "muscle": -1.0,
+        "nose": 0.0,
+        "pattern": 93.0,
+        "pubic_hair": 1.0,
+        "shoulders": -1.0,
+        "skin": "cc906a",
+        "variation": 0.72,
+        "waist": 0.0
+      }
+    }
+  },
+  "kind": "Group",
   "ranges": {
-    "height": [
-      0.96,
-      1.04
+    "arm_hair": [
+      0.0,
+      0.35
     ],
-    "variation": [
-      0.5,
-      0.9
-    ],
-    "freckles": [
-      0,
-      0.6
-    ],
-    "marks": [
-      0,
-      0.6
+    "belly_hair": [
+      0.0,
+      0.35
     ],
     "build": [
-      -0.68,
+      -1.0,
       0.68
     ],
-    "muscle": [
+    "butt": [
       -0.68,
-      0.68
+      0.94
     ],
-    "shoulders": [
-      -0.68,
-      0.68
-    ],
-    "waist": [
-      -0.68,
-      0.68
-    ],
-    "hips": [
+    "cheeks": [
       -0.68,
       0.68
     ],
     "chest": [
       -0.68,
-      0.68
+      1.0
     ],
-    "butt": [
-      -0.68,
-      0.68
+    "chest_hair": [
+      0.0,
+      0.35
     ],
-    "hands": [
+    "eye_spacing": [
       -0.68,
       0.68
     ],
     "feet": [
+      -1.0,
+      0.32
+    ],
+    "freckles": [
+      0.0,
+      0.6
+    ],
+    "hands": [
+      -1.0,
+      0.32
+    ],
+    "height": [
+      0.96,
+      1.02
+    ],
+    "hips": [
       -0.68,
-      0.68
+      1.0
     ],
     "jaw": [
       -0.68,
+      0.68
+    ],
+    "leg_hair": [
+      0.0,
+      0.35
+    ],
+    "marks": [
+      0.0,
+      0.6
+    ],
+    "muscle": [
+      -1.0,
       0.68
     ],
     "nose": [
       -0.68,
       0.68
     ],
-    "cheeks": [
-      -0.68,
-      0.68
-    ],
-    "eye_spacing": [
-      -0.68,
-      0.68
-    ],
-    "arm_hair": [
-      0,
-      0.35
-    ],
-    "leg_hair": [
-      0,
-      0.35
-    ],
-    "chest_hair": [
-      0,
-      0.35
-    ],
-    "belly_hair": [
-      0,
-      0.35
-    ],
     "pubic_hair": [
-      0,
-      0.35
+      0.0,
+      1.0
+    ],
+    "shoulders": [
+      -1.0,
+      -0.04
+    ],
+    "variation": [
+      0.5,
+      0.9
+    ],
+    "waist": [
+      -0.68,
+      0.68
     ]
   },
   "shuffle": [
-    "model",
-    "hair",
-    "skin",
-    "hairstyle",
-    "pattern"
-  ]
+    "model"
+  ],
+  "tattoo_rules": {
+    "chance": 20,
+    "colour": true,
+    "mask": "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",
+    "maximum": 8,
+    "mono": true,
+    "more": 40
+  },
+  "trait_ranges": {
+    "adventure": [
+      20,
+      80
+    ],
+    "energy": [
+      20,
+      80
+    ],
+    "fun": [
+      35,
+      65
+    ],
+    "patience": [
+      20,
+      80
+    ],
+    "pleasant": [
+      35,
+      65
+    ],
+    "rules": [
+      40,
+      100
+    ],
+    "sociability": [
+      20,
+      80
+    ],
+    "spending": [
+      20,
+      80
+    ],
+    "temper": [
+      20,
+      80
+    ],
+    "tidiness": [
+      20,
+      80
+    ]
+  },
+  "version": 1
 }
