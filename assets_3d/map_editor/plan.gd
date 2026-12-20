@@ -139,16 +139,36 @@ static func valid(doc: Variant) -> bool:
 	if not valid_tiles(doc):return false
 	if not valid_tiles(ceiling_layer(doc),true):return false
 	if not doc.get("overlays",{}) is Dictionary:return false
+	var teams:={}
 	for key in doc.get("overlays",{}):
 		if not key is String or key.strip_edges()=="" or key.length()>48:return false
 		var layer=doc.overlays[key]
 		if not layer is Dictionary or not valid_tiles(layer):return false
+		if layer.has("team_id"):
+			if key in CORE or not layer.team_id is String or layer.team_id=="" or teams.has(layer.team_id):return false
+			if not layer.get("job") is String or layer.job=="":return false
+			teams[layer.team_id]=layer.job
 		var strengths:=["1","2","3","-1","-2","-3"] if key=="Crowd" else ["1","2","3"]
 		for v in layer.floor_tiles.values():
 			if v not in strengths:return false
 		for parts in layer.get("floor_parts",{}).values():
 			for part in parts:
 				if part.id!="" and part.id not in strengths:return false
+	var roster=doc.get("people",{})
+	if not roster is Dictionary:return false
+	for id in roster:
+		var p=roster[id]
+		if not id is String or not id or not p is Dictionary:return false
+		for field in ["name","source","job","team"]:
+			if not p.get(field) is String:return false
+		if not p.name.strip_edges() or not p.get("staff") is bool:return false
+		if not p.staff and (p.job or p.team):return false
+		if p.team and teams.get(p.team)!=p.job:return false
+		if not p.get("appearance") is Dictionary or p.appearance.get("model") not in ["leo","mara"]:return false
+		for field in ["personal","wear"]:
+			if not p.get(field) is Dictionary:return false
+			for value in p[field].values():
+				if not value is String:return false
 	var ids := {}
 	for f in doc.features:
 		if not f is Dictionary or not f.get("kind") in KINDS or not f.get("points") is Array:
@@ -158,6 +178,7 @@ static func valid(doc: Variant) -> bool:
 				return false
 		if f.id.is_empty() or ids.has(f.id):
 			return false
+		if roster.has(f.id) and f.kind!="Person":return false
 		ids[f.id]=true
 		for xy in f.points:
 			if not xy is Array or xy.size()!=2 or not number(xy[0]) or not number(xy[1]):
@@ -181,7 +202,7 @@ static func valid(doc: Variant) -> bool:
 				for key in face.blocks:
 					if not key is String or not key.is_valid_int() or int(key)<0 or not Walls.STYLES.has(face.blocks[key]):return false
 			for it in f.inserts:
-				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
+				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or roster.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
 				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false
 				if it.has("photo") and (it.asset!="Picture frame" or not photos.has(it.photo)):return false
 				if not it.get("flip") is bool or not it.get("open") is bool:return false

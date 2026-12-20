@@ -37,6 +37,7 @@ func rebuild():
 		stage.remove_child(scene)
 		scene.free()
 	scene=Preview.new()
+	scene.roster=board.roster
 	scene.photos=board.photos
 	scene.ghost_id=board.active if board.relocating else ""
 	scene.process_mode=Node.PROCESS_MODE_DISABLED
@@ -89,7 +90,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					ground=at
 	var distance:=start.distance_to(ground)
 	var target:=Vector2(ground.x,ground.z)
-	if not surfaces or board.tool=="Overlays":return target
+	if not surfaces or board.person_id!="" or board.tool=="Overlays":return target
 	if board.tool=="Ceilings":
 		var hit:Vector3=start+dir*((board.ceilings.height-start.y)/dir.y)
 		return Vector2(hit.x,hit.z)
@@ -120,6 +121,13 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 					board.pointer_side="A" if hit.z>=0 else "B"
 					if angled:board.pointer_height=pos.y
 					target=Geometry2D.get_closest_point_to_segment(Vector2(pos.x,pos.z),pts[0],pts[1])
+		elif f.kind=="Person" and board.tool=="Select" and not board.dragging and not board.relocating:
+			var h=scene.terrain.height(scene.terrain.heights,pts[0])
+			var box=AABB(Vector3(pts[0].x-f.width*.5,h,pts[0].y-f.depth*.5),Vector3(f.width,f.height,f.depth))
+			var hit=box.intersects_segment(start,ground)
+			if hit!=null and start.distance_to(hit)<distance:
+				distance=start.distance_to(hit)
+				target=pts[0]
 		elif f.kind=="Object" and board.tool in ["Select","Object","Object library"]:
 			if (board.dragging or board.relocating) and board.active==f.id:continue
 			var hit=board.Placement.surface_hit(f,start,dir,board.carrying() or board.dragging or board.tool=="Object")
@@ -181,7 +189,7 @@ func _gui_input(e):
 		return
 	var projected=e.duplicate()
 	var target:=aim(e.position,board.tool!="World")
-	if board.tool=="Select" and not board.relocating and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+	if board.tool=="Select" and not board.carrying() and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var start:Vector3=scene.camera.project_ray_origin(e.position)
 		var ray:Vector3=scene.camera.project_ray_normal(e.position)
 		if board.pick_fitting(start,ray,aim_distance+.02 if angled else INF):
@@ -251,6 +259,10 @@ func _draw():
 				for h in [0,f.height]:draw_line(project(pts[0],h),project(pts[1],h),Color("#dac39c"),2)
 				for p in pts:draw_line(project(p),project(p,f.height),Color("#dac39c"))
 			else:draw_circle(project(pts[0]),5,Color(Plan.COLORS[f.kind]))
+		if f.kind=="Person" and chosen:
+			var h=scene.terrain.height(scene.terrain.heights,pts[0])
+			draw_circle(project(pts[0],h),15,Color("ffda91"),false,3)
+			draw_line(project(pts[0],h),project(pts[0]+Vector2.DOWN.rotated(-deg_to_rad(f.get("rotation",0)))*.7,h),Color("ffda91"),3)
 		if chosen and not (f.kind=="Object" and board.detail==2):
 			var outline:=pts.duplicate()
 			if f.kind=="Object":

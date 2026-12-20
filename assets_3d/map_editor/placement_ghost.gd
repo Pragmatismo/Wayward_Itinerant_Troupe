@@ -41,6 +41,18 @@ func show_object(board,view):
 		clear()
 		return
 	var at:=Plan.points(f)[0]
+	if f.kind=="Person":
+		if key!=f.id:
+			clear()
+			fitting=board.roster.figure(f.id)
+			if fitting:
+				stage.add_child(fitting)
+				key=f.id
+		if fitting:
+			fitting.position=Vector3(at.x,preload("res://landscape.gd").height(board.doc.get("heights",{}),at),at.y)
+			fitting.rotation_degrees.y=f.rotation
+			align_view(board,view)
+			return
 	var appearance:=Cat.appearance(f)
 	var model_key:=appearance if f.has("model") else str([f.width,f.height,f.depth])
 	if key!=model_key:

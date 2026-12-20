@@ -17,7 +17,7 @@ const HELP = {
 	"Wall":"Choose a height and click two endpoints. Use the wall tabs to finish or furnish the run.",
 	"Object":"Click to place a placeholder. Drag its corners to resize.",
 	"Object library":"Choose a model and click to place it.",
-	"Person":"Click to place a 1.75 m scale figure.",
+	"Person":"Add a Studio person or group member, then choose Place on map.",
 	"Portal":"Click to place a portal. Enter its destination in Properties."
 }
 var edit_view:=preload("res://edit_view.gd").new()
@@ -45,6 +45,7 @@ var paint_tools:=HBoxContainer.new()
 var turn_button:=Button.new()
 var tab:="Region"
 var previous_tab:=""
+var roster:=preload("res://map_people.gd").new()
 var ghost:=preload("res://placement_ghost.gd").new()
 var property_heading:=VBoxContainer.new()
 var return_scroll:=0
@@ -141,7 +142,8 @@ func _ready():
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
 	for tool in ["Select","Region","Overlays","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal","World"]:
-		var b := button(tools_row,tool,set_tool.bind(tool))
+		var b := button(tools_row,"People" if tool=="Person" else tool,set_tool.bind(tool))
+		b.set_meta("tool",tool)
 		b.toggle_mode=true
 	spacer(toolbar)
 	var labels:=CheckButton.new()
@@ -209,6 +211,8 @@ func _ready():
 	margin.add_child(side)
 	list_title.add_theme_font_size_override("font_size",17)
 	side.add_child(list_title)
+	side.add_child(roster)
+	roster.setup(self)
 	side.add_child(board.overlays.panel)
 	side.add_child(board.edges.panel)
 	side.add_child(roof_panel)
@@ -435,7 +439,7 @@ func resize_browser():
 func show_tab(value:String):
 	tab=value
 	board.library_panel=value=="Object library"
-	for b in tools_row.get_children():b.set_pressed_no_signal(b.text==value)
+	for b in tools_row.get_children():b.set_pressed_no_signal(b.get_meta("tool",b.text)==value)
 
 func inspect_selection():
 	if tab=="Select":return
@@ -482,13 +486,13 @@ func cancel_action():
 
 func start_move():
 	var f:=board.item()
-	if f.is_empty() or board.relocating:return
+	if f.is_empty() or board.relocating or board.person_id!="":return
 	if f.kind=="Wall":
 		for it in f.inserts:
 			if it.id==board.fitting_id:
 				begin_position(f,it)
 				return
-	if f.kind!="Object":return
+	if f.kind!="Object" and not (f.kind=="Person" and roster.roster().has(f.id)):return
 	board.cancel()
 	board.tool="Select"
 	board.relocating=true
@@ -503,10 +507,12 @@ func start_move():
 	notice("Move object · Click to place or right-click to cancel.")
 
 func set_tool(value: String):
+	if value=="People":value="Person"
 	board.cancel()
 	previous_tab=""
 	show_tab(value)
-	board.tool=value
+	board.tool="Select" if value=="Person" else value
+	if value=="Person" and roster.prepare():roster.reload_sources()
 	if value=="Landscaping" and board.land.mode=="Pool":board.tool="Pool"
 	board.filter_kind=""
 	board.active=""
@@ -581,7 +587,7 @@ func update_palette(returning:=false):
 	browser.mounts.visible=not browser.wall_only
 	if browser.visible and not returning:browser.populate()
 	resize_browser()
-	property_heading.visible=tab not in ["Object library","Ceilings","World","Overlays"]
+	property_heading.visible=tab not in ["Object library","Ceilings","World","Overlays","Person"]
 	property_box.visible=property_heading.visible
 	if browser.wall_only and browser.current.get("model","")!=Walls.ITEMS[board.wall_id][0]:
 		browser.restore_choice(Walls.ITEMS[board.wall_id][0])
@@ -596,8 +602,9 @@ func update_palette(returning:=false):
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
 	board.edges.panel.visible=tab=="World"
-	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays"]
+	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays","Person"]
 	board.overlays.panel.visible=tab=="Overlays"
+	roster.visible=tab=="Person"
 	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if surfaces.visible:
@@ -651,6 +658,8 @@ func start_doc(doc: Dictionary, new_path: String):
 	Plan.normalize_positions(doc)
 	board.photos=preload("res://photos.gd").new()
 	board.photos.images=doc.get("photos",{})
+	roster.current=""
+	roster.clear_models()
 	board.doc=doc.duplicate(false)
 	board.doc.erase("photos")
 	board.pointer_wall=""
@@ -715,6 +724,9 @@ func refresh():
 	for c in property_box.get_children():
 		property_box.remove_child(c)
 		c.queue_free()
+	if tab=="Person":
+		roster.refresh()
+		return
 	if tab=="Overlays":
 		board.overlays.refresh(self)
 		return
@@ -738,6 +750,20 @@ func refresh():
 		if tab=="Floor":label(property_box,"%d painted tiles"%board.doc.floor_tiles.size())
 		elif tab=="Wall":label(property_box,"Select a wall to inspect its fittings.")
 		else:label(property_box,"Select a feature to edit it.")
+		return
+	if f.kind=="Person" and roster.roster().has(f.id):
+		label(property_box,f.name)
+		label(property_box,"ID  "+f.id,12)
+		button(property_box,"Edit in People",func():
+			roster.current=f.id
+			set_tool("Person"))
+		var angle=SpinBox.new()
+		angle.max_value=360
+		angle.suffix="°"
+		angle.value=f.get("rotation",0)
+		property_box.add_child(angle)
+		angle.value_changed.connect(func(v):f.rotation=v;changed())
+		button(property_box,"Unplace",remove_selected)
 		return
 	for key in ["name","width","depth","height","elevation","target_map","target_point","notes"]:
 		if f.get("cubicle",false) and key in ["width","height"]:continue
@@ -1088,6 +1114,23 @@ func commit_field(f: Dictionary,key: String,input: LineEdit):
 				feature_list.set_item_text(i,"%s   ·   %s"%[value,f.kind])
 	changed()
 
+func guard_remove_person(id):
+	var prompt=ConfirmationDialog.new()
+	add_child(prompt)
+	prompt.dialog_text="Remove "+roster.roster()[id].name+" and their placement from this map?"
+	prompt.ok_button_text="Remove"
+	prompt.confirmed.connect(func():
+		board.cancel()
+		var f=roster.find_person(id)
+		if f:board.doc.features.erase(f)
+		board.doc.people.erase(id)
+		board.active=""
+		changed()
+		refresh())
+	prompt.visibility_changed.connect(func():
+		if not prompt.visible:prompt.queue_free())
+	prompt.popup_centered()
+
 func remove_selected():
 	var f := board.item()
 	if f.is_empty(): return
@@ -1178,6 +1221,7 @@ func write_map(target: String):
 func open_preview():
 	board.cancel()
 	preview=Preview.new()
+	preview.roster=roster
 	preview.photos=board.photos
 	add_child(preview)
 	var focus: Vector2=board.centre
@@ -1216,7 +1260,7 @@ func _input(e):
 			close_preview()
 			get_viewport().set_input_as_handled()
 		return
-	if dialog.visible or confirm.visible: return
+	if dialog.visible or confirm.visible or roster.dialog.visible: return
 	var editing := get_viewport().gui_get_focus_owner() is LineEdit
 	var ctrl: bool=e.ctrl_pressed or e.meta_pressed
 	if ctrl and e.keycode in [KEY_S,KEY_O,KEY_N]:
