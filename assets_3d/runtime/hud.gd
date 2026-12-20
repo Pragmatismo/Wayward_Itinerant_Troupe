@@ -12,12 +12,12 @@ var hint=Label.new()
 var title=Label.new()
 var scroll=ScrollContainer.new()
 var outfit_status
-var outfit_sliders={}
 var weather_picker
 var flash_toggle
 var time_slider
 var readout
 var service_revision=-1
+var roster_labels={}
 var countdowns=[]
 var location_time=0.
 var location=""
@@ -130,7 +130,10 @@ func toggle(id):
 	else:show_page(id)
 
 func _process(_dt):
-	if page=="traffic":
+	if page=="people":
+		for actor in roster_labels:
+			if is_instance_valid(actor):roster_labels[actor].text=activity(actor)
+	if page in ["traffic","service"]:
 		traffic_timer-=_dt
 		if traffic_timer<=0:dirty=true
 	var p=g.player
@@ -150,7 +153,8 @@ func _process(_dt):
 	if location:status.text+="   ·   "+location
 	var text="%s   %s    ·    1–5 Views    ·    RMB Look    ·    Tab Switch    ·    Space Door"%[g.mode,g.VIEWS[g.mode]]
 	if g.chosen:text+="    ·    T  "+g.chosen.identity.name
-	if g.placing:text="Click ground to place "+g.placing.name+"     ·     Esc  Cancel"
+	if g.placing:text="Click to place "+g.placing.name+"    ·    Right-click / Esc to finish"
+	elif g.watching:text="Following "+g.watching.identity.name+"    ·    "+activity(g.watching)+"    ·    Esc to stop"
 	elif g.timer>0:text=g.message
 	elif p.order:text=p.order.phase+" · "+p.order.rule.item+" · Esc to cancel"
 	elif job:text="Esc  Leave    ·    "+job.obj.f.name+"    /    "+str(job.key if job.key else "Approach")
@@ -161,13 +165,13 @@ func _process(_dt):
 	elif g.mode in [2,3]:text="WASD Move    ·    Shift Run    ·    RMB Look    ·    M Lock mouse    ·    1–5 Views"
 	elif g.mode==4:text="Click floor to walk or object to use    ·    Double-click a person to control    ·    1–5 Views"
 	elif g.mode==5:text="WASD Pan    ·    R / F Elevation    ·    Ctrl-click Jump    ·    RMB Look    ·    1–5 Views"
-	if not job and not p.order:
+	if not job and not p.order and not g.watching and not g.placing:
 		for t in g.orders.tickets.values():
 			if g.orders.waiting(t) and g.orders.provider(p,t.rule):
 				text="E   Serve "+t.buyer.identity.name+" · "+t.rule.item+" · "+str(ceili(t.left))+"s"
 				break
 	hint.text=text
-	if page=="service" and service_revision==g.orders.revision:
+	if page=="service" and service_revision==g.orders.revision and traffic_timer>0:
 		for pair in countdowns:
 			if is_instance_valid(pair[0]):pair[0].text=order_text(pair[1])
 		return
@@ -178,15 +182,14 @@ func _process(_dt):
 			describe()
 		return
 	if page=="outfits" and is_instance_valid(outfit_status) and outfit_status.is_inside_tree():
-		var mix=g.outfits
-		outfit_status.text=("Dressing %d more…" % mix.pending.size() if mix.pending else ("Applied to %d people" % g.people.size() if mix.enabled else "Original appearances"))
-		if mix.chances!=mix.applied:outfit_status.text+="   ·   Ready to roll"
+		outfit_status.text=g.outfits.status()
 		return
 	if dirty and page and (page!="environment" or not is_instance_valid(time_slider) or not time_slider.is_inside_tree()):refresh()
 
 func refresh():
 	dirty=false
 	service_revision=-1
+	roster_labels.clear()
 	countdowns.clear()
 	for child in list.get_children():
 		list.remove_child(child)
@@ -300,7 +303,7 @@ func environment():
 	flash_toggle.button_pressed=g.flashes
 	flash_toggle.toggled.connect(g.set_flashes)
 	list.add_child(flash_toggle)
-	label("CLOCK RATE",MINT)
+	label("CLOCK RATE · TIME OF DAY",MINT)
 	var rates=row()
 	for rate in [0,.5,1,2,4,8]:
 		button("Ⅱ" if not rate else "%s×"%rate,set_clock_rate.bind(rate),rates)
@@ -332,16 +335,16 @@ func tools():
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
 	var bar=row()
-	for entry in [["People","people"],["Places","places"],["Controls","help"]]:
+	for entry in [["Roster","people"],["Places","places"],["Controls","help"]]:
 		button(entry[0],show_page.bind(entry[1]),bar)
 	if g.orders.rules:button("Customer service",show_page.bind("service"))
 	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
 	button("Outfits",show_page.bind("outfits"))
 	button("Time, lighting & weather",show_page.bind("environment"))
-	for setup in g.config.get("setups",[]):button(setup.name,g.arrange.bind(setup))
+	button("Reset NPC behaviour",g.reset_npcs)
 	label("CAMERA",MINT)
 	for i in range(1,6):button(str(i)+"    "+g.VIEWS[i],g.set_view.bind(i))
-	label("SIMULATION",MINT)
+	label("SIMULATION SPEED",MINT)
 	bar=row()
 	for rate in [0,.5,1,2,4,8]:button("Ⅱ" if not rate else str(rate)+"×",set_rate.bind(rate),bar)
 	for entry in [["Show names","labels"],["Personal space","avoidance"],["Show walking paths","debug_paths"],["Hide walls in the way","cut"]]:
@@ -363,36 +366,24 @@ func set_rate(rate):
 	g.speed=rate
 
 func people():
-	title.text="People"
-	if g.orders.rules:button("Customer service",show_page.bind("service"))
-	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
+	title.text="Roster"
+	button("‹ Sandbox",show_page.bind("tools"))
 	label("%d on floor   ·   %d interactions"%[g.local_cast().size(),g.sessions.size()],MINT)
-	var controls=row()
-	button("Stop exploring" if g.crowd else "Explore all",g.set_crowd.bind(not g.crowd),controls)
-	button("+5 roaming",g.add_crowd.bind(5),controls)
-	button("NPC massage · "+("24 seconds" if g.massage_duration==24 else "30 minutes"),duration)
-
-	if g.behaviour.data:spawn_controls()
-	else:
-		var bar=row()
-		for spec in g.config.cast:button("+ "+spec.name,spawn.bind(spec),bar)
-		for spec in g.config.cast:button("Place "+spec.name,place.bind(spec),bar)
 	for p in g.local_cast():
-		label(p.identity.name+"    /    "+("You" if p==g.player else p.orders),MINT)
+		label(p.identity.name+(" · "+p.role if p.role else "")+(" · You" if p==g.player else ""),MINT)
+		if p!=g.player:roster_labels[p]=label(activity(p))
 		var r=row()
 		if p!=g.player:
 			button("Control",g.possess.bind(p),r)
 			button("Select",select.bind(p),r)
 			button("Bring here",bring.bind(p),r)
-		var style=row()
-		for id in DirAccess.get_directories_at(g.Graph.root):
-			button(("✓  " if id in p.styles else "")+id.capitalize(),set_style.bind(p,id),style)
+			button("Stop watching" if g.watching==p else "Follow camera",g.watch.bind(null if g.watching==p else p))
 		if p.job:
 			button("Leave "+p.job.obj.f.name,p.job.cancel)
 		elif p!=g.player:
 			r=row()
-			button("Explore freely",order.bind(p,"Explore"))
-			for mode in ["Stay","Wander","Follow"]:button(mode,order.bind(p,mode),r)
+			button("Resume autonomy",g.reset_npcs.bind(p))
+			for mode in ["Stay","Wander","Follow"]:button("Follow me" if mode=="Follow" else mode,order.bind(p,mode),r)
 			r=row()
 			button("+ Stop here",add_stop.bind(p),r)
 			button("Patrol (%d)"%p.patrol.size(),order.bind(p,"Patrol"),r).disabled=p.patrol.size()<2
@@ -415,19 +406,9 @@ func order(p,mode):
 	p.direct(mode,g.player if mode=="Follow" else null)
 	dirty=true
 
-func set_style(p,id):
-	p.styles=[id]
-	p.refresh()
-	dirty=true
-
 func place(spec):
-	g.placing=spec
+	g.begin_place(spec)
 	close()
-
-func spawn(spec):
-	var person=spec.duplicate()
-	person.name+=" "+str(g.people.size()+1)
-	g.spawn_actor(person,g.player.here+Vector2.RIGHT)
 
 func bring(p):
 	g.jump_to(g.player.here+Vector2.RIGHT,p)
@@ -500,65 +481,28 @@ func stop_loop(s):
 	s.repeat_left=0.
 	dirty=true
 
-func duration():
-	g.massage_duration=1800. if g.massage_duration==24 else 24.
-	dirty=true
-
 func outfits():
 	title.text="Outfits"
+	button("‹ Sandbox",show_page.bind("tools"))
 	var mix=g.outfits
-	var bar=row()
-	button("Randomise everyone",mix.randomise.bind(g),bar)
-	button("Clear",mix.clear.bind(g),bar)
-	outfit_status=label("",MINT)
-	label("Pick a starting mix, then roll. Role spawns use their own wardrobe.",CREAM)
-	var presets=row()
-	for key in mix.PRESETS:
-		var b=button(key,choose_mix.bind(key),presets)
-		b.add_theme_font_size_override("font_size",14)
-		b.add_theme_stylebox_override("normal",skin("264551",4))
-	outfit_sliders.clear()
-	label("BASE LAYER",MINT)
-	chance("swim","Swimwear")
-	label("In swimwear",CREAM)
-	chance("suit","One-piece")
-	chance("bikini","Bikini vs briefs","Of the remaining swimmers, 0% gives briefs and 100% gives bikinis.")
-	label("In everyday clothes",CREAM)
-	chance("tee","T-shirt")
-	chance("bottom","Bottoms")
-	chance("yoga","Yoga vs shorts","Of those wearing bottoms, 0% gives shorts and 100% gives yoga pants.")
-	label("EXTRA LAYERS",MINT)
-	for pair in [["socks","Socks"],["head","Hat"],["body","Jacket"],["legs","Skirt"],["feet","Boots"]]:
-		chance(pair[0],pair[1])
-	label("JEWELLERY",MINT)
-	for pair in [["ears","Earrings"],["neck","Necklace"],["wrist","Wristwear"],["ring","Ring"],["ankle","Anklet"]]:
-		chance(pair[0],pair[1])
-	button("Randomise everyone",mix.randomise.bind(g))
-	button("Back to sandbox",show_page.bind("tools"))
-
-func chance(key,caption,tip=""):
-	var line=row()
-	var text=label(caption,Color.WHITE,line)
-	text.custom_minimum_size.x=134
-	text.tooltip_text=tip
-	var slider=HSlider.new()
-	slider.custom_minimum_size=Vector2(134,26)
-	slider.focus_mode=Control.FOCUS_NONE
-	slider.tooltip_text=tip
-	line.add_child(slider)
-	var value=label("",MINT,line)
-	value.custom_minimum_size.x=52
-	value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	slider.value_changed.connect(func(v):
-		g.outfits.chances[key]=int(v)
-		value.text=str(int(v))+"%")
-	slider.value=g.outfits.chances[key]
-	value.text=str(int(slider.value))+"%"
-	outfit_sliders[key]=slider
-
-func choose_mix(key):
-	g.outfits.preset(key)
-	for id in outfit_sliders:outfit_sliders[id].value=g.outfits.chances[id]
+	label("VISIBLE LAYERS",MINT)
+	for key in mix.layers:
+		var toggle=CheckButton.new()
+		toggle.text=key
+		toggle.focus_mode=Control.FOCUS_NONE
+		toggle.button_pressed=mix.layers[key]
+		toggle.toggled.connect(func(on):mix.layers[key]=on;mix.render_all(g))
+		list.add_child(toggle)
+	label("DRESS EVERYONE FOR",MINT)
+	var staff_toggle=CheckBox.new()
+	staff_toggle.text="Include working staff"
+	staff_toggle.button_pressed=mix.include_staff
+	staff_toggle.toggled.connect(func(on):mix.include_staff=on;mix.apply_situation(g,mix.situation))
+	list.add_child(staff_toggle)
+	picker({"":"Automatic","swimming":"Swimming","sleeping":"Sleeping","relaxing":"Casual","formal":"Smart","wet-weather":"Rain"},mix.situation,func(id):mix.apply_situation(g,id))
+	button("Reroll outfits",func():mix.apply_situation(g,mix.situation,true))
+	outfit_status=label(mix.status(),MINT)
+	label("Automatic restores normal outfits. People without a suitable outfit keep their clothes.")
 
 var source_choice="Group · Guest"
 var role_choice="guest"
@@ -615,7 +559,7 @@ func spawn_controls():
 var chain_id=""
 
 func roles():
-	title.text="People · Spawn & inspect"
+	title.text="Spawn & inspect"
 	var b=g.behaviour
 	inspecting=g.chosen
 	role_count=g.people.size()
@@ -641,6 +585,8 @@ func roles():
 		var bar2=row()
 		button("Find",locate.bind(inspecting),bar2)
 		if inspecting!=g.player:
+			button("Follow camera",g.watch.bind(inspecting))
+			button("Resume autonomy",g.reset_npcs.bind(inspecting))
 			button("Control",g.possess.bind(inspecting),bar2)
 			button("Resume" if inspecting.orders!="Explore" else "Stay",toggle_role.bind(inspecting),bar2)
 		if inspecting.mind:
@@ -756,46 +702,42 @@ func order_text(t):
 func service_page():
 	title.text="Customer service"
 	service_revision=g.orders.revision
+	traffic_timer=.8
 	button("‹ Sandbox",show_page.bind("tools"))
-	button("Spawn & inspect",show_page.bind("roles"))
-	label("COUNTERS · THIS SESSION",MINT)
-	for model in g.orders.rules:
-		var rule=g.orders.rules[model]
-		label(rule.label)
-		var values={"":"Map setting · default "+g.orders.LABELS[rule.mode]}
-		values.merge(g.orders.LABELS)
-		picker(values,g.orders.override_modes.get(model,""),func(value):g.orders.set_mode(model,value))
-		var bar=row()
-		button("+ "+g.behaviour.data.roles[rule.workers].label,g.behaviour.enqueue.bind(rule.workers,1),bar)
-		button("Test order",demo_order.bind(model),bar)
-	label("Test order adds a guest near the counter. Changing mode cancels outstanding orders for that counter type.",CREAM)
-	label("OPEN ORDERS",MINT)
-	if not g.orders.tickets:label("No customers waiting.")
+	label("OPEN ORDERS   ·   "+str(g.orders.tickets.size()),MINT)
 	for t in g.orders.tickets.values():
 		countdowns.append([label(order_text(t)),t])
-		var bar=row()
-		button("Find",locate.bind(t.buyer),bar)
-		if g.orders.waiting(t) and g.orders.provider(g.player,t.rule):
-			button("Serve",g.orders.serve.bind(g.player,t),bar)
-		button("Cancel",g.orders.cancel.bind(t),bar)
+		service_links(t.buyer)
+	label("APPROACHING & QUEUED   ·   "+str(g.orders.incoming.size()),MINT)
+	for t in g.orders.incoming.values():
+		label(t.buyer.identity.name+" · "+t.phase+" · "+t.counter.f.name)
+		service_links(t.buyer)
+	label("OTHER NEEDS & VISITS",MINT)
+	var count=0
+	for p in g.local_cast():
+		if not p.mind or p.order:continue
+		var m=p.mind
+		if not m.needs and not m.visit:continue
+		var needs=[]
+		for key in m.needs:needs.append("%s %ds"%[key.capitalize(),g.behaviour.elapsed-m.needs[key]])
+		label(p.identity.name+"  ·  "+", ".join(needs)+"\n"+activity(p))
+		service_links(p)
+		count+=1
+	if not count:label("Nobody else seeking service.")
 
-func demo_order(model):
-	var rule=g.orders.rules[model]
-	var choices=g.active_objects.filter(func(o):return o.f.model==model and not g.orders.busy(o))
-	choices.sort_custom(func(a,b):return a.at.distance_to(g.player.here)<b.at.distance_to(g.player.here))
-	for o in choices:
-		if not g.behaviour.sequence_for(g.player,o,rule.need):continue
-		var pos=o.node.transform*Vector3(0,0,1.8*rule.side)
-		var site=g.world.routes.safe(Vector2(pos.x,pos.z))
-		if not g.available_ground(site):continue
-		var guest=g.behaviour.spawn("guest")
-		if not guest:return
-		g.jump_to(site,guest)
-		g.behaviour.flag(guest,rule.need)
-		locate(guest)
-		if not g.orders.request(guest,o):g.note("Guest added · counter approach blocked")
-		return
-	g.note("No accessible free counter on this floor")
+func service_links(p):
+	var bar=row()
+	button("Find",locate.bind(p),bar)
+	button("Inspect",inspect_traffic.bind(p),bar)
+
+func activity(p):
+	if p.order:return p.order.phase+" · "+p.order.rule.item
+	if p.job:return p.job.obj.f.name+" · "+str(p.job.key if p.job.key else "Approaching")
+	if p.action:return p.action.name
+	if p.swim.phase:return "Swimming · "+p.swim.phase
+	if p.orders!="Explore":return p.orders
+	if p.moving():return "Walking · "+p.mind.get("why","Exploring")
+	return p.mind.get("why","Walking" if p.moving() else "Idle")
 
 var traffic_timer=0.
 

@@ -318,6 +318,7 @@ func assign(p,role,outfit="",id="",rules=null):
 			if outfit:g.note("Missing outfit "+outfit+" · using role clothing")
 			outfit=spec.clothes
 			look=g.outfits.suitable(outfit)
+	p.preview=g.outfits.preview_for(p)
 	p.identity.role_look=look
 	p.mind.look=outfit
 	if look:g.outfits.dress(p,look)

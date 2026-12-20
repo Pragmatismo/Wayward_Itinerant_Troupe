@@ -1,19 +1,12 @@
 extends RefCounted
-## One sandbox-wide mix. Generate choices separately from the simulation RNG.
+## Wardrobe previews never replace the clothes saved for an interaction.
 const Garment=preload("res://garment.gd")
 const Outer=preload("res://outerwear_mesh.gd")
 const Jewellery=preload("res://jewellery.gd")
-const DEFAULTS={"swim":30,"suit":30,"bikini":60,"tee":100,"bottom":100,"yoga":25,"socks":30,
-	"head":25,"body":15,"legs":15,"feet":20,"ears":25,"neck":25,"wrist":30,"ring":10,"ankle":10}
-const PRESETS={
-	"Mixed":{},
-	"Pool":{"swim":100,"socks":0,"head":25,"body":0,"legs":0,"feet":0},
-	"Casual":{"swim":0,"body":0,"legs":0,"feet":10},
-	"Layers":{"swim":0,"socks":100,"head":90,"body":100,"legs":80,"feet":100}
-}
-var chances=DEFAULTS.duplicate()
-var applied={}
-var enabled=false
+var layers={"Attached clothing":true,"Base layer":true,"Jewellery":true,"Tattoos":true}
+var include_staff=false
+var situation=""
+var skipped=0
 var pending=[]
 var rng=RandomNumberGenerator.new()
 var library=Garment.new()
@@ -42,80 +35,87 @@ func load_items(base):
 		jewels[item.slot].append(item)
 		jewel_ids[item.id]=item
 
-func preset(key):
-	chances=DEFAULTS.duplicate()
-	chances.merge(PRESETS[key],true)
-
-func roll(key):
-	return rng.randi_range(1,100)<=applied[key]
-
 func any_of(options):
 	return options[rng.randi_range(0,options.size()-1)]
 
-func fabric(family):
-	var pool=garments[family]
-	var weights=PackedFloat32Array()
-	for item in pool:weights.append(item.frequency)
-	return pool[rng.rand_weighted(weights)].id
+func status():
+	if pending:return "Updating %d more…" % pending.size()
+	return "%d kept their outfit · no suitable match" % skipped if skipped else ""
 
-func generate():
-	var base={}
-	if roll("swim"):
-		if roll("suit"):base.full=fabric("swimsuit")
-		elif roll("bikini"):
-			base.tops=fabric("bikini_top")
-			var match_id=base.tops.replace("bikini_top_","bikini_bottom_")
-			base.bottoms=match_id if library.items.has(match_id) else fabric("bikini_bottom")
-		else:base.bottoms=fabric("briefs")
-	else:
-		if roll("tee"):base.tops=fabric("tee")
-		if roll("bottom"):base.bottoms=fabric("yoga" if roll("yoga") else "shorts")
-	if roll("socks"):base.feet=fabric("socks")
-	var outer={}
-	for key in outer_pool:
-		if roll(key):
-			var item=any_of(outer_pool[key])
-			outer[key]=[item,rng.randi_range(0,item.variants.size()-1)]
-	var extras={}
-	for key in ["ears","neck","wrist","ring","ankle"]:
-		if not roll(key):continue
-		var slot=key
-		if key=="neck":slot=any_of(["high","low"])
-		elif key!="ears":slot+=any_of(["_L","_R"])
-		extras[slot]=any_of(jewels[slot.get_slice("_",0)])
-	return {"base":base,"outer":outer,"extras":extras}
-
-func randomise(game):
-	load_items(game.base)
-	enabled=true
-	applied=chances.duplicate()
+func render_all(game):
 	pending=game.people.duplicate()
-	pending.erase(game.player)
-	dress(game.player)
+
+func preview_for(p):
+	if not situation or (not include_staff and p.mind and p.mind.zone.staff):return {}
+	var body=p.identity.get("appearance",{})
+	if not body.has("wardrobe"):
+		var access={}
+		for slot in catalogue:
+			var groups={}
+			for item in catalogue[slot]:groups[item[0]]=true
+			access[slot]={"groups":groups}
+		body={"model":p.identity.model,"wardrobe":access}
+	return filtered(body,situation)
+
+func apply_situation(game,tag,reroll=false):
+	situation=tag
+	skipped=0
+	for p in game.people:
+		p.preview={}
+		if not include_staff and p.mind and p.mind.zone.staff:continue
+		var body=p.identity.get("appearance",{})
+		if tag:
+			p.preview=preview_for(p)
+			if not p.preview:skipped+=1
+		elif reroll:
+			var fresh={}
+			if p.mind and p.mind.zone.staff:
+				fresh=p.identity.get("role_look",{})
+				if p.mind.has("shift") and p.mind.shift.job.uniform:
+					var chosen=Rules.choose(catalogue,p.mind.shift.job.uniform,p.identity.model)
+					chosen=game.shifts.Jobs.outfit(p.identity.get("personal_items",{}),p.mind.shift.job.uniform,chosen)
+					fresh=book.resolve_recipe(Rules.recipe(chosen),library.items,attached_ids,jewel_ids)
+			elif body.has("wardrobe"):fresh=personal(body)
+			else:fresh=suitable("relaxing")
+			if fresh:
+				p.identity.everyday=fresh
+				p.identity.role_look=fresh
+				if p.before_swim:p.before_swim=fresh
+				elif p.job and p.job.leader==p and p.job.saved_look:p.job.saved_look=fresh
+				else:p.outfit=fresh
+	render_all(game)
+
+func filtered(body,tag):
+	var pool={}
+	for slot in catalogue:
+		pool[slot]=catalogue[slot].filter(func(item):return tag in book.flags(item[2],item[0]))
+	for attempt in 6:
+		var selected=Rules.choose(pool,body.wardrobe,body.model)
+		if not selected.has("full"):
+			if not selected.has("bottoms") and not selected.has("legs"):continue
+			if tag!="swimming" and not selected.has("tops") and not selected.has("body"):continue
+		return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)
+	return {}
 
 func tick():
 	# Spread expensive first-time mesh builds across rendered frames.
 	var start=Time.get_ticks_usec()
 	while pending:
 		var actor=pending.pop_back()
-		if is_instance_valid(actor) and not actor.is_queued_for_deletion():dress(actor)
+		if is_instance_valid(actor) and not actor.is_queued_for_deletion():render(actor)
 		if Time.get_ticks_usec()-start>4500:break
 
-func clear(game):
-	enabled=false
-	pending.clear()
-	for p in game.people:
-		if p.job and p.job.leader==p:p.job.saved_look={}
-		undress(p)
-		p.before_swim={}
-		if p.mind:
-			p.mind.look="None"
-			p.mind.dry=0.
-
 func undress(p):
+	p.outfit={}
+	render(p)
+
+func dress(p,recipe):
+	p.outfit=recipe
+	render(p)
+
+func render(p):
 	for layer in p.layers:layer.free()
 	p.layers.clear()
-	p.outfit={}
 	var b=p.body
 	if p.bare_meshes:
 		b.detail_meshes=p.bare_meshes
@@ -123,35 +123,20 @@ func undress(p):
 		b.body_mesh.mesh=b.detail_meshes[b.active_detail]
 	b.body_mesh.set_surface_override_material(0,null)
 
-func dress(p,recipe={}):
-	if not recipe and p.identity.get("role_look",{}):
-		var fresh=p.identity.role_look
-		if p.identity.personal:
-			fresh=personal(p.identity.appearance)
-			p.identity.everyday=fresh
-		if p.before_swim:
-			p.before_swim=fresh
-			return
-		if p.job and p.job.leader==p and p.job.saved_look:
-			p.job.saved_look=fresh
-			return
-		recipe=fresh
-	if p.mind and not recipe:
-		p.mind.look="Sandbox roll"
-	if not recipe:
-		if p.before_swim:
-			p.before_swim=generate()
-			return
-		if p.job and p.job.leader==p and p.job.saved_look:
-			p.job.saved_look=generate()
-			return
-	undress(p)
-	var b=p.body
+	if not layers.Tattoos:
+		for i in b.body_mesh.mesh.get_surface_count():
+			var skin=b.body_mesh.mesh.surface_get_material(i)
+			if skin is ShaderMaterial and skin.shader==b.Appearance.SKIN:
+				var copy=skin.duplicate()
+				copy.set_shader_parameter("count",0)
+				b.body_mesh.set_surface_override_material(i,copy)
+	else:
+		for i in range(1,b.body_mesh.mesh.get_surface_count()):b.body_mesh.set_surface_override_material(i,null)
+	var look=p.preview if p.preview else p.outfit
+	if not look:return
 	var design=p.identity.get("appearance",b.Appearance.preset(p.identity.model))
 	var key=JSON.stringify(design).sha256_text()
-	var look=recipe if recipe else generate()
-	p.outfit=look
-	if look.outer.has("head"):
+	if layers["Attached clothing"] and look.outer.has("head"):
 		p.bare_meshes=b.detail_meshes
 		if not tucked.has(key):
 			var set_meshes={}
@@ -160,14 +145,15 @@ func dress(p,recipe={}):
 			tucked[key]=set_meshes
 		b.detail_meshes=tucked[key]
 		b.body_mesh.mesh=b.detail_meshes[b.active_detail]
-	if look.base:
+	if layers["Base layer"] and look.base:
 		var paint=Garment.new()
 		paint.items=library.items
 		paint.textures=library.textures
 		paint.worn=look.base
 		paint.fit(b)
 		paint.display()
-	for slot in look.outer:
+		if not layers.Tattoos:b.body_mesh.get_surface_override_material(0).set_shader_parameter("count",0)
+	for slot in look.outer if layers["Attached clothing"] else []:
 		var choice=look.outer[slot]
 		var id=key+choice[0].id+str(choice[1])
 		if not fitted.has(id):fitted[id]=Outer.new().make(b,design,choice[0],choice[1])
@@ -177,7 +163,7 @@ func dress(p,recipe={}):
 		node.skeleton=NodePath("../..")
 		b.body_mesh.add_child(node)
 		p.layers.append(node)
-	for slot in look.extras:
+	for slot in look.extras if layers.Jewellery else []:
 		accessory(p,design,key,slot,look.extras[slot])
 
 func accessory(p,design,key,slot,item):

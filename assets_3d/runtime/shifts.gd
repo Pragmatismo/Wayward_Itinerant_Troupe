@@ -23,6 +23,7 @@ func enter(g):
 		p.rotation_degrees.y=f.get("rotation",0)
 		var role="staff/"+r.job if r.staff and r.job else ("staff" if r.staff else "guest")
 		g.behaviour.assign(p,role,"",f.id)
+		p.identity.personal_items=r.get("personal",{})
 		var wardrobe=g.outfits
 		var selected={}
 		for slot in wardrobe.catalogue:
