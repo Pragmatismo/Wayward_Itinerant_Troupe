@@ -5,6 +5,7 @@ var fields={}
 var colours={}
 var limits={}
 var rolls={}
+var styles
 
 func build(w,skin):
 	editor=w
@@ -42,6 +43,36 @@ func build(w,skin):
 		rolls[key]=w.label(line,"")
 		rolls[key].custom_minimum_size.x=32
 
+	w.label(panel,"ANIMATION STYLES   ·   First match wins")
+	styles=VBoxContainer.new()
+	panel.add_child(styles)
+
+func refresh_styles():
+	for child in styles.get_children():
+		styles.remove_child(child)
+		child.queue_free()
+	var chosen=editor.d.get("animation_styles",[])
+	var options=chosen.duplicate()
+	for id in DirAccess.get_directories_at(editor.ui.library+"/animations"):
+		if id!="default" and id not in options and not id.begins_with("."):options.append(id)
+	for id in options:
+		var line=editor.row(styles)
+		var i=chosen.find(id)
+		editor.button(line,("✓  " if i>=0 else "+  ")+id.capitalize(),edit_style.bind(id,0))
+		if i>0:editor.button(line,"↑",edit_style.bind(id,-1))
+		if i>=0 and i+1<chosen.size():editor.button(line,"↓",edit_style.bind(id,1))
+	editor.label(styles,"Default   ·   always last")
+
+func edit_style(id,direction):
+	var chosen=editor.d.get("animation_styles",[]).duplicate()
+	var i=chosen.find(id)
+	if i>=0:chosen.remove_at(i)
+	if i<0:chosen.append(id)
+	elif direction:chosen.insert(i+direction,id)
+	editor.d.animation_styles=chosen
+	editor.dirty=true
+	refresh_styles()
+
 func change(v,pair,key):
 	if pair:limits[key]=pair.duplicate()
 	else:limits.erase(key)
@@ -73,6 +104,7 @@ func refresh_colours():
 
 func refresh():
 	T.roll(editor.d,{})
+	refresh_styles()
 	for key in fields:
 		var v=editor.d.personality[key]
 		fields[key].reset(v,limits.get(key,[]),editor.kind!="Unique")

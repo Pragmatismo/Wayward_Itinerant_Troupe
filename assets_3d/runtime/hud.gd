@@ -167,7 +167,7 @@ func _process(_dt):
 	elif g.mode==5:text="WASD Pan    ·    R / F Elevation    ·    Ctrl-click Jump    ·    RMB Look    ·    1–5 Views"
 	if not job and not p.order and not g.watching and not g.placing:
 		for t in g.orders.tickets.values():
-			if g.orders.waiting(t) and g.orders.provider(p,t.rule):
+			if g.orders.can_serve(p,t):
 				text="E   Serve "+t.buyer.identity.name+" · "+t.rule.item+" · "+str(ceili(t.left))+"s"
 				break
 	hint.text=text
@@ -175,7 +175,7 @@ func _process(_dt):
 		for pair in countdowns:
 			if is_instance_valid(pair[0]):pair[0].text=order_text(pair[1])
 		return
-	if page=="roles" and is_instance_valid(report) and report.is_inside_tree() and inspecting==(g.chosen if g.chosen else g.player) and role_count==g.people.size():
+	if page=="roles" and is_instance_valid(report) and report.is_inside_tree() and inspecting==(g.chosen if g.chosen else g.player) and role_count==g.people.size() and duty_state==duty_key(inspecting):
 		refresh_in-= _dt
 		if refresh_in<=0:
 			refresh_in=.25
@@ -253,7 +253,7 @@ func use_near(item):
 	close()
 	if item not in g.close_by():return
 	match item[1]:
-		"meal":g.orders.request(g.player,item[2],"hunger")
+		"menu":g.orders.request(g.player,item[2],item[3])
 		"activity":g.activity(g.player,item[2][0],item[2][1])
 		"shore":g.player.swim.leave(g.player)
 		"stomp":g.player.swim.kick(g.player)
@@ -505,13 +505,18 @@ func outfits():
 	outfit_status=label(mix.status(),MINT)
 	label("Automatic restores normal outfits. People without a suitable outfit keep their clothes.")
 
-var source_choice="Group · Guest"
-var role_choice="guest"
-var outfit_choice=""
+var source_choice=""
+var employment="guest"
+var assignment=""
+var job_id=""
+var team_id=""
 var inspecting
 var report
 var refresh_in=0.
 var role_count=0
+var duty_state=[]
+func duty_key(p):
+	return [p.mind.has("shift"),p.mind.has("pending_duty")] if p else []
 
 func picker(values,current,callback):
 	var field=OptionButton.new()
@@ -528,27 +533,44 @@ func spawn_controls():
 	label("PERSON OR GROUP",MINT)
 	var sources={}
 	for key in b.sources:sources[key]=key
-	sources[""]="Random adult"
-	if not sources.has(source_choice):source_choice=sources.keys()[0]
+	if not sources:
+		label("No Studio people available")
+		return
+	if not sources.has(source_choice):source_choice=b.default_group() if b.default_group() else sources.keys()[0]
 	picker(sources,source_choice,func(key):
 		source_choice=key
 		refresh())
-	label("ROLE",MINT)
+	label("EMPLOYMENT",MINT)
+	picker({"guest":"Guest","team":"Staff · assigned","free":"Staff · unassigned"},employment,func(key):employment=key;assignment="";refresh())
+	job_id=""
+	team_id=""
 	var choices={}
-	for key in b.data.roles:choices[key]=key.capitalize().replace("/","  /  ")
-	picker(choices,role_choice,func(key):role_choice=key)
-	var looks={"":"Auto · personal or staff uniform","@personal":"Personal wardrobe","@role":"Role wardrobe"}
-	for key in g.outfits.book.presets:looks[key]=key
-	picker(looks,outfit_choice,func(key):outfit_choice=key)
+	if employment=="team":
+		for name in g.world.plan.get("overlays",{}):
+			var layer=g.world.plan.overlays[name]
+			if layer.has("team_id") and g.shifts.definitions.has(layer.job):
+				choices[layer.team_id]=name+" · "+g.shifts.definitions[layer.job].name
+	elif employment=="free":
+		for key in g.shifts.definitions:choices[key]=g.shifts.definitions[key].name
+	if choices:
+		if not choices.has(assignment):assignment=choices.keys()[0]
+		picker(choices,assignment,func(key):assignment=key;refresh())
+		if employment=="team":
+			team_id=assignment
+			for layer in g.world.plan.overlays.values():
+				if layer.get("team_id")==assignment:job_id=layer.job
+		else:job_id=assignment
+	elif employment!="guest":
+		label("No matching teams or jobs available.")
+		return
 	var bar=row()
 	var unique=b.sources.get(source_choice,{}).get("kind")=="Unique"
 	for n in ([1] if unique else [1,5,10]):
-		button("+ "+str(n),func():b.enqueue(role_choice,n,"",outfit_choice,source_choice),bar)
-	button("Place",func():place({"name":sources[source_choice],"spawn_args":[role_choice,"",outfit_choice,source_choice]}),bar)
+		button("+ "+str(n),func():b.enqueue(source_choice,n,job_id,team_id),bar)
+	button("Place",func():place({"name":sources[source_choice],"spawn_args":[source_choice,job_id,team_id]}),bar)
 	bar=row()
 	button("Reload library",func():
 		g.reload_people()
-		b.reload_sources()
 		g.outfits.outer_pool.clear()
 		g.outfits.garments.clear()
 		g.outfits.jewels.clear()
@@ -614,15 +636,26 @@ func roles():
 			label("TEST A NEED",MINT)
 			bar=row()
 			for key in b.NEEDS:button(key.capitalize(),b.flag.bind(inspecting,key),bar)
-		button("Assign selected role and outfit",assign_role.bind(inspecting))
+		if inspecting.mind.has("employment"):
+			var work=inspecting.mind.employment
+			label(work.job.name+" · "+(work.area if work.area else "Unassigned"),MINT)
+			if inspecting.mind.has("pending_duty"):
+				button("Cancel duty change",toggle_duty.bind(inspecting))
+			else:button("Go off duty" if inspecting.mind.has("shift") else "Go on duty",toggle_duty.bind(inspecting))
+		if employment=="guest" or job_id:button("Apply employment",assign_role.bind(inspecting))
+	duty_state=duty_key(inspecting)
 	report=label("",CREAM)
 	describe()
+
+func toggle_duty(p):
+	if not p.mind.erase("pending_duty"):g.shifts.duty(g,p,not p.mind.has("shift"))
+	refresh()
 
 func assign_role(p):
 	if p.job or p.swim.phase or p.action or p.order or p.swim.wet:
 		g.note("Finish the current activity first")
 		return
-	g.behaviour.assign(p,role_choice,outfit_choice)
+	g.behaviour.assign(p,job_id,team_id)
 	refresh()
 
 func toggle_role(p):
@@ -640,7 +673,7 @@ func describe():
 	var place=g.behaviour.place(p.here) if p else ""
 	var where=p.identity.name+" is in "+place+"." if place else ""
 	if not p or not p.mind:
-		report.text=(where+"\n" if where else "")+"Choose a role above to give this person a wardrobe and daily needs. You can also add a new person with the + buttons."
+		report.text=(where+"\n" if where else "")+"Choose employment above to give this person a wardrobe and daily needs. You can also add a new person with the + buttons."
 		return
 	var m=p.mind
 	var lines=PackedStringArray()

@@ -21,29 +21,29 @@ Open **F2 → Customer service** to see live orders, workers, customers walking 
 An animated handoff that has already started can finish after the deadline. Staff service gives a temporary +3 mood bonus. Missing a staffed order gives −3 instead. These effects last 90 simulation seconds. Each section handles one customer at a time. Multiple sections can accept orders together.
 
 * **As a customer**, press **E** near the counter or click it to order. Press **U** to drink your pint, sit at a bar stool and choose **Drink pint**, or use **I → Eat** with the meal in hand. You can cancel while waiting with **Esc**. NPC customers look for a nearby seat and consume the item before clearing their need.
-* **As a worker**, take control of a bartender or a waiter. Press **E** and select **Serve** when a request arrives. Your character walks over and performs the serving action. **Prepare directly** in the E menu uses the original animation for your own inventory.
-* **To experiment**, change the counter rules in `behaviour.json`. Each rule specifies the worker group, customer side, item, prop, need and default mode. The actions come from the services list. A bain-marie must be in Breakfast or Dinner state. Staff favour short movements between serving points and can still take breaks for their own needs.
+* **As a worker**, take control of an on-duty employee with a matching Reactive responsibility. Press **E → Serve** when an order arrives. **Prepare directly** uses the counter animation for your own inventory.
+* **To experiment**, edit the job in Character Studio. A positive-weight, enabled Reactive task matches the request ID in [services.json](../../assets_3d/services.json). The counter supplies the requested item, customer side and handoff action. The selected behaviour supplies the steps to get there. For example, a meal order uses a microwave before delivery. With no matching worker, optional counters such as the bain-marie offer self-service.
 
 NPCs walking to a food or drink station leave it available until the final approach. Guests who arrive to find it busy can switch once to a nearby free station of the same type serving the same need. Otherwise they wait in arrival order, stepping back from the serving position. **F2 → Traffic diagnostics** shows queued guests. Run `godot --headless --fixed-fps 60 -- --check --buffet` for the single-table and alternate-table checks.
 
-Run `godot --headless --fixed-fps 60 -- --check --service` for both roles, fallback, cancellation and travel. Use `--service-demo` in place of `--service` for the two sandbox demonstrations with normal spawns.
+Run `godot --headless --fixed-fps 60 -- --check --employment` for duty changes, renamed jobs and disabled responsibilities. Use `--service` for handoffs, fallback and cancellation or `--bar-food` for a meal order.
 
 ## Try a mixed crowd
 
-1. Open **F2 → Spawn & inspect**. Select a Studio group, choose a role and press **+1**, **+5** or **+10**. Use **Place** to preview a starting location. Green is valid, red is blocked. Keep clicking to place fresh group members and right-click or press Esc to stop. Unique people are placed once. Auto uses the personal wardrobe for guests and a role outfit for staff. Characters without wardrobe data fall back to role clothing.
-2. Choose a Unique entry to add one saved person. If they are already present, select them in the inspector and use **Assign selected role and outfit**. Reassignment keeps the body, temperament, needs and history. Returning to a guest role restores their personal outfit.
+1. Open **F2 → Spawn & inspect**. Pick a Studio group or unique person. Choose **Guest**, **Staff · assigned** for a team on this map, or **Staff · unassigned** for any Studio job without a team boundary. Add a batch or click **Place** and click on the map. Right-click or press Esc to stop.
+2. Select an existing person and choose **Apply employment** to change their assignment. **Go off duty** restores their personal clothing and leisure choices while retaining staff access and their team. **Go on duty** restores the uniform and job. Busy people finish their current activity first. You can cancel a pending change.
 3. Press **Hunger**, **Thirst** or **Toilet** to trigger a need. Watch the activity, reason, mood, recent history and tentative plans. A guest finishes the current action first. To test breakfast or dinner with a crowd, advance the clock through 08:00–11:00 or 18:00–20:00.
-4. After saving changes in Character Studio, click **Reload library** for future arrivals. Personal clothing uses the same slot, category and item weights as Studio. Swimming uses suitable personal pieces when available, otherwise a general swimsuit. Shower and massage interactions temporarily remove clothes.
+4. Use **Reload library** after Studio edits for future arrivals. Clothing comes from personal wardrobe permissions and the job uniform. Without an allowed swimming option the person keeps their current clothes. Shower and massage interactions temporarily remove clothes.
 
 Use **F2 → Roster → Follow camera** to track an NPC and read their current activity without taking over. Esc stops watching. **Follow me** instead tells the NPC to walk after the player.
 
 ### How to tune it
 
-Edit `behaviour.json` and restart Sunward. A slash-separated role inherits its parent's properties and replaces only the keys it declares. A named person can override these again and reference a saved body by name. Each gets their role, extra groups and a personal ID such as **@brian**. The two examples share **room_12**. Dialogue strings are placeholders for future conversations.
+Set the starting group with `player_group` in game.json. Map residents keep their saved identity. Use **People → Personality → Animation styles** to order personal animation folders. Active task and job styles take precedence, with default last. Edit responsibilities in **Jobs** and their chains in **Behaviour**.
 
 Name places and paint independent overlays in the [map editor](../../assets_3d/map_editor/README.md). In **Spawn & inspect**, select an overlay to inspect it on the ground, or inspect a person to see their location and local strengths. The smallest named region wins. Existing maps start with blank overlays.
 
-The **Rule following** slider runs from 0 to 100. Set `rules` in a role or named person's profile for a fixed starting value. Otherwise it rolls between 40 and 100. Staff paint discourages autonomous guests from stopping or taking shortcuts, while leaving a route available. Staff keep their workplace anchors. Manual movement remains unrestricted.
+**Rule following** runs from 0 to 100 and starts from the Studio temperament. Staff paint discourages guests from stopping or taking shortcuts. Staff retain access off duty. Manual movement remains unrestricted.
 
 Pleasant and Fun add modest bonuses to leisure choices. Crowd counts up to six other people within four metres, sampled twice per simulated second where needed. Positive paint attracts guests as a spot gets busy. Negative paint makes it less attractive. Neither sign matters when alone. Needs still take priority.
 
@@ -65,9 +65,9 @@ Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the pl
 
 Open **Outfits** to hide or show attached clothing, the base layer, jewellery and tattoos independently. Choose Swimming, Sleeping, Casual, Smart or Rain for a temporary preview. **Automatic** restores normal clothing. Working staff keep their uniforms unless you tick **Include working staff**.
 
-**Reroll outfits** resamples the selected situation. In Automatic mode it refreshes everyday clothing. Studio wardrobes supply item permissions and probabilities. Characters without personal wardrobes use the shared catalogue.
+**Reroll outfits** resamples the selected situation. In Automatic mode it refreshes everyday clothing. Studio wardrobes supply item permissions and probabilities.
 
-The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload library** in the role panel to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
+The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload library** in Spawn & inspect to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
 
 ## Try a sunset
 
@@ -81,7 +81,7 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 
 1. Open **F2 → Roster** and follow the bartender or visit the counter as a customer.
 2. Ask for a pint and check the waiting customer and assigned server in **Customer service**.
-3. Walk over to the jukebox and press **E**. Compare Mara's choices with Leo's greaser style. Leave the interaction before trying the other person.
+3. Set a person's preferred animation style to Greaser in Studio and compare their jukebox interaction with the default.
 4. Use **Roster** to set an NPC to wander, follow you or patrol. To make a patrol, walk to each destination and press **+ Stop here** on that person’s row. Add at least two, then choose **Patrol**.
 5. In **F2 → Places**, jump to the massage couch. Select a partner under Roster and interact with the couch. You can switch roles with Tab mid-animation.
 
@@ -224,6 +224,6 @@ Run the four-sided swim and return test with `godot --headless --fixed-fps 60 --
 
 Hover over Needs, Fun or Pace for a breakdown. Double-click a bar to open its history. Hover over the plot for counts, click legend entries to toggle lines and press Esc or × to collapse. The monitor samples about once per hotel minute and keeps up to a day on the current floor. Moving floors, rewinding or jumping forward more than ten minutes clears the graph.
 
-Counts exclude staff and the current player. Needs counts each affected guest once and divides its coloured fill by the mix of outstanding needs. A dot marks a need outstanding for at least 60 simulation seconds. Hygiene is reserved for future needs. Fun tracks participation in leisure, including exercise. Pace covers queues, walking and idle time. Eating and personal care are separate, so these bars need not total the population.
+Counts exclude on-duty staff and the current player. Needs counts each affected guest once and divides its coloured fill by the mix of outstanding needs. A dot marks a need outstanding for at least 60 simulation seconds. Hygiene is reserved for future needs. Fun tracks participation in leisure, including exercise. Pace covers queues, walking and idle time. Eating and personal care are separate, so these bars need not total the population.
 
 Run `godot --headless -- --check --guest-monitor` to test counts and graph selection.

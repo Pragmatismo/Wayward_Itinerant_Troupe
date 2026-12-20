@@ -321,10 +321,15 @@ func arcade(p,other):
 	get_tree().quit(int(failed>0))
 
 func collection():
-	expect(g.roster.size()>=2,"collection discovered")
-	expect(g.roster.any(func(r):return r.appearance.tattoos.size()>0),"inked guest")
-	expect(g.roster.any(func(r):return r.appearance.tattoos.is_empty()),"unmarked guest")
-	g.add_crowd(g.roster.size())
+	var unique=[]
+	for key in g.behaviour.sources:
+		var source=g.behaviour.sources[key]
+		if source.kind=="Unique":
+			unique.append(source.body)
+			g.behaviour.spawn(key)
+	expect(unique.size()>=2,"collection discovered")
+	expect(unique.any(func(d):return d.tattoos.size()>0),"inked guest")
+	expect(unique.any(func(d):return d.tattoos.is_empty()),"unmarked guest")
 	var names={}
 	for p in g.people:
 		var d=p.identity.get("appearance",{})
@@ -333,7 +338,7 @@ func collection():
 		for level in p.body.detail_meshes:
 			var mat=p.body.detail_meshes[level].surface_get_material(0)
 			expect(mat.get_shader_parameter("count")==d.tattoos.size(),"tattoos at "+level)
-	expect(names.size()==g.roster.size(),"cycle through all saved adults")
+	for d in unique:expect(names.has(d.name),"saved adult "+d.name)
 	for i in 90:await get_tree().physics_frame
 	expect(not g.sessions.is_empty(),"saved guests interact")
 	print("Collection ",names.keys()," failures ",failed)
@@ -595,6 +600,43 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--employment" in OS.get_cmdline_user_args():
+		var b=g.behaviour
+		var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
+		var duty=worker.mind.shift
+		var rule=g.orders.rules.bar_counter
+		var body=worker.identity.appearance
+		var uniform=worker.outfit
+		g.shifts.duty(g,worker,false)
+		expect(worker.mind.zone.staff and not g.orders.provider(worker,rule) and worker.outfit==worker.identity.everyday,"Off duty access and clothes")
+		g.shifts.duty(g,worker,true)
+		expect(worker.outfit==uniform and worker.identity.appearance==body and worker.mind.shift.team==duty.team,"Return to work")
+		g.shifts.duty(g,worker,false)
+		var clone=g.shifts.definitions[duty.job.id].duplicate(true)
+		clone.id="relief"
+		clone.name="Relief host"
+		g.shifts.definitions.relief=clone
+		var host=b.spawn("","relief")
+		expect(g.orders.provider(host,rule) and not host.mind.shift.team,"Unassigned provider")
+		var task=host.mind.shift.job.tasks.bar_draught
+		task.enabled=false
+		expect(not g.orders.provider(host,rule),"Disabled responsibility removes permission")
+		task.enabled=true
+		g.jump_to(duty.home,host)
+		g.jump_to(Vector2(13,10),worker)
+		var bar=g.active_objects.filter(func(o):return o.f.model=="bar_counter")[0]
+		g.jump_to(g.orders.customer_site(bar))
+		g.speed=6.
+		expect(g.orders.request(g.player,bar),"Order")
+		expect(await wait_until(func():return g.player.stock().has("beer_pint"),950),"Renamed job served")
+		for mode in ["guest","team","free"]:
+			g.ui.employment=mode
+			g.ui.show_page("roles")
+			g.ui.refresh()
+			expect(mode=="guest" or g.ui.job_id,"Picker "+mode)
+		print("Employment failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--bar-round" in OS.get_cmdline_user_args():
 		g.speed=8.
 		g.clock_rate=0
@@ -602,7 +644,7 @@ func run(game):
 		var settings=g.behaviour.data.table_visit
 		settings.another=1.
 		settings.round=1.
-		var guests=[g.behaviour.spawn("guest"),g.behaviour.spawn("guest")]
+		var guests=[g.behaviour.spawn(),g.behaviour.spawn()]
 		var tables=g.active_objects.filter(func(o):return o.f.model=="bar_table")
 		tables.sort_custom(func(a,b):return a.at.distance_to(Vector2(25,11))<b.at.distance_to(Vector2(25,11)))
 		for i in 2:
@@ -621,7 +663,7 @@ func run(game):
 		g.speed=7.
 		g.clock_rate=0
 		var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
-		var guest=g.behaviour.spawn("guest")
+		var guest=g.behaviour.spawn()
 		g.jump_to(Vector2(26,11.5),guest)
 		for model in ["bar_table","bar_counter"]:
 			var doc=g.clip(["bar_service"] if model=="bar_counter" else ["default"],"object",model)
@@ -701,8 +743,8 @@ func run(game):
 		var monitor=g.ui.monitor
 		g.speed=0
 		var initial=monitor.latest.total
-		var guest=g.behaviour.spawn("guest")
-		g.behaviour.spawn("staff/cleaner")
+		var guest=g.behaviour.spawn()
+		g.behaviour.spawn("","hospitality")
 		guest.direct("Stay")
 		g.behaviour.flag(guest,"hunger")
 		g.behaviour.flag(guest,"thirst")
@@ -747,7 +789,7 @@ func run(game):
 		return
 	if "--chains" in OS.get_cmdline_user_args():
 		var b=g.behaviour
-		var p=b.spawn("guest")
+		var p=b.spawn()
 		var paths=b.paths
 		expect(paths.library.size()>=9,"Behaviour library mounted")
 		var flow=paths.library.dancing.duplicate(true)
@@ -779,20 +821,20 @@ func run(game):
 		var b=g.behaviour
 		g.ui.show_page("people")
 		g.ui.refresh()
-		var guest=b.spawn("guest","","","Group · Guest")
+		var guest=b.spawn("Group · Guest","","")
 		if expect(guest and guest.identity.personal and guest.outfit,"Guest group wardrobe"):
 			var body=guest.identity.appearance.duplicate(true)
 			var look=guest.outfit
 			expect(guest.mind.traits.size()==10 and guest.mind.rules==body.personality.rules,"Personality")
-			b.assign(guest,"staff/bartender")
-			expect(guest.mind.look=="Bar service" and guest.identity.appearance==body,"Uniform keeps identity")
-			b.assign(guest,"guest")
+			b.assign(guest,"bartender")
+			expect(guest.mind.look=="Work wardrobe" and guest.identity.appearance==body,"Uniform keeps identity")
+			b.assign(guest)
 			expect(guest.outfit==look and guest.mind.traits==body.personality,"Restored guest")
 			b.change_for_pool(guest)
 			b.change_back(guest)
 			expect(guest.outfit==look,"Pool restores personal wardrobe")
-		var named=b.spawn("guest","","","Unique · Cora")
-		expect(named and named.identity.name=="Cora" and not b.spawn("guest","","","Unique · Cora"),"Unique once")
+		var named=b.spawn("Unique · Cora")
+		expect(named and named.identity.name=="Cora" and not b.spawn("Unique · Cora"),"Unique once")
 		g.ui.show_page("roles")
 		g.ui.refresh()
 		print("Studio spawn failures ",failed)
@@ -841,9 +883,11 @@ func run(game):
 		g.ui.show_page("service")
 		for model in g.orders.rules:
 			var rule=g.orders.rules[model]
-			var worker=g.behaviour.spawn(rule.workers)
+			var worker=test_worker(model)
 			demo_order(model)
 			var buyer=g.chosen
+			if model=="bain_marie":
+				g.behaviour.paths.library.test_host.nodes.a.arg=g.behaviour.sequence_for(worker,buyer.order.counter,rule.need)[0]
 			print("Demo ",model," ",worker.here," → ",buyer.here)
 			expect(await wait_until(func():return buyer.mind.history.any(func(line):return line.contains("Received "+rule.item)) and g.local_cast().any(func(a):return a.mind and g.orders.provider(a,rule) and a.mind.history.any(func(line):return line.ends_with("Served "+buyer.identity.name))),690),model+" handoff with ordinary spawn")
 			print(buyer.mind.history)
@@ -874,6 +918,10 @@ func run(game):
 	if "--space" in OS.get_cmdline_user_args():
 		await personal_space(first,second)
 		return
+	second.identity.appearance.animation_styles=["greaser"]
+	g.behaviour.assign(second)
+	second.direct("Stay")
+	g.jump_to(Vector2(2,6),second)
 	for mode in range(1,6):
 		g.set_view(mode)
 		await get_tree().physics_frame
@@ -954,8 +1002,9 @@ func run(game):
 	expect(first.stock().has("golf_putter"),"golf inventory")
 	await perform("golf_kiosk",["return_gear"])
 	expect(not first.stock().has("golf_putter"),"return equipment")
-	g.arrange({"map":"hotel","people":[{"role":"Bartender","at":[23.55,11.5],"yaw":90,"prop":"beer_bottle"},{"role":"Guest","at":[25.55,11.5],"yaw":-90}]})
-	expect(first.role=="Bartender" and second.role=="Guest","bar role assignment")
+	g.jump_to(Vector2(23.55,11.5),first)
+	g.jump_to(Vector2(25.55,11.5),second)
+	first.receive("beer_bottle")
 	g.ui.give(second)
 	g.possess(second)
 	expect(second.held.get("asset")=="beer_bottle" and first.bag.is_empty(),"bar handoff")
@@ -1025,7 +1074,7 @@ func run(game):
 	expect(g.local_cast().size()==2 and not g.world.objects.has(beer.f.id) and g.world.changes.drops.size()==1,"retained hotel")
 	g.travel("basement",true)
 	expect(state!=find("wardrobe").f.state,"retained wardrobe")
-	g.ui.spawn(g.config.cast[1])
+	g.behaviour.spawn()
 	expect(g.local_cast().size()==2,"spawn on basement")
 	var extra=g.chosen
 	extra.direct("Follow",first)
@@ -1084,7 +1133,7 @@ func outfit_checks():
 	g.reset_npcs()
 	expect(not g.watching and worker.orders=="Explore" and not worker.mind.plan and worker.mind.has("shift") and worker.mind.needs.has("hunger"),"Restore autonomy")
 	await get_tree().physics_frame
-	g.begin_place({"name":"Guest","spawn_args":["guest","","","Group · Guest"]})
+	g.begin_place({"name":"Guest","spawn_args":["Group · Guest","",""]})
 	var count=g.people.size()
 	for x in range(-5,6):
 		for z in range(-5,6):
@@ -1125,11 +1174,8 @@ func role_checks():
 	expect(path and Array(path).any(func(q):return q.y>1.),"Guest takes public detour")
 	var direct=routes.route(a,z,.3,0.)
 	expect(direct and Array(direct).all(func(q):return q.y<1.) and routes.grid.get_point_weight_scale(Vector2i(12,2))==1.,"Ordinary route restored")
-	var spec=b.profile("guest/greaser")
-	expect(spec.style=="greaser" and spec.meals and spec.clothes=="relaxing","role inheritance")
-	for key in g.outfits.book.presets:expect(g.outfits.named(key),key+" resolves")
-	var p=b.spawn("guest/greaser")
-	if not expect(p and p.outfit and p.styles==["greaser"],"spawn dressed guest"):
+	var p=b.spawn()
+	if not expect(p and p.outfit and "default" in p.styles,"Studio guest"):
 		get_tree().quit(1)
 		return
 	var m=p.mind
@@ -1210,26 +1256,23 @@ func role_checks():
 		expect(await wait_until(func():return m.needs.has("thirst"),480),"workout triggers thirst")
 		if p.job:p.job.finish()
 	p.direct("Stay")
-	var brian=b.spawn("staff/bartender","brian")
-	expect(brian and brian.identity.name=="Brian" and brian.mind.zone.likes(brian.here),"Brian starts at bar")
-	expect(not b.spawn("staff/bartender","brian"),"story cast unique")
-	var jo=b.spawn("staff/cleaner","jo")
-	expect(jo and jo.outfit,"Jo")
-	g.avoidance=true
-	b.enqueue("guest",3)
+	var before=g.people.size()
+	b.enqueue(b.default_group(),3)
 	await wait_until(func():return b.queue.is_empty(),40)
-	expect(g.people.size()==8,"batch")
-	b.assign(g.people[1],"staff/gardener")
-	expect(g.people[1].mind.look=="Grounds crew","existing actor assignment")
+	expect(g.people.size()==before+3,"batch")
+	b.assign(p,"bartender")
+	expect(p.mind.has("shift"),"existing actor assignment")
 	g.ui.show_page("roles")
 	for i in 260:await get_tree().physics_frame
 	expect(g.travel("basement") and g.travel("hotel"),"travel")
-	expect(m.plan.is_empty() and not m.visit,"queues reset on map change")
+	expect(p.mind.plan.is_empty() and not p.mind.visit,"queues reset on map change")
 	print("Role failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func service_checks():
 	seed(120)
+	for resident in g.people:
+		if resident.mind.has("shift"):resident.direct("Stay")
 	g.clock_rate=0
 	var b=g.behaviour
 	var board=g.orders
@@ -1240,9 +1283,9 @@ func service_checks():
 	await get_tree().process_frame
 	await get_tree().process_frame
 	expect(g.ui.panel.size.x<=400,"service panel")
-	var p=b.spawn("guest")
+	var p=b.spawn()
 	g.jump_to(Vector2(26,11.5),p)
-	var barkeep=b.spawn("staff/bartender","brian")
+	var barkeep=b.spawn("","bartender")
 	g.jump_to(Vector2(23.5,11.5),barkeep)
 	b.flag(p,"thirst")
 	p.mind.needs.thirst-=60.
@@ -1250,7 +1293,8 @@ func service_checks():
 	expect(p.order,"bar selected for nearby thirst")
 	print("Order start ",p.mind.why," ",p.here," ",barkeep.here)
 	if p.order:
-		expect(not board.request(g.player,p.order.counter),"exclusive section")
+		expect(await wait_until(func():return p.order and board.tickets.has(p.order.counter.f.id),90),"counter claimed on arrival")
+		expect(p.order and not board.request(g.player,p.order.counter),"exclusive section")
 		expect(await wait_until(func():return p.stock().has("beer_pint"),640),"pint handed over")
 		print("Handoff ",p.mind.history," ",barkeep.mind.history)
 		expect(p.mind.needs.has("thirst") and not barkeep.stock().has("beer_pint"),"only customer receives pint")
@@ -1288,7 +1332,7 @@ func service_checks():
 			expect(await wait_until(func():return p.stock().has("beer_pint"),360),"manual serve")
 	p.direct("Stay")
 	g.jump_to(Vector2(8.7,12.3),p)
-	var waiter=b.spawn("staff/waiter")
+	var waiter=test_worker("bain_marie")
 	g.jump_to(Vector2(11.1,12),waiter)
 	b.flag(p,"hunger")
 	p.direct("Explore")
@@ -1332,7 +1376,7 @@ func leisure_checks():
 	g.avoidance=false
 	g.seek(720)
 	var b=g.behaviour
-	var p=b.spawn("guest")
+	var p=b.spawn()
 	g.jump_to(find("bar_counter").at,p)
 	p.mind.needs.clear()
 	var stairs=find("hotel_stairs")
@@ -1376,7 +1420,7 @@ func leisure_checks():
 	b.change_back(p)
 	expect(p.outfit==original,"restore day outfit")
 	p.direct("Stay")
-	for actor in g.local_cast():g.outfits.dress(actor,g.outfits.suitable("relaxing"))
+	for actor in g.local_cast():g.outfits.dress(actor,actor.identity.everyday)
 	var customer=g.player
 	var day=customer.outfit
 	for id in ["massage_couch","sun_lounger","shower_double"]:
@@ -1527,7 +1571,7 @@ func queue_checks():
 	print("Fixtures ",b.services.toilet.size()," stalls ",stalls)
 	expect(stalls>0,"cubicle pairing")
 	for i in 16:
-		var p=b.spawn("guest")
+		var p=b.spawn()
 		actors.append(p)
 		g.jump_to(Vector2(12+i%8,9+floori(i/8.)),p)
 		p.mind.needs.clear()
@@ -1580,9 +1624,9 @@ func buffet_checks():
 	var board=g.orders
 	var table=find("buffet_table")
 	var food=b.services.hunger
-	var far=b.spawn("guest")
-	var near=b.spawn("guest")
-	var next=b.spawn("guest")
+	var far=b.spawn()
+	var near=b.spawn()
+	var next=b.spawn()
 	for a in [far,near,next]:
 		a.mind.needs.clear()
 		b.flag(a,"hunger")
@@ -1637,7 +1681,7 @@ func demo_order(model):
 		var pos=o.node.transform*Vector3(0,0,1.8*rule.side)
 		var site=g.world.routes.safe(Vector2(pos.x,pos.z))
 		if not g.available_ground(site):continue
-		var guest=g.behaviour.spawn("guest")
+		var guest=g.behaviour.spawn()
 		if not guest:return
 		g.jump_to(site,guest)
 		g.behaviour.flag(guest,rule.need)
@@ -1646,3 +1690,13 @@ func demo_order(model):
 		return
 	g.note("No accessible free counter on this floor")
 
+
+
+func test_worker(model):
+	var rule=g.orders.rules[model]
+	var id="test_host"
+	var action=g.behaviour.data.services[model][rule.need][0]
+	if model=="bar_counter":return g.behaviour.spawn("","bartender")
+	g.behaviour.paths.library[id]={"id":id,"name":"Test service","start":"a","nodes":{"a":{"op":"Use","models":model,"title":"Serve","arg":action,"yes":"b"},"b":{"op":"Finish"}}}
+	g.shifts.definitions[id]={"id":id,"name":"Host","tasks":{id:{"enabled":true,"priority":10,"weight":100,"lane":"Reactive","request":rule.request}}}
+	return g.behaviour.spawn("",id)

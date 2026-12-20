@@ -64,7 +64,7 @@ func sample():
 	for group in GROUPS:
 		for key in group:s[key]=0
 	for p in game.local_cast():
-		if p==game.player or (p.mind and p.mind.zone.staff):continue
+		if p==game.player or (p.mind and p.mind.has("shift")):continue
 		s.total+=1
 		var needs=p.mind.get("needs",{})
 		var affected=false

@@ -35,18 +35,7 @@ func start(folder,cfg):
 	orders.setup(self)
 	travel(cfg.start)
 	if not world:return
-	reload_people()
-	for original in config.cast:
-		var person=original.duplicate()
-		var options=roster.filter(func(r):return r.model==person.model)
-		if options:
-			var chosen_base=options[0]
-			person.appearance=chosen_base.appearance
-			person.name=chosen_base.name
-		spawn_actor(person,Vector2(spawn_point.x,spawn_point.z)+Vector2.RIGHT*people.size())
-	# Fill the first crowd batch with different faces before repeating the cast.
-	var initial=people.map(func(p):return p.identity.get("appearance",{}))
-	roster=roster.filter(func(r):return r.appearance not in initial)+roster.filter(func(r):return r.appearance in initial)
+	behaviour.spawn("","","",Vector2(spawn_point.x,spawn_point.z))
 	possess(people[0])
 	shifts.enter(self)
 	set_view(1)
@@ -71,23 +60,10 @@ const VIEWS=["","Isometric","Third person","First person","Point & click","Free 
 var cam=Camera3D.new()
 var spawn_point
 var people=[]
-var roster=[]
-var next_guest=0
-
 func reload_people():
-	roster.clear()
-	if not config.get("use_collection",false):return
-	for d in preload("res://appearance.gd").collection(base):
-		roster.append({"name":d.name,"model":d.model,"style":"default","appearance":d})
-	next_guest=0
+	behaviour.reload_sources()
 	changed()
 
-func guest():
-	if not roster:return config.cast.pick_random().duplicate()
-	var person=roster[next_guest%roster.size()].duplicate()
-	person.style=config.cast.pick_random().style
-	next_guest+=1
-	return person
 var crowd=false
 var spacing=preload("res://runtime/personal_space.gd").new()
 var avoidance=true:
@@ -330,30 +306,6 @@ func travel(id,lift:=false):
 	changed()
 	return true
 
-func arrange(setup):
-	if buggy.vehicle and not buggy.leave(self):return
-	if map_id!=setup.map and not travel(setup.map):return
-	var cast=[player]
-	for p in local_cast():
-		if p!=player:cast.append(p)
-	for i in setup.people.size():
-		var seat=setup.people[i]
-		var at=Vector2(seat.at[0],seat.at[1])
-		if i>=cast.size():
-			cast.append(spawn_actor(config.cast[i%config.cast.size()],at))
-		var p=cast[i]
-		p.role=seat.role
-		p.label.text=p.identity.name+" · "+p.role
-		p.direct("Stay")
-		jump_to(at,p)
-		p.rotation.y=deg_to_rad(seat.yaw)
-		if seat.has("prop") and not p.stock().has(seat.prop):p.receive(seat.prop)
-	chosen=cast[1] if cast.size()>1 else null
-	set_view(1)
-	zoom=7.
-	ui.close()
-	note("I   Give a prop     ·     Tab   Swap roles     ·     U   Use held item")
-
 func spawn_actor(person,at):
 	var p=Pawn.new()
 	add_child(p)
@@ -542,7 +494,7 @@ func close_by():
 	if cart:out.append(["Drive golf buggy · F","drive",cart])
 	if player.order:return [["Cancel order · "+player.order.rule.item,"cancel_order",player.order]]
 	for t in orders.tickets.values():
-		if orders.waiting(t) and orders.provider(player,t.rule):
+		if orders.can_serve(player,t):
 			out.append(["Serve "+t.buyer.identity.name+" · "+t.rule.item,"serve",t])
 	if player.swim.immersed(player):
 		out.append(["Splash and play","splash",null])
@@ -570,8 +522,9 @@ func close_by():
 				if orders.provider(player,orders.rules[o.f.model]):
 					out.append(["Prepare directly · "+o.f.name,"prepare",o])
 				var verb="Order " if orders.wants_staff(player,o) else "Collect "
-				if orders.menu(o,"hunger").get("chain"):
-					out.append(["Order hot meal · "+o.f.name,"meal",o])
+				for need in orders.rules[o.f.model].get("menu",{}):
+					var option=orders.menu(o,need)
+					if option:out.append(["Order "+option.item+" · "+o.f.name,"menu",o,need])
 				out.append([verb+orders.rules[o.f.model].item+" · "+o.f.name,"object",o])
 			else:out.append([o.f.name,"object",o])
 	for o in world.objects.values():
@@ -757,7 +710,7 @@ func click(request):
 		var at=preview_site(request.pos)
 		if at==null:return
 		var args=placing.spawn_args
-		var unique=behaviour.sources.get(args[3],{}).get("kind")=="Unique"
+		var unique=behaviour.sources.get(args[0],{}).get("kind")=="Unique"
 		behaviour.spawn.callv(args+[at])
 		if unique:end_place()
 		return
@@ -912,14 +865,8 @@ func set_crowd(on):
 
 func add_crowd(count):
 	if not crowd:set_crowd(true)
-	var tiles=world.plan.floor_tiles.keys()
 	var previous=chosen
-	for i in count:
-		var spec=guest()
-		spec.name+=" "+str(people.size()+1)
-		var at=player.here
-		if tiles:at=Vector2(World.Plan.cell_at(tiles.pick_random()))+Vector2(.5,.5)
-		spawn_actor(spec,at)
+	for i in count:behaviour.spawn()
 	chosen=previous
 
 func explore(p):

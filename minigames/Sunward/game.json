@@ -1,15 +1,25 @@
 {
-  "title":"SUNWARD",
-  "behaviour":"behaviour.json",
-  "use_collection":true,
-  "start":"hotel",
-  "maps":{
-    "hotel":{"name":"Ground floor","file":"Hotel_Sunward.map","spawn":[0,5]},
-    "basement":{"name":"Staff basement","file":"hotel_basement.map","spawn":[4.127,-1.804]}
+  "title": "SUNWARD",
+  "behaviour": "behaviour.json",
+  "start": "hotel",
+  "maps": {
+    "hotel": {
+      "name": "Ground floor",
+      "file": "Hotel_Sunward.map",
+      "spawn": [
+        0,
+        5
+      ]
+    },
+    "basement": {
+      "name": "Staff basement",
+      "file": "hotel_basement.map",
+      "spawn": [
+        4.127,
+        -1.804
+      ]
+    }
   },
-  "lift":"mainlift",
-  "cast":[
-    {"name":"Mara","model":"mara","style":"default"},
-    {"name":"Leo","model":"leo","style":"greaser"}
-  ]
+  "lift": "mainlift",
+  "player_group": "Guest"
 }
