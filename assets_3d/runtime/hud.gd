@@ -63,7 +63,11 @@ func button(text,cb,parent=list):
 	parent.add_child(b)
 	return b
 
+var monitor=preload("res://runtime/guest_monitor.gd").new()
+
 func setup(game):
+	add_child(monitor)
+	monitor.setup(game)
 	g=game
 	var top=HBoxContainer.new()
 	add_child(top)
@@ -109,6 +113,7 @@ func close():
 	panel.hide()
 
 func show_page(id):
+	if monitor.expanded:monitor.expand(-1)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	if id=="near" and g.player.job:id="actions"
 	page=id

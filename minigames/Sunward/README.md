@@ -219,3 +219,11 @@ Place a golf buggy in the map editor and load that map. Stand beside it with the
 Use Jump to and choose a beach by compass direction. Walk out with WASD or choose Go for a swim near a clear entry. In mouse mode, clicking deep beach water starts a swim from a nearby entry. Click land while offshore to return, then choose the next destination. NPCs use the existing outdoor swimming preferences. Weather gradually changes the swell and the reach of the return current. Walking routes stay on the original map.
 
 Run the four-sided swim and return test with `godot --headless --fixed-fps 60 -- --check --beach`.
+
+## Guest monitor
+
+Hover over Needs, Fun or Pace for a breakdown. Double-click a bar to open its history. Hover over the plot for counts, click legend entries to toggle lines and press Esc or × to collapse. The monitor samples about once per hotel minute and keeps up to a day on the current floor. Moving floors, rewinding or jumping forward more than ten minutes clears the graph.
+
+Counts exclude staff and the current player. Needs counts each affected guest once and divides its coloured fill by the mix of outstanding needs. A dot marks a need outstanding for at least 60 simulation seconds. Hygiene is reserved for future needs. Fun tracks participation in leisure, including exercise. Pace covers queues, walking and idle time. Eating and personal care are separate, so these bars need not total the population.
+
+Run `godot --headless -- --check --guest-monitor` to test counts and graph selection.
