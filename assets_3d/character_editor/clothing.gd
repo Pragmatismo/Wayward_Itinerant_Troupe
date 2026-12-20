@@ -132,7 +132,7 @@ func fit():
 func preview():
 	if outer_mode:
 		var a=wardrobe.attached
-		a.preview_settings(draft,canvas.image)
+		a.preview_settings(draft,canvas.atlas)
 		painter.garment=a.pieces[a.selected]
 		painter.invalidate()
 		for key in a.pieces:a.pieces[key].visible=key==a.selected
@@ -243,7 +243,10 @@ func build_editor():
 	var row=ui._row(editor)
 	flip=ui._button(row,"Front  ⇄",turn)
 	ui._button(row,"Fit",canvas.reset_view)
-	ui._label(row,"Wheel zoom · MMB pan",ui.MUTED,13).size_flags_horizontal=SIZE_EXPAND_FILL
+	var hint=ui._label(row,"Wheel zoom · MMB pan",ui.MUTED,13)
+	hint.size_flags_horizontal=SIZE_EXPAND_FILL
+	hint.clip_text=true
+	hint.tooltip_text=hint.text
 	undo=ui._button(row,"Undo",history.bind(false))
 	redo=ui._button(row,"Redo",history.bind(true))
 	canvas.custom_minimum_size.y=326
@@ -328,7 +331,12 @@ func start(editing):
 	title.text=draft.name if editing else draft.name.left(33)+" copy"
 	painter.family="outer" if outer_mode else draft.family
 	painter.length_factor=draft.get("length",1.)
-	canvas.begin(img,{"family":painter.family})
+	var pattern={"family":painter.family}
+	if outer_mode:
+		pattern.slot=wardrobe.attached.selected
+		var item=wardrobe.attached.worn[pattern.slot].item
+		pattern.shape=item.get("shape",item.id)
+	canvas.begin(img,pattern)
 	painter.invalidate()
 	wardrobe.preview.mouse_default_cursor_shape=CURSOR_CROSS
 	for child in dye_row.get_children():
@@ -386,14 +394,14 @@ func set_tool(tool):
 	size_bar.max_value={"Text":90,"Stamp":450}.get(tool,128)
 	size_bar.value=preferred
 	canvas.update_mark()
-	message.text={"Brush":"Draw on the model or pattern. Right-click the pattern to sample.","Line":"Drag between the ends of the line.","Text":"Type block capitals or numbers, then click to print.","Stamp":"Click or drag to stamp." if canvas.stamp else "Import a PNG to use as a stamp.","Eraser":"Erase fabric to reveal the body below.","Recolour":"Click a colour to replace it across both panels."}[tool]
+	message.text={"Brush":"Draw on the model or pattern. Right-click the pattern to sample.","Line":"Drag between the ends of the line.","Text":"Type block capitals or numbers, then click to print.","Stamp":"Click or drag to stamp." if canvas.stamp else "Import a PNG to use as a stamp.","Eraser":"Erase fabric to reveal the body below.","Recolour":"Click a colour to replace it across all panels."}[tool]
 
 func import_png(path):
 	if canvas.load_stamp(path):set_tool("Stamp")
 	else:message.text="Choose a visible PNG up to 24 MP, 8192 px per side and 32 MB."
 
 func painted():
-	flip.text="Sheet %d  ⇄"%(canvas.side+1) if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
+	flip.text=canvas.pages[canvas.side][0]+"  ⇄" if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
 	changed=true
 	undo.disabled=canvas.history.is_empty()
 	redo.disabled=canvas.future.is_empty()
@@ -401,16 +409,17 @@ func painted():
 	else:garments.display(draft,canvas.image)
 
 func turn():
-	canvas.side=1-canvas.side
+	canvas.side=(canvas.side+1)%canvas.pages.size() if outer_mode else 1-canvas.side
+	canvas.reset_view()
 	sync_face()
 
 func sync_face():
-	flip.text="Sheet %d  ⇄"%(canvas.side+1) if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
+	flip.text=canvas.pages[canvas.side][0]+"  ⇄" if outer_mode else ["Front  ⇄","Back  ⇄"][canvas.side]
 	undo.disabled=canvas.history.is_empty()
 	redo.disabled=canvas.future.is_empty()
 	canvas.queue_redraw()
 	if wardrobe.poses.selected!=3:
-		wardrobe.preview.yaw=PI*canvas.side
+		wardrobe.preview.yaw=canvas.page_yaw()
 		wardrobe.preview._update_camera()
 
 func history(forward):
@@ -427,7 +436,7 @@ func save(copy=null):
 		message.text="Add some fabric before saving."
 		return
 	if outer_mode:
-		if wardrobe.attached.store(draft,canvas.image,copy==true):finish()
+		if wardrobe.attached.store(draft,canvas.atlas,copy==true):finish()
 		else:message.text="Cannot save to the local wardrobe."
 		return
 	var saved=garments.save(draft,canvas.image,null if copy==null else not copy)

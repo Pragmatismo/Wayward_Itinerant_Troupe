@@ -329,7 +329,7 @@ func frame_view(zoom):
 		var panel=attached if tabs.current_tab==2 else clothing
 		preview.target=panel.focus()
 		preview.distance=panel.distance()
-		preview.yaw=PI*clothing.canvas.side if clothing.draft else 0.
+		preview.yaw=clothing.canvas.page_yaw() if clothing.draft else 0.
 		preview.pitch=.04
 	elif zoom:
 		preview.target=fittings.focus(selected)

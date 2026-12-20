@@ -78,7 +78,9 @@ func pick(screen):
 	var p=neutral[i]*w.x+neutral[i+1]*w.y+neutral[i+2]*w.z
 	if garment:
 		var at=Vector2i(p.x*1024,p.y*512)
-		return {"side":int(at.x>=512),"at":at,"p":p,"arm":false}
+		var hit_panel=canvas.atlas_hit(at)
+		if hit_panel:hit_panel.p=p
+		return hit_panel
 	return project(p)
 
 # Keep this projection paired with pattern_point() in fabric.gdshader.

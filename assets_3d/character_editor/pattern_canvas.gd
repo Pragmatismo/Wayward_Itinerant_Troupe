@@ -13,6 +13,9 @@ var stamp:Image
 var mark:Image
 var ghost:ImageTexture
 var side=0
+var pages=[]
+var wraps=[]
+var atlas:Image
 var inset=0
 var split=0
 var history=[]
@@ -38,6 +41,12 @@ func begin(img,item):
 	image=img
 	texture=ImageTexture.create_from_image(img)
 	side=0
+	pages.clear()
+	wraps.clear()
+	atlas=img
+	if item.family=="outer":
+		image=img.duplicate()
+		attached_pages(item.slot,item.shape)
 	inset=0 if item.family in ["tee","pyjamas","crop"] else 110
 	split=0
 	if item.family in ["yoga","shorts","socks","pyjamas"]:
@@ -45,7 +54,52 @@ func begin(img,item):
 	tool="Brush"
 	queue_redraw()
 
+# The mesh UVs wrap around each shell. Shift the seam to the side in
+# the working copy, then undo the exact pixel permutation for rendering
+# and saving. No resampling or migration of existing designs.
+func shift_strip(src,dst,rect,delta):
+	var cut=posmod(delta,rect.size.x)
+	var width=rect.size.x-cut
+	dst.blit_rect(src,Rect2i(rect.position,Vector2i(width,rect.size.y)),rect.position+Vector2i(cut,0))
+	dst.blit_rect(src,Rect2i(rect.position+Vector2i(width,0),Vector2i(cut,rect.size.y)),rect.position)
+
+func wrap_faces(rect,offset,prefix=""):
+	wraps.append([rect,offset])
+	shift_strip(atlas,image,rect,offset)
+	for i in 2:
+		var face=Rect2i(rect.position+Vector2i(i*256,0),Vector2i(256,rect.size.y))
+		pages.append([prefix+["Front","Back"][i],face,PI*i])
+
+func attached_pages(slot,shape):
+	var first=Rect2i(0,0,512,512)
+	match slot:
+		"legs":wrap_faces(first,-128)
+		"body":
+			wrap_faces(first,128)
+			wrap_faces(Rect2i(512,0,512,172),128,"R sleeve · ")
+			wrap_faces(Rect2i(512,172,512,172),128,"L sleeve · ")
+			pages.append(["Trim",Rect2i(512,344,512,80 if shape=="varsity" else 168),0.])
+		"head":
+			wrap_faces(first,128)
+			if shape=="cap":pages.append(["Button",Rect2i(512,0,512,80),0.])
+		"feet":
+			pages=[["Right",first,0.],["Left",Rect2i(512,0,512,512),0.]]
+
+func atlas_hit(at):
+	for wrap in wraps:
+		var rect=wrap[0]
+		if rect.has_point(at):
+			at.x=rect.position.x+posmod(at.x-rect.position.x+wrap[1],rect.size.x)
+			break
+	for i in pages.size():
+		if pages[i][1].has_point(at):return {"side":i,"at":at,"arm":false}
+	return {}
+
+func page_yaw():
+	return pages[side][2] if pages else PI*side
+
 func region():
+	if pages:return pages[side][1]
 	return Rect2i(side*512+inset,0,512-2*inset,image.get_height())
 
 func area():
@@ -132,7 +186,10 @@ func restore(src,dst):
 	refresh()
 
 func refresh():
-	texture.update(image)
+	if pages:
+		atlas.copy_from(image)
+		for wrap in wraps:shift_strip(image,atlas,wrap[0],-wrap[1])
+	texture.update(atlas)
 	queue_redraw()
 	changed.emit()
 
