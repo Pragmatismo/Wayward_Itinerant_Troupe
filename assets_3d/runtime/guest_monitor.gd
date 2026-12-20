@@ -96,6 +96,7 @@ func _process(dt):
 
 func expand(index):
 	expanded=index>=0
+	if game.ui.staff.game:game.ui.staff.visible=not expanded and not game.ui.staff.rows.is_empty()
 	tab=maxi(index,0)
 	size=LARGE if expanded else SMALL
 	cursor=Vector2(-1,-1)

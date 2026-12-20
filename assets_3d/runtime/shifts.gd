@@ -39,7 +39,7 @@ func enter(g):
 		var area=""
 		for name in doc.get("overlays",{}):
 			if r.team and doc.overlays[name].get("team_id")==r.team:area=name
-		p.mind.shift={"job":job,"area":area,"home":at,"next":0.,"task":"","sites":{}}
+		p.mind.shift={"job":job,"team":r.team,"area":area,"home":at,"next":0.,"task":"","sites":{}}
 		p.role=job.name
 		p.label.text=r.name+" · "+job.name
 		for parent in Jobs.lineage(definitions,definitions[r.job]):
@@ -90,3 +90,22 @@ func work(g,p):
 	if p.here.distance_to(s.home)>1.:p.go(s.home,.6,true)
 	p.mind.why="On duty · "+s.area
 	p.cooldown=3.
+
+# Keep the current day plus the five-hour window across midnight.
+var events=[]
+var last_time=-1.
+
+func sync_time(now):
+	if now<last_time:events.clear()
+	last_time=now
+	var cutoff=minf(floor(now/1440.)*1440.,now-300.)
+	while events and events.front().time<cutoff:events.pop_front()
+
+func team_key(p):
+	var shift=p.mind.get("shift",{})
+	if shift:return [p.floor_id,shift.team,shift.job.id]
+	return [p.floor_id,"",p.role]
+
+func record(g,p,lane,title):
+	sync_time(g.minutes)
+	events.append({"time":g.minutes,"team":team_key(p),"lane":lane,"title":title})

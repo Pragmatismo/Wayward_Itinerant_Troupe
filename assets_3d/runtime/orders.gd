@@ -128,6 +128,7 @@ func serve(p,t):
 		if p==g.player:g.note("Cannot reach the serving position")
 		return false
 	if task:p.mind.erase("flow")
+	t.task=task
 	t.server=p
 	t.phase="Serving"
 	p.job.scripted=true
@@ -199,6 +200,8 @@ func complete(s):
 		buyer=t.buyer
 		release(t)
 		record(s.leader,"Served "+buyer.identity.name)
+		var title=g.behaviour.paths.library.get(t.get("task",""),{}).get("name","Serve "+rule.item)
+		g.shifts.record(g,s.leader,"Reactive",title)
 		if buyer.mind:
 			buyer.mind.service_mood=3
 			buyer.mind.service_until=g.behaviour.elapsed+90.
