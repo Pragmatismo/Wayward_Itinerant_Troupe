@@ -9,6 +9,7 @@ var world
 var map_id
 var memory={}
 var models={}
+var shifts=preload("res://runtime/shifts.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
@@ -47,6 +48,7 @@ func start(folder,cfg):
 	var initial=people.map(func(p):return p.identity.get("appearance",{}))
 	roster=roster.filter(func(r):return r.appearance not in initial)+roster.filter(func(r):return r.appearance in initial)
 	possess(people[0])
+	shifts.enter(self)
 	set_view(1)
 	ui=preload("res://runtime/hud.gd").new()
 	add_child(ui)
@@ -233,6 +235,7 @@ func travel(id,lift:=false):
 		p.collision_layer=2 if p.visible else 0
 	chosen=null
 	behaviour.floor_changed()
+	if player:shifts.enter(self)
 	free_at=spawn_point
 	changed()
 	return true

@@ -33,6 +33,10 @@ func run(b,p,id):
 	b.log_event(p,"Started "+flow.doc.name)
 	return true
 
+func matches_condition(o,n):
+	var flag=n.get("condition","")
+	return not flag or o.get("work_flags",{}).get(flag,str(o.f.get("state","")).to_snake_case()==flag)
+
 func targets(b,p,n,f):
 	var models=Array(n.get("models","").replace(" ","").split(",",false))
 	var pool=b.g.active_objects if n.op=="Use" and not f.doc.get("style","") else b.g.world.objects.values()
@@ -47,8 +51,8 @@ func targets(b,p,n,f):
 			if k.begins_with("#") and k.substr(1) in kit.get("tags",[]):match_item=true
 			if k.begins_with("/") and kit.get("category","").begins_with(k.substr(1)):match_item=true
 		if not match_item or n.get("weights",{}).get(model,100)<=0:continue
-		var flag=n.get("condition","")
-		if flag and not o.get("work_flags",{}).get(flag,str(o.f.get("state","")).to_snake_case()==flag):continue
+		if not matches_condition(o,n):continue
+		if p.mind.has("shift") and not b.g.shifts.strength(b.g,p,o):continue
 		choices.append(o)
 	if n.get("ordered",false):
 		choices.sort_custom(func(a,c):return str(a.f.get("variant","")).naturalnocasecmp_to(str(c.f.get("variant","")))<0)
@@ -60,6 +64,7 @@ func targets(b,p,n,f):
 		score-=8.*log(n.get("weights",{}).get(o.f.model,100)*.01)
 		if b.outside.get(o.f.id,false):score+=b.g.weather*2
 		if o.f.id==f.memory.get("last"):score+=12
+		if p.mind.has("shift"):score-=6.*b.g.shifts.strength(b.g,p,o)
 		ranked.append([score,o])
 	ranked.sort_custom(func(a,c):return a[0]<c[0])
 	return ranked.map(func(pair):return pair[1])
@@ -129,6 +134,7 @@ func tick(b,p):
 					if n.op=="Use":
 						var previous=p.styles
 						if f.doc.get("style",""):p.styles=[f.doc.style]+previous
+						if m.has("shift"):p.styles=g.shifts.styles(p)+p.styles
 						var started=g.interact(p,o,"",true)
 						p.styles=previous
 						if not started:continue

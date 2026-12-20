@@ -595,6 +595,31 @@ func benchmark():
 
 func run(game):
 	g=game
+	if "--shift" in OS.get_cmdline_user_args():
+		var staff=g.people.filter(func(a):return a.mind.has("shift"))
+		if not expect(staff.size()>0,"Placed staff"):
+			get_tree().quit(1)
+			return
+		var worker=staff[0]
+		print(worker.identity.name," ",worker.mind.shift.area," ",worker.here," ",worker.outfit.base)
+		g.speed=6.
+		await wait_until(func():return worker.job!=null,300)
+		print("On duty ",worker.mind.history)
+		expect(worker.job!=null,"Started a task")
+		var stations=g.active_objects.filter(func(o):return o.f.model=="bar_counter" and g.shifts.strength(g,worker,o)>0 and not g.orders.busy(o))
+		stations.sort_custom(func(a,b):return a.at.distance_to(worker.here)<b.at.distance_to(worker.here))
+		var bar=stations[0]
+		g.player.position=g.world.ground(g.orders.customer_site(bar))
+		expect(g.use_object(g.player,bar),"Request")
+		expect(await wait_until(func():return worker.job and worker.job.ticket,600),"Answered request")
+		expect(await wait_until(func():return g.player.stock().has("beer_pint"),600),"Pint delivered")
+		print(worker.mind.history)
+		g.travel("basement")
+		g.travel("hotel")
+		expect(g.people.filter(func(a):return a.identity.get("resident")==worker.identity.resident).size()==1,"No duplicate")
+		print("Shift failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--guest-monitor" in OS.get_cmdline_user_args():
 		var monitor=g.ui.monitor
 		g.speed=0
