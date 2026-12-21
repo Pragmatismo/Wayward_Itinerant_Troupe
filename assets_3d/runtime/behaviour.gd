@@ -579,7 +579,7 @@ func decide(p):
 	if p.swim.immersed(p) or p.swim.offshore(p):
 		p.swim.leave(p)
 		return
-	if m.has("shift") and not m.drink and not m.meal and not m.needs:
+	if m.has("shift") and ((not m.drink and not m.meal and not m.needs) or g.maintenance.Idle.request(g,p,"check_in","check_in")):
 		g.shifts.work(g,p)
 		return
 	p.work_gear=""

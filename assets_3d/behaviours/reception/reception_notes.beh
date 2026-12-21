@@ -1,0 +1,23 @@
+{
+  "id": "reception_notes",
+  "name": "Write in the register",
+  "need": "reception",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Write in the register",
+      "arg": "notes",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

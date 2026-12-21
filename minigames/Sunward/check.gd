@@ -913,7 +913,7 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
-	if "--taxi" in OS.get_cmdline_user_args():
+	if "--taxi" in OS.get_cmdline_user_args() or "--reception" in OS.get_cmdline_user_args():
 		await taxi_check()
 		get_tree().quit(int(failed>0))
 		return
@@ -1891,13 +1891,45 @@ func taxi_check():
 	doc.overlays["Test porters"]=team
 	for x in range(-3,5):
 		for y in range(4,16):team.floor_tiles["%d,%d"%[x,y]]="3"
+	var desk="--reception" in OS.get_cmdline_user_args()
+	var clerk
+	if desk:
+		var reception={"floor_tiles":{},"job":"receptionist","team_id":"desk_test"}
+		doc.overlays["Test desk"]=reception
+		for x in range(-4,-2):
+			for y in range(3,7):reception.floor_tiles["%d,%d"%[x,y]]="3"
+		clerk=g.behaviour.spawn("","receptionist","desk_test",Vector2(-2,4))
+		expect(clerk.mind.has("shift"),"Assigned to reception")
+	if not desk:
+		team.floor_tiles.clear()
+		for x in range(0,5):
+			for y in range(11,16):team.floor_tiles["%d,%d"%[x,y]]="3"
+		team.floor_tiles["0,5"]="3"
 	var worker=g.behaviour.spawn("","bellhop","taxi_test",Vector2(0,5))
 	doc.taxi={"entry":key,"exit":key,"points":[[gate.x,gate.y],[0,61],[0,64],[gate.x,gate.y]],"stop":1}
 	expect(worker.outfit.base.get("tops")=="tee_bellhop","Bellhop jacket")
 	g.speed=8.
+	worker.mind.events.clear()
+	worker.mind.shift.job.tasks.porter_loiter.enabled=false
+	if not desk:
+		worker.mind.shift.idle_site=worker.here
+		worker.mind.shift.job.tasks.porter_magazine.enabled=false
+		g.active_objects=g.active_objects.filter(func(o):return "chair" not in o.f.model)
+	var seated=await wait_until(func():return worker.job and worker.job.staff_idle and worker.job.key in ["magazine","solitaire"] and worker.job.frame>24,320)
+	if expect(seated,"Porter settles with a prop"):
+		var session=worker.job
+		expect(session.staff_idle.floor_seat!=desk,"Chair or floor fallback")
+		expect(session.staff_idle.until-g.minutes>28.,"Long activity in world minutes")
+		for i in 85:await get_tree().physics_frame
+		expect(worker.job==session and session.frame>=20 and session.frame<158,"Porter repeats only the middle")
+	if desk:
+		for i in 180:await get_tree().physics_frame
+		print("Desk ",clerk.mind.why," ",clerk.here," porter ",worker.mind.why)
+		expect(clerk.job and clerk.job.staff_idle and clerk.job.exits,"Seated at reception")
 	g.delivery.dispatch(g)
 	var id=g.delivery.ticket
 	expect(id>0,"Dispatch")
+	if desk and id:g.orders.ledger[id].count=4
 	if not id:return
 	g.delivery.dispatch(g)
 	expect(g.delivery.ticket==id,"Only one taxi")
@@ -1910,4 +1942,12 @@ func taxi_check():
 		if not g.delivery.ticket:break
 	expect(g.orders.ledger[id].state=="Delivered","Luggage delivery")
 	expect(worker.visible and worker.orders=="Explore" and not g.delivery.guests,"Return to work")
+	expect(g.delivery.arrivals.size()==int(desk),"One entry per party only at staffed desk")
+	if desk and g.delivery.arrivals:
+		var entry=g.delivery.arrivals[0]
+		expect(entry.room==101 and entry.time and entry.count==g.orders.ledger[id].count,"Room and arrival details")
+		expect(clerk.job and clerk.job.staff_idle and not clerk.job.staff_idle.serving,"Clerk resumed seated work")
+		g.ui.show_page("service")
+		g.shifts.duty(g,clerk,false)
+		expect(await wait_until(func():return not clerk.mind.has("shift") and not clerk.job,120),"Going off duty releases the chair")
 	print("Taxi failures ",failed)

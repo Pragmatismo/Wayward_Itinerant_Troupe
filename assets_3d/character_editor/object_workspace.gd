@@ -21,6 +21,7 @@ var variant:=OptionButton.new()
 var role:=OptionButton.new()
 var slot:=OptionButton.new()
 var states:=OptionButton.new()
+var repeat_section:=CheckBox.new()
 var ignore:=CheckBox.new()
 var caption:=Label.new()
 var log_box:=Label.new()
@@ -85,6 +86,9 @@ func build(studio,page,content):
 	ui._button(testbar,"Interrupt",interrupt)
 	ui._button(testbar,"Reset",start_test)
 	ui._button(testbar,"Inventory",forms.inventory)
+	repeat_section.text="Loop"
+	repeat_section.tooltip_text="Repeat between action markers. Untick to play the ending."
+	testbar.add_child(repeat_section)
 	testbar.add_child(ignore)
 	ignore.text="Ignore requirements"
 	ignore.toggled.connect(func(_v):highlight())
@@ -365,6 +369,8 @@ func advance(delta):
 		refresh()
 		return
 	ui.time+=delta*ui.clip.fps*(2 if returning else 1)
+	if not returning and repeat_section.button_pressed and current.has("loop_end") and ui.time>=current.loop_end:
+		ui.time=current.loop_start+fposmod(ui.time-current.loop_start,current.loop_end-current.loop_start)
 	events_until(ui.time)
 	refresh()
 	if ui.time<ui.clip.frames:

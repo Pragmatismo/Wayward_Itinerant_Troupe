@@ -751,6 +751,11 @@ func service_page():
 	service_revision=g.orders.revision
 	traffic_timer=.8
 	button("‹ Sandbox",show_page.bind("tools"))
+	if g.delivery.arrivals:
+		label("ARRIVALS   ·   "+str(g.delivery.arrivals.size()),MINT)
+		for i in range(g.delivery.arrivals.size()-1,-1,-1):
+			var row=g.delivery.arrivals[i]
+			label("%s   ·   Room %d   ·   ×%d"%[row.time,row.room,row.count])
 	label("REQUEST LOG",MINT)
 	var log_ids=g.orders.ledger.keys()
 	log_ids.reverse()

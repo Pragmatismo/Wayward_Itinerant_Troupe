@@ -116,6 +116,9 @@ static func store_clip(b:Dictionary, role:String, motion:Dictionary) -> void:
 
 static func reverse(edge:Dictionary) -> Dictionary:
 	var b := edge.duplicate(true)
+	if b.has("loop_start"):
+		b.loop_start=b.frames-1-edge.loop_end
+		b.loop_end=b.frames-1-edge.loop_start
 	b.from = edge.to
 	b.to = edge.from
 	b.label = "Return to "+b.to.capitalize()
@@ -284,6 +287,13 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 		return "Malformed tracks."
 	if not Motion.number(b.get("frames")) or b.frames<2:
 		return "Need at least two frames."
+	if b.has("loop_start") or b.has("loop_end"):
+		if kind!="actions" or b.get("from")!=b.get("to") or not numbers([b.get("loop_start"),b.get("loop_end")],2):
+			return "Loop markers need a return to the same position and two frame numbers."
+		if b.loop_start<0 or b.loop_start>=b.loop_end or b.loop_end>=b.frames or int(b.loop_start)!=b.loop_start or int(b.loop_end)!=b.loop_end:
+			return "Loop start must come before loop end, both within the action."
+		if b.get("events",[]) or b.get("consumes",[]) or b.get("gives",[]) or b.has("result"):
+			return "Keep timed events, inventory and state changes outside repeating actions."
 	if b.has("spray"):
 		if not numbers(b.spray,5) or b.spray[0]<0 or b.spray[1]<b.spray[0] or b.spray[1]>=b.frames:
 			return "Invalid shower spray interval or position."

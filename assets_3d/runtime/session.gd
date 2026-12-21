@@ -38,6 +38,8 @@ var decisions=0
 var animate_fixture=false
 var leader
 var saved_look={}
+var staff_idle
+var rate=1.
 
 # Wardrobe changes are scoped to the customer, after every actor arrives.
 func enter_wardrobe():
@@ -121,6 +123,7 @@ func setup(runtime,item,data,point,cast,approach):
 	return true
 
 func begin(kind,id):
+	rate=1.
 	phase=kind
 	key=id
 	frame=0.
@@ -208,6 +211,8 @@ func sample():
 		actors[role].pending_pose=null
 		body.pose(tracks[role],frame,shift)
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
+		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):
+			ensemble.desk_pose(body,beat,frame)
 	for id in ensemble.parts:
 		var v=Ensemble.part_sample(beat.get("parts",{}).get(id,[]),frame)
 		var rot=Basis.from_euler(Vector3(v[3],v[4],v[5])*PI/180)
@@ -228,6 +233,7 @@ func event(e):
 	game.cue.emit(e)
 
 func tick(dt):
+	if staff_idle and staff_idle.update(self):return
 	if phase=="approach":
 		elapsed+=dt
 		yield_delay-=dt
@@ -282,14 +288,16 @@ func tick(dt):
 			decide()
 			return
 	if repeat_left>0:repeat_left=maxf(0.,repeat_left-dt)
-	frame+=dt*beat.get("fps",24)*(2 if leaving else 1)
+	frame+=dt*beat.get("fps",24)*(2 if leaving else rate)
 	if phase=="nodes":frame=fmod(frame,beat.frames)
 	else:
 		var events=beat.get("events",[])
 		while next_event<events.size() and events[next_event].frame<=frame:
 			event(events[next_event])
 			next_event+=1
-		if frame>=beat.frames-1 and repeat_left>0:
+		if beat.has("loop_end") and repeat_left>0 and frame>=beat.loop_end:
+			frame=beat.loop_start+fposmod(frame-beat.loop_start,beat.loop_end-beat.loop_start)
+		elif frame>=beat.frames-1 and repeat_left>0:
 			frame=fmod(frame,beat.frames-1)
 		elif frame>=beat.frames-1:
 			for e in pending:
@@ -348,6 +356,9 @@ func finish():
 	queue_free()
 
 func decide():
+	if staff_idle:
+		staff_idle.decide(self)
+		return
 	if doc.asset=="bar_table" and doc.actions.has("sip") and leader.mind and game.behaviour.data.has("table_visit") and (not scripted or sequence in [["drink","stand"],["dine","stand"]]):
 		if key=="seated":
 			table_decide()
@@ -364,7 +375,7 @@ func decide():
 		return
 	pause=randf_range(1.,4.)
 	var opts=options()
-	var ids=opts.keys().filter(func(id):return not opts[id][1])
+	var ids=opts.keys().filter(func(id):return not opts[id][1] and not doc.actions[id].get("staff_idle",false))
 	if not ids or decisions>=3 or (decisions>0 and key==doc.start):
 		cancel()
 		return
@@ -442,7 +453,7 @@ func table_decide():
 		if table_turns==2 and not others:
 			pause=randf_range(2.,5.)
 			return
-		if choose("read"):return
+		if choose("read",randf_range(14.,24.)):return
 	if not m.has("flow") and not m.meal and not m.drink and not m.has("shift"):
 		if m.needs.has("hunger"):next_order="hunger"
 		elif m.needs.has("thirst") or randf()<settings.another:next_order="thirst"

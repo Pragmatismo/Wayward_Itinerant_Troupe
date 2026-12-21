@@ -300,3 +300,28 @@ Housekeeping and dish runs batch reachable items in a 1.45 m reach. Trays
 have a fixed visual size. Sweeps wind down after 150 simulation seconds so a
 continuously busy area cannot keep a worker indefinitely. Cleaners recheck
 the parked trolley patch before leaving. Run --check --housekeeping.
+
+### Reception and seated breaks
+
+In People, assign the Receptionist job and a team. Paint its highest level
+under a Staff chair or Restaurant chair facing across a Lobby desk toward
+the guests. Keep the chair accessible from one side and leave about three
+metres open in front for the party and trolley. No phone or paper props
+need placing. Give the bellhop a separate chair inside their team area.
+They can also sit on the floor to play cards or read.
+
+Use **Spawn Taxi** as usual. One guest speaks for the party while the
+bellhop waits. **Customer service → Arrivals** shows the time the taxi
+parked, party size and a sequential room number starting at 101. This
+register lasts only for the current sandbox run. A missing or inaccessible
+desk leaves the original direct lift route available. The headless check
+`--check --reception` temporarily adds both teams and a taxi route.
+
+The editable seated actions live on Staff chair in Character Studio.
+In **Edit → Transition / timing**, set the loop start and end frames on an
+action returning to the same position. Match the poses at these markers.
+**Loop** in Graph / Test repeats the middle until unticked. The intro and
+outro play once. Two zeroes restore whole-action repetition. Keep inventory
+changes and events on separate transitions. Staff use the world clock for
+breaks, with longer sessions for magazines and solitaire. Requests and
+going off duty end the loop early.

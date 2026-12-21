@@ -2,6 +2,7 @@ extends RefCounted
 ## Maintenance operations for any job. The graph controls order, repetition,
 ## delivery and the choice between taking a trolley and carrying dishes.
 const Plan=preload("res://plan.gd")
+const Idle=preload("res://runtime/staff_idle.gd")
 const RADIUS=6.
 var g
 var rounds={}
@@ -66,7 +67,8 @@ func possible(p,verb):
 	if verb=="dishes":
 		return (p.mind.get("tray_count",0)>0 or not candidates(p,verb).is_empty()) and not candidates(p,"wash").is_empty()
 	if verb=="station":return not candidates(p,verb).is_empty()
-	if verb=="escort":return false
+	if verb in ["escort","check_in"]:return false
+	if verb=="conversation":return Idle.neighbour(g,p)!=null
 	return true
 
 func begin(p,node):
@@ -85,7 +87,15 @@ func begin(p,node):
 				return true
 	r.verb=verb
 	r.phase=""
-	if verb in ["loiter","solitaire","magazine"]:
+	if verb in Idle.VERBS:
+		if g.delivery.waiting and Idle.request(g,p,"luggage","escort"):return false
+		var seating=Idle.new()
+		if seating.start(g,p,verb):
+			r.phase="seated"
+			return true
+		if seating.reception:
+			p.mind.why="Waiting for a free core-zone chair"
+			return false
 		r.phase="idle"
 		var at=g.delivery.idle_site(g,p)
 		return walk(p,at,.55)
@@ -222,33 +232,18 @@ func resume(p):
 		return false
 	match r.phase:
 		"idle":
-			r.phase="break"
-			r.until=g.behaviour.elapsed+randf_range(4.,9.)
-			g.shifts.record(g,p,"Idle",r.verb.capitalize())
+			if g.delivery.waiting:return true
 			if r.verb!="loiter":
-				r.cart=Node3D.new()
-				p.add_child(r.cart)
-				r.cart.position=Vector3(0,1.16,.34)
-				r.cart.rotation.x=-.55
-				var cards=r.verb=="solitaire"
-				for i in (5 if cards else 2):
-					var paper=g.delivery.Auto.part(r.cart,Vector3((i-(2. if cards else .5))*(.045 if cards else .15),0,.004*i),Vector3(.07,.115,.005) if cards else Vector3(.15,.21,.005),"f8eed9")
-					paper.rotation.z=(2-i)*.14 if cards else 0.
-					g.delivery.Auto.part(paper,Vector3(0,.02,.005),Vector3(.035,.035,.003) if cards else Vector3(.12,.095,.003),"b73246" if i%2 else "143e57")
-				p.action=g.clip(p.styles,"prop","clear_surface").duplicate()
-				p.action.erase("props")
-				p.action.maintenance=true
-				var tracks={"head":[[0,14,-6,0],[29,20,8,0],[59,15,-6,0]]}
-				for side in ["L","R"]:
-					var sign=1 if side=="R" else -1
-					tracks["upper_arm_"+side]=[[0,-28,0,sign*9],[59,-28,0,sign*9]]
-					tracks["forearm_"+side]=[[0,-66,0,0],[30,-76 if cards and sign==1 else -65,0,0],[59,-66,0,0]]
-				p.action.tracks=tracks
-				p.action.fps=12
-				p.clock=0.
+				r.phase="seated"
+				return null if Idle.new().sit_on_floor(g,p,r.verb) else false
+			r.phase="break"
+			r.until=g.minutes+30.
+			g.shifts.record(g,p,"Idle","Loiter")
 			return null
 		"break":
-			if g.behaviour.elapsed<r.until and not g.delivery.waiting:return null
+			if g.minutes<r.until and not g.delivery.waiting and not p.mind.needs:return null
+			ok=true
+		"seated":
 			ok=true
 		"patrol":
 			ok=true

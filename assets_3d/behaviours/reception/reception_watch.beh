@@ -1,0 +1,23 @@
+{
+  "id": "reception_watch",
+  "name": "Watch the lobby",
+  "need": "reception",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Watch the lobby",
+      "arg": "watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}
