@@ -912,6 +912,11 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--choices" in OS.get_cmdline_user_args():
+		choice_checks()
+		print("Choice failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--buffet" in OS.get_cmdline_user_args():
 		await buffet_checks()
 		return
@@ -1692,6 +1697,41 @@ func queue_checks():
 	expect(not guest.mind.visit and not guest.moving(),"takeover releases fixture")
 	print("Queue test failures ",failed)
 	get_tree().quit(int(failed>0))
+
+func choice_checks():
+	seed(215)
+	var b=g.behaviour
+	var board=g.orders
+	var p=b.spawn()
+	g.jump_to(Vector2(26,11.5),p)
+	var options=b.candidates(p,"hunger")
+	var bars=options.filter(func(i):return i.o.f.model=="bar_counter")
+	var buffets=options.filter(func(i):return i.o.f.model in ["buffet_table","bain_marie"])
+	if not expect(bars.size()>1 and buffets,"Shared counters and a buffet available"):return
+	var best=board.best_route(p,options,"hunger")
+	print("Quiet choice ",best.o.f.model)
+	var counter=bars[0].o
+	var other=bars[1].o
+	var workers=g.people.filter(func(a):return board.working(a,board.menu(other,"hunger")) and g.shifts.strength(g,a,other)>0)
+	var before=board.service_delay(p,other,"hunger",workers,false)
+	var guests=[]
+	for i in 3:
+		var a=b.spawn()
+		guests.append(a)
+		board.incoming[a]={"buyer":a,"counter":counter,"rule":board.menu(counter,"hunger"),"turn":i+1}
+	expect(board.service_delay(p,other,"hunger",workers,false)>before,"One bartender shares the workload across counters")
+	best=board.best_route(p,b.candidates(p,"hunger"),"hunger")
+	print("Busy choice ",best.o.f.model)
+	expect(best.o.f.model!="bar_counter","Prefer a reachable alternative over a long shared queue")
+	for a in guests:board.incoming.erase(a)
+	g.jump_to(Vector2(5.75,14.6),p)
+	best=board.best_route(p,b.candidates(p,"hunger"),"hunger")
+	expect(best.o.f.model in ["buffet_table","bain_marie"],"Nearby buffet wins")
+	var m=g.mess
+	m.drop_floor("Footprints",Vector2(-.5,-10.5))
+	expect(not m.items,"No muddy prints outside")
+	m.drop_floor("Footprints",p.here)
+	expect(m.items.size()==1,"Wet feet leave marks indoors")
 
 func buffet_checks():
 	seed(331)

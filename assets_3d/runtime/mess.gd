@@ -120,6 +120,7 @@ func clear_bin(o):
 func drop_floor(kind,at):
 	var q=g.world.routes.safe(at)
 	if q.distance_to(at)>.95 or g.world.terrain.zone(q)>0 or g.world.terrain.pool_at(q):return
+	if kind=="Footprints" and not g.world.daylight.sheltered(g.world.ground(q)):return
 	if kind=="Footprints" and near(buckets,q,1.).any(func(row):return row.kind==kind):return
 	add(kind,g.world.ground(q)+Vector3.UP*.008)
 
