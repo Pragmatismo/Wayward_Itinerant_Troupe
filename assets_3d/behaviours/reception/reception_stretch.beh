@@ -1,0 +1,23 @@
+{
+  "id": "reception_stretch",
+  "name": "Stretch shoulders",
+  "need": "reception",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Stretch shoulders",
+      "arg": "stretch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

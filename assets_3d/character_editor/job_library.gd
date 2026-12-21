@@ -96,6 +96,10 @@ static func inspect(job,chains,items):
 			if node.has("remember"):remembered[node.remember]=node.get("models","")
 		for node in chain.nodes.values():
 			if node.op=="Call":pending.append(node.arg)
+			if node.op=="Maintain" and node.arg in ["magazine","solitaire","nails","conversation","watch","stretch","telephone","notes","check_in"]:
+				include_item(result,"staff_chair",chain.name)
+				result.paths.staff_chair=Graph.resolve(styles_for(job,id),"object","staff_chair")
+				if node.arg=="check_in":include_item(result,"lobby_desk",chain.name)
 			if node.op not in ["Find","Use","Service"]:continue
 			var targets=node.get("models","")
 			if targets.begins_with("$"):targets=remembered.get(targets.substr(1),"")

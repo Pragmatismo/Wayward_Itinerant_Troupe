@@ -1,0 +1,23 @@
+{
+  "id": "reception_conversation",
+  "name": "Chat with someone nearby",
+  "need": "reception",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Chat with someone nearby",
+      "arg": "conversation",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "id": "receptionist",
+  "name": "Receptionist",
+  "description": "Sit at a chair in the core team zone. Welcome arriving parties across the lobby desk and assign rooms.",
+  "parent": "hospitality",
+  "need": "reception",
+  "interval": [
+    2,
+    5
+  ],
+  "tasks": {
+    "reception_check_in": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "check_in"
+    },
+    "reception_magazine": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_nails": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_telephone": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_conversation": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_stretch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 20,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_watch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_notes": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "reception_solitaire": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 25,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "items": {
+        "tee_polo": true
+      },
+      "groups": {}
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/1": true
+      }
+    }
+  },
+  "equipment": {
+    "staff_chair": true,
+    "restaurant_chair": true,
+    "lobby_desk": true
+  }
+}

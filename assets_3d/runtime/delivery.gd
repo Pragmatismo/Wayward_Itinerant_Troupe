@@ -37,13 +37,7 @@ func dispatch(game):
 	g.note("Taxi called · %d guests"%g.orders.ledger[ticket].count)
 
 func task(p):
-	if not p.mind.has("shift") or p==g.player or p.orders!="Explore":return ""
-	for id in p.mind.shift.job.tasks:
-		var cfg=p.mind.shift.job.tasks[id]
-		if cfg.lane!="Reactive" or not cfg.enabled or not cfg.weight or cfg.get("request")!="luggage":continue
-		var chain=g.behaviour.paths.library.get(id)
-		if chain and chain.nodes[chain.start].get("arg")=="escort":return id
-	return ""
+	return g.maintenance.Idle.request(g,p,"luggage","escort")
 
 func find_worker(free=false):
 	var best={}
@@ -89,6 +83,7 @@ func drive(dt):
 	if car.position.distance_to(goal)>.01:return
 	if next==stop:
 		parked=true
+		arrival_time=g.clock_text()
 		waiting=true
 		set_phase("Waiting at taxi")
 		for i in g.orders.ledger[ticket].count:
@@ -153,6 +148,7 @@ func finish_party():
 
 func cancel(done=false):
 	if not ticket and not is_instance_valid(car):return
+	release_desk()
 	if ticket:g.orders.progress(ticket,"Delivered" if done else "Cancelled",worker,true)
 	if is_instance_valid(worker):
 		worker.show()
@@ -177,6 +173,9 @@ func tick(dt):
 	if not ticket:return
 	left-=dt
 	timeout-=dt
+	if check_ticket and timeout<60.:
+		g.note("Desk unreachable · continuing to lift")
+		return to_lift()
 	if timeout<0:
 		g.note("Arrival timed out · check paths to the taxi and elevator")
 		return cancel()
@@ -200,9 +199,9 @@ func tick(dt):
 					cases[i].position=Vector3((i%2-.5)*.36,.24,(floori(i/2.)-.5)*.25)
 			if left<=0:
 				parked=false
-				push()
-				if not worker.go(dest,.5):return cancel()
-				set_phase("Escort party")
+				if not reception_stop():to_lift()
+		"Escort to reception","Approach desk","Check in":
+			check_in()
 		"Escort party":
 			if worker.here.distance_to(dest)<2.5:g.world.toggle(lift,true)
 			if not worker.moving():
@@ -259,3 +258,112 @@ static func idle_site(game,p):
 			score=weight
 	s.idle_site=best if game.world.routes.route(p.here,best,.5) else s.home
 	return s.idle_site
+
+# One party speaks through one representative. Only the temporary party
+# belongs to the delivery. The register retains no actors or reservations.
+var arrivals=[]
+var arrival_time=""
+var clerk
+var counter
+var lobby
+var check_ticket=0
+
+func desk_for(p):
+	var chair=p.job.obj.at
+	var facing=Vector2(p.basis.z.x,p.basis.z.z)
+	var best={}
+	var nearest=INF
+	for o in g.world.objects.values():
+		if o.f.get("model")!="lobby_desk":continue
+		var normal=Vector2(o.node.basis.z.x,o.node.basis.z.z).normalized()
+		if normal.dot(facing)<0:normal=-normal
+		if normal.dot(facing)<.5:continue
+		var distance=(o.at-chair).dot(normal)
+		if distance<.4 or distance>2.1:continue
+		var side=normal.orthogonal()
+		var offset=(chair-o.at).dot(side)
+		if absf(offset)>2. or chair.distance_to(o.at)>=nearest:continue
+		var at=o.at+side*clampf(offset,-1.4,1.4)+normal*1.12
+		var queue=at+normal*1.85
+		var path=g.world.routes.route(worker.here,queue,.75)
+		if not path or not g.world.routes.route(path[-1],at,.52):continue
+		if not g.world.routes.route(path[-1],g.orders.ledger[ticket].destination,.5):continue
+		best={"lobby":queue,"counter":at}
+		nearest=chair.distance_to(o.at)
+	return best
+
+func reception_stop():
+	if not guests:return false
+	var staffed=false
+	for p in g.local_cast():
+		if not g.maintenance.Idle.request(g,p,"check_in","check_in"):continue
+		staffed=true
+		if not p.job or not p.job.staff_idle or not p.job.staff_idle.reception or not p.job.exits:continue
+		var desk=desk_for(p)
+		if not desk or not worker.go(desk.lobby,.75,true):continue
+		clerk=p
+		counter=desk.counter
+		lobby=desk.lobby
+		check_ticket=g.orders.issue("check_in",guests.front().identity.name,lobby,counter,guests.size())
+		g.orders.progress(check_ticket,"Party approaching",clerk)
+		set_phase("Escort to reception")
+		return true
+	if staffed:g.note("No reachable staffed lobby desk · continuing to lift")
+	return false
+
+func release_desk(room=0):
+	if not check_ticket:return
+	if is_instance_valid(clerk) and clerk.job and clerk.job.staff_idle:
+		clerk.job.staff_idle.serving=false
+	g.orders.progress(check_ticket,"Room %d"%room if room else "Cancelled",clerk if is_instance_valid(clerk) else null,true)
+	check_ticket=0
+	clerk=null
+
+func to_lift():
+	release_desk()
+	for guest in guests:
+		guest.action={}
+		guest.direct("Follow",worker)
+	push()
+	if not worker.go(g.orders.ledger[ticket].destination,.5):return cancel()
+	set_phase("Escort party")
+
+func check_in():
+	var speaker=guests.front()
+	if not is_instance_valid(clerk) or not clerk.job or not clerk.job.staff_idle or clerk.job.staff_idle.closing:
+		return to_lift()
+	var idle=clerk.job.staff_idle
+	match phase:
+		"Escort to reception":
+			if worker.moving():return
+			if worker.here.distance_to(lobby)>1.1:return to_lift()
+			worker.work_clip={}
+			if guests.any(func(p):return p.here.distance_to(lobby)>3.5):return
+			speaker.direct("Delivery")
+			if not speaker.go(counter,.52,true):return to_lift()
+			idle.serving=true
+			g.orders.progress(check_ticket,"At desk",clerk)
+			set_phase("Approach desk")
+		"Approach desk":
+			if speaker.moving():return
+			if speaker.here.distance_to(counter)>.85:return to_lift()
+			speaker.rotation.y=PI/2-speaker.here.angle_to_point(clerk.job.obj.at)
+			if clerk.job.key!="check_in":return
+			var talk=g.Motion.empty()
+			talk.frames=145
+			talk.loop=false
+			talk.tracks={"head":[[0,0,0,0],[28,8,3,0],[54,-3,-4,0],[81,5,3,2],[101,0,0,0],[118,9,0,0],[144,0,0,0]],
+				"upper_arm_R":[[0,0,0,4],[26,-31,0,8],[62,-15,0,12],[89,-28,0,8],[117,0,0,4]],
+				"forearm_R":[[0,0,0,0],[26,-52,-9,0],[56,-82,-12,0],[92,-44,0,0],[120,0,0,0]]}
+			speaker.action=talk
+			speaker.clock=0.
+			speaker.mind.why="Checking in"
+			set_phase("Check in",6.)
+		"Check in":
+			if left>0:return
+			var room=101+arrivals.size()
+			arrivals.append({"time":arrival_time,"room":room,"count":guests.size()})
+			g.shifts.record(g,clerk,"Reactive","Parties checked in")
+			release_desk(room)
+			g.note("Checked in · Room %d"%room)
+			to_lift()

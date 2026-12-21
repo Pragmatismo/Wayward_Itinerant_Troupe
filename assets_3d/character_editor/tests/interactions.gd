@@ -35,7 +35,7 @@ func run():
 	check(Graph.resolve(["drunk","greaser"],"object","jukebox").contains("greaser"),"Priority")
 	check(Graph.resolve(["greaser"],"object","wardrobe").contains("default"),"Fallback")
 	var path="user://interaction-check.caj"
-	for name in ["sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","greaser"]:
+	for name in ["staff_chair","bar_table","sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","greaser"]:
 		var file=Graph.resolve([name],"object","jukebox" if name=="greaser" else name)
 		var doc=JSON.parse_string(FileAccess.get_file_as_string(file))
 		check(not Graph.validate(doc),name)
@@ -79,6 +79,22 @@ func run():
 		check(ui.get_child(1).get_combined_minimum_size().x<=1280,"Test width")
 		check(w.buttons.size()==doc.actions.size(),"Graph buttons")
 		match name:
+			"staff_chair":
+				play("sit")
+				w.repeat_section.button_pressed=true
+				for id in ["magazine","solitaire","telephone","nails","notes"]:
+					w.choose(id)
+					w.advance(12)
+					check(w.key==id and ui.time>=20 and ui.time<158,"Loop markers "+id)
+					check(is_instance_valid(w.scene.desk_item) and w.scene.desk_item.visible,"Visible held prop "+id)
+					w.repeat_section.button_pressed=false
+					w.advance(11)
+					check(w.active=="seated" and not is_instance_valid(w.scene.desk_item),"Release "+id)
+					w.repeat_section.button_pressed=true
+				w.repeat_section.button_pressed=false
+				var broken=doc.duplicate(true)
+				broken.actions.magazine.loop_end=1
+				check(Graph.validate(broken)!="","Reject reversed loop markers")
 			"sun_lounger":
 				play("sit")
 				check(w.buttons.drink.disabled,"Block missing drink")

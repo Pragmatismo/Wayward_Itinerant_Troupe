@@ -197,6 +197,8 @@ func create(i):
 func settings():
 	var frames=numbers("Frames / FPS",[b.frames,b.get("fps",24)],1)
 	if kind=="actions":
+		var markers=numbers("Loop start / end",[b.get("loop_start",0),b.get("loop_end",0)],1)
+		note("For repeated actions, play the intro and ending once. Set both to 0 to repeat the entire action.")
 		var label=field("Menu text",b.label)
 		var src=menu("From",draft.nodes.keys(),b.from)
 		var dest=menu("To",draft.nodes.keys(),b.to)
@@ -209,6 +211,12 @@ func settings():
 		for name in ["requires","consumes","gives"]:
 			lists[name]=field(name.capitalize(),", ".join(b.get(name,[])))
 		action("Apply",func():
+			if markers[0].value or markers[1].value:
+				b.loop_start=int(markers[0].value)
+				b.loop_end=int(markers[1].value)
+			else:
+				b.erase("loop_start")
+				b.erase("loop_end")
 			b.from=src.text
 			b.to=dest.text
 			b.label=label.text
