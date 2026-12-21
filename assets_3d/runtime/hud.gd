@@ -66,7 +66,11 @@ func button(text,cb,parent=list):
 var staff=preload("res://runtime/staff_monitor.gd").new()
 var monitor=preload("res://runtime/guest_monitor.gd").new()
 
+var appeal=preload("res://runtime/appeal_panel.gd").new()
+
 func setup(game):
+	add_child(appeal)
+	appeal.hide()
 	add_child(monitor)
 	monitor.setup(game)
 	add_child(staff)
@@ -112,10 +116,12 @@ func setup(game):
 	close()
 
 func close():
+	appeal.stop()
 	page=""
 	panel.hide()
 
 func show_page(id):
+	if id!="appeal":appeal.stop()
 	if staff.selected:staff.open([])
 	if monitor.expanded:monitor.expand(-1)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -139,7 +145,7 @@ func _process(_dt):
 	var p=g.player
 	var job=p.job
 	if job!=last_job:
-		if job and page!="outfits":show_page("actions")
+		if job and page not in ["outfits","appeal"]:show_page("actions")
 		elif page=="actions":close()
 		last_job=job
 	if page=="environment" and is_instance_valid(time_slider):
@@ -171,6 +177,7 @@ func _process(_dt):
 				text="E   Serve "+t.buyer.identity.name+" · "+t.rule.item+" · "+str(ceili(t.left))+"s"
 				break
 	hint.text=text
+	if page=="appeal" and appeal.visible:return
 	if page=="service" and service_revision==g.orders.revision and traffic_timer>0:
 		for pair in countdowns:
 			if is_instance_valid(pair[0]):pair[0].text=order_text(pair[1])
@@ -196,6 +203,7 @@ func refresh():
 		child.queue_free()
 	var p=g.player
 	match page:
+		"appeal":appeal.open(self)
 		"service":service_page()
 		"near":
 			title.text="Within reach"
@@ -279,6 +287,14 @@ func travel(id,lift):
 	close()
 	g.travel(id,lift)
 
+func weather_control():
+	weather_picker=OptionButton.new()
+	weather_picker.focus_mode=Control.FOCUS_NONE
+	for name in ["Sunny","Light rain","Steady rain","Heavy rain","Storm","Heavy storm","Cloudy","Sunny · soft breeze"]:weather_picker.add_item(name)
+	weather_picker.select(g.sky_choice())
+	weather_picker.item_selected.connect(g.set_weather)
+	list.add_child(weather_picker)
+
 func environment():
 	title.text="Time, lighting & weather"
 	readout=label(g.clock_text(),MINT)
@@ -292,12 +308,7 @@ func environment():
 		var line=row()
 		for item in presets:button(item[0],g.seek.bind(item[1]*60),line)
 	label("WEATHER",MINT)
-	weather_picker=OptionButton.new()
-	weather_picker.focus_mode=Control.FOCUS_NONE
-	for name in g.world.daylight.WEATHER:weather_picker.add_item(name)
-	weather_picker.select(g.weather)
-	weather_picker.item_selected.connect(g.set_weather)
-	list.add_child(weather_picker)
+	weather_control()
 	flash_toggle=CheckButton.new()
 	flash_toggle.text="Lightning flashes in storms"
 	flash_toggle.focus_mode=Control.FOCUS_NONE
@@ -333,6 +344,7 @@ func set_clock_rate(rate):
 	g.clock_rate=rate
 
 func tools():
+	button("Appeal overlays",show_page.bind("appeal"))
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
 	var bar=row()

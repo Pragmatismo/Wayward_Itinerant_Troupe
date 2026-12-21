@@ -912,6 +912,11 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--appeal" in OS.get_cmdline_user_args():
+		await appeal_checks()
+		print("Appeal failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--choices" in OS.get_cmdline_user_args():
 		choice_checks()
 		print("Choice failures ",failed)
@@ -1816,3 +1821,57 @@ func test_worker(model):
 	g.behaviour.paths.library[id]={"id":id,"name":"Test service","start":"a","nodes":{"a":{"op":"Use","models":model,"title":"Serve","arg":action,"yes":"b"},"b":{"op":"Finish"}}}
 	g.shifts.definitions[id]={"id":id,"name":"Host","tasks":{id:{"enabled":true,"priority":10,"weight":100,"lane":"Reactive","request":rule.request}}}
 	return g.behaviour.spawn("",id)
+
+func appeal_checks():
+	g.speed=0
+	g.seek(720)
+	g.ui.show_page("appeal")
+	g.ui.refresh()
+	await get_tree().process_frame
+	var panel=g.ui.appeal
+	var grid=panel.grid
+	var start=Time.get_ticks_usec()
+	grid.update(null)
+	print("Grid ",grid.bounds," refresh ms ",(Time.get_ticks_usec()-start)*.001)
+	var outside=grid.shelter.find(0)
+	var inside=grid.shelter.find(1)
+	expect(outside>=0 and inside>=0 and grid.details.size()>0,"Sources and shelter")
+	for mode in [0,6,7,5]:
+		g.set_weather(mode)
+		grid.update(null)
+		expect(grid.scores(outside)[5]=={0:10,6:0,7:20,5:-80}[mode] and grid.scores(inside)[5]==0,"Weather "+str(mode))
+	g.seek(360)
+	grid.update(null)
+	expect(grid.sunset==20,"Golden hour")
+	var pos=grid.point(inside)
+	var saved=grid.walls
+	var source=grid.point(grid.index(Vector2.ZERO))
+	grid.walls={(source/10.).floor():[[source+Vector2(.5,-2),source+Vector2(.5,2)]]}
+	var hit={}
+	grid.spread(source,3.,func(i,_k):hit[i]=true)
+	expect(hit.has(grid.index(source-Vector2.RIGHT)) and not hit.has(grid.index(source+Vector2.RIGHT)),"Wall stops influence")
+	grid.walls=saved
+	var fields=g.ui.list.find_children("*","HSlider",true,false)
+	if expect(fields.size()==9,"Tuning controls"):
+		fields[1].value=4.
+		expect(grid.radius[0]==4. and grid.radius[3]==5.,"Independent radius")
+	var row=g.mess.add("Spill",g.world.ground(pos))
+	grid.update(null)
+	expect(grid.scores(inside)[4]<0 and "Spill" in grid.describe(inside),"Visible spill")
+	g.mess.remove(row)
+	grid.update(null)
+	expect(grid.scores(inside)[4]==0,"Cleaned")
+	grid.static_values[inside]=Vector3(2000,0,0)
+	expect(grid.scores(inside)[1]<=60,"Saturate")
+	grid.update(g.player)
+	for i in grid.LAYERS.size():
+		grid.layer=i
+		grid.update(null)
+		expect(is_finite(grid.score(inside)),"Layer "+str(i))
+	g.ui.close()
+	expect(not grid.plane.visible,"Close overlay")
+	g.travel("basement")
+	g.ui.show_page("appeal")
+	g.ui.refresh()
+	await get_tree().process_frame
+	expect(is_instance_valid(grid.plane) and grid.plane.visible,"Floor change")
