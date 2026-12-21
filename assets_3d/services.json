@@ -5,9 +5,11 @@
       "mode": "staffed",
       "need": "thirst",
       "request": "draught",
+      "service_seconds": 5,
       "menu": {
         "hunger": {
           "request": "meal",
+          "service_seconds": 12,
           "item": "a hot bar meal",
           "prop": "plated_meal",
           "variant": "Burger and chips"

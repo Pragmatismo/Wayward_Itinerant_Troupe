@@ -377,8 +377,8 @@ const LOCAL_STEPS=30
 var incoming={}
 var arrival=0
 
-func route_to(p,o):
-	if rules.has(o.f.model) and wants_staff(p,o):
+func route_to(p,o,need=""):
+	if rules.has(o.f.model) and wants_staff(p,o,need):
 		for z in [.88,1.36,1.7]:
 			var q=o.node.transform*Vector3(0,0,z*rules[o.f.model].side)
 			var path=g.world.routes.route(p.here,Vector2(q.x,q.z),.32,p.staff_avoidance())
@@ -389,9 +389,57 @@ func route_to(p,o):
 	var a=g.Session.anchor(o,doc,doc.slots.keys()[0],doc.roles[0]).origin
 	return g.world.routes.route(p.here,Vector2(a.x,a.z),.85,p.staff_avoidance())
 
-func approach(p,o,need=""):
+# Estimate workload in simulation seconds. Several counters may share one
+# worker. A traveller contributes less than a customer already in line.
+func self_seconds(p,o,steps):
+	var doc=g.graph_for(p,o)
+	var seconds=0.
+	for step in steps:
+		if not doc or not doc.actions.has(step):return 3.
+		var beat=g.Graph.beat(doc,"actions",step,o.f.variant)
+		seconds+=float(beat.frames)/beat.get("fps",24)
+	return maxf(1.,seconds)
+
+func service_delay(p,o,need,workers,occupied,steps=[]):
+	var staffed=not workers.is_empty()
+	var seconds=menu(o,need).get("service_seconds",4.) if staffed else self_seconds(p,o,steps)
+	var local=seconds*.6 if occupied else 0.
+	var shared=0.
+	for list in [tickets,incoming]:
+		for t in list.values():
+			if t.buyer==p:continue
+			var weight=1. if t.get("turn",0) or t.has("server") else .45
+			if t.counter.f.id==o.f.id and not t.has("server"):local+=seconds*weight
+			if not staffed or not t.rule.has("request"):continue
+			if t.get("server"):
+				if t.server not in workers:continue
+				weight=.65
+			elif not workers.any(func(a):return g.shifts.strength(g,a,t.counter)>0 and provider(a,t.rule)):continue
+			shared+=weight*t.rule.get("service_seconds",4.)
+	return seconds+maxf(local,shared/maxi(1,workers.size()))
+
+# Scores use walking metres. Refine only contenders whose straight-line
+# estimate can still beat the best reachable route. Reuse the winning path.
+func best_route(p,targets,need):
+	var best={}
+	var score=INF
+	for item in targets:
+		if item.distance>=score:break
+		var path=route_to(p,item.o,need)
+		if not path:
+			p.mind.avoid[item.o.f.id]=g.behaviour.elapsed+18.
+			continue
+		var length=0.
+		for i in range(1,path.size()):length+=path[i-1].distance_to(path[i])
+		var cost=item.distance+maxf(0.,length-p.here.distance_to(customer_site(item.o)))
+		if cost<score:
+			score=cost
+			best={"o":item.o,"path":path,"cost":cost}
+	return best
+
+func approach(p,o,need="",path=null):
 	if not g.available_for_activity(p):return false
-	var path=route_to(p,o)
+	if path==null:path=route_to(p,o,need)
 	if not path:return false
 	var t={"buyer":p,"counter":o,"need":need,"phase":"Walking to","left":maxf(90.,path.size()*.4),
 		"rule":menu(o,need) if rules.has(o.f.model) else {"item":o.f.name},"retry":0.,"turn":0,"diverted":false}
@@ -423,7 +471,7 @@ func alternative(t):
 		if p.here.distance_to(o.at)>7. or (p.mind and p.mind.avoid.get(o.f.id,0.)>g.behaviour.elapsed):continue
 		if not g.behaviour.sequence_for(p,o,need):continue
 		if incoming.values().any(func(a):return a.turn and a.counter.f.id==o.f.id):continue
-		var path=route_to(p,o)
+		var path=route_to(p,o,need)
 		if path and path.size()<=LOCAL_STEPS:choices.append([path,o])
 	if not choices:return false
 	choices.sort_custom(func(a,b):return a[0].size()<b[0].size())
@@ -449,7 +497,7 @@ func arrive(t):
 	var ahead=incoming.values().any(func(a):return a.turn and a.turn<t.turn and a.counter.f.id==o.f.id)
 	if not ahead and not busy(o):
 		# Recheck the short final route in case of a detour or a staff change.
-		var path=route_to(p,o)
+		var path=route_to(p,o,t.need)
 		if path and path.size()<=FINAL_STEPS+4:
 			p.order={}
 			var accepted=false

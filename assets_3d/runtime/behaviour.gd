@@ -500,10 +500,12 @@ func candidates(p,need):
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
 		var occupied=g.orders.busy(o)
 		if occupied and o.f.model!="bar_table" and need not in ["hunger","thirst"]:continue
-		if g.orders.mode(o)=="staffed":
+		var workers=[]
+		if g.orders.mode(o)!="self":
 			var offer=g.orders.menu(o,need)
-			if not offer or g.orders.provider(p,offer):continue
-			if not g.people.any(func(a):return g.orders.working(a,offer) and g.shifts.strength(g,a,o)>0):continue
+			if not offer:continue
+			workers=g.people.filter(func(a):return a!=p and g.orders.working(a,offer) and g.shifts.strength(g,a,o)>0)
+			if g.orders.mode(o)=="staffed" and (not workers or g.orders.provider(p,offer)):continue
 		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
@@ -513,11 +515,10 @@ func candidates(p,need):
 		var preference=influence(p,site,"seat" if need=="eat" else "need",o)
 		cost=maxf(0.,cost-preference)
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
-		if g.orders.rules.has(o.f.model) and g.orders.mode(o)!="self":
-			var rule=g.orders.menu(o,need)
-			if g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0):cost=maxf(0.,cost-4.)
-			elif g.orders.mode(o)=="staffed":cost+=18.
-		if occupied:cost+=5.
+		if need in ["hunger","thirst"]:
+			cost+=1.55*g.orders.service_delay(p,o,need,workers,occupied,steps)
+			cost+=randf_range(0.,5.)
+		elif occupied:cost+=5.
 		targets.append({"o":o,"distance":cost,"steps":steps})
 	if need=="eat" and m.get("bar_meal"):
 		targets.sort_custom(func(a,b):return table_cost(p,a)<table_cost(p,b))
@@ -531,13 +532,14 @@ func table_cost(p,item):
 func service(p,need,targets):
 	var m=p.mind
 	if need=="toilet":return facilities.request(p,need,targets)
-	for item in targets.slice(0,4):
+	if need in ["hunger","thirst"]:
+		var best=g.orders.best_route(p,targets,need)
+		if not best:return false
+		m.why=need.capitalize()+" · "+best.o.f.name
+		return g.orders.approach(p,best.o,need,best.path)
+	for item in targets:
 		var o=item.o
-		if g.orders.rules.has(o.f.model):
-			if g.orders.request(p,o,need):return true
-		elif need in ["hunger","thirst"]:
-			if g.orders.approach(p,o,need):return true
-		elif g.interact(p,o,"",true):
+		if g.interact(p,o,"",true):
 			var job=p.job
 			m.why=need.capitalize()+" · "+o.f.name
 			job.scripted=true
