@@ -1,0 +1,23 @@
+{
+  "id": "porter_magazine",
+  "name": "Read a magazine",
+  "need": "porter",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Read a magazine",
+      "arg": "magazine",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

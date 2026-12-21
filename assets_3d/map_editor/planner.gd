@@ -28,6 +28,7 @@ var fitting_buttons:Dictionary={}
 var moving:Dictionary={}
 var move_offset:=Vector2.ZERO
 var property_box := VBoxContainer.new()
+var taxi_tools:=VBoxContainer.new()
 var feature_list := ItemList.new()
 var list_title:=Label.new()
 var palette:=ItemList.new()
@@ -298,6 +299,10 @@ func _ready():
 	palette.item_selected.connect(pick_style)
 	feature_list.custom_minimum_size.y=130
 	side.add_child(feature_list)
+	side.add_child(taxi_tools)
+	taxi_tools.add_child(HSeparator.new())
+	button(taxi_tools,"Draw taxi route",board.taxi_begin)
+	button(taxi_tools,"Clear taxi route",board.taxi_begin.bind(true))
 	feature_list.item_selected.connect(func(i):
 		board.cancel()
 		board.tool="Select"
@@ -602,6 +607,7 @@ func update_palette(returning:=false):
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
 	board.edges.panel.visible=tab=="World"
+	taxi_tools.visible=tab=="Portal"
 	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays","Person"]
 	board.overlays.panel.visible=tab=="Overlays"
 	roster.visible=tab=="Person"

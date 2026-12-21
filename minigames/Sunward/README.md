@@ -247,7 +247,7 @@ The trolley is a visual prop using the worker's navigation path. Leave room for
 it to turn. Extremely tight passages can clip the model.
 
 Wastebaskets and pedal bins are optional. Their count can rise indefinitely,
-with larger piles at 500% and 1000%. Bartenders collect up to four used dishes
+with larger piles at 500% and 1000%. Bartenders collect unlimited used dishes in a timed sweep
 in their own area. Place an accessible sink, wash-up sink or hood dishwasher.
 An in-zone wash station is preferred, with a fallback outside the team zone.
 Other jobs can use the same Maintain operations. The staff graph counts
@@ -276,3 +276,27 @@ is used. No staff penalty is applied. Walls block local sources along their
 entire plan segment, including windows and doors. The through-scenery toggle
 affects visibility only. Try changing the weather while paused or removing a
 spill by letting a cleaner work. Run the headless check with `--check --appeal`.
+
+
+### Taxi arrivals
+
+In World, add a Small road or Double road gate. In Portal choose Draw taxi
+route. Click the gold entry gate, add bends, click a road gate again (the same
+one is fine), then click a segment to place the green stop. Right click to
+cancel. Leave at least four metres behind the stopped car and walking space
+on both sides. The car follows the line and has no traffic collision. In the
+sandbox the gates used by the taxi stay open. The pedestrian boundary remains.
+
+Place a staff member with the Bellhop job. Paint the team zone across an
+Elevator doors threshold and paint Staff inside the preferred waiting area.
+A higher team level attracts idle staff. The placed position is the fallback.
+The stop may be outside the team zone. Save and use F2 → Spawn Taxi. The
+trolley comes with the worker. One party of 1–4 guests is temporary. They
+leave via the lift and the worker returns. No room or booking data is saved.
+Customer service shows recent tickets for both counter orders and deliveries.
+Test with --check --taxi. The test supplies a temporary route and team.
+
+Housekeeping and dish runs batch reachable items in a 1.45 m reach. Trays
+have a fixed visual size. Sweeps wind down after 150 simulation seconds so a
+continuously busy area cannot keep a worker indefinitely. Cleaners recheck
+the parked trolley patch before leaving. Run --check --housekeeping.

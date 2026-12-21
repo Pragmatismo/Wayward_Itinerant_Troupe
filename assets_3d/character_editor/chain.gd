@@ -1,5 +1,5 @@
 extends RefCounted
-const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash"]
+const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash","escort","solitaire","magazine","loiter"]
 const OPS=["Service","Maintain","Use","Find","Move","Activity","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
 var book={}
 var doc={}

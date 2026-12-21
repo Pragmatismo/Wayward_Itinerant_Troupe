@@ -309,6 +309,7 @@ func _draw():
 		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	if board.tool=="Portal":board.taxi_draw(self,project)
 	if board.tool=="World":board.edges.overlay(board,self,project)
 	if board.tool=="Overlays":board.overlays.paint_preview(board,self,project)
 	if board.tool=="Ceilings":board.ceilings.paint_preview(board,self,project)

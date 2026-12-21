@@ -173,6 +173,22 @@ func check_routes():
 		w.gates.append({"edge":i,"offset":8.5,"kind":["Foot","Small road","Double road","Double road"][i],
 			"route":["Brick","Weathered","Asphalt","Weathered"][i],"closure":["Gate","Barrier","Open","Gate"][i],
 			"name":W.SIDES[i],"target_map":"","target_point":""})
+	var canvas=preload("res://canvas.gd").new()
+	canvas.doc=doc
+	canvas.zoom=25.
+	canvas.taxi_begin()
+	var entry=Plan.road_gates(doc)["South"]
+	for q in [entry,Vector2(-10,0),Vector2(6,0),entry,Vector2(0,0)]:canvas.taxi_click(q)
+	var saved=JSON.parse_string(JSON.stringify(doc))
+	check(Plan.taxi_points(saved).size()==5 and int(saved.taxi.stop)==2,"Taxi loop and projected stop")
+	canvas.taxi_begin()
+	canvas.cancel()
+	check(doc.has("taxi"),"Cancel preserves taxi route")
+	canvas.taxi_begin(true)
+	check(not doc.has("taxi"),"Remove route")
+	canvas.edges.panel.free()
+	canvas.overlays.panel.free()
+	canvas.free()
 	check(Plan.valid(JSON.parse_string(JSON.stringify(doc))),"Entrance settings round trip")
 	var view=preload("res://preview.gd").new()
 	root.add_child(view)

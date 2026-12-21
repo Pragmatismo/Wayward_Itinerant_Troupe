@@ -344,6 +344,7 @@ func set_clock_rate(rate):
 	g.clock_rate=rate
 
 func tools():
+	button("Spawn Taxi",g.delivery.dispatch.bind(g))
 	button("Appeal overlays",show_page.bind("appeal"))
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
@@ -750,6 +751,12 @@ func service_page():
 	service_revision=g.orders.revision
 	traffic_timer=.8
 	button("‹ Sandbox",show_page.bind("tools"))
+	label("REQUEST LOG",MINT)
+	var log_ids=g.orders.ledger.keys()
+	log_ids.reverse()
+	for id in log_ids.slice(0,6):
+		var item=g.orders.ledger[id]
+		label("#%d · %s ×%d · %s\n%s   %s"%[id,item.kind,item.count,item.state,item.requester,item.worker])
 	label("OPEN ORDERS   ·   "+str(g.orders.tickets.size()),MINT)
 	for t in g.orders.tickets.values():
 		countdowns.append([label(order_text(t)),t])

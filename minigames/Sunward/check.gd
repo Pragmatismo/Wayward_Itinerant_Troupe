@@ -642,7 +642,8 @@ func housekeeping():
 	var old=m.items.size()
 	m.discard(server,"Pint",table)
 	m.discard(server,"Dirty plate",table)
-	expect(m.items.size()==old+2,"Dish spawns")
+	for i in 8:m.add("Pint",g.world.ground(table.at)+Vector3(i*.015,.78,0),.78)
+	expect(m.items.size()==old+10,"Dish spawns")
 	server.mind.shift.task="bar_clear"
 	expect(b.paths.run(b,server,"bar_clear"),"Start table service")
 	expect(await wait_until(func():return m.items.size()==old and server.mind.get("tray_count",-1)==0,1900),"Clear both dishes and wash tray")
@@ -912,6 +913,10 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--taxi" in OS.get_cmdline_user_args():
+		await taxi_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--appeal" in OS.get_cmdline_user_args():
 		await appeal_checks()
 		print("Appeal failures ",failed)
@@ -1875,3 +1880,34 @@ func appeal_checks():
 	g.ui.refresh()
 	await get_tree().process_frame
 	expect(is_instance_valid(grid.plane) and grid.plane.visible,"Floor change")
+
+func taxi_check():
+	seed(132)
+	var doc=g.world.plan
+	var gates=g.World.Plan.road_gates(doc)
+	var key=gates.keys()[0]
+	var gate=gates[key]
+	var team={"floor_tiles":{},"job":"bellhop","team_id":"taxi_test"}
+	doc.overlays["Test porters"]=team
+	for x in range(-3,5):
+		for y in range(4,16):team.floor_tiles["%d,%d"%[x,y]]="3"
+	var worker=g.behaviour.spawn("","bellhop","taxi_test",Vector2(0,5))
+	doc.taxi={"entry":key,"exit":key,"points":[[gate.x,gate.y],[0,61],[0,64],[gate.x,gate.y]],"stop":1}
+	expect(worker.outfit.base.get("tops")=="tee_bellhop","Bellhop jacket")
+	g.speed=8.
+	g.delivery.dispatch(g)
+	var id=g.delivery.ticket
+	expect(id>0,"Dispatch")
+	if not id:return
+	g.delivery.dispatch(g)
+	expect(g.delivery.ticket==id,"Only one taxi")
+	var last=""
+	for i in 3200:
+		await get_tree().physics_frame
+		if g.delivery.phase!=last:
+			last=g.delivery.phase
+			print("Taxi ",last," ",worker.here," ",g.delivery.guests.size())
+		if not g.delivery.ticket:break
+	expect(g.orders.ledger[id].state=="Delivered","Luggage delivery")
+	expect(worker.visible and worker.orders=="Explore" and not g.delivery.guests,"Return to work")
+	print("Taxi failures ",failed)

@@ -1,0 +1,23 @@
+{
+  "id": "porter_loiter",
+  "name": "Loiter at the desk",
+  "need": "porter",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Loiter at the desk",
+      "arg": "loiter",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

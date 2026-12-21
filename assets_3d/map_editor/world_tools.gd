@@ -320,6 +320,9 @@ func gate_fields(app,b,w,gate):
 		if not W.fits(w,draft,gate.name):
 			app.notice("The full opening must fit between corners and neighbouring gates.")
 			return
+		if b.doc.has("taxi"):
+			for endpoint in ["entry","exit"]:
+				if b.doc.taxi[endpoint]==gate.name:b.doc.taxi[endpoint]=title
 		gate.merge(draft,true)
 		for key in inputs:gate[key]=inputs[key].text.strip_edges()
 		selected_gate=title
