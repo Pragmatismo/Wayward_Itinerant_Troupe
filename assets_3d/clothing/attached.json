@@ -15,5 +15,6 @@
   {"id":"tennis","slot":"feet","name":"Tennis shoes","description":"Striped court trainers","variants":[["Centre court","f2ecdc","18594f","fdfaf1"],["Clay","f7eee1","b33b32","ffe8cb"]]},
   {"id":"deck","slot":"feet","name":"Deck shoes","description":"Leather moccasins with contrast stitching","variants":[["Chestnut","965332","49281e","f2ddae"],["Yacht","233752","985735","fff1dc"]]},
   {"id": "maid_dress", "belt_prop": "feather_duster", "name": "French maid dress", "slot": "body", "description": "White scalloped apron, sash and collar", "variants": [["French maid dress", "22202c", "faf2da", "e1a144"]]},
+  {"id":"bell_cap","name":"Bellhop pillbox","slot":"head","description":"Gold braid and scarlet felt","variants":[["Scarlet","a41232","ffca4e","322239"]]},
   {"id": "maid_cap", "name": "Housekeeping cap", "slot": "head", "description": "Gathered linen and dark ribbon", "variants": [["Housekeeping cap", "22202c", "faf2da", "e1a144"]]}
 ]

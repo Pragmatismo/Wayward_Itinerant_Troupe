@@ -1,0 +1,101 @@
+{
+  "id": "bellhop",
+  "name": "Bellhop",
+  "description": "Meet arriving guests, carry luggage and escort the party to a lift.",
+  "parent": "hospitality",
+  "need": "porter",
+  "interval": [
+    2,
+    5
+  ],
+  "tasks": {
+    "porter_escort": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "luggage"
+    },
+    "porter_solitaire": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "porter_magazine": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "porter_loiter": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "items": {
+        "tee_bellhop": true
+      },
+      "groups": {}
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/1": true
+      }
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "items": {
+        "bell_cap/0": true
+      },
+      "groups": {}
+    }
+  },
+  "equipment": {
+    "bellhop_trolley": true,
+    "suitcase": true
+  }
+}

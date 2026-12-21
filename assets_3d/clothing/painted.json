@@ -4,6 +4,7 @@
     ["Marina stripes","e6e4d6","2f577d","c14546","stripe"],
     ["Ringer","9c3045","fff0d1","f6ad46","ringer"],
     ["Plain white","eeeadd","ded9ca","f9f5ef","plain"],
+    ["Bellhop tunic","a41232","ffca4e","322239","bellhop"],
     ["Housekeeping polo","14787a","f8efd9","fbc365","polo"]]},
   {"id":"bikini_top","name":"Bikini top","slot":"tops","style":-0.95,"smartness":0.18,"variants":[
     ["Coral reef","d8475a","ffcd9b","fff3ce","dot"],

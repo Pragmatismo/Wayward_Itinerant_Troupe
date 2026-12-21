@@ -360,3 +360,23 @@ static func regions_at(features:Array,at:Vector2)->Array:
 		if f.kind=="Region" and Geometry2D.is_point_in_polygon(at,points(f)):places.append(f)
 	places.sort_custom(func(a,b):return area(points(a))<area(points(b)))
 	return places
+
+static func road_gates(doc:Dictionary)->Dictionary:
+	var sites={}
+	if WorldData.active(doc):
+		for gate in doc.world.gates:
+			if gate.get("kind","") in ["Small road","Double road"]:
+				sites[gate.name]=WorldData.point(WorldData.box(doc.world),int(gate.edge),gate.offset)
+	return sites
+
+static func taxi_points(doc:Dictionary)->PackedVector2Array:
+	var r=doc.get("taxi",{})
+	var gates=road_gates(doc)
+	if not r is Dictionary or not gates.has(r.get("entry","")) or not gates.has(r.get("exit","")):return []
+	if not r.get("points") is Array or r.points.size()<3:return []
+	for p in r.points:
+		if not p is Array or p.size()!=2 or not number(p[0]) or not number(p[1]):return []
+	var path=points(r)
+	path[0]=gates[r.entry]
+	path[-1]=gates[r.exit]
+	return path

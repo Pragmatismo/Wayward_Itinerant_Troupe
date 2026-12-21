@@ -114,6 +114,16 @@ func work(g,p):
 			p.mind.why="Ready for "+t.buyer.identity.name
 			p.cooldown=.7
 			return
+	# Collect dirty service ware between orders, even during a routine cooldown.
+	if g.mess.items or p.mind.get("tray_count",0):
+		for id in s.job.tasks:
+			var cfg=s.job.tasks[id]
+			if not cfg.enabled or cfg.lane!="Routine" or cfg.weight<=0:continue
+			var graph=b.paths.library.get(id)
+			if not graph or graph.nodes[graph.start].get("arg")!="dishes":continue
+			if g.maintenance.possible(p,"dishes") and b.paths.run(b,p,id):
+				s.task=id
+				return
 	var lane="Idle"
 	if b.elapsed>=s.next:
 		lane="Routine"

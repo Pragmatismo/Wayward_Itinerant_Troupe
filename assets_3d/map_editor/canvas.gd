@@ -187,6 +187,8 @@ func snap_point(p: Vector2) -> Vector2:
 	return p.snapped(Vector2.ONE*step)
 
 func cancel():
+	taxi_mode=""
+	taxi_path.clear()
 	edges.cancel()
 	turning=false
 	person_id=""
@@ -296,6 +298,11 @@ func pick_fitting(origin:Vector3,ray:Vector3,limit:=INF)->bool:
 	return true
 
 func _gui_input(e):
+	if taxi_mode and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		if e.pressed:
+			if e.button_index==MOUSE_BUTTON_RIGHT:cancel()
+			else:taxi_click(world(e.position))
+		return
 	if turn_input(e):return
 	if tool=="World" and edges.mouse(self,e):return
 	if e is InputEventMouseMotion:
@@ -544,6 +551,7 @@ func _draw():
 			var rect:=Plan.footprint(f)
 			draw_rect(Rect2(screen(rect.position),rect.size*zoom),Color("#8bd4ff44"))
 		else:draw_feature(f)
+	if tool=="Portal":taxi_draw(self,func(p,_h):return screen(p))
 	if tool=="World":edges.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Overlays":overlays.paint_preview(self,self,func(p,_h):return screen(p))
 	if tool=="Ceilings":ceilings.paint_preview(self,self,func(p,_h):return screen(p))
@@ -892,3 +900,73 @@ func place_stamp(raw:Vector2):
 	edited.emit()
 	message.emit("Pattern centre X %.1f, Z %.1f"%[rect.get_center().x,rect.get_center().y])
 	queue_redraw()
+
+var taxi_mode=""
+var taxi_path:=PackedVector2Array()
+var taxi_entry=""
+var taxi_exit=""
+
+func taxi_begin(clear:=false):
+	cancel()
+	tool="Portal"
+	if clear:
+		doc.erase("taxi")
+		edited.emit()
+	elif Plan.road_gates(doc).is_empty():message.emit("Add a small or double road gate under World first.")
+	else:
+		taxi_mode="gate"
+		message.emit("Click a gold gate, add bends, then click an exit gate. Right-click cancels.")
+	queue_redraw()
+
+func taxi_click(q:Vector2):
+	if taxi_mode=="stop":
+		var best:=INF
+		var stop:=Vector2.ZERO
+		var idx:=0
+		for i in range(1,taxi_path.size()):
+			var at:=Geometry2D.get_closest_point_to_segment(q,taxi_path[i-1],taxi_path[i])
+			if at.distance_to(q)<best:
+				best=at.distance_to(q)
+				stop=at
+				idx=i
+		if best>maxf(1.,12./zoom) or minf(stop.distance_to(taxi_path[0]),stop.distance_to(taxi_path[-1]))<3.:
+			message.emit("Click the route at least 3 m from either gate.")
+			return
+		if stop.distance_to(taxi_path[idx-1])<.05:idx-=1
+		elif stop.distance_to(taxi_path[idx])>.05:taxi_path.insert(idx,stop)
+		doc.taxi={"points":Plan.point_array(taxi_path),"entry":taxi_entry,"exit":taxi_exit,"stop":idx}
+		cancel()
+		edited.emit()
+		message.emit("Taxi stop saved.")
+	else:
+		var gates:=Plan.road_gates(doc)
+		for key in gates:
+			if gates[key].distance_to(q)>maxf(1.,12./zoom):continue
+			if taxi_mode=="gate":
+				taxi_entry=key
+				taxi_mode="line"
+			elif taxi_path.size()==1 and key==taxi_entry:return
+			else:
+				taxi_exit=key
+				taxi_mode="stop"
+				message.emit("Click the route to set the hotel stop.")
+			taxi_path.append(gates[key])
+			queue_redraw()
+			return
+		if taxi_mode=="line" and taxi_path[-1].distance_to(snap_point(q))>.1:taxi_path.append(snap_point(q))
+	queue_redraw()
+
+func taxi_draw(view:Control,project:Callable):
+	var gates:=Plan.road_gates(doc)
+	var line:=PackedVector2Array()
+	for q in (taxi_path if taxi_mode else Plan.taxi_points(doc)):line.append(project.call(q,0.))
+	if taxi_mode=="line":line.append(project.call(cursor,0.))
+	if line.size()>1:
+		view.draw_polyline(line,Color("#173247"),7,true)
+		view.draw_polyline(line,Color("#ffd151"),3,true)
+		for q in line:view.draw_circle(q,4,Color.WHITE)
+	for q in gates.values():view.draw_circle(project.call(q,0.),9,Color("#ffc542"))
+	var i:=int(doc.get("taxi",{}).get("stop",-1))
+	if not taxi_mode and i>0 and i<line.size()-1:
+		view.draw_circle(line[i],11,Color("#0f3440"))
+		view.draw_circle(line[i],7,Color("#54ffc7"))

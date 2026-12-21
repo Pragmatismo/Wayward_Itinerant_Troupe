@@ -1,0 +1,23 @@
+{
+  "id": "porter_solitaire",
+  "name": "Play solitaire",
+  "need": "porter",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Play solitaire",
+      "arg": "solitaire",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

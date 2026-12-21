@@ -62,7 +62,9 @@ func make(stage,d,item,variant,editable=false):
 	part=item.slot
 	match part:
 		"head":
-			if shape=="maid_cap":linen_cap()
+			if shape=="bell_cap":
+				ellipse([[1.74,0,0,.125,.135,trim],[1.762,0,0,.126,.136,contrast],[1.772,0,0,.126,.136,main],[1.836,0,0,.121,.131,main],[1.846,0,0,.121,.131,contrast],[1.85,0,0,.115,.125,main],[1.85,0,0,.001,.001,main]],48)
+			elif shape=="maid_cap":linen_cap()
 			else:hat(shape=="straw")
 		"body":
 			if shape in SHIRTS:resort_shirt(variant)

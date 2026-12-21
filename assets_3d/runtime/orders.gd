@@ -105,6 +105,7 @@ func start_counter(p,o,local_only=false,need=""):
 	var t={"buyer":p,"counter":o,"rule":rule,"goal":goal,"phase":"Approaching",
 		"left":8. if local_only else 90.,"retry":0.,"server":null,"failed_servers":{}}
 	p.order=t
+	t.request_id=issue(rule.get("request",rule.item),p.identity.name,o.at,goal)
 	tickets[o.f.id]=t
 	record(p,"Ordering "+rule.item)
 	revision+=1
@@ -195,6 +196,7 @@ func launch(t,n):
 		p.styles=old
 		t.left=120.
 		t.phase=n.title
+		progress(t.request_id,n.title,p)
 		record(p,n.title)
 		revision+=1
 		return true
@@ -238,7 +240,8 @@ func dispatch(t):
 		if serve(worker,t):return
 	t.retry=1.
 
-func release(t):
+func release(t,done=false):
+	progress(t.request_id,"Delivered" if done else "Cancelled",t.server,true)
 	clear_carry(t)
 	tickets.erase(t.counter.f.id)
 	t.buyer.order={}
@@ -280,6 +283,7 @@ func interrupted(t):
 	t.failed_servers[t.server]=true
 	t.server=null
 	t.phase="Waiting"
+	progress(t.request_id,"Waiting")
 	t.left=minf(t.left,10.)
 	t.retry=1.
 	revision+=1
@@ -305,7 +309,7 @@ func complete(s):
 		if t.flow.at and s.leader!=g.player:
 			s.leader.mind.shift.task=t.task
 			s.leader.mind.flow=t.flow
-		release(t)
+		release(t,true)
 		record(s.leader,"Served "+buyer.identity.name)
 		var title=g.behaviour.paths.library.get(t.get("task",""),{}).get("name","Serve "+rule.item)
 		g.shifts.record(g,s.leader,"Reactive",title)
@@ -541,3 +545,27 @@ func tick_incoming(dt):
 			cancel(t)
 		elif not p.moving() and t.retry<=0:arrive(t)
 
+
+# Session ledger shared by counter service and point-to-point deliveries.
+# Keep scalar snapshots only so history cannot keep departed actors alive.
+var serial=0
+var ledger={}
+func issue(kind,who,from,to,count=1):
+	serial+=1
+	ledger[serial]={"id":serial,"kind":kind,"requester":who,"pickup":from,"destination":to,"count":count,"worker":"","created":g.behaviour.elapsed,"state":"Waiting","closed":-1.}
+	revision+=1
+	return serial
+
+func progress(id,state,worker=null,closed=false):
+	if not ledger.has(id):return
+	var entry=ledger[id]
+	entry.state=state
+	if worker:entry.worker=worker.identity.name
+	if closed:
+		entry.closed=g.behaviour.elapsed
+		if ledger.size()>128:
+			for key in ledger:
+				if ledger[key].closed>=0:
+					ledger.erase(key)
+					break
+	revision+=1

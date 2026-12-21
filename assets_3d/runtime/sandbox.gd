@@ -12,6 +12,7 @@ var models={}
 var mess=preload("res://runtime/mess.gd").new()
 var maintenance=preload("res://runtime/maintenance.gd").new()
 var shifts=preload("res://runtime/shifts.gd").new()
+var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
@@ -164,6 +165,7 @@ func watch(p):
 	update_camera()
 
 func reset_npcs(only=null):
+	if not only or only==delivery.worker or only in delivery.guests:delivery.cancel()
 	var cast=[only] if only else people
 	if not only:
 		behaviour.queue.clear()
@@ -266,6 +268,7 @@ func travel(id,lift:=false):
 	if not doc:
 		note("Invalid map · "+info.file)
 		return false
+	delivery.cancel()
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
 	if ui:ui.close()
@@ -354,6 +357,7 @@ func spawn_actor(person,at):
 	return p
 
 func possess(p):
+	if p in delivery.guests or p==delivery.worker:return
 	watching=null
 	if buggy.vehicle and not buggy.leave(self):return
 	if not p or p.floor_id!=map_id:return
@@ -631,6 +635,7 @@ func _physics_process(dt):
 	if queued_click:
 		click(queued_click)
 		queued_click=null
+	if speed>0:delivery.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -647,7 +652,7 @@ func _physics_process(dt):
 		behaviour.facilities.tick(cast,step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
-			if buggy.vehicle and p==player:continue
+			if not p.visible or (buggy.vehicle and p==player):continue
 			if p.mind:behaviour.update(p,step_time)
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:

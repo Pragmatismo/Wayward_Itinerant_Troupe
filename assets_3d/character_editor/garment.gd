@@ -179,6 +179,12 @@ static func pattern(item,back):
 			var collar="Q256 48 405 13" if back else "C193 15 183 65 256 65S319 15 405 13"
 			shape="M0 0H107V13"+collar+"V0H512V163H403V364Q256 378 109 364V163H0Z"
 			hem="M107 13"+collar+" M0 156H109 M403 156H512"
+			if style=="bellhop":
+				detail=stroke("M110 332H402 M0 145H109 M403 145H512",pop,18)+stroke("M110 322H402 M0 134H109 M403 134H512",trim,6)
+				if not back:
+					for y in [102,156,210,264]:
+						detail+=stroke("M202 %dQ256 %d 310 %d"%[y,y+21,y],trim,5)
+						for x in [202,310]:detail+='<circle cx="%d" cy="%d" r="9" fill="%s"/>'%[x,y,trim]
 			if style=="polo" and not back:
 				detail='<path fill="%s" d="M172 18L256 67L223 101Z M340 18L256 67L289 101Z"/>'%trim
 				detail+=stroke("M256 64v57",trim,9)
