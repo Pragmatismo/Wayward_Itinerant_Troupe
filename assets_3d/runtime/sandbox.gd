@@ -94,18 +94,36 @@ var studio=false
 var weather=0
 var flashes=true
 
+var fair_bonus=10
+var breeze_offset=0.
+var breeze_time=0.
+func sky_choice():
+	return weather if weather else (6 if fair_bonus==0 else (7 if fair_bonus==20 else 0))
+
+func fair_sky():
+	world.daylight.sky.set_shader_parameter("fair_style",0. if weather else float(fair_bonus-10)/10.)
+
 func set_weather(index):
+	fair_bonus=0 if index==6 else (20 if index==7 else 10)
+	if index in [6,7]:index=0
 	world.daylight.set_weather(index,flashes)
 	if weather!=world.daylight.weather:
 		for p in people:
 			if p.mind:p.mind.plan.clear()
 	weather=world.daylight.weather
+	fair_sky()
 
 func set_flashes(on):
 	flashes=on
 	world.daylight.set_weather(weather,flashes)
 
 func _process(delta):
+	if world and fair_bonus==20 and not weather:
+		breeze_time+=delta
+		if breeze_time>=.2:
+			breeze_offset+=breeze_time*.034
+			breeze_time=0.
+			world.daylight.sky.set_shader_parameter("breeze_offset",breeze_offset)
 	if behaviour.queue:behaviour.spawn.callv(behaviour.queue.pop_front())
 	elif outfits.pending:outfits.tick()
 	if weather>=3 and world:world.daylight.tick_weather(delta)
@@ -280,6 +298,7 @@ func travel(id,lift:=false):
 	update_light()
 	world.daylight.set_first_person(mode==3)
 	world.daylight.set_weather(weather,flashes)
+	fair_sky()
 	cam.environment=world.env
 	cam.current=true
 	if lift:at=world.portals.get(config.lift,at)

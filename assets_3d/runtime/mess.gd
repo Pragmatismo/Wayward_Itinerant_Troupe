@@ -12,6 +12,7 @@ const SURFACES={"bar_table":[.775,.28,.25],"restaurant_table_2":[.77,.28,.27],
 	"restaurant_table_4":[.77,.59,.27],"arcade_jim":[1.842,.21,.18],
 	"garden_table":[.765,.21,.21],"picnic_table":[.78,.77,.24]}
 const CELL=5.
+var revision=0
 var g
 var state
 var items={}
@@ -40,6 +41,7 @@ func near(table,at,r):
 	return results
 
 func enter(game):
+	revision+=1
 	g=game
 	var changes=g.world.changes
 	if not changes.has("mess"):changes.mess={"loose":{},"fill":{}}
@@ -80,11 +82,13 @@ func display(id):
 	return row
 
 func add(kind,pos,height=0.):
+	revision+=1
 	var id=g.World.Plan.uid()
 	state.loose[id]={"kind":kind,"pos":pos,"height":height,"yaw":randf()*TAU,"born":g.behaviour.elapsed}
 	return display(id)
 
 func remove(row):
+	revision+=1
 	state.loose.erase(row.id)
 	items.erase(row.id)
 	var k=cell(row.at)
@@ -105,6 +109,7 @@ func fill(o,amount):
 	var level=stage(state.fill[id],cap)
 	if level==o.get("fill_stage",-1):return
 	o.fill_stage=level
+	revision+=1
 	if o.f.model=="wastebasket":g.world.change(o,"Full" if level>=90 else "Empty")
 	if o.get("heap"):o.heap.queue_free()
 	o.erase("heap")

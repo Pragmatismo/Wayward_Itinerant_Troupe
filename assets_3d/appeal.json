@@ -1,0 +1,15 @@
+{
+  "assets": [
+    {"models":"flowerbed_square flowerbed_corner flowering_shrub garden_roses wildflowers geraniums butterfly_border","values":[10,0,5]},
+    {"models":"ornamental_tree resort_tree clipped_bush privacy_bush garden_arch pergola","values":[6,0,5]},
+    {"models":"planter_rectangular planter_square desk_plant potted_fan_palm potted_snake_plant potted_banana_plant","values":[5,0,3]},
+    {"models":"courtyard_fountain","values":[15,5,10]},
+    {"models":"bar_table bar_counter","values":[2,10,3]},
+    {"models":"sun_lounger sitting_shed garden_bench garden_chair","values":[0,0,10]},
+    {"models":"arcade_jim fruit_machine lucky_tide citrus_club ruby_rush air_hockey coin_pusher dj_console jukebox","values":[0,15,-10]},
+    {"models":"pool_table pool_table_large golf_hole tennis_net","values":[0,12,0]},
+    {"models":"massage_couch","values":[3,0,15]},
+    {"models":"jacket_boiler cabinet_boiler","values":[-10,0,-10]}
+  ],
+  "mess":{"Wrapper":0,"Footprints":0,"Can":0,"Newspaper":0,"Pint":1,"Wine":1,"Dirty plate":1,"Food":2,"Spill":2}
+}

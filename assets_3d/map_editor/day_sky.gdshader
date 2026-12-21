@@ -3,6 +3,8 @@ uniform vec3 sun_dir=vec3(0.,1.,0.);
 uniform float daylight=1.0;
 uniform float twilight=0.0;
 uniform float phase=0.0;
+uniform float breeze_offset=0.0;
+uniform float fair_style=0.0;
 uniform float rain=0.0;
 uniform float storm=0.0;
 uniform float drift=0.0;
@@ -72,7 +74,9 @@ vec3 fair_sky(vec3 d) {
 	float cloud_mass=.45;
 	if (h>.012) {
 		vec2 uv=d.xz/(h+.14)*vec2(2.7,4.6)+vec2(cos(phase),sin(phase))*2.5;
+		uv.x+=breeze_offset;
 		float clouds=.65*noise2d(uv)+.25*noise2d(uv*2.4)+.10*noise2d(uv*5.9);
+		clouds+=max(-fair_style,0.)*.28;
 		cloud_mass=clouds;
 		vec3 tint=mix(vec3(.056,.076,.14),vec3(1.),daylight);
 		col=mix(col,mix(tint,vec3(1.,.52,.37),twilight),smoothstep(.56,.76,clouds)*.74*smoothstep(.012,.16,h));

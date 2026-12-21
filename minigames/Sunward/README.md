@@ -257,3 +257,22 @@ restart. It does not change guest preferences.
 
 To run the integration check from the repository root, use
 `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --housekeeping`.
+
+### Appeal overlays
+
+Open **F2 → Appeal overlays**. Hover over the floor for a breakdown. Staff
+restrictions are a separate red mask. The heatmap is a diagnostic and does
+not change the guest planner. Closing the panel stops sampling. Sliders last
+for the current session. Object scores in `assets_3d/appeal.json` follow
+beauty, fun, relaxation order. Mess tiers run from 0 (minor) to 2 (major).
+
+Each one-metre cell combines painted Pleasant and Fun levels, beach appeal
+and nearby objects. Each axis tapers towards ±60 before personality and
+sunrise/sunset. Overall appeal averages those axes and adds weather, mess
+and crowd influence once. Object and mess lines show raw contributions before
+diminishing returns. The selected personality uses pleasantness, fun, inverse
+energy for relaxation, tidiness and sociability. With no selection the player
+is used. No staff penalty is applied. Walls block local sources along their
+entire plan segment, including windows and doors. The through-scenery toggle
+affects visibility only. Try changing the weather while paused or removing a
+spill by letting a cleaner work. Run the headless check with `--check --appeal`.
