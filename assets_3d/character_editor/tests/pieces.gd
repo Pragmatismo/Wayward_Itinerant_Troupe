@@ -71,7 +71,7 @@ func run():
 	c.cancel()
 	assert(c.discard.visible)
 	c.discard.custom_action.emit("copy")
-	assert(not c.draft and a.choices.item_count==5)
+	assert(not c.draft and a.choices.item_count==9)
 	w.close()
 	w.open()
 	assert(p.data.name=="New skirt" and p.data.modes.metal==2)

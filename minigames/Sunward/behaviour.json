@@ -42,7 +42,9 @@
     "armchair_reader",
     "sofa_modular",
     "sofa_scallop",
-    "sofa_slatted"
+    "sofa_slatted",
+    "jacuzzi_inflatable",
+    "jacuzzi_grand"
   ],
   "swim_friendly": [
     "sun_lounger",
@@ -54,11 +56,15 @@
     "picnic_table",
     "towel_trolley",
     "water_cooler",
-    "vending_drinks"
+    "vending_drinks",
+    "jacuzzi_inflatable",
+    "jacuzzi_grand"
   ],
   "swim_preferred": [
     "sun_lounger",
-    "activity_sunbathe"
+    "activity_sunbathe",
+    "jacuzzi_inflatable",
+    "jacuzzi_grand"
   ],
   "sleepwear": [
     "hotel_bed"
