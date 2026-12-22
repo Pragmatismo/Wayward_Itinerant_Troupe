@@ -32,10 +32,74 @@ A CAJ file is UTF-8 JSON. Basic and prop clips retain [wayward-motion-1](README.
 ## Placement and time
 
 - Each slot is a complete arrangement for the group. Each role has a local `[x,y,z,yaw]` entry. Use metres, Y up, +Z forward and degrees. Yaw 180 faces the front of an object from positive Z. Approach and exit share the starting pose. The game can reserve a single point, multiple participants' places or the exclusive object via `single`, `multiple` or `exclusive`. Use exclusive for moving the whole object.
-- A node is an idle and an action is a one-shot transition. Both have `frames` (2–3600), optional `fps` (1–120, default 24) and a `roles` dictionary of role ID to ordinary motion joint tracks. Omitted roles rest on nodes and interpolate between their endpoint poses on actions. Only store interior joint keys on transitions. Frame 0 and frame count minus one always derive from the two node poses at frame 0. Use the root for object-space travel in the slot's axes. The preview compensates for shorter bodies when sitting and lying. Contact poses still need inspection on both bodies.
+- A node is an idle and an action is a transition that can repeat its middle when both endpoints are the same node. Both have `frames` (2–3600), optional `fps` (1–120, default 24) and a `roles` dictionary of role ID to ordinary motion joint tracks. Omitted roles rest on nodes and interpolate between their endpoint poses on actions. Only store interior joint keys on transitions. Frame 0 and frame count minus one always derive from the two node poses at frame 0. Use the root for object-space travel in the slot's axes. The preview compensates for shorter bodies when sitting and lying. Contact poses still need inspection on both bodies.
 - Optional `props` maps each role to an array of ordinary [prop tracks](README.md#prop-json-contract). A released prop's stage is relative to that role's slot. Optional `contacts` maps each role to `L` or `R` hand tracks with rows `[frame,x,y,z,reach]`. Positions use object coordinates and reach is 0–1. Hand targets apply after prop IK. Avoid competing targets on one hand. Use zero reach at entry and exit for a smooth blend.
 - A variant may set `enabled`, `offset` (XYZ and yaw applied to all slots), `nodes` or `actions`. Override individual nodes or actions with complete replacements. Omitted values use the common definitions. The variant offset transforms the roles, while part pivots and contact targets stay fixed to the object.
 - Optional action fields `state`, `model_state` and `result` mean required starting kit state, shape to animate and final persistent kit state. The wardrobe always animates the closed geometry, even when closing it. Its reverse keys start with the doors rotated open.
+
+## Looped activities
+
+A **node** is a situation with a looping idle pose. An **action** goes from one node to another, or back to itself. Use a marked section within a same-node action for a sustained activity. For example, get into a bath once, relax for a variable time, then climb out once. Never repeat the climb, picking up a magazine or putting in the coin on every cycle.
+
+| Stage | Example at 24 fps | What to author |
+|---|---|---|
+| Current idle | 0 | The engine supplies the source node's frame-zero joint pose. |
+| Intro | 1–23 | Settle into the movement once. |
+| Loop start | 24 | Explicit keys at the first repeatable pose. |
+| Activity | 25–95 | Animate a complete cycle, easing towards the return. |
+| Loop return | 96 | Match frame 24. While repeating, playback wraps here to frame 24 with any fractional overshoot. |
+| Outro | 97–119 | Finish once, put down props, release contacts and relax. |
+| Animation end | 120 | For 121 frames the last index is 120. The engine supplies the destination node's frame-zero joint pose. |
+
+Here is a complete timing example using the existing jukebox ID for validation. Save it **outside** the library for practice. It demonstrates leaning in, listening with repeated head turns and straightening up. The next decision can return the actor to standing. Replace the poses and dimensions for the real object.
+
+```json
+{
+  "format": "wayward-interaction-1",
+  "asset": "jukebox",
+  "roles": ["guest"],
+  "slots": {"front": {"guest": [0, 0, 0.8, 180]}},
+  "occupancy": "exclusive",
+  "start": "standing",
+  "variants": {},
+  "nodes": {
+    "standing": {"frames": 48, "roles": {}},
+    "listening": {"frames": 48, "roles": {"guest": {"chest": [[0, 6, 0, 0]]}}}
+  },
+  "actions": {
+    "lean_in": {
+      "label": "Lean in", "from": "standing", "to": "listening",
+      "frames": 25, "roles": {"guest": {"head": [[12, 5, 0, 0]]}}
+    },
+    "listen": {
+      "label": "Listen", "from": "listening", "to": "listening",
+      "frames": 121, "fps": 24, "loop_start": 24, "loop_end": 96,
+      "repeat_seconds": [15, 40],
+      "roles": {"guest": {"head": [
+        [12, 2, -3, 0], [24, 4, -6, 0], [42, 7, 0, 0],
+        [60, 4, 6, 0], [78, 7, 0, 0], [96, 4, -6, 0], [108, 2, -3, 0]
+      ]}}
+    },
+    "straighten": {
+      "label": "Stand normally", "from": "listening", "to": "standing",
+      "frames": 25, "roles": {}
+    }
+  }
+}
+```
+
+### Rules that affect playback
+
+- Both markers must be integers with `0 <= loop_start < loop_end < frames`. Allow space on both sides. At 24 fps, (96 − 24) / 24 gives a three-second cycle. Supply both fields or omit both. Omitting markers can repeat the entire action when a duration is requested.
+- A marked action must have the same node ID in `from` and `to`. To finish in another pose, add an ordinary transition like straighten above, then choose it separately. Use a behaviour sequence if order must be guaranteed. A node alone can loop an idle indefinitely but does not specify the length of a visit.
+- Leave joint endpoints out of action tracks. [interactions.gd](interactions.gd) samples **frame zero** of each connected node, regardless of its current idle time. Keep idle variations subtle. Root and hips include translation after rotation. For every participant match position, rotation and movement direction across the seam. Check explicit endpoints and seam keys for props, attachments, reach, parts and screen tracks too. These are not joint keys. Make the last visible sample lead naturally into the first.
+- Put timed events, inventory consumption, grants and persistent object results on separate one-shot transitions. They are invalid on marked loops, even if the event falls in the intro. Keep a safe way home from every node without requirements or side effects. Cancellation can cut the action short and route from its source. Never depend on the outro for essential cleanup.
+- Markers describe **where** to loop. The caller decides **how long**. In [Sunward sessions](../runtime/session.gd), ordinary automatic choices use `repeat_seconds` as a positive [minimum, maximum] in simulation seconds, including the intro. The timer expiring allows the current cycle and outro to finish. Without a duration request the action plays through once. A scripted sequence, staff idle or appointment may supply its own timing. Markers alone do not make a preview repeat.
+- Optional `replay_chance` (0–1, requires repeat_seconds) is for another complete automatic attempt **after** the outro. It counts against the session decision limit. See [Turbo Luke](../animations/default/object/arcade_redline.caj) for an intro, race, crash and optional fresh coin. Use it only when another full attempt makes sense.
+
+### Review a loop
+
+Validate the file using [the contribution checks](../guides/objects.md#checking-a-contribution). In Studio scrub the frame before, at and after each marker, including the wrap from 95 to 24 here. In Sunward use a long enough automatic session for two wraps. Confirm the intro and outro each play once, then test the next action and an early cancellation. Check both bodies for feet sliding, hands missing targets and geometry passing through the actor. Validation checks structure, not visual continuity.
 
 ## Named parts
 
