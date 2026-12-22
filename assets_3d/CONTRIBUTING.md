@@ -1,5 +1,7 @@
 # Add a module from a fork
 
+**Adding or updating an object?** Start with [the shared asset instructions](AGENTS.md), [kit recipes](guides/objects.md) and [looped interactions](character_editor/interactions.md#looped-activities). Ordinary kits load directly from the library. The Blender export and sync steps apply to separate workflows.
+
 Work on a branch. Run commands from the repository root. Start with an existing [module](standards/modules.md). The Blender scripts are the editable originals. Run them in a dedicated background process because they clear the Blender scene. Blender 4.3.2 with the bundled glTF exporter was used here.
 
 1. Extend the source or create an independent generator. Existing parts use box centres in X/Y and a base in Z. Call save once per finished module. Alternatively include your own editable .blend under source/blender and export according to the contract.

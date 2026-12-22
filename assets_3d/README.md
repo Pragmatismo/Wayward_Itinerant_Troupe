@@ -1,5 +1,7 @@
 # Wayward 3D • Asset library
 
+**Adding or updating an object?** Start with [the shared asset instructions](AGENTS.md), [kit recipes](guides/objects.md) and [looped interactions](character_editor/interactions.md#looped-activities). Ordinary kits load directly from the library. The Blender export and sync steps apply to separate workflows.
+
 Open [Character Studio](character_editor/README.md) to pose Mara and Leo or edit their shared walk.
 
 [Open the Godot test project](../godot/asset_test/README.md) to compare pieces and examine joins. Import the **project.godot** file and press **F5**. The viewer includes 21 GLB models. Open the [map editor](map_editor/README.md) to build and furnish walls. Both projects run in standard Godot 4.
