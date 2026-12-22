@@ -1892,6 +1892,9 @@ func appeal_checks():
 func taxi_check():
 	seed(132)
 	var doc=g.world.plan
+	# Keep the synthetic route independent of staff saved in the hotel.
+	for p in g.local_cast():
+		if g.delivery.task(p) or g.maintenance.Idle.request(g,p,"check_in","check_in"):p.direct("Stay")
 	var gates=g.World.Plan.road_gates(doc)
 	var key=gates.keys()[0]
 	var gate=gates[key]
@@ -1905,7 +1908,7 @@ func taxi_check():
 		var reception={"floor_tiles":{},"job":"receptionist","team_id":"desk_test"}
 		doc.overlays["Test desk"]=reception
 		for x in range(-4,-2):
-			for y in range(3,7):reception.floor_tiles["%d,%d"%[x,y]]="3"
+			for y in range(3,7):reception.floor_tiles["%d,%d"%[x,y]]="2"
 		clerk=g.behaviour.spawn("","receptionist","desk_test",Vector2(-2,4))
 		expect(clerk.mind.has("shift"),"Assigned to reception")
 	if not desk:
@@ -1933,7 +1936,8 @@ func taxi_check():
 	if desk:
 		for i in 180:await get_tree().physics_frame
 		print("Desk ",clerk.mind.why," ",clerk.here," porter ",worker.mind.why)
-		expect(clerk.job and clerk.job.staff_idle and clerk.job.exits,"Seated at reception")
+		expect(clerk.job and clerk.job.staff_idle and clerk.job.exits,"Seated at medium-strength reception")
+		expect(g.shifts.events.any(func(e):return e.team==g.shifts.team_key(clerk) and e.lane=="Idle"),"Desk break on staff meter")
 	g.delivery.dispatch(g)
 	var id=g.delivery.ticket
 	expect(id>0,"Dispatch")
@@ -1942,13 +1946,28 @@ func taxi_check():
 	g.delivery.dispatch(g)
 	expect(g.delivery.ticket==id,"Only one taxi")
 	var last=""
+	var early=false
+	var exchange=[]
+	var last_line=""
 	for i in 3200:
 		await get_tree().physics_frame
+		if g.delivery.worker==worker and worker.moving() and g.delivery.next<=g.delivery.stop:early=true
+		if g.speech.lines:
+			var actor=g.speech.lines.keys()[0]
+			var line=g.speech.lines[actor]
+			if line.text!=last_line:
+				last_line=line.text
+				expect(actor==(clerk if line.gold else g.delivery.guests.front()),"Party spokesperson and receptionist")
+				exchange.append([line.icon,line.text,line.gold])
 		if g.delivery.phase!=last:
 			last=g.delivery.phase
 			print("Taxi ",last," ",worker.here," ",g.delivery.guests.size())
 		if not g.delivery.ticket:break
+	expect(early,"Porter leaves before parking")
 	expect(g.orders.ledger[id].state=="Delivered","Luggage delivery")
+	expect(not g.speech.lines,"No lingering bubbles")
+	if desk:expect(exchange==[["keys","please",""],["","Certainly!","Room 101"],["","Thank You!",""]],"Room dialogue")
+	else:expect(not exchange,"No dialogue without reception")
 	expect(worker.visible and worker.orders=="Explore" and not g.delivery.guests,"Return to work")
 	expect(g.delivery.arrivals.size()==int(desk),"One entry per party only at staffed desk")
 	if desk and g.delivery.arrivals:

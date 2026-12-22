@@ -42,13 +42,18 @@ func start(g,p,verb):
 	for o in g.active_objects:
 		if "chair" not in o.f.model or o.f.model=="salon_chair":continue
 		var level=g.shifts.strength(g,p,o)
-		if not level or (reception and area and level<3):continue
+		if not level:continue
 		if not area and p.here.distance_to(o.at)>6.:continue
 		if g.sessions.any(func(s):return s.obj.node==o.node):continue
 		var data=g.graph_for(p,o)
 		if not data or not data.actions.has("sit") or not data.nodes.has("seated"):continue
-		seats.append([o.at.distance_to(p.mind.shift.home)-level*20,o])
-	seats.sort_custom(func(a,b):return a[0]<b[0])
+		var anchor=g.Session.anchor(o,data,data.slots.keys()[0],data.roles[0])
+		var desk=g.delivery.desk_for(o.at,anchor.basis.z)
+		if reception and not desk:continue
+		# Leave desk chairs for the front desk if teams overlap.
+		if desk and not reception and g.local_cast().any(func(a):return a!=p and request(g,a,"check_in","check_in") and g.shifts.strength(g,a,o)):continue
+		seats.append([o.at.distance_to(p.mind.shift.home)-level*20,o,level])
+	seats.sort_custom(func(a,b):return a[2]>b[2] if reception and a[2]!=b[2] else a[0]<b[0])
 	for pair in seats:
 		if g.interact(p,pair[1],"",true):
 			bind(g,p)
