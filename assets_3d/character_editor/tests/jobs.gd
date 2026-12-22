@@ -28,10 +28,18 @@ func run():
 	check(Jobs.choose(job,"Reactive",w.chains,"unknown")=="","no matching service")
 	check(Jobs.outfit({"head":"hat","body":"jacket"},{"head":{"mode":"remove"},"body":{"mode":"optional"}},{})=={"body":"jacket"},"keep personal")
 	for category in Jobs.LANES:w.roll(category)
+	var spa=Jobs.resolve(w.book,w.book.massage_therapist)
+	var spa_report=Jobs.inspect(spa,w.chains,w.items)
+	check(not spa_report.warnings,"Spa equipment and chain references "+str(spa_report.warnings))
+	check(Jobs.choose(spa,"Reactive",w.chains,"massage").begins_with("spa_"),"Spa treatments")
 	var count=0
 	for id in ["bar_table","bar_glass","bar_jigger","ice_bucket"]:check(id in report.items,id)
-	for file in DirAccess.get_files_at(ui.library+"/animations/bar_service/object"):
-		var path=ui.library+"/animations/bar_service/object/"+file
+	var files=[]
+	for style in ["bar_service","spa_service"]:
+		var folder=ui.library+"/animations/"+style+"/object/"
+		for name in DirAccess.get_files_at(folder):files.append(folder+name)
+	for path in files:
+		var file=path.get_file()
 		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 		var issue=Graph.validate(data)
 		check(not issue,file+" "+issue)
@@ -40,7 +48,7 @@ func run():
 		for v in Graph.objects[data.asset].variants:
 			ui.interactions.change_variant(v)
 			for model in [0,1]:
-				ui.interactions.scene.models.guest=model
+				ui.interactions.scene.models[data.roles[0]]=model
 				for id in data.actions:
 					ui.interactions.select_track("actions",id)
 					for t in [0,ui.clip.frames*.5,ui.clip.frames-1]:

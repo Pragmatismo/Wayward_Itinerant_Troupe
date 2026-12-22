@@ -1,0 +1,23 @@
+{
+  "id": "spa_magazine",
+  "name": "Read a magazine",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Read a magazine",
+      "arg": "magazine",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "spa_fan",
+  "name": "Fanning strokes",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Fanning strokes",
+      "arg": "mount,fan,rise",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50,
+      "models": "massage_couch"
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

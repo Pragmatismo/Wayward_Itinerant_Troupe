@@ -913,6 +913,11 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--spa" in OS.get_cmdline_user_args():
+		await spa_check()
+		print("Spa failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--taxi" in OS.get_cmdline_user_args() or "--reception" in OS.get_cmdline_user_args():
 		await taxi_check()
 		get_tree().quit(int(failed>0))
@@ -1101,13 +1106,16 @@ func run(game):
 		g.ui.show_page("people")
 		g.ui.refresh()
 		var couch=find("massage_couch")
-		var partner=g.people[2]
+		# Move the player clear of the entry point after the manual treatment.
+		g.jump_to(couch.at+Vector2(0,-2.5),first)
+		# The third person can be a map employee, unavailable for guest activities.
+		var partner=g.people.back()
 		g.jump_to(couch.at+Vector2(0,-.8),second)
 		g.jump_to(couch.at+Vector2(0,.8),partner)
 		g.chosen=null
 		g.massage_duration=1800.
 		expect(g.interact(second,couch,"",true),"autonomous pair")
-		expect(await wait_until(func():return second.job and second.job.key in ["massage","knead","percussion","glide"],360),"massage starts")
+		expect(await wait_until(func():return second.job and second.job.key in ["massage","knead","percussion","glide","fan","compress","spirals"],360),"massage starts")
 		var peak=0
 		for i in 240:
 			await get_tree().physics_frame
@@ -1948,6 +1956,76 @@ func taxi_check():
 		expect(entry.room==101 and entry.time and entry.count==g.orders.ledger[id].count,"Room and arrival details")
 		expect(clerk.job and clerk.job.staff_idle and not clerk.job.staff_idle.serving,"Clerk resumed seated work")
 		g.ui.show_page("service")
+		var chair_session=weakref(clerk.job)
 		g.shifts.duty(g,clerk,false)
-		expect(await wait_until(func():return not clerk.mind.has("shift") and not clerk.job,120),"Going off duty releases the chair")
+		# At 8x an off-duty clerk can already have started a leisure session.
+		expect(await wait_until(func():return not clerk.mind.has("shift") and not chair_session.get_ref(),120),"Going off duty releases the chair")
 	print("Taxi failures ",failed)
+
+func spa_check():
+	seed(88)
+	var couch=find("massage_couch")
+	var team={"floor_tiles":{},"job":"massage_therapist","team_id":"spa_test"}
+	g.world.plan.overlays["Test spa"]=team
+	var chair=g.world.routes.safe(couch.at+Vector2(-1,1.65))
+	for at in [chair,couch.at]:
+		team.floor_tiles[g.World.Plan.cell_key(Vector2i(at.floor()))]="3"
+	g.world.place({"id":"spa_chair","model":"staff_chair","kind":"Object","name":"Test chair","variant":"Default","state":"Default","points":[[chair.x,chair.y]]})
+	g.active_objects.append(g.world.objects.spa_chair)
+	var worker=g.behaviour.spawn("","massage_therapist","spa_test",chair+Vector2(.7,0))
+	if not expect(worker and worker.mind.has("shift"),"Therapist employed"):return
+	var shift=worker.mind.shift
+	for id in shift.job.tasks:
+		var cfg=shift.job.tasks[id]
+		if cfg.lane=="Idle":cfg.enabled=id=="spa_magazine"
+		if cfg.lane=="Reactive":cfg.enabled=id=="spa_spirals"
+	worker.mind.events.clear()
+	g.speed=8.
+	g.massage_duration=14.
+	var guest=g.behaviour.spawn("","","",couch.at+Vector2(0,-1.4))
+	guest.direct("Stay")
+	guest.mind.events.clear()
+	var other=g.active_objects.filter(func(o):return o.f.model=="massage_couch" and o.at!=couch.at)[0]
+	expect(not g.interact(guest,other,"",true),"Out-of-zone couch has no provider")
+	var prepared=false
+	var reading=false
+	for i in 320:
+		await get_tree().physics_frame
+		if not worker.job:continue
+		if worker.job.key=="linen":
+			prepared=true
+			expect(worker.outfit,"Therapist dressed during preparation")
+		if worker.job.key=="magazine" and worker.job.frame>26:
+			reading=true
+			break
+	expect(prepared,"Fresh linen on first round")
+	expect(reading,"Reading between treatments")
+	print("Spa before guest ",worker.mind.why," ",worker.here)
+	guest.direct("Explore")
+	expect(g.interact(guest,couch,"",true),"Guest enters queue")
+	var treated=false
+	var wiped=false
+	var fresh=false
+	var done=false
+	var last=""
+	for i in 720:
+		await get_tree().physics_frame
+		if worker.job:
+			var s=worker.job
+			if s.key and s.key!=last:
+				print("Spa ",s.key," ",worker.here)
+				last=s.key
+			if s.key=="spirals" and s.frame>24 and s.repeat_left<6.:
+				treated=true
+				expect(s.actors.guest==guest and s.actors.therapist==worker and worker.outfit,"Assigned therapist serves guest in uniform")
+			if s.key=="wipe":wiped=true
+			if wiped and s.key=="linen":fresh=true
+			if fresh and s.key=="magazine":
+				done=true
+				break
+		if treated and not guest.job:guest.direct("Stay")
+	expect(treated and wiped and fresh and done,"Interrupt break, treat, clean, replace linen, return to chair")
+	expect(not couch.get("work_flags",{}).get("dirty",false),"Couch clean again")
+	expect(g.orders.ledger.values().any(func(t):return t.kind=="massage" and t.state=="Completed"),"Request closed")
+	expect(g.shifts.events.any(func(e):return e.lane=="Reactive" and e.title=="Shoulder circles"),"Treatment reported")
+	print("Spa end ",worker.mind.why," ",guest.mind.why)

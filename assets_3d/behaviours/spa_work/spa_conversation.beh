@@ -1,0 +1,23 @@
+{
+  "id": "spa_conversation",
+  "name": "Chat with a colleague",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Chat with a colleague",
+      "arg": "conversation",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

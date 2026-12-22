@@ -7,6 +7,7 @@ var until=0.
 var reception=false
 var serving=false
 var floor_seat=false
+var routine_due=INF
 var closing=false
 var previous=""
 var partner
@@ -57,6 +58,9 @@ func start(g,p,verb):
 func bind(g,p):
 	var s=p.job
 	s.staff_idle=self
+	var shift=p.mind.shift
+	if shift.job.tasks.values().any(func(cfg):return cfg.lane=="Routine" and cfg.enabled and cfg.weight>0):
+		routine_due=shift.next
 	s.doc=s.doc.duplicate(true)
 	var actions=g.clip(p.styles,"object","staff_chair").get("actions",{})
 	for id in actions:
@@ -163,6 +167,8 @@ func update(s):
 	if not p.mind.has("shift") or p.mind.has("pending_duty") or p==g.player or p.orders!="Explore" or not p.mind.has("flow"):
 		closing=true
 	elif not reception and (p.mind.needs or (g.delivery.waiting and request(g,p,"luggage","escort"))):
+		closing=true
+	elif g.behaviour.elapsed>=routine_due:
 		closing=true
 	if closing and s.phase=="approach":
 		s.finish()

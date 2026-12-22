@@ -1,0 +1,166 @@
+{
+  "id": "massage_therapist",
+  "name": "Massage therapist",
+  "description": "Treat guests on massage couches in the team area, clean up and prepare fresh towels between visits. Rest on a nearby chair.",
+  "parent": "hospitality",
+  "need": "spa_work",
+  "interval": [
+    190,
+    360
+  ],
+  "tasks": {
+    "spa_massage": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_knead": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_glide": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_percussion": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_spirals": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_compress": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_fan": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 80,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "massage"
+    },
+    "spa_reset": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "task",
+      "request": ""
+    },
+    "spa_prepare": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "task",
+      "request": ""
+    },
+    "spa_magazine": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "spa_watch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 22,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "spa_stretch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 30,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "spa_conversation": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 25,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "items": {
+        "tee_polo": true
+      },
+      "groups": {}
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/1": true
+      }
+    }
+  },
+  "equipment": {
+    "massage_couch": true,
+    "towel": true,
+    "staff_chair": true
+  }
+}

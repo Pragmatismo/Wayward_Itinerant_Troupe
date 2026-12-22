@@ -1,0 +1,24 @@
+{
+  "id": "spa_compress",
+  "name": "Slow palm compressions",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Slow palm compressions",
+      "arg": "mount,compress,rise",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50,
+      "models": "massage_couch"
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

@@ -33,6 +33,7 @@ var pause=0.
 var sequence=[]
 var scripted=false
 var ticket={}
+var appointment={}
 var purchase=false
 var decisions=0
 var animate_fixture=false
@@ -43,7 +44,7 @@ var rate=1.
 
 # Wardrobe changes are scoped to the customer, after every actor arrives.
 func enter_wardrobe():
-	if not leader.outfit:return
+	if not leader.outfit or doc.get("staff_work",false):return
 	var b=game.behaviour
 	if b.undress.has(doc.asset):
 		saved_look=leader.outfit
@@ -318,6 +319,9 @@ func tick(dt):
 			for id in beat.get("gives",[]):
 				if not automatic or not leader.stock().has(id):leader.receive(id)
 			if beat.has("result"):game.world.change(obj,beat.result)
+			if appointment and not leaving:
+				if key==appointment.rule.used_after:appointment.used=true
+				if sequence.is_empty() and beat.to==doc.start:appointment.completed=true
 			if not leaving and leader.mind:game.behaviour.completed(leader,self,key)
 			begin("nodes",beat.to)
 			if requested and key==doc.start:
@@ -351,6 +355,7 @@ func finish():
 		p.animate(0.,0.)
 	game.spacing.refresh=0.
 	game.sessions.erase(self)
+	if appointment:game.orders.appointments.complete(self)
 	game.changed()
 	hide()
 	queue_free()
@@ -371,7 +376,12 @@ func decide():
 			return
 	if scripted:
 		pause=.4
-		if sequence.is_empty() or not choose(sequence.pop_front()):cancel()
+		if sequence.is_empty():
+			cancel()
+			return
+		var action=sequence.pop_front()
+		var duration=game.massage_duration if appointment and repeatable(action) else 0.
+		if not choose(action,duration):cancel()
 		return
 	pause=randf_range(1.,4.)
 	var opts=options()

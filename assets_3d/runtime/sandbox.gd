@@ -371,7 +371,7 @@ func possess(p):
 	if p.mind and p.mind.visit:behaviour.cancel(p)
 	# The first-person camera samples the head even if the clock is paused.
 	player.present()
-	if p.job and not p.job.ticket and not p.job.purchase:p.job.automatic=false
+	if p.job and not p.job.ticket and not p.job.purchase and not p.job.appointment:p.job.automatic=false
 	if not p.job and not p.order:p.halt()
 	chosen=old if old!=p and old and old.visible else null
 	free_at=p.position
@@ -396,13 +396,15 @@ func use_object(p,o):
 	if orders.rules.has(o.f.model):return orders.offer(p,o)
 	return interact(p,o)
 
-func interact(p,o,point:="",auto:=false,ticket={}):
+func interact(p,o,point:="",auto:=false,ticket={},appointment={}):
 	if orders.tickets.has(o.f.id) and not is_same(orders.tickets[o.f.id],ticket):return false
 	if not available_for_activity(p):return false
 	var data=graph_for(p,o)
 	if not data:
 		note("No interaction for this variant")
 		return false
+	if not appointment and data.has("service_request") and orders.appointments.configured(data.service_request):
+		return orders.appointments.request(p,o,data,point if point else data.slots.keys()[0],auto)
 	var available=data.slots.keys()
 	for s in sessions:
 		if s.obj.node!=o.node:continue
@@ -428,7 +430,8 @@ func interact(p,o,point:="",auto:=false,ticket={}):
 			if not auto:note("No clear path to a free seat")
 			return false
 	var cast=[p]
-	if data.roles.size()>1:
+	if appointment:cast.append(appointment.server)
+	elif data.roles.size()>1:
 		var extras=local_cast().filter(func(a):return a!=p and available_for_activity(a))
 		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore" and can_join(a,o.at))
 		extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
@@ -445,6 +448,10 @@ func interact(p,o,point:="",auto:=false,ticket={}):
 	add_child(session)
 	if not session.setup(self,o,data,point,cast,approach):return false
 	session.ticket=ticket
+	if appointment:
+		session.appointment=appointment
+		session.sequence=appointment.steps.duplicate()
+		session.scripted=true
 	sessions.append(session)
 	changed()
 	return true

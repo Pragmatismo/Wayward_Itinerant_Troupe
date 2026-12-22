@@ -60,7 +60,7 @@ func run():
 								var touch=rig.to_global(ui.stage.Attach.joint(rig,"fingers_R").origin)
 								worst=maxf(worst,touch.distance_to(Vector3(target[1],target[2],target[3])))
 							verify(worst<.05,d.asset+" "+role+" hand contact "+str(worst))
-					if d.asset=="massage_couch" and id in ["knead","percussion","glide"]:
+					if d.asset=="massage_couch" and id in ["knead","percussion","glide","spirals","compress","fan"]:
 						var worst=0.
 						for side in ["L","R"]:
 							for target in d.actions[id].contacts.therapist[side]:

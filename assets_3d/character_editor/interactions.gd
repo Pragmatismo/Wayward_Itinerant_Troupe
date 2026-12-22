@@ -207,6 +207,12 @@ static func validate(d, strict:=true) -> String:
 			return "Expected "+k
 	if not d.get("roles") is Array or d.roles.is_empty() or d.slots.is_empty() or not d.nodes.has(d.get("start")):
 		return "Need roles, slots and a starting node."
+	if d.has("service_request"):
+		var request=d.service_request
+		if not request is Dictionary or not valid_id(request.get("request")) or not request.get("item") is String:
+			return "Invalid appointment request."
+		if d.roles.size()!=2 or d.roles[1]!=request.get("role") or not d.actions.has(request.get("used_after")):
+			return "Check the provider role and first action of the appointment."
 	if d.get("occupancy") not in ["single","multiple","exclusive"]:
 		return "Invalid occupancy."
 	for role in d.roles:

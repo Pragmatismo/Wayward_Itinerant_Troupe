@@ -325,3 +325,19 @@ outro play once. Two zeroes restore whole-action repetition. Keep inventory
 changes and events on separate transitions. Staff use the world clock for
 breaks, with longer sessions for magazines and solitaire. Requests and
 going off duty end the loop early.
+
+### Spa shifts
+
+In People, give a staff member the **Massage therapist** job. Paint their
+team zone over the centres of the massage tables and a spare staff chair.
+Keep both long sides of each table accessible. The therapist brings the
+towels, so no extra equipment is needed.
+
+Guests can interrupt seated breaks. After treatment the therapist wipes
+the table, changes the towels and smooths the cover before the next guest.
+Use Character Studio → Jobs → Responsibilities to weight the seven
+treatments or change the routine and idle tasks. Maps without a therapist
+assignment retain the original two-person interaction.
+
+The headless check `--check --spa` tests a temporary spa team on the hotel
+map, including an interrupted magazine break and the return to the chair.

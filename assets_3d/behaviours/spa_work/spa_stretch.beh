@@ -1,0 +1,23 @@
+{
+  "id": "spa_stretch",
+  "name": "Stretch shoulders",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Stretch shoulders",
+      "arg": "stretch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}
