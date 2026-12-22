@@ -94,8 +94,10 @@ func begin(p,node):
 			r.phase="seated"
 			return true
 		if seating.reception:
-			p.mind.why="Waiting for a free core-zone chair"
-			return false
+			r.phase="desk_wait"
+			r.retry=g.behaviour.elapsed+3.
+			p.mind.why="Waiting for a free chair facing a lobby desk in the team zone"
+			return true
 		r.phase="idle"
 		var at=g.delivery.idle_site(g,p)
 		return walk(p,at,.55)
@@ -231,6 +233,11 @@ func resume(p):
 		release(r)
 		return false
 	match r.phase:
+		"desk_wait":
+			if g.behaviour.elapsed>=r.retry:
+				r.retry=g.behaviour.elapsed+3.
+				if Idle.new().start(g,p,r.verb):r.phase="seated"
+			return null
 		"idle":
 			if g.delivery.waiting:return true
 			if r.verb!="loiter":

@@ -12,6 +12,7 @@ var models={}
 var mess=preload("res://runtime/mess.gd").new()
 var maintenance=preload("res://runtime/maintenance.gd").new()
 var shifts=preload("res://runtime/shifts.gd").new()
+var speech=preload("res://runtime/speech.gd").new()
 var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
@@ -36,6 +37,7 @@ func start(folder,cfg):
 	add_child(path_lines)
 	behaviour.setup(self)
 	orders.setup(self)
+	delivery.g=self
 	travel(cfg.start)
 	if not world:return
 	behaviour.spawn("","","",Vector2(spawn_point.x,spawn_point.z))
@@ -44,6 +46,7 @@ func start(folder,cfg):
 	set_view(1)
 	ui=preload("res://runtime/hud.gd").new()
 	add_child(ui)
+	ui.add_child(speech)
 	ui.setup(self)
 
 func clip(styles,section,id):
@@ -307,7 +310,9 @@ func travel(id,lift:=false):
 	if lift:at=world.portals.get(config.lift,at)
 	spawn_point=world.ground(world.routes.safe(at))+Vector3.UP*.06
 	active_objects.clear()
+	delivery.desks.clear()
 	for o in world.objects.values():
+		if o.f.get("model")=="lobby_desk":delivery.desks.append(o)
 		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:
 			if Graph.objects[o.f.model].has("model"):
 				o.f.variant="Default"
@@ -642,6 +647,7 @@ func _physics_process(dt):
 	if queued_click:
 		click(queued_click)
 		queued_click=null
+	speech.tick(cam,dt*minf(speed,1.))
 	if speed>0:delivery.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
@@ -678,7 +684,7 @@ func _physics_process(dt):
 	var planes=cam.get_frustum()
 	for p in cast:
 		p.present(planes)
-		var show_label=labels and p!=player
+		var show_label=labels and p!=player and not speech.lines.has(p)
 		if p.label.visible!=show_label:p.label.visible=show_label
 		var color=Color("ffd78c") if p==chosen else Color.WHITE
 		if p.label.modulate!=color:p.label.modulate=color

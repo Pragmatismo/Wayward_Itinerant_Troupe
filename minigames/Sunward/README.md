@@ -303,15 +303,18 @@ the parked trolley patch before leaving. Run --check --housekeeping.
 
 ### Reception and seated breaks
 
-In People, assign the Receptionist job and a team. Paint its highest level
-under a Staff chair or Restaurant chair facing across a Lobby desk toward
-the guests. Keep the chair accessible from one side and leave about three
+In People, assign the Receptionist job and a team. Paint the zone under
+a Staff chair or Restaurant chair facing across a Lobby desk toward the
+guests. All three strengths work. The strongest reachable free desk chair
+wins, then the one nearest the receptionist’s starting point. Keep the chair accessible from one side and leave about three
 metres open in front for the party and trolley. No phone or paper props
 need placing. Give the bellhop a separate chair inside their team area.
 They can also sit on the floor to play cards or read.
 
-Use **Spawn Taxi** as usual. One guest speaks for the party while the
-bellhop waits. **Customer service → Arrivals** shows the time the taxi
+**Spawn Taxi** calls the bellhop as the taxi enters the gate. They can
+leave a seated break early and wait for the boot to open at the stop.
+One guest asks for keys while the bellhop waits with the party. The clerk
+announces their room and the party follows the bellhop to the lift. **Customer service → Arrivals** shows the time the taxi
 parked, party size and a sequential room number starting at 101. This
 register lasts only for the current sandbox run. A missing or inaccessible
 desk leaves the original direct lift route available. The headless check

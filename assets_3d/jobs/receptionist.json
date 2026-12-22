@@ -1,7 +1,7 @@
 {
   "id": "receptionist",
   "name": "Receptionist",
-  "description": "Sit at a chair in the core team zone. Welcome arriving parties across the lobby desk and assign rooms.",
+  "description": "Sit facing a lobby desk in the team zone, preferring the strongest painted level. Welcome arriving parties across the lobby desk and assign rooms.",
   "parent": "hospitality",
   "need": "reception",
   "interval": [
