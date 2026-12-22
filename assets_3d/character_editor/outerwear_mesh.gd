@@ -18,10 +18,12 @@ var sheet:Image
 var section=0
 var shape=""
 const SHIRTS=["aloha_open","aloha_buttoned","nightshirt","maid_dress"]
+const TOWELS=["towel_body","towel_waist"]
 const SHOES=["flip","clog","tennis","deck"]
 var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
 func strip():
+	if shape in TOWELS:return [[0,0,512],[1,0,64]][section]
 	if shape in SHIRTS:
 		return [[0,0,512],[1,344,84],[1,428,84],[1,0,172],[1,172,172]][section]
 	if shape in SHOES:
@@ -48,7 +50,7 @@ func make(stage,d,item,variant,editable=false):
 	shape=item.get("shape",item.id)
 	var settings=item.get("settings",{}).get(str(variant),{})
 	length_factor=settings.get("length",1.)
-	if editable or settings.has("art") or shape in SHIRTS:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
+	if editable or settings.has("art") or shape in SHIRTS or shape in TOWELS:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
 	unit=stage.spec.scale
 	shoulder=.188 if d.model=="mara" else .212
 	var skin=stage.body_mesh.skin
@@ -67,9 +69,12 @@ func make(stage,d,item,variant,editable=false):
 			elif shape=="maid_cap":linen_cap()
 			else:hat(shape=="straw")
 		"body":
-			if shape in SHIRTS:resort_shirt(variant)
+			if shape in TOWELS:towel(item,variant)
+			elif shape in SHIRTS:resort_shirt(variant)
 			else:jacket(shape=="varsity")
-		"legs":skirt(shape=="pleats")
+		"legs":
+			if shape in TOWELS:towel(item,variant)
+			else:skirt(shape=="pleats")
 		"feet":
 			for s in [-1,1]:
 				side=s
@@ -129,7 +134,7 @@ func bind_point(p):
 	var t=0.
 	match part:
 		"body":
-			if shape in ["nightshirt","maid_dress"] and p.y<.96:
+			if shape in ["nightshirt","maid_dress","towel_body"] and p.y<.96:
 				part="legs"
 				bind_point(p)
 				part="body"
@@ -146,7 +151,8 @@ func bind_point(p):
 				t=smoothstep(1.40,1.505,p.y)*.83
 		"legs":
 			# Keep a continuous skirt across the two moving thighs.
-			var amount=.56*(1.-smoothstep(.72,.96,p.y))
+			# A towel is snug, so it follows the thighs more than a flared skirt.
+			var amount=(.84 if shape in TOWELS else .56)*(1.-smoothstep(.72,.96,p.y))
 			var left=smoothstep(-.14,.14,p.x)
 			tool.set_bones(PackedInt32Array([binds.hips,binds.thigh_L,binds.thigh_R,0]))
 			tool.set_weights(PackedFloat32Array([1.-amount,amount*left,amount*(1.-left),0.]))
@@ -191,7 +197,7 @@ func shell(rows,n,sample,closed=true):
 			tool.set_color(rows[j].back())
 			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
 			if part=="body":
-				var anchor=.99 if shape in ["nightshirt","maid_dress"] else 1.34
+				var anchor=.99 if shape in ["nightshirt","maid_dress","towel_body"] else 1.34
 				p.y+=(length_factor-1.)*minf(0.,p.y-anchor)
 			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
 			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)
@@ -280,6 +286,65 @@ func skirt(pleated):
 		var a=t*TAU+PI
 		var fold=(.006*cos(24.*a) if pleated else .009*cos(8.*a))*(1.-smoothstep(hem,.994,r[0]))
 		return Vector3((r[1]+fold)*rounded(sin(a)),r[0],-.012+(r[2]+fold)*rounded(cos(a))))
+
+# A towel wound once round the body with its end tucked over the front.
+# The long side runs around, so the woven or printed ends stand upright.
+func towel(item,variant):
+	var tall=shape=="towel_body"
+	var w=hip_width()
+	var depth=.190+.029*maxf(0.,design.butt)+.018*maxf(0.,design.build)
+	var hem=.655 if tall else .99-.455*length_factor
+	var rows=[]
+	for y in ([hem,hem+.006,.74,.84,.93] if tall else [hem,hem+.006,lerpf(hem,.93,.33),lerpf(hem,.93,.66),.93]):
+		var spread=smoothstep(.95,.5,y)
+		rows.append([y,w+.012+.030*spread,depth+.042*spread+.012*spread*(1.-spread),depth+.022+.022*spread,main])
+	if tall:
+		var front=(.176 if design.model=="mara" else .156)
+		rows.append_array([[.984,w-.002,.172,.176,main],[1.05,.190,.160,.160,main],[1.13,.184,.152,.149,main],
+			[1.21,.182,front-.006,.150,main],[1.27,.183,front+.005,.150,main],[1.312,.181,front+.004,.149,main]])
+	else:
+		for y in [.985,1.028]:
+			var waist=A.shape(Vector3(.16,y,.118),design)
+			rows.append([y,waist.x+.028,waist.z+.034,waist.z+.044,main])
+	# Roll the top edge outwards and turn it in against the skin.
+	var top=rows[-1]
+	for q in [[.012,.011],[.024,.014],[.034,.009],[.034,-.002],[.020,-.010]]:
+		rows.append([top[0]+q[0],top[1]+q[1],top[2]+q[1],top[3]+q[1],main])
+	var from=.42
+	var turns=TAU*1.13
+	var around=func(t,r):
+		var a=from+turns*t
+		# Both ends lie flat. The outer one rests on top of the inner.
+		var lap=.011*smoothstep(.86,.93,t)-.004*(1.-smoothstep(0.,.07,t))
+		var sway=.004*sin(a*7.+1.)*(1.-smoothstep(.6,1.,r[0]))
+		var p
+		if r[0]>=.984 and tall:p=torso([r[0],r[1],r[2],r[3]],a)
+		else:p=Vector3(r[1]*rounded(sin(a)),r[0],(r[2] if cos(a)>0 else r[3])*rounded(cos(a))-.009)
+		return p+Vector3(sin(a),0,cos(a))*(lap+sway)
+	shell(rows,72,around,false)
+	# The tucked corner folds down over the rolled edge.
+	var edge=rows[-3]
+	var flap=[]
+	for q in [[-.085,.006],[-.080,.014],[-.030,.016],[.004,.015],[.012,.004]]:
+		flap.append([edge[0]+q[0],edge[1]+q[1],edge[2]+q[1],edge[3]+q[1],main if q[0]<-.078 else contrast])
+	shell(flap,8,func(t,r):
+		var narrow=lerpf(.25,1.,smoothstep(edge[0]-.085,edge[0],r[0]))
+		return around.call(.955+(t-.5)*.052*narrow,r)+Vector3(0,0,.006),false)
+	if item.has("print"):print_towel(item["print"][variant])
+
+# Share the artwork of the towel prop, turned to run around the body.
+func print_towel(design_name):
+	const Props=preload("res://prop_library.gd")
+	Props.scan()
+	var picture=Props.picture(Props.assets.towel,design_name,"Default")
+	if not picture:return
+	var art=picture.get_image()
+	art.decompress()
+	art.clear_mipmaps()
+	art.convert(Image.FORMAT_RGBA8)
+	art.rotate_90(CLOCKWISE)
+	art.resize(512,512,Image.INTERPOLATE_LANCZOS)
+	sheet.blit_rect(art,Rect2i(0,0,512,512),Vector2i.ZERO)
 
 func hip_width():
 	return A.shape(Vector3(.18,.97,0),design).x+.019

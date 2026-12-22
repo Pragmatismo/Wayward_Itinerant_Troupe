@@ -13,7 +13,7 @@ def thumbnail(recipe):
     """Orthographic icon of the default state, using the same authored primitives."""
     faces=[]
     for shape,c,x,y,z,w,h,d,yaw,*options in recipe:
-        shape={'cloth':'padded','pillow':'padded','broadcast':'box'}.get(shape,shape)
+        shape={'cloth':'padded','pillow':'padded','broadcast':'box','spa_water':'round'}.get(shape,shape)
         a=math.radians(yaw)
         tilt=math.radians(options[1]) if len(options)>1 else 0
         pitch=math.radians(options[2]) if len(options)>2 else 0

@@ -172,3 +172,9 @@ Run `python3 assets_3d/source/generators/hotel_beds.py` with Pillow for the sing
 ### Hotel room electricals, ironing and towels
 
 Run `python3 assets_3d/source/generators/hotel_room.py` with Pillow and DejaVu Sans for the reading lamps, wall television, remote, ironing board and pillowcase. The bedside units are in `bedroom.py` and the towels in `leisure.py`. Fabric and screens are drawn by `character_editor/cloth.gd` and `broadcast.gd`. Run the build command with `--sync` after changing them or the wall catalogue. The models, motions, programme artwork and towel prints are original work for reuse, modification and distribution in Wayward and forks. The programmes, places and scores are invented.
+
+### Jacuzzis and worn towels
+
+Run `python3 assets_3d/source/generators/jacuzzi.py` with Pillow for the inflatable hot tub and the marble whirlpool. The water surface is `character_editor/spa_water.gd`. Run the build command with `--sync` after changing it. The `.caj` files are the editable source of the motions. The four seats share one set of motions, each turned a quarter, so keep contacts out of them and give props `stage` positions relative to the seat. Leave clear floor on all four sides when placing a tub.
+
+The worn towels are `towel_body` and `towel_waist` in `clothing/attached.json`. `character_editor/outerwear_mesh.gd` shapes them, and their `print` field names the matching variants of `towel.kit`. No wardrobe group permits them yet. The models, motions and water shader are original work for reuse, modification and distribution in Wayward and forks.
