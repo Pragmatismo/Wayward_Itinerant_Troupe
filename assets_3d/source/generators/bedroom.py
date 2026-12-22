@@ -159,19 +159,181 @@ def plumbing(v,s,key):
             a=i*math.tau/28
             part(.171*math.sin(a),.334,.018+.221*math.cos(a),.071,.033,.045,ceramic,'ball',i*360/28)
         return
-    else:
-        w,d,h=.74,1.6,.47
     part(0,h-.12,0,w-.05,.055,d-.05,ceramic)
     for sign in [-1,1]:
-        part(sign*(w/2-.025),h-(h if key=='bathtub' else .13),0,.05,h if key=='bathtub' else .13,d,ceramic)
-        part(0,h-(h if key=='bathtub' else .13),sign*(d/2-.027),w-.09,h if key=='bathtub' else .13,.055,ceramic)
+        part(sign*(w/2-.025),h-.13,0,.05,.13,d,ceramic)
+        part(0,h-.13,sign*(d/2-.027),w-.09,.13,.055,ceramic)
     part(0,h-.064,-d*.2,.037,.003,.037,metal,'round')
     if key!='toilet':
         part(0,h,-d/2+.03,.034,.12,.034,metal,'round')
         part(0,h+.10,-d/2+.075,.035,.025,.12,metal)
         for x in [-.09,.09]:part(x,h,-d/2+.03,.038,.028,.038,metal,'round')
-for key in ['sink','toilet','bathtub']:
+for key in ['sink','toilet']:
     asset(key,key.title(),'architecture/plumbing','indoor bathroom plumbing',lambda v,s,k=key:plumbing(v,s,k))
+
+# Roll-top bath. Taps at -Z, sloping back at +Z, 740 x 1600 mm with a 470 mm rim.
+# Each ring is (half width, tap end, back end, height). Panels bridge two rings.
+BATH_OUTER=[(.300,-.70,.70,.055),(.334,-.752,.752,.25),(.340,-.768,.768,.446)]
+BATH_INNER=[(.185,-.50,.44,.112),(.250,-.592,.585,.172),(.282,-.630,.668,.330),(.300,-.648,.742,.456)]
+BATH_WATER=.365
+BATH_FOAM=34
+
+def oval_steps(count,power=2.7):
+    """Shared angles for every ring, packed closer around the curved ends."""
+    a,b=.30,.72
+    fine=[]
+    for i in range(1441):
+        t=i*math.tau/1440
+        c,s=math.cos(t),math.sin(t)
+        fine.append((a*math.copysign(abs(c)**(2/power),c),b*math.copysign(abs(s)**(2/power),s)))
+    total=[0];heading=None
+    for p,q in zip(fine,fine[1:]):
+        course=math.atan2(q[1]-p[1],q[0]-p[0])
+        turn=0 if heading is None else abs((course-heading+math.pi)%math.tau-math.pi)
+        heading=course
+        total.append(total[-1]+math.dist(p,q)/3.6+turn/math.tau*1.5)
+    steps=[];j=0
+    for i in range(count):
+        while total[j+1]<total[-1]*i/count:j+=1
+        steps.append(j*math.tau/1440)
+    return steps
+OVAL=oval_steps(40)
+
+def oval(ring,power=2.7):
+    a,back,front,y=ring
+    points=[]
+    for t in OVAL:
+        c,s=math.cos(t),math.sin(t)
+        points.append((a*math.copysign(abs(c)**(2/power),c),y,(front+back)/2+(front-back)/2*math.copysign(abs(s)**(2/power),s)))
+    return points
+
+def aligned(shape,colour,centre,along,up,size,rough):
+    """Place a primitive with local Y on up and local X as close to along as possible."""
+    unit=lambda v:[n/math.hypot(*v) for n in v]
+    up=unit(up)
+    dot=sum(a*b for a,b in zip(along,up))
+    x=unit([a-dot*b for a,b in zip(along,up)])
+    side=x[0]*up[2]-x[2]*up[0]
+    parts.append([shape,colour,*[round(n,4) for n in (*centre,*size)],
+                  round(math.degrees(math.atan2(-x[2],x[0])),2),rough,
+                  round(math.degrees(math.asin(max(-1,min(1,x[1])))),2),
+                  round(math.degrees(math.atan2(side,up[1])),2)])
+
+def shell(low,high,colour,thick,rough,only=lambda i:True):
+    a,b=oval(low),oval(high)
+    count=len(a)
+    for i in range(count):
+        if not only(i):continue
+        j=(i+1)%count
+        corners=[a[i],a[j],b[j],b[i]]
+        centre=[sum(p[k] for p in corners)/4 for k in range(3)]
+        along=[a[j][k]-a[i][k]+b[j][k]-b[i][k] for k in range(3)]
+        up=[b[i][k]+b[j][k]-a[i][k]-a[j][k] for k in range(3)]
+        # Rings may be offset lengthways. Square the panel to its own edge.
+        lean=sum(p*q for p,q in zip(up,along))/sum(p*p for p in along)
+        up=[p-lean*q for p,q in zip(up,along)]
+        width=max(math.dist(a[i],a[j]),math.dist(b[i],b[j]))
+        aligned('box',colour,centre,along,up,(width+.003,math.hypot(*up)/2+.004,thick),rough)
+
+def bathtub(v,s):
+    enamel='eee8d5'
+    dirty=s.startswith('Dirty')
+    bubbles=s.endswith('bubbles')
+    full=bubbles or s.endswith('full')
+    # Moving pieces come first and keep the same indices in every state.
+    # Anything absent from this state is a speck inside the hollow shell.
+    if full:
+        part(0,BATH_WATER,.02,.612,.004,1.375,'a39d83' if dirty else '9cbfc1','round')
+        parts[-1].append(.22)
+    else:part(0,.075,0,.001,.001,.001,enamel)
+    part(0,.09,-.688,.017,.35,.017,'9cbfc1','round')
+    for x in [-.105,.105]:
+        part(x,.535,-.705,.024,.026,.024,metal,'round')
+        for turn in [0,90]:part(x,.545,-.705,.078,.013,.013,metal,'padded',turn+20)
+        part(x,.560,-.705,.021,.006,.021,'b65349' if x<0 else '437f9b','round')
+    plug=(0,.113,-.40) if full else (.19,.472,-.700)
+    part(*plug,.052,.012,.052,'383c40','round')
+    part(plug[0],plug[1]+.012,plug[2],.011,.020,.011,metal,'round')
+    for i in range(BATH_FOAM):
+        if not bubbles:
+            part(0,.075,0,.001,.001,.001,enamel)
+            continue
+        # A sunflower spiral covers the water evenly without a visible grid.
+        t=math.sqrt((i+.5)/BATH_FOAM)
+        a=i*2.39996
+        x,z=.232*t*math.cos(a),.02+.585*t*math.sin(a)
+        size=(.24 if i%3 else .29)*(1-.28*t)
+        rise=[.115,.150,.095,.135,.105][i%5]*(.55 if dirty else 1)
+        if dirty and i%3==1:size*=.35
+        part(x,BATH_WATER-rise*.60,z,size,rise,size*1.12,('d8d2bd','cbc5ae')[i%2] if dirty else ('f5f8f8','e8f1f4','fbfcfa')[i%3],'ball',i*47%180)
+        parts[-1].append(.5)
+
+    # Feet, enamelled shell, overflow and waste.
+    for x,z in product([-1,1],repeat=2):
+        part(x*.232,.0,z*.565,.066,.050,.066,metal,'ball')
+        part(x*.236,.034,z*.572,.052,.10,.052,metal,'ball')
+        part(x*.248,.095,z*.592,.074,.070,.074,metal,'ball')
+    for low,high in zip(BATH_OUTER,BATH_OUTER[1:]):shell(low,high,enamel,.014,.30)
+    for low,high in zip(BATH_INNER,BATH_INNER[1:]):shell(low,high,'f4f0e2',.012,.24)
+    part(0,.050,0,.585,.030,1.38,enamel,'round')
+    part(0,.092,-.03,.43,.022,1.06,'f4f0e2','round');parts[-1].append(.24)
+    shell((.340,-.768,.768,.455),BATH_INNER[-1],enamel,.016,.28)
+    rim=oval((.342,-.772,.772,.442))
+    for a,b in zip(rim,rim[1:]+rim[:1]):
+        aligned('round',enamel,[(p+q)/2 for p,q in zip(a,b)],(b[2]-a[2],0,a[0]-b[0]),[q-p for p,q in zip(a,b)],(.056,math.dist(a,b)+.004,.056),.28)
+        parts.append(['ball',enamel,*[round(n,4) for n in a],.056,.056,.056,0,.28])
+    part(0,.110,-.40,.066,.004,.066,metal,'round')
+    if not full:part(0,.112,-.40,.038,.003,.038,'383c40','round')
+    aligned('round',metal,(0,.405,-.637),(1,0,0),(0,-.14,1),(.074,.012,.074),.36)
+    aligned('round',metal,(0,.405,-.630),(1,0,0),(0,-.14,1),(.026,.012,.026),.36)
+
+    # Exposed bath filler, 125 mm above the rim.
+    part(0,.462,-.705,.064,.010,.064,metal,'round')
+    part(0,.470,-.705,.032,.082,.032,metal,'round')
+    part(0,.540,-.705,.040,.030,.040,metal,'ball')
+    aligned('round',metal,(0,.547,-.645),(1,0,0),(0,.05,1),(.027,.125,.027),.36)
+    part(0,.532,-.583,.034,.032,.034,metal,'ball')
+    part(0,.505,-.583,.027,.040,.027,metal,'round')
+    for x in [-.105,.105]:
+        part(x,.462,-.705,.048,.010,.048,metal,'round')
+        part(x,.470,-.705,.028,.070,.028,metal,'round')
+    aligned('round',metal,(0,.500,-.705),(0,0,-1),(1,0,0),(.022,.21,.022),.36)
+
+    if dirty:
+        # Tide line, runs down the enamel, loose hairs and a tidemark in the base.
+        for level,colour,high in [(.352,'b39d70',.013),(.338,'cbbb95',.010),(.300,'d6cab0',.006)]:
+            f=(level-.330)/.126 if level>.33 else (level-.172)/.158
+            low,top=(BATH_INNER[2],BATH_INNER[3]) if level>.33 else (BATH_INNER[1],BATH_INNER[2])
+            ring=[low[k]+(top[k]-low[k])*f for k in range(3)]
+            ring=(ring[0]-.0075,ring[1]+.0075,ring[2]-.0075)
+            shell((*ring,level),(*ring,level+high),colour,.004,.85,only=lambda i,k=level:(i*7+int(k*1000))%9 or k>.35)
+        if not full:
+            for i in range(9):
+                a=i*2.4;r=math.sqrt((i+.5)/9)
+                part(.13*r*math.cos(a),.1141,-.06+.36*r*math.sin(a),.05+.03*(i%4),.0006+.0002*i,.08+.04*(i%3),('d9cdb0','e2d9c2','cfc09c')[i%3],'round',i*53)
+            for i in range(5):
+                part(-.07+.035*i,.1165,-.33+.045*(i%3),.052,.0015,.0015,'4b3a30','box',25+i*41)
+        elif not bubbles:
+            # Scum gathering on the cold water.
+            for i in range(7):
+                a=.6+i*2.4;r=math.sqrt((i+.5)/7)
+                part(.20*r*math.cos(a),BATH_WATER+.0042,.02+.50*r*math.sin(a),.05+.03*(i%3),.0008,.09+.03*(i%4),('c3bea6','b7b196')[i%2],'round',i*67)
+asset('bathtub','Bathtub','architecture/plumbing','indoor bathroom plumbing bath wash relax bubbles',bathtub,
+      states=('Default','Clean full','Clean bubbles','Dirty empty','Dirty full','Dirty bubbles'),
+      moving_parts={'water':dict(pivot=[0,BATH_WATER,.02],indices=[0,*range(12,12+BATH_FOAM)]),
+                    'stream':dict(pivot=[0,.265,-.688],indices=[1]),
+                    'hot_tap':dict(pivot=[-.105,.55,-.705],indices=[2,3,4,5]),
+                    'plug':dict(pivot=[0,.12,-.40],indices=[10,11])})
+
+def sponge(v,s):
+    part(0,0,0,.125,.046,.082,'e0b44f','padded');parts[-1].append(.95)
+    part(0,.040,0,.121,.012,.078,'587d80','padded');parts[-1].append(.95)
+    for i in range(14):
+        a=i*2.4;r=math.sqrt((i+.5)/14)
+        part(.052*r*math.cos(a),.0515,.031*r*math.sin(a),.007+.003*(i%3),.0016,.006,'476a6d','ball')
+    for side in [-1,1]:
+        for i in range(5):part(-.044+i*.022,.013+.011*(i%2),side*.0405,.009,.007,.0025,'b88d36','ball')
+asset('bath_sponge','Bath sponge','props/personal','indoor bathroom bath toiletries sponge wash portable personal',sponge)
 
 # Upholstery recipes use the same +Z front and floor pivot as the desks and bed.
 def seating(key, title, seats, pitch, arm, style, palette, tags):
