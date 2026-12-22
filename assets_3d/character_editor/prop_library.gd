@@ -35,7 +35,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 	if tex is Dictionary:
 		tex = tex.get(variant+"|"+state)
 	var texture: Texture2D
-	if tex:
+	if tex and parts.any(func(p):return p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net"]):
 		var img := Image.new()
 		var bytes := Marshalls.base64_to_raw(tex)
 		var err := img.load_png_from_buffer(bytes) if bytes[0] == 137 else img.load_jpg_from_buffer(bytes)
@@ -71,6 +71,8 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 		var printed: bool = p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net"]
 		var key: String = p[1]+str(printed)+str(p.slice(9,10))+("lit" if p[0] in ["lamp","bulb","neon"] else "")
 		var effect:String=p[12] if p.size()>12 and p[12] in ["chase","slide"] else ""
+		var atlas:bool=printed and p.size()>13 and p[12]=="atlas"
+		if atlas:key+=str(p.slice(13))
 		key+=effect
 		if not batches.has(key):
 			var builder := SurfaceTool.new()
@@ -86,6 +88,16 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 				mat.emission_enabled=true
 				mat.emission=mat.albedo_color
 				if printed:mat.emission_texture=texture
+			if atlas and texture:
+				var rect=p[13]
+				# Inset into each cell to keep linear filtering off adjacent frames.
+				var pad=Vector3(1./texture.get_width(),1./texture.get_height(),0)
+				mat.uv1_offset=Vector3(rect[0],rect[1],0)+pad
+				mat.uv1_scale=Vector3(rect[2],rect[3],1)-2.*pad
+				mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
+				if p.size()>14 and p[14]=="screen":
+					mat.set_meta("cell",Vector3(rect[2],rect[3],0))
 			if p[1]=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43

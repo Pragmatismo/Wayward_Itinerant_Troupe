@@ -13,6 +13,8 @@ var markers := Node3D.new()
 var spawned := Node3D.new()
 var parts := {}
 var pivots := {}
+var screen:StandardMaterial3D
+var first_uv:Vector3
 var current := []
 var clips := {}
 var anchors := {}
@@ -47,6 +49,7 @@ func model(state:String):
 	if current==id:
 		return
 	current=id
+	screen=null
 	clear(fixture)
 	parts={"object":fixture}
 	pivots={"object":Vector3.ZERO}
@@ -66,7 +69,30 @@ func model(state:String):
 			fixed[int(i)]=null
 		parts[key]=draw_group(kit,state,group)
 		pivots[key]=vec(desc.pivot)
-	draw_group(kit,state,fixed.filter(func(item):return item!=null))
+	var fixed_mesh=draw_group(kit,state,fixed.filter(func(item):return item!=null)).mesh
+	if fixed_mesh:
+		for i in fixed_mesh.get_surface_count():
+			var mat=fixed_mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and mat.has_meta("cell"):
+				screen=mat
+				first_uv=mat.uv1_offset
+
+# Screen cells are local to this fixture. Seeking or looping a pose also
+# seeks the display, without a video player or a separate render viewport.
+func display(b,t):
+	if not screen:return
+	var index=0
+	var keys=b.get("screen",[])
+	for i in keys.size():
+		var a=keys[i]
+		if t<a[0]:break
+		index=int(a[1])
+		if i+1<keys.size() and t<keys[i+1][0]:
+			var end=keys[i+1]
+			index=floori(lerpf(a[1],end[1],(t-a[0])/(end[0]-a[0])))
+	var cell=screen.get_meta("cell")
+	var columns=maxi(1,roundi(1./cell.x))
+	screen.uv1_offset=first_uv+Vector3(index%columns,floorf(float(index)/columns),0)*cell
 
 func draw_group(kit,state,group):
 	var item:=MeshInstance3D.new()
@@ -193,6 +219,7 @@ func shower(b,t):
 
 func sample(b,t,state):
 	model(state)
+	display(b,t)
 	shower(b,t)
 	var shift=place(ui.stage,role,ui.clip,t)
 	ui.stage.pose(ui.clip,t,shift)

@@ -36,6 +36,7 @@ var ticket={}
 var appointment={}
 var purchase=false
 var decisions=0
+var replay=""
 var animate_fixture=false
 var leader
 var saved_look={}
@@ -92,7 +93,7 @@ func setup(runtime,item,data,point,cast,approach):
 	for section in ["nodes","actions"]:
 		for id in doc[section]:
 			var b=Graph.beat(doc,section,id,variant)
-			if b.has("model_state") or not b.get("parts",{}).is_empty():animate_fixture=true
+			if b.has("screen") or b.has("model_state") or not b.get("parts",{}).is_empty():animate_fixture=true
 	for child in [ensemble.fixture,ensemble.markers,ensemble.spawned]:add_child(child)
 	if game.avoidance and not requested and not doc.get("seat_entry",false):
 		var mobile=game.local_cast().filter(func(a):return not a.job and not a.action and not a.swim.phase)
@@ -197,6 +198,7 @@ func exit_step():
 	else:begin("actions",queue[0])
 
 func sample():
+	if ensemble.screen:ensemble.display(beat,frame)
 	if beat.has("spray") or is_instance_valid(ensemble.spray):ensemble.shower(beat,frame)
 	for role in actors:
 		var body=actors[role].body
@@ -323,6 +325,8 @@ func tick(dt):
 				if key==appointment.rule.used_after:appointment.used=true
 				if sequence.is_empty() and beat.to==doc.start:appointment.completed=true
 			if not leaving and leader.mind:game.behaviour.completed(leader,self,key)
+			if automatic and not scripted and not leaving and decisions<3 and beat.has("replay_chance") and randf()<beat.replay_chance:
+				replay=key
 			begin("nodes",beat.to)
 			if requested and key==doc.start:
 				finish()
@@ -386,6 +390,13 @@ func decide():
 	pause=randf_range(1.,4.)
 	var opts=options()
 	var ids=opts.keys().filter(func(id):return not opts[id][1] and not doc.actions[id].get("staff_idle",false))
+	if replay:
+		if replay in ids:
+			decisions+=1
+			play_automatic(replay)
+			replay=""
+			return
+		replay=""
 	if not ids or decisions>=3 or (decisions>0 and key==doc.start):
 		cancel()
 		return
@@ -395,7 +406,14 @@ func decide():
 		if activities:ids=activities
 	var id=ids.pick_random()
 	decisions+=1
+	play_automatic(id)
+
+func play_automatic(id):
 	var duration=0.
+	var limits=Graph.beat(doc,"actions",id,variant).get("repeat_seconds",[])
+	if limits and repeatable(id):
+		choose(id,randf_range(limits[0],limits[1]))
+		return
 	if doc.asset=="massage_couch" and repeatable(id):
 		duration=game.massage_duration
 		decisions=3
