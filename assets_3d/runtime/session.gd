@@ -50,6 +50,11 @@ func enter_wardrobe():
 	if b.undress.has(doc.asset):
 		saved_look=leader.outfit
 		game.outfits.undress(leader)
+	elif b.sleepwear.has(doc.asset):
+		var nightwear=b.nightwear(leader)
+		if nightwear:
+			saved_look=leader.outfit
+			game.outfits.dress(leader,nightwear)
 	elif b.preferred.has(doc.asset):
 		if automatic and leader!=game.player:
 			b.change_for_pool(leader)
@@ -93,7 +98,7 @@ func setup(runtime,item,data,point,cast,approach):
 	for section in ["nodes","actions"]:
 		for id in doc[section]:
 			var b=Graph.beat(doc,section,id,variant)
-			if b.has("screen") or b.has("model_state") or not b.get("parts",{}).is_empty():animate_fixture=true
+			if b.has("screen") or b.has("model_state") or b.has("bedding") or not b.get("parts",{}).is_empty():animate_fixture=true
 	for child in [ensemble.fixture,ensemble.markers,ensemble.spawned]:add_child(child)
 	if game.avoidance and not requested and not doc.get("seat_entry",false):
 		var mobile=game.local_cast().filter(func(a):return not a.job and not a.action and not a.swim.phase)
@@ -216,6 +221,7 @@ func sample():
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):
 			ensemble.desk_pose(body,beat,frame)
+	if ensemble.duvet:ensemble.cover(leader.body,beat,frame)
 	for id in ensemble.parts:
 		var v=Ensemble.part_sample(beat.get("parts",{}).get(id,[]),frame)
 		var rot=Basis.from_euler(Vector3(v[3],v[4],v[5])*PI/180)

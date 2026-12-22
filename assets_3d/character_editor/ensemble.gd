@@ -4,6 +4,7 @@ const Stage=preload("res://stage.gd")
 const Graph=preload("res://interactions.gd")
 const Props=preload("res://prop_library.gd")
 const Motion=preload("res://motion.gd")
+const Bedding=preload("res://bedding.gd")
 var ui
 var partners := {}
 var models := {}
@@ -15,6 +16,7 @@ var parts := {}
 var pivots := {}
 var screen:StandardMaterial3D
 var first_uv:Vector3
+var duvet:ShaderMaterial
 var current := []
 var clips := {}
 var anchors := {}
@@ -50,6 +52,7 @@ func model(state:String):
 		return
 	current=id
 	screen=null
+	duvet=null
 	clear(fixture)
 	parts={"object":fixture}
 	pivots={"object":Vector3.ZERO}
@@ -69,7 +72,11 @@ func model(state:String):
 			fixed[int(i)]=null
 		parts[key]=draw_group(kit,state,group)
 		pivots[key]=vec(desc.pivot)
-	var fixed_mesh=draw_group(kit,state,fixed.filter(func(item):return item!=null)).mesh
+	var fixed_item=draw_group(kit,state,fixed.filter(func(item):return item!=null))
+	var fixed_mesh=fixed_item.mesh
+	duvet=Bedding.find(fixed_mesh)
+	# A raised duvet reaches outside the bounds of the made bed.
+	if duvet:fixed_item.extra_cull_margin=.8
 	if fixed_mesh:
 		for i in fixed_mesh.get_surface_count():
 			var mat=fixed_mesh.surface_get_material(i)
@@ -190,6 +197,11 @@ static func part_sample(rows:Array,t:float) -> Array:
 		before=after
 	return before.slice(1)
 
+# Fold the duvet and rest it on the pose just applied. Call after placing
+# the actor so both sizes of body are covered.
+func cover(actor,b,t):
+	if duvet:Bedding.cover(duvet,b.get("bedding",[]),t,actor.rig,fixture.global_transform.affine_inverse()*actor.rig.global_transform,actor.spec.scale)
+
 # A small, seekable shower spray. All drops share one draw call and
 # the same animation clock as the actor, including pause and cancel.
 func shower(b,t):
@@ -233,6 +245,7 @@ func sample(b,t,state):
 			actor.set_detail(actor.detail_mode)
 	for who in b.get("contacts",{}):
 		contact(ui.stage if who==role else partners[who],b.contacts[who],t)
+	cover(ui.stage,b,t)
 	for id in parts:
 		var v:=part_sample(b.get("parts",{}).get(id,[]),t)
 		var rot:=Basis.from_euler(Vector3(v[3],v[4],v[5])*PI/180)
@@ -321,6 +334,7 @@ func desk_pose(actor,b,t):
 	if not is_instance_valid(desk_item):make_item(id)
 	var size=actor.spec.scale
 	var hips=Stage.Attach.joint(actor.rig,"hips").origin
+	var face=Basis(Vector3.UP,Stage.Attach.joint(actor.rig,"root").basis.get_euler().y)
 	var start=b.get("loop_start",b.frames*.12)
 	var stop_at=b.get("loop_end",b.frames*.88)
 	var lift=(smoothstep(0.,start,t) if start>0 else 1.)*(1.-smoothstep(stop_at,b.frames-1.,t) if stop_at<b.frames-1 else 1.)
@@ -346,7 +360,7 @@ func desk_pose(actor,b,t):
 			moving_part.position=Vector3(-.083-.095*deal,.13*deal,-.01+.12*deal)
 			right=moving_part.position+Vector3(-.014,-.025,0)
 		"telephone":
-			pos=(Stage.Attach.joint(actor.rig,"head").origin-hips)/size+Vector3(-.119,.045,.065)
+			pos=face.inverse()*(Stage.Attach.joint(actor.rig,"head").origin-hips)/size+Vector3(-.119,.045,.065)
 			tilt.x=-.44
 			right=Vector3(-.026,0,0)
 			var previous=Vector3(0,-.105,0)
@@ -366,7 +380,8 @@ func desk_pose(actor,b,t):
 			moving_part.position=Vector3(.05*wave,.07,.044*sin(TAU*3*u))
 			left=Vector3(.093,.01,0)
 			right=moving_part.position
-	var local=Transform3D(Basis.from_euler(tilt),hips+Vector3(0,.107,.22).lerp(pos,lift)*size)
+	# Follow a sitter who has turned away from the approach, as in bed.
+	var local=Transform3D(face*Basis.from_euler(tilt),hips+face*Vector3(0,.107,.22).lerp(pos,lift)*size)
 	desk_item.global_transform=actor.rig.global_transform*local.scaled_local(Vector3.ONE*size*maxf(.001,minf(1.,lift*4.)))
 	desk_item.visible=lift>.01
 	for side in ["R"] if id=="telephone" else ["L","R"]:

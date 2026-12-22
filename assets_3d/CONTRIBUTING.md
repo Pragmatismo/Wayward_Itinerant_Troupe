@@ -164,3 +164,7 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --environmen
 ### Weather
 
 The rain, storm clouds, lightning, sky shading and water rings are original procedural effects for reuse, modification and distribution in Wayward and forks. The ceiling and environment checks above cover weather controls and travel. Run the map editor's `tests/landscape.gd` for rain on pools and natural water.
+
+### Hotel beds
+
+Run `python3 assets_3d/source/generators/hotel_beds.py` with Pillow for the single, double and king beds. The duvet surface is `character_editor/bedding.gd`. After changing it run `python3 assets_3d/tools/build.py --sync` to refresh the map editor's copy. The beds, bedding shader and motions are original work for reuse, modification and distribution in Wayward and forks. These use Godot 4.8. Versions before `Basis.scaled_local` was added, including 4.4, cannot load the projects.

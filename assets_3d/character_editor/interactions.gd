@@ -312,6 +312,13 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 		var chance=b.get("replay_chance",0)
 		if not b.has("loop_start") or not numbers(span,2) or span[0]<=0 or span[1]<span[0] or not Motion.number(chance) or chance<0 or chance>1:
 			return "Expected loop markers, a positive duration range and replay chance from zero to one."
+	if b.has("bedding"):
+		if not b.bedding is Array or b.bedding.is_empty() or b.bedding[0] is Array==false or b.bedding[0][0]!=0:return "A bedding track starts at frame zero."
+		var before=-1
+		for row in b.bedding:
+			if not numbers(row,5) or int(row[0])!=row[0] or row[0]<=before or row[0]>=b.frames or row[1]<0 or row[2]<0 or row[3]<0 or row[3]>1:return "Invalid bedding key."
+			before=row[0]
+		if on and not kit.variants[v].values().all(func(parts):return parts.any(func(p):return p[0]=="quilt")):return "Bedding needs a kit with a quilt."
 	if b.has("spray"):
 		if not numbers(b.spray,5) or b.spray[0]<0 or b.spray[1]<b.spray[0] or b.spray[1]>=b.frames:
 			return "Invalid shower spray interval or position."

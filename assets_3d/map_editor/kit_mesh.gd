@@ -2,7 +2,11 @@ extends RefCounted
 
 static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	var batches:={}
+	var sheets:=[]
 	for part in parts:
+		if part[0]=="quilt":
+			sheets.append(part)
+			continue
 		var colour:String=part[1]
 		var roughness:float=part[9] if part.size()>9 else .72
 		var printed:bool=part[0] in ["print","floor_print","lettering","neon","net","fabric","jersey","printed_ball"]
@@ -74,6 +78,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 					dims=Vector3(dims.x,dims.z,1)
 					pitch=-PI/2
 			"quarter":shape=quarter()
+			"pillow":shape=preload("res://bedding.gd").pillow()
 			"padded":
 				shape=cushion(dims)
 				dims=Vector3.ONE
@@ -108,6 +113,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		batches[batch_key].append_from(shape,0,Transform3D(basis,Vector3(part[2],part[3],part[4])))
 	var mesh:=ArrayMesh.new()
 	for builder in batches.values():builder.commit(mesh)
+	for part in sheets:preload("res://bedding.gd").add(mesh,part)
 	return mesh
 
 # Six rounded faces. Stretch the flat centre while retaining a uniform edge radius.
