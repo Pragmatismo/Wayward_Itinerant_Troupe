@@ -169,17 +169,63 @@ def rumpled(x,y,z):
     box(x+.105,y+.032,z+.076,.018,.012,.12,aqua,'padded',18)
 
 
+TOWELS={'Bath':(.70,1.35),'Beach':(.86,1.80),'Beach sunburst':(.86,1.80),'Beach palms':(.86,1.80)}
+def towel_print(v):
+    """Woven or printed face, 1 cm per three pixels. Long axis runs down the image."""
+    import base64,io
+    from PIL import Image,ImageDraw
+    w,h=128,288;S=4
+    hexes=lambda c:tuple(int(c[i:i+2],16) for i in (0,2,4))
+    im=Image.new('RGB',(w*S,h*S),hexes(cream));d=ImageDraw.Draw(im)
+    def band(y0,y1,c):d.rectangle([0,y0*S,w*S,y1*S],fill=hexes(c))
+    if v=='Bath':
+        for y in (26,h-40):band(y,y+14,aqua);band(y+5,y+7,cream)
+        for y in (20,h-22):band(y,y+2,aqua)
+    elif v=='Beach':
+        for i in range(9):band(16+i*30,16+i*30+15,coral if i%2 else aqua)
+    elif v=='Beach sunburst':
+        band(0,h,'1f8f92');cx,cy=w*S/2,h*S*.40
+        for i in range(24):
+            a=i*math.tau/24
+            p=[(cx,cy)]+[(cx+900*math.cos(a+k),cy+900*math.sin(a+k)) for k in (-.065,.065)]
+            d.polygon(p,fill=hexes('f3b95b' if i%2 else 'f3ecda'))
+        for r,c in ((44,'f3ecda'),(38,'f3b95b'),(27,coral)):d.ellipse([cx-r*S,cy-r*S,cx+r*S,cy+r*S],fill=hexes(c))
+        for y in (0,h-14):band(y,y+14,'e85c44');band(y+(16 if y==0 else -5),y+(19 if y==0 else -2),cream)
+    else:
+        for i,c in enumerate(('f7cf7a','f5b066','ee8c5d','e46f5c','b95570')):band(i*36,i*36+37,c)
+        d.ellipse([34*S,84*S,94*S,144*S],fill=hexes('fbe6a6'))
+        band(150,h,'257f8b')
+        for i in range(8):band(158+i*17,161+i*17,'48a3a6')
+        for bx,top,lean in ((30,104,10),(98,128,-12)):
+            trunk=[((bx+lean*(t/12)**2),240-(240-top)*t/12) for t in range(13)]
+            d.line([(x*S,y*S) for x,y in trunk],fill=hexes('27424a'),width=5*S,joint='curve')
+            x0,y0=trunk[-1]
+            for k in range(7):
+                a=math.radians(-200+k*36);pts=[]
+                for t in range(9):
+                    r=t/8*33;pts.append(((x0+r*math.cos(a))*S,(y0+r*math.sin(a)*.7+(t/8)**2*17)*S))
+                back=[(x,y+5*S*math.sin(math.pi*n/8)) for n,(x,y) in enumerate(pts)]
+                d.polygon(pts+back[::-1],fill=hexes('27424a'))
+        d.ellipse([-20*S,232*S,w*S+20*S,(h+50)*S],fill=hexes('f3dba6'))
+    im=im.resize((w,h),Image.Resampling.LANCZOS)
+    out=io.BytesIO();im.save(out,'PNG');return base64.b64encode(out.getvalue()).decode()
+
 def towel(v,s):
     if v=='Rolled':roll(0,.077,0)
     if v=='Folded':folded(0,0,0)
     if v=='Crumpled':rumpled(0,0,0)
-    if v=='Beach':
+    if v=='Beach' and s=='Default':
         pad(0,0,0,.83,.01,1.84,cream)
         for i in range(9):
             box(0,.01,(i-4)*.20,.821,.001,.098,coral if i%2 else aqua)
         for sign in sides:
             for i in range(27):
                 box((i-13)*.03,.002,.935*sign,.011,.005,.042,cream)
+    elif v in TOWELS:
+        w,l=TOWELS[v];neat=s=='Folded'
+        colour={'Bath':cream,'Beach':aqua,'Beach sunburst':'f3b95b','Beach palms':'ee8c5d'}[v]
+        box(0,0,0,w/2 if neat else w,.062 if neat else .012,l/4 if neat else l,colour,'cloth')
+        parts[-1]+=[.96,0,0,dict(size=[w,l],fold=2 if neat else 0,crease=1 if neat else 0,rumple=0 if neat else .12)]
 
 
 def hamper(v,s):
@@ -228,8 +274,12 @@ def trolley(v,s):
 asset('laundry_hamper','Laundry hamper','props/containers',gym+'laundry clothes towels wicker basket dirty bathroom',
       hamper,states=('Empty','Full'))
 asset('towel_trolley','Towel trolley','furniture/storage',gym+'towels cart spa pool laundry',trolley)
+towel_states=lambda v:('Default','Folded') if v in TOWELS else ('Default',)
 asset('towel','Towel','props/linen',gym+'outdoor spa pool beach towels laundry bathroom',towel,
-      variants=('Rolled','Folded','Crumpled','Beach'))
+      variants=('Rolled','Folded','Crumpled','Beach','Bath','Beach sunburst','Beach palms'),states=towel_states,
+      texture={v+'|'+s:towel_print(v) for v in TOWELS for s in ('Default','Folded')},
+      uses={v:[['dry_off_beach','Dry off'],['fold_beach_towel','Fold towel']]+([['towel','Lay out and recline']] if v=='Beach' else []) if v.startswith('Beach')
+            else [['dry_off_bath','Dry off'],['fold_bath_towel','Fold towel']] for v in ('Rolled','Folded','Crumpled','Beach','Bath','Beach sunburst','Beach palms')})
 
 
 def stereo(v,s):

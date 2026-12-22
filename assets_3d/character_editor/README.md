@@ -161,9 +161,28 @@ The optional `props` array extends existing clips. Omit it for ordinary joint an
 - Grips are prop-local `[x, y, z, rx, ry, rz]` in metres and degrees. An identity grip places the thumb along the object's +Y. Props retain their physical size across bodies.
 - Each key is `[frame, socket, x, y, z, rx, ry, rz, reach_R, reach_L]`. The offset follows the socket, with grip alignment applied first for hand sockets. A hand carrying the item ignores its own reach value. Position, angle and reach interpolate between keys on the same socket. Different sockets switch at the new frame.
 - Socket names are `hand_R`, `hand_L`, `stage`, `mouth`, `chest`, `back`, `hip_R`, `hip_L`, `head` and `root`. [attachments.gd](attachments.gd) defines the offsets from the reference skeleton. Socket offsets scale with the body. Stage coordinates stay in metres.
+- An optional `cloth` array poses a piece whose kit variant contains a `cloth` part, such as the bath and beach towels. Keep one identity `stage` row in `keys`. See [cloth tracks](#cloth-tracks).
 - The Beach variant of `towel` accepts `"drape": true`. Use stage coordinates with zero pitch and roll. Raise its Y to lift the hem at local Z −0.92 m. Return Y to zero to lay it flat.
 - The 24-joint adult rig preserves the original 20 joints and adds `fingers_L`, `tips_L`, `fingers_R`, `tips_R`. Each pair curls four fingers together. Positive Z closes the right hand, negative Z the left. Gripping automatically blends these joints toward a curled pose. The thumb stays fixed.
 
+
+## Cloth tracks
+
+Each row is `[frame, mode, x, y, z, rx, ry, rz, open, fold, crease, rumple]`. The cloth follows the hands and body in the current pose, and neighbouring rows blend point by point. It is posed geometry without physics, so scrubbing and looping stay exact.
+
+| Mode | Shape and use of the offsets |
+|---|---|
+| hands | Hangs between both palms. rx tilts it away from the body, 90 is level. The offset moves the held edge |
+| hand_R, hand_L | Bunched over one hand for rubbing |
+| arm_L | Draped over the left forearm |
+| back | Passes behind the body from palm to palm. y is the height from hips 0 to chest 1 |
+| head, neck | Over the head or round the neck |
+| wrap | Wound round the body and closed at the front. y as for back |
+| stage | Flat on a surface. x, y, z is the middle of its first edge and the angles turn it |
+
+`open` is the share of the full width, `fold` goes to 1 for halved and 2 for quartered lengthways, `crease` to 1 folds the width and `rumple` adds creases. See the [bath towel](../animations/default/prop/dry_off_bath.caj), [beach towel folding](../animations/default/prop/fold_beach_towel.caj) and [ironing board](../animations/default/object/ironing_board.caj).
+
+A prop kit can offer several clips for each variant with `uses`, for example `{"Bath":[["dry_off_bath","Dry off"]]}`. Sunward lists them as buttons in the bag. The held design replaces the one in the clip.
 
 ## Make a motion
 

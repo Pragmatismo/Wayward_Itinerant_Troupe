@@ -151,14 +151,28 @@ func take(id):
 			return true
 	return false
 
-func use():
+# A kit may list several clips for each variant as uses: [[clip, label], ...].
+func uses():
+	return Props.assets.get(held.get("asset",""),{}).get("uses",{}).get(held.get("variant",""),[])
+
+func use(id:=""):
 	if order or job or action or swim.immersed(self) or game.world.terrain.zone(here)>0 or not held:return
-	var clip=game.clip(styles,"prop",held.asset)
+	# The shortcut keeps an item's own clip, or starts the first listed use.
+	var listed=uses()
+	if not id and listed:id=held.asset if listed.any(func(u):return u[0]==held.asset) else listed[0][0]
+	var clip=game.clip(styles,"prop",id if id else held.asset)
 	if not clip:
 		game.note("No action for this prop yet")
 		return
+	if id:
+		# Keep the design in hand. Rolled and folded hotel towels open as a bath towel.
+		clip=clip.duplicate(true)
+		var kit=Props.assets[held.asset]
+		for p in clip.get("props",[]):
+			if p.asset!=held.asset:continue
+			if not p.has("cloth") or load("res://cloth.gd").part_of(kit,held.variant):p.variant=held.variant
 	for p in clip.get("props",[]):
-		if p.asset==held.asset and p.variant!=held.variant:
+		if not id and p.asset==held.asset and p.variant!=held.variant:
 			game.note("Needs "+p.variant+" "+p.asset.capitalize())
 			return
 		if not stock().has(p.asset):
