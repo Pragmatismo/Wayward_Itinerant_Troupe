@@ -16,6 +16,11 @@ static func validate(clip: Dictionary) -> String:
 	for p in props:
 		if not p is Dictionary or not Library.assets.has(p.get("asset")):
 			return "Unknown prop asset."
+		if p.has("cloth"):
+			var part=Library.assets[p.asset].variants.get(p.get("variant"),{})
+			if not part.values().any(func(parts):return parts.any(func(q):return q[0]=="cloth")):return "This variant has no cloth: "+p.asset
+			var fault=preload("res://cloth.gd").check(p.cloth,clip.frames)
+			if fault:return fault
 		if not p.get("fixture_height",false) is bool:return "Invalid fixture height flag."
 		if not p.get("drape",false) is bool or (p.get("drape",false) and (p.asset!="towel" or p.get("variant")!="Beach")):
 			return "Draping is supported only on the beach towel."

@@ -13,6 +13,7 @@ def thumbnail(recipe):
     """Orthographic icon of the default state, using the same authored primitives."""
     faces=[]
     for shape,c,x,y,z,w,h,d,yaw,*options in recipe:
+        shape={'cloth':'padded','pillow':'padded','broadcast':'box'}.get(shape,shape)
         a=math.radians(yaw)
         tilt=math.radians(options[1]) if len(options)>1 else 0
         pitch=math.radians(options[2]) if len(options)>2 else 0
@@ -78,13 +79,13 @@ def thumbnail(recipe):
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()
 
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None):
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
     data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
     for variant in variants:
         data['variants'][variant]={}
-        for state in states:
+        for state in (states(variant) if callable(states) else states):
             parts.clear()
             make(variant,state)
             data['variants'][variant][state]=parts.copy()
@@ -93,6 +94,7 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
     elif icon is not None:data['icons']['Default']=icon
     if texture is not None:
         data['texture']=texture
+    if uses: data['uses']=uses
     if walk_boxes: data["walk_boxes"]=walk_boxes
     if moving_parts:
         data['moving_parts']=moving_parts

@@ -4,7 +4,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	var batches:={}
 	var sheets:=[]
 	for part in parts:
-		if part[0]=="quilt":
+		if part[0] in ["quilt","cloth","broadcast"]:
 			sheets.append(part)
 			continue
 		var colour:String=part[1]
@@ -113,7 +113,11 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		batches[batch_key].append_from(shape,0,Transform3D(basis,Vector3(part[2],part[3],part[4])))
 	var mesh:=ArrayMesh.new()
 	for builder in batches.values():builder.commit(mesh)
-	for part in sheets:preload("res://bedding.gd").add(mesh,part)
+	for part in sheets:
+		match part[0]:
+			"quilt":preload("res://bedding.gd").add(mesh,part)
+			"cloth":preload("res://cloth.gd").add(mesh,part,texture)
+			"broadcast":preload("res://broadcast.gd").add(mesh,part,texture)
 	return mesh
 
 # Six rounded faces. Stretch the flat centre while retaining a uniform edge radius.

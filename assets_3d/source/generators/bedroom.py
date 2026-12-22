@@ -33,14 +33,43 @@ asset('wardrobe','Wardrobe','furniture/storage','indoor bedroom staff-quarters c
       moving_parts={'left_door':dict(pivot=[-0.545,0,0.275],indices=[31,32]),
                     'right_door':dict(pivot=[0.545,0,0.275],indices=[33,34])})
 def night(v,s):
-    c={'Wood':oak,'Black laminate':dark,'Glass and metal':'9cbfc1'}[v]
-    legs(.39,.32,.49,metal if v=='Glass and metal' else c)
-    part(0,.49,0,.46,.025,.40,c)
-    part(0,.10,0,.42,.023,.35,c)
-    if v!='Glass and metal':
-        part(0,.32,0,.43,.16,.36,c)
-        part(0,.38,.19,.11,.018,.022,metal)
-asset('bedside','Bedside cabinet','furniture/storage','indoor bedroom nightstand',night,('Wood','Black laminate','Glass and metal'))
+    """One drawer over an open shelf. The top stays at 515 mm, level with the beds."""
+    honey='c99257';walnut='7c573e';cream='f1eadb';deep='334d57'
+    body,face,knob,top={'Wood':(oak,honey,metal,oak),'Black laminate':(dark,'4a4f54',metal,dark),
+        'Glass and metal':(metal,'9cbfc1',metal,'9cbfc1'),'Honey oak':(oak,honey,oak,honey),
+        'Walnut':(walnut,oak,gold,walnut),'Upholstered':(deep,teal,gold,cream)}[v]
+    out=.215 if s=='Open' else 0
+    # The drawer and its contents come first and move together.
+    part(0,.345,.176+out,.392,.128,.022,face,'padded' if v=='Upholstered' else 'box')
+    if v in ('Walnut','Upholstered','Honey oak'):part(0,.396,.195+out,.030,.030,.024,knob,'ball')
+    else:part(0,.402,.194+out,.12,.014,.018,knob)
+    part(0,.352,0+out,.372,.010,.330,paper)
+    for x in (-.183,.183):part(x,.352,out,.010,.085,.330,paper)
+    part(0,.352,-.162+out,.372,.085,.010,paper)
+    part(-.07,.362,.03+out,.15,.022,.21,red);part(.10,.362,.05+out,.10,.014,.15,teal)
+    # Case, shelf and legs.
+    glass=v=='Glass and metal'
+    if glass:
+        legs(.41,.34,.49,metal)
+        for z in (-.17,.17):part(0,.478,z,.41,.014,.014,metal)
+        for x in (-.205,.205):part(x,.340,0,.012,.012,.34,metal)
+    else:
+        for x in (-.208,.208):part(x,.10,-.004,.022,.392,.352,body)
+        part(0,.10,-.172,.40,.392,.014,body)
+        part(0,.476,0,.40,.014,.34,body)
+        part(0,.328,0,.40,.014,.34,body)
+        for x,z in product((-.185,.185),(-.145,.145)):
+            part(x,0,z,.038,.10,.038,knob if v=='Upholstered' else body,'round')
+    part(0,.10,0,.42,.020,.345,'9cbfc1' if glass else body)
+    if v=='Upholstered':
+        part(0,.488,0,.448,.027,.388,cream,'padded');parts[-1]+=[.3,0,0,'marble']
+        part(0,.482,0,.440,.008,.380,gold)
+    else:
+        part(0,.490,0,.46,.025,.40,top)
+        if not glass:part(0,.483,0,.445,.008,.385,body)
+asset('bedside','Bedside cabinet','furniture/storage','indoor bedroom nightstand hotel drawer bedside unit',night,
+      ('Wood','Black laminate','Glass and metal','Honey oak','Walnut','Upholstered'),('Default','Open'),
+      moving_parts={'drawer':dict(pivot=[0,.40,0],indices=list(range(8)))})
 def pile(v,s):
     cut=v.startswith('Mens');style=v.split()[-1]
     for i in range(4):

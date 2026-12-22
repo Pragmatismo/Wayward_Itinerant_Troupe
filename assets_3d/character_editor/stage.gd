@@ -302,6 +302,12 @@ func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 			items.append(instance)
 			origin.add_child(instance)
 		var item := items[i]
+		if p.has("cloth"):
+			item.set_meta("recipe","")
+			item.material_override=null
+			preload("res://cloth.gd").pose(item,rig,spec.scale,body_shift,p,frame,Library.picture.bind(Library.assets[p.asset],p.variant,p.state))
+			continue
+		if item.has_meta("cloth_key"):item.remove_meta("cloth_key")
 		var drape: bool = DisplayServer.get_name()!="headless" and p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
 		if item.get_meta("recipe","")!=asset_key+str(drape):
 			item.mesh = null

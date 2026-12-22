@@ -474,6 +474,8 @@ func inventory():
 	var bar=row()
 	if p.held.asset=="plated_meal":
 		button("Eat",eat_meal,bar)
+	elif p.uses():
+		for u in p.uses():button(u[1],use_prop.bind(u[0]),bar)
 	else:button("Use",use_prop,bar)
 	button("Stow",equip.bind({}),bar)
 	button("Drop",g.drop,bar)
@@ -487,9 +489,9 @@ func give(p):
 		p.receive(h.asset,h.variant,h.state)
 	dirty=true
 
-func use_prop():
+func use_prop(id:=""):
 	close()
-	g.player.use()
+	g.player.use(id)
 
 func equip(item):
 	g.player.equip(item)

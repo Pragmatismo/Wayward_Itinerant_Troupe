@@ -30,12 +30,28 @@ static func mesh(prop: Dictionary) -> ArrayMesh:
 	var data: Dictionary = assets[prop.asset]
 	return build(data,prop.variant,prop.state,data.variants[prop.variant][prop.state])
 
+static var pictures := {}
+static func picture(data: Dictionary, variant:String, state:String) -> Texture2D:
+	var key:String=data.id+"|"+variant+"|"+state
+	if pictures.has(key):return pictures[key]
+	var tex = data.get("texture")
+	if tex is Dictionary:tex=tex.get(variant+"|"+state)
+	var result:Texture2D
+	if tex:
+		var img := Image.new()
+		var bytes := Marshalls.base64_to_raw(tex)
+		if (img.load_png_from_buffer(bytes) if bytes[0]==137 else img.load_jpg_from_buffer(bytes))==OK:
+			img.generate_mipmaps()
+			result=ImageTexture.create_from_image(img)
+	pictures[key]=result
+	return result
+
 static func build(data: Dictionary, variant:String, state:String, parts:Array) -> ArrayMesh:
 	var tex = data.get("texture")
 	if tex is Dictionary:
 		tex = tex.get(variant+"|"+state)
 	var texture: Texture2D
-	if tex and parts.any(func(p):return p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net"]):
+	if tex and parts.any(func(p):return p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net","cloth","broadcast"]):
 		var img := Image.new()
 		var bytes := Marshalls.base64_to_raw(tex)
 		var err := img.load_png_from_buffer(bytes) if bytes[0] == 137 else img.load_jpg_from_buffer(bytes)
@@ -46,7 +62,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 	var batches := {}
 	var sheets := []
 	for p in parts:
-		if p[0]=="quilt":
+		if p[0] in ["quilt","cloth","broadcast"]:
 			sheets.append(p)
 			continue
 		var dims := Vector3(p[5],p[6],p[7])
@@ -114,7 +130,11 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 		batches[key].append_from(shape,0,Transform3D(basis.scaled_local(dims),Vector3(p[2],p[3],p[4])))
 	for b in batches.values():
 		b.commit(result)
-	for p in sheets:preload("res://bedding.gd").add(result,p)
+	for p in sheets:
+		match p[0]:
+			"quilt":preload("res://bedding.gd").add(result,p)
+			"cloth":preload("res://cloth.gd").add(result,p,texture)
+			"broadcast":preload("res://broadcast.gd").add(result,p,texture)
 	return result
 
 # Recipe primitives match the existing Wayward kit mesh convention.

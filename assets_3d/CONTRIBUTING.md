@@ -168,3 +168,7 @@ The rain, storm clouds, lightning, sky shading and water rings are original proc
 ### Hotel beds
 
 Run `python3 assets_3d/source/generators/hotel_beds.py` with Pillow for the single, double and king beds. The duvet surface is `character_editor/bedding.gd`. After changing it run `python3 assets_3d/tools/build.py --sync` to refresh the map editor's copy. The beds, bedding shader and motions are original work for reuse, modification and distribution in Wayward and forks. These use Godot 4.8. Versions before `Basis.scaled_local` was added, including 4.4, cannot load the projects.
+
+### Hotel room electricals, ironing and towels
+
+Run `python3 assets_3d/source/generators/hotel_room.py` with Pillow and DejaVu Sans for the reading lamps, wall television, remote, ironing board and pillowcase. The bedside units are in `bedroom.py` and the towels in `leisure.py`. Fabric and screens are drawn by `character_editor/cloth.gd` and `broadcast.gd`. Run the build command with `--sync` after changing them or the wall catalogue. The models, motions, programme artwork and towel prints are original work for reuse, modification and distribution in Wayward and forks. The programmes, places and scores are invented.
