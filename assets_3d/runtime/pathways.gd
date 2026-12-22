@@ -143,7 +143,7 @@ func tick(b,p):
 						var started=g.interact(p,o,"",true)
 						p.styles=previous
 						if not started:continue
-						if arg.strip_edges():
+						if p.job and arg.strip_edges():
 							p.job.scripted=true
 							p.job.sequence=Array(arg.replace(" ","").split(",",false))
 							if p.job.sequence:f.goal=p.job.sequence.back()

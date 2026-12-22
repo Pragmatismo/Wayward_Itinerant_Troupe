@@ -1,0 +1,24 @@
+{
+  "id": "spa_knead",
+  "name": "Shoulder kneading",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Shoulder kneading",
+      "arg": "mount,knead,rise",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50,
+      "models": "massage_couch"
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

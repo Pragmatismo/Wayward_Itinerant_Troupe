@@ -7,10 +7,12 @@ var tickets={}
 var override_modes={}
 var next_dispatch=0.
 var revision=0
+var appointments=preload("res://runtime/appointments.gd").new()
 const LABELS={"self":"Self-service","staffed":"Staffed","optional":"Optional staff"}
 
 func setup(game):
 	g=game
+	appointments.g=game
 	rules=g.behaviour.data.get("counters",{})
 	for model in rules:rules[model].model=model
 
@@ -255,6 +257,7 @@ func cancel(t,timeout=false):
 		t.buyer.mind.erase("return_table")
 	if is_same(incoming.get(t.buyer),t):
 		var actor=t.buyer
+		if t.has("request_id"):progress(t.request_id,"Cancelled",null,true)
 		incoming.erase(actor)
 		actor.order={}
 		if not actor.job and not actor.swim.phase:actor.halt()
@@ -541,6 +544,9 @@ func tick_incoming(dt):
 		var p=t.buyer
 		t.left-=dt
 		t.retry-=dt
+		if t.has("appointment"):
+			appointments.tick(t,dt)
+			continue
 		if t.left<=0 or p.floor_id!=g.map_id or p.orders!="Explore" or p==g.player or p.job or p.action or p.swim.phase:
 			cancel(t)
 		elif not p.moving() and t.retry<=0:arrive(t)

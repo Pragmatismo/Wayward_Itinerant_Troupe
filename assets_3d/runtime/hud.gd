@@ -218,6 +218,10 @@ func refresh():
 			title.text=s.obj.f.name
 			label(s.slot.capitalize()+"   /   "+(s.key.capitalize() if s.key else "Approaching"),CREAM)
 			for role in s.actors:label(role.capitalize()+"    ·    "+s.actors[role].identity.name)
+			if s.appointment:
+				label(s.appointment.title)
+				button("End appointment",s.cancel)
+				return
 			if s.ticket or s.purchase:
 				label("Serving "+s.ticket.buyer.identity.name if s.ticket else "Collecting your order")
 				button("Cancel",s.cancel)

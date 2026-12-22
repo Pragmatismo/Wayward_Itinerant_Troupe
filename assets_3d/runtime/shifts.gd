@@ -106,6 +106,25 @@ func styles(p):
 	var s=p.mind.shift
 	return Jobs.styles_for(s.job,s.task)
 
+func reset_node(g,job,id):
+	var cfg=job.tasks[id]
+	if cfg.lane!="Routine" or not cfg.enabled or cfg.weight<=0:return {}
+	var chain=g.behaviour.paths.library.get(id)
+	if not chain:return {}
+	var node=chain.nodes[chain.start]
+	if node.op!="Use" or node.get("condition")!="dirty" or node.get("clear_flag")!="dirty":return {}
+	return node
+
+func matches_reset(node,o):
+	return o.f.model in node.get("models","").split(",") and node.get("weights",{}).get(o.f.model,100)>0
+
+func reset_task(g,p,o):
+	var job=p.mind.shift.job
+	for id in job.tasks:
+		var node=reset_node(g,job,id)
+		if node and matches_reset(node,o):return id
+	return ""
+
 func work(g,p):
 	var s=p.mind.shift
 	var b=g.behaviour
@@ -114,6 +133,15 @@ func work(g,p):
 			p.mind.why="Ready for "+t.buyer.identity.name
 			p.cooldown=.7
 			return
+	# Finish a turnover before spending time on optional preparation.
+	for id in s.job.tasks:
+		var node=reset_node(g,s.job,id)
+		if not node:continue
+		if g.active_objects.any(func(o):return o.get("work_flags",{}).get("dirty",false) and matches_reset(node,o) and strength(g,p,o)>0 and not g.orders.busy(o)):
+			if b.paths.run(b,p,id):
+				s.task=id
+				s.next=b.elapsed+randf_range(s.job.interval[0],s.job.interval[1])
+				return
 	# Collect dirty service ware between orders, even during a routine cooldown.
 	if g.mess.items or p.mind.get("tray_count",0):
 		for id in s.job.tasks:

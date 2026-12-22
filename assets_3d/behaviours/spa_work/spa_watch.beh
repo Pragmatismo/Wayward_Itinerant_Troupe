@@ -1,0 +1,23 @@
+{
+  "id": "spa_watch",
+  "name": "Watch the spa",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Watch the spa",
+      "arg": "watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}

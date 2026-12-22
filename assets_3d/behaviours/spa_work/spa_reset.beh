@@ -1,0 +1,27 @@
+{
+  "id": "spa_reset",
+  "name": "Clean couch and change towels",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Clean couch and change towels",
+      "arg": "wipe,linen,smooth",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50,
+      "condition": "dirty",
+      "clear_flag": "dirty",
+      "models": "massage_couch"
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  },
+  "style": "spa_service"
+}

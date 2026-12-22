@@ -1,0 +1,24 @@
+{
+  "id": "spa_spirals",
+  "name": "Shoulder circles",
+  "need": "spa_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Shoulder circles",
+      "arg": "mount,spirals,rise",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 50,
+      "models": "massage_couch"
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  }
+}
