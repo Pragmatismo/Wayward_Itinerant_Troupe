@@ -146,6 +146,21 @@ A wall-mounted kit with an object CAJ uses the existing fitting transform and co
 
 An optional `spray` on a node or action holds `[first_frame, last_frame, x, y, z]` in fixture coordinates. The animated drops follow the shared frame clock in Studio and Sunward. For example, the double shower uses the head on the open side of the screen. Leave the field off to stop the spray.
 
+## Bedding
+
+A kit with a `quilt` part can have its duvet moved by an optional `bedding` track on a node or action. Each row is `[frame, turn, corner, mess, lift]`. The first row is at frame zero and values ease between rows. See [hotel_bed.caj](../animations/default/object/hotel_bed.caj).
+
+| Value | Meaning |
+|---|---|
+| turn | Metres of cloth folded back from the top edge, across the full width |
+| corner | Extra metres folded back on the approach side (−X) |
+| mess | 0 for smooth, 1 for a slept-in bed |
+| lift | Metres of air under the duvet when it is shaken out or settles |
+
+The cloth also rests on the hips, legs and, when lying down, the torso of the first participant. Arms never push it, so keep hands above it or near the pillow. Someone standing beside the bed or sitting on its edge does not lift it. Without a track the duvet returns to the shape stored in the kit state.
+
+End a getting-in action with the untidy state as its `result`, then use `model_state` with the made shape on every position and action in bed. The way out needs no result, which keeps cancellation safe. Match the bedding and pillow values at the end of each transition to the state or position that follows. All three hotel beds share a 520 mm mattress top and keep the sleeper 460 mm from the approach edge, so a variant only overrides its slot.
+
 Both sizes of pool table use two participants and the Clear surface during play. The numbered tracks move the cues and three loose balls through a scripted pair of corner shots. Each new frame resets the balls and releasing the table restores its map state.
 
 The new motions and kit designs are original Wayward contributions for modification, reuse and redistribution in the project and forks. The editable sources for the matching kits are `bar.py`, `billiards.py`, `kitchen.py` and `guest_room.py` under `assets_3d/source/generators`.

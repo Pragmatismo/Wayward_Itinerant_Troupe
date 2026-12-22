@@ -44,7 +44,11 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 			texture = ImageTexture.create_from_image(img)
 	var result := ArrayMesh.new()
 	var batches := {}
+	var sheets := []
 	for p in parts:
+		if p[0]=="quilt":
+			sheets.append(p)
+			continue
 		var dims := Vector3(p[5],p[6],p[7])
 		var shape: Mesh
 		var pitch := deg_to_rad(p[11]) if p.size()>11 else 0.0
@@ -54,6 +58,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 				shape = cushion(dims)
 				dims = Vector3.ONE
 			"leaf": shape = leaf_blade()
+			"pillow": shape = preload("res://bedding.gd").pillow()
 			"round","cone":
 				var cylinder := CylinderMesh.new()
 				cylinder.height = 1
@@ -109,6 +114,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 		batches[key].append_from(shape,0,Transform3D(basis.scaled_local(dims),Vector3(p[2],p[3],p[4])))
 	for b in batches.values():
 		b.commit(result)
+	for p in sheets:preload("res://bedding.gd").add(result,p)
 	return result
 
 # Recipe primitives match the existing Wayward kit mesh convention.

@@ -248,6 +248,11 @@ func refresh():
 		if ui.time>=ui.clip.frames-1 and not returning and current.has("result"):
 			pose_beat={}
 			visual=current.get("result",visual)
+			# A person still in bed keeps the covers of the position they reach.
+			var next=Graph.beat(doc,"nodes",current.to,scene.variant)
+			if next.has("bedding"):
+				pose_beat=next
+				visual=next.get("model_state",visual)
 		else:
 			visual=current.get("model_state",visual)
 	scene.sample(pose_beat,ui.time,visual)

@@ -37,6 +37,7 @@ var fun={}
 var compatible={}
 var preferred={}
 var undress={}
+var sleepwear={}
 var painted={}
 var nearby={}
 var census_until=-1.
@@ -139,6 +140,11 @@ func swimwear(p):
 	var suit=g.outfits.personal(p.identity.appearance,true) if p.identity.get("personal",false) else {}
 	return suit
 
+# Anyone without permitted nightwear sleeps in their current clothes.
+func nightwear(p):
+	var body=p.identity.get("appearance",{})
+	return g.outfits.filtered(body,"sleeping") if body.has("wardrobe") else {}
+
 func change_for_pool(p):
 	if p.before_swim or not p.outfit:return
 	var suit=swimwear(p)
@@ -168,6 +174,7 @@ func setup(game):
 	for id in data.get("swim_friendly",[]):compatible[id]=true
 	for id in data.get("swim_preferred",[]):preferred[id]=true
 	for id in data.get("undress",[]):undress[id]=true
+	for id in data.get("sleepwear",[]):sleepwear[id]=true
 
 func profile(employee):
 	return {"role":"Employee" if employee else "Guest","groups":["staff"] if employee else [],"leisure":"holiday"}

@@ -60,6 +60,9 @@
     "sun_lounger",
     "activity_sunbathe"
   ],
+  "sleepwear": [
+    "hotel_bed"
+  ],
   "undress": [
     "massage_couch",
     "shower_head",
