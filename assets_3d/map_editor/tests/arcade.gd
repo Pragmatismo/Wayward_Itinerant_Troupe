@@ -5,7 +5,7 @@ func run():
 	var app=load("res://planner.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	var ids=["air_hockey","ruby_rush","citrus_club","lucky_tide","coin_pusher"]
+	var ids=["air_hockey","ruby_rush","citrus_club","lucky_tide","coin_pusher","arcade_redline"]
 	app.set_tool("Object library")
 	var b=app.board
 	for id in ids:
@@ -16,7 +16,7 @@ func run():
 		var animated=false
 		for i in mesh.get_surface_count():
 			if mesh.surface_get_material(i) is ShaderMaterial:animated=true
-		if f.model!=id or animated!=(id!="air_hockey") or absf(mesh.get_aabb().position.y)>.002:
+		if f.model!=id or animated!=(id not in ["air_hockey","arcade_redline"]) or absf(mesh.get_aabb().position.y)>.002:
 			push_error(id+" mesh or material")
 			quit(1)
 			return

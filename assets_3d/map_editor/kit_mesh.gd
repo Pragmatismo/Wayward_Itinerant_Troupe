@@ -10,6 +10,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var marble:bool=part.size()>12 and part[12]=="marble"
 		if marble:batch_key+="marble"
 		var effect:String=part[12] if part.size()>12 and part[12] in ["chase","slide"] else ""
+		var atlas:bool=printed and part.size()>13 and part[12]=="atlas"
+		if atlas:batch_key+=str(part.slice(13))
 		batch_key+=effect
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
@@ -43,6 +45,16 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			elif colour in ["a3aba8","cba667"]:
 				mat.metallic=.62
 				mat.roughness=.36
+			if atlas and texture:
+				var rect=part[13]
+				# Inset into each cell to keep linear filtering off adjacent frames.
+				var pad=Vector3(1./texture.get_width(),1./texture.get_height(),0)
+				mat.uv1_offset=Vector3(rect[0],rect[1],0)+pad
+				mat.uv1_scale=Vector3(rect[2],rect[3],1)-2.*pad
+				mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+				mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
+				if part.size()>14 and part[14]=="screen":
+					mat.set_meta("cell",Vector3(rect[2],rect[3],0))
 			if marble:
 				var stone:=ShaderMaterial.new()
 				stone.shader=preload("res://marble.gdshader")

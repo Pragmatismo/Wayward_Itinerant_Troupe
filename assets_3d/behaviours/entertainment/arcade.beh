@@ -11,7 +11,7 @@
       "x": 45,
       "y": 65,
       "yes": "s2",
-      "models": "arcade_jim,fruit_machine,coin_pusher,lucky_tide,ruby_rush"
+      "models": "arcade_jim,arcade_redline,fruit_machine,coin_pusher,lucky_tide,ruby_rush"
     },
     "s2": {
       "op": "Chance",

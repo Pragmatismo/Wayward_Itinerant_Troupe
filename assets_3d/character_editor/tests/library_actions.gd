@@ -49,7 +49,7 @@ func run():
 						ui._seek(t)
 						verify(ui.stage.rig.get_bone_global_pose(2).is_finite(),file+" "+id)
 						previews+=1
-					if d.asset in ["air_hockey","ruby_rush","lucky_tide","citrus_club","coin_pusher"]:
+					if d.asset in ["air_hockey","ruby_rush","lucky_tide","citrus_club","coin_pusher","arcade_redline"]:
 						for role in d.roles:
 							var actor=ui.stage if role=="guest" else w.scene.partners[role]
 							var worst=0.

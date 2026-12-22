@@ -131,6 +131,7 @@ static func reverse(edge:Dictionary) -> Dictionary:
 	if edge.has("state"):
 		b.result = edge.state
 	var lines:Array = b.get("parts",{}).values()
+	if b.has("screen"):lines.append(b.screen)
 	for tracks in b.roles.values():
 		lines.append_array(tracks.values())
 	for props in b.get("props",{}).values():
@@ -300,6 +301,17 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 			return "Loop start must come before loop end, both within the action."
 		if b.get("events",[]) or b.get("consumes",[]) or b.get("gives",[]) or b.has("result"):
 			return "Keep timed events, inventory and state changes outside repeating actions."
+	if b.has("screen"):
+		if not b.screen is Array:return "Expected a screen track."
+		var last=-1
+		for row in b.screen:
+			if not numbers(row,2) or row[0]<=last or row[0]>=b.frames or row[1]<0 or int(row[1])!=row[1]:return "Invalid screen key."
+			last=row[0]
+	if b.has("repeat_seconds") or b.has("replay_chance"):
+		var span=b.get("repeat_seconds")
+		var chance=b.get("replay_chance",0)
+		if not b.has("loop_start") or not numbers(span,2) or span[0]<=0 or span[1]<span[0] or not Motion.number(chance) or chance<0 or chance>1:
+			return "Expected loop markers, a positive duration range and replay chance from zero to one."
 	if b.has("spray"):
 		if not numbers(b.spray,5) or b.spray[0]<0 or b.spray[1]<b.spray[0] or b.spray[1]>=b.frames:
 			return "Invalid shower spray interval or position."

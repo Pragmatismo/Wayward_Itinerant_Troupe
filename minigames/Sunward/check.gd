@@ -913,6 +913,11 @@ func run(game):
 		return
 	await get_tree().physics_frame
 	g.speed=4
+	if "--redline" in OS.get_cmdline_user_args():
+		await redline_check()
+		print("Turbo Luke failures ",failed)
+		get_tree().quit(int(failed>0))
+		return
 	if "--spa" in OS.get_cmdline_user_args():
 		await spa_check()
 		print("Spa failures ",failed)
@@ -2048,3 +2053,38 @@ func spa_check():
 	expect(g.orders.ledger.values().any(func(t):return t.kind=="massage" and t.state=="Completed"),"Request closed")
 	expect(g.shifts.events.any(func(e):return e.lane=="Reactive" and e.title=="Shoulder circles"),"Treatment reported")
 	print("Spa end ",worker.mind.why," ",guest.mind.why)
+
+func redline_check():
+	var at=g.world.routes.safe(Vector2(1,6))
+	g.world.place({"id":"race","model":"arcade_redline","kind":"Object","name":"Turbo Luke","variant":"Default","state":"Default","points":[[at.x,at.y]]})
+	var cabinet=g.world.objects.race
+	var guest=g.behaviour.spawn("","","",at+Vector2(0,1.2))
+	g.speed=8.
+	g.jump_to(Vector2(0,10),g.player)
+	if not expect(g.interact(guest,cabinet,"",true),"Start race"):return
+	var s=guest.job
+	s.doc=s.doc.duplicate(true)
+	# Force both branches, without depending on the random stream of the crowd.
+	s.doc.actions.play.replay_chance=1.
+	if not expect(await wait_until(func():return guest.job and s.key=="play",240),"Insert coin"):return
+	expect(s.repeat_left>13 and s.repeat_left<=42,"Random play duration")
+	var screen=s.ensemble.screen
+	if not expect(screen and not cabinet.node.visible,"Active screen replaces idle cabinet"):return
+	var initial=screen.uv1_offset
+	var last=0.
+	var looped=false
+	var crash=false
+	var lost=false
+	for i in 650:
+		await get_tree().physics_frame
+		if not guest.job or s.decisions==2:break
+		if s.key!="play":continue
+		if s.frame<last and s.frame>=54:looped=true
+		if s.frame>151 and s.frame<176 and screen.uv1_offset!=initial:crash=true
+		if s.frame>180 and screen.uv1_offset.x>.86 and screen.uv1_offset.y>.90:lost=true
+		last=s.frame
+	expect(looped and crash and lost,"Race wraps, explosion and game over")
+	if not expect(guest.job and s.decisions==2 and s.key=="play" and screen.uv1_offset==initial,"Fresh coin on retry"):return
+	s.doc.actions.play.replay_chance=0.
+	expect(await wait_until(func():return not guest.job,550),"Walk away after game over")
+	expect(cabinet.node.visible,"Attract screen restored")

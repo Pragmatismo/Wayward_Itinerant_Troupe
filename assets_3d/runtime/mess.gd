@@ -9,7 +9,7 @@ const WASH=["washup_sink","hood_dishwasher","sink"]
 # Height and clear half extents in local metres. Large objects can opt in
 # with a discard_surface triple in their kit.
 const SURFACES={"bar_table":[.775,.28,.25],"restaurant_table_2":[.77,.28,.27],
-	"restaurant_table_4":[.77,.59,.27],"arcade_jim":[1.842,.21,.18],
+	"restaurant_table_4":[.77,.59,.27],"arcade_jim":[1.842,.21,.18],"arcade_redline":[1.84,.21,.18],
 	"garden_table":[.765,.21,.21],"picnic_table":[.78,.77,.24]}
 const CELL=5.
 var revision=0
