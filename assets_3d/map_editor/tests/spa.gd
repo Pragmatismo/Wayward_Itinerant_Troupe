@@ -23,12 +23,15 @@ func run():
 		b.draw_wall(Vector2(i*3,0),Vector2(i*3+3,0))
 		b.item().faces.A.base=style
 		i+=1
-	check(i==6,"Three club, two marble and one clinical finish")
+	check(i==12,"Three club, two marble, one clinical and six treatment room finishes")
 	b.Paint.apply_tiles(b.doc,{"0,0":true},"spa_vinyl")
 	check(app.Cat.kit_texture("spa_vinyl")!=null,"Treatment room vinyl")
+	for floor_id in ["spa_pebbles","spa_hexagons","spa_teak","spa_travertine"]:
+		b.Paint.apply_tiles(b.doc,{"1,0":true},floor_id)
+		check(app.Cat.kit_texture(floor_id)!=null,floor_id)
 	app.set_tool("Object library")
 	var count:=i
-	for id in ["dj_console","vinyl_crate","geraniums","salon_chair","hood_dryer","massage_couch","exam_bed","medicine_cabinet","spa_desk","marble_pillar","instrument_cart","hygiene_station","operating_table","patient_monitor","saline_drip","surgical_light","anaesthetic_machine","gas_cylinder","mayo_stand","clinic_stool","clinical_bin","privacy_screen"]:
+	for id in ["dj_console","vinyl_crate","geraniums","salon_chair","hood_dryer","massage_couch","exam_bed","medicine_cabinet","spa_desk","marble_pillar","instrument_cart","hygiene_station","backwash_basin","beauty_couch","waxing_couch","makeup_station","operating_table","patient_monitor","saline_drip","surgical_light","anaesthetic_machine","gas_cylinder","mayo_stand","clinic_stool","clinical_bin","privacy_screen"]:
 		var spec:Dictionary=app.Cat.entries[id]
 		for variant in spec.variants:
 			app.browser.choose([id,variant])

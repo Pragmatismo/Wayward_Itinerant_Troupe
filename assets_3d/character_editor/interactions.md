@@ -135,7 +135,7 @@ The sample motions are original Wayward content for modification, reuse and dist
 
 In Sunward a selected person joins as the first helper. To cast a scene from code, pass the helpers in role order: `interact(patient, table, "", false, {}, {}, [surgeon, nurse])`. Then `patient.job.choose("operate", 60.)` repeats the operation for a minute. The operating table goes `get_on`, `examine`, `put_under`, `operate`, `stitch`, `wake`, `get_off`.
 
-Keep a tool on the `stage` anchor with full reach while it must meet something, as the scalpel, scissors and varnish brush do. The hand follows the tool, so its tip stays in place for tall and short people. To hide a prop, put it at `["root",0,-3,0,…]`. A change of anchor is a cut, so it never slides through the floor.
+Keep a tool on the `stage` anchor with full reach while it must meet something, as the scalpel, scissors and varnish brush do. The hand follows the tool, so its tip stays in place for tall and short people. To hide a prop, put it at `["root",0,-9,-9,…]`, which is underground whether the person stands, sits or lies on their back. A change of anchor is a cut, so it never slides through the floor.
 
 ## Shared seating and activity previews
 

@@ -220,3 +220,21 @@ Run these with Pillow, and DejaVu Sans for the monitor and X-rays.
 - The coat, gowns, dress and caps are shaped in `clinic_wear`, `scrub_cap` and `nurse_cap` in `outerwear_mesh.gd`, and the scrubs and beautician's tunic are drawn in `garment.gd`. Doctor, Surgeon, Theatre scrubs, Nurse, Theatre nurse, Patient and Beautician presets are in `clothing/outfits.json`. No wardrobe group permits them yet.
 
 The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
+
+### Beauty rooms, check-ups and spa finishes
+
+Run these with Pillow.
+
+| Recipe | Makes |
+|---|---|
+| `source/generators/beauty.py` | Backwash basin, facial couch, waxing couch, make-up station and the beauty tools worn or held during treatments |
+| `source/generators/spa.py` | The hood dryer. Its **With chair** variant is raised over a seat |
+| `source/generators/medical.py` | Reflex hammer, torch, thermometer, blood pressure cuff and bulb, and bandages |
+| `source/generators/spa_floors.py` | Four floor tiles that repeat every metre |
+
+- Head props such as the clay mask, cucumber slices, lather and towels have their origin at the top of the head, matching the `head` anchor.
+- The examination bed is a graph of four resting positions: standing, sitting on the edge, face up and face down. Everything the clinician does starts and ends at one of them.
+- The wall patterns are numbers 26 to 29 in `library/architecture/wall_kit/finish.gdshader`. Run the build command with `--sync` after changing them.
+- Bowls, trolleys and the steamer nozzle are repeated as prop positions in the matching `.caj`. Move both together.
+
+The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.

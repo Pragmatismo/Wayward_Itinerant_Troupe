@@ -167,6 +167,10 @@ Choose **Dance floor** disco squares, black and ivory or honey parquet under Flo
 
 Search **#spa** for furniture, **#medical** for treatment equipment and **#dance** for the DJ table and record crate. The salon chair has hairdresser and pedicure variants. The hood dryer is separate so you can position it behind a chair. Leave about 1.7 m clear in front of a pedicure chair for the technician's stool, and a walkway behind a hairdresser's chair for the stylist. Both curtain materials have closed and drawn-back states. The examination bed has flat and raised backrest states. Look under **Wall → Finishes** for Disco and Spa designs, and under **Floor** for speckled clinical vinyl.
 
+The **With chair** version of the hood dryer has its own seat, and only that version can be used. The backwash basin needs about 0.8 m behind the bowl for the stylist. The facial couch needs about 1 m behind the head, and the waxing couch about 1 m on the trolley side. Leave 0.9 m to the right of the make-up station for the artist, and 1.1 m along the open side of the examination bed for the clinician.
+
+For floors, look under **Tiles** for the spa's river pebbles, ivory hexagons, teak duckboard and honed travertine. **Wall → Finishes → Spa** adds glazed bricks, scallop tiles, bamboo slats and sand ripple plaster to the marbles.
+
 Search **#surgery** for the operating theatre. The patient's head is at the back of the operating table. Leave about 1 m on both long sides and 1.6 m behind the head for the surgeon and nurse. Stand the theatre light so its dish hangs over the middle of the table. The patient monitor has On, Racing, Flatline and Off states, and the drip bag can be Full, Half or Empty.
 
 ### Butterfly garden
