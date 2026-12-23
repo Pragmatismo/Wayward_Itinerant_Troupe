@@ -227,6 +227,10 @@ static func pattern(item,back):
 				detail+=stroke("M111 311h290 M134 316l-22 68 M378 316l22 68",trim,9)
 				detail+=stroke("M183 451V913 M329 451V913",pop,3)
 				if not back:detail+=stroke("M245 300h22v16h-22Z",pop,4)
+			if style=="breeches":
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,16)
+				detail+=stroke("M110 %dH402"%(waist+22),pop,12)
+				if not back:detail+=stroke("M206 %dV%d M306 %dV%d"%[waist+34,waist+92,waist+34,waist+92],pop,4)
 			if yoga and style=="panel":
 				detail+=stroke("M92 684L185 774 M420 684L327 774",trim,42)
 			if not yoga:

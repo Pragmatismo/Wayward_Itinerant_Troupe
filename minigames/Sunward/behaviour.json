@@ -44,7 +44,9 @@
     "sofa_scallop",
     "sofa_slatted",
     "jacuzzi_inflatable",
-    "jacuzzi_grand"
+    "jacuzzi_grand",
+    "archery_lane",
+    "axe_lane"
   ],
   "swim_friendly": [
     "sun_lounger",

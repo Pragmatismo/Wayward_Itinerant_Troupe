@@ -1,6 +1,7 @@
 extends Control
 ## Local preview only. All model transforms are in metres.
 const Attach = preload("res://attachments.gd")
+const Flex = preload("res://flex.gd")
 const Library = preload("res://prop_library.gd")
 var items: Array[MeshInstance3D] = []
 var cache := {}
@@ -305,14 +306,18 @@ func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 		if p.has("cloth"):
 			item.set_meta("recipe","")
 			item.material_override=null
+			Flex.clear(item)
 			preload("res://cloth.gd").pose(item,rig,spec.scale,body_shift,p,frame,Library.picture.bind(Library.assets[p.asset],p.variant,p.state))
 			continue
 		if item.has_meta("cloth_key"):item.remove_meta("cloth_key")
+		var bends: bool = p.has("flex")
+		if bends:asset_key+="flex"
+		else:Flex.clear(item)
 		var drape: bool = DisplayServer.get_name()!="headless" and p.asset=="towel" and p.variant=="Beach" and p.get("drape",false)==true
 		if item.get_meta("recipe","")!=asset_key+str(drape):
 			item.mesh = null
 			if not cache.has(asset_key):
-				cache[asset_key] = Library.mesh(p)
+				cache[asset_key] = Library.rigid(p) if bends else Library.mesh(p)
 			item.mesh = cache[asset_key]
 			item.set_meta("recipe",asset_key+str(drape))
 			for surface in item.mesh.get_surface_count():
@@ -328,6 +333,7 @@ func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 		if key[1]=="stage":
 			for axis in 3:key[2+axis]-=body_shift[axis]
 		item.transform = Attach.apply(rig,p,key,spec.scale)
+		if bends:Flex.pose(item,rig,spec.scale,body_shift,Flex.part_of(Library.assets[p.asset],p.variant),p.flex,frame)
 		if drape:
 			# The hem height is relative to the floor, not the shifted rig.
 			var drop=hem_height(item.position,body_shift)

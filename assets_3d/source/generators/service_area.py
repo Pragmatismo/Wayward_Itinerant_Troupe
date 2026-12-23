@@ -77,13 +77,6 @@ def locker(v,s):
     front(0,1.22,.012,.088,.028,.004,ivory)
     part(0,1.18,-.02,.38,.018,.018,steel)
 add('gym_locker','Steel changing-room locker','furniture/storage',locker,'gym locker metal',states=('Closed','Open'))
-def toolbox(v,s):
-    part(0,0,0,.47,.19,.23,'ab543f','padded')
-    part(0,.185,0,.475,.055,.235,'bf694c','padded')
-    for x in [-.105,.105]:part(x,.239,0,.021,.046,.027,iron)
-    part(0,.28,0,.23,.023,.028,iron)
-    for x in [-.16,.16]:part(x,.156,.118,.03,.055,.009,steel)
-add('tool_case','Steel toolbox','props/tools',toolbox,'tools toolbox workshop')
 def crate(v,s):
     part(0,0,0,.69,.055,.49,wood)
     for i in range(3):

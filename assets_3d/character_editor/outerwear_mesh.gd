@@ -35,11 +35,15 @@ func strip():
 		"legs":spans=[[0,0,512]]
 		"head":spans=[[0,340,172],[0,0,340],[1,0,80]]
 		"body","sleeve":
+			if shape=="tailcoat":
+				# Coat, waistcoat, two sleeves and two tails, then narrow trims.
+				return ([[0,0,512],[1,0,96],[1,96,120],[1,216,120],[1,336,56],[1,392,56]][section] if section<6
+					else [1,448+(section-6)%8*8,8])
 			spans=[[0,0,512],[1,344,40],[1,384,40]] if shape=="varsity" else [[0,0,512],[1,344,40],[1,384,40],[1,424,40],[1,464,48]]
 			spans.append_array([[1,0,172],[1,172,172]])
 		"feet":
 			var page=0 if side<0 else 1
-			if shape=="wellies":return [page,0,512]
+			if shape in ["wellies","riding"]:return [page,0,512]
 			if section%5==4:return [page,0,432]
 			return [page,432+20*(section%5),20]
 	return spans[section]
@@ -67,10 +71,12 @@ func make(stage,d,item,variant,editable=false):
 			if shape=="bell_cap":
 				ellipse([[1.74,0,0,.125,.135,trim],[1.762,0,0,.126,.136,contrast],[1.772,0,0,.126,.136,main],[1.836,0,0,.121,.131,main],[1.846,0,0,.121,.131,contrast],[1.85,0,0,.115,.125,main],[1.85,0,0,.001,.001,main]],48)
 			elif shape=="maid_cap":linen_cap()
+			elif shape=="topper":top_hat()
 			else:hat(shape=="straw")
 		"body":
 			if shape in TOWELS:towel(item,variant)
 			elif shape in SHIRTS:resort_shirt(variant)
+			elif shape=="tailcoat":tailcoat()
 			else:jacket(shape=="varsity")
 		"legs":
 			if shape in TOWELS:towel(item,variant)
@@ -80,11 +86,11 @@ func make(stage,d,item,variant,editable=false):
 				side=s
 				shoe_start=section
 				if shape in SHOES:summer_shoe()
-				else:boot(shape=="wellies")
+				else:boot(shape in ["wellies","riding"])
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.roughness=.54 if shape=="wellies" else .87
+	mat.roughness=.54 if shape in ["wellies","riding"] else .87
 	mat.roughness=settings.get("roughness",mat.roughness)
 	mat.metallic=settings.get("metallic",0.)
 	if settings.has("art"):sheet.load_png_from_buffer(Marshalls.base64_to_raw(settings.art))
@@ -134,7 +140,7 @@ func bind_point(p):
 	var t=0.
 	match part:
 		"body":
-			if shape in ["nightshirt","maid_dress","towel_body"] and p.y<.96:
+			if shape in ["nightshirt","maid_dress","towel_body","tailcoat"] and p.y<.96:
 				part="legs"
 				bind_point(p)
 				part="body"
@@ -197,7 +203,7 @@ func shell(rows,n,sample,closed=true):
 			tool.set_color(rows[j].back())
 			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
 			if part=="body":
-				var anchor=.99 if shape in ["nightshirt","maid_dress","towel_body"] else 1.34
+				var anchor=.99 if shape in ["nightshirt","maid_dress","towel_body","tailcoat"] else 1.34
 				p.y+=(length_factor-1.)*minf(0.,p.y-anchor)
 			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
 			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)
@@ -247,10 +253,17 @@ func boot(tall):
 		[.094,x,.013,.05,.088,main],[.116,x,-.008,.048,.063,main],[.148,x,-.012,.047,.058,main]]
 	if tall:
 		var calf=maxf(1.,1.+design.build*.12+design.muscle*.08)
-		for row in [[.216,.054,.067,main],[.302,.073,.084,main],[.33,.076,.086,main],
-				[.331,.078,.089,trim],[.338,.078,.089,trim],[.339,.078,.089,contrast],
-				[.359,.078,.089,contrast],[.36,.065,.075,contrast]]:
-			rows.append([row[0],x,-.022,row[1]*calf,row[2]*calf,row[3]])
+		if shape=="riding":
+			# Tall leather boots with a turned-over top just below the knee.
+			for row in [[.216,.053,.066,main],[.302,.071,.082,main],[.372,.073,.083,main],[.374,.078,.088,trim],
+					[.380,.078,.088,trim],[.381,.078,.088,contrast],[.430,.076,.085,contrast],[.436,.076,.085,trim],
+					[.442,.075,.084,trim],[.443,.064,.073,trim]]:
+				rows.append([row[0],x,-.020,row[1]*calf,row[2]*calf,row[3]])
+		else:
+			for row in [[.216,.054,.067,main],[.302,.073,.084,main],[.33,.076,.086,main],
+					[.331,.078,.089,trim],[.338,.078,.089,trim],[.339,.078,.089,contrast],
+					[.359,.078,.089,contrast],[.36,.065,.075,contrast]]:
+				rows.append([row[0],x,-.022,row[1]*calf,row[2]*calf,row[3]])
 	else:
 		rows.append_array([[.15,x,-.012,.052,.063,contrast],[.176,x,-.012,.053,.065,contrast],
 			[.18,x,-.012,.037,.044,contrast]])
@@ -346,6 +359,92 @@ func print_towel(design_name):
 	art.resize(512,512,Image.INTERPOLATE_LANCZOS)
 	sheet.blit_rect(art,Rect2i(0,0,512,512),Vector2i.ZERO)
 
+# A ringmaster's coat: cut away at the front over a waistcoat, with long tails.
+# main is the cloth, contrast the gold braid and trim the waistcoat and lining.
+func tailcoat():
+	var gold=contrast
+	var lining=trim
+	var front=.171 if design.model=="mara" else .150
+	var rows=[[1.0,.194,.154,.170,.62,gold],[1.012,.194,.154,.170,.60,gold],[1.013,.193,.153,.169,.60,main],
+		[1.055,.184,.143,.157,.50,main],[1.127,.180,.136,.138,.40,main],[1.216,.183,.146,.142,.34,main],
+		[1.27,.188,front+.005,.146,.36,main],[1.325,shoulder+.005,front+.008,.145,.41,main],
+		[1.366,shoulder+.006,front+.002,.142,.47,main],[1.407,shoulder+.016,.137,.132,.54,main],
+		[1.457,shoulder+.025,.115,.110,.63,main],[1.485,.174,.099,.091,.72,main],[1.51,.115,.082,.081,.84,main],
+		[1.522,.090,.076,.076,.90,gold],[1.529,.088,.075,.075,.90,gold],[1.530,.087,.074,.074,.90,main],[1.556,.082,.074,.073,.90,main],
+		[1.557,.082,.074,.073,.90,gold],[1.563,.081,.073,.072,.90,gold]]
+	shell(rows,56,func(t,r):return torso(r,lerpf(r[4],TAU-r[4],t)),false)
+	# Waistcoat, ending in two points at the waist.
+	var vest=[]
+	for r in rows.slice(0,11):vest.append([r[0],r[1]-.006,r[2]-.008,r[3],r[4],lining])
+	vest[0][5]=gold;vest[1][5]=gold
+	shell(vest,24,func(t,r):
+		var a=lerpf(-.86,.86,t)
+		var p=torso(r,a)
+		p.y-=(.030*A.band(absf(a),.20,.24))*(1.-smoothstep(1.,1.09,r[0]))
+		return p,false)
+	long_sleeves(main,lining,.055)
+	part="body"
+	# Tails hang from the back seam and part in the middle.
+	var w=hip_width()
+	var depth=.196+.030*maxf(0.,design.butt)+.016*maxf(0.,design.build)
+	for s in [-1,1]:
+		side=s
+		var tail=[]
+		for q in [[.505,.10,.74],[.512,.08,.78],[.513,.08,.78],[.62,.06,.95],[.74,.05,1.12],[.86,.035,1.28],[.95,.03,1.42],[1.0,.02,1.50],[1.03,.0,1.46]]:
+			tail.append([q[0],q[1],q[2],gold if q[0]<.5125 else main])
+		shell(tail,14,func(t,r):
+			var a=PI-lerpf(r[1],r[2],t)
+			var drop=1.-smoothstep(.55,1.0,r[0])
+			var p
+			if r[0]>=.984:p=torso([r[0],.196,.156,.172],a)
+			else:p=Vector3((w+.014+.018*drop)*rounded(sin(a)),r[0],-.010+(depth+.012+.050*drop)*rounded(cos(a)))
+			# Curve the hem up towards the outside.
+			p.y+=.10*pow(t,2.)*(1.-smoothstep(.505,.80,r[0]))
+			return Vector3(p.x*side,p.y,p.z-.004),false)
+	for s in [-1,1]:
+		side=s
+		# Wide gold-edged lapels folded back from the opening.
+		var fold=[]
+		for r in rows.slice(5,14):fold.append([r,main.lightened(.07) if r[0]<1.52 else gold])
+		shell(fold,8,func(t,e):
+			var r=e[0]
+			var wide=.10+.36*smoothstep(1.24,1.42,r[0])*(1.-smoothstep(1.44,1.52,r[0]))
+			var p=torso(r,(r[4]-.01+wide*t)*side)
+			p.z+=.006+.008*sin(t*PI)
+			return p,false)
+		var edge=[]
+		for r in rows.slice(0,14):edge.append([r,gold])
+		shell(edge,2,func(t,e):
+			var r=e[0]
+			var wide=.10+.36*smoothstep(1.24,1.42,r[0])*(1.-smoothstep(1.44,1.52,r[0])) if r[0]>1.2 else 0.
+			return torso(r,(r[4]-.02+wide+.055*t)*side)+Vector3(0,0,.012),false)
+		# Braided frogs with a button at each end.
+		for i in 3:
+			var y=1.07+i*.058
+			shell([[y-.006,gold],[y+.006,gold]],10,func(t,e):
+				var a=lerpf(.07,.62,t)
+				return torso([e[0]+.006*sin(t*PI),.188,.152,.150],a*side)+Vector3(0,0,.006),false)
+		# Fringed epaulettes.
+		var sx=side*(shoulder+.004+A.shoulder_shift(1.46,design))
+		ellipse([[1.468,sx,-.002,.066,.062,gold],[1.476,sx,-.002,.060,.058,gold],[1.500,sx-side*.012,-.002,.050,.052,gold],[1.516,sx-side*.022,-.002,.030,.036,gold],[1.518,sx-side*.024,-.002,.0001,.0001,gold]],24)
+	# Bow tie.
+	for s in [-1,1]:
+		side=s
+		shell([[-1.,gold],[-.5,gold],[.5,gold],[1.,gold]],8,func(t,e):
+			var open=.008+.020*t
+			return Vector3(side*(.004+.050*t),1.500+open*e[0],.094+.006*sin(t*PI)*(1.-e[0]*e[0])),false)
+	ellipse([[1.490,0,.100,.0001,.0001,gold],[1.493,0,.100,.009,.008,gold],[1.507,0,.100,.009,.008,gold],[1.510,0,.100,.0001,.0001,gold]],10)
+
+func top_hat():
+	# Curled brim, slightly waisted crown and a wide band.
+	shell([[1.706,.16,contrast],[1.712,.93,main],[1.714,1.,trim],[1.721,1.,trim],[1.723,.97,main],[1.722,.14,main],[1.728,0.,main]],56,func(t,r):
+		var a=TAU*t
+		var curl=.030*pow(absf(sin(a)),3.)*r[1]-.010*absf(cos(a))*r[1]
+		return Vector3(sin(a)*lerpf(.112,.176,r[1]),r[0]+curl,-.006+cos(a)*lerpf(.124,.192,r[1])))
+	ellipse([[1.715,0,-.006,.113,.124,contrast],[1.764,0,-.006,.110,.121,contrast],[1.765,0,-.006,.112,.123,trim],[1.771,0,-.006,.112,.123,trim],
+		[1.772,0,-.006,.109,.120,main],[1.84,0,-.006,.106,.116,main],[1.90,0,-.006,.112,.122,main],[1.938,0,-.006,.119,.129,main],
+		[1.943,0,-.006,.115,.125,main],[1.944,0,-.006,.0001,.0001,main]],48)
+
 func hip_width():
 	return A.shape(Vector3(.18,.97,0),design).x+.019
 
@@ -380,11 +479,12 @@ func jacket(sport):
 				pocket.append([rows[j],contrast if j<11 else trim])
 			shell(pocket,10,func(t,e):
 				return torso(e[0],(.59+.46*t)*side)+Vector3(0,0,.009),false)
+	long_sleeves(contrast if sport else main,main if sport else contrast)
+
+func long_sleeves(sleeve,cuff,turnback=0.):
 	part="sleeve"
-	var sleeve=contrast if sport else main
 	for s in [-1,1]:
 		side=s
-		var cuff=main if sport else contrast
 		var arm=[[.909,.112,.032,.038,.046,cuff],[.924,.11,.028,.04,.047,cuff],
 			[.926,.11,.028,.04,.047,trim],[.934,.109,.027,.04,.048,trim],
 			[.935,.109,.027,.04,.048,cuff],[.952,.106,.022,.045,.051,cuff],
@@ -394,6 +494,17 @@ func jacket(sport):
 			[1.38,.019,0,.078,.087,sleeve],[1.441,0,0,.086,.096,sleeve],
 			[1.478,-.012,0,.07,.08,sleeve],[1.5,-.027,0,.048,.054,sleeve],
 			[1.51,-.044,0,.002,.002,sleeve]]
+		if turnback>0.:
+			# A deep turned-back cuff edged with braid.
+			for row in arm:
+				if row[0]>.95:continue
+				row[5]=cuff if row[0]<.935 else trim
+			arm.insert(6,[.958,.105,.020,.049,.057,cuff])
+			arm.insert(7,[.99+turnback,.100,.014,.060,.069,cuff])
+			arm.insert(8,[.997+turnback,.099,.013,.0605,.0695,trim])
+			arm.insert(9,[1.006+turnback,.098,.012,.0605,.0695,trim])
+			arm.insert(10,[1.007+turnback,.098,.012,.054,.063,sleeve])
+			arm=arm.filter(func(row):return row[0]<.98 or row[0]>=.99+turnback)
 		shell(arm,28,func(t,r):
 			var center=Vector3(side*(shoulder+r[1]),r[0],r[2])
 			var size=1.+A.band(r[0],1.294,.19)*(.12*design.build+.20*design.muscle)

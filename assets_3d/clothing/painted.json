@@ -26,7 +26,7 @@
     ["Plum","3d254a","955688","e994aa","panel"],
     ["Graphite","232d39","384353","5cc6bd","plain"],
     ["Seaglass","134752","2b878a","9fe1b5","stripe"],
-    ["Pressed work trousers","283548","18263a","445164","tailored"]]},
+    ["Pressed work trousers","283548","18263a","445164","tailored"], ["Riding breeches", "efe4cb", "f3b43a", "c9b48f", "breeches"]]},
   {"id":"swimsuit","name":"One-piece swimsuit","slot":"full","style":-0.92,"smartness":0.33,"variants":[
     ["Poolside","172f4e","26c5c0","fff0d4","panel"],
     ["Hibiscus","aa2653","fa8880","ffe483","flower"],
