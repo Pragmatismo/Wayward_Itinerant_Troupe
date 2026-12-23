@@ -320,6 +320,3 @@ def loose_card(v,s):
     part(0,0,0,.156,.001,.106,WHITE)
     part(0,.001,0,.155,.001,.105,'ffffff','floor_print')
 asset('island_postcard','Island postcard',PERSONAL,SHOP+'post card stationery',loose_card,texture=encode(card),icon=swatch(card))
-asset('drying_swimwear','Swimwear laid out to dry','props/clothing','pool beach swimwear discarded swimsuit male female bikini shorts one-piece drying',
-      swimsuit,variants=tuple(cuts),texture={v+'|Default':encode(im) for v,im in art.items()},
-      icon={v:swatch(im) for v,im in art.items()})

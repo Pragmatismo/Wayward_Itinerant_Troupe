@@ -70,25 +70,6 @@ def night(v,s):
 asset('bedside','Bedside cabinet','furniture/storage','indoor bedroom nightstand hotel drawer bedside unit',night,
       ('Wood','Black laminate','Glass and metal','Honey oak','Walnut','Upholstered'),('Default','Open'),
       moving_parts={'drawer':dict(pivot=[0,.40,0],indices=list(range(8)))})
-def pile(v,s):
-    cut=v.startswith('Mens');style=v.split()[-1]
-    for i in range(4):
-        w={'casual':.32,'uniform':.28,'underwear':.16}[style]*(1 if cut else .86)
-        c=({'casual':[teal,red,dark],'uniform':[dark,teal,paper],'underwear':[paper,red,teal]}[style])[i%3]
-        part(.024*(i%2),i*.025,0,w,.045,w*.73,c,'ball',i*25)
-        part(-w*.27,i*.025+.018,.028,w*.45,.024,w*.36,c,'ball',-25)
-    if style=='uniform':
-        for sign in [-1,1]:
-            part(sign*.026,.116,-.055,.046,.012,.035,paper,'box',sign*27)
-        part(.05,.113,.018,.043,.008,.045,teal)
-        for i in range(3):part(0,.118,-.026+i*.023,.008,.003,.008,gold,'round')
-    elif style=='underwear':
-        part(0,.106,-.031,.136,.013,.019,dark)
-        for sign in [-1,1]:part(sign*.040,.105,.018,.059,.011,.014,paper,'box',sign*30)
-    else:
-        part(.01,.113,-.009,.19,.013,.065,teal,'ball',13)
-        part(.071,.120,.003,.046,.009,.042,red,'box',13)
-asset('clothes_pile','Pile of clothes','props/clothing','indoor laundry bedroom',pile,[a+' '+b for a,b in product(['Mens','Womens'],['casual','uniform','underwear'])])
 def bin(v,s):
     for i in range(20):
         import math

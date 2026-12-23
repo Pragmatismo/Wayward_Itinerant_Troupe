@@ -14,6 +14,9 @@ static func scan() -> void:
 	Props.scan()
 	if objects.is_empty():
 		_scan(ProjectSettings.globalize_path("res://../library").simplify_path())
+		# A prop may also offer things to do where it lies, such as a laundry bag.
+		for id in Props.assets:
+			if Props.assets[id].get("interactive",false):objects[id]=Props.assets[id]
 
 	for id in ACTIVITIES:
 		if not objects.has(id):

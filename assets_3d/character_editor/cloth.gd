@@ -5,8 +5,9 @@ extends RefCounted
 ## simulation, so it seeks and loops like every other track. The map editor's
 ## copy comes from tools/build.py --sync.
 const ROWS=36
-const COLS=14
-const MODES=["stage","hands","back","hand_R","hand_L","arm_L","head","neck","wrap"]
+const COLS=20
+const Heaps=preload("res://cloth_heaps.gd")
+const MODES=["stage","hands","back","hand_R","hand_L","arm_L","head","neck","wrap","heap"]
 const LAYER=.007
 
 # Track row: [frame, mode, x, y, z, rx, ry, rz, open, fold, crease, rumple]
@@ -178,11 +179,11 @@ static func arrange(rig:Skeleton3D,size:float,shift:Vector3,row:Array,dims:Vecto
 			return [c,x]
 	return []
 
-static func build(c:PackedVector3Array,x:PackedVector3Array,width:float,crease:float,rumple:float,pleat:=true)->Array:
+static func build(c:PackedVector3Array,x:PackedVector3Array,width:float,crease:float,rumple:float,pleat:=true,rect:=[],back:=false)->Array:
+	return surface(drape(c,x,width,crease,rumple,pleat),rect,back)
+
+static func drape(c:PackedVector3Array,x:PackedVector3Array,width:float,crease:float,rumple:float,pleat:=true)->PackedVector3Array:
 	var points:=PackedVector3Array()
-	var normals:=PackedVector3Array()
-	var uv:=PackedVector2Array()
-	var ids:=PackedInt32Array()
 	for i in ROWS+1:
 		var tangent:=c[mini(i+1,ROWS)]-c[maxi(i-1,0)]
 		var n:=tangent.cross(x[i]).normalized()
@@ -198,7 +199,18 @@ static func build(c:PackedVector3Array,x:PackedVector3Array,width:float,crease:f
 			p-=x[i]*.5*crease
 			p+=n*(gather*.014*sin(s*13.+t*4.)+rumple*.018*(1.5+sin(s*5.+t*9.)*sin(t*17.+s*3.)+.5*sin(s*11.-t*13.)))
 			points.append(p)
-			uv.append(Vector2(.5+.5*s,t))
+	return points
+
+# rect picks one garment out of a shared print, as [left, top, width, height].
+# Clothes get a separate back, so either side shades and catches shadow cleanly.
+static func surface(points:PackedVector3Array,rect:=[],back:=false)->Array:
+	var normals:=PackedVector3Array()
+	var uv:=PackedVector2Array()
+	var ids:=PackedInt32Array()
+	for i in ROWS+1:
+		for j in COLS+1:
+			var at:=Vector2(float(j)/COLS,float(i)/ROWS)
+			uv.append(Vector2(rect[0],rect[1])+at*Vector2(rect[2],rect[3]) if rect else at)
 			if i<ROWS and j<COLS:
 				var k:=i*(COLS+1)+j
 				ids.append_array([k,k+1,k+COLS+1,k+1,k+COLS+2,k+COLS+1])
@@ -207,6 +219,13 @@ static func build(c:PackedVector3Array,x:PackedVector3Array,width:float,crease:f
 			var a:=points[mini(i+1,ROWS)*(COLS+1)+j]-points[maxi(i-1,0)*(COLS+1)+j]
 			var b:=points[i*(COLS+1)+mini(j+1,COLS)]-points[i*(COLS+1)+maxi(j-1,0)]
 			normals.append(a.cross(b).normalized())
+	if back:
+		var count:=points.size()
+		points=points.duplicate()
+		points.append_array(points.duplicate())
+		uv.append_array(uv.duplicate())
+		for i in count:normals.append(-normals[i])
+		for i in range(0,ids.size(),3):ids.append_array([ids[i]+count,ids[i+2]+count,ids[i+1]+count])
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=points
@@ -220,6 +239,10 @@ static func material(p:Array,texture:Texture2D)->StandardMaterial3D:
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	mat.roughness=.96
 	mat.metallic_specular=.15
+	if p[12].get("cut",false):
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold=.5
+		mat.cull_mode=BaseMaterial3D.CULL_BACK
 	if texture:mat.albedo_texture=texture
 	else:mat.albedo_color=Color(p[1])
 	return mat
@@ -230,11 +253,57 @@ static func add(mesh:ArrayMesh,p:Array,texture:Texture2D):
 	var size:=Vector2(o.size[0],o.size[1])
 	var fold:float=o.get("fold",0)
 	var yaw:=Basis(Vector3.UP,deg_to_rad(p[8]))
+	if o.get("lie","")=="heap":
+		var heap:=dropped(o)
+		var base:=Vector3(p[2],p[3]-p[6]*.5,p[4])
+		for i in heap.size():heap[i]=base+yaw*heap[i]
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface(heap,o.get("rect",[]),o.get("cut",false)))
+		mesh.surface_set_material(mesh.get_surface_count()-1,material(p,texture))
+		return
 	var span:float=size.y*[1.,.5,.25][int(ceil(fold))]
 	var start:=Vector3(p[2],p[3]-p[6]*.5+.004,p[4])-yaw.z*span*.5
 	var rows:=sheet(start,yaw.z,yaw.x*size.x*.5,Vector3.UP,size.y,fold)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(rows[0],rows[1],size.x,o.get("crease",0),o.get("rumple",0),false))
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(rows[0],rows[1],size.x,o.get("crease",0),o.get("rumple",0),false,o.get("rect",[]),o.get("cut",false)))
 	mesh.surface_set_material(mesh.get_surface_count()-1,material(p,texture))
+
+# A garment let go in a heap, sized to match its flat shape.
+static func dropped(o:Dictionary)->PackedVector3Array:
+	var id:String=o.get("heap","wide_a")
+	var span:float={"wide":.710,"long":.678,"small":.322}.get(id.get_slice("_",0),0.)
+	var scale:float=o.get("scale",1.)*(sqrt(o.size[0]*o.size[1])/span if span else 1.)
+	var out:=Heaps.points(id).duplicate()
+	for i in out.size():out[i]*=scale
+	return out
+
+# Clothes carried in the hand hang over it instead of keeping their floor shape.
+static func bundle(part:Array,texture:Texture2D)->ArrayMesh:
+	var o:Dictionary=part[12]
+	var w:=Vector3.RIGHT*minf(.13,o.size[0]*.25)
+	var at:=Vector3(0,.05,0)
+	var pts:=[at+Vector3(0,-.05,-.045),at+Vector3(0,.005,-.04),at+Vector3(0,.03,0),at+Vector3(0,.005,.04),at+Vector3(0,-.05,.045)]
+	var lines:=strip(pts,[w,w,w,w,w],minf(o.size[1],.72),Vector3.DOWN)
+	var mesh:=ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(lines[0],lines[1],o.size[0],0.,.5,true,o.get("rect",[]),true))
+	mesh.surface_set_material(0,material(part,texture))
+	return mesh
+
+# One finished shape for a track row, before blending.
+static func shape(rig:Skeleton3D,size:float,shift:Vector3,row:Array,part:Array)->PackedVector3Array:
+	var o:Dictionary=part[12]
+	var dims:=Vector2(o.size[0],o.size[1])
+	if row[1]=="heap":
+		var turn:=Basis.from_euler(Vector3(row[5],row[6],row[7])*PI/180.)*Basis(Vector3.UP,deg_to_rad(part[8]))
+		var out:=dropped(o)
+		for i in out.size():out[i]=Vector3(row[2],row[3],row[4])-shift+turn*(out[i]*row[8])
+		return out
+	var lines:=arrange(rig,size,shift,row,dims)
+	keep_above(lines,shift)
+	return drape(lines[0],lines[1],dims.x,row[10],row[11])
+
+# Long cloth pools on the floor instead of passing through it.
+static func keep_above(lines:Array,shift:Vector3)->void:
+	for i in ROWS+1:
+		lines[0][i].y+=maxf(0.,.012-shift.y-lines[0][i].y+absf(lines[1][i].y))
 
 static func part_of(asset:Dictionary,variant:String)->Array:
 	for parts in asset.variants[variant].values():
@@ -265,6 +334,18 @@ static func pose(item:MeshInstance3D,rig:Skeleton3D,size:float,shift:Vector3,pro
 		item.mesh=ArrayMesh.new()
 		item.extra_cull_margin=.3
 	var dims:=Vector2(part[12].size[0],part[12].size[1])
+	if a[1]=="heap" or b[1]=="heap":
+		# A heap is not a strip, so blend the finished points. Flights run at an even pace.
+		if a[1]==b[1]:w=clampf((frame-a[0])/maxf(1.,b[0]-a[0]),0.,1.)
+		var points:=shape(rig,size,shift,a,part)
+		if w>0:
+			var next:=shape(rig,size,shift,b,part)
+			for i in points.size():points[i]=points[i].lerp(next[i],w)
+		item.transform=Transform3D.IDENTITY
+		item.mesh.clear_surfaces()
+		item.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface(points,part[12].get("rect",[]),part[12].get("cut",false)))
+		item.mesh.surface_set_material(0,item.get_meta("cloth_look"))
+		return
 	var first:=arrange(rig,size,shift,a,dims)
 	var values:=[a[10],a[11]]
 	if w>0:
@@ -273,11 +354,8 @@ static func pose(item:MeshInstance3D,rig:Skeleton3D,size:float,shift:Vector3,pro
 			first[0][i]=first[0][i].lerp(second[0][i],w)
 			first[1][i]=first[1][i].lerp(second[1][i],w)
 		values=[lerpf(a[10],b[10],w),lerpf(a[11],b[11],w)]
-	# Long cloth pools on the floor instead of passing through it.
-	for i in ROWS+1:
-		var dip:=maxf(0.,.012-shift.y-first[0][i].y+absf(first[1][i].y))
-		first[0][i].y+=dip
+	keep_above(first,shift)
 	item.transform=Transform3D.IDENTITY
 	item.mesh.clear_surfaces()
-	item.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(first[0],first[1],dims.x,values[0],values[1]))
+	item.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(first[0],first[1],dims.x,values[0],values[1],true,part[12].get("rect",[]),part[12].get("cut",false)))
 	item.mesh.surface_set_material(0,item.get_meta("cloth_look"))

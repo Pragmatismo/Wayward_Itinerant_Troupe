@@ -1,10 +1,13 @@
 extends RefCounted
 const Library = preload("res://prop_library.gd")
-const ANCHORS = ["hand_R","hand_L","stage","mouth","chest","back","hip_R","hip_L","head","root"]
+const ANCHORS = ["hand_R","hand_L","stage","mouth","chest","back","hip_R","hip_L","head","root","foot_R","foot_L","wrist_R","wrist_L","waist"]
 const SOCKETS = {
 	"mouth":["head",0,.038,.108], "head":["head",0,.235,0],
 	"chest":["chest",0,.09,.144], "back":["chest",0,.09,-.132],
-	"hip_R":["hips",-.18,0,0], "hip_L":["hips",.18,0,0], "root":["root",0,0,0]
+	"hip_R":["hips",-.18,0,0], "hip_L":["hips",.18,0,0], "root":["root",0,0,0],
+	# Soles, wrists and belt line. Shoes, watches and belts sit here upright.
+	"foot_R":["foot_R",0,-.099,.057], "foot_L":["foot_L",0,-.099,.057],
+	"wrist_R":["hand_R",0,.030,0], "wrist_L":["hand_L",0,.030,0], "waist":["hips",0,.075,0]
 }
 
 static func validate(clip: Dictionary) -> String:

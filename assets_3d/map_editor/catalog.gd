@@ -125,7 +125,7 @@ static func kit_texture(id:String,variant:="",state:="")->Texture2D:
 	var key:=id
 	if data is Dictionary:
 		key=id+"|"+variant+"|"+state
-		data=data.get(variant+"|"+state)
+		data=data.get(variant+"|"+state,data.get(variant))
 	if data==null:return null
 	if not kit_textures.has(key):
 		var image:=Image.new()

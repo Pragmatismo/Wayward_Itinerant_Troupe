@@ -160,7 +160,7 @@ The optional `props` array extends existing clips. Omit it for ordinary joint an
 
 - Grips are prop-local `[x, y, z, rx, ry, rz]` in metres and degrees. An identity grip places the thumb along the object's +Y. Props retain their physical size across bodies.
 - Each key is `[frame, socket, x, y, z, rx, ry, rz, reach_R, reach_L]`. The offset follows the socket, with grip alignment applied first for hand sockets. A hand carrying the item ignores its own reach value. Position, angle and reach interpolate between keys on the same socket. Different sockets switch at the new frame.
-- Socket names are `hand_R`, `hand_L`, `stage`, `mouth`, `chest`, `back`, `hip_R`, `hip_L`, `head` and `root`. [attachments.gd](attachments.gd) defines the offsets from the reference skeleton. Socket offsets scale with the body. Stage coordinates stay in metres.
+- Socket names are `hand_R`, `hand_L`, `stage`, `mouth`, `chest`, `back`, `hip_R`, `hip_L`, `head`, `root`, `foot_R`, `foot_L`, `wrist_R`, `wrist_L` and `waist`. [attachments.gd](attachments.gd) defines the offsets from the reference skeleton. Socket offsets scale with the body. Stage coordinates stay in metres.
 - An optional `cloth` array poses a piece whose kit variant contains a `cloth` part, such as the bath and beach towels. Keep one identity `stage` row in `keys`. See [cloth tracks](#cloth-tracks).
 - The Beach variant of `towel` accepts `"drape": true`. Use stage coordinates with zero pitch and roll. Raise its Y to lift the hem at local Z −0.92 m. Return Y to zero to lay it flat.
 - The 24-joint adult rig preserves the original 20 joints and adds `fingers_L`, `tips_L`, `fingers_R`, `tips_R`. Each pair curls four fingers together. Positive Z closes the right hand, negative Z the left. Gripping automatically blends these joints toward a curled pose. The thumb stays fixed.
@@ -191,6 +191,7 @@ Each row is `[frame, mode, x, y, z, rx, ry, rz, open, fold, crease, rumple]`. Th
 | back | Passes behind the body from palm to palm. y is the height from hips 0 to chest 1 |
 | head, neck | Over the head or round the neck |
 | wrap | Wound round the body and closed at the front. y as for back |
+| heap | Dropped on a surface at x, y, z. `open` scales it. Only for kits whose cloth part has a `heap` |
 | stage | Flat on a surface. x, y, z is the middle of its first edge and the angles turn it |
 
 `open` is the share of the full width, `fold` goes to 1 for halved and 2 for quartered lengthways, `crease` to 1 folds the width and `rumple` adds creases. See the [bath towel](../animations/default/prop/dry_off_bath.caj), [beach towel folding](../animations/default/prop/fold_beach_towel.caj) and [ironing board](../animations/default/object/ironing_board.caj).

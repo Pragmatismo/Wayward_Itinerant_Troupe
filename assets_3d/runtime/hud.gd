@@ -466,6 +466,7 @@ func inventory():
 		label("Finish the activity before changing held items.")
 		return
 	button("+ Give a prop",show_page.bind("props"))
+	for item in p.Handling.removable(p):button(item[1],take_off.bind(item[0]))
 	for item in p.bag:
 		var name=g.Props.assets[item.asset].title
 		if item.variant!="Default":name+=" · "+item.variant
@@ -488,6 +489,10 @@ func give(p):
 	if h and p.here.distance_to(g.player.here)<3 and g.player.remove_held():
 		p.receive(h.asset,h.variant,h.state)
 	dirty=true
+
+func take_off(key):
+	close()
+	g.player.Handling.take_off(g.player,key)
 
 func use_prop(id:=""):
 	close()

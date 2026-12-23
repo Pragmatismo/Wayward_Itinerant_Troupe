@@ -2,6 +2,8 @@ extends CharacterBody3D
 const Attach=preload("res://attachments.gd")
 const Props=preload("res://prop_library.gd")
 const Plan=preload("res://plan.gd")
+const Handling=preload("res://runtime/handling.gd")
+var fetching={}
 # Reuse the studio's body loader and pose/attachment code without its preview UI.
 class Body extends "res://stage.gd":
 	# Cache the unmodified glTF scenes for this sandbox. Skin bind poses
@@ -133,7 +135,16 @@ func receive(id,variant:="",state:=""):
 
 func equip(p):
 	held=p
-	hand.mesh=Props.mesh(p) if p else null
+	hand.mesh=null
+	if not p:return
+	var kit=Props.assets[p.asset]
+	if p.state=="Discarded" and not kit.get("interactive",false):
+		var Cloth=load("res://cloth.gd")
+		var part=Cloth.part_of(kit,p.variant)
+		if part and part[12].get("cut",false):
+			hand.mesh=Cloth.bundle(part,Props.picture(kit,p.variant,p.state))
+			return
+	hand.mesh=Props.mesh(p)
 
 func remove_held():
 	for i in bag.size():
@@ -167,6 +178,7 @@ func use(id:=""):
 	if id:
 		# Keep the design in hand. Rolled and folded hotel towels open as a bath towel.
 		clip=clip.duplicate(true)
+		Handling.fit(clip,held)
 		var kit=Props.assets[held.asset]
 		for p in clip.get("props",[]):
 			if p.asset!=held.asset:continue
@@ -194,6 +206,7 @@ func present(planes:Array[Plane]=[]):
 	if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
 func animate(dt,speed):
+	if fetching and not moving() and not action and not job:Handling.reach(self)
 	pending_pose=null
 	var water=swim.gait(self,dt,speed)
 	if water:
@@ -213,7 +226,9 @@ func animate(dt,speed):
 		if held.get("asset") in ["beer_pint","beer_bottle"] and action.get("props",[]) and action.props[0].asset==held.asset:
 			remove_held()
 			if mind:game.behaviour.drank(self)
+		var done=action
 		action={}
+		Handling.settle(self,done)
 		game.changed()
 		gait=""
 	var key="run" if speed>2.3 else ("walk" if speed>.09 else "idle")
@@ -248,6 +263,7 @@ func reset_space():
 	space=Space.State.new()
 
 func halt():
+	fetching={}
 	if passing_leaf!=null:release_leaf()
 	settled_at=Vector3.INF
 	if space.recoil>0:reset_space()

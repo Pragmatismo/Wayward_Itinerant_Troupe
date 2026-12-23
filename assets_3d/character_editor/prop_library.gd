@@ -40,7 +40,7 @@ static func picture(data: Dictionary, variant:String, state:String) -> Texture2D
 	var key:String=data.id+"|"+variant+"|"+state
 	if pictures.has(key):return pictures[key]
 	var tex = data.get("texture")
-	if tex is Dictionary:tex=tex.get(variant+"|"+state)
+	if tex is Dictionary:tex=tex.get(variant+"|"+state,tex.get(variant))
 	var result:Texture2D
 	if tex:
 		var img := Image.new()
@@ -54,7 +54,7 @@ static func picture(data: Dictionary, variant:String, state:String) -> Texture2D
 static func build(data: Dictionary, variant:String, state:String, parts:Array) -> ArrayMesh:
 	var tex = data.get("texture")
 	if tex is Dictionary:
-		tex = tex.get(variant+"|"+state)
+		tex = tex.get(variant+"|"+state,tex.get(variant))
 	var texture: Texture2D
 	if tex and parts.any(func(p):return p[0] in ["print","floor_print","fabric","printed_ball","jersey","lettering","neon","net","cloth","broadcast"]):
 		var img := Image.new()
@@ -67,7 +67,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 	var batches := {}
 	var sheets := []
 	for p in parts:
-		if p[0] in ["quilt","cloth","broadcast","spa_water","lash","bow"]:
+		if p[0] in ["quilt","cloth","broadcast","spa_water","lash","bow","loft"]:
 			sheets.append(p)
 			continue
 		var dims := Vector3(p[5],p[6],p[7])
@@ -141,6 +141,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 			"cloth":preload("res://cloth.gd").add(result,p,texture)
 			"broadcast":preload("res://broadcast.gd").add(result,p,texture)
 			"spa_water":preload("res://spa_water.gd").add(result,p)
+			"loft":preload("res://loft.gd").add(result,p)
 			"lash","bow":preload("res://flex.gd").add(result,p)
 	return result
 

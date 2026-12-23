@@ -27,7 +27,9 @@ func start(folder,cfg):
 	for id in World.Cat.entries:
 		var kit=World.Cat.entries[id]
 		if kit.has("variants"):
-			if kit.category.begins_with("props/"):Props.assets[id]=kit
+			if kit.category.begins_with("props/"):
+				Props.assets[id]=kit
+				if kit.get("interactive",false):Graph.objects[id]=kit
 			else:Graph.objects[id]=kit
 		elif kit.get("placement")=="object" and kit.has("path"):
 			Graph.objects[id]={"id":id,"model":kit.path,"variants":{"Default":{"Default":[]}}}
@@ -313,6 +315,8 @@ func travel(id,lift:=false):
 	delivery.desks.clear()
 	for o in world.objects.values():
 		if o.f.get("model")=="lobby_desk":delivery.desks.append(o)
+		# Floor poses do not suit a pile on a shelf. That one can still be picked up.
+		if o.prop and float(o.f.get("elevation",0.))>.25:continue
 		if o.f.get("model","") in animation_ids and o.f.model in Graph.objects:
 			if Graph.objects[o.f.model].has("model"):
 				o.f.variant="Default"
@@ -591,6 +595,7 @@ func pickup(o):
 	if o.at.distance_to(player.here)>1.85:
 		note("Move closer to pick up")
 		return
+	if Pawn.Handling.approach(player,o):return
 	player.receive(o.f.model,o.f.variant,o.f.state)
 	world.remove_prop(o)
 	note("Picked up "+o.f.name)
