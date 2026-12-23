@@ -203,3 +203,20 @@ Run `python3 assets_3d/source/generators/clothing.py` with Pillow and NumPy for 
 - `clothing/undressing.json` matches what someone wears to the prop and motion for taking it off.
 
 The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
+
+### Operating theatre, clinic clothes and salon treatments
+
+Run these with Pillow, and DejaVu Sans for the monitor and X-rays.
+
+| Recipe | Makes |
+|---|---|
+| `source/generators/medical.py` | Operating table with its instrument tray and drape, patient monitor, drip stand, theatre light, anaesthetic machine, gas cylinders, instrument stand, stool, bins, wall dispenser, X-ray viewer and the hand instruments |
+| `source/generators/salon.py` | Scissors, comb, hair dryer, cutting cape, nail file, varnish and foot brush, besides the older salon kits |
+| `source/generators/spa.py` | The salon chair. Its pedicure version has an open foot bath and a stool for the technician |
+
+- The drape is a `quilt` part. `arms` lets it rest on the arms too, and `site` with `inside` draws the opening in it. [bedding.gd](character_editor/bedding.gd) needs `--sync` after a change.
+- The tray layout in `tray_set` and the mask's hook (`MASK_AT`) are repeated as prop positions in `operating_table.caj`. Move both together.
+- Surgery stays bloodless and covered. The opening is a plain patch of colour.
+- The coat, gowns, dress and caps are shaped in `clinic_wear`, `scrub_cap` and `nurse_cap` in `outerwear_mesh.gd`, and the scrubs and beautician's tunic are drawn in `garment.gd`. Doctor, Surgeon, Theatre scrubs, Nurse, Theatre nurse, Patient and Beautician presets are in `clothing/outfits.json`. No wardrobe group permits them yet.
+
+The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.

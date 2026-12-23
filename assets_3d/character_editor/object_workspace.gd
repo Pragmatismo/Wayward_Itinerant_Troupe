@@ -614,6 +614,7 @@ func highlight():
 	for id in buttons:
 		var a=beat("actions",id)
 		var issue=Graph.blocked(a,state,inventory,ignore.button_pressed)
+		if not Graph.offered(a,scene.variant):issue="Only for "+", ".join(a.only)
 		var btn=buttons[id]
 		btn.disabled=kind!="nodes" or active!=a.from or not issue.is_empty()
 		btn.tooltip_text=a.label+" → "+a.to.capitalize()+"  "+issue

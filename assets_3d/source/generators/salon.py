@@ -1,6 +1,6 @@
 """Original Wayward salon and housekeeping recipes, in metres. +Z faces the room."""
 from math import cos, sin, tau
-from kit_recipe import asset, part, parts, stem, thumbnail
+from kit_recipe import asset, part, parts, place, stem, thumbnail, turned
 
 IVORY='eee5d5'
 WHITE='e5eeea'
@@ -200,6 +200,90 @@ def mop(variant,state):
         part(0,.27,s*.265,.017,.017,.004,yellow)
 
 
+def cut_scissors(opened):
+    """Held upright scissors. Both blades turn about the pivot at the origin."""
+    for s in SIDES:
+        first=len(parts);a=s*(11 if opened else 2.2)
+        part(-.0035*s,.0035+.0012*s,-.041,.0085,.0022,.082,STEEL)
+        stem((-.0035*s,.0046+.0012*s,-.080),(-.0005*s,.0046+.0012*s,-.092),.0016,STEEL)
+        stem((.002*s,.0045,.002),(.017*s,.0045,.046),.0032,STEEL)
+        for j in range(14):
+            p=lambda q:(.0205*s+.0135*cos(q),.0045,.062+.0165*sin(q))
+            stem(p(j*tau/14),p((j+1)*tau/14),.003,DARK)
+        place(first,(0,0,0),turned(0,a,0))
+    disc(0,.0025,0,.011,.0055,GOLD)
+
+
+def comb(x,y,z,c):
+    """Tail comb lying flat, teeth towards -X, tail at +Z."""
+    pad(x,y,z-.035,.011,.0045,.125,c)
+    stem((x,y+.0022,z+.025),(x,y+.0022,z+.115),.0028,c)
+    for i in range(24):part(x-.0155,y+.0008,z-.093+i*.0048,.022,.0026,.0021 if i<12 else .0016,c)
+
+
+def hand_dryer(c):
+    """1990s hair dryer on its side, nozzle towards -Z, handle towards +X."""
+    stem((0,.041,.055),(0,.041,-.075),.036,c)
+    stem((0,.041,-.075),(0,.041,-.135),.027,DARK)
+    stem((0,.041,-.133),(0,.041,-.141),.0225,'5b4a44')
+    part(0,.005,.058,.072,.072,.05,c,'ball')
+    for i in range(5):part(0,.018+i*.0115,.0815,.034 if i in(0,4) else .05,.004,.006,DARK)
+    stem((.03,.041,.02),(.145,.038,.036),.0165,c)
+    stem((.14,.038,.035),(.150,.038,.0365),.0175,DARK)
+    part(.072,.036,.006,.026,.012,.006,IVORY)
+    stem((.150,.038,.0365),(.185,.036,.041),.005,DARK)
+    stem((0,.041,-.052),(0,.041,-.058),.037,GOLD)
+
+
+def cape(v,s):
+    """A cutting cape. Worn, it hangs from the neck over the sitter's lap and arms."""
+    c,edge=[('66737f','8b97a2'),('4a9e92',GOLD),('b9a5cf',IVORY)][CAPES.index(v)]
+    if s=='Folded':
+        for i in range(4):pad(.004*(i%2),.013*i,.003*(i%2),.31-.008*i,.0135,.21-.006*i,c)
+        pad(0,.052,.03,.296,.002,.012,edge)
+        return
+    def sheet(rows,toe=.7,wave=(.025,11),colour=c):
+        parts.append(['loft',colour,0,0,0,1,1,1,0,.6,0,0,dict(rows=rows,n=36,toe=toe,wave=list(wave))])
+    # Origin at the base of the throat, +Z out of the chest.
+    if s=='Open':
+        sheet([[-.62,0,.05,.335,.010,edge],[-.60,0,.05,.335,.012,c],[-.3,0,.03,.32,.012,c],[-.05,0,.01,.28,.012,c],[0,0,0,.14,.010,c],[.012,0,0,.13,.008,edge]],0,(.05,13))
+        return
+    sheet([[-.70,0,.36,.315,.285,edge],[-.68,0,.358,.312,.283,c],[-.56,0,.345,.302,.278,c],[-.455,0,.325,.298,.286,c],[-.405,0,.29,.300,.262,c],[-.37,0,.215,.302,.225,c],
+        [-.29,0,.10,.305,.205,c],[-.18,0,.035,.292,.182,c],[-.09,0,-.012,.262,.152,c],[-.035,0,-.03,.205,.122,c],[-.004,0,-.042,.118,.093,c],[.018,0,-.044,.078,.076,c],[.030,0,-.044,.074,.074,edge]])
+
+
+def nail_file():
+    pad(0,0,0,.017,.004,.176,PINK)
+    part(0,.0038,-.012,.0145,.0006,.13,'e9dcc4')
+
+
+def varnish(c,opened):
+    """Bottle of nail varnish. The cap carries the brush and comes away separately."""
+    disc(0,0,0,.026,.003,GLASS)
+    part(0,.001,0,.031,.029,.031,c,'padded')
+    disc(0,.029,0,.013,.007,GLASS)
+    if not opened:
+        disc(0,.034,0,.015,.031,DARK)
+        disc(0,.0345,0,.0158,.0025,GOLD)
+
+
+def varnish_brush(c):
+    stem((0,.0075,.012),(0,.0075,.044),.0075,DARK)
+    stem((0,.0075,.0115),(0,.0075,.0145),.0079,GOLD)
+    stem((0,.0075,.012),(0,.0075,-.012),.0018,IVORY)
+    part(0,.0052,-.018,.0052,.0046,.014,c,'padded')
+
+
+def foot_brush():
+    pad(0,0,-.03,.058,.017,.11,WOOD)
+    pad(0,.002,.062,.022,.014,.095,WOOD)
+    part(0,.017,-.03,.05,.006,.10,'8f8a82')
+    for i in range(5):
+        for j in range(9):disc((i-2)*.0095,-.016,-.074+j*.011,.0055,.017,IVORY)
+
+
+CAPES=('Charcoal','Jade','Lilac')
+VARNISH={'Coral':'e0604f','Cherry':'a3172f','Shell pink':'eeb2b0','Teal':'1f8a8a'}
 asset('salon_mirror','Salon mirror','decor/artwork',SALON+'wall mirror vanity lights',mirror,
       variants=('Single','Double'),placement='wall')
 parts.clear()
@@ -215,3 +299,17 @@ asset('hairbrush','Hairbrush','props/personal',SALON+'hairbrush hair brush comb'
 asset('shampoo','Shampoo','props/personal',SALON+'bottle shampoo toiletries conditioner',
       lambda v,s:bottle(0,0,0,BOTTLES[COLOURS.index(v)],True),
       variants=COLOURS)
+
+asset('cutting_scissors','Cutting scissors','props/tools',SALON+'scissors shears cut held',lambda v,s:cut_scissors(s=='Open'),
+      states=('Closed','Open'),grip=[0,.0045,.050,0,180,-90])
+asset('tail_comb','Tail comb','props/personal',SALON+'comb parting',lambda v,s:comb(0,0,0,{'Black':BLACK,'Tortoiseshell':'8a4a24'}[v]),
+      variants=('Black','Tortoiseshell'),grip=[0,.0022,.062,0,180,-90])
+asset('hair_dryer','Hand-held hair dryer','props/personal',SALON+'blow dry drier hairdryer 1990s',lambda v,s:hand_dryer({'Cream':IVORY,'Jade':SEA,'Rose':PINK}[v]),
+      variants=('Cream','Jade','Rose'),grip=[.09,.040,.028,0,180,180])
+asset('salon_cape','Cutting cape','props/linen',SALON+'cape gown cloth cover haircut',cape,variants=CAPES,states=('Folded','Open','Worn'),grip=[0,.03,.08,0,0,0])
+asset('nail_file','Nail file','props/personal',SALON+'nails manicure emery board',lambda v,s:nail_file(),grip=[0,.002,.05,0,180,-90])
+asset('nail_varnish','Nail varnish','props/personal',SALON+'nails polish manicure pedicure bottle',lambda v,s:varnish(VARNISH[v],s=='Open'),
+      variants=tuple(VARNISH),states=('Closed','Open'),grip=[0,.018,0,0,0,0])
+asset('varnish_brush','Nail varnish brush','props/personal',SALON+'nails polish manicure pedicure brush cap',lambda v,s:varnish_brush(VARNISH[v]),
+      variants=tuple(VARNISH),grip=[0,.0075,.030,0,180,-90])
+asset('foot_brush','Pedicure brush','props/personal',SALON+'foot scrub pumice pedicure brush',lambda v,s:foot_brush(),grip=[0,.008,.055,0,180,0])

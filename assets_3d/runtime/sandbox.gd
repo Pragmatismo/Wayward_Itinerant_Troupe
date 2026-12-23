@@ -405,7 +405,8 @@ func use_object(p,o):
 	if orders.rules.has(o.f.model):return orders.offer(p,o)
 	return interact(p,o)
 
-func interact(p,o,point:="",auto:=false,ticket={},appointment={}):
+# helpers fills the roles after the first in order, for scripted scenes.
+func interact(p,o,point:="",auto:=false,ticket={},appointment={},helpers:=[]):
 	if orders.tickets.has(o.f.id) and not is_same(orders.tickets[o.f.id],ticket):return false
 	if not available_for_activity(p):return false
 	var data=graph_for(p,o)
@@ -439,8 +440,15 @@ func interact(p,o,point:="",auto:=false,ticket={},appointment={}):
 			if not auto:note("No clear path to a free seat")
 			return false
 	var cast=[p]
+	var spare=data.get("optional_roles",[])
 	if appointment:cast.append(appointment.server)
-	elif data.roles.size()>1:
+	elif helpers:
+		if helpers.size()>=data.roles.size() or helpers.any(func(a):return a==p or not available_for_activity(a)):
+			note("Someone needed here is busy")
+			return false
+		cast.append_array(helpers)
+	# People with an optional partner only bring one when somebody is selected.
+	elif data.roles.size()>1 and (spare.size()<data.roles.size()-1 or (not auto and chosen and chosen!=p and available_for_activity(chosen))):
 		var extras=local_cast().filter(func(a):return a!=p and available_for_activity(a))
 		if auto:extras=extras.filter(func(a):return a!=player and a.orders=="Explore" and can_join(a,o.at))
 		extras.sort_custom(func(a,b):return a.position.distance_to(o.node.position)<b.position.distance_to(o.node.position))
@@ -448,6 +456,7 @@ func interact(p,o,point:="",auto:=false,ticket={},appointment={}):
 			extras.erase(chosen)
 			extras.push_front(chosen)
 		for i in range(1,data.roles.size()):
+			if not extras and data.roles[i] in spare:break
 			if not extras:
 				if not auto:note("Need another free participant")
 				return false
@@ -954,7 +963,7 @@ func explore(p):
 	for o in active_objects:
 		if orders.mode(o)!="self" or orders.tickets.has(o.f.id):continue
 		var data=graph_for(p,o)
-		if not data or busy.get(o.node,0)>=data.slots.size():continue
+		if not data or data.get("story",false) or busy.get(o.node,0)>=data.slots.size():continue
 		# The graph already resolves style and variant. Cache only static
 		# entry rules. Occupancy and partner availability remain live.
 		var state=o.f.state
@@ -963,7 +972,7 @@ func explore(p):
 				var a=Graph.beat(data,"actions",id,o.f.variant)
 				return a.from==data.start and state not in a.get("excluded_states",[]) and a.get("state",state)==state)
 		if not data.start_states[state]:continue
-		if data.roles.size()>1:
+		if data.roles.size()-data.get("optional_roles",[]).size()>1:
 			if not can_pair:continue
 			group.append(o)
 		if p.here.distance_to(o.at)<9:near.append(o)

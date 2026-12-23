@@ -12,8 +12,20 @@ def part(x,y,z,w,h,d,c,shape='box',yaw=0):
 def thumbnail(recipe):
     """Orthographic icon of the default state, using the same authored primitives."""
     faces=[]
-    for shape,c,x,y,z,w,h,d,yaw,*options in recipe:
-        shape={'cloth':'padded','pillow':'padded','broadcast':'box','spa_water':'round'}.get(shape,shape)
+    solid=[]
+    for row in recipe:
+        if row[0]!='loft':
+            solid.append(row)
+            continue
+        # Stacked ovals become short drums, enough for a small icon.
+        for a,b in zip(row[12]['rows'],row[12]['rows'][1:]):
+            if b[0]-a[0]>.0005:
+                y=(a[0]+b[0])/2
+                across,deep=((a[k]+b[k])/2 for k in (1,2))
+                if len(row)>11 and row[11]==90:solid.append(['round',b[5],row[2]+across,row[3]-deep,row[4]+y,a[3]+b[3],b[0]-a[0],a[4]+b[4],0,.7,0,90])
+                else:solid.append(['round',b[5],row[2]+across,row[3]+y,row[4]+deep,a[3]+b[3],b[0]-a[0],a[4]+b[4],row[8]])
+    for shape,c,x,y,z,w,h,d,yaw,*options in solid:
+        shape={'cloth':'padded','pillow':'padded','broadcast':'box','spa_water':'round','quilt':'padded'}.get(shape,shape)
         a=math.radians(yaw)
         tilt=math.radians(options[1]) if len(options)>1 else 0
         pitch=math.radians(options[2]) if len(options)>2 else 0

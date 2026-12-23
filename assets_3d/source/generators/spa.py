@@ -33,6 +33,43 @@ def wheels(w,d):
             disc(x,.064,z,.033,.068,METAL)
 
 
+def foot_bath(c):
+    """An open tub with room for both feet on its floor, and the technician's stool."""
+    part(0,.17,.738,.50,.06,.36,DARK)
+    pad(0,.215,.738,.53,.05,.395,WHITE)
+    for a in SIDES:pad(a*.25,.225,.738,.036,.185,.40,WHITE)
+    pad(0,.225,.556,.50,.165,.03,WHITE)
+    pad(0,.225,.925,.50,.185,.03,WHITE)
+    part(0,.325,.7405,.468,.004,.341,'9fd0d2')
+    parts[-1].append(.08)
+    for a in SIDES:
+        for z in (.63,.72,.81):disc(a*.2305,.29,z,.013,.013,METAL)
+        stem((a*.268,.24,.60),(a*.197,.21,.48),.016,METAL)
+    # Tap and hand shower on the technician's left corner.
+    disc(-.205,.41,.925,.036,.085,METAL)
+    stem((-.205,.488,.925),(-.205,.488,.845),.011,METAL)
+    disc(-.205,.468,.845,.02,.022,METAL)
+    disc(.205,.41,.925,.03,.05,METAL)
+    part(.205,.452,.925,.03,.03,.03,METAL,'ball')
+    # A small padded rest for the foot being worked on.
+    stem((0,.40,.925),(0,.44,.885),.014,METAL)
+    pad(0,.436,.868,.13,.036,.095,c)
+    stool(0,1.44,c)
+
+
+def stool(x,z,c,seat=.40):
+    for i in range(5):
+        a=i*math.tau/5+.3
+        dx,dz=.19*math.sin(a),.19*math.cos(a)
+        stem((x,.085,z),(x+dx,.066,z+dz),.014,METAL)
+        part(x+dx,0,z+dz,.052,.052,.052,DARK,'ball')
+    disc(x,.07,z,.06,seat-.15,METAL)
+    disc(x,seat-.09,z,.12,.025,DARK)
+    disc(x,seat-.066,z,.33,.02,METAL)
+    part(x,seat-.05,z,.35,.055,.35,c,'round')
+    part(x,seat-.02,z,.345,.05,.345,c,'ball')
+
+
 def chair(v,s):
     pedi=v=='Pedicure'
     c='774438' if pedi else '2d2d39'
@@ -49,15 +86,14 @@ def chair(v,s):
             stem((x,y,-.25),(x,y,-.215-(y-.817)*.158),.011,GOLD)
     pad(0,1.074,-.337,.393,.161,.172,c)
     for a in SIDES:
-        for z in (-.162,.168):disc(a*.315,.482,z,.033,.228,METAL)
-        pad(a*.315,.701,0,.102,.093,.513,c)
+        # Shorter arms leave room to turn in over the foot bath.
+        for z in ((-.18,.07) if pedi else (-.162,.168)):disc(a*.315,.482,z,.033,.228,METAL)
+        pad(a*.315,.701,-.066 if pedi else 0,.102,.093,.381 if pedi else .513,c)
         stem((a*.197,.449,.204),(a*.197,.211,.511),.018,METAL)
-    pad(0,.179,.534,.54,.052,.175,DARK)
+    if not pedi:pad(0,.179,.534,.54,.052,.175,DARK)
     if pedi:
         pad(0,.302,.381,.501,.133,.312,c)
-        pad(0,.216,.625,.489,.196,.318,WHITE)
-        pad(0,.407,.625,.424,.014,.252,SEA)
-        for a in SIDES:disc(a*.175,.423,.641,.024,.009,METAL)
+        foot_bath(c)
     else:
         for i in range(7):part((i-3)*.065,.231,.534,.013,.004,.126,METAL)
 

@@ -126,11 +126,22 @@ Test catches events across skipped frames. Scrubbing in Edit never executes them
 
 The sample motions are original Wayward content for modification, reuse and distribution in Wayward and forks.
 
+## Helpers who may or may not be there
+
+- `optional_roles` lists roles after the first that the interaction can do without. The hairdresser's chair is a seat for one until a stylist joins. If a helper is missing, their tracks are left out.
+- `needs` on an action lists the optional roles it cannot do without. The action is hidden when one of them is missing. `seat_entry` still works when every role but the first is optional.
+- `only` on an action lists the kit variants that offer it, such as a haircut on the Hairdresser chair and a pedicure on the Pedicure chair.
+- `story: true` keeps guests from choosing the object by themselves. The player and scripts can still use it.
+
+In Sunward a selected person joins as the first helper. To cast a scene from code, pass the helpers in role order: `interact(patient, table, "", false, {}, {}, [surgeon, nurse])`. Then `patient.job.choose("operate", 60.)` repeats the operation for a minute. The operating table goes `get_on`, `examine`, `put_under`, `operate`, `stitch`, `wake`, `get_off`.
+
+Keep a tool on the `stage` anchor with full reach while it must meet something, as the scalpel, scissors and varnish brush do. The hand follows the tool, so its tip stays in place for tall and short people. To hide a prop, put it at `["root",0,-3,0,…]`. A change of anchor is a cut, so it never slides through the floor.
+
 ## Shared seating and activity previews
 
 A variant may override the complete `slots` dictionary. The bar table uses the common two-seat layout for the round table and separate four-seat and six-seat layouts. **Roles and points** edits the selected layout. Adding or removing a participant updates all layouts. The optional variant offset still applies. Use `single` occupancy for independently reserved points on stationary furniture. Moving a fixture requires exclusive use.
 
-The optional `seat_entry` flag is for a single role with a `seated` node. Its first root key locates the seat relative to the approach. Sunward tries the approach first, then checks for clearance beside the seat. The seated pose stays fixed while the start and end of the motion adapt to the walkable position. `grounded` keeps a character's feet on the terrain when the object sits on a worktop. The coffee machine uses a nominal 81 cm worktop in Studio. Key hand contacts relative to the machine.
+The optional `seat_entry` flag is for one required role with a `seated` node. Its first root key locates the seat relative to the approach. Sunward tries the approach first, then checks for clearance beside the seat. The seated pose stays fixed while the start and end of the motion adapt to the walkable position. `grounded` keeps a character's feet on the terrain when the object sits on a worktop. The coffee machine uses a nominal 81 cm worktop in Studio. Key hand contacts relative to the machine.
 
 An action can use `excluded_states` to prevent it on specific kit states. For example, a bare bar table has no chairs. Buffet actions instead use the existing `state` requirement to match the food on display. A treadmill uses looping walking and running nodes with transitions to switch speed or stop.
 

@@ -454,7 +454,7 @@ func plan_fun(p):
 		else:
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
-			if m.avoid.get(o.f.id,0.)>elapsed:continue
+			if m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
 				if g.orders.provider(p,rule) or rule.need!="thirst" or g.orders.busy(o):continue

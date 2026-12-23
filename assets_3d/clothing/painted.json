@@ -5,7 +5,10 @@
     ["Ringer","9c3045","fff0d1","f6ad46","ringer"],
     ["Plain white","eeeadd","ded9ca","f9f5ef","plain"],
     ["Bellhop tunic","a41232","ffca4e","322239","bellhop"],
-    ["Housekeeping polo","14787a","f8efd9","fbc365","polo"]]},
+    ["Housekeeping polo","14787a","f8efd9","fbc365","polo"],
+    ["Theatre scrubs green","4f9c97","3a7a76","eef4f2","scrubs"],
+    ["Theatre scrubs blue","5f93c4","44719d","eef2f7","scrubs_blue"],
+    ["Beautician tunic","f3dfe0","c4677a","fffaf2","tunic"]]},
   {"id":"bikini_top","name":"Bikini top","slot":"tops","style":-0.95,"smartness":0.18,"variants":[
     ["Coral reef","d8475a","ffcd9b","fff3ce","dot"],
     ["Deep ocean","153452","32c3b4","efb05f","wave"],
@@ -26,7 +29,9 @@
     ["Plum","3d254a","955688","e994aa","panel"],
     ["Graphite","232d39","384353","5cc6bd","plain"],
     ["Seaglass","134752","2b878a","9fe1b5","stripe"],
-    ["Pressed work trousers","283548","18263a","445164","tailored"], ["Riding breeches", "efe4cb", "f3b43a", "c9b48f", "breeches"]]},
+    ["Pressed work trousers","283548","18263a","445164","tailored"], ["Riding breeches", "efe4cb", "f3b43a", "c9b48f", "breeches"],
+    ["Theatre trousers green","4f9c97","3a7a76","eef4f2","scrubs"],
+    ["Theatre trousers blue","5f93c4","44719d","eef2f7","scrubs_blue"]]},
   {"id":"swimsuit","name":"One-piece swimsuit","slot":"full","style":-0.92,"smartness":0.33,"variants":[
     ["Poolside","172f4e","26c5c0","fff0d4","panel"],
     ["Hibiscus","aa2653","fa8880","ffe483","flower"],

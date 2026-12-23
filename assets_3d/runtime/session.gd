@@ -86,7 +86,7 @@ static func seat_path(routes,start,item,data,point,avoidance=0.):
 func setup(runtime,item,data,point,cast,approach):
 	game=runtime
 	obj=item
-	doc=data
+	doc=Graph.staffed(data,cast.size())
 	leader=cast[0]
 	variant=item.f.variant
 	slot=point
@@ -115,7 +115,7 @@ func setup(runtime,item,data,point,cast,approach):
 		if doc.get("grounded",false):tr.origin.y=game.world.ground(goal).y
 		if requested and pawn==leader:
 			pawn.halt()
-		elif approach:
+		elif approach and pawn==leader:
 			pawn.halt()
 			pawn.path=approach
 		elif not pawn.go(goal,.85,true):
@@ -172,7 +172,7 @@ func options():
 	if phase=="nodes" and not leaving:
 		for id in doc.actions:
 			var edge=Graph.beat(doc,"actions",id,variant)
-			if edge.from==key:out[id]=[edge.label,Graph.blocked(edge,obj.f.state,leader.stock(),false)]
+			if edge.from==key and Graph.offered(edge,variant):out[id]=[edge.label,Graph.blocked(edge,obj.f.state,leader.stock(),false)]
 	return out
 
 func repeatable(id):
@@ -270,7 +270,7 @@ func tick(dt):
 						game.spacing.make_room(game,Vector2(target.x,target.z),actors.values())
 					if clearance_wait>6.:finish()
 					return
-			if doc.get("seat_entry",false):
+			if doc.get("seat_entry",false) and pawn==leader:
 				if pawn.path.is_empty() or pawn.here.distance_to(pawn.path[-1])>.18:
 					finish()
 					return

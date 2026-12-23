@@ -7,5 +7,12 @@
   "Bar service": {"base":{"tops":"tee_plain","bottoms":"yoga_plain"},"extras":{"wrist_L":"leather_watch"}},
   "Boardwalk": {"base":{"tops":"tee_ringer","bottoms":"shorts_plain"},"outer":{"body":["denim",0]}},
   "Bellhop": {"base":{"tops":"tee_ringer","bottoms":"yoga_plain"},"outer":{"head":["cap",1],"feet":["boots",0]}},
-  "Ringmaster": {"base":{"tops":"tee_plain","bottoms":"yoga_breeches"},"outer":{"head":["topper",0],"body":["tailcoat",0],"feet":["riding",0]}}
+  "Ringmaster": {"base":{"tops":"tee_plain","bottoms":"yoga_breeches"},"outer":{"head":["topper",0],"body":["tailcoat",0],"feet":["riding",0]}},
+  "Doctor": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"body":["white_coat",0],"feet":["deck",0]},"extras":{"wrist_L":"leather_watch"}},
+  "Surgeon": {"base":{"tops":"tee_scrubs","bottoms":"yoga_scrubs"},"outer":{"head":["scrub_cap",1],"body":["surgical_gown",0],"feet":["clog",2]}},
+  "Theatre scrubs": {"base":{"tops":"tee_scrubs","bottoms":"yoga_scrubs"},"outer":{"head":["scrub_cap",0],"feet":["clog",2]}},
+  "Nurse": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["nurse_cap",0],"body":["nurse_dress",0],"feet":["clog",2]}},
+  "Theatre nurse": {"base":{"tops":"tee_scrubs_blue","bottoms":"yoga_scrubs_blue"},"outer":{"head":["scrub_cap",3],"feet":["clog",2]}},
+  "Patient": {"base":{"bottoms":"briefs_plain"},"outer":{"body":["patient_gown",0]}},
+  "Beautician": {"base":{"tops":"tee_tunic","bottoms":"yoga_tailored"},"outer":{"feet":["clog",2]}}
 }
