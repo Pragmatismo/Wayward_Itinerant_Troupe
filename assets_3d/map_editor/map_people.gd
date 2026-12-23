@@ -47,7 +47,7 @@ func prepare():
 	if not FileAccess.file_exists("res://people_library.gd"):
 		var zip=ZIPPacker.new()
 		if zip.open(pack)!=OK:return false
-		for file in ["people_library.gd","job_library.gd","temperament.gd","wardrobe_rules.gd","tattoo_regions.gd","looks.gd","garment.gd","fabric.gdshader","outerwear_mesh.gd","jewellery.gd","tattoo_png.gd","hairstyles.gd","body_hair.gd","appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","bedding.gd","cloth.gd","broadcast.gd","spa_water.gd","drape.gdshader","outfits.gd"]:
+		for file in ["people_library.gd","job_library.gd","temperament.gd","wardrobe_rules.gd","tattoo_regions.gd","looks.gd","garment.gd","fabric.gdshader","outerwear_mesh.gd","jewellery.gd","tattoo_png.gd","hairstyles.gd","body_hair.gd","appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","bedding.gd","cloth.gd","broadcast.gd","spa_water.gd","flex.gd","drape.gdshader","outfits.gd"]:
 			var folder="runtime" if file=="outfits.gd" else "character_editor"
 			var path=root.path_join(folder).path_join(file)
 			if not FileAccess.file_exists(path):

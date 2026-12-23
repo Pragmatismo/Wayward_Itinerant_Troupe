@@ -21,6 +21,10 @@ static func validate(clip: Dictionary) -> String:
 			if not part.values().any(func(parts):return parts.any(func(q):return q[0]=="cloth")):return "This variant has no cloth: "+p.asset
 			var fault=preload("res://cloth.gd").check(p.cloth,clip.frames)
 			if fault:return fault
+		if p.has("flex"):
+			const Flex=preload("res://flex.gd")
+			var fault=Flex.check(Flex.part_of(Library.assets[p.asset],str(p.get("variant"))),p.flex,clip.frames)
+			if fault:return fault+" "+p.asset
 		if not p.get("fixture_height",false) is bool:return "Invalid fixture height flag."
 		if not p.get("drape",false) is bool or (p.get("drape",false) and (p.asset!="towel" or p.get("variant")!="Beach")):
 			return "Draping is supported only on the beach towel."
@@ -58,7 +62,8 @@ static func create(choice: Array) -> Dictionary:
 	var p := {"asset":choice[1],"variant":choice[2],"state":choice[3],
 		"keys":[[0,"hand_R",0,0,0,0,0,0,0,0]]}
 	for side in ["R","L"]:
-		var grip := [0,.04,0,0,0,0]
+		# A kit may say where and how it is held.
+		var grip: Array = Library.assets.get(p.asset,{}).get("grip",[0,.04,0,0,0,0]).duplicate()
 		match p.asset:
 			"beer_bottle": grip = [0,.091,0,0,0,0]
 			"golf_putter": grip = [-.037,.773 if side=="R" else .87,0,0,0,0]

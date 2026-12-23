@@ -165,6 +165,19 @@ The optional `props` array extends existing clips. Omit it for ordinary joint an
 - The Beach variant of `towel` accepts `"drape": true`. Use stage coordinates with zero pitch and roll. Raise its Y to lift the hem at local Z −0.92 m. Return Y to zero to lay it flat.
 - The 24-joint adult rig preserves the original 20 joints and adds `fingers_L`, `tips_L`, `fingers_R`, `tips_R`. Each pair curls four fingers together. Positive Z closes the right hand, negative Z the left. Gripping automatically blends these joints toward a curled pose. The thumb stays fixed.
 
+- An optional kit field `grip` gives the default hold `[x, y, z, rx, ry, rz]` for a prop, used when it is picked up or added in Studio.
+- An optional `flex` array bends a kit that contains a `lash` or `bow` part. See [flex tracks](#flex-tracks).
+
+## Flex tracks
+
+Rows start at frame zero, ease linearly and all have the same length.
+
+| Part | Row | Meaning |
+|---|---|---|
+| lash | `[frame, x1, y1, z1, x2, y2, z2, …]` | 3 to 20 points on the stage in metres, starting where the lash leaves the handle. The first point follows the hand on other body sizes |
+| bow | `[frame, draw, arrow]` | `draw` above zero hooks the string to the right palm. `arrow` 1 shows an arrow on the string |
+
+Put the bow on the stage with `reach_L` 1 so it stays aimed. See [whip crack](../animations/default/prop/whip_crack.caj) and the [archery range](../animations/default/object/archery_lane.caj).
 
 ## Cloth tracks
 

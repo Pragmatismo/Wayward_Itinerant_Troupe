@@ -79,7 +79,7 @@ def thumbnail(recipe):
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()
 
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None):
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
     data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
@@ -95,10 +95,35 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
     if texture is not None:
         data['texture']=texture
     if uses: data['uses']=uses
+    if grip: data['grip']=grip
     if walk_boxes: data["walk_boxes"]=walk_boxes
     if moving_parts:
         data['moving_parts']=moving_parts
     (folder/(key+'.kit')).write_text(json.dumps(data,separators=(',',':'))+'\n')
+
+
+def turned(pitch=0,yaw=0,roll=0):
+    """Rotation rows for degrees applied roll, then pitch, then yaw, as in the motion files."""
+    x,y,z=(math.radians(v) for v in (pitch,yaw,roll))
+    cx,sx,cy,sy,cz,sz=math.cos(x),math.sin(x),math.cos(y),math.sin(y),math.cos(z),math.sin(z)
+    return [[cy*cz+sy*sx*sz,sy*sx*cz-cy*sz,sy*cx],[cx*sz,cx*cz,-sx],[cy*sx*sz-sy*cz,cy*sx*cz+sy*sz,cy*cx]]
+
+
+def place(first, at=(0,0,0), turn=((1,0,0),(0,1,0),(0,0,1))):
+    """Turn and move every part added since index first, as one rigid piece."""
+    mul=lambda a,b:[[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    for row in parts[first:]:
+        old=[math.radians(v) for v in (row[8],row[10] if len(row)>10 else 0,row[11] if len(row)>11 else 0)]
+        (cy,sy),(cz,sz),(cx,sx)=[(math.cos(v),math.sin(v)) for v in old]
+        r=mul(mul([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[cz,-sz,0],[sz,cz,0],[0,0,1]]),[[1,0,0],[0,cx,-sx],[0,sx,cx]])
+        r=mul(turn,r)
+        row[2:5]=[round(sum(turn[i][k]*row[2+k] for k in range(3))+at[i],5) for i in range(3)]
+        tilt=math.asin(max(-1,min(1,r[1][0])))
+        if abs(r[1][0])<.99999: yaw,pitch=math.atan2(-r[2][0],r[0][0]),math.atan2(-r[1][2],r[1][1])
+        else: yaw,pitch=0,math.atan2(r[2][1],r[2][2])
+        row[8]=round(math.degrees(yaw),3)
+        extra=[row[9] if len(row)>9 else .72,round(math.degrees(tilt),3),round(math.degrees(pitch),3)]
+        row[9:12]=extra
 
 
 def stem(start, end, radius, colour):

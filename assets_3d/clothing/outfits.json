@@ -6,5 +6,6 @@
   "Grounds crew": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["cap",0],"feet":["wellies",0]}},
   "Bar service": {"base":{"tops":"tee_plain","bottoms":"yoga_plain"},"extras":{"wrist_L":"leather_watch"}},
   "Boardwalk": {"base":{"tops":"tee_ringer","bottoms":"shorts_plain"},"outer":{"body":["denim",0]}},
-  "Bellhop": {"base":{"tops":"tee_ringer","bottoms":"yoga_plain"},"outer":{"head":["cap",1],"feet":["boots",0]}}
+  "Bellhop": {"base":{"tops":"tee_ringer","bottoms":"yoga_plain"},"outer":{"head":["cap",1],"feet":["boots",0]}},
+  "Ringmaster": {"base":{"tops":"tee_plain","bottoms":"yoga_breeches"},"outer":{"head":["topper",0],"body":["tailcoat",0],"feet":["riding",0]}}
 }

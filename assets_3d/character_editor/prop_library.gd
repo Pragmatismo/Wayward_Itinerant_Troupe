@@ -30,6 +30,11 @@ static func mesh(prop: Dictionary) -> ArrayMesh:
 	var data: Dictionary = assets[prop.asset]
 	return build(data,prop.variant,prop.state,data.variants[prop.variant][prop.state])
 
+# The rigid pieces of a bending prop. Its limbs or lash are drawn separately.
+static func rigid(prop: Dictionary) -> ArrayMesh:
+	var data: Dictionary = assets[prop.asset]
+	return build(data,prop.variant,prop.state,data.variants[prop.variant][prop.state].filter(func(p):return p[0] not in ["lash","bow"]))
+
 static var pictures := {}
 static func picture(data: Dictionary, variant:String, state:String) -> Texture2D:
 	var key:String=data.id+"|"+variant+"|"+state
@@ -62,7 +67,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 	var batches := {}
 	var sheets := []
 	for p in parts:
-		if p[0] in ["quilt","cloth","broadcast","spa_water"]:
+		if p[0] in ["quilt","cloth","broadcast","spa_water","lash","bow"]:
 			sheets.append(p)
 			continue
 		var dims := Vector3(p[5],p[6],p[7])
@@ -136,6 +141,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 			"cloth":preload("res://cloth.gd").add(result,p,texture)
 			"broadcast":preload("res://broadcast.gd").add(result,p,texture)
 			"spa_water":preload("res://spa_water.gd").add(result,p)
+			"lash","bow":preload("res://flex.gd").add(result,p)
 	return result
 
 # Recipe primitives match the existing Wayward kit mesh convention.

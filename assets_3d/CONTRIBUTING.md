@@ -178,3 +178,17 @@ Run `python3 assets_3d/source/generators/hotel_room.py` with Pillow and DejaVu S
 Run `python3 assets_3d/source/generators/jacuzzi.py` with Pillow for the inflatable hot tub and the marble whirlpool. The water surface is `character_editor/spa_water.gd`. Run the build command with `--sync` after changing it. The `.caj` files are the editable source of the motions. The four seats share one set of motions, each turned a quarter, so keep contacts out of them and give props `stage` positions relative to the seat. Leave clear floor on all four sides when placing a tub.
 
 The worn towels are `towel_body` and `towel_waist` in `clothing/attached.json`. `character_editor/outerwear_mesh.gd` shapes them, and their `print` field names the matching variants of `towel.kit`. No wardrobe group permits them yet. The models, motions and water shader are original work for reuse, modification and distribution in Wayward and forks.
+
+### Hand tools, range games and the ringmaster
+
+Run these with Pillow, and DejaVu Sans for the signs.
+
+| Recipe | Makes |
+|---|---|
+| `source/generators/tools.py` | Eight hand tools and the opening toolbox. The toolbox is now in `equipment/workshop` because objects under `props` cannot have their own interactions |
+| `source/generators/carnival.py` | Archery and axe-throwing ranges, loose targets, signs, notices, barriers, screens, hay bales, bow, arrow and axe |
+| `source/generators/circus.py` | Whip, pedestal and jumping hoop |
+
+Bows and whips bend with `character_editor/flex.gd`. Run the build command with `--sync` after changing it. Shots land where `stuck_arrow` and `stuck_axe` in `carnival.py` put them, so move the matching prop tracks in the lane's `.caj` when changing those. The `.caj` files are the editable source of every motion.
+
+The coat, top hat, riding boots and breeches are shaped in `outerwear_mesh.gd` and `garment.gd`, with a Ringmaster preset in `clothing/outfits.json`. No wardrobe group permits them yet. All of this is original work for reuse, modification and distribution in Wayward and forks.
