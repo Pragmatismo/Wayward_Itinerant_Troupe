@@ -8,6 +8,9 @@ const LIMBS=[
 	["thigh_L","shin_L",.082],["thigh_R","shin_R",.082],
 	["shin_L","foot_L",.062],["shin_R","foot_R",.062],
 	["foot_L","toe_L",.05],["foot_R","toe_R",.05]]
+# Only for a kit whose cover has "arms":true, with the arms laid under it.
+const ARMS=[["upper_arm_L","forearm_L",.052],["upper_arm_R","forearm_R",.052],
+	["forearm_L","hand_L",.045],["forearm_R","hand_R",.045]]
 static var shader:Shader
 
 # Columns after the frame number in a bedding track.
@@ -26,7 +29,10 @@ uniform vec4 band:source_color;
 uniform vec4 stripe=vec4(0.);
 uniform vec4 fold=vec4(0.);
 uniform int count=0;
-uniform vec4 limb[18];
+uniform vec4 limb[26];
+// Centre and size of a surgical opening, in metres of cloth from the top edge.
+uniform vec4 site=vec4(0.);
+uniform vec4 inside:source_color;
 varying vec3 cloth;
 varying vec3 facing;
 float over(float a,float b){
@@ -63,7 +69,8 @@ vec3 sheet(vec2 m){
 	vec2 side=hang(wide);
 	float x=sign(s)*(min(abs(s),half_w)+side.x+layer*thick*.5*smoothstep(0.,.05,wide));
 	vec2 foot=hang(z-size.z);
-	z=min(z,size.z)+foot.x;
+	// A layer folded right over the end hangs outside the one beneath.
+	z=min(z,size.z)+foot.x+layer*max(thick,.012)*smoothstep(0.,.05,z-size.z);
 	// Keep the tucked foot and hanging sides over the mattress.
 	float loose=mess*(1.-smoothstep(size.z*.45,size.z*.9,t));
 	x+=loose*(.035*sin(t*4.1+.5)+.02*sin(t*9.+s*3.))*(1.-.75*smoothstep(-.12,.02,wide));
@@ -101,6 +108,12 @@ void fragment(){
 	vec3 c=tint.rgb;
 	if(stripe.x>0.&&fract(cloth.x/stripe.x+.5)<stripe.y)c=band.rgb;
 	if(stripe.z<stripe.w&&cloth.y>stripe.z&&cloth.y<stripe.w)c=band.rgb;
+	if(site.z>0.){
+		vec2 d=abs(cloth.xy-site.xy)-site.zw*.5;
+		float edge=max(d.x,d.y);
+		if(edge<.022)c=band.rgb;
+		if(edge<0.)c=inside.rgb;
+	}
 	if(cloth.y<cloth.z-.004)c=lining.rgb;
 	NORMAL=normalize(facing);
 	ALBEDO=c;
@@ -159,6 +172,10 @@ static func add(mesh:ArrayMesh,p:Array):
 	mat.set_shader_parameter("band",Color(o.get("band",p[1])))
 	var s:Array=o.get("stripe",[0,0,0,0])
 	mat.set_shader_parameter("stripe",Vector4(s[0],s[1],s[2],s[3]))
+	var gap:Array=o.get("site",[0,0,0,0])
+	mat.set_shader_parameter("site",Vector4(gap[0],gap[1],gap[2],gap[3]))
+	mat.set_shader_parameter("inside",Color(o.get("inside",p[1])))
+	mat.set_meta("arms",o.get("arms",false))
 	settle(mat)
 	mesh.surface_set_material(mesh.get_surface_count()-1,mat)
 
@@ -209,12 +226,12 @@ static func sample(rows:Array,t:float)->Vector4:
 	return Vector4(a[1],a[2],a[3],a[4])
 
 # Capsules around the lower body and, when lying down, the torso.
-static func capsules(rig:Skeleton3D,frame:Transform3D,size:float)->PackedVector4Array:
+static func capsules(rig:Skeleton3D,frame:Transform3D,size:float,arms:=false)->PackedVector4Array:
 	var out:=PackedVector4Array()
 	var at:=func(bone):return frame*rig.get_bone_global_pose(rig.find_bone(bone)).origin
 	var hips:Vector3=at.call("hips")
 	var upright:float=(at.call("neck").y-hips.y)/size
-	for limb in LIMBS:
+	for limb in LIMBS+ARMS if arms else LIMBS:
 		for bone in [limb[0],limb[1]]:
 			var p:Vector3=at.call(bone)
 			# Let the cloth slip off the torso as someone sits up.
@@ -227,7 +244,7 @@ static func cover(mat:ShaderMaterial,rows:Array,t:float,rig:Skeleton3D,frame:Tra
 		settle(mat)
 		return
 	mat.set_shader_parameter("fold",sample(rows,t))
-	var limbs:=capsules(rig,frame,size)
+	var limbs:=capsules(rig,frame,size,mat.get_meta("arms",false))
 	var origin:Vector3=mat.get_shader_parameter("at")
 	# Shader heights are measured from the mattress.
 	for i in limbs.size():

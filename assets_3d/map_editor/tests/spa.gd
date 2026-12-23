@@ -28,7 +28,7 @@ func run():
 	check(app.Cat.kit_texture("spa_vinyl")!=null,"Treatment room vinyl")
 	app.set_tool("Object library")
 	var count:=i
-	for id in ["dj_console","vinyl_crate","geraniums","salon_chair","hood_dryer","massage_couch","exam_bed","medicine_cabinet","spa_desk","marble_pillar","instrument_cart","hygiene_station","privacy_screen"]:
+	for id in ["dj_console","vinyl_crate","geraniums","salon_chair","hood_dryer","massage_couch","exam_bed","medicine_cabinet","spa_desk","marble_pillar","instrument_cart","hygiene_station","operating_table","patient_monitor","saline_drip","surgical_light","anaesthetic_machine","gas_cylinder","mayo_stand","clinic_stool","clinical_bin","privacy_screen"]:
 		var spec:Dictionary=app.Cat.entries[id]
 		for variant in spec.variants:
 			app.browser.choose([id,variant])

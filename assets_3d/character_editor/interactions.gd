@@ -167,6 +167,29 @@ static func blocked(edge:Dictionary, state:String, inventory:Dictionary, ignore:
 	return ""
 
 # Breadth-first search, excluding transactions and permanent effects on interruption.
+static func offered(edge:Dictionary, variant:String) -> bool:
+	return not edge.has("only") or variant in edge.only
+
+# Keep the cast that turned up. Without an optional role its tracks go,
+# along with every action that needs it.
+static func staffed(doc:Dictionary, count:int) -> Dictionary:
+	if count>=doc.roles.size():return doc
+	var out:=doc.duplicate(true)
+	var away:Array=out.roles.slice(count)
+	out.roles=out.roles.slice(0,count)
+	for id in out.actions.keys():
+		if out.actions[id].get("needs",[]).any(func(role):return role in away):out.actions.erase(id)
+	var sets:=[out]
+	sets.append_array(out.variants.values())
+	for part in sets:
+		for section in ["nodes","actions"]:
+			for b in part.get(section,{}).values():
+				for role in away:
+					b.roles.erase(role)
+					for field in ["props","contacts"]:
+						if b.has(field):b[field].erase(role)
+	return out
+
 static func route(doc:Dictionary, variant:String, start:String, target:String, safe:=false) -> Array:
 	var queue := [[start,[]]]
 	var seen := {}
@@ -179,7 +202,7 @@ static func route(doc:Dictionary, variant:String, start:String, target:String, s
 		seen[pair[0]]=true
 		for key in doc.actions:
 			var a := beat(doc,"actions",key,variant)
-			if a.from!=pair[0]:
+			if a.from!=pair[0] or not offered(a,variant):
 				continue
 			if safe and (a.has("result") or a.has("state") or not a.get("events",[]).is_empty() or not a.get("consumes",[]).is_empty() or not a.get("gives",[]).is_empty() or not a.get("requires",[]).is_empty()):
 				continue
@@ -230,8 +253,13 @@ static func validate(d, strict:=true) -> String:
 				return "Missing XYZ and yaw for "+role
 	if not d.get("seat_entry",false) is bool or not d.get("grounded",false) is bool:
 		return "Invalid placement flags."
-	if d.get("seat_entry",false) and (d.roles.size()!=1 or not d.nodes.has("seated")):
-		return "Seat entry needs a single role and seated node."
+	var extras=d.get("optional_roles",[])
+	if not extras is Array or extras.any(func(role):return role not in d.roles.slice(1)):
+		return "Optional roles must be listed after the first role."
+	if not d.get("story",false) is bool:
+		return "Invalid story flag."
+	if d.get("seat_entry",false) and (d.roles.size()-extras.size()!=1 or not d.nodes.has("seated")):
+		return "Seat entry needs a single required role and seated node."
 	var kit:Dictionary = objects[d.asset]
 	var enabled := 0
 	# Validate the originals too, even when all current variants override them.
@@ -331,6 +359,10 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 	elif b.has("from"):
 		return "A node cannot have endpoints."
 	if not b.get("excluded_states",[]) is Array:return "Invalid state exclusions"
+	if not b.get("needs",[]) is Array or b.get("needs",[]).any(func(role):return role not in d.get("optional_roles",[])):
+		return "An action can only need optional roles."
+	if b.has("only") and (not b.only is Array or b.only.is_empty() or b.only.any(func(id):return not kit.variants.has(id))):
+		return "Unknown variant in only."
 	for state in b.get("excluded_states",[]):
 		if on and not kit.variants[v].has(state):return "Unknown excluded state"
 	for k in ["state","result","model_state"]:

@@ -190,6 +190,21 @@ static func pattern(item,back):
 				detail+=stroke("M256 64v57",trim,9)
 				for i in 3:detail+='<circle cx="256" cy="%d" r="3" fill="%s"/>'%[77+16*i,pop]
 				detail+='<circle cx="319" cy="131" r="15" fill="%s"/>'%pop+stroke("M298 137h42 M298 145h42",trim,4)
+			if style.begins_with("scrubs"):
+				# V neck, breast pocket and stitched shoulder seams.
+				if not back:
+					detail='<path fill="%s" d="M176 12L256 118L336 12L318 8L256 92L194 8Z"/>'%trim
+					detail+=stroke("M296 152H352V206H296Z",trim,4)+stroke("M296 162H352",trim,3)
+					detail+=stroke("M334 146V176",pop,5)
+				detail+=stroke("M0 146H109 M403 146H512 M110 348H402",trim,6)
+			if style=="tunic":
+				# Wrap-over beautician's tunic, buttoned to one side.
+				detail=stroke("M0 146H109 M403 146H512 M110 350H402",trim,12)
+				if not back:
+					detail+='<path fill="%s" d="M172 16L256 66L226 100Z M340 16L256 66L286 100Z"/>'%trim
+					detail+=stroke("M256 66Q318 96 322 150V352",trim,7)
+					for y in range(150,340,46):detail+='<circle cx="338" cy="%d" r="6" fill="%s"/>'%[y,pop]
+					detail+=stroke("M150 286H214V338H150Z M150 298H214",trim,4)
 			if style=="sun" and not back:
 				detail='<circle cx="256" cy="144" r="54" fill="%s"/><path fill="%s" d="M202 144H310Q256 250 202 144"/>'%[trim,pop]
 				for i in 4:detail+=stroke("M196 %d q28 -12 60 0 t60 0"%(147+12*i),base,6)
@@ -231,6 +246,10 @@ static func pattern(item,back):
 				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,16)
 				detail+=stroke("M110 %dH402"%(waist+22),pop,12)
 				if not back:detail+=stroke("M206 %dV%d M306 %dV%d"%[waist+34,waist+92,waist+34,waist+92],pop,4)
+			if style.begins_with("scrubs"):
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,5)+stroke("M110 %dH402"%(waist+24),trim,5)
+				if not back:detail+=stroke("M250 %dq-16 26 -10 52 M262 %dq16 26 8 48"%[waist+10,waist+10],pop,5)
+				detail+=stroke("M110 %dH402"%(end-26),trim,4)
 			if yoga and style=="panel":
 				detail+=stroke("M92 684L185 774 M420 684L327 774",trim,42)
 			if not yoga:

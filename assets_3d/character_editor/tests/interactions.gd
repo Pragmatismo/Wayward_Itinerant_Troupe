@@ -35,7 +35,7 @@ func run():
 	check(Graph.resolve(["drunk","greaser"],"object","jukebox").contains("greaser"),"Priority")
 	check(Graph.resolve(["greaser"],"object","wardrobe").contains("default"),"Fallback")
 	var path="user://interaction-check.caj"
-	for name in ["staff_chair","bar_table","sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","greaser"]:
+	for name in ["staff_chair","bar_table","sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","salon_chair","operating_table","greaser"]:
 		var file=Graph.resolve([name],"object","jukebox" if name=="greaser" else name)
 		var doc=JSON.parse_string(FileAccess.get_file_as_string(file))
 		check(not Graph.validate(doc),name)
@@ -50,6 +50,13 @@ func run():
 		await process_frame
 		print(name," edit size ",ui.get_child(1).get_combined_minimum_size())
 		check(ui.get_child(1).get_combined_minimum_size().x<=1280,"Editor width")
+		if name=="salon_chair":
+			var alone=Graph.staffed(doc,1)
+			check(alone.roles==["guest"] and alone.actions.has("sit") and not alone.actions.has("haircut"),"A sitter without a stylist")
+			check(not Graph.validate(alone.merged({"optional_roles":[]},true)),"Trimmed cast stays valid")
+			check(Graph.offered(doc.actions.haircut,"Hairdresser") and not Graph.offered(doc.actions.haircut,"Pedicure"),"Treatments follow the chair")
+		if name=="operating_table":
+			check(doc.story and w.scene.partners.size()==2 and Graph.route(Graph.staffed(doc,1),"Default","standing","asleep").is_empty(),"Nobody goes under without a nurse")
 		if name=="massage_couch":
 			check(w.scene.partners.size()==1,"Missing partner")
 			w.role.item_selected.emit(1)
