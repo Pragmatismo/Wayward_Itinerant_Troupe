@@ -4,7 +4,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 	var batches:={}
 	var sheets:=[]
 	for part in parts:
-		if part[0] in ["quilt","cloth","broadcast","spa_water","lash","bow"]:
+		if part[0] in ["quilt","cloth","broadcast","spa_water","lash","bow","loft"]:
 			sheets.append(part)
 			continue
 		var colour:String=part[1]
@@ -119,6 +119,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			"cloth":preload("res://cloth.gd").add(mesh,part,texture)
 			"broadcast":preload("res://broadcast.gd").add(mesh,part,texture)
 			"spa_water":preload("res://spa_water.gd").add(mesh,part)
+			"loft":preload("res://loft.gd").add(mesh,part)
 			"lash","bow":preload("res://flex.gd").add(mesh,part)
 	return mesh
 

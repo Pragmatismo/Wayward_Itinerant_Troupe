@@ -192,3 +192,14 @@ Run these with Pillow, and DejaVu Sans for the signs.
 Bows and whips bend with `character_editor/flex.gd`. Run the build command with `--sync` after changing it. Shots land where `stuck_arrow` and `stuck_axe` in `carnival.py` put them, so move the matching prop tracks in the lane's `.caj` when changing those. The `.caj` files are the editable source of every motion.
 
 The coat, top hat, riding boots and breeches are shaped in `outerwear_mesh.gd` and `garment.gd`, with a Ringmaster preset in `clothing/outfits.json`. No wardrobe group permits them yet. All of this is original work for reuse, modification and distribution in Wayward and forks.
+
+### Clothes, shoes and the laundry bag
+
+Run `python3 assets_3d/source/generators/clothing.py` with Pillow and NumPy for everything in `library/props/clothing`. Garment artwork is in `garment_art.py`. Add a drawing to `WEAR` or `SWIM` for another variant, or to `PILES` for another heap.
+
+- `character_editor/cloth_heaps.gd` holds the crumpled shapes, baked from an offline cloth simulation. `character_editor/loft.gd` builds shoes, hats and bags from stacked ovals. Run the build command with `--sync` after changing either.
+- A prop kit marked `interactive` can have its own object `.caj`, like the clothes pile and laundry bag. Piles raised more than 25 cm can only be picked up.
+- `pick_up` in a kit names the clips for lifting it from the floor and from a table. [handling.gd](runtime/handling.gd) lists the clip fields that let one motion serve every design and leave things where they land.
+- `clothing/undressing.json` matches what someone wears to the prop and motion for taking it off.
+
+The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.

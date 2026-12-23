@@ -1,0 +1,9 @@
+{
+  "feet": {"label": "Kick off your shoes", "layer": "outer", "slot": "feet", "clip": "kick_off_shoes", "asset": "shoes", "default": "Trainers",
+    "looks": {"boots": "Lace-up boots", "riding": "Wellingtons", "wellies": "Wellingtons", "flip": "Flip-flops", "clog": "Work clogs", "tennis": "Canvas pumps", "deck": "Deck shoes"}},
+  "socks": {"label": "Pull off your socks", "layer": "base", "slot": "feet", "under": "feet", "clip": "pull_off_socks", "asset": "socks", "default": "Hotel"},
+  "head": {"label": "Take off your hat", "layer": "outer", "slot": "head", "clip": "take_off_hat", "asset": "hat",
+    "looks": {"straw": "Sun hat", "cap": "Baseball cap", "topper": "Top hat"}},
+  "watch_L": {"label": "Take off your watch", "layer": "extras", "slot": "wrist_L", "clip": "take_off_watch", "asset": "wrist_watch",
+    "looks": {"leather_watch": "Leather strap", "metal_watch": "Steel", "sport_watch": "Sports"}}
+}

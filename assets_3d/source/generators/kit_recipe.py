@@ -79,7 +79,7 @@ def thumbnail(recipe):
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()
 
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None):
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None,interactive=False,pick_up=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
     data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
@@ -96,6 +96,8 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
         data['texture']=texture
     if uses: data['uses']=uses
     if grip: data['grip']=grip
+    if interactive: data['interactive']=True
+    if pick_up: data['pick_up']=pick_up
     if walk_boxes: data["walk_boxes"]=walk_boxes
     if moving_parts:
         data['moving_parts']=moving_parts

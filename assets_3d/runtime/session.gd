@@ -146,6 +146,10 @@ func begin(kind,id):
 				row[3]=p.z
 	for role in actors:
 		tracks[role]=Graph.clip(doc,phase,key,role,variant)
+		for item in actors[role].bag:
+			if item.asset in beat.get("consumes",[]):
+				for prop in tracks[role].get("props",[]):
+					if prop.has("as_held") and prop.asset==item.asset:prop.variant=item.variant
 		if doc.asset=="bar_table" and doc.actions.has("sip") and key in ["seated","read","chat"] and leader.held.get("asset")=="beer_pint":
 			var glass=doc.actions.sip.props.guest[0].duplicate(true)
 			glass.keys=[[0,"stage",-.16,.777,1.06,0,0,0,0,0]]
