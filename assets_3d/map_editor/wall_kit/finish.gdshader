@@ -181,7 +181,71 @@ void fragment(){
 		if(p.y<1.14)col=mix(base.rgb,accent.rgb,.44);
 		if(p.y<.105 || abs(p.y-1.12)<.031 || abs(p.y-1.19)<.006)col=accent.rgb;
 	}
+	// Hand-glazed upright bricks. Every one catches the light a little differently.
+	if(face && pattern==26){
+		vec2 q=p/vec2(.066,.20);
+		q.y+=.5*mod(floor(q.x),2.);
+		vec2 id=floor(q);
+		vec2 edge=(.5-abs(fract(q)-.5))*vec2(.066,.20);
+		float seam=min(edge.x,edge.y);
+		float tone=fract(sin(dot(id,vec2(41.3,17.9)))*631.7);
+		float pool=.5+.5*sin(p.y*31.+tone*25.+sin(p.x*70.+tone*9.));
+		vec3 glaze=base.rgb*(.80+.30*tone+.07*pool);
+		glaze=mix(glaze*.86,glaze,smoothstep(.002,.012,seam));
+		float grout=smoothstep(.0022,.0036+length(fwidth(p))*.5,seam);
+		col=mix(accent.rgb,glaze,mix(grout,.93,smoothstep(.02,.06,length(fwidth(p)))));
+	}
+	// Overlapping fish-scale tiles, each row lapping the one above.
+	if(face && pattern==27){
+		vec2 size=vec2(.15,.092);
+		float far=smoothstep(.02,.07,length(fwidth(p)));
+		vec2 id=vec2(0.);
+		float rim=0.;
+		for(int k=0;k<3;k++){
+			// The lowest row whose half round reaches this point is on top.
+			float row=floor(p.y/size.y)+float(2-k);
+			float shift=.5*mod(row,2.);
+			float x=(fract(p.x/size.x+shift)-.5)*size.x;
+			float y=p.y-row*size.y-size.x*.5;
+			float r=y>0.?abs(x):length(vec2(x,y));
+			if(r<size.x*.5 && p.y>=row*size.y){
+				id=vec2(floor(p.x/size.x+shift),row);
+				rim=size.x*.5-r;
+			}
+		}
+		float tone=fract(sin(dot(id,vec2(23.1,61.7)))*417.3);
+		vec3 scale=base.rgb*(.84+.26*tone)*(.95+.10*smoothstep(.0,.03,rim));
+		col=mix(accent.rgb,scale,mix(smoothstep(.002,.004+length(fwidth(p))*.5,rim),.94,far));
+	}
+	// Split canes laced to three rails.
+	if(face && pattern==28){
+		float u=p.x/.045;
+		float cane=floor(u);
+		float tone=fract(sin(cane*37.7)*219.3);
+		float round_=1.-pow(abs(fract(u)-.5)*2.,2.);
+		float blur=1.-smoothstep(.010,.040,fwidth(p.x));
+		float node=abs(fract(p.y/.46+tone*3.)-.5)*.46;
+		vec3 wood=base.rgb*(.86+.22*tone)*(1.+.035*sin(p.x*900.+p.y*3.+tone*20.)*blur);
+		col=wood*mix(.80,.45+.62*sqrt(max(0.,round_)),blur);
+		col*=1.-.30*blur*(1.-smoothstep(.004,.010,node));
+		col*=1.+.14*blur*(smoothstep(.010,.014,node)-smoothstep(.014,.024,node));
+		for(int k=0;k<3;k++){
+			float rail=abs(p.y-(.34+.98*float(k)));
+			if(rail<.030)col=accent.rgb*(1.25-14.*rail+.16*sin(p.x*280.));
+		}
+		if(p.y<.09)col=accent.rgb*.9;
+	}
+	// Combed plaster like raked sand, over a smooth plinth.
+	if(face && pattern==29){
+		float wave=p.y+.050*sin(p.x*3.1)+.028*sin(p.x*7.3+1.4)+.012*sin(p.x*15.1+p.y*2.);
+		float fine=1.-smoothstep(.008,.030,length(fwidth(p)));
+		float comb=.5+.5*sin(wave*6.283/.042);
+		col=base.rgb*(1.-.20*fine*comb*comb)*(1.+.05*sin(p.x*2.3+wave*4.));
+		if(p.y<.30)col=base.rgb*.93*(1.+.02*sin(p.x*41.)*sin(p.y*57.));
+		if(abs(p.y-.30)<.010)col=accent.rgb;
+		if(p.y<.085)col=accent.rgb;
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
-	ROUGHNESS=pattern==24?.26:pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);
+	ROUGHNESS=pattern==26||pattern==27?.24:pattern==24?.26:pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);
 }

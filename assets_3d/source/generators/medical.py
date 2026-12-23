@@ -617,3 +617,64 @@ asset('stethoscope','Stethoscope',PROP,TAGS+'heart listen',lambda v,s:stethoscop
 asset('patient_chart','Patient chart',PROP,TAGS+'clipboard notes record',chart,variants=('Oak','Steel'),grip=[-.105,.004,.04,0,0,0])
 asset('kidney_dish','Kidney dish',PROP,TAGS+'bowl swabs steel',dish,states=('Empty','Swabs'),grip=[-.108,.020,-.006,0,0,0])
 asset('sharps_box','Sharps box',PROP,TAGS+'needles disposal container',sharps,grip=[0,.232,0,0,90,0])
+
+
+# ---- check-ups on the examination bed
+def hammer():
+    stem((0,.012,-.040),(0,.012,.115),.0042,CHROME)
+    stem((0,.012,.115),(0,.012,.150),.0075,RUBBER)
+    first=len(parts)
+    parts.append(['loft','c8473d',0,0,0,1,1,1,0,.7,0,90,dict(n=3,rows=[[-.010,0,0,.026,.026,'c8473d'],[.010,0,0,.026,.026,'c8473d']])])
+    place(first,(0,.012,-.052),turned(0,60,90))
+
+
+def torch(v,s):
+    stem((0,.008,.055),(0,.008,-.045),.0068,STEEL)
+    stem((0,.008,-.045),(0,.008,-.058),.0082,CHROME)
+    part(0,.004,-.060,.0095,.008,.004,'fff6d8','bulb')
+    pad(0,.0135,.020,.004,.003,.040,CHROME);disc(0,.0145,-.018,.006,.003,DARK)
+
+
+def thermometer(v,s):
+    stem((0,.004,.050),(0,.004,-.040),.0036,'e6f1f2')
+    stem((0,.004,-.040),(0,.004,-.056),.0026,'c9d1d5')
+    stem((0,.0052,.010),(0,.0052,-.044),.0011,RED)
+    for i in range(7):box(0,.0076,-.028+i*.009,.005,.0004,.0008,DARK)
+
+
+def cuff(v,s):
+    """Blood pressure cuff round an arm along Y, with its hose falling away."""
+    c='3f5f86';k=1. if s=='Loose' else 1.22
+    parts.append(['loft',c,0,0,0,1,1,1,0,.85,0,0,dict(n=24,rows=[[-.060,0,0,.052,.056,'2f4866'],[-.054,0,0,.055*k,.059*k,c],[0,0,0,.057*k,.061*k,c],[.054,0,0,.055*k,.059*k,c],[.060,0,0,.052,.056,'2f4866']])])
+    pad(.0,-.020,.062*k,.045,.045,.004,WHITE)
+
+
+def bulb(v,s):
+    k=.72 if s=='Squeezed' else 1.
+    parts.append(['loft',RUBBER,0,0,0,1,1,1,0,.7,0,90,dict(n=18,rows=[[-.034,0,0,.006,.006,RUBBER],[-.024,0,0,.020*k,.020*k,RUBBER],[0,0,0,.025*k,.025*k,RUBBER],[.024,0,0,.018*k,.018*k,RUBBER],[.034,0,0,.007,.007,CHROME],[.046,0,0,.007,.007,CHROME]])])
+    tube(curve((0,0,.046),(.02,-.01,.10),(.05,.02,.13),6),.004,RUBBER)
+    first=len(parts);disc(0,0,0,.052,.012,CHROME);disc(0,.012,0,.044,.002,WHITE);box(0,.0142,-.007,.002,.001,.018,RED);place(first,(.062,.030,.140),turned(60,20,0))
+
+
+def roll(v,s):
+    disc(0,0,0,.052,.055,'f7f5ec');disc(0,.0545,0,.044,.002,'e6e2d4');disc(0,.0555,0,.012,.002,'d2ccba')
+    pad(.026,.002,.028,.004,.051,.060,'f7f5ec')
+
+
+def dressing(v,s):
+    """Bandage round a wrist or ankle. Y runs along the limb."""
+    n={'Started':2,'Finished':5}[s]
+    for i in range(n):
+        y=-.040+i*.021
+        parts.append(['loft','f7f5ec',0,0,0,1,1,1,0,.95,i%2*5-2.5,0,dict(n=20,rows=[[y-.013,0,0,.038,.040,'e6e2d4'],[y-.010,0,0,.041,.043,'f7f5ec'],[y+.010,0,0,.042,.044,'f7f5ec'],[y+.014,0,0,.039,.041,'e6e2d4']])])
+    if s=='Finished':pad(0,.010,.044,.020,.026,.003,'e8c26a')
+
+
+CHECK=TAGS+'check-up examination clinic '
+asset('reflex_hammer','Reflex hammer',PROP,CHECK+'knee',lambda v,s:hammer(),grip=PEN(.012,.095))
+asset('pen_torch','Pen torch',PROP,CHECK+'light eyes throat',torch,grip=PEN(.008,.025))
+asset('thermometer','Thermometer',PROP,CHECK+'temperature fever',thermometer,grip=PEN(.004,.034))
+asset('pressure_cuff','Blood pressure cuff',PROP,CHECK+'arm',cuff,states=('Loose','Pumped'))
+asset('pressure_bulb','Blood pressure bulb and gauge',PROP,CHECK+'pump',bulb,states=('Full','Squeezed'),grip=[0,0,0,0,180,-90])
+asset('bandage_roll','Bandage roll',PROP,CHECK+'dressing first aid',roll,grip=[0,.028,0,0,0,0])
+asset('bandage','Bandage on a limb',PROP,CHECK+'dressing first aid wrist ankle',dressing,states=('Started','Finished'))

@@ -235,7 +235,7 @@ static func capsules(rig:Skeleton3D,frame:Transform3D,size:float,arms:=false)->P
 		for bone in [limb[0],limb[1]]:
 			var p:Vector3=at.call(bone)
 			# Let the cloth slip off the torso as someone sits up.
-			if limb[1] in ["chest","neck"]:p.y-=smoothstep(.10,.36,upright)*1.2
+			if limb[1] in ["chest","neck"] or limb in ARMS:p.y-=smoothstep(.10,.36,upright)*1.2
 			out.append(Vector4(p.x,p.y,p.z,limb[2]*size))
 	return out
 

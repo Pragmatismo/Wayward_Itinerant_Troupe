@@ -35,7 +35,7 @@ func run():
 	check(Graph.resolve(["drunk","greaser"],"object","jukebox").contains("greaser"),"Priority")
 	check(Graph.resolve(["greaser"],"object","wardrobe").contains("default"),"Fallback")
 	var path="user://interaction-check.caj"
-	for name in ["staff_chair","bar_table","sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","salon_chair","operating_table","greaser"]:
+	for name in ["staff_chair","bar_table","sun_lounger","jukebox","golf_kiosk","wardrobe","massage_couch","salon_chair","operating_table","exam_bed","beauty_couch","greaser"]:
 		var file=Graph.resolve([name],"object","jukebox" if name=="greaser" else name)
 		var doc=JSON.parse_string(FileAccess.get_file_as_string(file))
 		check(not Graph.validate(doc),name)

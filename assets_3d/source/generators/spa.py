@@ -99,6 +99,8 @@ def chair(v,s):
 
 
 def dryer(v,s):
+    """A tall variant stands over its own chair, with the bell at brow height."""
+    first=len(parts)
     for i in range(5):
         a=i*math.tau/5
         x,z=.299*math.cos(a),.299*math.sin(a)
@@ -123,6 +125,21 @@ def dryer(v,s):
         part(.26*x,1.548,.334+.26*z,.018,.058,.008,DARK,'box',math.degrees(a))
     pad(0,1.366,.041,.239,.171,.134,IVORY)
     for x in (-.053,.053):stem((x,1.446,-.017),(x,1.446,-.049),.036,DARK)
+    if v!='With chair':return
+    # Raise everything above the lower tube and slide the pole up to meet it.
+    for row in parts[first:]:
+        if row[3]>.79:row[3]=round(row[3]+.05,5)
+    disc(0,.79,0,.060,.07,DARK)
+    c='2d2d39'
+    for a in SIDES:
+        for z in (.17,.60):
+            stem((a*.27,.0,z),(a*.27,.62 if z<.5 else .58,z),.014,METAL)
+        stem((a*.27,.02,.17),(a*.27,.02,.60),.014,METAL)
+        pad(a*.27,.585,.385,.070,.050,.44,c)
+    pad(0,.32,.385,.50,.05,.46,DARK)
+    pad(0,.35,.385,.52,.12,.48,c)
+    pad(0,.48,.125,.50,.40,.085,c);parts[-1].extend([.64,0,-7])
+    for x in (-.15,0,.15):stem((x,.68,.176),(x,.68,.166),.011,GOLD)
 
 
 def massage(v,s):
@@ -251,7 +268,7 @@ def cabinet(v,s):
 
 
 asset('salon_chair','Leather salon chair','furniture/seating',SPA+'hairdresser hair stylist pedicure',chair,variants=('Hairdresser','Pedicure'))
-asset('hood_dryer','Hood hair dryer',KIT,SPA+'overhead drier hairdresser 1990s',dryer)
+asset('hood_dryer','Hood hair dryer',KIT,SPA+'overhead drier hairdresser 1990s chair',dryer,variants=('Default','With chair'))
 asset('massage_couch','Massage table','furniture/tables',SPA+'massage therapy couch',massage)
 asset('exam_bed','Examination bed','furniture/beds',CLINIC+'exam table bed',exam,states=('Flat','Raised'))
 asset('privacy_screen','Divider curtain',KIT,CLINIC+'privacy screen cotton blue plastic',curtain,variants=('Cotton','Blue medical plastic'),states=('Closed','Drawn back'))
