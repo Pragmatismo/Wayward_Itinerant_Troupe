@@ -68,6 +68,7 @@ var monitor=preload("res://runtime/guest_monitor.gd").new()
 
 var appeal=preload("res://runtime/appeal_panel.gd").new()
 var desk=preload("res://runtime/guests/desk.gd").new()
+var pace:HBoxContainer
 
 func setup(game):
 	add_child(appeal)
@@ -110,6 +111,7 @@ func setup(game):
 	button("×",close,head).size_flags_horizontal=Control.SIZE_SHRINK_END
 	add_child(desk)
 	desk.setup(game)
+	speed_keys()
 	col.add_child(scroll)
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -154,6 +156,7 @@ func _process(_dt):
 	if page=="environment" and is_instance_valid(time_slider):
 		time_slider.set_value_no_signal(fposmod(g.minutes,1440.))
 		readout.text=g.clock_text()+("   ·   Frozen" if not g.clock_rate or not g.speed else "   ·   %s×"%(g.clock_rate*(g.speed if g.linked else 1.)))
+	for b in pace.get_children():b.modulate=Color.WHITE if is_equal_approx(b.get_meta("rate"),g.speed) else Color(1,1,1,.55)
 	location_time-=_dt
 	if location_time<=0:
 		location_time=.2
@@ -397,6 +400,18 @@ func brochure():
 func flag(on,id):
 	g.set(id,on)
 	g.path_lines.visible=g.debug_paths
+
+# Always in reach, beside the guest box. P, minus and equals do the same.
+func speed_keys():
+	pace=HBoxContainer.new()
+	pace.add_theme_constant_override("separation",4)
+	add_child(pace)
+	pace.position=Vector2(282,66)
+	for rate in [0,1,2,4,8]:
+		var b=button("Ⅱ" if not rate else "%d×"%rate,set_rate.bind(float(rate)),pace)
+		b.custom_minimum_size=Vector2(40,28)
+		b.set_meta("rate",float(rate))
+		b.tooltip_text="Pause · P" if not rate else "Simulation speed · − and ="
 
 func set_rate(rate):
 	g.speed=rate

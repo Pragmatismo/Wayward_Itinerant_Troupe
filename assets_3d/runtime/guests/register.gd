@@ -177,6 +177,7 @@ func adopt(p,job:=""):
 # --- Up and down ------------------------------------------------------------
 
 func take_out(p):
+	if p.job:p.job.finish()
 	if g.chosen==p:g.chosen=null
 	if g.watching==p:g.watching=null
 	g.outfits.pending.erase(p)
@@ -192,6 +193,8 @@ func take_out(p):
 # The room is not built yet, so upstairs means out of sight with everything remembered.
 func upstairs(p):
 	var r:=of(p)
+	if p.job:p.job.finish()
+	if p.order:g.orders.cancel(p.order)
 	if r:
 		if p.before_swim:g.behaviour.change_back(p)
 		r.saved={"identity":p.identity,"mind":{}}

@@ -92,10 +92,14 @@ var sessions=[]
 var ui
 var message=""
 var timer=0.
-var speed=1.
+var speed=1.:
+	set(value):
+		if value>0.:last_speed=value
+		speed=value
+var last_speed=1.
 # The world clock persists across travel. Seek previews time without ticking NPCs.
 var minutes=9.*60.
-var day_length=120.
+var day_length=60.
 var clock_rate=1.
 var linked=true
 var studio=false
@@ -897,7 +901,9 @@ func _unhandled_input(e):
 				if mode in [2,3,5]:
 					ui.close()
 					Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
-			KEY_P:speed=1. if not speed else 0.
+			KEY_P:speed=last_speed if not speed else 0.
+			KEY_MINUS:speed=maxf(1.,last_speed*.5)
+			KEY_EQUAL:speed=minf(8.,last_speed*2.)
 			KEY_Q:yaw+=PI/4
 			KEY_C:yaw-=PI/4
 		return

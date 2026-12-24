@@ -79,6 +79,11 @@ func sample():
 		if doing!="Other":
 			s[doing]+=1
 			s.counts[1 if doing in GROUPS[1] else 2]+=1
+	# Everyone staying, including those in their rooms or on another floor.
+	s.staying=s.total
+	for r in game.register.records.values():
+		var p=game.register.actor(r)
+		if r.kind=="guest" and p!=game.player and (r.where=="upstairs" or p and p.floor_id!=game.map_id):s.staying+=1
 	if latest and s.time<latest.time:history.clear()
 	latest=s
 	# A manual clock jump is not simulated history.
@@ -162,8 +167,9 @@ func _draw():
 	if expanded:
 		chart()
 		return
-	word(15,25,"GUESTS",16)
-	word(93,25,latest.total,17,Color("77f3cc"))
+	var staying="%d Guest%s"%[latest.staying,"" if latest.staying==1 else "s"]
+	word(15,25,staying,16)
+	word(22+font.get_string_size(staying,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x,25,"%d here"%latest.total,14,Color("77f3cc"))
 	for i in 3:
 		var y=52+i*36
 		if abs(cursor.y-y)<18:pill(Rect2(6,y-16,236,32),Color("29516b"))
