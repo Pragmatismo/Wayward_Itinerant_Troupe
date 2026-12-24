@@ -28,6 +28,12 @@ NPCs walking to a food or drink station leave it available until the final appro
 
 Run `godot --headless --fixed-fps 60 -- --check --employment` for duty changes, renamed jobs and disabled responsibilities. Use `--service` for handoffs, fallback and cancellation or `--bar-food` for a meal order.
 
+## Meet the guests
+
+Click anybody for a live info card. Drag it somewhere and it stays, so you can keep an eye on several people at once. **Filofax** opens their photo, bio, stay and friends. **•••** opens the sandbox controls. Press **F2 → Hotel register** for everyone staying, who sent them and which room they have. Esc closes the top window and leaves pinned cards alone.
+
+Guests arrive in parties, go up to their rooms, come back down and check out when their stay ends. Nothing is saved between games yet. Test with `--check --register`. [How it works](../../assets_3d/guides/guests.md#who-the-guests-are).
+
 ## Read the brochure
 
 Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).
@@ -102,13 +108,13 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 | Right drag, wheel | Look around, zoom |
 | M | Lock or release the mouse in perspective modes |
 | Q, C | Turn the view by 45 degrees |
-| Click person | Select an NPC. Right-click ground to send them or an interactive item to start their approach. |
+| Click person | Select an NPC and show their info card. Right-click ground to send them or an interactive item to start their approach. |
 | Double-click person, T, Tab | Take control, switch to selection, cycle local cast |
 | E | Nearby options, lift menu, or reopen current interaction |
 | Space | Open or close the nearest door |
 | I, U, G | Bag, use held prop, drop |
 | Esc | Release mouse, close panel or cancel movement or interaction. A second cancellation during an exit snaps back. |
-| F2 | Roster, Spawn & inspect, places, props, camera, time controls, labels, paths and wall cutaway |
+| F2 | Hotel register, roster, Spawn & inspect, places, props, camera, time controls, labels, paths and wall cutaway |
 | Ctrl-click | Jump controlled character to nearby walkable ground |
 | P | Pause or resume simulation |
 | F5 in game | Reread current plan and animation clips. Also available in F2. |
@@ -295,8 +301,9 @@ Place a staff member with the Bellhop job. Paint the team zone across an
 Elevator doors threshold and paint Staff inside the preferred waiting area.
 A higher team level attracts idle staff. The placed position is the fallback.
 The stop may be outside the team zone. Save and use F2 → Spawn Taxi. The
-trolley comes with the worker. One party of 1–4 guests is temporary. They
-leave via the lift and the worker returns. No room or booking data is saved.
+trolley comes with the worker. One party of 1–4 guests arrives. They
+go up in the lift, the worker returns, and the guests come back down by
+themselves a little later. Nothing is saved between games.
 Customer service shows recent tickets for both counter orders and deliveries.
 Test with --check --taxi. The test supplies a temporary route and team.
 
@@ -319,7 +326,7 @@ They can also sit on the floor to play cards or read.
 leave a seated break early and wait for the boot to open at the stop.
 One guest asks for keys while the bellhop waits with the party. The clerk
 announces their room and the party follows the bellhop to the lift. **Customer service → Arrivals** shows the time the taxi
-parked, party size and a sequential room number starting at 101. This
+parked, party size and room number. The travel company decides the floor. This
 register lasts only for the current sandbox run. A missing or inaccessible
 desk leaves the original direct lift route available. The headless check
 `--check --reception` temporarily adds both teams and a taxi route.

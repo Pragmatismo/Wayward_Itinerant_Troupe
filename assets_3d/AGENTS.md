@@ -7,7 +7,7 @@ Start here even if the request is just “make me a …”. Paths in commands st
 | New model, remodel, variant, state, prop or fitting | [Kit workflow and tested recipe](guides/objects.md) |
 | Someone uses an object | [Object interaction contract](character_editor/interactions.md), especially [loop timing](character_editor/interactions.md#looped-activities) |
 | Independent motion or hand-held prop | [Motion and prop formats](character_editor/README.md#writing-clips-by-hand-or-with-an-ai) |
-| What guests want, activity labels, stickers, brochures | [Guest design](guides/guests.md) |
+| What guests want, who they are, their bios and travel companies, activity labels, stickers, brochures | [Guest design](guides/guests.md) |
 | Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and the matching game's behaviour data |
 | Wall openings, surfaces, Blender modules | [Module dimensions](standards/modules.md) and matching section of [rebuild instructions](CONTRIBUTING.md) |
 

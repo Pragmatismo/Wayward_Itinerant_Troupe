@@ -16,6 +16,7 @@ var speech=preload("res://runtime/speech.gd").new()
 var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
+var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
 var graphs={}
@@ -37,6 +38,7 @@ func start(folder,cfg):
 	Graph.scan()
 	add_child(cam)
 	add_child(path_lines)
+	register.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
 	delivery.g=self
@@ -662,7 +664,9 @@ func _physics_process(dt):
 		click(queued_click)
 		queued_click=null
 	speech.tick(cam,dt*minf(speed,1.))
-	if speed>0:delivery.tick(dt*speed)
+	if speed>0:
+		delivery.tick(dt*speed)
+		register.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -785,6 +789,7 @@ func click(request):
 	if not request.right and obj in people:
 		chosen=obj
 		if request.twice:possess(obj)
+		elif obj.mind and register.of(obj):ui.desk.show_card(register.of(obj))
 		elif obj.mind:ui.show_page("roles")
 		else:note(obj.identity.name+" selected · T to control · right-click to send")
 		changed()
@@ -927,7 +932,9 @@ func set_crowd(on):
 func add_crowd(count):
 	if not crowd:set_crowd(true)
 	var previous=chosen
+	register.coming=count
 	for i in count:behaviour.spawn()
+	register.coming=0
 	chosen=previous
 
 func explore(p):

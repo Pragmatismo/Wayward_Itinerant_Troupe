@@ -1,0 +1,323 @@
+{
+ "about": "One thing that happened to somebody. Each voice has lines for them under past/<id>.",
+ "pasts": {
+  "lifeguard": {
+   "lean": {
+    "energy": 12,
+    "rules": 6
+   },
+   "ages": [
+    24,
+    90
+   ]
+  },
+  "country": {
+   "lean": {
+    "patience": 8,
+    "sociability": 4
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "city": {
+   "lean": {
+    "patience": -8,
+    "energy": 6
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "seven_siblings": {
+   "lean": {
+    "sociability": 10,
+    "patience": 6
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "only_child": {
+   "lean": {
+    "sociability": -8,
+    "tidiness": 6
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "boarding": {
+   "lean": {
+    "rules": -10,
+    "temper": 4
+   },
+   "ages": [
+    30,
+    90
+   ]
+  },
+  "quiz": {
+   "lean": {
+    "rules": 4,
+    "fun": 8
+   },
+   "ages": [
+    26,
+    90
+   ]
+  },
+  "band": {
+   "lean": {
+    "fun": 12,
+    "rules": -8
+   },
+   "ages": [
+    30,
+    90
+   ]
+  },
+  "pageant": {
+   "lean": {
+    "pleasant": 10,
+    "sociability": 8
+   },
+   "ages": [
+    24,
+    90
+   ]
+  },
+  "lottery": {
+   "lean": {
+    "spending": 18,
+    "fun": 6
+   },
+   "ages": [
+    28,
+    90
+   ]
+  },
+  "bankrupt": {
+   "lean": {
+    "spending": -16,
+    "patience": 4
+   },
+   "ages": [
+    34,
+    90
+   ]
+  },
+  "fire": {
+   "lean": {
+    "adventure": 6,
+    "patience": 4
+   },
+   "ages": [
+    26,
+    90
+   ]
+  },
+  "operation": {
+   "lean": {
+    "adventure": 14,
+    "patience": 8
+   },
+   "ages": [
+    34,
+    90
+   ]
+  },
+  "lost_at_sea": {
+   "lean": {
+    "adventure": -14
+   },
+   "ages": [
+    28,
+    90
+   ]
+  },
+  "prison": {
+   "lean": {
+    "rules": -14,
+    "patience": 10
+   },
+   "ages": [
+    30,
+    90
+   ],
+   "weight": 4
+  },
+  "nearly_famous": {
+   "lean": {
+    "sociability": 10,
+    "temper": 4
+   },
+   "ages": [
+    32,
+    90
+   ]
+  },
+  "three_times": {
+   "lean": {
+    "fun": 6,
+    "patience": -4
+   },
+   "ages": [
+    44,
+    90
+   ],
+   "needs": "divorced"
+  },
+  "caravan": {
+   "lean": {
+    "tidiness": 12,
+    "spending": -6
+   },
+   "ages": [
+    26,
+    90
+   ]
+  },
+  "sleepwalk": {
+   "lean": {
+    "energy": -4
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "sober": {
+   "lean": {
+    "rules": 8,
+    "patience": 8
+   },
+   "ages": [
+    34,
+    90
+   ]
+  },
+  "late_bloomer": {
+   "lean": {
+    "adventure": 14,
+    "fun": 8
+   },
+   "ages": [
+    45,
+    90
+   ]
+  },
+  "carer": {
+   "lean": {
+    "patience": 16,
+    "spending": -4
+   },
+   "ages": [
+    38,
+    90
+   ]
+  },
+  "twins": {
+   "lean": {
+    "patience": 10,
+    "energy": 4
+   },
+   "ages": [
+    44,
+    90
+   ]
+  },
+  "circus": {
+   "lean": {
+    "adventure": 14,
+    "energy": 8
+   },
+   "ages": [
+    40,
+    90
+   ]
+  },
+  "bee": {
+   "lean": {
+    "adventure": -6,
+    "pleasant": 4
+   },
+   "ages": [
+    22,
+    90
+   ]
+  },
+  "moved_back": {
+   "lean": {
+    "spending": -6,
+    "patience": 6
+   },
+   "ages": [
+    28,
+    50
+   ]
+  },
+  "dropped_out": {
+   "lean": {
+    "rules": -10,
+    "adventure": 8
+   },
+   "ages": [
+    22,
+    90
+   ]
+  },
+  "chess": {
+   "lean": {
+    "patience": 12,
+    "sociability": -8
+   },
+   "ages": [
+    20,
+    90
+   ]
+  },
+  "dance_medal": {
+   "lean": {
+    "energy": 8,
+    "pleasant": 4
+   },
+   "ages": [
+    22,
+    90
+   ]
+  },
+  "sailor_dad": {
+   "lean": {
+    "adventure": 8
+   },
+   "ages": [
+    24,
+    90
+   ]
+  },
+  "wrong_wedding": {
+   "lean": {
+    "sociability": 4,
+    "adventure": 4
+   },
+   "ages": [
+    26,
+    90
+   ]
+  },
+  "hero": {
+   "lean": {
+    "adventure": 6
+   },
+   "ages": [
+    24,
+    90
+   ]
+  }
+ }
+}

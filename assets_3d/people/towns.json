@@ -1,0 +1,10 @@
+{
+  "about": "Invented places guests come from.",
+  "towns": {
+    "coast": ["Saltby", "Grimsdyke-on-Sea", "Port Malaise", "Mudhaven", "Little Flotsam", "Whelkmouth", "Cape Regret", "Winkle Bay"],
+    "town": ["Bexford", "Crumley", "New Swindle", "Dullchester", "Great Fumbling", "Wexcombe", "Tatterbridge", "Milton Crest", "Slowham", "Harrowby Lane"],
+    "village": ["Upper Dribbling", "Lower Nettle", "Nether Wipping", "Much Moaning", "Thornfield Bottom", "Ashby St Vague", "Little Yawning", "Pudding Parva"],
+    "city": ["Ironbridge City", "Castleport", "Northgate", "Mardenham", "the wrong side of Castleport", "Marchester"],
+    "island": ["Skerry Point", "San Tomaso", "Little Tortuga", "the big island"]
+  }
+}

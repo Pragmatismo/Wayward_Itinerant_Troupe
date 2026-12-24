@@ -885,6 +885,10 @@ func run(game):
 		print("Chain checks ",failed," ",p.mind.history)
 		get_tree().quit(int(failed>0))
 		return
+	if "--register" in OS.get_cmdline_user_args():
+		await register_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--studio-people" in OS.get_cmdline_user_args():
 		var b=g.behaviour
 		g.ui.show_page("people")
@@ -1301,9 +1305,14 @@ func role_checks():
 	expect(b.influence(p,at)==-16.,"Rule following")
 	m.rules=0.
 	expect(b.influence(p,at)==0.,"Nonconformist")
+	# Real guests can hate a view. This one is made average.
+	var tastes=m.traits
+	m.traits=tastes.duplicate()
+	m.traits.merge({"pleasant":50,"fun":50},true)
 	paints.Pleasant={"floor_tiles":{cell:"2"}}
 	paints.Fun={"floor_tiles":{cell:"1"}}
 	expect(b.influence(p,at,"seat")>2. and b.influence(p,at,"need")==0.,"Activity preferences")
+	m.traits=tastes
 	m.rules=old_rules
 	if saved==null:g.world.plan.erase("overlays")
 	else:g.world.plan.overlays=saved
@@ -1971,13 +1980,13 @@ func taxi_check():
 	expect(early,"Porter leaves before parking")
 	expect(g.orders.ledger[id].state=="Delivered","Luggage delivery")
 	expect(not g.speech.lines,"No lingering bubbles")
-	if desk:expect(exchange==[["keys","please",""],["","Certainly!","Room 101"],["","Thank You!",""]],"Room dialogue")
+	if desk:expect(exchange==[["keys","please",""],["","Certainly!","Room %d"%(g.delivery.arrivals[0].room if g.delivery.arrivals else 0)],["","Thank You!",""]],"Room dialogue")
 	else:expect(not exchange,"No dialogue without reception")
 	expect(worker.visible and worker.orders=="Explore" and not g.delivery.guests,"Return to work")
 	expect(g.delivery.arrivals.size()==int(desk),"One entry per party only at staffed desk")
 	if desk and g.delivery.arrivals:
 		var entry=g.delivery.arrivals[0]
-		expect(entry.room==101 and entry.time and entry.count==g.orders.ledger[id].count,"Room and arrival details")
+		expect(g.register.rooms.get(entry.room)==entry.party and entry.time and entry.count==g.orders.ledger[id].count,"Room and arrival details")
 		expect(clerk.job and clerk.job.staff_idle and not clerk.job.staff_idle.serving,"Clerk resumed seated work")
 		g.ui.show_page("service")
 		var chair_session=weakref(clerk.job)
@@ -2088,3 +2097,68 @@ func redline_check():
 	s.doc.actions.play.replay_chance=0.
 	expect(await wait_until(func():return not guest.job,550),"Walk away after game over")
 	expect(cabinet.node.visible,"Attract screen restored")
+
+func register_check():
+	seed(5)
+	var R=g.register
+	var M=R.maker
+	for p in g.people:
+		var r=R.of(p)
+		expect(r and p.mind.traits==r.traits and r.traits.size()==10,"Record for "+p.identity.name)
+	# Every starred phrase, slot and condition in the voice file has to work.
+	var known=["old","young","grown","single","married","divorced","widowed","woman","man","guest","staff"]
+	for id in M.voice.lists:
+		for line in M.voice.lists[id]:
+			expect(line.text.count("*")%2==0,"Stars in "+line.text)
+			for word in line.need:expect(word in known,"Condition "+word)
+	for id in M.jobs:expect(M.voice.has("job/"+id),"Lines for job "+id)
+	for id in M.pasts:expect(M.voice.has("past/"+id),"Lines for past "+id)
+	for id in M.reasons:expect(M.voice.has("reason/"+id),"Lines for reason "+id)
+	var design=g.behaviour.sources[g.behaviour.default_group()]
+	for i in 60:
+		var made=M.party(design,1+i%4)
+		expect(made.members.size()<=1+i%4,"Party fits the taxi")
+		for r in made.members:
+			expect(r.name.length()<=32 and r.age>=21 and r.loud,"Whole person "+r.name)
+			for part in r.story:expect("{" not in part.text,"Unfilled slot in "+part.text)
+	# Arrivals
+	var before=g.people.size()
+	g.behaviour.enqueue(g.behaviour.default_group(),10)
+	await wait_until(func():return g.behaviour.queue.is_empty())
+	expect(g.people.size()==before+10,"Ten arrive")
+	for group in R.parties.values():expect(group.members.all(func(r):return r.where=="here") and group.keys.all(func(n):return R.rooms[n]==group.id),"Whole party with keys")
+	# Up to the room and back
+	var actor=g.people[-1]
+	var r=R.of(actor)
+	actor.mind.enjoyment=7
+	R.upstairs(actor)
+	expect(r.where=="upstairs" and actor not in g.people,"Upstairs")
+	r.back=g.minutes
+	await wait_until(func():return r.where=="here")
+	expect(R.actor(r) and R.actor(r).identity.name==r.name and R.actor(r).mind.enjoyment==7,"Back down with memory")
+	# Work
+	g.behaviour.assign(R.actor(r),"bartender")
+	expect(r.kind=="staff" and r.job=="bartender","Record follows the job")
+	g.behaviour.assign(R.actor(r))
+	expect(r.kind=="guest" and r.job!="bartender","And back again")
+	# The desk
+	g.ui.desk.show_card(r)
+	var first=g.ui.desk.cards[0]
+	g.ui.desk.show_card(R.of(g.player))
+	expect(not first in g.ui.desk.cards and g.ui.desk.cards.size()==1,"Loose card swaps")
+	g.ui.desk.cards[0].toggle_pin()
+	g.ui.desk.show_card(r)
+	expect(g.ui.desk.cards.size()==2,"Pinned card stays")
+	var book=g.ui.desk.open_filofax(r)
+	for page in ["Me","Now","People"]:
+		book.turn(page)
+		await get_tree().process_frame
+	g.ui.desk.open_book()
+	await get_tree().process_frame
+	# Going home
+	var leaving=R.parties.values().filter(func(p):return p.members.all(func(m):return R.actor(m) and R.actor(m)!=g.player))[0]
+	leaving.leaves=g.minutes
+	g.speed=4.
+	expect(await wait_until(func():return leaving.status=="Left",6000),"Checked out")
+	expect(leaving.keys.all(func(n):return not R.rooms.has(n)),"Keys handed back")
+	print("Register failures ",failed)

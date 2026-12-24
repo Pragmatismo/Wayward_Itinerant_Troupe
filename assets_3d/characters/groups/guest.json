@@ -140,7 +140,11 @@
           "shorts": true,
           "yoga": true
         },
-        "items": {}
+        "items": {
+          "yoga_breeches": false,
+          "yoga_scrubs": false,
+          "yoga_scrubs_blue": false
+        }
       },
       "ears": {
         "groups": {},
@@ -343,7 +347,10 @@
           "crop_bands": true,
           "custom_7782dc492d20cb77e157b3f8": true,
           "halter_sunset": true,
-          "tank_racer": true
+          "tank_racer": true,
+          "tee_scrubs": false,
+          "tee_scrubs_blue": false,
+          "tee_tunic": false
         },
         "overrides": {
           "leo": {

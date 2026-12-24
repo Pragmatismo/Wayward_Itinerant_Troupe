@@ -10,6 +10,7 @@ var parked=false
 var ticket=0
 var worker
 var guests=[]
+var party={}
 var cart
 var lift={}
 var phase=""
@@ -27,7 +28,8 @@ func dispatch(game):
 	if stop<=0 or stop>=route.size()-1:return g.note("Draw a taxi route and stop in Portals first")
 	var dest=find_worker()
 	if not dest:return g.note("Need an on-duty luggage handler with a reachable lift in their team zone")
-	ticket=g.orders.issue("luggage","Taxi party",route[stop],dest.at,randi_range(1,4))
+	party=g.register.book(g.behaviour.sources.get(g.behaviour.default_group(),{}),randi_range(1,4))
+	ticket=g.orders.issue("luggage","Taxi party",route[stop],dest.at,party.members.size())
 	car=Auto.build(g.world)
 	car.position=g.world.ground(route[0])
 	next=1
@@ -139,7 +141,7 @@ func unload():
 	var saved=g.chosen
 	for i in cases.size():
 		var at=car.position+car.basis.x*(1.6 if i%2 else -1.6)+car.basis.z*(i*.6-1.)
-		var guest=g.behaviour.spawn("","","",Vector2(at.x,at.z))
+		var guest=g.behaviour.spawn("","","",Vector2(at.x,at.z),party.members[i] if i<party.members.size() else null)
 		if not guest:continue
 		guest.direct("Follow",worker)
 		guests.append(guest)
@@ -151,20 +153,15 @@ func unload():
 	set_phase("Unload luggage",3.)
 
 func finish_party():
+	if party:
+		# Once they have seen the hotel they stay, even if the porter never comes.
+		if guests:g.register.settle(party)
+		else:g.register.cancel(party)
 	for p in guests:
 		if not is_instance_valid(p):continue
-		if g.chosen==p:g.chosen=null
-		if g.watching==p:g.watching=null
-		g.outfits.pending.erase(p)
-		g.people.erase(p)
-		g.ui.roster_labels.erase(p)
-		if g.ui.inspecting==p:g.ui.inspecting=null
-		p.floor_id=""
-		p.hide()
-		p.queue_free()
+		g.register.upstairs(p)
 	guests.clear()
-	g.spacing.refresh=0.
-	g.changed()
+	party={}
 
 func cancel(done=false):
 	if not ticket and not is_instance_valid(car):return
@@ -396,8 +393,9 @@ func check_in():
 			if g.speech.lines.has(speaker) or g.speech.lines.has(clerk):return
 			match dialogue_step:
 				0:
-					var room=101+arrivals.size()
-					arrivals.append({"time":arrival_time,"room":room,"count":guests.size()})
+					g.register.arrive(party)
+					var room=party.keys[0]
+					arrivals.append({"time":arrival_time,"room":room,"count":guests.size(),"party":party.id})
 					g.shifts.record(g,clerk,"Reactive","Parties checked in")
 					g.speech.say(clerk,"Certainly!",2.6,"","Room %d"%room)
 					g.orders.progress(check_ticket,"Room %d"%room,clerk)
