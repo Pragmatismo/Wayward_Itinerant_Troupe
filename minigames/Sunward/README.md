@@ -81,7 +81,7 @@ The sandbox loads the shared catalogue and looks for painted variants in Charact
 
 ## Try a sunset
 
-Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes two real hours per day at 1×. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both. **Studio lighting** holds neutral light while the clock continues.
+Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes one real hour per day at 1×. The buttons beside the guest box pause or speed up everything, as do **P**, **−** and **=**. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both and resumes at the last speed. **Studio lighting** holds neutral light while the clock continues.
 
 Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. This setting starts clear and carries across maps. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
 

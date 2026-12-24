@@ -445,6 +445,8 @@ func shoreline():
 	get_tree().quit(int(failed>0))
 
 func environment():
+	expect(g.day_length==60.,"One hour day")
+	g.day_length=120.
 	g.speed=1.
 	g.minutes=0.
 	g.advance_clock(300.)
@@ -2133,6 +2135,8 @@ func register_check():
 	actor.mind.enjoyment=7
 	R.upstairs(actor)
 	expect(r.where=="upstairs" and actor not in g.people,"Upstairs")
+	g.ui.monitor.sample()
+	expect(g.ui.monitor.latest.staying==g.ui.monitor.latest.total+R.records.values().filter(func(o):return o.where=="upstairs").size(),"Guest box counts rooms")
 	r.back=g.minutes
 	await wait_until(func():return r.where=="here")
 	expect(R.actor(r) and R.actor(r).identity.name==r.name and R.actor(r).mind.enjoyment==7,"Back down with memory")

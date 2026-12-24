@@ -52,7 +52,7 @@ func show_card(r:Dictionary):
 func space(wanted:Vector2)->Vector2:
 	var room:=get_viewport_rect().size
 	for x in range(282,int(room.x-wanted.x),int(wanted.x)+10):
-		for y in range(64,int(room.y-wanted.y)-20,int(wanted.y)+10):
+		for y in range(118,int(room.y-wanted.y)-20,int(wanted.y)+10):
 			var here:=Rect2(Vector2(x,y),wanted)
 			if not cards.any(func(c):return is_instance_valid(c) and c.is_inside_tree() and c.get_rect().intersects(here) and c.position!=Vector2.ZERO):return here.position
 	return Vector2(40+randf()*80,90+randf()*60)
