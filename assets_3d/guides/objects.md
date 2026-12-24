@@ -28,6 +28,8 @@ For example, [bathtub.kit](../library/architecture/plumbing/bathtub.kit) is made
 
 **New object.** Choose a unique lowercase snake_case ID, including across other categories and wall fittings. Use an existing category path where possible, a short display title, useful search tags and a separate recipe under [source/generators](../source/generators). For similar styles use variants. For changes during play use states. First entries supply defaults. Every variant needs a thumbnail and every state needs geometry.
 
+**Search tags.** Tags say what an object is, not which room it was first made for. A laundry hamper in the gym is still laundry. Say `indoor`, `outdoor` or both, and leave out words that fit nearly everything, such as `hotel`. Shared corrections live in [tag_rules.json](../source/tag_rules.json) and apply whenever a recipe runs. After changing them run `python3 assets_3d/source/generators/tidy_tags.py`. Tags are for finding things in the library. Do not use them to decide what guests do.
+
 ## Minimal standalone recipe
 
 Save beside [kit_recipe.py](../source/generators/kit_recipe.py) as example_stand.py in a scratch copy. Requires Python 3 and Pillow. Run `python3 assets_3d/source/generators/example_stand.py`. This writes one kit with two generated icons. Replace the example before submission.

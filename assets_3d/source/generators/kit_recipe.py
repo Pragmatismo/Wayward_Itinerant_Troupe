@@ -91,10 +91,23 @@ def thumbnail(recipe):
     image.resize((40,40),Image.Resampling.LANCZOS).save(out,format='PNG')
     return base64.b64encode(out.getvalue()).decode()
 
+TAG_RULES=json.loads((Path(__file__).resolve().parents[1]/'tag_rules.json').read_text())
+
+def tidy_tags(key,category,tags):
+    """Lower-case, deduplicate and correct search tags using source/tag_rules.json."""
+    tags=[t.lower() for t in tags]
+    gone=set(TAG_RULES['drop_everywhere'].split())
+    tags=[t for t in tags if t not in gone]
+    for rule in TAG_RULES['rules']:
+        if key not in rule.get('objects','').split() and category not in rule.get('folder','').split():continue
+        out=rule.get('drop','').split()
+        tags=[t for t in tags if t not in out]+rule.get('add','').split()
+    return list(dict.fromkeys(tags))
+
 def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None,interactive=False,pick_up=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
-    data=dict(id=key,title=title,category=category,tags=tags.split(),placement=placement,variants={})
+    data=dict(id=key,title=title,category=category,tags=tidy_tags(key,category,tags.split()),placement=placement,variants={})
     for variant in variants:
         data['variants'][variant]={}
         for state in (states(variant) if callable(states) else states):
