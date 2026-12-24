@@ -237,7 +237,8 @@ func floor_changed():
 func enqueue(source,count,job="",team=""):
 	for i in count:queue.append([source,job,team])
 
-func spawn(source="",job="",team="",requested=null):
+# Give it a record from the register to bring in somebody already booked.
+func spawn(source="",job="",team="",requested=null,record=null):
 	if not source:source=default_group()
 	var design=sources.get(source,{})
 	if source and not design:
@@ -254,8 +255,9 @@ func spawn(source="",job="",team="",requested=null):
 	var district=zone(spec)
 	var body
 	if unique:body=design.body.duplicate(true)
-	elif design:body=People.sample(design,g.base,design.get("regions"))
-	else:body=Appearance.random_adult()
+	else:
+		if not record:record=g.register.next(source,design,job)
+		body=record.appearance
 	var traits=body.get("personality",{}) if body else {}
 	var rules=clampf(traits.get("rules",randf_range(40.,100.)),0.,100.)
 	var at=requested
@@ -273,17 +275,20 @@ func spawn(source="",job="",team="",requested=null):
 		break
 	if at==null:
 		g.note("No accessible starting point for "+source)
+		if record and not unique:g.register.missed(source,record)
 		return null
-	var name=body.name if unique else data.names.pick_random()+" "+data.surnames.pick_random()
+	var name=body.name if unique else record.name
 	if g.people.any(func(a):return a.identity.name==name):name+=" "+str(g.people.size()+1)
 	var p=g.spawn_actor({"role_spawn":true,"source":source,"name":name,"model":body.model,"appearance":body,"style":"default"},at)
 	if not p:return null
+	if record:g.register.meet(record,p)
 	assign(p,job,team,"",rules)
 	return p
 
 func assign(p,job="",team="",id="",rules=null,record={}):
 	var previous=p.mind
 	if previous:cancel(p)
+	g.register.adopt(p,job)
 	var spec=profile(job!="")
 	var district=zone(spec)
 	p.role=spec.role

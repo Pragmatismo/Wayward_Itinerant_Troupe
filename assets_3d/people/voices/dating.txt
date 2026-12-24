@@ -1,0 +1,1010 @@
+; The dating video, about 1997. First person, spoken to camera.
+; A # line starts a list. Every other line is one thing somebody might say.
+; *Stars* mark the bit that lights up. Hovering shows the number behind it.
+; Slots: {first} {name} {age} {home} {job} {other} {rel} {ex}
+; Put who can say it before a bar: old, young, single, married, divorced, widowed, woman, man, guest, staff, grown (38 and over).
+; Say something true and slightly too honest. Cheeky, never crude or cruel. Plain lines are welcome too.
+
+# open
+Hi, I'm {first}. I'm {age} and I'm from {home}.
+Hello! My name's {first}, I'm {age}, and I come from {home}. Somebody has to.
+{first}, {age}, {home}. Is it on? Is the red light on?
+Hiya, I'm {first}, and I'm {job} from {home}.
+I'm {first}. I'm {job}, I'm {age}, and I'm told this is my good side.
+My name is {name} and I'm {age}. I've said {age} on the form as well, so that's consistent.
+Hello, I'm {first} from {home}. I'll be honest, I've had a drink.
+Good evening. {name}, {home}. I don't normally do this sort of thing.
+So, I'm {first}. {age}, own teeth, live in {home}.
+Right. {first}. From {home}, originally. And currently.
+I'm {first} and I'm {job}. I'm {age}, which came as a surprise to me too.
+Hello there. {first}'s the name. I'm {age} and I've come all the way from {home}.
+Hi! {first}. Two takes already, so let's see how this one goes.
+My name's {first}. People say I look younger than {age}. Not many people. Two.
+I'm {first}, I'm {age}, and I live in {home} with a very good stereo.
+Hello, I'm {name}. I'm {job}. Ask me anything except that.
+Hi, {first} here, {home} born and bred. I got as far as the ring road once.
+old | Hello. I'm {first}, I'm {age}, and I've got a new hip and an open mind.
+old | {name}. {age}. I've buried better-looking people than the ones on this tape.
+old | I'm {first}. I'm {age}, so let's not waste the light.
+young | Hi, I'm {first}, I'm {age}, and I still get my post sent to my mum's.
+young | Alright? {first}. {age}. {home}. That's basically it, but I'll keep going.
+married | Hello, I'm {first}. Yes, I'm married. No, it's fine, {other} knows I'm here.
+married | I'm {first} from {home}. I'm happily married. {other} is holding the camera.
+single | Hi, I'm {first}. I'm {age}, single, and I can parallel park.
+divorced | Hello, I'm {first}. I'm {age}, I'm back on the market, and there's been some light damage in storage.
+widowed | I'm {first}. I'm {age}. My sister filled in the form, so bear with me.
+staff | Hi, I'm {first}, I'm {age}, and I work here, so if I look at my watch, that's why.
+staff | I'm {first} from {home}. I came here for one summer. That was a while ago.
+staff | Hello, {first}. I'm on my break, so I've got about four minutes to be fascinating.
+
+# trait/energy/high
+I'm *up before the seagulls*, and I'm not quiet about it.
+I run every morning. Nobody's chasing me. *I just like to know I could*.
+I've got a *resting heart rate* I'm happy to discuss at parties.
+I *can't sit through a film* without doing something to my calves.
+My idea of a lie-in is *seven o'clock*, and I feel guilty by ten past.
+I've been described as *a lot before breakfast*.
+I *took the stairs* to get here. All of them. There was a lift.
+Sleep's fine, but I always feel *I'm missing something*.
+I'm fit for my age. I'm *fit for your age* as well.
+I like to *be out doing*. If I stop moving I start thinking, and nobody wants that.
+
+# trait/energy/low
+I like *long walks*, as long as somebody else is taking them.
+I've found the *exact dip in my sofa*, and it's found me.
+I'm not lazy. I'm just *very finished* by about four.
+I *once joined a gym*. I still pay for it. I think of it as a donation.
+People say life's too short. It's *plenty long enough* if you're lying down.
+I'd describe my lifestyle as *mostly horizontal*, and that's not a hint. Well.
+I *don't do mornings*. I've seen a few, from the other end.
+I like to *pace myself*. I haven't needed to speed up yet.
+My doctor asked if I exercise and I said *I carry shopping*.
+I'm at my best *sitting down with something nice on a plate*.
+
+# trait/sociability/high
+I'll *talk to anyone*. I got two wedding invitations from one bus queue.
+I *know everyone's name* by the second day and their business by the third.
+I'm a *people person*. I like most of them, and the rest make good stories.
+I *can't walk past a group* without joining it. That's how I ended up in the choir.
+My phone bill is *itemised and shameful*.
+I'm the one who *starts the singing*. You'll thank me. People do, afterwards.
+If there's a *spare chair at your table*, there isn't now.
+I *hate eating on my own*. I'll eat with strangers. I've eaten off strangers.
+I'm a hugger. I do *ask first*, these days.
+I get *lonely quite quickly*, if I'm honest, so I've got very good at company.
+
+# trait/sociability/low
+I like people. I *like them best in the next room*.
+I'm *a good listener*, mainly because I'm hoping you'll finish.
+I *brought a book* to my own birthday.
+Friends say I'm quiet. *Both of them*.
+I'm shy at first, then I'm *shy for about nine months*, then I'm marvellous.
+I *let the machine get it*. I stand there and listen to you leave the message.
+I'm not rude, I'm just *full up by about two people*.
+I'd rather *one good conversation* than a room full of people shouting their jobs at me.
+I'm happy in *my own company*. We've been together a long time and we rarely argue.
+I *leave parties without saying goodbye*. If you notice I've gone, I liked you.
+
+# trait/rules/high
+I've *never had a parking ticket*. I have reported a few.
+If the sign says keep off the grass, I *keep off the grass*, and I look at those who don't.
+I *read the instructions first*. All the languages, in case one's got more in it.
+I believe in *queues*. I think they're the best thing we've ever done.
+I *return trolleys*. Other people's, too.
+I drive at *exactly the limit*. You may have been behind me.
+I still *declare everything at customs*. They told me to stop.
+I like to *do things properly*. It takes longer, but then it's done, isn't it?
+grown | I *paid my library fine* from 1974. They'd lost the record. I brought a photocopy.
+I like a uniform. I like *knowing where I stand*, and where you stand.
+
+# trait/rules/low
+I've been *asked to leave* some lovely places.
+*No Entry* is more of a conversation, I find.
+I'm not a criminal. I've been *very clear about that*, several times, to the same man.
+If there's a *Staff Only* door, I've usually got a mate behind it by teatime.
+I've got a *drawer full of hotel towels* from hotels I wasn't staying in.
+I don't break rules so much as *not get round to them*.
+I once got *banned from a garden centre*. I'd do it again.
+I *never read the small print*. I've lost two flats and gained a horse.
+I learnt to drive *long before I passed my test*.
+young | My mum says I've got *no respect for authority*, and I said, who asked you?
+
+# trait/patience/high
+I once waited *six hours for a coach* and made four friends.
+I'm *very patient*. I'm still waiting for some men I rang in March.
+I do jigsaws. *Sky first*. That should tell you everything.
+I don't mind a queue. It's *just standing with company*.
+I've *never sounded a car horn* in anger. I waved once.
+I let people *finish their stories*, even the ones about roadworks.
+I *slow-cook everything*. It's the only advice my gran gave me, and she meant men.
+I think most things *come right if you leave them alone*. Not teeth.
+I grow asparagus. *Three years before you get a mouthful*. You learn something.
+
+# trait/patience/low
+single | I *can't be doing with small talk*, so: do you want children, and what's that on your neck?
+I press the lift button *more than once*. I know. I know it doesn't.
+I *finish people's sentences*. It's usually an improvement.
+I've *walked out of two weddings*. One was mine.
+I microwave things *with the fork ready in my hand*.
+single | If you're *ten minutes late* I've ordered. If you're twenty, I've gone home with the waiter.
+I *read the last page first*. I just like to know if it's worth it.
+I *don't queue*, I calculate.
+I'm not impatient, I just think *most things could be shorter*. This, for example.
+
+# trait/adventure/high
+I've eaten *things that were still deciding* whether to be food.
+I bought a *one-way ticket* once, just to see how I'd get out of it.
+I'll *try anything twice*, in case I did it wrong the first time.
+I've been *lost on four continents*. I'd recommend three of them.
+I keep a *bag packed by the door*. It worries people.
+Point at something on the menu I can't pronounce and *that's my dinner*.
+I've got a *scar from a goat*, a stamp from a country that's gone, and no pension.
+I *jumped out of a plane* for charity. I'd have done it for nothing. I'd have paid.
+I don't want to get to the end and find I only *did the bit near the car park*.
+
+# trait/adventure/low
+I like *what I like*. It's chicken.
+grown | I've had the *same haircut since 1981*, and it's come back round twice.
+I *brought my own teabags*. I'm not made of nerves.
+I've holidayed in the *same caravan park for eleven years*. They've named a bin after me.
+I don't like *surprises*. I found out about my own surprise party and moved it.
+I'm sure the local food is lovely. I'm sure of it *from here*.
+I like to know *where the exits are*, and the toilets, and the nearest hospital.
+I *order the same thing* every time, so I'm never disappointed. I'm never anything, really.
+I don't fly well. *I grip*. I've gripped some very understanding strangers.
+
+# trait/tidiness/high
+I *iron tea towels*. It relaxes me. It relaxes anyone who watches.
+I've *brought my own towels*, so nobody needs to worry.
+My spice rack is *alphabetical*. My CDs are by mood, then alphabetical.
+I *can't kiss anybody in a room with a crooked picture*. I've tried.
+I *hoover before the cleaner comes*, so she doesn't think less of me.
+I fold things. *Socks, maps, napkins*. An ex said it was like living in an envelope.
+You could *eat off my floor*. I'd rather you didn't.
+I *wipe down other people's tables*. I've been tipped.
+I own a *label maker*, and there's a label on it that says label maker.
+
+# trait/tidiness/low
+There's a *plate under my bed* I'm on first-name terms with.
+I know where *everything is*. It's on the floor.
+I'm not messy, I'm *in the middle of things*.
+I've got *one good shirt* and you're looking at it.
+I *found a birthday card* down the sofa last week. For me. With money in.
+My car's got its own *weather and a small crop*.
+I do my washing-up *when I run out of saucepans*, and I bought more saucepans.
+I came away with *four left shoes*. I couldn't tell you.
+Somebody broke into my flat and *left a note*, they were that worried.
+
+# trait/spending/high
+I *don't look at the right-hand side* of the menu.
+Money's for spending. So is *other people's*, if they leave it lying about.
+I've got *three credit cards* and they've never met.
+I'll *get this round*. And the next. I'm not generous, I'm just frightened of silence.
+I bought a *boat*. I live nowhere near water. I visit it.
+I like *nice things*. I like to stand near them until somebody offers me one.
+I tip well. I tip *badly well*. A man in Port Malaise cried.
+If there's a *better room*, I'll have it, please.
+I *can't come home from the shops with one thing*. I went out for milk and I've got a conservatory.
+
+# trait/spending/low
+I'm *careful with money*. Friends would say so more often if I returned their calls.
+divorced | I've had this *jacket since the marriage*, and it's held up better.
+I *split the bill to the penny*. I had the smaller soup.
+I *wash the foil*. You laugh, but I've still got the same roll from 1989.
+I took *six rolls from breakfast*, so that's lunch, and that's how you buy a house.
+I don't buy *what I can borrow*, and I don't return what they've forgotten.
+I know the *price of everything* in here. Go on. Point at something.
+I *cut my own hair*. Thank you.
+I'm not tight. I just *let my money get to know me first*.
+
+# trait/temper/high
+I've got *a bit of a temper*. It's quick, it's loud, and it's usually about parking.
+I *threw a trifle* once. It was a christening. He knows what he did.
+I *say what I think*. I've had a lot of different jobs.
+I'm *not shouting*, this is my voice. That was shouting. You'd know.
+I've *slammed so many doors* I've learnt to rehang them.
+I go from nought to sixty *over the wrong sort of milk*.
+I don't hold grudges. I *write them down*, so I'm free to get on.
+I'm lovely nine days out of ten. *Bring a hat on the tenth*.
+I *shout at quiz shows*, and I'm right, and it doesn't help.
+
+# trait/temper/low
+I *don't really get angry*. I go very quiet and clean the oven.
+Somebody *drove into my kitchen* once. I put the kettle on.
+I've been called *calm to the point of rude*.
+divorced | It takes a lot to upset me. My ex-{exrel} *tried most of it*.
+grown | I was *held up at the post office* and I helped him with the zip.
+I don't raise my voice. *I raise an eyebrow*. Just the one works.
+You can say what you like to me, *I'll sleep fine*.
+I think if you wait a minute, *most emergencies are just noise*.
+I've got a *very soothing voice*. I've lost whole rooms.
+
+# trait/fun/high
+If there's *music on*, I'm up. If there isn't, I'll hum.
+I'm *always the last one out*. I've been locked in twice.
+I *peaked at a foam party* and I'm trying to get back there.
+I like *lights, noise and something in a coconut*.
+I'm here for a *good time*. I've had enough long ones.
+I came *second in a limbo contest* and I've not stood up straight since.
+I've got *no off switch*. There's a dimmer. You have to find it.
+I'll *do the conga sober*. That's the difference between me and them.
+I think you should *say yes to anything with a queue and a flashing sign*.
+
+# trait/fun/low
+I don't *do fancy dress*. I came as myself once and nobody guessed.
+If somebody says "*organised fun*", I check my pulse and my coat.
+I can't dance. I *stand near dancing*, and hold bags.
+I find arcades a bit much. It's *the noise, and the hope*.
+I left a *foam party* with an ear infection and a point of view.
+I'm no killjoy. I just prefer *joy at a sensible volume*.
+I like an evening where *nobody whoops*.
+I've got a very dry sense of humour. *I've been told it needs watering*.
+
+# trait/pleasant/high
+I can *look at the sea for hours*. I don't think anything. It's wonderful.
+I'll cross the road *to smell a hedge*.
+I *always ask for the table with the view*, and then I look at who's in it.
+I cry at *nice buildings*. I had to pull over once.
+I want *flowers, a breeze and somebody else's cooking*.
+I took *forty rolls of film* last year. All sunsets. You can't tell them apart, but I can.
+I'm a sucker for *a bit of beauty*. It's why I've been left so often.
+I like *candlelight*. It's kind to the furniture, and I include myself.
+I notice *wallpaper*. If a room's ugly, I can feel it on my teeth.
+
+# trait/pleasant/low
+*A view's a view*. You've looked at it. What time's dinner?
+I don't mind where I sit. I've had *some of my best nights in a car park*.
+People go on about the *sunset*. It'll be back tomorrow.
+I've got no *eye for decor*. I lived with a brown bathroom for nine years and never knew.
+I'm not romantic about *nature*. I've been stung by most of it.
+Flowers are nice, but *you can't plug anything into them*.
+I'd sooner have a *working telly* than a balcony.
+
+# twist
+; Said when one trait cuts against the rest.
+# twist/energy/high
+But get me on *a dance floor or a hill* and I'm a different animal.
+I've *run nine marathons*, mind you. I like the bit where nobody can talk to me.
+# twist/energy/low
+Then I have to *lie down for two days*, and I want that understood.
+I should say it's all *in very short bursts*.
+# twist/sociability/high
+I *do love a stranger*, though. Sit next to me on a coach and you'll get the lot.
+You wouldn't guess it, but *I've got four hundred people on my card list*.
+# twist/sociability/low
+Afterwards I need to *sit in the car on my own for a bit*. That's normal.
+It's *mostly an act*. I practise in the bathroom.
+# twist/rules/high
+I would never *park on a yellow line*, though. I'm not an animal.
+Mind you, I *do keep every receipt*. All of them. Since school.
+# twist/rules/low
+But I *do have a small thing about fences*. If there's a fence, I want to be over it.
+And once a year I *do something I could go to prison for*. It keeps the rest tidy.
+I should mention the *business with the swan boats*. I was never charged.
+# twist/patience/high
+Oddly, I'm *marvellous with children and wallpaper*.
+single | I'll *wait for the right person*, though. I've been waiting since decimal coins.
+# twist/patience/low
+Just *don't make me wait for food*. I bit a man at a barbecue.
+All that goes out of the window *behind somebody with a cheque book*.
+# twist/adventure/high
+Then I'll suddenly *book a flight at three in the morning*. My neighbours have a rota for the cat.
+I did once *join a lifeboat crew* on a Tuesday, because they asked nicely.
+# twist/adventure/low
+But I *won't eat anything with a face, a shell or a story*.
+Lifts, though. *I don't trust a lift*.
+# twist/tidiness/high
+My *underwear drawer*, on the other hand, is a cathedral.
+I *do iron*, though. Shirts, sheets, once a banknote.
+# twist/tidiness/low
+*Don't look in the car*, that's all I'd ask.
+You'd never know from *my kitchen*. I'd never let you see my kitchen.
+# twist/spending/high
+Then I see *a really good lamp*, and that's my rent.
+But I will not *stay anywhere with a shared bathroom*. I'll go without food first.
+# twist/spending/low
+I still *reuse teabags*, though. I don't know who I'm saving them for.
+I *walked home four miles once* to save a bus fare, in these shoes.
+# twist/temper/high
+But put me *behind a caravan* and you'll learn some words.
+I'm only warning you about *board games*. We've lost two cousins to it.
+# twist/temper/low
+Funnily enough, *nothing actually bothers me*. It worried the doctor.
+I *forgive people very quickly*. It drives them up the wall.
+# twist/fun/high
+But I've got *a glittery jacket* and I know how to use it.
+Put a *fruit machine* in front of me, though, and I'm no better than the rest of you.
+# twist/fun/low
+I'm *home by half ten*, mind. I like to hear the shipping forecast.
+Karaoke's where I draw the line. *I've seen what it does to people*.
+# twist/pleasant/high
+I do *press wild flowers*, though. I don't tell the lads.
+And I'll *well up at a harbour*. Every time. Boats.
+# twist/pleasant/low
+I *live opposite a slaughterhouse* and honestly, you stop noticing.
+I couldn't tell you *what colour my own front door is*.
+
+# status/single
+I've been single *a while*. I've got the whole bed and I still sleep on the edge.
+I'm *not seeing anyone*. I was seeing someone, but it turned out they weren't seeing me.
+I've had *near misses*. One got as far as choosing the cutlery.
+*Never married*. Asked twice. Once by me.
+I'm not lonely, but I do *cook for two and freeze it*.
+My mum's *stopped asking*. That's how I know it's serious.
+I'm looking for somebody *kind, solvent and awake*.
+young | I've been on *six first dates since Easter*. I'm very good at the first ones.
+old | I never settled down. *I kept meaning to*. You know how a decade goes.
+
+# status/seeing
+I'm *sort of seeing someone*. We haven't had the talk. I think we're both hoping it'll be the other one.
+There *is somebody*. It's early. I've still got my stomach in.
+I'm *spoken for*, more or less. Mostly less, on weekdays.
+
+# status/divorced
+I'm *divorced*. We grew apart, and then I found out who'd been growing.
+My ex-{exrel} left me *for a man with a conservatory*. I've since got a conservatory.
+*Divorced*, amicably. We share a dog and a solicitor.
+I was married *for eleven years*. It was a lovely nine.
+I've *still got the ring*. It's in with the batteries.
+We tried *counselling*. The counsellor's lovely. They live in {home} now.
+I *kept the house*, {ex} kept the friends. I'd do it the other way round, now.
+
+# status/widowed
+I lost my {exrel} *four years ago*. I still buy the wrong amount of potatoes.
+I'm *widowed*. I don't mind saying it. It's other people who go quiet.
+I *talk to the photograph*. It's stopped answering back, which isn't like {ex}.
+We had *a good long go at it*, me and {ex}. I'm not looking for a replacement. A dance would be nice.
+{ex} made me promise *not to sit in*. So here I am, not sitting in.
+
+# status/married
+I'm here with my {rel}, *{other}*. That's {other} there, mouthing at me.
+grown | {other} and I have been married *a long time*. We've stopped counting and started pointing.
+I love my {rel}. I do. *{other} chews*, but I do.
+Me and *{other}* met in a queue, and honestly, we've been in one ever since.
+*{other}*'s the love of my life. We've got separate duvets.
+grown | I still *fancy {other}*. It comes and goes. It went for most of 1993.
+{other} *does the talking* normally, so I'm quite enjoying this.
+We've got an *arrangement*, me and {other}. I do the bins.
+
+# status/married_away
+I'm married. {ex}'s *not here*. We thought we'd each have a week off.
+My {exrel} is *at home with the dog*, and I think they're both relieved.
+
+# status/dating
+I'm here with *{other}*. It's our first holiday, so I've not been to the toilet since Tuesday.
+*{other}* and I are quite new. I'm still pretending to like jazz.
+I think *{other}* might be the one. I've thought that before, but never this far from home.
+
+# status/friends
+I've come with *{other}*. We've been mates since school, and I know where everything's buried.
+*{other}* booked it. I just got told what time to be on the pavement.
+I'm here with *{other}*. People think we're a couple. We'd have killed each other.
+*{other}*'s my best friend. I'd do anything, except share a room again.
+
+# status/plus
+I'm here with *{other}*, who's here with somebody else. I've brought a big book.
+I'm what you'd call *the spare*. It's fine. I get my own balcony.
+
+# status/parent
+I've brought *{other}* along. Mine, I'm afraid. Turned out all right, considering the shed.
+*{other}*'s my pride and joy. Still brings washing round.
+I'm here with *{other}*. You bring them into the world, and then they choose the restaurant.
+
+# status/child
+I'm on holiday with *my {rel}*. At my age. I know. {other} was paying.
+That's *my {rel}*, {other}, behind the camera. So I can't tell you the good ones.
+I've got my {rel}'s *nose and temper*. {other} says I can give one back.
+
+# status/sibling
+I'm here with *my {rel}*, {other}. We get on much better now there's a corridor between us.
+My {rel} *{other}* got the looks. I got the coordination.
+
+# status/staff
+I share a flat with *two chefs and a mannequin*. It's a long story and I've got a short break.
+You *don't meet people* in this job. You meet them, then it's Friday and they've gone.
+I'd like to meet somebody who's *staying longer than a fortnight*.
+
+# reason/rest
+I just want *a proper rest*. I've not finished a cup of tea since spring.
+I've come here to *do nothing*, and I've made a list.
+# reason/anniversary
+It's *our anniversary*. We nearly did a cruise, but then you can't leave.
+We're celebrating *a big anniversary*. You'd get less for robbery.
+# reason/honeymoon
+We're on *our honeymoon*. It's going well. We've been out twice.
+We got *married on Saturday*. It rained, somebody's mother sang, and here we are.
+# reason/save_marriage
+We've come away to *talk*. We've had the pool, the buffet and both crosswords, so I expect it'll be tonight.
+We thought a holiday might *help*. We've been very polite.
+# reason/divorce
+The papers *came through in April*. I bought a hat.
+This is *a fresh start*. New swimsuit, new luggage, same knees.
+# reason/widow
+It's the first holiday *on my own*. I packed two adaptors out of habit.
+I promised I'd *get out more*. This is more.
+# reason/birthday
+It's a *big birthday*. I won't say which. There's a banner, so you'll find out.
+I'm here for *a birthday*, and I'd like it to be somebody else's.
+# reason/hen_stag
+We're here for *a last weekend of freedom*. One of us is getting married and three of us are getting asked to leave.
+It's *a pre-wedding thing*. There are T-shirts. I had no say in the T-shirts.
+# reason/reunion
+It's *a reunion*. Everybody's fatter and nobody's sorry.
+We do this *every five years*, to see who's still cross.
+# reason/won
+I *won this*. Seventh prize. I dread to think what the first six were.
+It was *on the back of a cereal box*. I ate forty boxes. I can't look at a raisin.
+# reason/doctor
+My doctor said *sea air*. She may have just wanted me out of the surgery.
+I've been told to *avoid stress*, so I've not told anybody where I am.
+# reason/weather
+I came for *a bit of sun*. I've gone the colour of a phone box, but I came for it.
+It was *raining in {home}*, and I thought, well, it can do that without me.
+# reason/work
+I'm here *on business*. My briefcase has got a snorkel in it.
+Officially there's *a conference*. I've seen a lanyard.
+# reason/usual
+We come *every year*. Same week, same room, same argument about the kettle.
+grown | This is my *fourteenth time here*. They've stopped giving me a map.
+# reason/novel
+I'm *writing a book*. It's about someone who goes to a hotel to write a book. I'm on page two.
+I've come to *finish my novel*. I'm a slow reader.
+# reason/love
+I'll be honest, *I'm looking*. I'm not desperate. I've just brought the good shirt.
+I'd like to *meet somebody*. I've met everyone in {home}, some of them twice.
+# reason/dare
+I *lost a bet*. I'm not allowed to say what the other option was.
+# reason/scattering
+We've got *Uncle Clive* with us. He's in the blue bag. He always loved it here.
+We've come to *say goodbye to someone*, and then have a big lunch, because she'd have hated a small one.
+# reason/meet_parents
+It's so *everybody can meet everybody*. It's going fine. Somebody's crying, but it's fine.
+# reason/retired
+I've *just retired*. They gave me a clock. I'd have preferred less of a reminder.
+I *finished work in June*. I've already alphabetised the shed.
+# reason/cancelled
+This *wasn't our first choice*. No offence. The first choice slid into the sea.
+We were *meant to be somewhere else*, but honestly, the towels here are better.
+# reason/exes
+This was *booked for two*. I got the holiday in the settlement.
+
+# job/lift_inspector
+I'm a *lift inspector*. Nobody thanks you when it doesn't fall.
+I *inspect lifts*. It has its ups and downs, and I'd ask you not to.
+# job/video_shop
+I've got the *video shop* on the high street. Rewind it before you bring it back, that's all I ask of anybody.
+I *manage a video shop*. I know what everyone in {home} watches, and I've never said a word. Not free, anyway.
+# job/driving_instructor
+I'm a *driving instructor*. I've been in eleven hedges and I've never once been driving.
+I *teach people to drive*. I've got a brake on my side at home, too.
+# job/dinner_lady
+I do *school dinners*. Nine hundred a day. I still can't cook for two.
+I'm a *dinner lady*. I've got arms like a docker and I know what's in the pie.
+# job/double_glazing
+I'm in *double glazing*. I've been shouted at through some of the thinnest glass in the country.
+I *sell windows*. I don't take no for an answer, but I do take a cheque.
+# job/minicab
+I'm on the *cabs*, nights mostly. You find out what people are like when they think you're furniture.
+I *drive a minicab*. I've had two births and a proposal in the back, same night, different people.
+# job/travel_agent
+I book *other people's holidays*. This is the first time I've seen one from the inside.
+I'm a *travel agent*. I send people to paradise all day and go home to {home}.
+# job/piano_tuner
+I'm a *piano tuner*. I go into beautiful houses and hit one note for an hour.
+I *tune pianos*. I've got very sensitive hands and nowhere to be.
+# job/market_stall
+I'm on *the markets*. Up at four, home by three, voice like a gate.
+I've got *a stall*. Bags, belts, batteries. If it fell off something, I was standing behind it.
+# job/photo_lab
+I work in the *one-hour photo*. It takes about ten minutes. We don't tell people.
+I *develop people's holiday snaps*. So if I look at you as if we've met, we haven't. I've just seen your fortnight.
+# job/nurse
+I'm *a nurse*. I can sleep standing up and I can always find a vein.
+I'm a *night nurse*. Nothing shocks me. I've removed most of it.
+# job/funeral
+I'm *an undertaker*. People move up for me on the bus.
+I'm in *funerals*. It's steady. I'm good with families and I look nice in black.
+# job/kebab
+I run a *kebab shop*. I've seen people propose to a pitta.
+I've got my own *kebab shop*. At two in the morning I'm the most popular person in {home}.
+# job/carpet
+I'm *a carpet fitter*. I walk into a room and I look down. It's put people off.
+I *fit carpets*. I've been on my knees for twenty years and it's finally paid for this.
+# job/librarian
+I *run a library*. You'd be surprised what people use as a bookmark. It was bacon, once.
+I'm a *librarian*. It's not all shushing. There's also a stamp.
+# job/bank
+I'm *in the bank*, behind the glass. I've been trying to get out from behind it since 1984.
+I work in *a bank*. I've seen your statement. It's all right, I've seen everyone's.
+# job/pe_teacher
+I'm a *games teacher*. I've got a loud voice and a very good pair of shins.
+I *teach PE*. I own nine whistles, and I'm fun, once you've done your laps.
+# job/hairdresser
+I *cut hair*. I'm looking at yours. It's fine. We can talk about it.
+I'm a *hairdresser*. People tell me everything. I've broken up three marriages with a mirror.
+# job/lorry
+I'm *on the lorries*. Four nights a week in a cab with a kettle. You get to know yourself. We get on.
+I *drive a lorry*. I've seen every service station on the continent, and I could marry two of them.
+# job/butcher
+I've got a *butcher's shop*. The supermarket opened, so I learnt to flirt.
+I'm a *butcher*. Third generation. I'm good with my hands and I'll always see you right for sausages.
+# job/florist
+I *do flowers*. Weddings, funerals and men on the fourteenth at ten to six.
+I'm a *florist*. I know who's sorry, and I know what for.
+# job/caretaker
+I *look after a school*. It's lovely in August.
+I'm a *school caretaker*. Forty keys, one bucket, no illusions.
+# job/estate_agent
+I *sell houses*. I once called a cupboard a study. They're very happy there.
+I'm an *estate agent*. I'd describe myself as deceptively spacious.
+# job/dentist
+I'm *a dentist*. People go quiet when I say it and then they cover their mouths.
+I'm a *dentist*. I'll know more about you from one laugh than you'd like.
+# job/plumber
+I'm in *plumbing*. I spend my life under other people's sinks, and you can tell a lot from a U-bend.
+I'm a *plumber*. I turned up on time once. It was for this.
+# job/radio
+I'm *on local radio*, ten till one. Traffic, recipes, a phone-in about hedges.
+I do the *mid-morning show* on the radio at home. You'll know the voice. I've been told the face was a surprise.
+# job/web
+I work *on the internet*. There's about forty of us. It'll catch on.
+I *make websites*. My mum tells people I'm in fishing nets.
+# job/call_centre
+I work in *a call centre*. Forty strangers a day tell me to do something I can't do with a headset on.
+I run a *call centre*. Your call is important to me. I say it in my sleep.
+# job/postie
+I'm *a postie*. I know who's getting the red letters, and I always smile at them.
+I *deliver the post*. I've got great legs and I've been bitten on both.
+# job/extra
+I do *extra work*. If you've seen a pub on television, I was in it, laughing at nothing.
+I'm *on the telly*. I'm usually behind someone. I was a corpse twice, and I got fan mail.
+# job/dog_groomer
+I've got my own *dog parlour*. It's called Short Back and Hides. I'm sorry. It was late.
+I *groom dogs*. I can calm anything down with a warm towel and a firm hand.
+# job/council
+I *work for the council*. No, I don't know when they'll fix it.
+I'm in *planning*, at the council. If you've got a porch, I'd like to see it.
+# job/locksmith
+I *do locks*. I get to people on the worst night of their year, and they make me tea.
+I'm a *locksmith*. I can be in your house in forty seconds. I should have started differently.
+# job/wallpaper
+I *draw patterns for wallpaper*. My best seller's in every dentist's in the country.
+I *design wallpaper*. If you've ever stared at a wall in a guest house, that might have been me.
+# job/traffic_warden
+I *give out parking tickets*. I've been spat at, sung at and proposed to. All on one road.
+I'm a *traffic warden*. Go on. I've heard them all.
+# job/pub_landlord
+I've had *my own pub* for a good few years. I live over it. I've not had a quiet Sunday since.
+I *run a pub*. I'm a marriage counsellor with a till.
+# job/optician
+I *test people's eyes*. It's a dark room, you lean in close, and you say 'look at my ear'. It's not for everyone.
+I'm an *optician*. Better like this, or like this? Sorry. You've got lovely retinas.
+# job/mobile_phone
+I'm in *mobiles*. I've got two on me now. Nobody rings, but the reception's amazing.
+I sell *mobile phones*. In five years everyone'll have one. In ten we'll be sorry.
+# job/driver_bus
+I'm *on the buses*. I've got a clicker for the passengers and I've never got the same number twice.
+I *drive the 14*. I did see you running. I want to be honest about that.
+# job/surgeon
+I *operate on people*. I don't get nervous. I do get peckish.
+I'm a *surgeon*. I'm told I've a wonderful manner once people are under.
+# job/heir
+I don't *work*, as such. I sit on a board. I believe it's to do with gravel.
+I'm *between fortunes*. Daddy did gravel. I do lunch.
+# job/antiques
+I've got a little *antiques shop*. It's mostly chairs nobody's allowed to sit on.
+I deal in *antiques*. I know a fake when I see one, and I've sold some beauties.
+# job/aerobics
+I run *step classes* in a church hall. Forty women, one tape, and a vicar who's always just passing.
+I *teach aerobics*. And stretch! Sorry. It comes out.
+# job/security
+I'm a *night guard* at a shopping centre. I've had some very honest talks with a mannequin.
+I'm in *security*. I watch forty screens of nothing. You get very good at nothing.
+# job/student
+I'm *a mature student*. Philosophy. I don't know why. That's sort of the course.
+I've *gone back to college*. I'm the oldest in the class by twenty years and the only one who's done the reading.
+# job/out_of_work
+I was made *redundant in March*. I've had eleven interviews and I've learnt to like biscuits.
+I'm *between jobs*. Quite a wide between. The view's all right.
+# job/retired_post
+I'm *a retired head*. I still can't see somebody running without wanting to know why.
+I was a *head teacher* for thirty years. I can still stop a corridor with a cough.
+# job/retired_navy
+I spent *thirty years in ships' galleys*. I've got one tattoo and one regret, and they're the same thing.
+I was a *ship's cook*. I can do a roast for two hundred in a gale. I struggle with one.
+# job/retired_office
+I'm *retired from the office*. I miss the stationery more than the people.
+I ran *an office* for twenty-six years. They've replaced me with a computer and it can't find anything either.
+# job/retired_factory
+I was *on the line at the biscuit works* all my life. I met some good people and I went off crumbs.
+I did *forty years in the biscuit factory*. Custard creams. I won't have one in the house.
+# job/retired_dancer
+I *danced professionally*. Summer seasons, cruise ships, one very odd winter in Port Malaise.
+I was a *ballroom dancer*. The hips have gone, but the shoulders still know.
+
+# past/lifeguard
+I used to be a *lifeguard*. I've given the kiss of life to eleven people. Two wrote.
+# past/country
+I was *brought up in the country*. Our nearest neighbour was a pond.
+I *grew up on a farm*. I don't get embarrassed and I don't name the lambs.
+# past/city
+I'm a *city kid*. I thought a cow was a sort of lorry until I was nine.
+I *grew up over a chip shop* in the city, so I can sleep through anything, and I smelt marvellous.
+# past/seven_siblings
+There were *seven of us and one bathroom*. I can still wash in four minutes.
+I'm *one of seven*. I still eat with my arm round the plate.
+# past/only_child
+I *never had brothers or sisters*. I had an imaginary friend, and he moved away.
+I was an *only child*. I share, but I'll be watching you do it.
+# past/boarding
+My parents *sent me away to school* at eight. We're on very good written terms.
+I went to *boarding school*. I can make toast on an iron and I can't cry in front of people.
+# past/quiz
+I *won a carriage clock* on a quiz show. The other man won a car. I still know his name.
+I was on *a quiz show* in 1988. I went out on the capital of Peru. It's Lima. I think about it daily.
+# past/band
+I *played bass in a band*. We were big in one pub.
+I was *in a band*. We supported somebody you've heard of. Their van broke down, so technically we were it.
+# past/pageant
+woman | I was *Miss Crumley Carpets 1979*. Runner-up. She'd been sleeping with the underlay.
+man | I came *third in Mr Mudhaven*. There were four of us, and one had a cough.
+I did *beauty pageants*. I can cry, wave and hold my stomach in, all at once.
+# past/lottery
+I *won a bit of money* once. I had eleven new cousins by the weekend.
+I had *a little win* once. Not a silly amount. I was silly with it.
+# past/bankrupt
+I *went bankrupt*, once. It's very quiet, afterwards. You sleep surprisingly well.
+I *lost the lot in '91*. Business, house, the good car. You find out who your friends are. It's Keith.
+# past/fire
+We *had a fire*, a few years back. I saved the cat and a lamp. I don't even like the lamp.
+I *lost my house in a fire*. Everyone out, thank God. I don't get attached to sofas now.
+# past/operation
+I was *quite ill*, a while back. I'm all right now. I say yes to more puddings.
+I had *a big operation* a few years back. Before that I used to say "one day" a lot.
+# past/lost_at_sea
+I was once *adrift in a pedalo* for nine hours. I don't really do water now. I'll hold your towel.
+# past/prison
+I *did a bit of time*, years ago. I'd rather say it now than have you hear it from the barman.
+I've *been away*. Fourteen months. Paperwork, not violence. I do a lovely bit of upholstery now.
+# past/nearly_famous
+I was *nearly in a film*. They cut my scene. You can see my elbow.
+# past/three_times
+I've had *three weddings*. Same cake each time. You find a good cake, you stick with it.
+I've been *married three times*. I'm not giving up. I've still got most of a dinner service.
+# past/caravan
+I spent *six years in a caravan*. I still put the kettle away wet-side down, in case we move.
+I *lived in a caravan* for six years. You learn to put things away and think before beans.
+# past/sleepwalk
+I *sleepwalk*. If I turn up at your door, just point me at the lift.
+# past/sober
+I *stopped drinking* a few years ago. I'll still come to the bar. I'll be the one who knows how we got home.
+I *don't drink any more*. I'd had my share, and some of yours. I'm better company now, and I remember it.
+# past/late_bloomer
+I *didn't do anything* until my forties. Then I did the lot in about eighteen months.
+I was *a very slow starter*. I'd say I got going at about forty-three. It was a Thursday.
+# past/carer
+I *looked after my dad* until the end. I'm out of practice at going out, so be patient with me.
+I *looked after my mum* for nine years. I'd do it again. I'd also like a drink with an umbrella in it.
+# past/twins
+I've got *grown-up twins*. They rang last week. They rang for each other.
+I've *raised twins*. There isn't a noise you can make that would wake me.
+# past/circus
+I *ran off with a circus* for a season. I was in the box office, but still.
+# past/bee
+I *swallowed a bee* once. I check my cans.
+# past/moved_back
+I've *moved back home*. I'm in my old room. The ship wallpaper's still up.
+I'm *back at my mum's* for a bit. It's temporary. It's been temporary for three years.
+# past/dropped_out
+I *left university early*. I'd got the hang of the bar.
+I *walked out of university* in the second year to follow a girl with a van. I've still got the van.
+# past/chess
+I was *county chess champion* at eleven. It's been a gentle decline.
+# past/dance_medal
+I've got a *bronze in Latin*. Dancing. I can't read it.
+# past/sailor_dad
+I *didn't see much of my dad*. He sent postcards. Lovely handwriting, no address.
+My dad was *at sea a lot*. We thought it was the navy. It was a family in Port Malaise.
+# past/wrong_wedding
+I once spent *a whole evening at the wrong wedding*. I gave a speech. They still send a card.
+# past/hero
+I *pulled a man out of a canal* in 1992. He'd lost his glasses. He thanked the wrong person.
+
+# love/arcade
+I'm a *whizz on the arcade machines*. I'll win you a stuffed toy, or I'll go bankrupt trying.
+Put me by an *arcade* and I'm fourteen again, only with money.
+# love/slots
+I like a *little flutter on the fruit machines*. I stop when I'm ahead, so I've never stopped.
+I've got a *system for the fruit machines*. It's mostly hoping.
+# love/bar_games
+I play *a lot of pool*. I'm not good, but I lean over a table beautifully.
+I'll give anyone a game of *pool*. Loser buys, so I practise.
+# love/tennis
+grown | I play *doubles*. Have done for years. You meet a nice class of ankle.
+I *love my tennis*. Strong backhand, weak knees, very small shorts. It puts them off.
+I like *a knockabout on the court*. I grunt. I can't help it, and I've stopped apologising.
+# love/mini_golf
+*Mini golf*, I take very seriously. I travel with my own ball.
+I proposed on a *mini golf course* once. Hole nine. The windmill got the answer.
+# love/archery
+I'm in *an archery club*. It's a quiet hobby, with one very good moment.
+I do *archery*. You'd be amazed how polite people are to you afterwards.
+# love/axe_throwing
+I *throw axes*. Only at wood. I don't know why people always ask.
+I've taken up *axe throwing*. I've never slept better.
+# love/dancing
+I *love a dance*. I've got two moves, and I alternate, so it looks like four.
+Get me on *a dance floor* and I'll still be there when they put the chairs up.
+# love/jukebox
+I judge people by *what they put on the jukebox*. I've ended things over it.
+I'm the one *hogging the jukebox*. If you like slow ones, stand near me.
+# love/shows
+I'll *watch anybody do anything on a stage*. I've stood up for a ventriloquist.
+I *love a show*. If they ask for a volunteer, my hand's up before they've said what for.
+# love/sunbathing
+I like to *lie in the sun* until somebody checks on me.
+I'm a serious *sunbather*. I've got a rota. Front, back, sides, gin.
+# love/hot_tub
+I like *a hot tub under the stars*. I don't bring the conversation. The bubbles do that.
+I'm very fond of *a hot tub*. You meet people quickly, from the neck up.
+# love/armchairs
+I'm a *reader*. I'll be in the corner with my shoes off, on the last chapter, not hearing you.
+Give me *a good armchair and a thick book*, and you can have the beach.
+# love/gardens
+I'm *a gardener*. I talk to them. They've never once changed the subject.
+I'll *potter round a garden* all day. I take cuttings. Don't tell them.
+# love/garden_seats
+I like *sitting outside* with a cup of something, watching other people carry things.
+I like *a bench with a view*. You sit there long enough and somebody interesting sits down.
+# love/gym
+I do *weights*. I can't scratch my own back, but I could lift yours.
+I *like the gym*. It's the only place I can make those noises.
+# love/yoga
+I love *yoga*. I go for the lie-down at the end. The rest is the price.
+I do *yoga*. I can get both feet behind my head, but I need warning if it's a phone call.
+# love/swimming
+I *swim every day*. I look better wet. Most people don't.
+I'm happiest *in a pool*. Nobody can hand you a form.
+# love/sea_swimming
+I'm one for *a dip in the sea* before breakfast. You come out blue and very pleased with yourself.
+I *swim in the sea*, whatever the weather. It's bracing. It's mostly swearing.
+# love/massage
+I'll never say no to *a massage*. I fell asleep in one once and woke up at closing.
+I *live for a massage*. I don't talk, I just make a sort of cow noise.
+# love/hair
+I love *an hour at the hairdresser's*. Somebody washes your head and asks where you're going. It's all I want from anyone.
+I *get my hair done* every week. It's cheaper than therapy, and I come out with a shape.
+# love/beauty
+I like *being pampered*. Cucumber on the eyes, nobody's phone number, bliss.
+I believe in *a good facial*. From the neck up I'm about twenty-five.
+# love/mud_bath
+I'm a great believer in *mud*. It costs a fortune, and you leave with less on than you came in with.
+I love *a mud bath*. You get in as yourself, and for twenty minutes you're gravy.
+# love/bar_tables
+I like *a night round a table* with people I've only just met. I always say too much. I always enjoy it.
+I like *a table in a pub, four people and a rumour*.
+# love/picnics
+I like *eating outdoors*. Everything tastes better with a bit of grass in it.
+I do *a lovely picnic*. Scotch eggs, proper plates, a rug that's seen things.
+# love/dining
+I like *a big noisy table*. I'll have what you're having, off your plate, if you're not quick.
+I like *a long lunch with a lot of people*, and somebody saying something they regret.
+# love/dinner_for_two
+I like *a proper dinner, just two of us*. No telly, shoes off under the table.
+I'm a sucker for *dinner for two*. Candles, a bit of eye contact, sharing a pudding we both wanted.
+# love/butterflies
+I could stand in *a butterfly house* all afternoon. One landed on me once and I held my breath till I saw spots.
+I'm mad about *butterflies*. I know the Latin. I only use it if things are going well.
+# love/shore
+I'll *walk along the shore* for hours, looking down. I've found two rings and a kneecap.
+Long *walks on the beach*, yes, I know. But I actually go. In a cagoule.
+# love/excursions
+I like *a day out on a boat*. I'm sick every time. It doesn't put me off.
+I *love a coach trip*. A packed lunch, a bit of history, and a woman called Jean being sick.
+# love/buffet
+I love *a buffet*. It's the only time anybody trusts me to make up my own mind.
+I take *a buffet* very seriously. You do a lap first. You never start with bread.
+# love/bar_meals
+I like *a pie at the bar*. No tablecloth, no speech about the fish.
+You can keep your fine dining. I want *something in a basket*.
+# love/bar
+I like *a nice bar*. Low light, high stools, somebody who remembers what I drink.
+I'm fond of *a cocktail*. I like the ones that sound like a mistake.
+# love/coffee
+I like *a coffee and the paper*, and nobody asking me what I'm thinking.
+I need *proper coffee*. Before that, I'm more of an outline.
+# love/gifts
+I'm good at *presents*. I've already got you something. You'll see.
+I can't leave *a gift shop* alone. I've got a donkey from everywhere.
+
+# hate/arcade
+I can't be near *arcades*. It's like being shouted at by a jukebox.
+# hate/slots
+I won't touch *fruit machines*. I watched one eat my uncle's van.
+# hate/bar_games
+Don't ask me to *play pool*. I ripped the cloth once. And the man.
+# hate/tennis
+I don't get *tennis*. It's just returning things, and I work with the public.
+# hate/mini_golf
+I'll play anything except *golf*. The big sort or the little sort.
+# hate/archery
+I'm not having *anything pointed* near me on holiday.
+# hate/axe_throwing
+I'm not sure about *axes*. I think there should be more questions first.
+# hate/dancing
+I *don't dance*. I did once. They stopped the music to help.
+# hate/jukebox
+If somebody puts the *jukebox* on, I'll finish my drink and go.
+# hate/sunbathing
+I don't *sunbathe*. I go straight from white to hospital.
+# hate/hot_tub
+I'm not getting in *a hot tub* with people. That's just soup.
+# hate/gym
+You won't find me in *a gym*. I don't want to be that close to mirrors.
+# hate/yoga
+I tried *yoga*. I got into something and they had to send for a man.
+# hate/swimming
+I *don't swim*. I'll paddle. I'll stand there with my trousers rolled up like the war.
+# hate/sea_swimming
+I don't go *in the sea*. Things live in it, and they don't look pleased.
+# hate/massage
+I don't like *being touched by strangers*. I like to know their surname.
+# hate/mud_bath
+I don't see the point of *a mud bath*. I grew up near a farm. It was free, and there was a bull.
+# hate/beauty
+I don't do *beauty treatments*. This is as good as it gets, and I've made peace with it.
+# hate/picnics
+I hate *a picnic*. You've got a table at home. You bought it specially.
+# hate/buffet
+I can't enjoy *a buffet*. I've seen how people use tongs.
+# hate/butterflies
+I'm frightened of *butterflies*. It's the not knowing where they're going.
+# hate/bar
+I'm not one for *sitting in bars*. I always end up holding somebody's life story.
+# hate/excursions
+No *coach trips*. I was left at a cheese farm in 1986. Overnight.
+# hate/dining
+I can't bear *big group meals*. There's always one who wants to split it evenly, and he's had the lobster.
+# hate/gifts
+I won't set foot in *a gift shop*. Nobody has ever needed a donkey.
+
+# secret
+I've never told anyone this, but I've always wanted to try *{activity}*.
+guest | There's one thing I want to do before I go home, and it's *{activity}*. Don't laugh.
+I keep walking past *{activity}* and slowing down. Maybe this is the week.
+If you see me having a go at *{activity}*, you didn't.
+
+# star
+I'm {star}. I don't believe in it. {stars} never do.
+I'm {star}, if that matters. It mattered to my ex.
+My star sign's {star}, which the lady on the pier said explained a lot, and then she gave me my money back.
+I'm {star}, so apparently I'm *loyal, stubborn and due some post*.
+
+# plain
+I like my work, I like my tea, and I ring my sister on Sundays.
+I've got a dog. I miss him more than I should admit on camera.
+I cook. Nothing clever, but nobody leaves hungry.
+I like the start of a holiday best, when you've still got all your towels.
+I'm better in person. Everyone says that, but I've had it confirmed.
+I can keep a secret. I've got one from 1976 I'm not even tempted by.
+I read the paper back to front, because the front's always bad news.
+I cry at adverts. Not the sad ones. The gravy ones.
+I've got good friends and a bad back.
+I'm easier to live with than I sound. I've got references.
+I like people who are nice to waiters.
+I like driving at night with the radio on low.
+I do a crossword every day. I've never finished one, but I like knowing it's there.
+I snore. I'd rather you heard it from me.
+I still know my first phone number. I rang it once. Nice couple.
+I'm not after perfect. I've been to its house. You had to take your shoes off.
+I like weather. I don't mind which.
+I've kept every letter anyone's sent me. There's eleven.
+young | I can't cook, but I know all the takeaways by voice.
+young | I'm in quite a lot of debt, but it's mostly to people who like me.
+young | I've got a pager. Nobody's paged me yet, but I check it.
+old | I wake up at five now, whether I like it or not. It's quite nice. You get the good birds.
+old | I've got to the age where I say what I mean and then have a sit down.
+old | Everything still works. It just needs a bit of notice.
+
+# close
+guest | So that's me. If you like what you see, I'm by the pool until four.
+Anyway. Come and say hello. I'll be the one looking at the door.
+That's about it, really. I'm nicer than this.
+If any of that sounds all right, you know where I am. If it doesn't, no harm done.
+single | So if you're out there, bring a coat. I always forget mine.
+single | No time-wasters. Well. Nice ones.
+Is that enough? I had more, but it's gone.
+I'm not sure how to stop this, so I'm just going to keep smiling.
+So, yes. {first}. Don't judge me on the shirt.
+I'd like to say something clever to finish. There we are.
+Ask for {first} at the desk. They'll sigh, but they'll fetch me.
+Thank you for watching. Mind how you go.
+What you see is what you get. It's just got better lighting here.
+guest | I'm a good laugh, I'm a good listener, and I've got a kettle in my room.
+Life's short. So am I, in these shoes. Come and find me.
+I'll leave it there. My face hurts.
+That's the tape finished, I think. Oh. No. It's still going.
+married | I'm not looking for anything. I just thought it'd be nice to be asked.
+married | {other} says to wrap it up, so. Bye. Bye. Is it still going? Bye.
+married | If you see us at dinner, come over. We've run out of things to say.
+single | Tall, short, I don't mind. Just be kind, and don't be called {ex}.
+single | I don't need swept off my feet. I'd settle for a hand with my case.
+divorced | I'm not bitter. I'm a bit bitter. Bring crisps.
+widowed | I'd like some company, that's all. And if it leads to dancing, it leads to dancing.
+old | I haven't got long. The restaurant shuts at nine.
+staff | Right, that's my break. Enjoy your stay.
+staff | If you need anything, ask for me. If it's a blockage, ask for somebody else.
+
+; What to call each thing after "try" or "walking past".
+# noun/arcade
+the arcade
+# noun/slots
+the fruit machines
+# noun/bar_games
+the pool table
+# noun/tennis
+the tennis court
+# noun/mini_golf
+the mini golf
+# noun/dancing
+the dance floor
+# noun/jukebox
+the jukebox
+# noun/hot_tub
+the hot tub
+# noun/gym
+the gym
+# noun/yoga
+the yoga mats
+# noun/swimming
+the pool
+# noun/sea_swimming
+a swim in the sea
+# noun/massage
+the massage couch
+# noun/hair
+the salon
+# noun/beauty
+the beauty couch
+# noun/mud_bath
+the mud bath
+# noun/archery
+the archery
+# noun/axe_throwing
+the axe throwing
+# noun/butterflies
+the butterfly garden
+# noun/excursions
+a boat trip
+# noun/bar
+the cocktail bar
+# noun/dinner_for_two
+dinner for two
+
+; Hotel jobs, for the staff's own filofaxes.
+# job/receptionist
+I'm on *reception*. I know who booked the double and I know who's sleeping in it.
+I *work the front desk*. I can smile for nine hours. It comes off in the shower.
+I'm a *receptionist*. Everyone tells me it's not my fault, and then they carry on.
+# job/bellhop
+I'm a *bellhop*. I can tell what's in a suitcase by how nervous you look when I lift it.
+I *carry the bags*. I've got a bad back and a lot of coins.
+I work *the lifts and the luggage*. I've walked miles in here. All of it carpet.
+# job/cleaner
+I'm a *cleaner* here. I've seen what you people do to a towel.
+I *clean the hotel*. You learn more from a bin than you ever would from a conversation.
+I *keep the place clean*. By teatime you'd never know I'd been, which is the trouble with it.
+# job/massage_therapist
+I'm a *massage therapist*. I can tell you what you do for a living, and who you're not speaking to.
+I *do the massages*. Everyone falls asleep on me. I've stopped taking it personally.
+I work in *the spa*. It's whale song, eight hours a day. I've started to follow the plot.
+# job/bartender
+I *work the bar*. I remember what you drink. I've forgotten what you said, and you're welcome.
+I'm a *bartender*. I've heard your story. It was a different man telling it, but it was your story.
+I'm *behind the bar* most nights. I've never been the drunkest person in a room, and it's made me very patient.
+# job/hospitality
+I *work in the hotel*. Bit of everything. If it's on fire or wants a towel, that's me.
+I'm in *hospitality*. It's mostly saying "of course" in different voices.
+# job/hotel
+I *work here at the hotel*. You get the sea for free, and you're indoors for all of it.
+I'm *on the staff*. I came for the weather and stayed for the tips. There aren't any tips.

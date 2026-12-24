@@ -1,0 +1,730 @@
+{
+ "about": "What guests do for a living. Wage is 1 to 5. Lean nudges their traits. Each voice has lines for them under job/<id>.",
+ "jobs": {
+  "lift_inspector": {
+   "a": "a lift inspector",
+   "wage": 3,
+   "lean": {
+    "rules": 18,
+    "tidiness": 10
+   },
+   "ages": [
+    30,
+    64
+   ],
+   "weight": 10
+  },
+  "video_shop": {
+   "a": "a video shop manager",
+   "wage": 2,
+   "lean": {
+    "fun": 10,
+    "energy": -8
+   },
+   "ages": [
+    22,
+    55
+   ],
+   "weight": 10
+  },
+  "driving_instructor": {
+   "a": "a driving instructor",
+   "wage": 2,
+   "lean": {
+    "patience": 16,
+    "temper": 8
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "dinner_lady": {
+   "a": "a dinner lady",
+   "wage": 1,
+   "lean": {
+    "sociability": 12,
+    "temper": 6
+   },
+   "ages": [
+    32,
+    64
+   ],
+   "weight": 10
+  },
+  "double_glazing": {
+   "a": "a double glazing salesperson",
+   "wage": 3,
+   "lean": {
+    "sociability": 16,
+    "rules": -10
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "minicab": {
+   "a": "a minicab driver",
+   "wage": 2,
+   "lean": {
+    "sociability": 8,
+    "patience": -6
+   },
+   "ages": [
+    25,
+    64
+   ],
+   "weight": 10
+  },
+  "travel_agent": {
+   "a": "a travel agent",
+   "wage": 2,
+   "lean": {
+    "adventure": -6,
+    "sociability": 10
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "piano_tuner": {
+   "a": "a piano tuner",
+   "wage": 2,
+   "lean": {
+    "patience": 14,
+    "pleasant": 10
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "market_stall": {
+   "a": "a market trader",
+   "wage": 2,
+   "lean": {
+    "sociability": 16,
+    "energy": 10
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "photo_lab": {
+   "a": "a photo lab technician",
+   "wage": 2,
+   "lean": {
+    "rules": -4,
+    "sociability": -6
+   },
+   "ages": [
+    20,
+    55
+   ],
+   "weight": 10
+  },
+  "nurse": {
+   "a": "a night nurse",
+   "wage": 2,
+   "lean": {
+    "patience": 14,
+    "energy": 6
+   },
+   "ages": [
+    23,
+    64
+   ],
+   "weight": 10
+  },
+  "funeral": {
+   "a": "a funeral director",
+   "wage": 3,
+   "lean": {
+    "patience": 12,
+    "tidiness": 14
+   },
+   "ages": [
+    30,
+    64
+   ],
+   "weight": 10
+  },
+  "kebab": {
+   "a": "a kebab shop owner",
+   "wage": 3,
+   "lean": {
+    "energy": 10,
+    "temper": 6
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "carpet": {
+   "a": "a carpet fitter",
+   "wage": 2,
+   "lean": {
+    "energy": 8
+   },
+   "ages": [
+    20,
+    60
+   ],
+   "weight": 10
+  },
+  "librarian": {
+   "a": "a librarian",
+   "wage": 2,
+   "lean": {
+    "rules": 12,
+    "tidiness": 12,
+    "sociability": -10
+   },
+   "ages": [
+    25,
+    64
+   ],
+   "weight": 10
+  },
+  "bank": {
+   "a": "a bank clerk",
+   "wage": 3,
+   "lean": {
+    "rules": 12,
+    "spending": -10
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "pe_teacher": {
+   "a": "a PE teacher",
+   "wage": 2,
+   "lean": {
+    "energy": 20,
+    "patience": -6
+   },
+   "ages": [
+    24,
+    58
+   ],
+   "weight": 10
+  },
+  "hairdresser": {
+   "a": "a hairdresser",
+   "wage": 2,
+   "lean": {
+    "sociability": 18,
+    "pleasant": 8
+   },
+   "ages": [
+    20,
+    60
+   ],
+   "weight": 10
+  },
+  "lorry": {
+   "a": "a lorry driver",
+   "wage": 2,
+   "lean": {
+    "sociability": -8,
+    "patience": 10
+   },
+   "ages": [
+    25,
+    64
+   ],
+   "weight": 10
+  },
+  "butcher": {
+   "a": "a butcher",
+   "wage": 3,
+   "lean": {
+    "energy": 6,
+    "tidiness": 6
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "florist": {
+   "a": "a florist",
+   "wage": 2,
+   "lean": {
+    "pleasant": 16
+   },
+   "ages": [
+    24,
+    64
+   ],
+   "weight": 10
+  },
+  "caretaker": {
+   "a": "a school caretaker",
+   "wage": 1,
+   "lean": {
+    "tidiness": 10,
+    "patience": -6
+   },
+   "ages": [
+    35,
+    64
+   ],
+   "weight": 10
+  },
+  "estate_agent": {
+   "a": "an estate agent",
+   "wage": 4,
+   "lean": {
+    "sociability": 12,
+    "rules": -8,
+    "spending": 12
+   },
+   "ages": [
+    23,
+    58
+   ],
+   "weight": 10
+  },
+  "dentist": {
+   "a": "a dentist",
+   "wage": 5,
+   "lean": {
+    "tidiness": 14,
+    "patience": 8
+   },
+   "ages": [
+    30,
+    64
+   ],
+   "weight": 10
+  },
+  "plumber": {
+   "a": "a plumber",
+   "wage": 4,
+   "lean": {
+    "energy": 4,
+    "spending": 6
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "radio": {
+   "a": "a local radio presenter",
+   "wage": 2,
+   "lean": {
+    "sociability": 18,
+    "fun": 8
+   },
+   "ages": [
+    26,
+    60
+   ],
+   "weight": 10
+  },
+  "web": {
+   "a": "a web designer",
+   "wage": 4,
+   "lean": {
+    "adventure": 6,
+    "sociability": -8
+   },
+   "ages": [
+    20,
+    38
+   ],
+   "weight": 10
+  },
+  "call_centre": {
+   "a": "a call centre supervisor",
+   "wage": 2,
+   "lean": {
+    "patience": -10,
+    "rules": 6
+   },
+   "ages": [
+    21,
+    50
+   ],
+   "weight": 10
+  },
+  "postie": {
+   "a": "a postie",
+   "wage": 2,
+   "lean": {
+    "energy": 14,
+    "rules": 4
+   },
+   "ages": [
+    22,
+    64
+   ],
+   "weight": 10
+  },
+  "extra": {
+   "a": "a TV extra",
+   "wage": 1,
+   "lean": {
+    "fun": 10,
+    "pleasant": 6
+   },
+   "ages": [
+    20,
+    70
+   ],
+   "weight": 10
+  },
+  "dog_groomer": {
+   "a": "a dog groomer",
+   "wage": 2,
+   "lean": {
+    "patience": 12,
+    "sociability": 6
+   },
+   "ages": [
+    20,
+    60
+   ],
+   "weight": 10
+  },
+  "council": {
+   "a": "a planning officer for the council",
+   "wage": 3,
+   "lean": {
+    "rules": 18,
+    "patience": 8
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "locksmith": {
+   "a": "a locksmith",
+   "wage": 3,
+   "lean": {
+    "rules": -6,
+    "patience": 8
+   },
+   "ages": [
+    26,
+    64
+   ],
+   "weight": 10
+  },
+  "wallpaper": {
+   "a": "a wallpaper designer",
+   "wage": 4,
+   "lean": {
+    "pleasant": 16,
+    "adventure": 4
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "traffic_warden": {
+   "a": "a traffic warden",
+   "wage": 2,
+   "lean": {
+    "rules": 22,
+    "temper": 4
+   },
+   "ages": [
+    26,
+    64
+   ],
+   "weight": 10
+  },
+  "pub_landlord": {
+   "a": "a pub landlord",
+   "wage": 3,
+   "lean": {
+    "sociability": 16,
+    "patience": -4
+   },
+   "ages": [
+    32,
+    64
+   ],
+   "weight": 10
+  },
+  "optician": {
+   "a": "an optician",
+   "wage": 4,
+   "lean": {
+    "patience": 10,
+    "tidiness": 10
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "mobile_phone": {
+   "a": "a mobile phone salesperson",
+   "wage": 3,
+   "lean": {
+    "sociability": 12,
+    "spending": 12
+   },
+   "ages": [
+    19,
+    36
+   ],
+   "weight": 10
+  },
+  "driver_bus": {
+   "a": "a bus driver",
+   "wage": 2,
+   "lean": {
+    "rules": 8,
+    "patience": -6
+   },
+   "ages": [
+    28,
+    64
+   ],
+   "weight": 10
+  },
+  "surgeon": {
+   "a": "a surgeon",
+   "wage": 5,
+   "lean": {
+    "tidiness": 16,
+    "temper": 10,
+    "spending": 12
+   },
+   "ages": [
+    36,
+    64
+   ],
+   "weight": 10
+  },
+  "heir": {
+   "a": "between fortunes",
+   "wage": 5,
+   "lean": {
+    "spending": 26,
+    "energy": -10,
+    "rules": -8
+   },
+   "ages": [
+    26,
+    75
+   ],
+   "weight": 5
+  },
+  "antiques": {
+   "a": "an antiques dealer",
+   "wage": 4,
+   "lean": {
+    "rules": -8,
+    "pleasant": 12
+   },
+   "ages": [
+    36,
+    72
+   ],
+   "weight": 10
+  },
+  "aerobics": {
+   "a": "an aerobics instructor",
+   "wage": 2,
+   "lean": {
+    "energy": 24,
+    "fun": 8
+   },
+   "ages": [
+    21,
+    48
+   ],
+   "weight": 10
+  },
+  "security": {
+   "a": "a security guard",
+   "wage": 2,
+   "lean": {
+    "patience": 10,
+    "rules": 4,
+    "energy": -6
+   },
+   "ages": [
+    24,
+    64
+   ],
+   "weight": 10
+  },
+  "student": {
+   "a": "a mature student",
+   "wage": 1,
+   "lean": {
+    "adventure": 10,
+    "spending": -12
+   },
+   "ages": [
+    24,
+    52
+   ],
+   "weight": 10
+  },
+  "out_of_work": {
+   "a": "between jobs",
+   "wage": 1,
+   "lean": {
+    "spending": -16,
+    "fun": 6
+   },
+   "ages": [
+    22,
+    60
+   ],
+   "weight": 10
+  },
+  "retired_post": {
+   "a": "a retired head teacher",
+   "wage": 3,
+   "lean": {
+    "rules": 10,
+    "patience": -6
+   },
+   "ages": [
+    62,
+    84
+   ],
+   "weight": 16
+  },
+  "retired_navy": {
+   "a": "a retired ship's cook",
+   "wage": 3,
+   "lean": {
+    "adventure": 16,
+    "sociability": 8
+   },
+   "ages": [
+    60,
+    82
+   ],
+   "weight": 16
+  },
+  "retired_office": {
+   "a": "a retired office manager",
+   "wage": 3,
+   "lean": {
+    "tidiness": 12,
+    "rules": 10
+   },
+   "ages": [
+    61,
+    84
+   ],
+   "weight": 16
+  },
+  "retired_factory": {
+   "a": "retired, after forty years in a biscuit factory",
+   "wage": 2,
+   "lean": {
+    "patience": 14,
+    "spending": -8
+   },
+   "ages": [
+    62,
+    84
+   ],
+   "weight": 16
+  },
+  "retired_dancer": {
+   "a": "a retired ballroom dancer",
+   "wage": 3,
+   "lean": {
+    "energy": 14,
+    "pleasant": 12,
+    "sociability": 10
+   },
+   "ages": [
+    60,
+    82
+   ],
+   "weight": 14
+  }
+ },
+ "hotel": {
+  "receptionist": {
+   "a": "a hotel receptionist",
+   "wage": 2,
+   "lean": {
+    "patience": 12,
+    "tidiness": 8,
+    "sociability": 6
+   }
+  },
+  "bellhop": {
+   "a": "a bellhop",
+   "wage": 2,
+   "lean": {
+    "energy": 14,
+    "sociability": 8
+   }
+  },
+  "cleaner": {
+   "a": "a hotel cleaner",
+   "wage": 2,
+   "lean": {
+    "tidiness": 14,
+    "energy": 6
+   }
+  },
+  "cleaner_classic": {
+   "a": "a hotel cleaner",
+   "wage": 2,
+   "lines": "cleaner",
+   "lean": {
+    "tidiness": 14
+   }
+  },
+  "massage_therapist": {
+   "a": "a massage therapist",
+   "wage": 3,
+   "lean": {
+    "patience": 12,
+    "temper": -10
+   }
+  },
+  "bartender": {
+   "a": "a bartender",
+   "wage": 2,
+   "lean": {
+    "sociability": 12,
+    "patience": 6
+   }
+  },
+  "hospitality": {
+   "a": "in hospitality",
+   "wage": 2,
+   "lean": {
+    "sociability": 6
+   }
+  }
+ }
+}

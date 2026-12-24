@@ -1,0 +1,237 @@
+{
+ "about": "Why a party has come. Short is what the register shows. Each voice has lines under reason/<id>.",
+ "reasons": {
+  "rest": {
+   "short": "A proper rest",
+   "why": "for a proper rest",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 9
+  },
+  "anniversary": {
+   "short": "Anniversary",
+   "why": "for an anniversary",
+   "parties": [
+    "couple",
+    "plus",
+    "family"
+   ],
+   "weight": 12,
+   "needs": "married"
+  },
+  "honeymoon": {
+   "short": "Honeymoon",
+   "why": "on honeymoon",
+   "parties": [
+    "couple"
+   ],
+   "weight": 7,
+   "needs": "married",
+   "ages": [
+    20,
+    70
+   ]
+  },
+  "save_marriage": {
+   "short": "Working on things",
+   "why": "to work on the marriage",
+   "parties": [
+    "couple"
+   ],
+   "weight": 6,
+   "needs": "married"
+  },
+  "divorce": {
+   "short": "Fresh start",
+   "why": "for a fresh start",
+   "parties": [
+    "solo",
+    "friends"
+   ],
+   "weight": 9,
+   "needs": "divorced"
+  },
+  "widow": {
+   "short": "Getting out again",
+   "why": "to get out again",
+   "parties": [
+    "solo",
+    "friends",
+    "family"
+   ],
+   "weight": 8,
+   "needs": "widowed"
+  },
+  "birthday": {
+   "short": "Big birthday",
+   "why": "for a big birthday",
+   "parties": [
+    "friends",
+    "family",
+    "couple",
+    "plus"
+   ],
+   "weight": 4.5
+  },
+  "hen_stag": {
+   "short": "Last weekend of freedom",
+   "why": "for somebody's last weekend of freedom",
+   "parties": [
+    "friends"
+   ],
+   "weight": 7,
+   "ages": [
+    22,
+    50
+   ]
+  },
+  "reunion": {
+   "short": "Reunion",
+   "why": "for a reunion",
+   "parties": [
+    "friends",
+    "family"
+   ],
+   "weight": 9
+  },
+  "won": {
+   "short": "Won it",
+   "why": "because this was the prize",
+   "parties": [
+    "solo",
+    "couple",
+    "friends"
+   ],
+   "weight": 5
+  },
+  "doctor": {
+   "short": "Doctor's orders",
+   "why": "on doctor's orders",
+   "parties": [
+    "solo",
+    "couple"
+   ],
+   "weight": 7
+  },
+  "weather": {
+   "short": "Bit of sun",
+   "why": "for a bit of sun",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 8
+  },
+  "work": {
+   "short": "Business, supposedly",
+   "why": "on business, supposedly",
+   "parties": [
+    "solo"
+   ],
+   "weight": 6
+  },
+  "usual": {
+   "short": "Comes every year",
+   "why": "because it's what they do every year",
+   "parties": [
+    "couple",
+    "family",
+    "solo"
+   ],
+   "weight": 8,
+   "ages": [
+    45,
+    90
+   ]
+  },
+  "novel": {
+   "short": "Writing a book",
+   "why": "to finish a book",
+   "parties": [
+    "solo"
+   ],
+   "weight": 5
+  },
+  "love": {
+   "short": "Looking for love",
+   "why": "hoping to meet somebody",
+   "parties": [
+    "solo",
+    "friends"
+   ],
+   "weight": 10,
+   "needs": "free"
+  },
+  "dare": {
+   "short": "Lost a bet",
+   "why": "because of a lost bet",
+   "parties": [
+    "friends",
+    "solo"
+   ],
+   "weight": 5
+  },
+  "scattering": {
+   "short": "Saying goodbye to someone",
+   "why": "to say goodbye to someone",
+   "parties": [
+    "family",
+    "couple"
+   ],
+   "weight": 4,
+   "ages": [
+    30,
+    90
+   ]
+  },
+  "meet_parents": {
+   "short": "Meeting the family",
+   "why": "so everybody can meet the family",
+   "parties": [
+    "family"
+   ],
+   "weight": 6
+  },
+  "retired": {
+   "short": "Just retired",
+   "why": "to celebrate retiring",
+   "parties": [
+    "couple",
+    "solo"
+   ],
+   "weight": 7,
+   "ages": [
+    58,
+    72
+   ]
+  },
+  "cancelled": {
+   "short": "First choice was full",
+   "why": "because the first choice was full",
+   "parties": [
+    "couple",
+    "family",
+    "friends"
+   ],
+   "weight": 5
+  },
+  "exes": {
+   "short": "It was already booked",
+   "why": "because it was already booked",
+   "parties": [
+    "solo",
+    "friends"
+   ],
+   "weight": 5,
+   "needs": "divorced"
+  }
+ }
+}

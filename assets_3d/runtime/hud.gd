@@ -67,6 +67,7 @@ var staff=preload("res://runtime/staff_monitor.gd").new()
 var monitor=preload("res://runtime/guest_monitor.gd").new()
 
 var appeal=preload("res://runtime/appeal_panel.gd").new()
+var desk=preload("res://runtime/guests/desk.gd").new()
 
 func setup(game):
 	add_child(appeal)
@@ -107,6 +108,8 @@ func setup(game):
 	title.add_theme_color_override("font_color",MINT)
 	head.add_child(title)
 	button("×",close,head).size_flags_horizontal=Control.SIZE_SHRINK_END
+	add_child(desk)
+	desk.setup(game)
 	col.add_child(scroll)
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -350,6 +353,7 @@ func set_clock_rate(rate):
 func tools():
 	button("Spawn Taxi",g.delivery.dispatch.bind(g))
 	button("Appeal overlays",show_page.bind("appeal"))
+	button("Hotel register",open_register)
 	button("Holiday brochure",brochure)
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
@@ -376,6 +380,10 @@ func tools():
 	button("Give a prop",show_page.bind("props"))
 	button("Reload map and animations",g.reload_all)
 	label("%d objects   ·   %d doors   ·   %d people\n%s detail   ·   %d FPS"%[g.world.objects.size(),g.world.doors.size(),g.local_cast().size(),g.player.body.active_detail,Engine.get_frames_per_second()],CREAM)
+
+func open_register():
+	close()
+	desk.open_book()
 
 # The hotel waits while its brochure is read.
 func brochure():

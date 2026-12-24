@@ -237,6 +237,69 @@ Both can show the whole hotel or one floor. Type a name or slogan, turn the pict
 | `art.gd` | stickers and lettering, also for planners and speech |
 | `brochure.gd` | the window, and `page()` for a finished image |
 
+## Who the guests are
+
+Everybody in the hotel has one record in the **register**: guests, staff, people placed on the map and saved characters alike. The record outlives the body. A guest who takes the lift goes up to their room and comes back down later with the same clothes, needs and history. Nothing is written to disk yet, so each new game makes new people. Saved characters keep their looks, name and traits, and get a new age, past and bio each time.
+
+It is about 1997, on an island that does not exist. Day 1 is Friday 4 July.
+
+### Parties
+
+Guests are invented a party at a time: one person, a couple, friends, a couple with friends, or a family. All adults. The number asked for limits the size, so a taxi of three brings three. Couples mostly choose somebody they get on with. About one in six did not.
+
+Families share a surname and take their skin, nose, jaw, cheeks, eyes, height, freckles and natural hair from the same two parents, whether or not the parents came. They share a nature too, apart from about one in five.
+
+Long weekends (3 nights) mostly start on a Friday, working weeks (4 nights) on a Monday, and about a third stay for 7. At the end they finish what they are doing, walk to the lift and go home.
+
+### Traits
+
+Two to four traits are loud, close to 0 or 100. About half of people have a **twist**, a trait that pulls against the loudest one. The rest sit near the middle. Jobs, pasts and families tip the odds. The bio mentions every loud trait.
+
+Two numbers describe any pair. **Click** is how well they naturally get on: similar tidiness, energy and spending, different sociability and adventure, a calm one with a quick one, and shared loves. **Bond** is what they have been through together.
+
+### The files in people/
+
+| File | What it holds |
+| --- | --- |
+| `names.json` | First names by age, and surnames, in packs |
+| `towns.json` | Made-up places to come from |
+| `jobs.json` | What they do for a living, pay from 1 to 5, ages, and the traits it tips |
+| `pasts.json` | The thing that happened to them |
+| `reasons.json` | Why they came, and which parties might |
+| `travel.json` | Travel companies: colours, sticker, wealth, parties and which floors they get |
+| `voices/dating.txt` | Every line of the bios |
+
+The travel company tells the player about money and mood without saying so. Affluenza Airlines passengers get the top floors. Quick, Cheap & Mostly Safe Air does not.
+
+### Writing bio lines
+
+Open `people/voices/dating.txt` in any text editor. A `#` starts a list and each line under it is one thing somebody might say. Just add lines.
+
+```
+# trait/tidiness/high
+I *iron tea towels*. It relaxes me.
+old | You could *eat off my floor*. I'd rather you didn't.
+```
+
+- `*Stars*` light up. Hovering shows the number behind the words.
+- Words before a bar say who can use the line: `old` `young` `grown` `single` `married` `divorced` `widowed` `woman` `man` `guest` `staff`. Use commas for more than one.
+- Slots: `{first}` `{name}` `{age}` `{home}` `{job}` `{other}` `{rel}` `{ex}`. `{other}` is the person they came with.
+- A new job, past or reason needs a list with a matching name. `--check --register` says if one is missing.
+
+The voice is a dating video crossed with a game show introduction. Written for adults who have lived a bit: cheeky, slightly too honest, never crude or cruel, and not jokes about taxes. Plenty of plain lines too. Not everyone is a character. The least used line that fits is picked first, so a full hotel does not repeat itself.
+
+Other voices can be new files in the same folder with the same list names.
+
+### What the player sees
+
+**Info card.** Click a person. The card is live. Drag it anywhere and it stays, or press the pin. Clicking somebody else replaces only a loose card, so you can keep several. A coloured pin floats over that person's head.
+
+**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom and what they are doing. *People* is everyone they know, and opens their filofaxes too.
+
+**Hotel register.** F2, then Hotel register. Arrivals with their travel company, room, nights and status, and a page for staff.
+
+Code is in [runtime/guests](../runtime/guests): `maker.gd` invents people, `voice.gd` writes, `register.gd` remembers, `portrait.gd` takes the photos and `desk.gd` looks after the windows.
+
 ## Everything we have, sorted
 
 *Italics* are ideas to add. Medical pieces stay reserved for the story event.
@@ -328,6 +391,7 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 
 1. ~~Activity labels and parts on every object.~~ Done.
 2. ~~The survey, the library switch and the brochure.~~ Done.
-3. The guest register, biography and planner.
-4. Guests choosing from the tree, with work or play marked on each action.
-5. Ratings, friendships and being naughty.
+3. ~~The guest register, biographies, info cards and filofax.~~ Done.
+4. The planner and to-do list in the filofax.
+5. Guests choosing from the tree, with work or play marked on each action.
+6. Ratings, friendships and being naughty.

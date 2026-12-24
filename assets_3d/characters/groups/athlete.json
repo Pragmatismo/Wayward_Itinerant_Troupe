@@ -38,7 +38,10 @@
           "tee": true
         },
         "items": {
-          "tee_sun": false
+          "tee_sun": false,
+          "tee_scrubs": false,
+          "tee_scrubs_blue": false,
+          "tee_tunic": false
         }
       },
       "bottoms": {
@@ -46,7 +49,11 @@
           "shorts": true,
           "yoga": true
         },
-        "items": {}
+        "items": {
+          "yoga_breeches": false,
+          "yoga_scrubs": false,
+          "yoga_scrubs_blue": false
+        }
       },
       "wrist_L": {
         "groups": {},
