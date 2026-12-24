@@ -5,6 +5,7 @@ const Graph=preload("res://interactions.gd")
 const Props=preload("res://prop_library.gd")
 const Motion=preload("res://motion.gd")
 const Bedding=preload("res://bedding.gd")
+const Mud=preload("res://mud.gd")
 var ui
 var partners := {}
 var models := {}
@@ -45,6 +46,7 @@ func reset():
 	parts.clear()
 	pivots.clear()
 	ui.stage.origin.transform=Transform3D.IDENTITY
+	if ui.stage.body_mesh:Mud.coat(ui.stage.body_mesh,[],0,"")
 
 func model(state:String):
 	var id := [doc.asset,variant,state]
@@ -202,6 +204,11 @@ static func part_sample(rows:Array,t:float) -> Array:
 func cover(actor,b,t):
 	if duvet:Bedding.cover(duvet,b.get("bedding",[]),t,actor.rig,fixture.global_transform.affine_inverse()*actor.rig.global_transform,actor.spec.scale)
 
+# The mud somebody is wearing. The colour comes from the mud in the bath.
+func smear(actor,who,b,t):
+	var rows=b.get("mud",{}).get(who,[])
+	if rows or actor.body_mesh.has_meta("mud"):Mud.coat(actor.body_mesh,rows,t,Mud.colour(Graph.objects[doc.asset],variant))
+
 # A small, seekable shower spray. All drops share one draw call and
 # the same animation clock as the actor, including pause and cancel.
 func shower(b,t):
@@ -246,6 +253,8 @@ func sample(b,t,state):
 	for who in b.get("contacts",{}):
 		contact(ui.stage if who==role else partners[who],b.contacts[who],t)
 	cover(ui.stage,b,t)
+	smear(ui.stage,role,b,t)
+	for name in partners:smear(partners[name],name,b,t)
 	for id in parts:
 		var v:=part_sample(b.get("parts",{}).get(id,[]),t)
 		var rot:=Basis.from_euler(Vector3(v[3],v[4],v[5])*PI/180)

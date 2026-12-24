@@ -1,0 +1,10 @@
+{
+  "name": "Mud bath",
+  "icon": "mudbath",
+  "sell": "Get filthy. Come out gorgeous!",
+  "also": {
+    "relaxation": 0.9,
+    "indulgence": 0.6,
+    "excitement": 0.2
+  }
+}

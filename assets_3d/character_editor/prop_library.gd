@@ -67,7 +67,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 	var batches := {}
 	var sheets := []
 	for p in parts:
-		if p[0] in ["quilt","cloth","broadcast","spa_water","lash","bow","loft"]:
+		if p[0] in ["quilt","cloth","broadcast","spa_water","mud","lash","bow","loft"]:
 			sheets.append(p)
 			continue
 		var dims := Vector3(p[5],p[6],p[7])
@@ -141,6 +141,7 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 			"cloth":preload("res://cloth.gd").add(result,p,texture)
 			"broadcast":preload("res://broadcast.gd").add(result,p,texture)
 			"spa_water":preload("res://spa_water.gd").add(result,p)
+			"mud":preload("res://mud.gd").add(result,p)
 			"loft":preload("res://loft.gd").add(result,p)
 			"lash","bow":preload("res://flex.gd").add(result,p)
 	return result

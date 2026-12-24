@@ -52,7 +52,7 @@ check(set(files.values())==set((root/'library').rglob('*.glb')),'missing sidecar
 print('Verified',len(items),'GLBs')
 if sync:
     # The editor and Studio are separate projects and draw the same fabrics.
-    for shared in ('bedding.gd','cloth.gd','cloth_heaps.gd','broadcast.gd','spa_water.gd','flex.gd','loft.gd'):
+    for shared in ('bedding.gd','cloth.gd','cloth_heaps.gd','broadcast.gd','spa_water.gd','mud.gd','flex.gd','loft.gd'):
         shutil.copyfile(root/'character_editor'/shared,root/'map_editor'/shared)
     kit=root/'library/architecture/wall_kit'
     runtime=root/'map_editor/wall_kit'

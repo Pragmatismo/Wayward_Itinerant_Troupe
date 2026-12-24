@@ -172,6 +172,16 @@ The cloth also rests on the hips, legs and, when lying down, the torso of the fi
 
 End a getting-in action with the untidy state as its `result`, then use `model_state` with the made shape on every position and action in bed. The way out needs no result, which keeps cancellation safe. Match the bedding and pillow values at the end of each transition to the state or position that follows. All three hotel beds share a 520 mm mattress top and keep the sleeper 460 mm from the approach edge, so a variant only overrides its slot.
 
+## Mud
+
+A `mud` part in a kit is a bath of warm mud with slow bubbles and optional steam. An optional `mud` track on a node or action coats whoever has been in it. Each role has rows of `[frame, cover, top]`, starting at frame zero. Cover is 0 for clean and 1 for thick. Top is the height the mud reaches in metres on a standing body, so 0.3 is shin deep and 1.46 is up to the neck.
+
+- The coat lies over skin, tattoos and painted clothes. Hair and faces stay clear, so use the `mud_mask` prop for a face.
+- To rinse, lower the top and thin the cover over the same action.
+- Every node somebody can be muddy in needs the track. Give the last action home a rinse. The coat is always removed when the visit ends.
+
+A prop with `"match": true` takes the finish of the object it is used with. The handful, pail and mask of the mud bath are always the colour of its mud. See [mud_bath.caj](../animations/default/object/mud_bath.caj).
+
 Both sizes of pool table use two participants and the Clear surface during play. The numbered tracks move the cues and three loose balls through a scripted pair of corner shots. Each new frame resets the balls and releasing the table restores its map state.
 
 The new motions and kit designs are original Wayward contributions for modification, reuse and redistribution in the project and forks. The editable sources for the matching kits are `bar.py`, `billiards.py`, `kitchen.py` and `guest_room.py` under `assets_3d/source/generators`.

@@ -85,6 +85,9 @@ static func clip(doc:Dictionary, kind:String, key:String, role:String, variant:S
 	result.tracks = b.roles.get(role,{}).duplicate(true)
 	if b.get("props",{}).has(role):
 		result.props = b.props[role].duplicate(true)
+		# A prop marked "match" follows the object's finish, such as mud of the same colour.
+		for item in result.props:
+			if item.get("match",false) and Props.assets.get(item.asset,{}).get("variants",{}).has(variant):item.variant=variant
 	if not result.loop:
 		var first := clip(doc,"nodes",b.from,role,variant)
 		var last := clip(doc,"nodes",b.to,role,variant)
@@ -350,6 +353,9 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 			if not numbers(row,5) or int(row[0])!=row[0] or row[0]<=before or row[0]>=b.frames or row[1]<0 or row[2]<0 or row[3]<0 or row[3]>1:return "Invalid bedding key."
 			before=row[0]
 		if on and not kit.variants[v].values().all(func(parts):return parts.any(func(p):return p[0]=="quilt")):return "Bedding needs a kit with a quilt."
+	if b.has("mud"):
+		var fault:String=preload("res://mud.gd").check(b.mud,b.frames,d.roles)
+		if fault:return fault
 	if b.has("spray"):
 		if not numbers(b.spray,5) or b.spray[0]<0 or b.spray[1]<b.spray[0] or b.spray[1]>=b.frames:
 			return "Invalid shower spray interval or position."
