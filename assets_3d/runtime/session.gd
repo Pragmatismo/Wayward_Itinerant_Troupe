@@ -223,6 +223,7 @@ func sample():
 		actors[role].pending_pose=null
 		body.pose(tracks[role],frame,shift)
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
+		ensemble.smear(body,role,beat,frame)
 		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):
 			ensemble.desk_pose(body,beat,frame)
 	if ensemble.duvet:ensemble.cover(leader.body,beat,frame)
@@ -359,6 +360,7 @@ func finish():
 		var p=actors[role]
 		p.cooldown=randf_range(2.,6.)
 		p.job=null
+		Ensemble.Mud.coat(p.body.body_mesh,[],0.,"")
 		p.halt()
 		if exits.has(role):
 			p.transform=exits[role]

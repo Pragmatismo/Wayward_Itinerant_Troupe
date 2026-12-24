@@ -179,6 +179,10 @@ For floors, look under **Tiles** for the spa's river pebbles, ivory hexagons, te
 
 Search **#surgery** for the operating theatre. The patient's head is at the back of the operating table. Leave about 1 m on both long sides and 1.6 m behind the head for the surgeon and nurse. Stand the theatre light so its dish hangs over the middle of the table. The patient monitor has On, Racing, Flatline and Off states, and the drip bag can be Full, Half or Empty.
 
+### Mud baths
+
+**Mud bath** comes as Volcanic stone, Cedar tub and Terracotta tile. It needs about 2.8 m by 3 m including the rinse grate and shower on one side and the attendant's place at the head. Choose **Empty** for a tub that nobody can use yet.
+
 ### Butterfly garden
 
 Search for `#butterfly` in the object library to see the whole set. The sitting sheds have built-in benches with two seating positions. Furnish the open pergolas with separate tables, chairs or benches. Placement ignores the roof so you can place furniture below it or set a drink on the tiki bar. Leave the rear right entrance clear for the bartender when facing the counter from the guest side. The decorative butterflies are static. The privacy bushes come in round and long forms with optional blossoms.

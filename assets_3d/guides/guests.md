@@ -267,7 +267,7 @@ Both can show the whole hotel or one floor. Type a name or slogan, turn the pict
 | Branch | Active | Passive and ancillary | To add |
 |---|---|---|---|
 | Fitness | swimming, `treadmill` `weight_bench` `dumbbell_rack` `mini_trampoline` `yoga_mat` | `hifi_system` `gym_poster` `water_cooler` `towel_trolley` | *group class, `yoga_ball` moves* |
-| Pampering | `massage_couch` `salon_chair` `backwash_basin` `hood_dryer` `beauty_couch` `makeup_station` `waxing_couch` | `marble_pillar` `salon_mirror` `salon_display` | *sauna, steam room, mud bath* |
+| Pampering | `massage_couch` `salon_chair` `backwash_basin` `hood_dryer` `beauty_couch` `makeup_station` `waxing_couch` `mud_bath` | `marble_pillar` `salon_mirror` `salon_display` | *sauna, steam room* |
 | Health (story) | `exam_bed` `operating_table` | `patient_monitor` `saline_drip` `surgical_light` `anaesthetic_machine` `xray_viewer` | *therapy, sick bay rest* |
 
 ### Connection

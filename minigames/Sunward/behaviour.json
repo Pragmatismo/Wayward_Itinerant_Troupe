@@ -49,6 +49,7 @@
     "sofa_slatted",
     "jacuzzi_inflatable",
     "jacuzzi_grand",
+    "mud_bath",
     "archery_lane",
     "axe_lane"
   ],
@@ -64,13 +65,15 @@
     "water_cooler",
     "vending_drinks",
     "jacuzzi_inflatable",
-    "jacuzzi_grand"
+    "jacuzzi_grand",
+    "mud_bath"
   ],
   "swim_preferred": [
     "sun_lounger",
     "activity_sunbathe",
     "jacuzzi_inflatable",
-    "jacuzzi_grand"
+    "jacuzzi_grand",
+    "mud_bath"
   ],
   "sleepwear": [
     "hotel_bed"
