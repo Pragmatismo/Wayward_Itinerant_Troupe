@@ -28,6 +28,10 @@ NPCs walking to a food or drink station leave it available until the final appro
 
 Run `godot --headless --fixed-fps 60 -- --check --employment` for duty changes, renamed jobs and disabled responsibilities. Use `--service` for handoffs, fallback and cancellation or `--bar-food` for a meal order.
 
+## Read the brochure
+
+Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).
+
 ## Try a mixed crowd
 
 1. Open **F2 → Spawn & inspect**. Pick a Studio group or unique person. Choose **Guest**, **Staff · assigned** for a team on this map, or **Staff · unassigned** for any Studio job without a team boundary. Add a batch or click **Place** and click on the map. Right-click or press Esc to stop.

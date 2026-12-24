@@ -26,7 +26,7 @@ func mount_runtime():
 	if zip.open(pack_path)!=OK:return false
 	var map_files=["world_data.gd","scenery.gd","surf.gd","surf.gdshader","ceilings.gd","ceiling.gdshader","outside.gdshader","day_sky.gdshader","rain.gdshader","daylight.gd","preview.gd","catalog.gd","photos.gd","plan.gd","wall_system.gd","kit_mesh.gd","landscape.gd","floor_cut.gd","floor_mesh.gd","paint.gd","water.gdshader","basin.gdshader","marble.gdshader"]
 	var actor_files=["job_library.gd","chain.gd","temperament.gd","wardrobe_rules.gd","people_library.gd","tattoo_regions.gd","looks.gd","garment.gd","fabric.gdshader","outerwear_mesh.gd","jewellery.gd","tattoo_png.gd","hairstyles.gd","body_hair.gd","appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","bedding.gd","cloth.gd","cloth_heaps.gd","broadcast.gd","spa_water.gd","flex.gd","loft.gd","drape.gdshader"]
-	var ok=pack(zip,"map_editor",map_files) and pack(zip,"map_editor/wall_kit",DirAccess.get_files_at(base+"/map_editor/wall_kit"),"wall_kit/") and pack(zip,"character_editor",actor_files) and pack(zip,"runtime",DirAccess.get_files_at(base+"/runtime"),"runtime/")
+	var ok=pack(zip,"map_editor",map_files) and pack(zip,"map_editor/wall_kit",DirAccess.get_files_at(base+"/map_editor/wall_kit"),"wall_kit/") and pack(zip,"character_editor",actor_files) and pack(zip,"runtime",DirAccess.get_files_at(base+"/runtime"),"runtime/") and pack(zip,"map_editor/brochure",DirAccess.get_files_at(base+"/map_editor/brochure"),"brochure/")
 	zip.close()
 	var loaded=ok and ProjectSettings.load_resource_pack(pack_path)
 	return loaded

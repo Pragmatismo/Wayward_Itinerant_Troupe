@@ -1,0 +1,11 @@
+{
+  "name": "Live shows",
+  "icon": "bigtop",
+  "sell": "Roll up, roll up!",
+  "also": {
+    "connection": 0.3
+  },
+  "place": "The big top",
+  "ready": false,
+  "waiting": "a show to perform and seats to watch from"
+}

@@ -147,6 +147,7 @@ func _ready():
 		b.set_meta("tool",tool)
 		b.toggle_mode=true
 	spacer(toolbar)
+	button(toolbar,"Brochure",open_brochure).tooltip_text="See this map or hotel as a holiday leaflet"
 	var labels:=CheckButton.new()
 	labels.text="Object labels"
 	labels.button_pressed=board.object_labels
@@ -1245,6 +1246,25 @@ func open_preview():
 	sheet.hide()
 	preview_ui.show()
 
+var brochure
+func open_brochure():
+	board.cancel()
+	Plan.normalize_positions(board.doc)
+	var shown:Dictionary=board.doc.duplicate(false)
+	shown.photos=board.photos.used(shown)
+	brochure=preload("res://brochure/brochure.gd").new()
+	add_child(brochure)
+	brochure.closed.connect(func():
+		brochure=null
+		sheet.show()
+		board.grab_focus())
+	sheet.hide()
+	var place=preload("res://brochure/destination.gd").from_map(path,shown)
+	var which:=-1
+	for i in place.floors.size():
+		if is_same(place.floors[i].doc,shown):which=i
+	brochure.open(ProjectSettings.globalize_path("res://").path_join("..").simplify_path(),place,-1 if which==place.start else which)
+
 func close_preview():
 	if not is_instance_valid(preview): return
 	preview.walk(false)
@@ -1260,6 +1280,7 @@ func _input(e):
 		position_input(e)
 		get_viewport().set_input_as_handled()
 		return
+	if is_instance_valid(brochure):return
 	if not e is InputEventKey or not e.pressed or e.echo: return
 	if is_instance_valid(preview):
 		if e.keycode==KEY_ESCAPE:

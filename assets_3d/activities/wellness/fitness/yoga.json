@@ -1,0 +1,9 @@
+{
+  "name": "Yoga",
+  "icon": "yoga",
+  "sell": "Bend like the palm trees.",
+  "also": {
+    "relaxation": 0.6
+  },
+  "place": "The gym"
+}

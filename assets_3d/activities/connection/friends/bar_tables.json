@@ -1,0 +1,9 @@
+{
+  "name": "Bar tables",
+  "icon": "clink",
+  "sell": "The best stories start here.",
+  "also": {
+    "indulgence": 0.5
+  },
+  "place": "The bar"
+}

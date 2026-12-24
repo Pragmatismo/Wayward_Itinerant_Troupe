@@ -1,0 +1,11 @@
+{
+  "name": "Gift shop",
+  "icon": "shopping",
+  "sell": "Take a little sunshine home!",
+  "also": {
+    "discovery": 0.4
+  },
+  "place": "The shop",
+  "ready": false,
+  "waiting": "browsing and buying"
+}

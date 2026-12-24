@@ -1,0 +1,8 @@
+{
+  "name": "Fruit machines",
+  "icon": "cherries",
+  "sell": "Three cherries and dinner's on you!",
+  "also": {
+    "indulgence": 0.3
+  }
+}

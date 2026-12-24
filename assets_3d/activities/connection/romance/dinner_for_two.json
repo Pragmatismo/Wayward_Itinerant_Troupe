@@ -1,0 +1,11 @@
+{
+  "name": "Dinner for two",
+  "icon": "heart",
+  "sell": "Two chairs, one dessert.",
+  "also": {
+    "indulgence": 0.6
+  },
+  "place": "The restaurant",
+  "ready": false,
+  "waiting": "a candlelit dinner for two"
+}

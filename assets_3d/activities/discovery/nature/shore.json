@@ -1,0 +1,9 @@
+{
+  "name": "Beachcombing",
+  "icon": "starfish",
+  "sell": "Paddle, splash and pocket a shell.",
+  "also": {
+    "relaxation": 0.6
+  },
+  "place": "The beach"
+}

@@ -350,6 +350,7 @@ func set_clock_rate(rate):
 func tools():
 	button("Spawn Taxi",g.delivery.dispatch.bind(g))
 	button("Appeal overlays",show_page.bind("appeal"))
+	button("Holiday brochure",brochure)
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
 	var bar=row()
@@ -375,6 +376,15 @@ func tools():
 	button("Give a prop",show_page.bind("props"))
 	button("Reload map and animations",g.reload_all)
 	label("%d objects   ·   %d doors   ·   %d people\n%s detail   ·   %d FPS"%[g.world.objects.size(),g.world.doors.size(),g.local_cast().size(),g.player.body.active_detail,Engine.get_frames_per_second()],CREAM)
+
+# The hotel waits while its brochure is read.
+func brochure():
+	close()
+	var window=load("res://brochure/brochure.gd").new()
+	add_child(window)
+	get_tree().paused=true
+	window.closed.connect(func():get_tree().paused=false)
+	window.open(g.base,load("res://brochure/destination.gd").from_game("res://game.json"))
 
 func flag(on,id):
 	g.set(id,on)

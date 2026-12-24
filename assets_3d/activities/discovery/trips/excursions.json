@@ -1,0 +1,10 @@
+{
+  "name": "Excursions",
+  "icon": "taxi",
+  "sell": "Ask at the desk!",
+  "also": {
+    "excitement": 0.5
+  },
+  "ready": false,
+  "waiting": "somewhere to go"
+}

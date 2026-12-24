@@ -1,0 +1,9 @@
+{
+  "name": "Buffet",
+  "icon": "pastry",
+  "sell": "Go back as often as you dare!",
+  "also": {
+    "connection": 0.3
+  },
+  "place": "The buffet"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Comfy chairs",
+  "icon": "armchair",
+  "sell": "Sink in with a good book.",
+  "also": {
+    "connection": 0.3
+  }
+}

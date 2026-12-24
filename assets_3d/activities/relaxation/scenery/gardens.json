@@ -1,0 +1,11 @@
+{
+  "name": "Gardens",
+  "icon": "flower",
+  "sell": "Stop and smell absolutely everything!",
+  "also": {
+    "discovery": 0.4
+  },
+  "enough": {
+    "passive": 6
+  }
+}
