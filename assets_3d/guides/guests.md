@@ -1,0 +1,289 @@
+# What guests want and where they find it
+
+**Status: design in progress, not built.** This describes how guests should choose what to do, how places and objects are sorted, and the brochure made from the same information. What the game does today is in the [runtime notes](../runtime/README.md). Numbers here are starting points to tune.
+
+## The idea in short
+
+1. A guest wants something, such as excitement.
+2. They think of the kinds of things that give it: games, entertainment, thrills.
+3. They compare the places here that offer those things.
+4. They go, do something there, and remember how it went.
+
+The need comes first and the object last. Nothing names a particular object, so new objects and new kinds of fun join in without rewriting anything.
+
+## The six needs and the basics
+
+| Need | Branch | Kinds of thing |
+|---|---|---|
+| **Excitement** | Games | fairground, arcade, gambling, bar games, sport |
+| | Entertainment | music, dance, shows, comedy |
+| | Thrills | rides, water sports, dares |
+| **Relaxation** | Lazing | sunbathing, hot tubs, napping |
+| | Quiet time | reading, fishing, sitting in the garden |
+| | Scenery | sunsets, stargazing, strolls |
+| **Wellness** | Fitness | gym, yoga, swimming |
+| | Pampering | massage, hair, beauty |
+| | Health | check-ups, rest, therapy |
+| **Connection** | Friends | chatting, rounds of drinks, group games |
+| | Family | shared meals, days out |
+| | Romance | dates, slow dances, walks |
+| | Celebration | toasts, birthdays, anniversaries |
+| **Discovery** | Nature | wildlife, gardens, rock pools |
+| | Culture | museums, local food, history |
+| | Trips | dolphins, pirate island, hikes |
+| | Learning | classes, workshops |
+| **Indulgence** | Fine food | tasting menus, special meals |
+| | Drinks | cocktails, wine, a good pub |
+| | Shopping | souvenirs, clothes, gifts |
+| | Luxury | suites, champagne, being waited on |
+| **Basics** | Eat, drink, toilet, wash, sleep | these interrupt everything else |
+
+- **Each need fills when it is met and slowly drains.** Personality sets how fast. That gives variety without extra rules.
+- **Any depth works.** `Excitement > Games > Fairground > Hoopla` can be added later without touching the rest.
+- **The basics are different.** They become urgent and interrupt a plan. The six needs shape the plan.
+
+## One home, several benefits
+
+Every activity has one home in the tree, so it is easy to find. It can also give smaller amounts of other needs.
+
+| Activity | Home | Also gives |
+|---|---|---|
+| Tennis | Excitement | Wellness, Connection |
+| Hot tub | Relaxation | Connection, Indulgence |
+| Swimming | Wellness | Excitement, Relaxation |
+| Group meal | Connection | Indulgence, Eat |
+
+**Compromise comes from this.** Somebody who dislikes sport may still play tennis with a partner, because the time together outweighs the dislike, more so if they enjoy the exercise a little.
+
+- How close they are decides how much the company is worth.
+- A strong hatred is a veto. Nobody is talked into everything.
+- A compromise is remembered: "went for Bob". Too many in one direction strain the friendship.
+
+## Likes and dislikes
+
+A like or dislike can sit at any level, and the most specific one wins. Someone can love sport and hate golf. The same record writes their biography: "I'll play anything except golf."
+
+Experiences move these numbers slightly. A dreadful afternoon can put someone off for the rest of the stay.
+
+## Judging a place
+
+A single great machine should not beat a lovely, varied place. A place is scored out of ten in four parts:
+
+| Part | Starting weight | What it asks |
+|---|---|---|
+| Best option | 45% | What is the most appealing thing here for this person? |
+| Average option | 20% | Is the rest any good? |
+| Variety | 15% | How many *different* things are there? Copies add very little. |
+| Setting | 20% | Is it a pleasant place to be? |
+
+| | Best | Average | Variety | Setting | **Score** |
+|---|---|---|---|---|---|
+| Cement room with two great machines | 9 | 9 | 2 | 1 | **6.4** |
+| Well-made arcade with good machines | 8 | 6.5 | 8 | 9 | **7.9** |
+
+**Setting** counts passive objects, seats and other helpers, painted Pleasant and Fun areas, cleanliness and shelter from the weather.
+
+The person's need and liking then multiply that score. Company adds to it. Distance, queues, crowds, bad weather and a missing member of staff take away from it.
+
+## What part an object plays
+
+| Part | Meaning | Examples |
+|---|---|---|
+| **Active** | The thing you do | archery lane, treadmill, jukebox |
+| **Passive** | Enjoyed by being near it | fountain, flowers, live music |
+| **Ancillary** | Helps the activity along | seats, towels, a drinks machine |
+
+The part belongs to the pairing, not the object. A lounger is active for sunbathing and ancillary for swimming.
+
+These activity labels are separate from the search tags in a kit. Search tags help people find things in the library and never decide what guests do.
+
+**In the object library**, a switch changes the grouping from *By type* to *By need*. An object can appear in several places. Boilers, pipes and prep benches go under *Practical*. Each activity shows what is still missing, such as "Cinema night: seats ready, needs a screen".
+
+## Work and play
+
+The **action** is marked as work or play, not the object. One bar counter offers both "order a drink" and "serve a drink".
+
+| Kind | Examples |
+|---|---|
+| Leisure | dancing, playing pool, ordering a cocktail |
+| Personal | washing, dressing, sleeping, toilet |
+| Work | mopping, serving, giving a massage, repairs |
+
+**Nothing is locked to a role.** Work meets none of the six needs, so guests ignore it unless something gives them a reason. We want these to happen:
+
+- A very tidy guest straightens the loungers.
+- A drunk one gets behind the bar.
+- A bored cleaner stops mopping and has a dance.
+
+### Being naughty
+
+This is a twist on any activity, not an activity of its own. It covers the spa after hours, a midnight swim, raiding the kitchen and dancing on the tables.
+
+- **When:** the place is closed or unstaffed, or the action is out of place for that person. They need low rule obedience and nobody watching. Drink or a daring companion helps.
+- **How it looks:** tiptoeing, a glance over the shoulder, a "shh" bubble, giggling.
+- **What follows:** more enjoyment than usual and a chance of being caught. Then a telling-off, a hasty exit and a good diary entry.
+
+The standard guest rolls 40 to 100 for rule obedience, so this range must go lower.
+
+## Pastimes and time
+
+A **pastime** is what goes in the planner: "laze by the pool", "night at the bar". It is one small file, much like a job. It holds:
+
+- the needs it meets, and by how much
+- the activity labels it looks for
+- suitable times of day, weather and company
+- whether it needs staff
+- its icon, its biography lines and its diary comments
+
+Days are split into morning, lunch, after lunch, dinner, evening and night, for guests and staff alike.
+
+## The survey
+
+Reading a map once gives everything else its information. The survey lists each place, its activities, its setting and its basics. It looks for places in this order:
+
+1. Areas painted for a pastime, like staff zones.
+2. Named regions and what stands inside them.
+3. Clusters of matching objects.
+4. If nothing fits, roaming towards anything that meets the need.
+
+It counts only what guests can really use: reachable, outside staff areas, and staffed at some time of day if staff are needed.
+
+One survey feeds three things, so they can never disagree:
+
+- **guests**, who may only wish for what exists
+- **the brochure**
+- **the library**, which shows what is missing
+
+## The brochure
+
+A holiday leaflet made automatically from the survey, for designing, downloading and exploring maps.
+
+```
++---------------+-------------------------+---------------+
+|  EXCITEMENT   |        SUNWARD          |  RELAXATION   |
+|  Games!       |  "Something for         |  Lazing!      |
+|  [icons]      |     everybody"          |  [icons]      |
++---------------+                         +---------------+
+|  WELLNESS     |   picture of the map    |  CONNECTION   |
+|  Pampering!   |   from a pulled-back    |  Friends!     |
+|  [icons]      |   camera                |  [icons]      |
++---------------+                         +---------------+
+|  DISCOVERY    |                         |  INDULGENCE   |
+|  Nature!      |                         |  Drinks!      |
+|  [icons]      |                         |  [icons]      |
++---------------+-------------------------+---------------+
+| 8 toilets · 1 bar · 6 food counters · 32 dining seats    |
++----------------------------------------------------------+
+```
+
+- **Each box** has the need as its title and a rating out of five. It lists its best branches as headlines, with icons for the best activities. Branches with nothing are left out.
+- **The rating** uses the place scores above, for an average guest, and how many guests can be served at once.
+- **An empty box** still says something in character, such as "Bring a good book!"
+- **The bottom line** counts guest facilities for the basics. Staff facilities are not counted.
+- **The icons** are one shared set, used in speech bubbles, the planner and here.
+- **The words** are chosen from phrases by rating. The map's maker can write their own name, slogan and picture angle.
+- **Designer view** adds what guests never see: what is missing, unreachable or never staffed.
+
+**One brochure covers a destination, not a single map.** Sunward is several maps joined by a lift, and its bedrooms will be on others. The `maps` list in its `game.json` already groups them.
+
+**It is saved with the destination**, so people can read it before downloading. It is remade when a map is saved, so it stays true.
+
+**Guests read it too.** It is what they know when they book, so it shapes their first wishes. They learn the rest by exploring, by talking and from leaflets. A place that falls short of its brochure disappoints them. Other destinations' brochures go in the leaflet racks and can prompt a day trip.
+
+## Everything we have, sorted
+
+*Italics* are ideas to add. Medical pieces stay reserved for the story event.
+
+### Excitement
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Fairground | `archery_lane` `axe_lane` | `carnival_sign` `hay_bales` `crowd_barrier` | *hoopla, strength tester* |
+| Arcade | `arcade_jim` `arcade_redline` `air_hockey` `coin_pusher` | | *pinball, dance machine* |
+| Gambling | `fruit_machine` `citrus_club` `lucky_tide` `ruby_rush` | | *cards, roulette, bingo* |
+| Bar games | `pool_table` `pool_table_large` | `bar_stool` | *darts, table football* |
+| Sport | `tennis_net` `golf_hole` `golf_kiosk` | `tennis_score` `court_bench` `golf_sign` | *volleyball, a scored match* |
+| Music and dance | `activity_dance` `dj_console` `jukebox` | `dance_speaker` `dance_lights` dance floors | *karaoke, live band* |
+| Shows | | `circus_pedestal` `circus_hoop` | *ringmaster act, magician, audience seats* |
+| Thrills | | | *water slide, diving board, jet ski, rides* |
+
+### Relaxation
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Lazing | `sun_lounger` `activity_sunbathe` `jacuzzi_grand` `jacuzzi_inflatable` | beach surfaces, `towel_trolley` | *hammock, beach ball, sandcastles* |
+| Quiet time | `armchair_club` `armchair_reader` `sofa_modular` `sofa_scallop` `sofa_slatted` | `magazine` `book` `island_newspaper` `reading_lamp` `lobby_coffee` | *fishing, painting* |
+| Scenery | `garden_bench` `garden_chair` `outdoor_chair` `sitting_shed` `court_bench` | `courtyard_fountain` flowers, trees, `pergola` `garden_arch` | *sunset spot, stargazing* |
+
+### Wellness
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Fitness | swimming, `treadmill` `weight_bench` `dumbbell_rack` `mini_trampoline` `yoga_mat` | `hifi_system` `gym_poster` `water_cooler` `towel_trolley` | *group class, `yoga_ball` moves* |
+| Pampering | `massage_couch` `salon_chair` `backwash_basin` `hood_dryer` `beauty_couch` `makeup_station` `waxing_couch` | `marble_pillar` `salon_mirror` `salon_display` | *sauna, steam room, mud bath* |
+| Health (story) | `exam_bed` `operating_table` | `patient_monitor` `saline_drip` `surgical_light` `anaesthetic_machine` `xray_viewer` | *therapy, sick bay rest* |
+
+### Connection
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Friends | `activity_social` `bar_table` `bar_chair` `picnic_table` | any seats that face each other | *group photo, rounds of cards* |
+| Family | `restaurant_chair` | `restaurant_table_4` | *shared games, family outing* |
+| Romance | | `restaurant_table_2` `garden_roses` | *hand-in-hand walk, slow dance, proposal* |
+| Celebration | | `champagne_bottle` | *toast, cake, party* |
+
+### Discovery
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Nature | wading at the shore | `butterfly_border` `wildflowers` | *butterfly watching, snorkelling, rock pools* |
+| Culture | | `picture_frame` | *museum, local music, market* |
+| Trips | | `floor_leaflets` `wall_leaflets` `cork_board` | *dolphins, pirate island, diving, hikes* |
+| Learning | | | *cookery, painting and dance classes* |
+
+### Indulgence
+
+| Branch | Active | Passive and ancillary | To add |
+|---|---|---|---|
+| Fine food | `buffet_table` `bain_marie` | `cutlery_station` `fruit_bowl` | *tasting menu, ice cream, barbecue* |
+| Drinks | `bar_counter` `bar_stool` | `back_bar` `bar_optics` `tiki_bar` | *cocktails, wine tasting* |
+| Shopping | | `shop_shelves` `gift_display` `holiday_shirts` `shop_counter` | *browsing, trying on, buying* |
+| Luxury | | `marble_pillar` | *room service, champagne, suites* |
+
+### The basics
+
+| Basic | Objects |
+|---|---|
+| Eat | `buffet_table` `bain_marie` `bar_counter` `vending_snacks` `microwave` with `restaurant_chair` `bar_table` `picnic_table` |
+| Drink | `bar_counter` `vending_drinks` `water_cooler` `coffee_machine` `small_fridge` |
+| Toilet | `toilet` `public_wc` `wall_urinal` with `sink` `hand_dryer` |
+| Wash and dress | `shower_single` `shower_double` `shower_head` `bathtub` `sink` `wardrobe` |
+| Sleep and the room | `hotel_bed` `bedside` `hotel_tv` `reading_lamp` |
+
+Until bedrooms are built, guests take the lift and use an unseen room for these.
+
+### Work
+
+| Kind | Objects |
+|---|---|
+| Kitchen and bar | `four_hob_range` `washup_sink` `bar_optics` and the staff side of `bar_counter` |
+| Housekeeping | `washing_machine` `ironing_board` `laundry_bag` `clothes_pile` `hotel_bed` making |
+| Care | the giving side of `massage_couch` `salon_chair` `beauty_couch` `waxing_couch` |
+| Maintenance and desk | `tool_case` `staff_chair` |
+| Clinic | `hygiene_station` |
+
+## Still to decide
+
+- How many guests a place can serve before it feels full.
+- Whether outdoor places hurt a brochure's rating for rainy days.
+- What a day trip costs in time, and later in money.
+- Which icons to draw first.
+
+## Order of work
+
+1. Activity labels, parts and work or play on every object and action.
+2. The survey, checked against real maps.
+3. The library switch and the brochure, which let us see whether the survey is right.
+4. The guest register, biography and planner.
+5. Guests choosing from the tree.
+6. Ratings, friendships and being naughty.
