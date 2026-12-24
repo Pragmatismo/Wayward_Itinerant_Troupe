@@ -1,0 +1,282 @@
+{
+  "about": "The needs tree. Each activity file sits in its home folder: <need>/<branch>/<activity>.json. See guides/guests.md.",
+  "scoring": {
+    "best": 0.45,
+    "average": 0.2,
+    "variety": 0.15,
+    "setting": 0.2,
+    "destination": {
+      "best": 0.3,
+      "average": 0.2,
+      "variety": 0.35,
+      "setting": 0.15
+    }
+  },
+  "needs": {
+    "excitement": {
+      "title": "Excitement",
+      "colour": "ef3b4b",
+      "icon": "rocket",
+      "none": [
+        "Fewer shocks, more socks. Pack a board game!",
+        "The most thrilling thing here is the wallpaper."
+      ],
+      "low": [
+        "A gentle flutter of fun.",
+        "Just enough excitement for one postcard."
+      ],
+      "good": [
+        "There's always something going on!",
+        "Fun and games from breakfast till bedtime!"
+      ],
+      "great": [
+        "Hold on to your sun hat!",
+        "Thrills, spills and nobody sleeping in!"
+      ],
+      "branches": {
+        "games": {
+          "title": "Games!",
+          "place": "Games corner"
+        },
+        "entertainment": {
+          "title": "Entertainment!",
+          "place": "Dance floor"
+        },
+        "thrills": {
+          "title": "Thrills!",
+          "place": "Thrill zone"
+        }
+      }
+    },
+    "relaxation": {
+      "title": "Relaxation",
+      "colour": "ff9d1c",
+      "icon": "lounger",
+      "none": [
+        "Rest is for the journey home!",
+        "Perfect for people who never sit down."
+      ],
+      "low": [
+        "A quiet spot, if you're quick.",
+        "Put one foot up. Maybe both."
+      ],
+      "good": [
+        "Kick off your shoes and stay a while.",
+        "Take it easy. That's an order!"
+      ],
+      "great": [
+        "So relaxing you'll forget your own name!",
+        "Do nothing, beautifully."
+      ],
+      "branches": {
+        "lazing": {
+          "title": "Lazing!",
+          "place": "Sun terrace"
+        },
+        "quiet": {
+          "title": "Quiet time!",
+          "place": "Quiet corner"
+        },
+        "scenery": {
+          "title": "Scenery!",
+          "place": "The gardens"
+        }
+      }
+    },
+    "wellness": {
+      "title": "Wellness",
+      "colour": "16a889",
+      "icon": "swim",
+      "none": [
+        "The stairs count as exercise!",
+        "Bring your own cucumber slices."
+      ],
+      "low": [
+        "Do your body a small favour.",
+        "A stretch and a splash."
+      ],
+      "good": [
+        "Leave feeling brand new!",
+        "Tone up, slow down, glow."
+      ],
+      "great": [
+        "Go home looking ten years younger!*",
+        "Your body will send a thank-you card!"
+      ],
+      "branches": {
+        "fitness": {
+          "title": "Fitness!",
+          "place": "The gym"
+        },
+        "pampering": {
+          "title": "Pampering!",
+          "place": "The spa"
+        },
+        "health": {
+          "title": "Health!",
+          "place": "The clinic"
+        }
+      }
+    },
+    "connection": {
+      "title": "Connection",
+      "colour": "e6489b",
+      "icon": "clink",
+      "none": [
+        "Ideal for getting away from people.",
+        "Finally, some time to yourself!"
+      ],
+      "low": [
+        "Say hello to a stranger!",
+        "Company, in sensible amounts."
+      ],
+      "good": [
+        "Make friends you'll actually write to!",
+        "Pull up a chair and join in!"
+      ],
+      "great": [
+        "Arrive as strangers, leave as a conga line!",
+        "You'll need a bigger address book!"
+      ],
+      "branches": {
+        "friends": {
+          "title": "Friends!",
+          "place": "Meeting place"
+        },
+        "family": {
+          "title": "Family!",
+          "place": "The restaurant"
+        },
+        "romance": {
+          "title": "Romance!",
+          "place": "Lovers' corner"
+        },
+        "celebration": {
+          "title": "Celebrations!",
+          "place": "Party room"
+        }
+      }
+    },
+    "discovery": {
+      "title": "Discovery",
+      "colour": "2f7fe0",
+      "icon": "compass",
+      "none": [
+        "What you see is what you get!",
+        "Discover the joy of a second nap."
+      ],
+      "low": [
+        "A little something for the curious.",
+        "Take the long way round."
+      ],
+      "good": [
+        "There's a whole island to explore!",
+        "Bring a camera and good shoes."
+      ],
+      "great": [
+        "You'll run out of film!",
+        "A new adventure round every corner!"
+      ],
+      "branches": {
+        "nature": {
+          "title": "Nature!",
+          "place": "Nature trail"
+        },
+        "culture": {
+          "title": "Culture!",
+          "place": "Gallery"
+        },
+        "trips": {
+          "title": "Day trips!",
+          "place": "Excursions desk"
+        },
+        "learning": {
+          "title": "Learning!",
+          "place": "Classroom"
+        }
+      }
+    },
+    "indulgence": {
+      "title": "Indulgence",
+      "colour": "7d49c9",
+      "icon": "cocktail",
+      "none": [
+        "Good for the waistline and the wallet!",
+        "Pack your own biscuits."
+      ],
+      "low": [
+        "A little of what you fancy.",
+        "Treat yourself. Once."
+      ],
+      "good": [
+        "Go on, you're on holiday!",
+        "Diets start on Monday."
+      ],
+      "great": [
+        "Loosen your belt and your purse strings!",
+        "Too much of a good thing is wonderful!"
+      ],
+      "branches": {
+        "food": {
+          "title": "Fine food!",
+          "place": "The buffet"
+        },
+        "drinks": {
+          "title": "Drinks!",
+          "place": "The bar"
+        },
+        "shopping": {
+          "title": "Shopping!",
+          "place": "The shop"
+        },
+        "luxury": {
+          "title": "Luxury!",
+          "place": "The suite"
+        }
+      }
+    }
+  },
+  "basics": {
+    "title": "All the comforts of home",
+    "branches": {}
+  },
+  "work": {
+    "title": "Behind the scenes",
+    "branches": {}
+  },
+  "slogans": {
+    "excitement": [
+      "Never a dull moment!",
+      "Go wild, go often!"
+    ],
+    "relaxation": [
+      "Do less. Enjoy more.",
+      "The home of the afternoon nap!"
+    ],
+    "wellness": [
+      "Come tired. Leave tanned and toned!",
+      "Feel fabulous!"
+    ],
+    "connection": [
+      "Come for a week, stay friends for life!",
+      "Where strangers become regulars!"
+    ],
+    "discovery": [
+      "Get out there!",
+      "See it before your neighbours do!"
+    ],
+    "indulgence": [
+      "You deserve it!",
+      "Say yes to seconds!"
+    ],
+    "everything": [
+      "Something for everybody!",
+      "It's got the lot!"
+    ],
+    "nothing": [
+      "Unspoilt!",
+      "Off the beaten track!",
+      "Peace, quiet and plenty of parking!"
+    ]
+  }
+}

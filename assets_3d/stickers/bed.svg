@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M12 26 V84 M88 52 V84" fill="none" stroke="#23305c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="56" width="76" height="18" rx="4" ry="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M36 46 H80 Q88 46 88 56 V62 H36 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="16" y="42" width="22" height="14" rx="6" ry="6" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M68.0 13.0 L70.0 20.0 L77.0 22.0 L70.0 24.0 L68.0 31.0 L66.0 24.0 L59.0 22.0 L66.0 20.0 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50.0 24.0 L51.4 28.6 L56.0 30.0 L51.4 31.4 L50.0 36.0 L48.6 31.4 L44.0 30.0 L48.6 28.6 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M12 26 V84 M88 52 V84" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="56" width="76" height="18" rx="4" ry="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M36 46 H80 Q88 46 88 56 V62 H36 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="16" y="42" width="22" height="14" rx="6" ry="6" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M68.0 13.0 L70.0 20.0 L77.0 22.0 L70.0 24.0 L68.0 31.0 L66.0 24.0 L59.0 22.0 L66.0 20.0 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50.0 24.0 L51.4 28.6 L56.0 30.0 L51.4 31.4 L50.0 36.0 L48.6 31.4 L44.0 30.0 L48.6 28.6 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M12 26 V84 M88 52 V84" fill="none" stroke="#9a5b34" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="56" width="76" height="18" rx="4" ry="4" fill="#2f7fe0"/>
+<path d="M36 46 H80 Q88 46 88 56 V62 H36 Z" fill="#ef3b4b"/>
+<rect x="16" y="42" width="22" height="14" rx="6" ry="6" fill="#fff0cf"/>
+<path d="M68.0 13.0 L70.0 20.0 L77.0 22.0 L70.0 24.0 L68.0 31.0 L66.0 24.0 L59.0 22.0 L66.0 20.0 Z" fill="#ffd23a"/>
+<path d="M50.0 24.0 L51.4 28.6 L56.0 30.0 L51.4 31.4 L50.0 36.0 L48.6 31.4 L44.0 30.0 L48.6 28.6 Z" fill="#ffd23a"/>
+</svg>

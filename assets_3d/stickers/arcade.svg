@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M27 12 H73 L78 40 L72 54 V88 H28 V54 L22 40 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="31" y="13" width="38" height="8" rx="2" ry="2" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M31 25 H69 L71 43 H29 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="36" y="29" width="9" height="6" rx="1" ry="1" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="33" width="7" height="6" rx="1" ry="1" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="59" y="28" width="6" height="6" rx="1" ry="1" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M22 47 H78 L75 58 H25 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M38 52 V46" fill="none" stroke="#23305c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="45" r="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="56" cy="52" r="3" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="65" cy="52" r="3" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="40" y="66" width="20" height="12" rx="2" ry="2" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="69" width="4" height="6" rx="1" ry="1" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M27 12 H73 L78 40 L72 54 V88 H28 V54 L22 40 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="31" y="13" width="38" height="8" rx="2" ry="2" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M31 25 H69 L71 43 H29 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="36" y="29" width="9" height="6" rx="1" ry="1" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="33" width="7" height="6" rx="1" ry="1" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="59" y="28" width="6" height="6" rx="1" ry="1" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M22 47 H78 L75 58 H25 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M38 52 V46" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="45" r="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="56" cy="52" r="3" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="65" cy="52" r="3" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="40" y="66" width="20" height="12" rx="2" ry="2" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="69" width="4" height="6" rx="1" ry="1" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M27 12 H73 L78 40 L72 54 V88 H28 V54 L22 40 Z" fill="#7d49c9"/>
+<rect x="31" y="13" width="38" height="8" rx="2" ry="2" fill="#ffd23a"/>
+<path d="M31 25 H69 L71 43 H29 Z" fill="#23305c"/>
+<rect x="36" y="29" width="9" height="6" rx="1" ry="1" fill="#ff6fb5"/>
+<rect x="48" y="33" width="7" height="6" rx="1" ry="1" fill="#86d6ff"/>
+<rect x="59" y="28" width="6" height="6" rx="1" ry="1" fill="#ffd23a"/>
+<path d="M22 47 H78 L75 58 H25 Z" fill="#ff8a1f"/>
+<path d="M38 52 V46" fill="none" stroke="#23305c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="45" r="4" fill="#ef3b4b"/>
+<circle cx="56" cy="52" r="3" fill="#ffffff"/>
+<circle cx="65" cy="52" r="3" fill="#ffd23a"/>
+<rect x="40" y="66" width="20" height="12" rx="2" ry="2" fill="#23305c"/>
+<rect x="48" y="69" width="4" height="6" rx="1" ry="1" fill="#ffd23a"/>
+</svg>

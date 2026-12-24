@@ -1,0 +1,10 @@
+{
+  "name": "Massage",
+  "icon": "massage",
+  "sell": "Knots untied while you wait.",
+  "also": {
+    "relaxation": 0.8,
+    "indulgence": 0.6
+  },
+  "staff": "massage_therapist"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Hot tub",
+  "icon": "hottub",
+  "sell": "Bubbles outside, bubbles in your glass.",
+  "also": {
+    "connection": 0.5,
+    "indulgence": 0.6
+  },
+  "place": "Hot tubs"
+}

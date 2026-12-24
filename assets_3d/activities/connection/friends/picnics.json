@@ -1,0 +1,9 @@
+{
+  "name": "Picnic tables",
+  "icon": "picnic",
+  "sell": "Sandwiches, sunshine and somebody's uncle.",
+  "also": {
+    "relaxation": 0.4
+  },
+  "place": "Picnic lawn"
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<circle cx="66" cy="34" r="12" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M54 32 A12 12 0 0 1 78 32 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M56 50 L36 28 L20 40" fill="none" stroke="#23305c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 54 L58 48" fill="none" stroke="#23305c" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 62 Q21.5 50 31 62 T50 62 T69 62 T88 62" fill="none" stroke="#23305c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 77 Q21.5 65 31 77 T50 77 T69 77 T88 77" fill="none" stroke="#23305c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="66" cy="34" r="12" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M54 32 A12 12 0 0 1 78 32 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M56 50 L36 28 L20 40" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 54 L58 48" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 62 Q21.5 50 31 62 T50 62 T69 62 T88 62" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 77 Q21.5 65 31 77 T50 77 T69 77 T88 77" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="34" r="12" fill="#ff8a1f"/>
+<path d="M54 32 A12 12 0 0 1 78 32 Z" fill="#ef3b4b"/>
+<path d="M56 50 L36 28 L20 40" fill="none" stroke="#ff8a1f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 54 L58 48" fill="none" stroke="#ff6fb5" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 62 Q21.5 50 31 62 T50 62 T69 62 T88 62" fill="none" stroke="#2f7fe0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 77 Q21.5 65 31 77 T50 77 T69 77 T88 77" fill="none" stroke="#86d6ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

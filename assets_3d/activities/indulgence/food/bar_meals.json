@@ -1,0 +1,10 @@
+{
+  "name": "Bar meals",
+  "icon": "burger",
+  "sell": "Burger, chips, no regrets.",
+  "also": {
+    "connection": 0.3
+  },
+  "place": "The bar",
+  "staff": "bartender"
+}

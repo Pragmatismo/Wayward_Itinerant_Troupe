@@ -14,6 +14,7 @@
     "basement": {
       "name": "Staff basement",
       "file": "hotel_basement.map",
+      "staff_only": true,
       "spawn": [
         4.127,
         -1.804

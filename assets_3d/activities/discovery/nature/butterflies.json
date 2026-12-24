@@ -1,0 +1,12 @@
+{
+  "name": "Butterflies",
+  "icon": "butterfly",
+  "sell": "Hundreds of visitors, all of them beautiful.",
+  "also": {
+    "relaxation": 0.5
+  },
+  "place": "Butterfly garden",
+  "enough": {
+    "passive": 3
+  }
+}

@@ -1,6 +1,6 @@
 # What guests want and where they find it
 
-**Status: design in progress, not built.** This describes how guests should choose what to do, how places and objects are sorted, and the brochure made from the same information. What the game does today is in the [runtime notes](../runtime/README.md). Numbers here are starting points to tune.
+**Status: partly built.** The labels, the survey, the brochure and the library switch exist. Guests do not use them yet. This describes how guests should choose what to do, how places and objects are sorted, and the brochure made from the same information. What the game does today is in the [runtime notes](../runtime/README.md). Numbers here are starting points to tune.
 
 ## The idea in short
 
@@ -95,9 +95,11 @@ The person's need and liking then multiply that score. Company adds to it. Dista
 
 The part belongs to the pairing, not the object. A lounger is active for sunbathing and ancillary for swimming.
 
+Labels live in [objects.json](../activities/objects.json), one line per object: `"sun_lounger": {"sunbathing": "active 8", "swimming": "ancillary 3"}`. The number is how good it is out of ten. Floor finishes can be labelled too, which is how sand becomes a beach. `@pool` and `@sea` stand for pools and natural water.
+
 These activity labels are separate from the search tags in a kit. Search tags help people find things in the library and never decide what guests do.
 
-**In the object library**, a switch changes the grouping from *By type* to *By need*. An object can appear in several places. Boilers, pipes and prep benches go under *Practical*. Each activity shows what is still missing, such as "Cinema night: seats ready, needs a screen".
+**In the object library**, the *By type* button changes the grouping from *By type* to *By need*. An object can appear in several places. Boilers, pipes and prep benches go under *Practical*. Point at an activity to see what it still needs. New objects wait under *Not sorted yet* until they are labelled.
 
 ## Work and play
 
@@ -125,6 +127,33 @@ This is a twist on any activity, not an activity of its own. It covers the spa a
 
 The standard guest rolls 40 to 100 for rule obedience, so this range must go lower.
 
+## Adding an activity
+
+Each activity is one small file in [activities](../activities). Its folder is its place in the tree, so hoopla would be `activities/excitement/games/hoopla.json`.
+
+```json
+{
+  "name": "Hoopla",
+  "icon": "bigtop",
+  "sell": "Every ring a winner! Nearly.",
+  "also": {"connection": 0.3},
+  "place": "Fairground"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `icon` | a sticker from [stickers](../stickers), drawn by [stickers.py](../source/generators/stickers.py) |
+| `sell` | its line in the brochure |
+| `also` | other needs it helps, from 0 to 1 |
+| `place` | what to call somewhere that is mainly this, if nobody named it |
+| `staff` | the job that must have a painted zone there |
+| `enough` | for things enjoyed by looking, how many make it worth a visit |
+| `ready`, `waiting` | `false` and the reason, when the objects exist but guests cannot use them yet |
+| `story` | kept for story events and never advertised |
+
+Then label the objects. Nothing else needs changing. New needs and branches go in [needs.json](../activities/needs.json) with their words. Check with `godot --headless --path assets_3d/map_editor -s tests/brochure.gd`.
+
 ## Pastimes and time
 
 A **pastime** is what goes in the planner: "laze by the pool", "night at the bar". It is one small file, much like a job. It holds:
@@ -141,12 +170,13 @@ Days are split into morning, lunch, after lunch, dinner, evening and night, for 
 
 Reading a map once gives everything else its information. The survey lists each place, its activities, its setting and its basics. It looks for places in this order:
 
-1. Areas painted for a pastime, like staff zones.
-2. Named regions and what stands inside them.
-3. Clusters of matching objects.
-4. If nothing fits, roaming towards anything that meets the need.
+1. Named regions and what stands inside them.
+2. Clusters of matching objects. Indoors a room stays together. Outdoors each kind gathers separately.
+3. Flowers and other scenery, once there is enough of it.
 
-It counts only what guests can really use: reachable, outside staff areas, and staffed at some time of day if staff are needed.
+Areas painted for a pastime, like staff zones, will come before these when pastimes are built. If nothing fits, guests will roam towards anything that meets the need.
+
+It counts only what guests can really use: reachable through a door, outside staff areas, and inside a painted zone for the right job if staff are needed. A counter set to self-service needs nobody. Maps marked `"staff_only": true` in `game.json` stay out of the hotel's survey.
 
 One survey feeds three things, so they can never disagree:
 
@@ -157,6 +187,11 @@ One survey feeds three things, so they can never disagree:
 ## The brochure
 
 A holiday leaflet made automatically from the survey, for designing, downloading and exploring maps.
+
+- **Map editor:** the *Brochure* button.
+- **Sandbox:** F2, then *Holiday brochure*. The hotel pauses while you read.
+
+Both can show the whole hotel or one floor. Type a name or slogan, turn the picture, then press *Save brochure*. That writes `brochure.png` and `brochure.json` beside the maps. The json holds your words, the camera angle and a summary of the ratings for other programs. Maps are never changed.
 
 ```
 +---------------+-------------------------+---------------+
@@ -177,7 +212,7 @@ A holiday leaflet made automatically from the survey, for designing, downloading
 ```
 
 - **Each box** has the need as its title and a rating out of five. It lists its best branches as headlines, with icons for the best activities. Branches with nothing are left out.
-- **The rating** uses the place scores above, for an average guest, and how many guests can be served at once.
+- **The rating** uses the four questions above for the whole hotel, with variety counting for more. Crowds and bad weather are never mentioned. No brochure would.
 - **An empty box** still says something in character, such as "Bring a good book!"
 - **The bottom line** counts guest facilities for the basics. Staff facilities are not counted.
 - **The icons** are one shared set, used in speech bubbles, the planner and here.
@@ -186,9 +221,21 @@ A holiday leaflet made automatically from the survey, for designing, downloading
 
 **One brochure covers a destination, not a single map.** Sunward is several maps joined by a lift, and its bedrooms will be on others. The `maps` list in its `game.json` already groups them.
 
-**It is saved with the destination**, so people can read it before downloading. It is remade when a map is saved, so it stays true.
+**It is worked out afresh each time it is opened.** The saved copy only changes when you save it again.
 
-**Guests read it too.** It is what they know when they book, so it shapes their first wishes. They learn the rest by exploring, by talking and from leaflets. A place that falls short of its brochure disappoints them. Other destinations' brochures go in the leaflet racks and can prompt a day trip.
+**Guests read it too.** It is what they know when they book, so it shapes their first wishes. They learn the rest by exploring, by talking and from leaflets. A place that falls short of its brochure disappoints them. Rain and queues are a genuine surprise. Other destinations' brochures go in the leaflet racks and can prompt a day trip.
+
+**Using it in a game.** Everything is in [map_editor/brochure](../map_editor/brochure).
+
+| File | Job |
+|---|---|
+| `activity_library.gd` | reads the tree, activities and labels |
+| `survey.gd` | reads a map and returns places, offers, ratings, basics and problems |
+| `destination.gd` | gathers a hotel's floors from `game.json` |
+| `sheet.gd` | draws the page, with no buttons, so it can be a texture in the world |
+| `picture.gd` | photographs a map |
+| `art.gd` | stickers and lettering, also for planners and speech |
+| `brochure.gd` | the window, and `page()` for a finished image |
 
 ## Everything we have, sorted
 
@@ -274,16 +321,13 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 
 ## Still to decide
 
-- How many guests a place can serve before it feels full.
-- Whether outdoor places hurt a brochure's rating for rainy days.
 - What a day trip costs in time, and later in money.
-- Which icons to draw first.
+- How guests notice that a place is too crowded and leave.
 
 ## Order of work
 
-1. Activity labels, parts and work or play on every object and action.
-2. The survey, checked against real maps.
-3. The library switch and the brochure, which let us see whether the survey is right.
-4. The guest register, biography and planner.
-5. Guests choosing from the tree.
-6. Ratings, friendships and being naughty.
+1. ~~Activity labels and parts on every object.~~ Done.
+2. ~~The survey, the library switch and the brochure.~~ Done.
+3. The guest register, biography and planner.
+4. Guests choosing from the tree, with work or play marked on each action.
+5. Ratings, friendships and being naughty.

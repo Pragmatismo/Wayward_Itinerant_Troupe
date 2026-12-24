@@ -1,0 +1,9 @@
+{
+  "name": "Pool and air hockey",
+  "icon": "eightball",
+  "sell": "Loser buys the drinks!",
+  "also": {
+    "connection": 0.6
+  },
+  "place": "Games room"
+}

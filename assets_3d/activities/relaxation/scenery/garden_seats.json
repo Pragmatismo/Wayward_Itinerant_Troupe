@@ -1,0 +1,9 @@
+{
+  "name": "Garden seats",
+  "icon": "bench",
+  "sell": "Front row seats for the sunset.",
+  "also": {
+    "connection": 0.4
+  },
+  "place": "Garden seats"
+}

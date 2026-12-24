@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M50.0 10.0 L57.0 23.7 L70.0 15.4 L69.2 30.8 L84.6 30.0 L76.3 43.0 L90.0 50.0 L76.3 57.0 L84.6 70.0 L69.2 69.2 L70.0 84.6 L57.0 76.3 L50.0 90.0 L43.0 76.3 L30.0 84.6 L30.8 69.2 L15.4 70.0 L23.7 57.0 L10.0 50.0 L23.7 43.0 L15.4 30.0 L30.8 30.8 L30.0 15.4 L43.0 23.7 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="24" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M50.0 10.0 L57.0 23.7 L70.0 15.4 L69.2 30.8 L84.6 30.0 L76.3 43.0 L90.0 50.0 L76.3 57.0 L84.6 70.0 L69.2 69.2 L70.0 84.6 L57.0 76.3 L50.0 90.0 L43.0 76.3 L30.0 84.6 L30.8 69.2 L15.4 70.0 L23.7 57.0 L10.0 50.0 L23.7 43.0 L15.4 30.0 L30.8 30.8 L30.0 15.4 L43.0 23.7 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="50" r="24" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50.0 10.0 L57.0 23.7 L70.0 15.4 L69.2 30.8 L84.6 30.0 L76.3 43.0 L90.0 50.0 L76.3 57.0 L84.6 70.0 L69.2 69.2 L70.0 84.6 L57.0 76.3 L50.0 90.0 L43.0 76.3 L30.0 84.6 L30.8 69.2 L15.4 70.0 L23.7 57.0 L10.0 50.0 L23.7 43.0 L15.4 30.0 L30.8 30.8 L30.0 15.4 L43.0 23.7 Z" fill="#ff8a1f"/>
+<circle cx="50" cy="50" r="24" fill="#ffd23a"/>
+</svg>

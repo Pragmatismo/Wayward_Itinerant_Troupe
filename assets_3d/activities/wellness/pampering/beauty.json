@@ -1,0 +1,9 @@
+{
+  "name": "Beauty",
+  "icon": "lipstick",
+  "sell": "Nails, face and fabulous!",
+  "also": {
+    "indulgence": 0.6,
+    "relaxation": 0.4
+  }
+}

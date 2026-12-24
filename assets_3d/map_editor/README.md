@@ -61,6 +61,8 @@ Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates 
 
 **Export brief** creates a self-contained HTML plan, dimensions, material coverage, placement notes, counts of outstanding assets by object name, and the JSON map. Replaced objects and library placements appear in the plan as finished models.
 
+**Brochure** shows the map as a holiday leaflet, for the whole hotel or one floor. **Designer notes** lists what to put right and what is missing. **Save brochure** writes the page beside the map without changing it. [More about brochures](../guides/guests.md#the-brochure).
+
 ### Editing views and placement
 
 Choose **Regions**, **Regions, floors & walls** or **Everything** above the canvas. Choose **Outlines**, **Surfaces & outlines** or **Rendered models** independently. **3D edit** keeps the placement palettes and inspector available. Right-drag to orbit, middle-drag to pan and scroll to zoom. The editor starts with **Rendered models** selected. **Object labels** starts off. Use the switch immediately left of **3D view** to show the smaller annotations. Region names use a larger warm-coloured label, and wall runs have no map labels.
@@ -82,6 +84,10 @@ Choose a door, window or wall item, then click a wall to lock the preview to tha
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
 
 Version 3 is the compatibility baseline for authored maps. Future optional per-placement properties should default to inactive when absent. Keep published model IDs stable, and provide a migration if a future change requires a different map format.
+
+### Browsing by need
+
+Press **By type** in the object library to group everything by what guests want instead. Things to do come first, then what helps, then what sets the scene. An object can appear under several activities. Point at a heading to see what it still needs. [How the labels work](../guides/guests.md#what-part-an-object-plays).
 
 ### Browsing and placing bedroom assets
 

@@ -1,0 +1,10 @@
+{
+  "name": "Swimming",
+  "icon": "swim",
+  "sell": "Come on in, the water's lovely!",
+  "also": {
+    "excitement": 0.4,
+    "relaxation": 0.6
+  },
+  "place": "The pool"
+}

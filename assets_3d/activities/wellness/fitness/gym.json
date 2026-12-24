@@ -1,0 +1,9 @@
+{
+  "name": "Gym",
+  "icon": "dumbbell",
+  "sell": "Work off that second breakfast!",
+  "also": {
+    "excitement": 0.2
+  },
+  "place": "The gym"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Tennis",
+  "icon": "racket",
+  "sell": "Anyone for tennis? You are!",
+  "also": {
+    "wellness": 0.6,
+    "connection": 0.5
+  },
+  "place": "Tennis court"
+}

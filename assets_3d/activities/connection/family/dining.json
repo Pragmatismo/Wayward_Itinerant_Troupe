@@ -1,0 +1,9 @@
+{
+  "name": "Eating together",
+  "icon": "plate",
+  "sell": "Everyone round one table!",
+  "also": {
+    "indulgence": 0.4
+  },
+  "place": "The restaurant"
+}

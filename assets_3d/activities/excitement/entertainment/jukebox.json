@@ -1,0 +1,8 @@
+{
+  "name": "Jukebox",
+  "icon": "record",
+  "sell": "All the hits and one or two misses.",
+  "also": {
+    "connection": 0.3
+  }
+}

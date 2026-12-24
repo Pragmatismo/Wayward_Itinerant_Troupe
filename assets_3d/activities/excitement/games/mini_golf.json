@@ -1,0 +1,10 @@
+{
+  "name": "Mini golf",
+  "icon": "golf",
+  "sell": "A hole in one, or your balls back!",
+  "also": {
+    "connection": 0.5,
+    "relaxation": 0.3
+  },
+  "place": "Mini golf"
+}

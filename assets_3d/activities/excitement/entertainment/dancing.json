@@ -1,0 +1,9 @@
+{
+  "name": "Dancing",
+  "icon": "disco",
+  "sell": "Dance like your boss isn't watching!",
+  "also": {
+    "connection": 0.5,
+    "wellness": 0.2
+  }
+}

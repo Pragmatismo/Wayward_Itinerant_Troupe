@@ -1,0 +1,11 @@
+{
+  "name": "Bar",
+  "icon": "cocktail",
+  "sell": "It's always five o'clock here!",
+  "also": {
+    "connection": 0.5,
+    "excitement": 0.2
+  },
+  "place": "The bar",
+  "staff": "bartender"
+}

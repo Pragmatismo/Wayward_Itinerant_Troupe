@@ -1,0 +1,10 @@
+{
+  "name": "Sea swimming",
+  "icon": "wave",
+  "sell": "The biggest pool on the island!",
+  "also": {
+    "excitement": 0.6,
+    "discovery": 0.5
+  },
+  "place": "The beach"
+}
