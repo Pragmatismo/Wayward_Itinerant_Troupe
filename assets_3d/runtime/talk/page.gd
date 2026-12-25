@@ -14,6 +14,7 @@ const SLIDERS=[
 	["HOW MUCH THEY TALK",[
 		["chatty","Chattiness",0.,4.,.1,"%d%%",100.],
 		["curious","Stopping to watch other people",0.,4.,.1,"%d%%",100.],
+		["plans","Planning ahead in the filofax",0.,2.,.1,"%d%%",100.],
 		["length","Length of conversations",.3,3.,.1,"%d%%",100.],
 		["most","Most conversations at once",1.,24.,1.,"%d",1.],
 		["spice","Sauciness",0.,2.5,.1,"%d%%",100.]]]]
@@ -50,6 +51,7 @@ func open(hud):
 		for c in g.talk.chats:c.dismissed=false)
 	ui.button("Read the script file again",func():
 		g.talk.reload()
+		g.planner.reload()
 		g.note("Read talk.txt again. %d problems"%g.talk.book.problems.size() if g.talk.book.problems else "Read talk.txt again"))
 	ui.button("Put everything back to normal",func():
 		s.usual()

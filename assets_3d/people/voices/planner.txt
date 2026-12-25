@@ -1,0 +1,417 @@
+; What people write in their planners and to-do lists. Handwritten, to themselves.
+;
+; A # line starts a list and each line under it is one thing somebody might write.
+; Just add lines. The least used one that fits is picked first.
+;
+;   plan/<activity>   an entry in the day. The time and a sticker are already beside it,
+;                     and who is coming is added after, so the line only says what.
+;   plan/any          for anything without lines of its own
+;   event             something on the hotel schedule. {name} is what it is called.
+;   with              how they add the other people. {B} is their name or names.
+;   done/<feeling>    scribbled underneath afterwards
+;   missed/<why>      scribbled underneath when it did not happen
+;   instead           what they did about it. Goes in front of the new entry.
+;   todo/<kind>       the to-do list
+;
+; Words before a bar say who can use the line: old young grown single married divorced
+; widowed woman man guest staff. Stickers: [plan] the activity, [1] something at random
+; that comes up in conversation until it gets ticked off, or name one: [heart].
+; People take their planners quite seriously. Leave gaps.
+
+# plan/any
+[plan]
+[plan]. Prompt
+[plan], weather and knees permitting
+[plan]. No excuses
+Bit of [plan]
+[plan]?
+[plan] (properly this time)
+[plan]. Bring the bag
+
+# plan/massage
+Massage. Ask about the shoulder
+Massage. Do NOT fall asleep
+Massage (firm)
+[plan]. Say it hurts BEFORE it hurts
+The [plan] person with the hands
+
+# plan/mud_bath
+Mud
+Mud bath. Old towel
+Mud. Apparently it's good for it
+[plan]. Take the watch off first
+
+# plan/beauty
+Face
+Get the face done
+[plan]. Nothing drastic
+Eyebrows. Both
+
+# plan/hair
+Hair
+Hair. Same as last time but better
+[plan]. Take the photo
+Trim. Just the ends. Be FIRM
+
+# plan/coffee
+Coffee, then we'll see
+Coffee. Proper one
+[plan]. Do not speak to me before
+
+# plan/bar
+The bar. ONE
+A quiet drink
+Drinks
+[plan]. Something with fruit in it
+[plan]. Not the blue one
+
+# plan/bar_tables
+Drinks. Good table
+Sit in the bar. Look approachable
+[plan], corner table
+Bar, but sitting down
+
+# plan/picnics
+Picnic
+Picnic. Somebody else bring the blanket
+[plan]. Eggs?
+Lunch on the grass like normal people
+
+# plan/gym
+Gym. Really
+Gym!!
+[plan]. Ten minutes counts
+Gym. Wear the good shorts
+Weights. The light ones
+
+# plan/sea_swimming
+In the sea. All the way in
+Sea. Before I think about it
+[plan]. Up to the neck
+
+# plan/swimming
+Swim
+Lengths. Ten. Six
+Swim BEFORE the pool gets busy
+[plan]. Hair up
+Swim. Hold tummy in from chair to pool
+
+# plan/yoga
+Yoga. Stand at the back
+Stretching
+[plan]. Loose trousers
+Yoga. Breathe this time
+
+# plan/garden_seats
+Sit in the garden
+Garden. Book. Nobody
+Find a bench and mean it
+[plan]. An hour of nothing
+
+# plan/sunbathing
+Lie down outside
+Sun. Front first
+Lounger, the good one. Be early
+[plan]. Turn over at half past
+Do the backs of the legs
+
+# plan/hot_tub
+Hot tub
+Hot tub. Get in slowly
+[plan]. Neutral expression
+Tub. Say hello but not too much
+
+# plan/shore
+Walk on the beach. Think
+Look for shells
+[plan]. Sensible shoes
+
+# plan/butterflies
+Butterflies
+See the butterflies. Stand still
+[plan]. Wear something bright
+
+# plan/armchairs
+A sit down
+Comfy chair, before anybody else gets it
+[plan]. Just resting my eyes
+Sit. Have a think
+
+# plan/archery
+Archery
+Archery. Mind the elbow
+[plan]. Stand well back
+Bow and arrow. Hair TIED
+
+# plan/axe_throwing
+AXES
+Axe throwing. Tell nobody at work
+[plan]. Think of [1]
+Throw an axe at something
+
+# plan/mini_golf
+Golf (small)
+Golf. Keep the head down
+[plan]. Best jumper
+Golf. Let them win? No
+
+# plan/arcade
+Arcade. £2 and that's IT
+Machines
+[plan]. Beat own record
+Arcade, just to look
+
+# plan/tennis
+Tennis
+Tennis. Warm up FIRST
+[plan]. Second serve needs work
+Tennis. Be gracious
+
+# plan/slots
+Fruit machines. Strict limit
+Cherries!!
+[plan]. The one on the end is due
+Small flutter
+
+# plan/bar_games
+Pool. The one with the cue
+Pool. Chalk it like I know
+[plan]. Winner stays on
+Bit of pool. Look casual
+
+# plan/dancing
+DANCING
+Dancing. Flat shoes
+[plan]. The good shirt
+A dance. One. See how the hip goes
+Get up and dance. Nobody knows me here
+
+# plan/jukebox
+Put a record on
+Jukebox. MY song
+[plan]. Something slow
+
+# plan/gifts
+Presents. Something small for work
+Shop. Don't buy the [1]
+
+# plan/buffet
+Buffet. Pace myself
+
+# plan/breakfast
+Breakfast
+Breakfast. The big one
+Breakfast before the sausages go
+Toast at least
+
+# plan/dinner
+Dinner
+Dinner. Not chips
+Tea
+Dinner. Change first
+Something with a sauce
+
+# plan/meal
+Something to eat
+
+# event
+{name}!
+{name}. Get a seat
+{name}
+{name}. Everybody's going
+It's {name}. Might as well
+
+# with
+with {B}
+w/ {B}
++ {B}
+({B} too)
+and {B}
+
+# done/strong positive
+best thing I've done in years
+!!!
+again tomorrow. And the day after
+worth the flight
+didn't want it to end
+I may live here now
+
+# done/positive
+lovely
+worth it
+well, that was nice
+glad I went
+very good. Told people
+would do again
+
+# done/no effect
+fine
+did it
+that's that done
+it was all right
+
+# done/negative
+not for me
+never mind
+won't be hurrying back
+the less said
+
+# done/strong negative
+NEVER again
+why did I write this down
+asked for it. Got it
+
+# missed/rain
+rained off
+it's coming down sideways
+typical. [rain]
+not in this
+
+# missed/tired
+too tired
+the legs said no
+couldn't face it
+needed a sit down
+
+# missed/asleep
+slept through it
+shut my eyes for one minute
+fast asleep. No regrets
+
+# missed/busy
+queue out the door
+somebody was on it. For an hour
+full
+couldn't get near it
+
+# missed/shut
+shut!!
+closed. Could have said
+
+# missed/talk
+got talking
+couldn't get away
+still in the middle of a story at the time
+
+# missed/dragged
+got roped into something else
+ended up somewhere else entirely
+had a better offer
+followed a crowd
+
+# missed/hungry
+needed to eat first
+had a plate in my hand
+one more trip to the buffet
+
+# missed/work
+work
+had to cover
+
+# missed/any
+forgot
+never got round to it
+didn't fancy it in the end
+tomorrow
+time got away
+meant to
+
+# missed/company
+wasn't the same without them
+called it off
+
+# instead
+instead:
+so
+plan B:
+never mind,
+
+# todo/love
+[plan]. Every day if possible
+as much [plan] as they'll let me
+[plan]!! first chance I get
+make time for [plan]
+find out where they keep the [plan]
+
+# todo/secret
+try [plan]. Nobody needs to know
+[plan]? always wondered
+have a go at [plan] when it's quiet
+[plan]. Once. Just to say I have
+
+# todo/again
+[plan] again
+more [plan]
+go back for another [plan]
+
+# todo/event
+{name}, {day}
+don't miss {name}. {day}
+{day}: {name}
+
+# todo/person
+say hello to {B} again
+find {B}. Finish that story
+ask {B} what happened in the end
+sit next to {B}
+
+# todo/fancy
+{B}. Be normal
+accidentally bump into {B}
+find out if {B} is with anybody
+talk to {B}. In a full sentence
+
+# todo/owed
+{B} owes me a [plan]. Collect
+get my [plan] out of {B}
+remind {B} about the [plan]
+
+# todo/owe
+[plan] with {B}. I did promise
+get the [plan] with {B} over with
+be nice about the [plan]. {B}
+
+# todo/rematch
+beat {B} at [plan]
+rematch. {B}. [plan]. No mercy
+practise [plan]. Then find {B}
+
+# todo/errand
+find out about the [1]
+ask somebody about the [1]
+what was the thing with the [1]?
+settle the [1] question
+mention the [1]. Casually
+somebody here must know about [1]
+do not bring up the [1]
+[1]???
+
+# todo/chore
+postcards
+postcards. Not the rude ones
+ring home
+find the other flip-flop
+learn the name of the one on reception
+drink some water
+sort out the thing with the room
+iron something
+think about what I said
+read one (1) page of the book
+stop doing the voice
+grown | new batteries
+old | tablets
+divorced | don't ring them
+divorced | keep the ring somewhere safe. Or don't
+widowed | wear the good coat. That's what it's for
+married | say something nice. Out of nowhere
+married | be on time for once
+single | smile more. Not like that
+young | ring Mum. She knows
+young | wash a sock
+staff | ask about the rota
+staff | find out who keeps moving my mug
+staff | look busy Thursday
+staff | return the keys. ALL the keys
+guest | ask what time breakfast REALLY ends
+guest | tip the nice one
+guest | leave a towel out. No. Be better than that

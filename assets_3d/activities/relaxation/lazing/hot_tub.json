@@ -7,5 +7,6 @@
     "indulgence": 0.6
   },
   "place": "Hot tubs",
-  "feels": { "energy": "very restful", "mood": "positive" }
+  "feels": { "energy": "very restful", "mood": "positive" },
+  "when": "afternoon evening night"
 }

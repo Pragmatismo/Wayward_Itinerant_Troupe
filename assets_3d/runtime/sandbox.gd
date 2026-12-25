@@ -21,6 +21,7 @@ var feelings=preload("res://runtime/feelings.gd").new()
 var bookings=preload("res://runtime/guests/bookings.gd").new()
 var rest=preload("res://runtime/rest.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
+var planner=preload("res://runtime/guests/planner.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
@@ -49,6 +50,7 @@ func start(folder,cfg):
 	rest.g=self
 	register.setup(self)
 	talk.setup(self)
+	planner.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
 	delivery.g=self
@@ -696,6 +698,7 @@ func _physics_process(dt):
 		bookings.tick(dt*speed)
 		talk.tick(dt*speed)
 		talk.outings.tick(dt*speed)
+		planner.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)

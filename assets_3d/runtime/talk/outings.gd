@@ -44,7 +44,6 @@ var count:={"started":0,"goes":0,"finished":0,"stopped":0,"joined":0,"tried":0,"
 
 func reset():
 	for o in all.duplicate():end(o,"")
-	dates.clear()
 	watching.clear()
 
 func of(p)->Dictionary:
@@ -127,6 +126,9 @@ func end(o:Dictionary,why:String):
 	all.erase(o)
 	var c=o.chat
 	var here:=present(o) if why else []
+	# Being there counts, whoever ended up holding the cue.
+	if o.stage=="sit" or not o.goes.is_empty() and o.goes.values().max()>0:
+		for p in present(o):g.planner.did(p,o.id)
 	for p in o.people.duplicate():
 		if not is_instance_valid(p):continue
 		p.stride=1.
@@ -346,6 +348,7 @@ func play(o:Dictionary,spent:float):
 		o.keen[p]-=spent
 		if o.keen[p]<=0. and o.people.size()>1 and p!=o.who:
 			shout(o,"had enough",p,other(here,p))
+			if o.goes[p]>0:g.planner.did(p,o.id)
 			g.behaviour.log_event(p,"Had enough of "+Lib.activities[o.id].name.to_lower())
 			drop(p,o)
 			return
@@ -435,6 +438,7 @@ func finish_go(o:Dictionary,here:Array):
 			var back:Dictionary=talk.tie(g.register.of(l),g.register.of(w).id)
 			tie.wins=tie.get("wins",0)+1
 			react(w,true,true)
+			g.planner.beaten(g.register.of(l),g.register.of(w),o.id)
 			var c=o.chat
 			if c:c.extra.score="%d–%d"%[tie.get("wins",0),back.get("wins",0)]
 			shout(o,"beat you",w,l)
@@ -536,37 +540,85 @@ func topic(o:Dictionary)->Dictionary:
 
 # --- Meeting up later -------------------------------------------------------
 
+# It goes in everybody's planner. Dates are kept by record, so they survive a lie down.
 func make_date(team:Array,id:String,at:float):
-	dates.append({"people":team.duplicate(),"id":id,"at":at})
-	count.dates+=1
-	while dates.size()>40:dates.pop_front()
+	g.planner.arrange(team.map(func(p):return g.register.of(p)),id,snappedf(at,5.) if at>g.minutes+10. else at)
 
-# The next thing on today that they could all go to, if it is not too far off.
+func add_date(d:Dictionary):
+	dates.append(d)
+	count.dates+=1
+	while dates.size()>240:dates.pop_front()
+
+# The next thing on today that they could all go to, if it is not too far off. Either
+# the hotel is putting it on or one of them has it in the planner already.
 func upcoming(team:Array)->Dictionary:
 	var now:=fposmod(g.minutes,1440.)
-	var out:={}
+	var plans:=[]
 	for e in g.schedule.events:
-		if not g.schedule.on_day(e,g.schedule.today()) or e.starts<now+25. or e.starts>now+240.:continue
-		if not talk.spots.has(e.activity) or team.any(func(p):return e.activity in g.register.of(p).get("hates",[])):continue
-		if out.is_empty() or e.starts<out.at-g.minutes+now:out={"id":e.activity,"at":g.minutes-now+e.starts}
+		if g.schedule.on_day(e,g.schedule.today()) and talk.spots.has(e.activity):plans.append({"id":e.activity,"at":g.minutes-now+e.starts})
+	for p in team:
+		for e in g.planner.on(g.register.of(p),g.schedule.today()):
+			if e.state=="" and e.why!="meal":plans.append({"id":e.id,"at":e.at,"from":p})
+	var out:={}
+	for on in plans:
+		if on.at<g.minutes+25. or on.at>g.minutes+240. or out and out.at<=on.at:continue
+		var going:=team.filter(func(p):return g.planner.on(g.register.of(p),g.schedule.today()).any(func(e):return e.id==on.id and e.state=="" and absf(e.at-on.at)<45.))
+		var rest:=team.filter(func(p):return p not in going)
+		if rest.is_empty() or rest.any(func(p):return on.id in g.register.of(p).get("hates",[]) or not g.planner.free_at(g.register.of(p),on.at,45.)):continue
+		out=on.merged({"in":going})
 	return out
 
 func keep_date(d:Dictionary):
 	if g.minutes<d.at-8.:return
-	var free:Array=d.people.filter(func(p):return usable(p) and p.floor_id==g.map_id and not has(p) and p.orders=="Explore" and not away(p) and not (p.job and not p.job.automatic) and not (p.chat and not p.chat.over))
-	var able:Array=d.people.filter(func(p):return usable(p) and not has(p))
-	if able.size()<2 or g.minutes>d.at+35.:
+	if g.minutes>d.at+35. or d.ids.is_empty():
 		dates.erase(d)
 		return
-	if free.size()<able.size() and g.minutes<d.at+12. or free.size()<1:return
+	var able:=[]
+	for id in d.ids.duplicate():
+		var r:Dictionary=g.register.records.get(id,{})
+		var p=g.register.actor(r) if r else null
+		if p==null or p.floor_id!=g.map_id or not usable(p) or has(p):continue
+		var mine:Array=g.planner.diary(r).filter(func(e):return is_same(e.date,d))
+		if mine.is_empty():
+			d.ids.erase(id)
+			continue
+		# Everybody decides for themselves whether they still want to.
+		if p!=g.player and not mine[0].has("asked"):
+			mine[0].asked=true
+			var no:String=g.planner.reluctant(r,p,mine[0])
+			if no:
+				g.planner.miss(r,mine[0],no)
+				continue
+		if p!=g.player:able.append(p)
+	if d.ids.size()<2:
+		# Just the one of them left, who may as well go anyway.
+		dates.erase(d)
+		for id in d.ids:
+			for e in g.planner.diary(g.register.records.get(id,{})):
+				if is_same(e.date,d):e.date=null
+		return
+	var free:=able.filter(func(p):return g.planner.idle(p))
+	if able.size()<2:return
+	if free.size()<able.size() and g.minutes<d.at+12. or free.is_empty():return
 	dates.erase(d)
-	var o:=begin(able,d.id,able[0])
+	var o:=begin(able,d.id,free[0]) if d.id not in ["swimming","sea_swimming"] else {}
 	if o:
 		o.date=true
 		# No need to gather. Everybody makes their own way there.
 		o.stage="walk"
 		o.set_off=g.minutes
-		for p in able:g.behaviour.log_event(p,"Off to meet %s for %s"%[talk.names(able,p),Lib.activities[d.id].name.to_lower()])
+	for p in able:
+		var r:Dictionary=g.register.of(p)
+		if o:g.behaviour.log_event(p,"Off to meet %s for %s"%[talk.names(able,p),Lib.activities[d.id].name.to_lower()])
+		for e in g.planner.diary(r):
+			if not is_same(e.date,d):continue
+			# No room for a group. They go along separately and see.
+			e.state="doing" if o else ""
+			e.went=g.planner.others(r,e)
+			e.sent=g.minutes
+			e.tries=1 if o else 0
+			e.date=null
+			g.planner.touch(r)
 
 # --- Stopping to look -------------------------------------------------------
 

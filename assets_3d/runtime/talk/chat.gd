@@ -7,8 +7,8 @@ const Maker=preload("res://runtime/guests/maker.gd")
 const MOST=6
 const COLOURS=["c22f4e","1f6fc4","1b8a50","a5530a","7d49c9","0f7f86","b3268c","7a4a22"]
 # How likely each sort of thing is to come up. Anything without a suitable line is left out.
-const STRANGERS={"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
-const KNOWN={"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
+const STRANGERS={"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
+const KNOWN={"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
 var g
 var talk
 var people:=[]
@@ -120,6 +120,9 @@ func tags_for(a,b)->Dictionary:
 	if m.needs.has("thirst"):t.thirsty=true
 	if m.needs.has("toilet"):t.toilet=true
 	if m.mood<46.:t.bored=true
+	var next:Dictionary=g.planner.next(ra)
+	if next and next.why!="meal" and next.at<g.minutes+300.:t["due" if next.at<g.minutes+20. else "plans"]=true
+	if g.planner.errand(ra):t.curious=true
 	if m.drinks>=2 or b.mind.drinks>=2:t.drunk=true
 	t["old" if ra.age>=58 else "young" if ra.age<30 else "middling"]=true
 	return t
@@ -156,6 +159,10 @@ func tick(dt:float):
 	if over:return talk.finish(self,"done")
 	# Give them a moment to sit down again.
 	if moves:return
+	# Somebody has just walked off. Do not talk to thin air.
+	if people.size()<2:
+		check=0.
+		return
 	carry_on()
 	if line_up.is_empty() and wait<=0.:wait=.2
 
@@ -166,6 +173,8 @@ func say(l:Dictionary):
 	transcript.append("%s: %s"%[recs[l.who].first,spell(l.bits)])
 	var v:Dictionary=talk.settings.values
 	var size:=0.
+	for bit in l.bits:
+		if bit is Dictionary:talk.g.planner.heard(recs.values(),bit.s)
 	for bit in l.bits:size+=1.6 if bit is Dictionary else bit.length()*.12
 	wait=v.show*clampf(.62+size*.085,.7,1.7)
 	if line_up and line_up[0].get("who")!=l.who:wait+=v.gap
@@ -397,6 +406,9 @@ func choose(kind:String,a,b,taken:Array)->String:
 			if old and randf()<.2:
 				var back=old.pick_random()
 				if back not in taken:return back
+			# Something they have been meaning to ask somebody about.
+			var ask:String=talk.g.planner.errand(recs[a]) if recs.has(a) and randf()<.07 else ""
+			if ask and ask not in taken:return ask
 			pool=Words.kinds.odd
 		_:pool=Words.kinds.get(kind,Words.kinds.odd)
 	if pool.is_empty():pool=Words.kinds.activity
@@ -441,7 +453,7 @@ func someone(p)->String:
 # Turns a written line into words and stickers.
 func fill(text:String,p,context:Dictionary)->Array:
 	for key in context.cast:text=text.replace("{%s}"%key,recs[context.cast[key]].first)
-	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{score}",str(extra.get("score","1–0"))).replace("{time}",str(extra.get("time","later"))).replace("{job}",g.register.maker.card(recs[p].job).a)
+	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{score}",str(extra.get("score","1–0"))).replace("{time}",str(extra.get("time","later"))).replace("{when}",when(recs[p])).replace("{job}",g.register.maker.card(recs[p].job).a)
 	if text.contains("{place}"):text=text.replace("{place}",g.behaviour.place(p.here) if g.behaviour.place(p.here) else "here")
 	var bits:=[]
 	var at:=0
@@ -456,6 +468,10 @@ func fill(text:String,p,context:Dictionary)->Array:
 	if at<text.length():bits.append(text.substr(at))
 	return bits
 
+func when(r:Dictionary)->String:
+	var e:Dictionary=g.planner.next(r)
+	return talk.Lib.clock(e.at) if e else "later"
+
 func resolve(slot:String,p,context:Dictionary)->Array:
 	var n:=slot.get_slice(":",0)
 	if context.used.has(n):return [context.used[n]]
@@ -468,6 +484,10 @@ func resolve(slot:String,p,context:Dictionary)->Array:
 		"hate":return [Words.icon(r.hates.pick_random())] if r.hates else []
 		"secret":return [Words.icon(r.secret)] if r.secret else []
 		"now":return [talk.sky()]
+		"next":
+			var e:Dictionary=g.planner.next(r)
+			return [Words.icon(e.id)] if e and e.why!="meal" else []
+		"ask":return [g.planner.errand(r)] if g.planner.errand(r) else []
 		"last":return extra.get("last",last)
 		"joke","plan","owed","meet":return extra.get(n,[])
 		"common","gripe":
@@ -630,15 +650,18 @@ static func faces(answers:Dictionary)->Dictionary:
 	return out
 
 func plan_ahead(team:Array,on:Dictionary)->bool:
-	if talk.outings.dates.any(func(d):return d.id==on.id and d.people.any(func(p):return p in team)):return false
 	extra.plan=[Words.icon(on.id)]
 	extra.time=talk.Lib.clock(on.at)
-	var a=pick_speaker()
+	var a=on.get("from",pick_speaker())
 	if a not in team:a=team[0]
 	var coming:=[a]
 	var first:=true
 	for p in team:
 		if p==a:continue
+		# Already going, so there is nothing to ask.
+		if on.get("in",[]).has(p):
+			coming.append(p)
+			continue
 		var went:Dictionary=talk.keen(p,recs[a],on.id,.4)
 		say_list("later" if first else "answer%d"%went.face,a,p,went)
 		if first:say_list("answer%d"%went.face,a,p,went)

@@ -9,6 +9,7 @@
 ;           where    view garden bar pool hottub fair games queue
 ;           weather  sunny rain hot
 ;           time     morning evening late
+;           diary    plans (something written in for later) due (it is time) curious (something to ask about)
 ;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
 ;                    toilet work drunk old young watching
 ;           Words from the same row are either-or. Words from different rows must all be true.
@@ -31,6 +32,8 @@
 ;   [old] something from a moment ago. [love] [hate] [secret] the speaker's own. [now] the weather.
 ;   [joke] a joke those two share. [common] what they agree on. [gripe] what they fell out over.
 ;   [face] how it went down. Or name one: [laugh] [heart] [teapot].
+;   [next] what the speaker has in the planner next, with {when} for the time. [ask] what they have been
+;   meaning to ask somebody about.
 ; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
 ;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
 ;
@@ -2024,6 +2027,19 @@ when: known
 A: Laters.
 B: Mind how you go.
 
+when: due
+A: [next]! It's {when}!
+B: Go!
+
+when: due
+A: I've got a [next].
+B: Of course you have.
+
+when: due
+A: I'm down for [next]. I can't let them down.
+B: Who?
+A: ...Me.
+
 when: toilet
 A: Excuse me. [loo]
 B: (Say no more|You've been brave).
@@ -2255,6 +2271,68 @@ A: I'll go first, then. So you've something to beat.
 A: After you.
 +B: No, no. Beauty before [1].
 -B: You're nearest.
+
+# diary
+; What is in the planner. Good for finding out what somebody is up to.
+when: plans
+A: I've got [next] at {when}.
++B: Ooh. (Lovely|Very organised).
+-B: On holiday?
+
+when: plans
+A: [next], {when}. It's in the book.
++B: Then it's happening.
+-B: You brought a book?
+
+when: plans
+A: I should be all right for [next]. {when}, I said.
+.B: Mm.
++B: You'll be marvellous.
+-B: You said that about the [1].
+
+when: plans
+A: Do you think {when} is too early for [next]?
++B: Never.
+-B: It's too early for [1].
+
+when: plans
+A: I've written [next] down now. So.
++B: So.
+-B: You can cross things out, you know.
+
+when: plans
+A: What are you doing at {when}?
+B: Why?
+A: [next].
++B: (I might be passing.|Go on.)
+-B: Washing my [1:wear].
+
+when: curious
+judge: none
+A: Can I ask you something?
+B: Go on.
+A: [ask].
+?B: ...In what way?
+
+when: curious
+A: It's on my list to ask somebody about [ask].
++B: You've come to the right person.
+-B: Ask somebody else.
+
+when: curious known
+A: What do you know about [ask]?
++B: What have you heard?
+-B: Nothing. Why? Who's been talking?
+
+when: known
+A: What's on your list today?
++B: (Nothing. It's lovely.|Mostly [1].)
+-B: Don't. I've lost it.
+
+when: known
+A: You've crossed something out.
++B: It was only a [1].
+-B: That's private.
 
 # good go
 ; A has just done well. B was watching.

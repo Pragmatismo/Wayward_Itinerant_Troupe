@@ -3,5 +3,6 @@
   "icon": "axe",
   "sell": "Leave your worries in the target!",
   "place": "Fairground",
-  "feels": { "energy": "tiring", "mood": "positive" }
+  "feels": { "energy": "tiring", "mood": "positive" },
+  "when": "midday afternoon"
 }

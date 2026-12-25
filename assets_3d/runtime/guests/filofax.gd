@@ -1,11 +1,11 @@
 extends "res://runtime/guests/window.gd"
-## Somebody's own ring binder. Me, Now and People today. Planner pages next.
+## Somebody's own ring binder.
 const T=preload("res://temperament.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 const LEATHER=["7a4326","5b2333","24405c","2f5a43","3a3440","a0522d"]
 const SHADES={"energy":"d9541e","sociability":"c22f7d","rules":"2c5fb3","patience":"16807a","adventure":"7d49c9","tidiness":"1f77a8","spending":"a87400","temper":"d1273a","fun":"d23c94","pleasant":"2b8a4b",
 	"love":"c22f4e","hate":"6b5a4e","secret":"7d49c9"}
-const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["People","ffb3d4"],["Notes","d0bdff"],["Work","b9e08a"]]
+const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["Planner","ffb27a"],["People","ffb3d4"],["Notes","d0bdff"],["Work","b9e08a"]]
 const Words=preload("res://runtime/talk/words.gd")
 const PENS=["23305c","1f4fae","7a2d86","0f6f5c"]
 const MOODS={"strong positive":"1f8f4e","positive":"2fa866","no effect":"6d7390","negative":"d9762b","strong negative":"d1273a"}
@@ -19,6 +19,8 @@ var numbers:=false
 var padlock:Button
 var live:={}
 var seen:=-1
+var day:=-1        # the page the planner is open at
+var pad:={}         # something about to be written in
 
 func _ready():
 	custom_minimum_size=Vector2(844,518)
@@ -80,14 +82,15 @@ func turn(to:String):
 	empty(left)
 	empty(right)
 	padlock.icon=Art.sticker("lock" if desk.locked else "unlock",48)
-	padlock.tooltip_text="Locked. Press to make changes." if desk.locked else "Unlocked. Drag mood and energy, or change working hours."
-	tabs.get_child(4).visible=r.kind=="staff"
+	padlock.tooltip_text="Locked. Press to make changes." if desk.locked else "Unlocked. Drag mood and energy, change working hours or write in the planner."
+	tabs.get_child(PAGES.size()-1).visible=r.kind=="staff"
 	for i in tabs.get_child_count():
 		tabs.get_child(i).position.x=0
 		tabs.get_child(i).modulate=Color.WHITE if PAGES[i][0]==page else Color(.82,.8,.78)
 	match page:
 		"Me":me()
 		"Now":now()
+		"Planner":planner()
 		"People":friends()
 		"Notes":notes()
 		"Work":work()
@@ -308,6 +311,223 @@ func address_book(list:Array)->Control:
 		v.add_child(h)
 	return v
 
+# --- Planner ----------------------------------------------------------------
+
+# One page to a day. Ink is a promise, pencil is an idea. What was not done is crossed
+# out with a reason and what was gets a tick.
+func planner():
+	if day<0:day=g.planner.today()
+	var col:=down(6)
+	left.add_child(col)
+	var top:=across(6)
+	col.add_child(top)
+	var back:=key("‹",leaf.bind(-1),Color("e7dfcd"),INK,16)
+	var on:=key("›",leaf.bind(1),Color("e7dfcd"),INK,16)
+	back.disabled=day<=0
+	top.add_child(back)
+	var name:=text(g.register.date(day*1440.),22,Color("ef3b4b") if day==g.planner.today() else INK,"script")
+	name.size_flags_horizontal=SIZE_EXPAND_FILL
+	name.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	top.add_child(name)
+	top.add_child(on)
+	var roll:=scroller()
+	col.add_child(roll)
+	live.day=down(7)
+	live.day.size_flags_horizontal=SIZE_EXPAND_FILL
+	roll.add_child(inset(live.day))
+	live.stamp=""
+	if pad:return write_in()
+	var other:=down(6)
+	right.add_child(other)
+	var head:=across(6)
+	other.add_child(head)
+	var title:=text("To do",24,INK,"script")
+	title.size_flags_horizontal=SIZE_EXPAND_FILL
+	head.add_child(title)
+	if not desk.locked and r.where!="left":
+		var pen:=key("Write something in",func():
+			var from:=maxf(day*1440.+600.,ceilf((g.minutes+15.)/30.)*30.)
+			pad={"id":"","at":from,"with":[]}
+			turn("Planner"),Color("e7dfcd"),INK,12)
+		pen.size_flags_vertical=SIZE_SHRINK_CENTER
+		head.add_child(pen)
+	var list:=scroller()
+	other.add_child(list)
+	live.list=down(6)
+	live.list.size_flags_horizontal=SIZE_EXPAND_FILL
+	list.add_child(inset(live.list))
+
+# Keeps things clear of the scroll bar.
+static func inset(node:Control)->MarginContainer:
+	var m:=MarginContainer.new()
+	m.mouse_filter=MOUSE_FILTER_IGNORE
+	m.size_flags_horizontal=SIZE_EXPAND_FILL
+	m.add_theme_constant_override("margin_right",9)
+	m.add_child(node)
+	return m
+
+func leaf(by:int):
+	day=maxi(0,day+by)
+	turn("Planner")
+
+func write_day():
+	var stamp:="%d/%d/%d"%[r.get("pages",0),floori(g.minutes/10.),day]
+	if live.stamp==stamp:return
+	live.stamp=stamp
+	empty(live.day)
+	var pen:=Color(PENS[hash(r.id)%PENS.size()])
+	var rows:Array=g.planner.on(r,day).map(func(e):return [e.at,e])
+	if r.kind=="staff":
+		for span in g.schedule.shift_of(r,day):rows.append([day*1440.+span[0],span])
+	rows.sort_custom(func(a,b):return a[0]<b[0])
+	var line_drawn:bool=day!=g.planner.today()
+	for row in rows:
+		if not line_drawn and row[0]>g.minutes:
+			line_drawn=true
+			live.day.add_child(Rule.new(Lib.clock(g.minutes)))
+		live.day.add_child(entry(row[1],pen) if row[1] is Dictionary else shift_band(row[1]))
+	if not line_drawn and rows:live.day.add_child(Rule.new(Lib.clock(g.minutes)))
+	if rows.is_empty():
+		var staying:bool=r.kind=="staff" or g.register.party(r).get("leaves",INF)>day*1440.
+		live.day.add_child(text("Nothing written in." if staying else "Home by now.",15,SOFT,"body",true))
+	if not live.has("list"):return
+	empty(live.list)
+	var list:Array=g.planner.todo(r)
+	for item in list.filter(func(x):return not x.done)+list.filter(func(x):return x.done):
+		var h:=across(8)
+		h.add_child(Tick.new(item.done>0.,true))
+		h.add_child(scrawl(item.words,17,SOFT if item.done else pen,item.done>0.))
+		live.list.add_child(h)
+	if list.is_empty():live.list.add_child(text("No list. It'll come back to them.",15,SOFT,"body",true))
+
+func entry(e:Dictionary,pen:Color)->Control:
+	var gone:bool=e.state in ["missed","crossed"]
+	var ink:=pen if e.ink or e.state=="done" else Color("8b8f9c")
+	if gone or e.state=="blank":ink=Color("a9a397")
+	var h:=across(7)
+	h.mouse_filter=MOUSE_FILTER_PASS
+	h.tooltip_text={"doing":"On it now","done":"Done","missed":"Didn't happen","crossed":"Crossed out","blank":""}.get(e.state,"In ink, so they mean it" if e.ink else "In pencil. See how it goes")
+	var when:=text(Lib.clock(e.at),13,ink if gone else INK)
+	when.custom_minimum_size=Vector2(56,24)
+	when.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	when.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	when.size_flags_vertical=SIZE_SHRINK_BEGIN
+	h.add_child(when)
+	var mark:=sticker(e.get("icon",Words.icon(e.id)),26)
+	mark.size_flags_vertical=SIZE_SHRINK_BEGIN
+	if gone:mark.modulate=Color(1,1,1,.4)
+	h.add_child(mark)
+	var v:=down(0)
+	v.size_flags_horizontal=SIZE_EXPAND_FILL
+	h.add_child(v)
+	var who:String=g.planner.company(r,e)
+	v.add_child(scrawl(e.words+([" "+who] if who else []),18,ink,gone))
+	if e.note:v.add_child(scrawl(e.note,14,Color("b3261e") if gone else Color("2b8a4b")))
+	if e.state=="done":h.add_child(Tick.new(true,false))
+	elif not desk.locked and (e.state=="" and e.why!="meal" or e.state=="crossed" and e.at>g.minutes):
+		var b:=key("×" if e.state=="" else "↺",func():
+			if e.state=="":g.planner.cross_out(r,e)
+			else:g.planner.put_back(r,e)
+			live.stamp=""
+			update(),Color(0,0,0,0),SOFT,15)
+		b.tooltip_text="Cross it out" if e.state=="" else "Put it back"
+		b.size_flags_vertical=SIZE_SHRINK_BEGIN
+		h.add_child(b)
+	return h
+
+func shift_band(span:Array)->Control:
+	var panel:=PanelContainer.new()
+	panel.mouse_filter=MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel",box(Color("b9e08a"),7,6))
+	panel.add_child(text("Work, %s to %s"%[Lib.clock(span[0]),Lib.clock(span[1])],14))
+	return panel
+
+# Choose a sticker, a time and who with.
+func write_in():
+	var col:=down(9)
+	right.add_child(col)
+	col.add_child(text("Write something in",22,INK,"script"))
+	var grid:=HFlowContainer.new()
+	grid.mouse_filter=MOUSE_FILTER_IGNORE
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",4)
+	col.add_child(grid)
+	for id in g.planner.known:
+		var b:=key("",func():
+			pad.id=id
+			turn("Planner"),Color("ffd23a") if pad.id==id else Color("efe7d5"))
+		b.icon=Art.sticker(Words.icon(id),64)
+		b.add_theme_constant_override("icon_max_width",27)
+		b.tooltip_text=Lib.activities[id].name+". "+Lib.times_text(id)
+		grid.add_child(b)
+	var h:=across(8)
+	col.add_child(h)
+	h.add_child(key("−",slip_time.bind(-30.),Color("e7dfcd"),INK,16))
+	var when:=text("%s, %s"%[Lib.clock(pad.at),g.register.date(pad.at)],17)
+	when.size_flags_horizontal=SIZE_EXPAND_FILL
+	when.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	h.add_child(when)
+	h.add_child(key("+",slip_time.bind(30.),Color("e7dfcd"),INK,16))
+	var friends_:Array=(r.links+r.get("met",[]).filter(func(l):return l.bond>=35)).filter(func(l):return g.register.records.get(l.id,{}).get("where","left") not in ["left","expected"]).slice(0,8)
+	if friends_:
+		col.add_child(text("With",13,SOFT))
+		var row:=HFlowContainer.new()
+		row.mouse_filter=MOUSE_FILTER_IGNORE
+		col.add_child(row)
+		for l in friends_:
+			row.add_child(key(l.first,func():
+				if l.id in pad.with:pad.with.erase(l.id)
+				elif pad.with.size()<5:pad.with.append(l.id)
+				turn("Planner"),Color("ffb3d4") if l.id in pad.with else Color("efe7d5"),INK))
+	var warning:=""
+	if pad.id and not g.planner.open_at(pad.id,pad.at):warning="It'll be shut then."
+	elif pad.id in r.hates:warning="%s can't stand it."%r.first
+	if warning:col.add_child(text(warning,14,Color("d1273a"),"body",true))
+	var keys:=across(8)
+	col.add_child(keys)
+	var go:=key("Write it in",func():
+		var cast:Array=[r]+pad.with.map(func(id):return g.register.records[id])
+		g.planner.arrange(cast,pad.id,pad.at,"you",true)
+		day=floori(pad.at/1440.)
+		pad={}
+		turn("Planner"),Color("2fb56a"))
+	go.disabled=not pad.id
+	if go.disabled:go.modulate=Color(1,1,1,.5)
+	keys.add_child(go)
+	keys.add_child(key("Never mind",func():
+		pad={}
+		turn("Planner"),Color("e7dfcd"),INK))
+
+func slip_time(by:float):
+	pad.at=maxf(pad.at+by,ceilf((g.minutes+5.)/30.)*30.)
+	turn("Planner")
+
+# Drawn by hand, more or less.
+class Tick extends Control:
+	var ticked:=false
+	var boxed:=false
+	func _init(yes:bool,square:bool):
+		ticked=yes
+		boxed=square
+		custom_minimum_size=Vector2(22,24)
+		mouse_filter=MOUSE_FILTER_IGNORE
+	func _draw():
+		if boxed:draw_polyline(PackedVector2Array([Vector2(3,5),Vector2(17,4),Vector2(18,19),Vector2(4,20),Vector2(3,5)]),SOFT,1.7,true)
+		if ticked:draw_polyline(PackedVector2Array([Vector2(5,12),Vector2(9.5,18),Vector2(21,2)]),Color("2b8a4b"),2.6,true)
+
+# Where today has got to.
+class Rule extends Control:
+	var words:=""
+	func _init(at:String):
+		words=at
+		custom_minimum_size=Vector2(60,12)
+		mouse_filter=MOUSE_FILTER_IGNORE
+	func _draw():
+		var red:=Color("ef3b4b")
+		draw_string(Art.font("body"),Vector2(0,10),words,HORIZONTAL_ALIGNMENT_RIGHT,56,11,red)
+		draw_line(Vector2(62,6),Vector2(size.x-4,6),red,1.6,true)
+		draw_circle(Vector2(62,6),3,red)
+
 # --- Notes ------------------------------------------------------------------
 
 # Scribbled down at the time. Plans and promises on one side, things that were
@@ -360,11 +580,13 @@ func write_notes():
 	if not r.get("jokes"):live.jokes.add_child(text("No jokes shared yet. Give it an evening.",15,SOFT,"body",true))
 
 # Handwriting with stickers stuck in it.
-func scrawl(bits:Array,points:int,ink:Color)->RichTextLabel:
+func scrawl(bits:Array,points:int,ink:Color,struck:=false)->RichTextLabel:
 	var t:=prose(points)
 	t.add_theme_font_override("normal_font",Art.font("script"))
 	t.add_theme_color_override("default_color",ink)
+	t.add_theme_constant_override("line_separation",-5)
 	t.bbcode_enabled=false
+	if struck:t.push_strikethrough()
 	for bit in bits:
 		if bit is Dictionary:
 			t.add_image(Art.sticker(bit.s,96),int(points*1.7),int(points*1.7),Color.WHITE,INLINE_ALIGNMENT_CENTER,Rect2(),null,false,Words.name_of(bit.s))
@@ -487,6 +709,7 @@ func memory(entry:Dictionary)->String:
 func update():
 	if live.has("photo"):live.photo.show_picture(r.get("photo"))
 	if live.has("notes"):write_notes()
+	if live.has("day"):write_day()
 	if not live.has("story"):return
 	var p=g.register.actor(r)
 	put(live.story,g.register.situation(r))

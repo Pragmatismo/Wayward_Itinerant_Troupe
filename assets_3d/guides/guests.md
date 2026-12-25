@@ -153,6 +153,7 @@ Each activity is one small file in [activities](../activities). Its folder is it
 | `staff` | the job that must have a painted zone there |
 | `enough` | for things enjoyed by looking, how many make it worth a visit |
 | `ready`, `waiting` | `false` and the reason, when the objects exist but guests cannot use them yet |
+| `when` | the times of day it suits: `morning` `midday` `afternoon` `evening` `night`. Leave it out for any time |
 | `story` | kept for story events and never advertised |
 
 Then label the objects. Nothing else needs changing. New needs and branches go in [needs.json](../activities/needs.json) with their words. Check with `godot --headless --path assets_3d/map_editor -s tests/brochure.gd`.
@@ -253,6 +254,35 @@ What was agreed, for reference:
 
 - **Classes and quiz nights** need a group of groups with a leader: yoga, a tour, a tea dance. A conversation can already have a `lead`, who opens every exchange, and up to six people in it.
 
+## The planner
+
+Everybody has a diary and a to-do list. **Filofax → Planner** shows one day to a page.
+
+- **Who plans.** Tidy, patient rule followers have four or five things down by breakfast, and tomorrow by bedtime. Adventurous, untidy people write one thing or nothing. Most are in between. Meals go in when they will be hungry, and people who came together eat together.
+- **What goes in.** Things they love, things on their list and hotel events, at a time of day that suits and when the place is open. Companions are written into each other's diaries, so both pages match. Meeting up later and invitations go in too.
+- **Ink or pencil.** Ink means they mean it. They leave conversations for it and nobody suggests something else just before. Pencil is an idea, and about a quarter get dropped.
+- **When the time comes** they go, or it is crossed out with the real reason: rained off, too tired, shut, a queue, asleep, still talking, at lunch, or roped into something else. Rained off and full things may get a plan B. Nobody checks the forecast, so rain is a surprise.
+- **Ticks** are for doing it, planned or not. Somebody who wanders past the arcade and has a go can tick it off.
+
+**The to-do list** steers what they do with free time and what they suggest to friends.
+
+| On the list | Ticked off when |
+|---|---|
+| Things they love, a secret wish, an event, another go | they do it |
+| A promise, on both lists | it is kept |
+| A rematch, after losing | they win |
+| Somebody to talk to again | they have a good chat |
+| Asking about a sticker | it comes up in any conversation they are in |
+| Postcards, ringing home and so on | they get round to it, or don't |
+
+They also talk about it: *"I've got [golf] at 3pm. It's in the book."* A friend who fancies it writes it in as well.
+
+**Writing in it.** Unlocked, **Write something in** lets you choose a sticker, a time and who with, and the × crosses something out. They treat it as their own idea in ink. Your own character only gets a reminder. An info card shows what is next when nothing is pressing. **F2 → Conversations → Planning ahead in the filofax** sets how much everybody plans.
+
+**Staff** keep plans clear of their shifts.
+
+The words are in `people/voices/planner.txt`, one per line, and it explains itself at the top. A new activity can have its own list, `# plan/hoopla`, and uses `# plan/any` until then. Code is in [planner.gd](../runtime/guests/planner.gd). Test with `--check --planner`.
+
 ## Talking
 
 People talk to whoever they came with, to friends they have made and to strangers sharing a table, a pool or a queue. Words are short and the important ones are stickers. Underneath it is a dice game, but it should never look like one.
@@ -303,6 +333,8 @@ Draw it in [sticker_more.py](../source/generators/sticker_more.py), run `python3
 Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `outings.gd` runs [outings](#getting-together), `places.gd` judges where they sit, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
 
 ## Pastimes and time
+
+*An idea for later. For now the planner uses single activities and their `when`.*
 
 A **pastime** is what goes in the planner: "laze by the pool", "night at the bar". It is one small file, much like a job. It holds:
 
@@ -416,6 +448,7 @@ Two numbers describe any pair. **Click** is how well they naturally get on: simi
 | `reasons.json` | Why they came, and which parties might |
 | `travel.json` | Travel companies: colours, sticker, wealth, parties and which floors they get |
 | `voices/dating.txt` | Every line of the bios |
+| `voices/planner.txt` | What people write in their [planners](#the-planner) and to-do lists |
 | `voices/talk.txt` | Every [conversation](#writing-conversations), and what they scribble about it |
 
 The travel company tells the player about money and mood without saying so. Affluenza Airlines passengers get the top floors. Quick, Cheap & Mostly Safe Air does not.
@@ -443,7 +476,7 @@ Other voices can be new files in the same folder with the same list names.
 
 **Info card.** Click a person. The card is live. Drag it anywhere and it stays, or press the pin. Clicking somebody else replaces only a loose card, so you can keep several. A coloured pin floats over that person's head.
 
-**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too. *Notes* has their plans, promises and jokes.
+**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too. *Planner* is their day and their [to-do list](#the-planner). *Notes* has their impressions, promises and jokes.
 
 **Hotel register.** F2, then Hotel register. Arrivals with their travel company, room, nights and status, and a page for staff.
 
@@ -545,6 +578,6 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 5. ~~Naps, bed, falling asleep and how full the hotel is.~~ Done.
 6. ~~Conversations in stickers, friends finding each other and deciding what to do.~~ Done.
 7. ~~Get-togethers: arranging a time, going together, taking turns and watching.~~ Done.
-8. The planner and to-do list in the filofax.
+8. ~~The planner and to-do list in the filofax.~~ Done.
 9. Guests choosing from the tree, with work or play marked on each action.
 10. Ratings and being naughty.

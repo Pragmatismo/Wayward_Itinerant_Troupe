@@ -180,6 +180,9 @@ func remember(p,id:String,dt:float,now:float):
 		m.spell=spell
 	spell.minutes+=dt
 	spell.seen=now
+	if spell.minutes>=1.2 and not spell.has("told"):
+		spell.told=true
+		g.planner.did(p,id)
 
 # One line for the filofax, and later the diary.
 func file(p):
@@ -235,4 +238,6 @@ func pull(p,model:String)->float:
 	if not id:return 0.
 	var value:=effort(p,Lib.feels(id).x)+mood_step(p,id)*1.4
 	if g.schedule.during(id):value+=8.
+	# It is on the list, after all.
+	if g.planner.wants(g.register.of(p),id):value+=3.
 	return value
