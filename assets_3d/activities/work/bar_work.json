@@ -1,4 +1,5 @@
 {
   "name": "Bar work",
-  "icon": ""
+  "icon": "",
+  "feels": { "energy": "no effect", "mood": "no effect" }
 }

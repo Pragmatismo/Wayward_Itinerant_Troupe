@@ -7,5 +7,6 @@
   },
   "place": "The restaurant",
   "ready": false,
-  "waiting": "a candlelit dinner for two"
+  "waiting": "a candlelit dinner for two",
+  "feels": { "energy": "no effect", "mood": "strong positive" }
 }

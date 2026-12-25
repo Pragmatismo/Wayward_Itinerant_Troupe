@@ -6,5 +6,6 @@
     "excitement": 0.4,
     "relaxation": 0.6
   },
-  "place": "The pool"
+  "place": "The pool",
+  "feels": { "energy": "tiring", "mood": "positive" }
 }

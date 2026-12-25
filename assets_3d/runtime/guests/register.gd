@@ -192,20 +192,57 @@ func take_out(p):
 
 # The room is not built yet, so upstairs means out of sight with everything remembered.
 func upstairs(p):
+	var r:=pack(p)
+	if r:
+		r.where="upstairs"
+		r.back=g.minutes+randf_range(14.,50.)
+		log_event(r,"Went up to room %d"%room(r))
+	take_out(p)
+	touch()
+
+# Puts somebody away with everything they know.
+func pack(p)->Dictionary:
 	var r:=of(p)
 	if p.job:p.job.finish()
 	if p.order:g.orders.cancel(p.order)
 	if r:
 		if p.before_swim:g.behaviour.change_back(p)
 		r.saved={"identity":p.identity,"mind":{}}
-		for key in ["needs","day","events","history","drinks","enjoyment","energy","rules"]:r.saved.mind[key]=p.mind[key]
+		for key in ["needs","day","events","history","drinks","energy","mood","marks","familiar","rules"]:r.saved.mind[key]=p.mind[key]
 		r.saved.since=g.behaviour.elapsed
-		r.where="upstairs"
-		r.back=g.minutes+randf_range(14.,50.)
-		log_event(r,"Went up to room %d"%room(r))
+		r.saved.at=g.minutes
 		actors.erase(r.id)
+	return r
+
+# --- Staff who are not here -------------------------------------------------
+
+func away(resident:String)->bool:
+	return records.values().any(func(r):return r.where=="away" and r.saved.identity.get("resident")==resident)
+
+func send_away(p):
+	var m=p.mind
+	var work={"job":m.employment.job.id,"team":m.employment.team,"floor":m.employment.floor,"id":m.id}
+	var r:=pack(p)
+	r.saved.work=work
+	r.where="away"
+	r.erase("rota")
 	take_out(p)
 	touch()
+
+func return_to_work(r:Dictionary):
+	var work:Dictionary=r.saved.work
+	if g.map_id!=work.floor:return
+	var chosen=g.chosen
+	var p=g.spawn_actor(r.saved.identity,g.world.portals.get(g.config.get("lift",""),Vector2(g.spawn_point.x,g.spawn_point.z)))
+	g.chosen=chosen
+	if not p:return
+	g.behaviour.assign(p,work.job,work.team,work.id,null,g.world.plan.get("people",{}).get(work.id,{}))
+	p.mind.merge(r.saved.mind,true)
+	p.mind.needs.clear()
+	g.feelings.rested(p,g.minutes-r.saved.at)
+	r.erase("saved")
+	r.erase("absent")
+	log_event(r,"Back at work")
 
 func come_down(r:Dictionary):
 	if not r.has("saved"):
@@ -219,6 +256,7 @@ func come_down(r:Dictionary):
 	p.mind.merge(r.saved.mind,true)
 	# Time spent upstairs does not make anybody hungrier. They have biscuits.
 	for key in p.mind.needs:p.mind.needs[key]+=g.behaviour.elapsed-r.saved.since
+	g.feelings.rested(p,g.minutes-r.saved.at)
 	r.erase("saved")
 	g.behaviour.log_event(p,"Came down from room %d"%room(r))
 

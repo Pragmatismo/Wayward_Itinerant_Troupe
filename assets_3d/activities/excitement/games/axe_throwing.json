@@ -2,5 +2,6 @@
   "name": "Axe throwing",
   "icon": "axe",
   "sell": "Leave your worries in the target!",
-  "place": "Fairground"
+  "place": "Fairground",
+  "feels": { "energy": "tiring", "mood": "positive" }
 }

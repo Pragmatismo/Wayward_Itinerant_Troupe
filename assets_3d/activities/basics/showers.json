@@ -2,5 +2,7 @@
   "name": "Showers and baths",
   "icon": "shower",
   "one": "shower or bath",
-  "many": "showers and baths"
+  "many": "showers and baths",
+  "feels": { "energy": "restful", "mood": "positive" },
+  "open": "always"
 }

@@ -7,6 +7,10 @@ static var tree:={}
 static var activities:={}
 static var objects:={}
 static var jobs:={}
+# Opening times by place name, filled from the hotel schedule. Empty means the usual hours.
+static var hours:={}
+# True while a running hotel is in charge of them.
+static var live:=false
 
 # base is the assets_3d folder. Reads once unless asked to refresh.
 static func read(base:String,again:=false):
@@ -49,6 +53,38 @@ static func scan(need:String,branch:String):
 		a.path=branch
 		a.branch=branch.get_slice("/",0)
 		activities[a.id]=a
+
+# How a quarter of an hour of something leaves people. Words, so a new activity
+# only has to pick two. Its need answers for it until then.
+const ENERGY:=["very tiring","tiring","no effect","restful","very restful"]
+const MOOD:=["strong negative","negative","no effect","positive","strong positive"]
+static func feels(id:String)->Vector2i:
+	var a:Dictionary=activities.get(id,{})
+	var words:Dictionary=a.get("feels",tree.get("needs",{}).get(a.get("need",""),{}).get("feels",{}))
+	return Vector2i(maxi(0,ENERGY.find(words.get("energy","no effect")))-2,maxi(0,MOOD.find(words.get("mood","no effect")))-2)
+
+# --- Opening times, in minutes after midnight ---------------------------------
+
+static func minutes(text)->int:
+	if not text is String:return int(text)
+	var bits:PackedStringArray=text.split(":")
+	return int(bits[0])*60+(int(bits[1]) if bits.size()>1 else 0)
+
+static func clock(at:float)->String:
+	var m:=posmod(roundi(at),1440)
+	var h:=m/60
+	return "%d%s%s"%[(h+11)%12+1,":%02d"%(m%60) if m%60 else "","am" if h<12 else "pm"]
+
+# [opens, closes], or nothing for a place that never shuts.
+static func times(id:String)->Array:
+	var row:Dictionary=hours.get(place_name(id),{})
+	if row.get("always",activities[id].get("open","")=="always"):return []
+	var usual:Dictionary=tree.get("hours",{})
+	return [minutes(row.get("opens",usual.get("opens","7:00"))),minutes(row.get("closes",usual.get("closes","23:00")))]
+
+static func times_text(id:String)->String:
+	var t:=times(id)
+	return "Open %s to %s"%[clock(t[0]),clock(t[1])] if t else "Always open"
 
 static func is_need(id:String)->bool:
 	return activities[id].need in ORDER

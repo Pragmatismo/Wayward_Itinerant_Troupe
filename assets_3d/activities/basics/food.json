@@ -2,5 +2,7 @@
   "name": "Food counters",
   "icon": "pastry",
   "one": "food counter",
-  "many": "food counters"
+  "many": "food counters",
+  "feels": { "energy": "no effect", "mood": "no effect" },
+  "open": "always"
 }

@@ -49,7 +49,7 @@ func targets(b,p,n,f):
 			if k.begins_with("#") and k.substr(1) in kit.get("tags",[]):match_item=true
 			if k.begins_with("/") and kit.get("category","").begins_with(k.substr(1)):match_item=true
 		if not match_item or n.get("weights",{}).get(model,100)<=0:continue
-		if not matches_condition(o,n):continue
+		if not matches_condition(o,n) or not b.g.schedule.welcome(p,o):continue
 		if p.mind.has("shift") and not b.g.shifts.strength(b.g,p,o):continue
 		choices.append(o)
 	if n.get("ordered",false):

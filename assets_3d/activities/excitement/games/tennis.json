@@ -6,5 +6,6 @@
     "wellness": 0.6,
     "connection": 0.5
   },
-  "place": "Tennis court"
+  "place": "Tennis court",
+  "feels": { "energy": "very tiring", "mood": "strong positive" }
 }

@@ -87,7 +87,7 @@ func fill():
 				last=r.job
 				list.add_child(text(g.shifts.definitions.get(r.job,{}).get("name","Staff"),13,SOFT))
 			var p=R.actor(r)
-			list.add_child(entry(r.id,Color("23305c"),"bed",r.name,"%d, from %s"%[r.age,r.home],"On duty" if p and p.mind.has("shift") else "Off duty","2fb56a" if p and p.mind.has("shift") else "8d8778"))
+			list.add_child(entry(r.id,Color("23305c"),"bed",r.name,"%d, from %s"%[r.age,r.home],"On duty" if p and p.mind.has("shift") else ("Off duty" if p else r.get("absent",{}).get("why","Away")),"2fb56a" if p and p.mind.has("shift") else "8d8778"))
 	else:
 		var all:Array=R.parties.values()
 		all.sort_custom(func(a,b):

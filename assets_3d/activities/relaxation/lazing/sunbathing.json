@@ -2,5 +2,7 @@
   "name": "Sunbathing",
   "icon": "lounger",
   "sell": "Guaranteed to match your towel stripes!",
-  "place": "Sun terrace"
+  "place": "Sun terrace",
+  "feels": { "energy": "very restful", "mood": "positive" },
+  "open": "always"
 }

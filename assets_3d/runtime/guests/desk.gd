@@ -5,10 +5,14 @@ const Filofax=preload("res://runtime/guests/filofax.gd")
 const Book=preload("res://runtime/guests/register_book.gd")
 const Art=preload("res://brochure/art.gd")
 const Lib=preload("res://brochure/activity_library.gd")
+const Board=preload("res://runtime/guests/schedule_board.gd")
 const TABS=["ef3b4b","2f7fe0","2fb56a","ff8a1f","7d49c9","18b0a8","ff6fb5","9a5b34"]
 var g
 var cards:=[]
 var book
+var board
+# Filofaxes stay open to changes while everything is still being tested.
+var locked:=false
 var portraits=preload("res://runtime/guests/portrait.gd").new()
 
 func setup(game):
@@ -75,6 +79,12 @@ func open_book():
 		book.move_to_front()
 		return
 	book=own(Book.new())
+
+func open_schedule():
+	if is_instance_valid(board) and not board.is_queued_for_deletion():
+		board.move_to_front()
+		return
+	board=own(Board.new())
 
 func _unhandled_input(e):
 	if not (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE):return

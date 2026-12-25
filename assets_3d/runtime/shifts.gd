@@ -11,7 +11,7 @@ func enter(g):
 	for f in doc.features:
 		if f.kind!="Person" or not doc.people.has(f.id):continue
 		var key=doc.id+"/"+f.id
-		if g.people.any(func(a):return a.identity.get("resident")==key):continue
+		if g.people.any(func(a):return a.identity.get("resident")==key) or g.register.away(key):continue
 		var r=doc.people[f.id]
 		var design=r.appearance.duplicate(true)
 		if not g.behaviour.People.A.valid(design):

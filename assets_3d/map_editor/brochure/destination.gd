@@ -2,6 +2,7 @@ extends RefCounted
 ## One hotel and its floors. brochure.json beside the maps keeps the wording and
 ## picture angle people chose. Maps themselves are never changed.
 const Plan=preload("res://plan.gd")
+const Lib=preload("res://brochure/activity_library.gd")
 var folder:=""
 var title:=""
 var floors:=[]
@@ -26,6 +27,9 @@ static func from_game(path:String):
 		if id==config.get("start",""):d.start=d.floors.size()
 		d.floors.append({"id":id,"name":info.name,"file":info.file,"doc":read_map(d.folder.path_join(info.file)),"staff_only":info.get("staff_only",false)})
 	d.floors=d.floors.filter(func(f):return not f.doc.is_empty())
+	if not Lib.live:
+		var plan=JSON.parse_string(FileAccess.get_file_as_string(d.folder.path_join(config.schedule))) if config.has("schedule") else {}
+		Lib.hours=plan.get("places",{}) if plan is Dictionary else {}
 	d.load_words()
 	return d
 
@@ -40,6 +44,7 @@ static func from_map(path:String,doc:Dictionary):
 				if f.file==path.get_file():
 					f.doc=doc
 					return d
+	if not Lib.live:Lib.hours={}
 	d=new()
 	d.folder=path.get_base_dir() if path else ""
 	var name:=path.get_file().get_basename().replace("_"," ").capitalize() if path else "New map"

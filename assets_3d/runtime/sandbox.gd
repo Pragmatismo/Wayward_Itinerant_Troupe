@@ -16,6 +16,8 @@ var speech=preload("res://runtime/speech.gd").new()
 var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
+var feelings=preload("res://runtime/feelings.gd").new()
+var schedule=preload("res://runtime/schedule.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
@@ -38,6 +40,8 @@ func start(folder,cfg):
 	Graph.scan()
 	add_child(cam)
 	add_child(path_lines)
+	feelings.g=self
+	schedule.setup(self)
 	register.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
@@ -344,6 +348,7 @@ func travel(id,lift:=false):
 		p.visible=p.floor_id==id
 		p.collision_layer=2 if p.visible else 0
 	chosen=null
+	schedule.floor_changed()
 	behaviour.floor_changed()
 	if player:shifts.enter(self)
 	free_at=spawn_point
@@ -671,6 +676,8 @@ func _physics_process(dt):
 	if speed>0:
 		delivery.tick(dt*speed)
 		register.tick(dt*speed)
+		feelings.tick()
+		schedule.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)

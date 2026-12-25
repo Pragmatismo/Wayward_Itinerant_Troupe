@@ -4,5 +4,7 @@
   "sell": "Sink in with a good book.",
   "also": {
     "connection": 0.3
-  }
+  },
+  "feels": { "energy": "restful", "mood": "positive" },
+  "open": "always"
 }

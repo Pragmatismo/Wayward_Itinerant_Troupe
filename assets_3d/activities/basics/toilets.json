@@ -2,5 +2,7 @@
   "name": "Toilets",
   "icon": "loo",
   "one": "toilet",
-  "many": "toilets"
+  "many": "toilets",
+  "feels": { "energy": "no effect", "mood": "no effect" },
+  "open": "always"
 }

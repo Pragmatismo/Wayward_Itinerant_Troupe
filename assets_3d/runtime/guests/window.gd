@@ -137,12 +137,20 @@ class Gauge extends Control:
 	var value:=.5
 	var tint:=Color("2f7fe0")
 	var centred:=false
+	var changed:=Callable()
+	var pulling:=false
 	func _init(name:="",colour:=Color("2f7fe0"),tall:=30):
 		words=name
 		tint=colour
 		custom_minimum_size=Vector2(60,tall)
 		size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		mouse_filter=Control.MOUSE_FILTER_PASS
+	func _gui_input(e):
+		if not changed.is_valid():return
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:pulling=e.pressed
+		elif not (e is InputEventMouseMotion and pulling):return
+		if pulling:changed.call(clampf(e.position.x/size.x,0.,1.))
+		accept_event()
 	func show_value(v:float,note:=""):
 		if is_equal_approx(v,value) and note==right:return
 		value=v

@@ -1,4 +1,5 @@
 {
   "name": "Repairs and plant",
-  "icon": ""
+  "icon": "",
+  "feels": { "energy": "tiring", "mood": "no effect" }
 }

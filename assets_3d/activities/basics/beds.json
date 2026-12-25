@@ -2,5 +2,7 @@
   "name": "Beds",
   "icon": "bed",
   "one": "bed",
-  "many": "beds"
+  "many": "beds",
+  "feels": { "energy": "very restful", "mood": "positive" },
+  "open": "always"
 }

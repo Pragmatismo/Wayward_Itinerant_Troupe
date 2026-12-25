@@ -357,6 +357,7 @@ func tools():
 	button("Spawn Taxi",g.delivery.dispatch.bind(g))
 	button("Appeal overlays",show_page.bind("appeal"))
 	button("Hotel register",open_register)
+	button("Hotel schedule",open_schedule)
 	button("Holiday brochure",brochure)
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
@@ -388,6 +389,10 @@ func open_register():
 	close()
 	desk.open_book()
 
+func open_schedule():
+	close()
+	desk.open_schedule()
+
 # The hotel waits while its brochure is read.
 func brochure():
 	close()
@@ -406,6 +411,7 @@ func speed_keys():
 	pace=HBoxContainer.new()
 	pace.add_theme_constant_override("separation",4)
 	add_child(pace)
+	move_child(pace,desk.get_index())
 	pace.position=Vector2(282,66)
 	for rate in [0,1,2,4,8]:
 		var b=button("Ⅱ" if not rate else "%d×"%rate,set_rate.bind(float(rate)),pace)

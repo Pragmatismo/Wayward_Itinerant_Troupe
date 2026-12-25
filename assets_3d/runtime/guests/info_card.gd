@@ -153,7 +153,7 @@ func update():
 		mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
 	else:
-		now.text={"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way"}.get(r.where,"")
+		now.text={"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
 		why.text="Back down shortly" if r.where=="upstairs" else ""
 	var want:Array=p.mind.needs.keys() if p else []
 	if want!=shown:

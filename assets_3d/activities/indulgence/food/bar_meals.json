@@ -6,5 +6,6 @@
     "connection": 0.3
   },
   "place": "The bar",
-  "staff": "bartender"
+  "staff": "bartender",
+  "feels": { "energy": "restful", "mood": "positive" }
 }

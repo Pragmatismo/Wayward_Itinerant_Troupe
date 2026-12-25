@@ -4,5 +4,6 @@
   "sell": "Three cherries and dinner's on you!",
   "also": {
     "indulgence": 0.3
-  }
+  },
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

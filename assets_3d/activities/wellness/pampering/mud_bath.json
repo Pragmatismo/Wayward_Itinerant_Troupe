@@ -6,5 +6,6 @@
     "relaxation": 0.9,
     "indulgence": 0.6,
     "excitement": 0.2
-  }
+  },
+  "feels": { "energy": "very restful", "mood": "positive" }
 }

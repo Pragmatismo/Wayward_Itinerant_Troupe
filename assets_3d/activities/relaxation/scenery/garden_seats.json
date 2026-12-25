@@ -5,5 +5,7 @@
   "also": {
     "connection": 0.4
   },
-  "place": "Garden seats"
+  "place": "Garden seats",
+  "feels": { "energy": "restful", "mood": "positive" },
+  "open": "always"
 }
