@@ -11,13 +11,15 @@ const Maker=preload("res://runtime/guests/maker.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner"]
 const KIN=["mum","dad","parent","daughter","son","child","sister","brother","sibling"]
-const SEATS=["chair","bench","table","sofa","lounger","tub","stool","jacuzzi","settee","seat"]
+const Places=preload("res://runtime/talk/places.gd")
+const SEATS=Places.SEATS
 const JOKES=12
 const NOTES=60
 var g
 var book
 var settings=Settings.new()
 var gestures=Gestures.new()
+var places=Places.new()
 var chats:=[]
 var recent:=[]
 var serial:=1
@@ -31,11 +33,12 @@ var clicks:={}
 var after:={}
 var jokes:=0
 # For tuning: how many went looking for company, and how many found it.
-var tries:={"asked":0,"went":0,"met":0}
+var tries:={"asked":0,"went":0,"met":0,"shifted":0,"stuck":0}
 signal finished(chat)
 
 func setup(game):
 	g=game
+	places.g=g
 	Words.read(g.base)
 	book=Book.new(g.base.path_join("people/voices/talk.txt"))
 	for line in book.problems:push_warning("talk.txt "+line)
@@ -170,7 +173,8 @@ func ready(p)->String:
 	if p.order:return "queue" if p.order.get("phase","")=="Queued" else ""
 	if m.visit:return "queue" if m.visit.get("phase","")=="queue" else ""
 	if p==g.player:return "standing"
-	if m.has("shift"):return "" if p.moving() else "staff"
+	# Staff finish what they are in the middle of. A tray of glasses will not carry itself.
+	if m.has("shift"):return "" if p.moving() or m.has("flow") or m.get("tray_count",0) or p.held else "staff"
 	if m.meal or m.drink or m.has("flow"):return ""
 	return "walking" if p.moving() else "standing"
 
@@ -187,8 +191,9 @@ func at_ease(p)->String:
 func fit(p,c)->bool:
 	if p.is_queued_for_deletion() or p.floor_id!=g.map_id or p.asleep or not p.visible or not p.mind:return false
 	var how:String=c.mode[p]
+	if c.moves.has(p):return p==g.player or p.orders=="Explore"
 	if p.swim.wet and how!="water":return false
-	var reach:=9. if how in ["walking","water"] else 4.2
+	var reach:=9. if how in ["walking","water"] else 12. if c.moves else 7.5 if c.rows.is_empty() else 4.2
 	if not c.people.any(func(q):return q!=p and is_instance_valid(q) and q.here.distance_to(p.here)<reach):return false
 	match how:
 		"seated":return p.job and p.job.phase!="approach" and not p.job.leaving
@@ -201,6 +206,7 @@ func fit(p,c)->bool:
 # Keeps somebody where they are until the talking is done.
 func holds(p)->bool:
 	if p.mind.has("awaited") and awaited(p):return true
+	if p.chat!=null and p.chat.moves.has(p):return true
 	return p.chat!=null and not p.chat.over and p.chat.mode.get(p,"") in ["standing","staff"]
 
 # A friend has waved from across the garden and is on the way over.
@@ -343,9 +349,14 @@ func seek(p)->bool:
 		var seats:Array=g.active_objects.filter(func(o):
 			var model:String=o.f.model
 			return o.at.distance_to(q.job.obj.at)<3. and SEATS.any(func(w):return model.contains(w)) and not g.orders.rules.has(model) and m.avoid.get(o.f.id,0.)<g.behaviour.elapsed and g.schedule.welcome(p,o))
-		seats.sort_custom(func(a,b):return a.at.distance_squared_to(q.job.obj.at)<b.at.distance_squared_to(q.job.obj.at))
-		for o in seats.slice(0,5):
-			if g.interact(p,o,"",true):
+		# Then whichever lets them see each other. Still on the way to a chair? Use the chair.
+		var them_at:Dictionary=places.seat(q.job.obj,q.job.doc,q.job.slot) if q.job.phase=="approach" else places.stance(q)
+		var choice:=[]
+		for s in places.free_seats(p,q.job.obj.at,3.5):
+			if s[0] in seats:choice.append([places.comfort(s[2],them_at)+randf()*.15,s])
+		choice.sort_custom(func(a,b):return a[0]>b[0])
+		for x in choice.slice(0,5):
+			if x[0]>.3 and g.interact(p,x[1][0],x[1][1],true):
 				m.why="Joining "+them.first
 				tries.went+=1
 				return true
@@ -394,6 +405,8 @@ func company(p,pool:Dictionary):
 		if l and l.bond<22:weight=.08
 		if fancies(r,them) and l.get("says","") not in PAIRS:weight*=1.5
 		if q.mind.get("talk_after",0.)>g.minutes:weight*=.4
+		# Talking over a shoulder happens, but not often.
+		if how==["seated","seated"]:weight*=.1+places.between(p,q)*.9
 		table[q]=weight*(1.3-gap/reach*.5)
 	return Maker.weighted(table) if table else null
 
@@ -458,6 +471,120 @@ func step_up(c):
 	var spot:Vector2=b.here+gap.normalized()*1.15
 	if g.available_ground(spot) and a.go(spot,.4):c.wait=gap.length()/1.6
 
+# --- Getting comfortable ----------------------------------------------------
+
+func movable(c,p)->bool:
+	if p==g.player or c.mode[p] not in ["seated","standing"] or p.held:return false
+	var m:Dictionary=p.mind
+	if m.meal or m.drink:return false
+	return not p.job or p.job.automatic and not p.job.scripted and not p.job.leaving and p.job.phase=="nodes"
+
+# After hello. If somebody has their back to the others or is too far off, they come round.
+# Returns true if anybody is on the move.
+func settle(c)->bool:
+	# Let them finish sitting down first.
+	if c.people.any(func(p):return p.job and not p.job.scripted and p.job.phase!="nodes"):
+		c.settled=false
+		return false
+	var worst=null
+	var low:=.6
+	for p in c.people:
+		if c.mode[p] not in ["seated","standing"]:return false
+		# Standing people turn round by themselves, so only the distance matters.
+		var v:=Places.among(turned(c,p),c.others(p))
+		if v<low and movable(c,p):
+			low=v
+			worst=p
+	if worst==null:return false
+	if randf()<.1 and low>.25:return false
+	var rest:Array=c.others(worst)
+	var seat:Array=places.best_seat(worst,rest,low+.2)
+	if seat:return set_off(c,{worst:{"seat":seat}})
+	# Perhaps it is easier for the other one.
+	if rest.size()==1 and movable(c,rest[0]):
+		seat=places.best_seat(rest[0],[worst],low+.2)
+		if seat:return set_off(c,{rest[0]:{"seat":seat}})
+		var two:Array=places.best_pair(worst,rest[0]) if low<.35 else []
+		if two:return set_off(c,{worst:{"seat":two[0]},rest[0]:{"seat":two[1]}})
+	var ground:Vector2=places.best_ground(worst,rest,low+.2)
+	if ground!=Vector2.INF:return set_off(c,{worst:{"ground":ground}})
+	# Nowhere better. Nobody keeps this up for long.
+	tries.stuck+=1
+	if low<.3:c.left=minf(c.left,1.)
+	return false
+
+func turned(c,p)->Dictionary:
+	var s:Dictionary=Places.stance(p)
+	if c.mode[p]=="standing":s.way=Vector2.ZERO
+	return s
+
+func set_off(c,who:Dictionary)->bool:
+	for p in who:
+		c.moves[p]=who[p]
+		c.moves[p].until=g.minutes+22.
+		c.moves[p].step="up"
+	tries.shifted+=1
+	c.play("shift",who.keys()[0],c.others(who.keys()[0])[0])
+	return true
+
+# One step at a time: get up, go over, sit down.
+func shift(c,p):
+	var m:Dictionary=c.moves[p]
+	if not is_instance_valid(p):
+		c.moves.erase(p)
+		return
+	if g.minutes>m.until:return arrive(c,p)
+	if m.step=="up":
+		if p.job:
+			if not p.job.leaving:p.job.cancel()
+			return
+		if p.action:return
+		m.step="go"
+		m.started=false
+		if m.has("seat"):
+			m.started=g.interact(p,m.seat[0],m.seat[1],true)
+			if m.started:p.mind.why="Getting comfortable"
+		if not m.started:
+			m.erase("seat")
+			var spot:Vector2=m.get("ground",Vector2.INF)
+			if spot==Vector2.INF:spot=places.best_ground(p,c.others(p),0.)
+			if spot==Vector2.INF or not p.go(spot,.5):return arrive(c,p)
+	elif m.has("seat"):
+		if not p.job or p.job.phase!="approach" and p.job.key!=p.job.doc.start and p.job.phase=="nodes":arrive(c,p)
+	elif not p.moving():arrive(c,p)
+
+func arrive(c,p):
+	c.moves.erase(p)
+	c.mode[p]="seated" if p.job and p.job.phase!="approach" else "standing"
+	# Still walking to a chair after all that. Leave them to it.
+	if p.job and p.job.phase=="approach":c.leave(p)
+
+func stay_put(c):
+	for p in c.moves.keys():
+		if is_instance_valid(p):arrive(c,p)
+
+# Heads turn towards whoever is talking, as far as a neck goes.
+func glance(p):
+	var c=p.chat
+	var want:=0.
+	if c and not c.over and not c.moves.has(p) and c.rows:
+		var who=c.rows[-1].who
+		if not is_instance_valid(who) or who==p or who not in c.people:who=c.others(p)[0] if c.people.size()>1 else null
+		if who!=null and is_instance_valid(who):
+			var s:Dictionary=Places.stance(p)
+			if s.way:
+				var to:Vector2=Places.stance(who).at-s.at
+				# Rotation about up runs the other way from an angle on the floor plan.
+				var angle:float=-s.way.angle_to(to)
+				if absf(angle)<2.3:want=clampf(angle,-.95,.95)
+	p.look=lerpf(p.look,want,.09)
+	if absf(p.look)<.01:return
+	var rig=p.body.rig
+	var h:int=rig.find_bone("head")
+	var parent:Basis=(rig.global_basis*rig.get_bone_global_pose(rig.get_bone_parent(h)).basis).orthonormalized()
+	var now:Basis=parent*Basis(rig.get_bone_pose_rotation(h))
+	rig.set_bone_pose_rotation(h,(parent.inverse()*Basis(Vector3.UP,p.look)*now).get_rotation_quaternion())
+
 # Somebody's friend turns up and pulls up a chair.
 func drop_in(c,pool:Dictionary):
 	for x in pool:
@@ -470,6 +597,7 @@ func drop_in(c,pool:Dictionary):
 				introduce(r,c.recs[p])
 				introduce(c.recs[p],r)
 		c.left+=1.
+		c.settled=false
 		return
 
 # The player, or a test, picks two or more people and gets them talking.

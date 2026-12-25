@@ -2590,4 +2590,77 @@ func talk_check():
 			if step.kind=="swim" or step.kind=="object" and g.schedule.Lib.feels(g.feelings.activity_of(g.world.objects[step.id].f.model)).x<0 or step.get("id")=="activity_dance":n+=1
 		tiring.append(float(n)/maxi(1,all))
 	expect(tiring[1]<tiring[0]*.45,"Tired people pick the easy thing "+str(tiring))
+	await comfort_check()
 	print("Talk failures ",failed)
+
+# Back to back, then over the ice breaker, then somewhere they can see each other.
+func comfort_check():
+	var K=g.talk
+	var P=K.Places
+	var way=func(x,z):return Vector2(x,z)
+	expect(P.comfort({"at":Vector2.ZERO,"way":way.call(1,0)},{"at":Vector2(1.2,0),"way":way.call(-1,0)})>.95,"Face to face")
+	expect(P.comfort({"at":Vector2.ZERO,"way":way.call(0,1)},{"at":Vector2(.8,0),"way":way.call(0,1)})>.95,"Side by side")
+	expect(P.comfort({"at":Vector2.ZERO,"way":way.call(-1,0)},{"at":Vector2(1.2,0),"way":way.call(1,0)})<.05,"Back to back")
+	expect(P.comfort({"at":Vector2.ZERO,"way":way.call(1,0)},{"at":Vector2(3.6,0),"way":way.call(-1,0)})<.05,"Shouting")
+	K.settings.values.show=.4
+	g.speed=2.
+	var tried=0
+	var better=0
+	var turned=0
+	for round in 9:
+		if tried>=3:break
+		var two=idle_guests(2)
+		var free=K.places.free_seats(two[0],two[0].here,60.)
+		free.shuffle()
+		var pick=[]
+		for a in free:
+			for b in free:
+				if pick.is_empty() and a!=b and a[2].at.distance_to(b[2].at)<3. and P.comfort(a[2],b[2])<.2:pick=[a,b]
+		if pick.is_empty():break
+		var sat=true
+		for i in 2:
+			g.jump_to(pick[i][2].at+pick[i][2].way*1.2,two[i])
+			sat=sat and g.interact(two[i],pick[i][0],pick[i][1],true)
+		if not sat or not await wait_until(func():return two.all(func(p):return K.ready(p)=="seated" and p.job.phase=="nodes"),1500):continue
+		expect(K.places.seat(two[0].job.obj,two[0].job.doc,two[0].job.slot).at.distance_to(P.stance(two[0]).at)<.3,"Knows where a seat is")
+		var was=P.between(two[0],two[1])
+		var c=K.begin(two,"",6.)
+		if not c:continue
+		c.stage="talk"
+		c.line_up.clear()
+		tried+=1
+		await wait_until(func():return c.settled and c.moves.is_empty() or c.over,4000)
+		expect(two.all(func(p):return p.chat==c) or c.over,"Still talking")
+		if P.among(K.turned(c,two[0]),[two[1]])>was+.3:better+=1
+		await wait_until(func():return c.over or c.moves.is_empty() and two.any(func(p):return absf(p.look)>.2),900)
+		for p in two:
+			if absf(p.look)<=.2 or not p.job:continue
+			turned+=1
+			# Turning brings the nose nearer the other person, not further off.
+			var rig=p.body.rig
+			var nose=func(bone):
+				var b:Basis=rig.global_basis*rig.get_bone_global_pose(rig.find_bone(bone)).basis*rig.get_bone_global_rest(rig.find_bone(bone)).basis.inverse()
+				return Vector2(b.z.x,b.z.z).normalized()
+			var to=(two[1-two.find(p)].here-p.here).normalized()
+			expect(nose.call("head").dot(to)>nose.call("chest").dot(to)-.05,"Looks the right way %.2f %.2f"%[nose.call("head").dot(to),nose.call("chest").dot(to)])
+		K.drop(c)
+		for p in two:
+			if p.job:p.job.finish()
+	print("Shifted seats %d of %d, turned heads %d"%[better,tried,turned])
+	expect(tried>1 and better>=tried-1,"Got comfortable")
+	# Luck should matter more than who they are.
+	var pairs=[]
+	var all=g.register.records.values().filter(func(x):return x.traits.size()>=10)
+	for i in 60:
+		var a=all.pick_random()
+		var b=all.pick_random()
+		if a==b:continue
+		var n=0.
+		for k in 60:
+			var used={"1":K.Words.kinds.odd.pick_random()}
+			var v=.12+K.warmth(b,a)*.9+(b.traits.sociability-50.)/100.+K.Chat.taste(b,used)+randfn(0.,.35)
+			n+=1. if K.Chat.roll(b,v,true).face>=3 else 0.
+		pairs.append(n/60.)
+	pairs.sort()
+	print("Agreement by pair, lowest %.2f middle %.2f highest %.2f"%[pairs[2],pairs[pairs.size()/2],pairs[-3]])
+	expect(pairs[pairs.size()/2]>.35 and pairs[pairs.size()/2]<.85 and pairs[pairs.size()/5]>.15,"Anybody might get on "+str(pairs))

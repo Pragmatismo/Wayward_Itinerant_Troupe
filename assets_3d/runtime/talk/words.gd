@@ -5,7 +5,7 @@ extends RefCounted
 const Lib=preload("res://brochure/activity_library.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 # Kinds that turn up when somebody just needs a thing to talk about.
-const ODD=["animal","food","wear","gadget","trouble","character","travel","place","thing","show"]
+const ODD=["animal","food","wear","gadget","trouble","character","travel","place","thing","show","body","tool","plant","home","sport","sky"]
 static var all:={}
 static var kinds:={}
 static var doing:={}   # sticker -> the activities it stands for
@@ -18,6 +18,10 @@ static func read(base:String,again:=false):
 		var e:Dictionary=all[id]
 		if not kinds.has(e.kind):kinds[e.kind]=[]
 		kinds[e.kind].append(id)
+		# A teapot is something to drink from and something round the house.
+		for other in e.get("also",[]):
+			if not kinds.has(other):kinds[other]=[]
+			kinds[other].append(id)
 		if e.get("spicy",false):kinds.spicy.append(id)
 		if e.kind in ODD:kinds.odd.append(id)
 	doing={}

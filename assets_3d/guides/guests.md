@@ -250,9 +250,10 @@ A shared **groupchat** floats between the people talking, with a stalk to each h
 ### How it goes
 
 - **Who.** Sociable people start more often, and more so if it has been a while or they are enjoying where they are. Somebody at a loose end goes to find a friend, or a spare seat beside somebody. A friend who sees them coming waits.
+- **Where.** Side by side or face to face is comfortable. Back to back or far apart is not, so it seldom starts there. If it does, and they want to carry on after hello, one of them changes seats, comes round to stand in front, or both move to a better pair of seats. If there is nowhere better, they keep it short. Heads turn towards whoever is talking.
 - **How long.** Passing a friend gets a line and an answer. Most chats are a few exchanges. Friends sitting somewhere comfortable can go on for hours, with silences.
 - **Strangers** have to get past hello. Then it is best of 3 standing up, 5 at a table and 9 by the pool or in a hot tub. Each keeps their own score, so one can write *"Heidi is a laugh"* while Heidi keeps clear.
-- **Each exchange** rolls a d20. The answer depends on what the listener thinks of the sticker, what they think of the person and their mood, and comes out as a face from 0 to 5. Kind people hide a low score, which is how one-sided friendships start.
+- **Each exchange** rolls a d20. The answer depends on what the listener thinks of the sticker, what they think of the person and their mood, and comes out as a face from 0 to 5. Every sticker mentioned counts for a little, and some days two people just click for no reason. The dice still matter most, so nobody is simply matched on paper. Kind people hide a low score, which is how one-sided friendships start.
 - **Opinions** never change. Real activities use their loves, hates and traits. Everything else is a gut feeling, tipped by traits.
 - **A 20** has them both in stitches, and the stickers become an **in-joke**. It goes in both filofaxes and comes back in later chats, cheering them up and bringing them closer. After five or six outings it starts to wear thin.
 - **Talkers and mutterers.** Sociable people say more, ramble and tell the long version. Quiet ones say *Mm*.
@@ -275,13 +276,15 @@ A: Desert island. [1] or [2]?
 -note: {B} would take a [2] to a desert island
 ```
 
-`[1]` and `[2]` are random stickers that stay the same through the exchange. `+` lines are for when they agree and `-` for when they don't. Keep lines short enough to read in two seconds. People here take themselves seriously. The stickers do the rest.
+`[1]` and `[2]` are random stickers that stay the same through the exchange. `+` lines are for when they agree and `-` for when they don't. Leave gaps. *"Killed by a [1]"* works with anything and lets whoever is watching decide what it means. Naming the sticker yourself makes it a joke with one ending. When a sentence needs a certain sort of thing, pick from a group: *"Ever been in a [1:travel]?"*
+
+Keep lines short enough to read in two seconds. People here take themselves seriously. The stickers do the rest.
 
 ### Adding a sticker
 
-Draw it in [sticker_talk.py](../source/generators/sticker_talk.py), run `python3 source/generators/stickers.py`, and give it a line in [words.json](../stickers/words.json): what it is called, what kind of thing it is, and which traits tend to like it. `"spicy": true` puts it under the sauciness slider and keeps it away from parents. It turns up in conversation straight away.
+Draw it in [sticker_more.py](../source/generators/sticker_more.py), run `python3 source/generators/stickers.py`, and give it a line in [words.json](../stickers/words.json): what it is called, what kind of thing it is, any other groups it belongs to under `also`, and which traits tend to like it. Make it easy to tell from the rest: one hat, not twelve. `"spicy": true` puts it under the sauciness slider and keeps it away from parents. It turns up in conversation straight away.
 
-Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
+Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `places.gd` judges where they sit, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
 
 ## Pastimes and time
 
