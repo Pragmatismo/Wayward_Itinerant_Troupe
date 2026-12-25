@@ -3,7 +3,7 @@ extends RefCounted
 ## part of a hotel, so they are remembered between games.
 const FILE="user://conversations.cfg"
 const USUAL={"on":true,"style":"group","show":2.,"gap":.4,"lines":3.,"linger":7.,"quiet":.4,"lit":1.,"size":1.,"shrink":true,
-	"chatty":1.,"curious":1.,"most":10.,"length":1.,"spice":1.,"fast":2.,"dice":false}
+	"chatty":1.,"curious":1.,"plans":1.,"most":10.,"length":1.,"spice":1.,"fast":2.,"dice":false}
 var values:=USUAL.duplicate()
 var keep:=true
 signal changed

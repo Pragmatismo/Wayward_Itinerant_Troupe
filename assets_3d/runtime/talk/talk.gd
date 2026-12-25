@@ -698,6 +698,7 @@ func look_back(c,p,q):
 	var l:=tie(r,them.id)
 	if l.is_empty():return
 	l.seen=g.minutes
+	g.planner.talked(r,them,fun,c.strangers)
 	if c.liked and t.score>0.:l.common=best(c.liked,1.)
 	if c.loathed and randf()<.6:l.gripe=best(c.loathed,-1.)
 	if not c.strangers:
@@ -787,7 +788,7 @@ func scribble(line:String,words:Dictionary,stickers:Dictionary)->Array:
 
 func can_plan(p)->bool:
 	var m:Dictionary=p.mind
-	return p!=g.player and not outings.has(p) and g.register.of(p).kind=="guest" and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
+	return p!=g.player and not outings.has(p) and g.register.of(p).kind=="guest" and not g.planner.soon(g.register.of(p),22.) and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
 
 # Everything open that all of them could do now.
 func options(team:Array)->Array:
@@ -801,7 +802,10 @@ func options(team:Array)->Array:
 func places_for(id:String,team:Array)->Array:
 	return spots.get(id,[]).filter(func(o):
 		if not is_instance_valid(o.node) or g.orders.busy(o) or not team.all(func(p):return g.schedule.welcome(p,o)):return false
-		if not g.orders.rules.has(o.f.model):return true
+		if not g.orders.rules.has(o.f.model):
+			# A couch is no use without somebody who works at that one.
+			var ask:Dictionary=g.graph_for(team[0],o).get("service_request",{})
+			return ask.is_empty() or not g.orders.appointments.configured(ask) or g.local_cast().any(func(a):return a not in team and not g.orders.appointments.choices(a,o,ask).is_empty())
 		var rule=g.orders.rules[o.f.model]
 		return g.orders.mode(o)!="staffed" or g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0))
 
@@ -815,6 +819,7 @@ func favourite(p,ids:Array)->String:
 		var v:=appetite(p,id)+randf()*2.2
 		# Some things are better with company.
 		if outings.SHOW.get(id,0.)>.5 or id in outings.SIT:v+=1.3
+		if g.planner.wants(g.register.of(p),id):v+=1.2
 		if v>top:
 			top=v
 			out=id
@@ -878,6 +883,7 @@ func agreed(c,l:Dictionary):
 	if l.get("paid"):
 		var r:Dictionary=c.recs[l.who]
 		r.promises.erase(l.paid)
+		g.planner.paid(r,g.register.records.get(l.paid.from,{"id":""}),l.paid.id)
 		jot(r,"plan","write paid",{"B":g.register.records.get(l.paid.from,{}).get("first","They")},{"plan":icon})
 	if l.has("promise"):
 		var to:Dictionary=c.recs[l.promise.to]
@@ -885,6 +891,7 @@ func agreed(c,l:Dictionary):
 		if not to.has("promises"):to.promises=[]
 		to.promises.append({"from":from.id,"id":l.promise.id,"at":g.minutes})
 		if to.promises.size()>6:to.promises.pop_front()
+		g.planner.promised(to,from,l.promise.id)
 		var owe:=[Words.icon(l.promise.id)]
 		jot(to,"promise","write owed",{"B":from.first},{"owed":owe,"plan":icon})
 		jot(from,"promise","write owe",{"B":to.first},{"owed":owe,"plan":icon})

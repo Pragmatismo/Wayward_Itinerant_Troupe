@@ -6,5 +6,6 @@
     "indulgence": 0.6,
     "relaxation": 0.4
   },
-  "feels": { "energy": "restful", "mood": "positive" }
+  "feels": { "energy": "restful", "mood": "positive" },
+  "when": "morning afternoon"
 }

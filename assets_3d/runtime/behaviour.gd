@@ -325,7 +325,9 @@ func flag(p,key):
 	log_event(p,key.capitalize()+" started")
 
 func clear(p,key):
-	if p.mind.needs.erase(key):log_event(p,key.capitalize()+" satisfied")
+	if p.mind.needs.erase(key):
+		log_event(p,key.capitalize()+" satisfied")
+		if key=="hunger":g.planner.ate(p)
 
 func calendar(p):
 	var m=p.mind
@@ -517,6 +519,7 @@ func sequence_for(p,o,need):
 func candidates(p,need):
 	var m=p.mind
 	var targets=[]
+	var mates=g.talk.whereabouts(p) if need=="eat" and not m.has("shift") else {}
 	for o in services[need]:
 		if need=="eat" and o.f.model=="bar_table" and not m.get("bar_meal"):continue
 		if m.avoid.get(o.f.id,0.)>elapsed or not g.schedule.welcome(p,o):continue
@@ -535,6 +538,8 @@ func candidates(p,need):
 		var cost=p.here.distance_to(site)*(1.+g.feelings.weary(m)*.9)
 		if need=="toilet":cost+=crowd(p,site)*1.5
 		var preference=influence(p,site,"seat" if need=="eat" else "need",o)
+		# People who came together eat together if there is a chair.
+		if mates:preference+=g.talk.togetherness(mates,site)*.8
 		cost=maxf(0.,cost-preference)
 		if g.weather and outside.get(o.f.id,false):cost+=g.weather*2.
 		if need in ["hunger","thirst"]:

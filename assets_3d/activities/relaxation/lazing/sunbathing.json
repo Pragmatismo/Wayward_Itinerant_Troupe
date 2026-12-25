@@ -4,5 +4,6 @@
   "sell": "Guaranteed to match your towel stripes!",
   "place": "Sun terrace",
   "feels": { "energy": "very restful", "mood": "positive" },
-  "open": "always"
+  "open": "always",
+  "when": "morning midday afternoon"
 }

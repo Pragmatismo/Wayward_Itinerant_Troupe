@@ -7,5 +7,6 @@
     "relaxation": 0.6
   },
   "place": "The pool",
-  "feels": { "energy": "tiring", "mood": "positive" }
+  "feels": { "energy": "tiring", "mood": "positive" },
+  "when": "morning midday afternoon"
 }

@@ -1,5 +1,7 @@
 extends "res://runtime/guests/window.gd"
 ## A small live card. Several can be out at once, wherever you like to keep them.
+const Words=preload("res://runtime/talk/words.gd")
+const Lib=preload("res://brochure/activity_library.gd")
 var r:Dictionary
 var tab:="ef3b4b"
 var pinned:=false
@@ -156,12 +158,21 @@ func update():
 		now.text={"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
 		why.text="Back down shortly" if r.where=="upstairs" else ""
 	var want:Array=p.mind.needs.keys() if p else []
+	var next:Dictionary=g.planner.next(r) if p else {}
 	if p and (p.mind.has("tired") or p.asleep):want.append("rest")
-	if want!=shown:
-		shown=want.duplicate()
+	# With nothing pressing, there is room for whatever is next in the planner.
+	var stamp:=want if want or next.is_empty() else ["next",next.at,next.id,g.planner.company(r,next)]
+	if stamp!=shown:
+		shown=stamp.duplicate()
 		empty(needs)
 		for key_name in want:
 			var s:=sticker({"hunger":"burger","thirst":"can","toilet":"loo","rest":"bed"}.get(key_name,"heart"),21)
 			s.mouse_filter=Control.MOUSE_FILTER_PASS
 			s.tooltip_text={"hunger":"Hungry","thirst":"Thirsty","toilet":"Needs the toilet","rest":"Fast asleep" if p.asleep else "Could do with a lie down"}.get(key_name,key_name)
 			needs.add_child(s)
+		if not want and next:
+			needs.add_child(sticker(next.get("icon",Words.icon(next.id)),21))
+			var line:=text("%s %s"%[Lib.clock(next.at),stamp[3]],12,SOFT)
+			line.size_flags_horizontal=SIZE_EXPAND_FILL
+			line.clip_text=true
+			needs.add_child(line)

@@ -7,5 +7,6 @@
     "connection": 0.5
   },
   "place": "Tennis court",
-  "feels": { "energy": "very tiring", "mood": "strong positive" }
+  "feels": { "energy": "very tiring", "mood": "strong positive" },
+  "when": "morning afternoon"
 }

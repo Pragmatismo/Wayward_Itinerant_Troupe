@@ -7,5 +7,6 @@
   },
   "place": "The beach",
   "feels": { "energy": "tiring", "mood": "positive" },
-  "open": "always"
+  "open": "always",
+  "when": "morning evening"
 }

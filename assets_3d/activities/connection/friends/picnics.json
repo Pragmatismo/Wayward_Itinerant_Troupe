@@ -7,5 +7,6 @@
   },
   "place": "Picnic lawn",
   "feels": { "energy": "restful", "mood": "positive" },
-  "open": "always"
+  "open": "always",
+  "when": "midday afternoon"
 }

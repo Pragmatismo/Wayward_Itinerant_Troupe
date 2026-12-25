@@ -5,5 +5,6 @@
   "also": {
     "indulgence": 0.5
   },
-  "feels": { "energy": "restful", "mood": "positive" }
+  "feels": { "energy": "restful", "mood": "positive" },
+  "when": "morning afternoon"
 }

@@ -3,5 +3,6 @@
   "icon": "archery",
   "sell": "Straight as an arrow. Mostly.",
   "place": "Fairground",
-  "feels": { "energy": "tiring", "mood": "positive" }
+  "feels": { "energy": "tiring", "mood": "positive" },
+  "when": "morning midday afternoon"
 }

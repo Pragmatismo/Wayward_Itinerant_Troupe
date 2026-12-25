@@ -6,5 +6,6 @@
     "relaxation": 0.6
   },
   "place": "The gym",
-  "feels": { "energy": "no effect", "mood": "positive" }
+  "feels": { "energy": "no effect", "mood": "positive" },
+  "when": "morning"
 }

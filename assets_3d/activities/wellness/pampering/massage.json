@@ -7,5 +7,6 @@
     "indulgence": 0.6
   },
   "staff": "massage_therapist",
-  "feels": { "energy": "very restful", "mood": "strong positive" }
+  "feels": { "energy": "very restful", "mood": "strong positive" },
+  "when": "morning afternoon"
 }

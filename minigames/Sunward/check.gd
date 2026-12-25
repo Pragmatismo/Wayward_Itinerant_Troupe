@@ -671,6 +671,7 @@ func run(game):
 	g.bookings.busy=0
 	# People stand still to talk, which other checks do not expect.
 	g.talk.settings.values.on="--chatter" in OS.get_cmdline_user_args()
+	g.talk.settings.values.plans=1. if g.talk.settings.values.on else 0.
 	if "--housekeeping" in OS.get_cmdline_user_args():
 		await housekeeping()
 		return
@@ -890,6 +891,11 @@ func run(game):
 			expect(not test_flow.failed and not test_flow.at and test_flow.memory.has("booth") and not p.stock().has("golf_putter"),"Play and return gear")
 		print("Chain checks ",failed," ",p.mind.history)
 		get_tree().quit(int(failed>0))
+		return
+	if "--planner" in OS.get_cmdline_user_args():
+		await planner_check()
+		print("Planner failures ",failed)
+		get_tree().quit(1 if failed else 0)
 		return
 	if "--talk" in OS.get_cmdline_user_args():
 		await talk_check()
@@ -2417,6 +2423,7 @@ func talk_check():
 	var W=K.Words
 	var R=g.register
 	K.settings.values=K.Settings.USUAL.duplicate()
+	K.settings.values.plans=0.
 	K.settings.values.chatty=0.
 	g.clock_rate=0.
 	g.minutes=13*60.
@@ -2772,6 +2779,167 @@ func outing_check():
 	expect(o.people.size()==2 and not O.has(trio[2]),"Left them to it")
 	O.end(o,"")
 	expect(trio.all(func(p):return not O.has(p)),"Over")
+	g.clock_rate=0.
+
+func planner_check():
+	var P=g.planner
+	var K=g.talk
+	var O=K.outings
+	g.speed=6.
+	g.minutes=1440.+8*60.
+	g.clock_rate=.4
+	g.weather=0
+	g.schedule.forecast_on=false
+	K.look_about()
+	P.look_about()
+	expect(P.known.size()>8 and P.known.has("mini_golf") and P.known.has("swimming"),"Knows what there is %d"%P.known.size())
+	expect(P.known.mini_golf and not P.known.arcade,"Knows what gets rained off")
+	# Every line can be written out.
+	var team=idle_guests(4)
+	for a in team:
+		a.mind.day=floor(g.minutes/1440.)
+		for b in team:
+			if a!=b:K.introduce(R_of(a),R_of(b))
+	var A=R_of(team[0])
+	var B=R_of(team[1])
+	var blank=0
+	for id in P.voice.lists:
+		for entry in P.voice.lists[id]:
+			var bits=K.scribble(entry.text,{"B":"Bob","name":"Quiz night","day":"Friday"},{"plan":["golf"],"1":["teapot"]})
+			var words=bits.filter(func(b):return b is String).reduce(func(x,y):return x+y,"")
+			if bits.is_empty() or words.contains("{") or words.contains("["):
+				blank+=1
+				print("Cannot write ",id,": ",entry.text)
+	expect(blank==0,"Lines read")
+	for id in P.known:expect(P.voice.has("plan/"+id),"Words for "+id)
+	for word in g.feelings.Lib.MOOD:expect(P.voice.has("done/"+word),"Words for "+word)
+	# A whole page: nothing on top of anything else, nothing shut, nothing they hate.
+	K.settings.values.plans=2.
+	var written=0
+	for i in 40:
+		var r=R_of(team[i%4])
+		r.diary=[]
+		r.traits.tidiness=95
+		r.party=A.party
+		P.plan_day(r,2)
+		var list=P.on(r,2)
+		written+=list.size()
+		for e in list:
+			expect(e.why=="meal" or P.open_at(e.id,e.at) and e.id not in r.hates and e.words,"Sensible plan %s %s"%[e.id,e.at])
+			expect(e.at<g.register.party(r).leaves,"Still here for it")
+			for other in list:
+				if other!=e:expect(absf(other.at-e.at)>=44.,"Room between %s and %s"%[e.id,other.id])
+	expect(written>80,"Tidy people plan %d"%written)
+	var loose=0
+	for i in 20:
+		var r=R_of(team[0])
+		r.diary=[]
+		r.traits.merge({"tidiness":2,"rules":5,"patience":10,"adventure":95},true)
+		K.settings.values.plans=1.
+		P.plan_day(r,2)
+		loose+=P.on(r,2).filter(func(e):return e.why!="event").size()
+	expect(loose<30,"Free spirits barely bother %d"%loose)
+	K.settings.values.plans=0.
+	for p in team:
+		R_of(p).diary=[]
+		R_of(p).todo=[]
+		R_of(p).hates=[]
+	O.dates.clear()
+	# On their own, at the time, and ticked afterwards.
+	g.minutes=1440.+11*60.
+	team[0].cooldown=0.
+	P.arrange([A],"arcade",g.minutes+9.,"you")
+	A.loves=["arcade"]
+	A.listed=true
+	P.jot(A,"love","do/arcade","arcade")
+	expect(P.todo(A).is_empty(),"No lists when planning is off")
+	K.settings.values.plans=.01
+	for p in team:
+		R_of(p).listed=true
+		R_of(p).planned={1:true}
+	P.jot(A,"love","do/arcade","arcade")
+	expect(P.todo(A).size()==1 and P.wants(A,"arcade"),"On the list")
+	var mine=A.diary[0]
+	expect(mine.state=="" and P.next(A)==mine and P.soon(A,22.) and not K.can_plan(team[0]),"Coming up")
+	var fine=func():
+		for p in team:
+			p.mind.needs.clear()
+			p.mind.events.clear()
+			p.mind.energy=.9
+		return true
+	expect(await wait_until(func():return fine.call() and mine.state!="",3000),"Off they go")
+	expect(await wait_until(func():return fine.call() and mine.state=="done",5000),"Did it, %s %s"%[mine.state,mine])
+	expect(P.todo(A)[0].done>0.,"Ticked off the list")
+	if team[0].job:team[0].job.finish()
+	team[0].cooldown=1e6
+	# Two of them, with the same page.
+	var pair=P.arrange([A,B],"mini_golf",g.minutes+12.,"friend")
+	expect(is_same(P.diary(B)[-1].date,pair.date) and O.dates.size()==1 and P.company(A,pair).contains(B.first),"In both diaries")
+	expect(not P.free_at(B,g.minutes+30.) and P.free_at(B,g.minutes+400.),"Busy then")
+	# Somebody else hears about it and comes too.
+	var C=R_of(team[2])
+	var on=O.upcoming([team[1],team[2]]) if pair.at>g.minutes+25. else {}
+	P.arrange([B,C],"mini_golf",pair.at,"friend")
+	expect(pair.date.ids.size()==3 and O.dates.size()==1 and P.diary(C)[-1].at==pair.at,"One more")
+	pair.asked=true
+	for r in [B,C]:P.diary(r)[-1].asked=true
+	team[0].cooldown=0.
+	expect(await wait_until(func():return fine.call() and team.slice(0,3).all(func(p):return O.has(p)),3000),"All set off")
+	expect([A,B,C].all(func(r):return P.diary(r)[-1].state=="doing"),"Under way")
+	var o=O.of(team[0])
+	if o:
+		o.stage="play"
+		for p in o.people:
+			o.goes[p]=1
+			g.jump_to(o.at+Vector2(2.,0).rotated(randf()*TAU),p)
+		O.end(o,"done")
+	expect([A,B,C].all(func(r):return P.diary(r)[-1].state=="done"),"Ticked for everybody")
+	# Upcoming plans are things other people can be asked along to.
+	P.arrange([A],"arcade",g.minutes+90.,"friend")
+	on=O.upcoming([team[0],team[3]])
+	expect(on.get("from")==team[0] and on.id=="arcade","Come along")
+	P.cross_out(A,P.diary(A)[-1])
+	expect(P.diary(A)[-1].state=="crossed" and P.free_at(A,g.minutes+90.),"Crossed out")
+	# Rain, shutting and sleep all leave a reason.
+	g.weather=2
+	var wet=P.enter(A,g.minutes,"mini_golf",true,"habit")
+	P.due(A,team[0],wet)
+	expect(wet.state=="missed" and wet.missed=="rain" and wet.note,"Rained off")
+	g.weather=0
+	A.diary=[wet]
+	var idea=P.enter(A,g.minutes,"mini_golf",true,"habit")
+	team[0].mind.energy=.05
+	P.due(A,team[0],idea)
+	expect(idea.missed=="tired","Too tired")
+	# Promises, rematches and burning questions.
+	P.promised(A,B,"arcade")
+	expect(P.todo(A)[-1].kind=="owed" and P.todo(B)[-1].kind=="owe","Both wrote it down")
+	P.paid(A,B,"arcade")
+	expect(P.todo(A)[-1].done and P.todo(B)[-1].done,"Square")
+	P.jot(B,"rematch","beat/%s/arcade"%A.id,"arcade",{"B":A.first})
+	P.beaten(A,B,"arcade")
+	expect(P.todo(B)[-1].done,"Revenge")
+	P.jot(B,"errand","ask/teapot","",{},{"sticker":"teapot"})
+	expect(P.errand(B)=="teapot","Meaning to ask")
+	P.heard([B],"teapot")
+	expect(P.todo(B)[-1].done and not P.errand(B),"Asked")
+	# Staff keep theirs clear of work.
+	var worker=g.register.records.values().filter(func(r):return r.kind=="staff" and g.schedule.shift_of(r,2))
+	if worker:
+		var span=g.schedule.shift_of(worker[0],2)[0]
+		expect(not P.free_at(worker[0],2*1440.+(span[0]+span[1])*.5),"Not at work")
+	# The page itself.
+	var f=g.ui.desk.open_filofax(A)
+	f.turn("Planner")
+	expect(f.live.day.get_child_count()>=2 and f.live.list.get_child_count()==P.todo(A).size(),"Planner page")
+	f.pad={"id":"arcade","at":g.minutes+200.,"with":[B.id]}
+	f.turn("Planner")
+	expect(f.pad.id=="arcade","Writing something in")
+	f.leaf(1)
+	expect(f.day==2,"Turned the page")
+	f.pad={}
+	for other in f.PAGES:f.turn(other[0])
+	f.close()
 	g.clock_rate=0.
 
 func R_of(p)->Dictionary:return g.register.of(p)

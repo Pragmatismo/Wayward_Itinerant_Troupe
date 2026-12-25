@@ -6,5 +6,6 @@
     "excitement": 0.2
   },
   "place": "The gym",
-  "feels": { "energy": "very tiring", "mood": "positive" }
+  "feels": { "energy": "very tiring", "mood": "positive" },
+  "when": "morning afternoon"
 }

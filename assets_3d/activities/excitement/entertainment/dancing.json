@@ -6,5 +6,6 @@
     "connection": 0.5,
     "wellness": 0.2
   },
-  "feels": { "energy": "very tiring", "mood": "strong positive" }
+  "feels": { "energy": "very tiring", "mood": "strong positive" },
+  "when": "evening night"
 }
