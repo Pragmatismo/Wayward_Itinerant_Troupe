@@ -667,6 +667,8 @@ func housekeeping():
 
 func run(game):
 	g=game
+	# Checks bring their own guests.
+	g.bookings.busy=0
 	if "--housekeeping" in OS.get_cmdline_user_args():
 		await housekeeping()
 		return
@@ -885,6 +887,10 @@ func run(game):
 			await wait_until(func():return not p.mind.has("flow"),2200)
 			expect(not test_flow.failed and not test_flow.at and test_flow.memory.has("booth") and not p.stock().has("golf_putter"),"Play and return gear")
 		print("Chain checks ",failed," ",p.mind.history)
+		get_tree().quit(int(failed>0))
+		return
+	if "--sleep" in OS.get_cmdline_user_args():
+		await sleep_check()
 		get_tree().quit(int(failed>0))
 		return
 	if "--schedule" in OS.get_cmdline_user_args():
@@ -2278,3 +2284,87 @@ func schedule_check():
 	expect(g.ui.desk.locked,"Padlock")
 	await get_tree().process_frame
 	print("Schedule failures ",failed)
+
+func sleep_check():
+	seed(12)
+	var R=g.register
+	var S=g.rest
+	var B=g.bookings
+	g.schedule.forecast_on=false
+	g.clock_rate=0.
+	# Bedtime follows energy, between ten and one.
+	var at=func(energy,minute,traits={"fun":50,"energy":50,"rules":60}):
+		g.minutes=1440.+minute
+		return S.drowsy({"energy":energy,"traits":traits})
+	expect(not at.call(.1,21*60) and at.call(.2,22*60+1) and not at.call(.8,22*60+30) and at.call(1.,25*60+5),"Ten to one")
+	expect(not at.call(.6,23*60+30,{"fun":95,"energy":90,"rules":5}) and at.call(.6,23*60+30),"Night owls")
+	# A tired guest schedules a nap, takes the lift and comes down better.
+	g.minutes=1440.+13*60.
+	var p=g.behaviour.spawn()
+	var r=R.of(p)
+	p.mind.energy=.25
+	g.speed=4.
+	expect(await wait_until(func():return p.mind.has("tired")),"Wants a lie down")
+	expect(r.where=="here" and p.mind.tired>g.minutes,"But not this minute")
+	p.mind.energy=.12
+	expect(await wait_until(func():return r.where=="asleep",6000),"Upstairs for a nap")
+	expect(r.nap and r.wakes-g.minutes<=106.,"A nap is short")
+	g.minutes=r.wakes+1.
+	expect(await wait_until(func():return r.where=="here",600),"Up again")
+	p=R.actor(r)
+	expect(p and p.mind.energy>.24 and not p.mind.has("tired"),"Feeling better")
+	# Dropping off
+	p.direct("Explore")
+	if p.job:p.job.finish()
+	p.mind.energy=.02
+	expect(await wait_until(func():return not p.asleep.is_empty(),1500),"Dropped off")
+	var spot=p.here
+	for i in 200:await get_tree().physics_frame
+	expect(p.here.distance_to(spot)<.6 and not p.moving(),"Stays put")
+	p.mind.energy=.5
+	expect(await wait_until(func():return p.asleep.is_empty()),"Wakes up")
+	expect(p.mind.marks.any(func(m):return m.why.begins_with("dropped off")),"Remembers it")
+	# Bed for the night, then staff before their shift
+	var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
+	var w=R.of(worker)
+	g.minutes=1440.+26*60.+35.
+	expect(await wait_until(func():return r.where=="asleep" and w.where=="asleep",9000),"Everybody in bed")
+	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff"),9000),"Staff too")
+	var up=w.wakes
+	expect(up<1440.*2+6*60+30.,"Staff are up before work")
+	expect(r.wakes>=1440.*2+6*60. and r.wakes<=1440.*2+11*60+40.,"Guests surface in the morning")
+	g.minutes=up+1.
+	expect(await wait_until(func():return w.where=="here"),"Staff up")
+	g.minutes=1440.*2+6*60+45.
+	expect(await wait_until(func():return R.actor(w) and R.actor(w).mind.has("shift"),2400),"On duty")
+	expect(R.actor(w).mind.energy>.6,"Rested")
+	# You
+	g.player.mind.energy=.02
+	expect(await wait_until(func():return not g.player.asleep.is_empty()),"Player drops off")
+	S.shake(g.player)
+	expect(not g.player.asleep.is_empty(),"Too tired to wake")
+	g.player.mind.energy=.2
+	S.shake(g.player)
+	expect(g.player.asleep.is_empty() and g.player.action.is_empty(),"Awake")
+	S.bed(g.player)
+	expect(not g.player.visible,"In bed")
+	S.shake(g.player)
+	expect(g.player.visible and g.player.collision_layer==2,"Out of bed")
+	# Occupancy
+	g.minutes=1440.*3+10*60.
+	B.limit=20
+	B.busy=100
+	expect(B.target(3)==20,"Full is full")
+	expect(await wait_until(func():return B.heads(B.staying())+B.heads(B.due())-B.leaving(3)>=20,1500),"Booked up")
+	for q in B.due():q.due=g.minutes-60.
+	g.speed=8.
+	expect(await wait_until(func():return B.heads(B.staying())>=8,9000),"Taxis keep coming")
+	expect(B.heads(B.staying())<=20,"Never over the limit")
+	B.busy=0
+	expect(await wait_until(func():return B.due().is_empty()),"Bookings stop")
+	var wobble=range(30).map(func(d):
+		B.busy=50
+		return B.target(d))
+	expect(wobble.max()>wobble.min() and wobble.max()<=13 and wobble.min()>=7,"Quieter and busier days")
+	B.busy=0
+	print("Sleep failures ",failed)

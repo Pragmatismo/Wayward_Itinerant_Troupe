@@ -177,7 +177,23 @@ Every quarter of an hour the game averages what somebody did and nudges both bar
 
 Tired people look for somewhere restful. Everyone leans towards what they love. Each spell is remembered with its word and reason, ready for the diary. Unlock a filofax to drag either bar.
 
-Nobody goes to bed yet, so energy stays low after the first night.
+## Sleep
+
+Bedrooms are not built yet, so going to bed means taking the lift and staying out of sight.
+
+| Energy | What happens |
+|---|---|
+| under 30% | They fancy a lie down some time in the next hour and a half, unless a lounger sorts them out first |
+| under 15% | They go now |
+| 5% | They drop off where they are, in the chair or on the floor, until about 35% |
+
+**Bedtime** falls between 10pm and 1am. The lower their energy, the sooner. A few lively rule-breakers last until half two. Couples mostly go up together. Guests come down between about half six and half nine, and an hour's nap is worth about a quarter of a tank.
+
+**Staff** sleep the same way and are up 40 minutes before their next shift. Anyone who nods off at work stays there.
+
+**You** get tired too. Stand by the lift and choose **Go to bed**, or drop off where you stand. **E** wakes you, unless you are too far gone.
+
+Nodding off and waking on the floor are both remembered. The rules are in [rest.gd](../runtime/rest.gd).
 
 ## The hotel schedule
 
@@ -191,7 +207,11 @@ Nobody goes to bed yet, so energy stays low after the first night.
 
 **What's on.** An event has an activity, days and times. It draws people in, feels half a step better and keeps its place open late.
 
-**Behind the scenes** adds everybody's shifts, mealtimes, arrivals and departures, and the weather to come. Weather follows the forecast. Picking weather by hand holds until the forecast next changes, and the **Forecast** button turns it off.
+**How many guests.** Under **Behind the scenes**, set how many guests there is room for and drag the bar to say how busy this time of year is. Parties book ahead and arrive by taxi, mostly in the afternoon, until the hotel is about that full. Leavers are replaced the same day or the next, so the number wanders. The quieter the hotel, the more it wanders. At 100% it is one out, one in, and the limit is never broken. At 0% nobody new comes. Nobody is thrown out if you turn it down.
+
+If the bellhop is busy, off sick or asleep, guests carry their own bags to the lift. `demand` in [bookings.gd](../runtime/guests/bookings.gd) is there for good and bad reviews to push up and down later.
+
+**Behind the scenes** also adds everybody's shifts, mealtimes, arrivals and departures, and the weather to come. Weather follows the forecast. Picking weather by hand holds until the forecast next changes, and the **Forecast** button turns it off.
 
 Off-duty staff do as they please, and can still use staff areas. Test with `--check --schedule`.
 
@@ -448,7 +468,7 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 2. ~~The survey, the library switch and the brochure.~~ Done.
 3. ~~The guest register, biographies, info cards and filofax.~~ Done.
 4. ~~Energy and mood, the hotel schedule and shifts.~~ Done.
-5. Naps, bed and falling asleep.
+5. ~~Naps, bed, falling asleep and how full the hotel is.~~ Done.
 6. Conversations in stickers.
 7. Get-togethers.
 8. The planner and to-do list in the filofax.

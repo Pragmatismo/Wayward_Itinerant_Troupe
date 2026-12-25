@@ -168,6 +168,7 @@ func _process(_dt):
 	if g.placing:text="Click to place "+g.placing.name+"    ·    Right-click / Esc to finish"
 	elif g.watching:text="Following "+g.watching.identity.name+"    ·    "+activity(g.watching)+"    ·    Esc to stop"
 	elif g.timer>0:text=g.message
+	elif p.asleep:text="Fast asleep    ·    E  Wake up    ·    =  Speed up time    ·    −  Slow down"
 	elif p.order:text=p.order.phase+" · "+p.order.rule.item+" · Esc to cancel"
 	elif job:text="Esc  Leave    ·    "+job.obj.f.name+"    /    "+str(job.key if job.key else "Approach")
 	elif p.swim.wet:text="Swimming    ·    E  Splash and play    ·    WASD  Steer    ·    Swim to the edge to climb out"
@@ -282,6 +283,7 @@ func use_near(item):
 		"drive":g.buggy.enter(g,item[2])
 		"park":g.buggy.leave(g)
 		"lift":show_page("lift")
+		"bed":g.rest.bed(g.player)
 		"prop":g.pickup(item[2])
 		"object":g.use_object(g.player,item[2])
 		"prepare":g.interact(g.player,item[2])
@@ -839,6 +841,8 @@ func service_links(p):
 	button("Inspect",inspect_traffic.bind(p),bar)
 
 func activity(p):
+	if p.asleep:return "Fast asleep"
+	if p.orders=="Delivery" and p.mind.get("why") and not p.mind.has("shift"):return p.mind.why
 	if p.order:return p.order.phase+" · "+p.order.rule.item
 	if p.job:return p.job.obj.f.name+" · "+str(p.job.key if p.job.key else "Approaching")
 	if p.action:return p.action.name

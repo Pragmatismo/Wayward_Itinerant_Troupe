@@ -296,7 +296,7 @@ func tick(dt):
 			if doc.asset=="activity_dance" or requested=="duet":duration=randf_range(8.,18.) if automatic else INF
 			if not choose(requested,duration):finish()
 		return
-	if automatic and phase=="nodes" and not leaving:
+	if automatic and phase=="nodes" and not leaving and not leader.asleep:
 		pause-=dt
 		if pause<=0:
 			decide()

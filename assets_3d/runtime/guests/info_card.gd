@@ -153,14 +153,15 @@ func update():
 		mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
 	else:
-		now.text={"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
+		now.text={"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
 		why.text="Back down shortly" if r.where=="upstairs" else ""
 	var want:Array=p.mind.needs.keys() if p else []
+	if p and (p.mind.has("tired") or p.asleep):want.append("rest")
 	if want!=shown:
 		shown=want.duplicate()
 		empty(needs)
 		for key_name in want:
-			var s:=sticker({"hunger":"burger","thirst":"can","toilet":"loo"}.get(key_name,"heart"),21)
+			var s:=sticker({"hunger":"burger","thirst":"can","toilet":"loo","rest":"bed"}.get(key_name,"heart"),21)
 			s.mouse_filter=Control.MOUSE_FILTER_PASS
-			s.tooltip_text={"hunger":"Hungry","thirst":"Thirsty","toilet":"Needs the toilet"}.get(key_name,key_name)
+			s.tooltip_text={"hunger":"Hungry","thirst":"Thirsty","toilet":"Needs the toilet","rest":"Fast asleep" if p.asleep else "Could do with a lie down"}.get(key_name,key_name)
 			needs.add_child(s)

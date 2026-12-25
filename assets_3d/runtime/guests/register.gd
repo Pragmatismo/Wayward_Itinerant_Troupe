@@ -53,7 +53,7 @@ func file(p:Dictionary)->Dictionary:
 	p.booked=g.minutes
 	p.status="Expected"
 	# Long weekends start on a Friday and working weeks on a Monday.
-	match posmod(floori(g.minutes/1440.)+5,7):
+	match posmod(floori(p.get("due",g.minutes)/1440.)+5,7):
 		5:p.nights=Maker.weighted({3:56,4:12,7:32})
 		1:p.nights=Maker.weighted({3:8,4:62,7:30})
 	for r in p.members:
@@ -211,25 +211,25 @@ func pack(p)->Dictionary:
 		for key in ["needs","day","events","history","drinks","energy","mood","marks","familiar","rules"]:r.saved.mind[key]=p.mind[key]
 		r.saved.since=g.behaviour.elapsed
 		r.saved.at=g.minutes
+		if p.mind.has("employment"):
+			var work:Dictionary=p.mind.employment
+			r.saved.work={"job":work.job.id,"team":work.team,"floor":work.floor,"id":p.mind.id}
+			r.erase("rota")
 		actors.erase(r.id)
 	return r
 
 # --- Staff who are not here -------------------------------------------------
 
 func away(resident:String)->bool:
-	return records.values().any(func(r):return r.where=="away" and r.saved.identity.get("resident")==resident)
+	return records.values().any(func(r):return r.has("saved") and r.saved.identity.get("resident")==resident)
 
 func send_away(p):
-	var m=p.mind
-	var work={"job":m.employment.job.id,"team":m.employment.team,"floor":m.employment.floor,"id":m.id}
 	var r:=pack(p)
-	r.saved.work=work
 	r.where="away"
-	r.erase("rota")
 	take_out(p)
 	touch()
 
-func return_to_work(r:Dictionary):
+func return_to_work(r:Dictionary,why:="Back at work"):
 	var work:Dictionary=r.saved.work
 	if g.map_id!=work.floor:return
 	var chosen=g.chosen
@@ -239,10 +239,11 @@ func return_to_work(r:Dictionary):
 	g.behaviour.assign(p,work.job,work.team,work.id,null,g.world.plan.get("people",{}).get(work.id,{}))
 	p.mind.merge(r.saved.mind,true)
 	p.mind.needs.clear()
-	g.feelings.rested(p,g.minutes-r.saved.at)
+	g.feelings.rested(p,g.minutes-r.saved.at,g.rest.RATE)
 	r.erase("saved")
 	r.erase("absent")
-	log_event(r,"Back at work")
+	if r.erase("wakes"):g.behaviour.log_event(p,why)
+	else:log_event(r,why)
 
 func come_down(r:Dictionary):
 	if not r.has("saved"):
@@ -256,7 +257,7 @@ func come_down(r:Dictionary):
 	p.mind.merge(r.saved.mind,true)
 	# Time spent upstairs does not make anybody hungrier. They have biscuits.
 	for key in p.mind.needs:p.mind.needs[key]+=g.behaviour.elapsed-r.saved.since
-	g.feelings.rested(p,g.minutes-r.saved.at)
+	g.feelings.rested(p,g.minutes-r.saved.at,(g.rest.NAP if r.get("nap",false) else g.rest.RATE) if r.erase("wakes") else g.feelings.COST[3])
 	r.erase("saved")
 	g.behaviour.log_event(p,"Came down from room %d"%room(r))
 
@@ -282,6 +283,11 @@ func tick(dt:float):
 		if r.where=="upstairs" and g.minutes>=r.back and lift!=null and public:
 			var group:=party(r)
 			if group.get("leaves",INF)<=g.minutes:goodbye(null,r)
+			elif r.has("saved") and g.rest.drowsy(r.saved.mind):
+				r.where="asleep"
+				r.nap=false
+				r.wakes=(floorf(g.minutes/1440.)+(1. if g.rest.clock()>720. else 0.))*1440.+randf_range(390.,560.)
+				log_event(r,"Went to bed")
 			else:come_down(r)
 			break
 	for group in parties.values():
@@ -298,7 +304,8 @@ func leave(r:Dictionary,lift):
 		if r.where!="left":goodbye(null,r)
 		return
 	if p.floor_id!=g.map_id or lift==null:return goodbye(p,r)
-	if p.job or p.order or p.action or p.swim.phase or p.mind.visit or p in g.delivery.guests:return
+	if p.job or p.order or p.action or p.asleep or p.swim.phase or p.mind.visit or p in g.delivery.guests:return
+	p.mind.erase("bedtime")
 	if not r.has("leaving"):
 		r.leaving=g.behaviour.elapsed
 		if p.before_swim:g.behaviour.change_back(p)
@@ -336,5 +343,5 @@ func situation(r:Dictionary)->String:
 		out="[b]%s[/b] %s [b]room %d[/b] at %s."%[r.first,{"expected":"has booked","left":"stayed in"}.get(r.where,"is a guest in"),room(r),hotel()]
 		out+=" %s [b]%s[/b], %s."%[{"left":"The stay was","expected":"That's"}.get(r.where,w[2].capitalize()+" here for"),nights(group.nights),maker.reasons[group.reason].why]
 		if r.links:out+=" %s came with %s."%[w[0].capitalize(),and_list(r.links.map(func(l):return "%s %s [b]%s[/b]"%[w[1],l.says,l.first]))]
-		if r.where in ["here","upstairs"]:out+=" %s home on [b]%s[/b]."%[w[0].capitalize()+" "+w[4],date(group.leaves)]
+		if r.where in ["here","upstairs","asleep"]:out+=" %s home on [b]%s[/b]."%[w[0].capitalize()+" "+w[4],date(group.leaves)]
 	return out

@@ -34,9 +34,13 @@ Click anybody for a live info card. Drag it somewhere and it stays, so you can k
 
 Guests arrive in parties, go up to their rooms, come back down and check out when their stay ends. Nothing is saved between games yet. Test with `--check --register`. [How it works](../../assets_3d/guides/guests.md#who-the-guests-are).
 
+## Sleep
+
+Guests and staff go up in the lift to bed between ten and one, nap when they are tired and drop off where they are if they leave it too long. So do you. Choose **Go to bed** beside the lift and press **E** to get up. Test with `--check --sleep`. [How it works](../../assets_3d/guides/guests.md#sleep).
+
 ## Run the hotel's day
 
-Press **F2 → Hotel schedule**. Drag a green bar to change when somewhere opens, choose how many staff to have on duty and add events. Shifts, guests and the brochure follow. **Behind the scenes** shows everybody's shifts, mealtimes, arrivals and departures and the weather forecast. The starting timetable is [schedule.json](schedule.json). Test with `--check --schedule`. [How it works](../../assets_3d/guides/guests.md#the-hotel-schedule).
+Press **F2 → Hotel schedule**. Drag a green bar to change when somewhere opens, choose how many staff to have on duty and add events. Shifts, guests and the brochure follow. **Behind the scenes** shows everybody's shifts, mealtimes, arrivals and departures and the weather forecast. It also sets how many guests there is room for and how busy to be, and taxis then come by themselves. The starting timetable is [schedule.json](schedule.json). Test with `--check --schedule`. [How it works](../../assets_3d/guides/guests.md#the-hotel-schedule).
 
 ## Read the brochure
 

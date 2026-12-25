@@ -64,6 +64,8 @@ var bag=[]
 var held={}
 var hand=MeshInstance3D.new()
 var action={}
+# Set while asleep in a chair, on the floor or, for the player, in bed.
+var asleep={}
 var clock=0.
 var work_clip={}
 var work_gear="":

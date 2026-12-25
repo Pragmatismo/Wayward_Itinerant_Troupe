@@ -2,8 +2,8 @@ extends Control
 ## Floor-local guest counts. Needs overlap, primary activities do not.
 const TITLES=["Needs","Fun","Pace"]
 const HEADINGS=["Outstanding needs","Enjoying themselves","Waiting, walking & idle"]
-const GROUPS=[["Hunger","Thirst","Toilet","Hygiene"],["Entertainment","Relaxation","Socialising","Exercise"],["Waiting","Walking","Idle"]]
-const PALETTE=[["ff914d","49d4ff","ffdc59","ff81a8"],["bb98ff","47e1ae","ff80ba","9de754"],["ffbf46","64cfff","acb8d1"]]
+const GROUPS=[["Hunger","Thirst","Toilet","Hygiene","Rest"],["Entertainment","Relaxation","Socialising","Exercise"],["Waiting","Walking","Idle"]]
+const PALETTE=[["ff914d","49d4ff","ffdc59","ff81a8","b9a5ff"],["bb98ff","47e1ae","ff80ba","9de754"],["ffbf46","64cfff","acb8d1"]]
 const INK=Color("11253a")
 const MILK=Color("fff5da")
 const SOFT=Color("b8d3de")
@@ -41,6 +41,7 @@ func activity(p):
 	if p.swim.waiting or p.order.get("phase","") in ["Waiting","Queued"]:return "Waiting"
 	if p.moving() or p.velocity.length_squared()>.025 and not p.swim.phase:return "Walking"
 	if p.swim.phase in ["out","back","play"] or p.swim.wet and not p.swim.wading:return "Exercise"
+	if p.asleep:return "Relaxation"
 	if p.job:
 		if p.job.phase=="approach":return "Waiting"
 		var id=p.job.doc.asset
@@ -67,6 +68,9 @@ func sample():
 		if p==game.player or (p.mind and p.mind.has("shift")):continue
 		s.total+=1
 		var needs=p.mind.get("needs",{})
+		if p.mind.get("tired",INF)<=game.minutes or p.asleep:
+			needs=needs.duplicate()
+			needs.rest=game.behaviour.elapsed
 		var affected=false
 		for key in GROUPS[0]:
 			var id=key.to_lower()
@@ -83,7 +87,7 @@ func sample():
 	s.staying=s.total
 	for r in game.register.records.values():
 		var p=game.register.actor(r)
-		if r.kind=="guest" and p!=game.player and (r.where=="upstairs" or p and p.floor_id!=game.map_id):s.staying+=1
+		if r.kind=="guest" and p!=game.player and (r.where in ["upstairs","asleep"] or p and p.floor_id!=game.map_id):s.staying+=1
 	if latest and s.time<latest.time:history.clear()
 	latest=s
 	# A manual clock jump is not simulated history.

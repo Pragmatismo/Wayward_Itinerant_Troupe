@@ -20,15 +20,93 @@ var home
 var cases=[]
 var waiting=false
 
-func dispatch(game):
+# Parties with nobody to carry their bags. They find the lift by themselves.
+var own={}
+var strollers=[]
+
+func has_stop(game):
 	g=game
-	if ticket or is_instance_valid(car):return g.note("An arrival is already in progress")
 	route=Plan.taxi_points(g.world.plan)
 	stop=int(g.world.plan.get("taxi",{}).get("stop",-1)) if route else -1
-	if stop<=0 or stop>=route.size()-1:return g.note("Draw a taxi route and stop in Portals first")
+	return stop>0 and stop<route.size()-1
+
+func staffed(game):
+	g=game
+	return g.local_cast().any(func(p):return p.mind and task(p))
+
+func drop(game,booked):
+	g=game
+	if is_instance_valid(car) or not has_stop(g):return false
+	own={"party":booked,"left":4.5,"out":false}
+	car=Auto.build(g.world)
+	car.position=g.world.ground(route[0])
+	next=1
+	parked=false
+	return true
+
+func self_service(dt):
+	if own and parked:
+		own.left-=dt
+		if own.left<2. and not own.out:
+			own.out=true
+			var saved=g.chosen
+			var walkers=[]
+			g.register.arrive(own.party)
+			for i in own.party.members.size():
+				var at=car.position+car.basis.x*(1.6 if i%2 else -1.6)+car.basis.z*(i*.6-1.)
+				var guest=g.behaviour.spawn("","","",Vector2(at.x,at.z),own.party.members[i])
+				if guest:
+					guest.direct("Delivery")
+					guest.mind.why="Carrying their own bags"
+					walkers.append(guest)
+			g.chosen=saved
+			g.register.settle(own.party)
+			strollers.append({"guests":walkers,"since":0.})
+		if own.left<=0.:
+			parked=false
+			own={}
+	var lift_at=g.world.portals.get(g.config.get("lift","")) if strollers else null
+	for walk in strollers:
+		walk.since+=dt
+		for p in walk.guests.duplicate():
+			if not is_instance_valid(p) or p==g.player or p.orders!="Delivery" or p.asleep:walk.guests.erase(p)
+			elif lift_at==null:
+				p.direct("Explore")
+				walk.guests.erase(p)
+			elif p.here.distance_to(lift_at)<2.2 or walk.since>200.:
+				walk.guests.erase(p)
+				g.register.upstairs(p)
+			elif not p.moving():p.go(lift_at,.8)
+	strollers=strollers.filter(func(walk):return walk.guests)
+
+# Everybody out of sight before the floor changes.
+func leave_floor():
+	cancel()
+	if own:
+		g.register.settle(own.party)
+		own={}
+		if is_instance_valid(car):car.queue_free()
+		car=null
+	for walk in strollers:
+		for p in walk.guests:
+			if is_instance_valid(p) and p!=g.player:g.register.upstairs(p)
+	strollers=[]
+
+func dispatch(game,booked={}):
+	g=game
+	if ticket or is_instance_valid(car):
+		if not booked:g.note("An arrival is already in progress")
+		return false
+	route=Plan.taxi_points(g.world.plan)
+	stop=int(g.world.plan.get("taxi",{}).get("stop",-1)) if route else -1
+	if stop<=0 or stop>=route.size()-1:
+		if not booked:g.note("Draw a taxi route and stop in Portals first")
+		return false
 	var dest=find_worker()
-	if not dest:return g.note("Need an on-duty luggage handler with a reachable lift in their team zone")
-	party=g.register.book(g.behaviour.sources.get(g.behaviour.default_group(),{}),randi_range(1,4))
+	if not dest:
+		if not booked:g.note("Need an on-duty luggage handler with a reachable lift in their team zone")
+		return false
+	party=booked if booked else g.register.book(g.behaviour.sources.get(g.behaviour.default_group(),{}),randi_range(1,4))
 	ticket=g.orders.issue("luggage","Taxi party",route[stop],dest.at,party.members.size())
 	car=Auto.build(g.world)
 	car.position=g.world.ground(route[0])
@@ -38,6 +116,7 @@ func dispatch(game):
 	set_phase("Taxi approaching")
 	assign_porter()
 	g.note("Taxi called · %d guests"%g.orders.ledger[ticket].count)
+	return true
 
 func task(p):
 	return g.maintenance.Idle.request(g,p,"luggage","escort")
@@ -90,6 +169,9 @@ func drive(dt):
 	if next==stop:
 		parked=true
 		arrival_time=g.clock_text()
+		if own:
+			next+=1
+			return
 		if not worker:set_phase("Waiting at taxi")
 		else:
 			# A short last segment or bend can leave the actual boot off
@@ -174,7 +256,7 @@ func cancel(done=false):
 		if worker.orders=="Delivery":worker.direct("Explore")
 	if lift and is_instance_valid(lift.frame):g.world.toggle(lift,false)
 	if is_instance_valid(cart):cart.queue_free()
-	if is_instance_valid(car) and not done:
+	if is_instance_valid(car) and not done and not own:
 		car.queue_free()
 		car=null
 	finish_party()
@@ -187,6 +269,7 @@ func cancel(done=false):
 
 func tick(dt):
 	drive(dt)
+	if own or strollers:self_service(dt)
 	if not ticket:return
 	left-=dt
 	timeout-=dt
