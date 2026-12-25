@@ -34,9 +34,13 @@ Click anybody for a live info card. Drag it somewhere and it stays, so you can k
 
 Guests arrive in parties, go up to their rooms, come back down and check out when their stay ends. Nothing is saved between games yet. Test with `--check --register`. [How it works](../../assets_3d/guides/guests.md#who-the-guests-are).
 
+## Listen in
+
+People chat in stickers, in a groupchat that floats between them. Click one to bring it forward and right-click to wave it away. Selecting anybody in it brings it back. Press **F2 → Conversations** to switch to separate bubbles, change the timing and size, or set a conversation off. Stand next to somebody and press **E** to talk to them. What they agree on, promise and laugh about goes on the *Notes* page of their filofax. Every line is in [talk.txt](../../assets_3d/people/voices/talk.txt). Test with `--check --talk`. [How it works](../../assets_3d/guides/guests.md#talking).
+
 ## Sleep
 
-Guests and staff go up in the lift to bed between ten and one, nap when they are tired and drop off where they are if they leave it too long. So do you. Choose **Go to bed** beside the lift and press **E** to get up. Test with `--check --sleep`. [How it works](../../assets_3d/guides/guests.md#sleep).
+Guests and staff go up in the lift to bed from ten o'clock as they run out of energy, nap when they are tired and drop off where they are if they leave it too long. So do you. Choose **Go to bed** beside the lift and press **E** to get up. Test with `--check --sleep`. [How it works](../../assets_3d/guides/guests.md#sleep).
 
 ## Run the hotel's day
 

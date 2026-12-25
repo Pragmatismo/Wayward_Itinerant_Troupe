@@ -58,7 +58,7 @@ func cubicle(o):
 	if o.f.model=="wall_urinal":return {}
 	for d in g.world.door_cells.get(g.world.door_cell(o.at),[]):
 		if not d.get("cubicle",false):continue
-		var q=o.node.to_local(d.frame.position)
+		var q=o.node.to_local(d.frame.global_position)
 		if q.z>0 and q.z<1.9 and absf(q.x)<.54:return d
 	return {}
 
@@ -147,5 +147,5 @@ func update(p,dt):
 	if d:
 		g.world.toggle(d,true)
 		d.auto_close=1.2
-		goal=d.frame.position+(d.frame.position-o.node.position).normalized()*.78
+		goal=d.frame.global_position+(d.frame.global_position-o.node.position).normalized()*.78
 	if not p.go(Vector2(goal.x,goal.z),.44,true):resting_spot(p,p.here)

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M10 34 V24 H18 V30 H24 V24 H32 V34 H40 V22 H46 V28 H54 V22 H60 V34 H68 V24 H76 V30 H82 V24 H90 V34 V86 H10 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M42 86 V64 C42 52 58 52 58 64 V86 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="18" y="44" width="8" height="12" rx="4" ry="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="74" y="44" width="8" height="12" rx="4" ry="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="11" rx="4" ry="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50 20 V6" fill="none" stroke="#23305c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 5 L68 10 L50 15 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M10 34 V24 H18 V30 H24 V24 H32 V34 H40 V22 H46 V28 H54 V22 H60 V34 H68 V24 H76 V30 H82 V24 H90 V34 V86 H10 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M42 86 V64 C42 52 58 52 58 64 V86 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="18" y="44" width="8" height="12" rx="4" ry="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="74" y="44" width="8" height="12" rx="4" ry="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="11" rx="4" ry="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50 20 V6" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 5 L68 10 L50 15 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M10 34 V24 H18 V30 H24 V24 H32 V34 H40 V22 H46 V28 H54 V22 H60 V34 H68 V24 H76 V30 H82 V24 H90 V34 V86 H10 Z" fill="#b9c4d6"/>
+<path d="M42 86 V64 C42 52 58 52 58 64 V86 Z" fill="#9a5b34"/>
+<rect x="18" y="44" width="8" height="12" rx="4" ry="4" fill="#23305c"/>
+<rect x="74" y="44" width="8" height="12" rx="4" ry="4" fill="#23305c"/>
+<rect x="46" y="36" width="8" height="11" rx="4" ry="4" fill="#23305c"/>
+<path d="M50 20 V6" fill="none" stroke="#23305c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 5 L68 10 L50 15 Z" fill="#ef3b4b"/>
+</svg>

@@ -669,6 +669,8 @@ func run(game):
 	g=game
 	# Checks bring their own guests.
 	g.bookings.busy=0
+	# People stand still to talk, which other checks do not expect.
+	g.talk.settings.values.on="--chatter" in OS.get_cmdline_user_args()
 	if "--housekeeping" in OS.get_cmdline_user_args():
 		await housekeeping()
 		return
@@ -888,6 +890,10 @@ func run(game):
 			expect(not test_flow.failed and not test_flow.at and test_flow.memory.has("booth") and not p.stock().has("golf_putter"),"Play and return gear")
 		print("Chain checks ",failed," ",p.mind.history)
 		get_tree().quit(int(failed>0))
+		return
+	if "--talk" in OS.get_cmdline_user_args():
+		await talk_check()
+		get_tree().quit(1 if failed else 0)
 		return
 	if "--sleep" in OS.get_cmdline_user_args():
 		await sleep_check()
@@ -2292,12 +2298,31 @@ func sleep_check():
 	var B=g.bookings
 	g.schedule.forecast_on=false
 	g.clock_rate=0.
-	# Bedtime follows energy, between ten and one.
+	# Bedtime follows energy, from ten o'clock.
 	var at=func(energy,minute,traits={"fun":50,"energy":50,"rules":60}):
 		g.minutes=1440.+minute
 		return S.drowsy({"energy":energy,"traits":traits})
-	expect(not at.call(.1,21*60) and at.call(.2,22*60+1) and not at.call(.8,22*60+30) and at.call(1.,25*60+5),"Ten to one")
-	expect(not at.call(.6,23*60+30,{"fun":95,"energy":90,"rules":5}) and at.call(.6,23*60+30),"Night owls")
+	expect(not at.call(.1,21*60) and at.call(.2,22*60+1) and not at.call(.8,22*60+30) and at.call(.55,25*60+5),"Ten to one")
+	expect(not at.call(.9,25*60+5) and not at.call(.7,26*60+20),"Nobody is sent to bed by the clock")
+	expect(not at.call(.45,23*60+30,{"fun":95,"energy":90,"rules":5}) and at.call(.45,23*60+30),"Night owls")
+	# Half past two takes nerve. One roll a night, and it sticks.
+	var nerve=func(traits):
+		var out=0
+		for i in 400:
+			var mind={"energy":.8,"mood":60.,"traits":traits}
+			g.minutes=1440.+26*60.+40.
+			if not S.drowsy(mind):out+=1
+			var first=S.drowsy(mind)
+			g.minutes+=70.
+			expect(S.drowsy(mind)==first,"Made up their mind")
+		return out/400.
+	var good=nerve.call({"fun":20,"rules":95,"adventure":20})
+	var bad=nerve.call({"fun":95,"rules":4,"adventure":95})
+	expect(good<.05 and bad>.5 and bad<.85,"Naughtiness %.2f %.2f"%[good,bad])
+	g.minutes=1440.+26*60.+40.
+	expect(S.drowsy({"energy":.15,"night":{"day":1,"out":true}}) and not S.drowsy({"energy":.5,"night":{"day":1,"out":true}}),"Up until they drop")
+	g.minutes=1440.*2.+7*60.
+	expect(not S.drowsy({"energy":.9,"traits":{}}),"Morning is not bedtime")
 	# A tired guest schedules a nap, takes the lift and comes down better.
 	g.minutes=1440.+13*60.
 	var p=g.behaviour.spawn()
@@ -2327,9 +2352,12 @@ func sleep_check():
 	# Bed for the night, then staff before their shift
 	var worker=g.people.filter(func(a):return a.mind.has("shift"))[0]
 	var w=R.of(worker)
+	for a in g.people:
+		# Even the best behaved have one chance in a hundred. Not tonight.
+		if a.mind:a.mind.night={"day":1,"out":false}
 	g.minutes=1440.+26*60.+35.
 	expect(await wait_until(func():return r.where=="asleep" and w.where=="asleep",9000),"Everybody in bed")
-	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff"),9000),"Staff too")
+	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff"),9000),"Staff too "+str(g.people.filter(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff").map(func(a):return [a.identity.name,g.ui.activity(a),a.mind.why,a.mind.energy,a.here,a.mind.keys().filter(func(k):return k in ["flow","shift","bedtime","night","pending_duty"]),a.mind.visit,a.mind.night if a.mind.has("night") else {}])))
 	var up=w.wakes
 	expect(up<1440.*2+6*60+30.,"Staff are up before work")
 	expect(r.wakes>=1440.*2+6*60. and r.wakes<=1440.*2+11*60+40.,"Guests surface in the morning")
@@ -2368,3 +2396,198 @@ func sleep_check():
 	expect(wobble.max()>wobble.min() and wobble.max()<=13 and wobble.min()>=7,"Quieter and busier days")
 	B.busy=0
 	print("Sleep failures ",failed)
+
+# Two or more guests with nothing on, standing where they are told.
+func idle_guests(count:int)->Array:
+	var out=[]
+	var at=g.world.routes.safe(Vector2(g.spawn_point.x,g.spawn_point.z))
+	for i in count:
+		var p=g.behaviour.spawn("","","",at+Vector2(i%3*1.3,i/3*1.3))
+		p.mind.needs.clear()
+		p.mind.events.clear()
+		p.mind.energy=.8
+		p.mind.mood=60.
+		p.cooldown=1e6
+		out.append(p)
+	return out
+
+func talk_check():
+	seed(21)
+	var K=g.talk
+	var W=K.Words
+	var R=g.register
+	K.settings.values=K.Settings.USUAL.duplicate()
+	K.settings.values.chatty=0.
+	g.clock_rate=0.
+	g.minutes=13*60.
+	g.set_weather(0)
+	# Every sticker has a word and every word has a sticker.
+	var files=Array(DirAccess.get_files_at(g.base+"/stickers")).filter(func(f):return f.ends_with(".svg")).map(func(f):return f.get_basename())
+	for id in files:expect(W.all.has(id),"No words for "+id)
+	for id in W.all:
+		expect(id in files,"No picture of "+id)
+		for key in W.all[id].get("likes",{}):expect(key in ["energy","sociability","rules","patience","adventure","tidiness","spending","temper","fun","pleasant"],"Trait "+key)
+	expect(W.kinds.odd.size()>140 and W.kinds.spicy.size()>20,"Plenty to talk about")
+	expect(K.book.problems.is_empty(),"Script problems "+str(K.book.problems))
+	for kind in K.Chat.STRANGERS.keys()+K.Chat.KNOWN.keys()+["hello","names","hi","quiet","warm","bye","bail","snub","again","laugh","stale","suggest","deal","owe","cash","split"]+range(6).map(func(n):return "answer%d"%n):
+		expect(K.book.kinds.has(kind),"No lines for "+kind)
+	for list in ["so","write joke","write joke mine","write met good","write met","write met bad","write plan","write split","write owed","write owe","write paid","write late"]:expect(K.book.loose.get(list,[]).size()>1,"No scribbles for "+list)
+	# Read every line out loud, whoever it suits.
+	var cast=idle_guests(3)
+	var c=K.begin(cast)
+	expect(c!=null and cast.all(func(p):return p.chat==c),"Talking")
+	c.extra={"plan":["golf"],"owed":["yoga"],"meet":["clink"],"joke":["lion","bra"],"last":["fish"]}
+	K.look_about()
+	for pair in [[0,1],[1,0]]:K.tie(c.recs[cast[pair[0]]],c.recs[cast[pair[1]]].id).merge({"common":"lion","gripe":"trombone"},true)
+	if K.tie(c.recs[cast[0]],c.recs[cast[1]].id).is_empty():
+		K.introduce(c.recs[cast[0]],c.recs[cast[1]])
+		c.recs[cast[0]].met[0].merge({"common":"lion","gripe":"trombone"})
+	for kind in K.book.kinds:
+		for beat in K.book.kinds[kind]:
+			for way in [0,5]:
+				c.line_up.clear()
+				c.perform(beat,cast[0],cast[1],{"face":way,"real":float(way),"dice":0})
+				for l in c.line_up:
+					if not l.has("bits"):continue
+					var words=c.spell(l.bits)
+					expect(not words.contains("{") and not words.contains("(") and not words.contains("|"),beat.id+": "+words)
+					expect(l.bits.filter(func(b):return b is String).reduce(func(n,b):return n+b.length(),0)<78,"Too long "+words)
+	K.drop(c)
+	expect(cast.all(func(p):return p.chat==null),"Let go")
+	# The same person always feels the same way.
+	var r=R.of(cast[0])
+	expect(W.opinion(r,"lion")==W.opinion(r,"lion"),"Settled opinions")
+	expect(W.opinion(r,W.icon(r.hates[0]))==-1. and W.opinion(r,W.icon(r.loves[0]))>=-1.,"Loves and hates")
+	var agreed=range(4000).map(func(_i):return K.Chat.roll(r,.3,false)).filter(func(w):return w.face>=3).size()/4000.
+	expect(agreed>.4 and agreed<.75,"Agreement %.2f"%agreed)
+	# Strangers start, stand still, finish, and remember each other.
+	K.settings.values.show=.1
+	K.settings.values.gap=0.
+	g.speed=4.
+	var two=[]
+	for i in 60:
+		two=idle_guests(2) if two.is_empty() else two
+		var a=R.of(two[0])
+		var b=R.of(two[1])
+		for q in [a,b]:
+			q.links=q.links.filter(func(l):return l.id not in [a.id,b.id])
+			q.met=[]
+			q.notes=[]
+		c=K.begin(two)
+		var spot=two[1].here
+		expect(await wait_until(func():return c not in K.chats,4000),"Finished")
+		expect(two.all(func(p):return p.chat==null) and two[1].here.distance_to(spot)<1.2,"Stood and talked")
+		if not c.cold:break
+	var a=R.of(two[0])
+	var b=R.of(two[1])
+	expect(not c.cold and c.transcript.size()>6 and K.knows(a,b) and K.knows(b,a),"Met")
+	expect(K.tie(a,b.id).says in ["friend","met here","keeping clear of"] and K.tie(a,b.id).at==g.minutes,"Knows where from")
+	# In-jokes belong to both of them and wear out.
+	K.new_joke({"people":two,"recs":{two[0]:a,two[1]:b}},two[0],two[1],["ringmaster","potato","helicopter"])
+	var joke=K.shared(a,b)
+	expect(joke and is_same(joke,b.jokes[0]) and joke.by==a.first,"Shared joke")
+	for i in 60:
+		if joke.over:break
+		K.told(joke,joke.told>5)
+	expect(joke.over and K.shared(a,b).is_empty() and joke.told>5,"Wore thin")
+	# Friends settle on something, or go their own ways, and write it down.
+	var pals=[]
+	for q in g.people:
+		if q!=g.player and K.can_plan(q):
+			for l in R.of(q).links:
+				var mate=R.actor(R.records[l.id])
+				if mate and K.can_plan(mate) and pals.is_empty():pals=[q,mate]
+	if pals.is_empty():
+		pals=idle_guests(2)
+		K.introduce(R.of(pals[0]),R.of(pals[1]))
+		K.introduce(R.of(pals[1]),R.of(pals[0]))
+		for q in pals:R.of(q).met[-1].merge({"bond":70.,"at":-1000.,"says":"friend"},true)
+	g.jump_to(pals[0].here+Vector2(1.2,0),pals[1])
+	K.look_about()
+	expect(K.local.size()>8 and K.options(pals).size()>3,"Things to do %d"%K.options(pals).size())
+	for q in pals:
+		q.mind.plan.clear()
+		R.of(q).notes=[]
+	c=K.begin(pals,"decide")
+	expect(c and await wait_until(func():return c not in K.chats,3000),"Decided")
+	expect(pals.all(func(q):return q.mind.plan.size()==1 or q.job or q.moving() or q.swim.phase),"Has something to do")
+	expect(R.of(pals[0]).get("notes",[]).any(func(n):return n.kind=="plan"),"Wrote it down")
+	# Promises are kept track of until somebody pays up.
+	var ra=R.of(pals[0])
+	var rb=R.of(pals[1])
+	ra.promises=[{"from":rb.id,"id":"yoga","at":g.minutes-100.}]
+	expect(K.owed(ra,[ra.id,rb.id],["yoga"]).from==rb.id and K.owed(ra,[rb.id],["tennis"]).is_empty(),"Owed one")
+	# On screen: faint, picked, waved away, brought back.
+	g.speed=1.
+	K.settings.values.show=2.
+	g.set_view(1)
+	var pair=idle_guests(2)
+	g.free_at=pair[0].position
+	g.set_view(5)
+	g.set_view(1)
+	g.watching=pair[0]
+	c=K.begin(pair,"gossip",8.)
+	g.bubbles.box_style.bg_color=Color.WHITE
+	expect(await wait_until(func():return g.bubbles.looks.has(c) and not c.rows.is_empty()),"Shown")
+	for i in 40:
+		await get_tree().process_frame
+		await get_tree().physics_frame
+	expect(g.bubbles.lit(c) and g.bubbles.looks[c].seen>.8,"Following somebody brings it forward")
+	g.watching=null
+	g.chosen=null
+	for i in 60:await get_tree().physics_frame
+	expect(not g.bubbles.lit(c) and absf(g.bubbles.looks[c].seen-K.settings.values.quiet)<.12,"Faint otherwise %.2f"%g.bubbles.looks[c].seen)
+	g.bubbles.looks[c].rects=[Rect2(500,300,200,80)]
+	var press=InputEventMouseButton.new()
+	press.position=Vector2(560,330)
+	press.button_index=MOUSE_BUTTON_LEFT
+	press.pressed=true
+	g.bubbles._unhandled_input(press)
+	expect(g.bubbles.picked==c and g.bubbles.lit(c),"Picked")
+	for down in [true,false]:
+		var wave=press.duplicate()
+		wave.button_index=MOUSE_BUTTON_RIGHT
+		wave.pressed=down
+		g.bubbles.looks[c].rects=[Rect2(500,300,200,80)]
+		g.bubbles._unhandled_input(wave)
+	expect(c.dismissed and not g.bubbles.lit(c),"Waved away")
+	for i in 3:await get_tree().physics_frame
+	g.chosen=pair[1]
+	for i in 3:await get_tree().physics_frame
+	expect(not c.dismissed,"Choosing somebody brings it back")
+	K.settings.values.style="each"
+	for i in 10:await get_tree().process_frame
+	K.settings.values.style="group"
+	g.ui.show_page("talk")
+	await get_tree().process_frame
+	expect(g.ui.list.get_child_count()>20,"Settings page")
+	g.ui.close()
+	var book=g.ui.desk.open_filofax(a,"Notes")
+	await get_tree().process_frame
+	expect(book.live.jokes.get_child_count()==a.jokes.size(),"Jokes in the filofax")
+	book.close()
+	K.drop(c)
+	g.chosen=null
+	# The tireder somebody is, the more an easy option is worth.
+	var p=pair[0]
+	var lead=[]
+	for e in [.9,.5,.3,.1]:
+		p.mind.energy=e
+		lead.append(g.feelings.effort(p,1.)-g.feelings.effort(p,-1.))
+	expect(lead[0]<0. and lead[1]>0. and lead[2]>lead[1]*2. and lead[3]>lead[2]*1.4,"Easy does it "+str(lead))
+	p.mind.energy=.15
+	expect(g.feelings.effort(p,1.,0.)-2.*2.>g.feelings.effort(p,0.,20.),"A slow lift beats a long walk")
+	var tiring=[]
+	for e in [.95,.12]:
+		p.mind.energy=e
+		var n=0
+		var all=0
+		for i in 160:
+			p.mind.plan=[]
+			var step=g.behaviour.plan_fun(p)
+			if not step:continue
+			all+=1
+			if step.kind=="swim" or step.kind=="object" and g.schedule.Lib.feels(g.feelings.activity_of(g.world.objects[step.id].f.model)).x<0 or step.get("id")=="activity_dance":n+=1
+		tiring.append(float(n)/maxi(1,all))
+	expect(tiring[1]<tiring[0]*.45,"Tired people pick the easy thing "+str(tiring))
+	print("Talk failures ",failed)

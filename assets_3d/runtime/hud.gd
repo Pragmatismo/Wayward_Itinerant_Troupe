@@ -68,6 +68,7 @@ var monitor=preload("res://runtime/guest_monitor.gd").new()
 
 var appeal=preload("res://runtime/appeal_panel.gd").new()
 var desk=preload("res://runtime/guests/desk.gd").new()
+var talk_page=preload("res://runtime/talk/page.gd").new()
 var pace:HBoxContainer
 
 func setup(game):
@@ -250,6 +251,7 @@ func refresh():
 		"outfits":outfits()
 		"tools":tools()
 		"traffic":traffic()
+		"talk":talk_page.open(self)
 		"people":people()
 		"roles":roles()
 		"places":places()
@@ -284,6 +286,8 @@ func use_near(item):
 		"park":g.buggy.leave(g)
 		"lift":show_page("lift")
 		"bed":g.rest.bed(g.player)
+		"talk":
+			if not g.talk.begin([g.player,item[2]]):g.note(item[2].identity.name+" is busy")
 		"prop":g.pickup(item[2])
 		"object":g.use_object(g.player,item[2])
 		"prepare":g.interact(g.player,item[2])
@@ -369,6 +373,7 @@ func tools():
 	if g.orders.rules:button("Customer service",show_page.bind("service"))
 	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
 	button("Outfits",show_page.bind("outfits"))
+	button("Conversations",show_page.bind("talk"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	button("Reset NPC behaviour",g.reset_npcs)
 	label("CAMERA",MINT)
@@ -842,6 +847,7 @@ func service_links(p):
 
 func activity(p):
 	if p.asleep:return "Fast asleep"
+	if p.chat and p.chat.people.size()>1:return "Talking to "+g.register.and_list(p.chat.others(p).map(func(q):return p.chat.recs[q].first))
 	if p.orders=="Delivery" and p.mind.get("why") and not p.mind.has("shift"):return p.mind.why
 	if p.order:return p.order.phase+" · "+p.order.rule.item
 	if p.job:return p.job.obj.f.name+" · "+str(p.job.key if p.job.key else "Approaching")

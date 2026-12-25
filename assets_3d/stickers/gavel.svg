@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M44 48 L82 82" fill="none" stroke="#23305c" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="20" y="20" width="42" height="26" rx="4" ry="4" transform="rotate(-42 41.0 33.0)" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="14" y="30" width="10" height="30" rx="3" ry="3" transform="rotate(-42 19.0 45.0)" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="2" width="10" height="30" rx="3" ry="3" transform="rotate(-42 53.0 17.0)" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="12" y="78" width="44" height="11" rx="4" ry="4" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M44 48 L82 82" fill="none" stroke="#ffffff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="20" y="20" width="42" height="26" rx="4" ry="4" transform="rotate(-42 41.0 33.0)" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="14" y="30" width="10" height="30" rx="3" ry="3" transform="rotate(-42 19.0 45.0)" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="48" y="2" width="10" height="30" rx="3" ry="3" transform="rotate(-42 53.0 17.0)" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="12" y="78" width="44" height="11" rx="4" ry="4" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M44 48 L82 82" fill="none" stroke="#9a5b34" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="20" y="20" width="42" height="26" rx="4" ry="4" transform="rotate(-42 41.0 33.0)" fill="#9a5b34"/>
+<rect x="14" y="30" width="10" height="30" rx="3" ry="3" transform="rotate(-42 19.0 45.0)" fill="#e59a52"/>
+<rect x="48" y="2" width="10" height="30" rx="3" ry="3" transform="rotate(-42 53.0 17.0)" fill="#e59a52"/>
+<rect x="12" y="78" width="44" height="11" rx="4" ry="4" fill="#23305c"/>
+</svg>

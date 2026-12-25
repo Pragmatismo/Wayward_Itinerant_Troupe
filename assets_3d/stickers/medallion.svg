@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M20 8 C22 36 38 48 50 52 C62 48 78 36 80 8" fill="none" stroke="#23305c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="68" r="21" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="68" r="15" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50.0 56.0 L53.2 63.6 L61.4 64.3 L55.1 69.7 L57.1 77.7 L50.0 73.4 L42.9 77.7 L44.9 69.7 L38.6 64.3 L46.8 63.6 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M80.0 48.0 L81.8 54.2 L88.0 56.0 L81.8 57.8 L80.0 64.0 L78.2 57.8 L72.0 56.0 L78.2 54.2 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M20 8 C22 36 38 48 50 52 C62 48 78 36 80 8" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="68" r="21" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="68" r="15" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M50.0 56.0 L53.2 63.6 L61.4 64.3 L55.1 69.7 L57.1 77.7 L50.0 73.4 L42.9 77.7 L44.9 69.7 L38.6 64.3 L46.8 63.6 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M80.0 48.0 L81.8 54.2 L88.0 56.0 L81.8 57.8 L80.0 64.0 L78.2 57.8 L72.0 56.0 L78.2 54.2 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M20 8 C22 36 38 48 50 52 C62 48 78 36 80 8" fill="none" stroke="#ffd23a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="68" r="21" fill="#ffd23a"/>
+<circle cx="50" cy="68" r="15" fill="#ff8a1f"/>
+<path d="M50.0 56.0 L53.2 63.6 L61.4 64.3 L55.1 69.7 L57.1 77.7 L50.0 73.4 L42.9 77.7 L44.9 69.7 L38.6 64.3 L46.8 63.6 Z" fill="#ffd23a"/>
+<path d="M80.0 48.0 L81.8 54.2 L88.0 56.0 L81.8 57.8 L80.0 64.0 L78.2 57.8 L72.0 56.0 L78.2 54.2 Z" fill="#ffffff"/>
+</svg>

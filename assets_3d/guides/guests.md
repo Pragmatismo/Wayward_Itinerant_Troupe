@@ -168,14 +168,16 @@ Activities say how they feel in words. There are no scores to balance.
 
 Every quarter of an hour the game averages what somebody did and nudges both bars over the next quarter. Ten short sits and one long one come to the same thing. Five busy minutes are enough to colour the whole quarter, so walking between two games costs nothing.
 
-- **Awake costs a little.** "No effect" still drains energy slowly. A full day out ends near 20%.
+- **Awake costs a little.** "No effect" still drains energy slowly. A full day out ends near 20%. After ten at night a chair stops topping people up. Only bed or nodding off does.
 - **Taste shifts the word.** One step up for something they love or secretly want to try, two down for something they hate. Everyone else leans up to half a step with their traits.
 - **It wears off.** After an hour or three of the same thing the good feeling fades, more slowly for patient people and slower still for lying about. It comes back with a break.
 - **Mood settles.** It drifts back to what is normal for that person, a little lower with a quick temper.
 - **Nothing on?** Then it comes down to the Pleasant and Fun paint where they are standing, and the rain.
 - **Moments** land all at once: a win, a long wait, nowhere to sit. They use the same mood words and one cause counts once in two hours. Code can add one with `g.feelings.moment(person, "negative", "missed the boat")`.
 
-Tired people look for somewhere restful. Everyone leans towards what they love. Each spell is remembered with its word and reason, ready for the diary. Unlock a filofax to drag either bar.
+**Tired people take the easy option.** Down to about 60% energy nobody minds. Below that, restful things gain ground and tiring ones and long walks lose it, faster and faster. At 15% a slow lift beats a long walk. New services can use the same sum: `g.feelings.effort(person, step, metres)`, where step runs from -2 (very tiring) to 2 (very restful) and metres is how far they still have to walk. A golf buggy to the beach would be `effort(p, 1, 0)` against `effort(p, 0, 60)`.
+
+Everyone leans towards what they love. Each spell is remembered with its word and reason, ready for the diary. Unlock a filofax to drag either bar.
 
 ## Sleep
 
@@ -187,7 +189,11 @@ Bedrooms are not built yet, so going to bed means taking the lift and staying ou
 | under 15% | They go now |
 | 5% | They drop off where they are, in the chair or on the floor, until about 35% |
 
-**Bedtime** falls between 10pm and 1am. The lower their energy, the sooner. A few lively rule-breakers last until half two. Couples mostly go up together. Guests come down between about half six and half nine, and an hour's nap is worth about a quarter of a tank.
+**Bedtime** starts at 10pm. The lower their energy, the sooner. The clock never sends anybody to bed, so somebody with plenty left stays up.
+
+At **half past two** everyone still up rolls once for **naughtiness**. Breaking rules, wanting fun and adventure, a good mood, a few drinks and good company all help. A rule follower has about a 1% chance and a proper rebel up to 75%. Most give in and go to bed. The rest stay up until they are nearly out of energy, and write about it.
+
+ Couples mostly go up together. Guests come down between about half six and half nine, and an hour's nap is worth about a quarter of a tank.
 
 **Staff** sleep the same way and are up 40 minutes before their next shift. Anyone who nods off at work stays there.
 
@@ -217,7 +223,7 @@ Off-duty staff do as they please, and can still use staff areas. Test with `--ch
 
 ## Getting together
 
-**Agreed, not built.**
+Talking, friends finding each other, deciding, promises and splitting up are built. See [Talking](#talking). Arranging a time, walking there together and watching others play come next.
 
 - A **get-together** is a few people, a need, a place and a rough time. Each person keeps their own copy, so it can be inked for one and pencilled for another. Six people at most.
 - Groups move loosely. Some keep close, some wander off for a drink and catch up.
@@ -228,6 +234,54 @@ Off-duty staff do as they please, and can still use staff areas. Test with `--ch
 - **Strangers** who share a table or a hot tub may chat. After a greeting it is best of 3, 5 or 9 depending on the place. Each scores it for themselves, so one can leave keen and the other relieved.
 - They wait 10 to 40 minutes for each other, longer if very patient and very fond.
 - Staff can make friends with guests, and it slows their work.
+
+- **Classes and quiz nights** need a group of groups with a leader: yoga, a tour, a tea dance. A conversation can already have a `lead`, who opens every exchange, and up to six people in it.
+
+## Talking
+
+People talk to whoever they came with, to friends they have made and to strangers sharing a table, a pool or a queue. Words are short and the important ones are stickers. Underneath it is a dice game, but it should never look like one.
+
+### What the player sees
+
+A shared **groupchat** floats between the people talking, with a stalk to each head. Conversations are faint until you pick one. Click it, or click, follow or play as anybody in it. Right-click waves it away so you can click what is behind. Choosing one of the people brings it back. From far away it shrinks to the latest sticker.
+
+**F2 → Conversations** has everything to fiddle with: groupchat or separate bubbles, how solid, how big, how many messages, how long each lasts, how chatty and how saucy people are, and the dice. **Start one near here** and **Decide something** set one off, and *Just now* reads recent ones back. These settings are remembered between games. Stand next to somebody and press **E** to talk to them yourself.
+
+### How it goes
+
+- **Who.** Sociable people start more often, and more so if it has been a while or they are enjoying where they are. Somebody at a loose end goes to find a friend, or a spare seat beside somebody. A friend who sees them coming waits.
+- **How long.** Passing a friend gets a line and an answer. Most chats are a few exchanges. Friends sitting somewhere comfortable can go on for hours, with silences.
+- **Strangers** have to get past hello. Then it is best of 3 standing up, 5 at a table and 9 by the pool or in a hot tub. Each keeps their own score, so one can write *"Heidi is a laugh"* while Heidi keeps clear.
+- **Each exchange** rolls a d20. The answer depends on what the listener thinks of the sticker, what they think of the person and their mood, and comes out as a face from 0 to 5. Kind people hide a low score, which is how one-sided friendships start.
+- **Opinions** never change. Real activities use their loves, hates and traits. Everything else is a gut feeling, tipped by traits.
+- **A 20** has them both in stitches, and the stickers become an **in-joke**. It goes in both filofaxes and comes back in later chats, cheering them up and bringing them closer. After five or six outings it starts to wear thin.
+- **Talkers and mutterers.** Sociable people say more, ramble and tell the long version. Quiet ones say *Mm*.
+- **Deciding.** People who came together sometimes settle what to do next. One suggests something open nearby and the others answer with a face. A 0 is a veto. Somebody lukewarm can be bought with a promise, which is remembered and called in later. If nothing suits, they do different things and agree where to meet.
+- **Leaving.** The toilet, hunger, a shift or bed ends it politely.
+
+The filofax has a **Notes** page for plans, promises, impressions and jokes. *People* adds everybody they have met, what they agree about and what they fell out over.
+
+### Writing conversations
+
+Open `people/voices/talk.txt`. The top of the file explains everything. A `#` starts a kind of conversation and each block under it is one exchange. Add as many as you like, then press **Read the script file again**.
+
+```
+# versus
+when: friends bar
+judge: 1 over 2
+A: Desert island. [1] or [2]?
++B: [1]. You can eat a [1].
+-B: [2]. For company.
+-note: {B} would take a [2] to a desert island
+```
+
+`[1]` and `[2]` are random stickers that stay the same through the exchange. `+` lines are for when they agree and `-` for when they don't. Keep lines short enough to read in two seconds. People here take themselves seriously. The stickers do the rest.
+
+### Adding a sticker
+
+Draw it in [sticker_talk.py](../source/generators/sticker_talk.py), run `python3 source/generators/stickers.py`, and give it a line in [words.json](../stickers/words.json): what it is called, what kind of thing it is, and which traits tend to like it. `"spicy": true` puts it under the sauciness slider and keeps it away from parents. It turns up in conversation straight away.
+
+Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
 
 ## Pastimes and time
 
@@ -343,6 +397,7 @@ Two numbers describe any pair. **Click** is how well they naturally get on: simi
 | `reasons.json` | Why they came, and which parties might |
 | `travel.json` | Travel companies: colours, sticker, wealth, parties and which floors they get |
 | `voices/dating.txt` | Every line of the bios |
+| `voices/talk.txt` | Every [conversation](#writing-conversations), and what they scribble about it |
 
 The travel company tells the player about money and mood without saying so. Affluenza Airlines passengers get the top floors. Quick, Cheap & Mostly Safe Air does not.
 
@@ -369,7 +424,7 @@ Other voices can be new files in the same folder with the same list names.
 
 **Info card.** Click a person. The card is live. Drag it anywhere and it stays, or press the pin. Clicking somebody else replaces only a loose card, so you can keep several. A coloured pin floats over that person's head.
 
-**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too.
+**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too. *Notes* has their plans, promises and jokes.
 
 **Hotel register.** F2, then Hotel register. Arrivals with their travel company, room, nights and status, and a page for staff.
 
@@ -469,8 +524,8 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 3. ~~The guest register, biographies, info cards and filofax.~~ Done.
 4. ~~Energy and mood, the hotel schedule and shifts.~~ Done.
 5. ~~Naps, bed, falling asleep and how full the hotel is.~~ Done.
-6. Conversations in stickers.
-7. Get-togethers.
+6. ~~Conversations in stickers, friends finding each other and deciding what to do.~~ Done.
+7. Get-togethers: arranging a time, going together, taking turns and watching.
 8. The planner and to-do list in the filofax.
 9. Guests choosing from the tree, with work or play marked on each action.
 10. Ratings and being naughty.

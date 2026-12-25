@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M30 34 C28 10 72 10 70 34" fill="none" stroke="#23305c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 48 L92 36 L88 58 L74 64 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M22 44 C24 32 76 32 78 44 L84 80 Q84 86 78 86 H22 Q16 86 16 80 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="38" cy="58" rx="6" ry="16" transform="rotate(8 38 58)" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="31" r="5" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<rect x="16" y="78" width="68" height="8" rx="3" ry="3" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M30 34 C28 10 72 10 70 34" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 48 L92 36 L88 58 L74 64 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M22 44 C24 32 76 32 78 44 L84 80 Q84 86 78 86 H22 Q16 86 16 80 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="38" cy="58" rx="6" ry="16" transform="rotate(8 38 58)" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="31" r="5" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<rect x="16" y="78" width="68" height="8" rx="3" ry="3" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M30 34 C28 10 72 10 70 34" fill="none" stroke="#23305c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74 48 L92 36 L88 58 L74 64 Z" fill="#b9c4d6"/>
+<path d="M22 44 C24 32 76 32 78 44 L84 80 Q84 86 78 86 H22 Q16 86 16 80 Z" fill="#b9c4d6"/>
+<ellipse cx="38" cy="58" rx="6" ry="16" transform="rotate(8 38 58)" fill="#ffffff"/>
+<circle cx="50" cy="31" r="5" fill="#23305c"/>
+<rect x="16" y="78" width="68" height="8" rx="3" ry="3" fill="#23305c"/>
+</svg>

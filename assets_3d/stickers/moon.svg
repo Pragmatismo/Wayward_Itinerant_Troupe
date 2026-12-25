@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M58 8 C28 14 24 60 52 78 C62 86 76 84 84 78 C76 92 48 96 30 80 C4 56 16 10 58 8 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="34" cy="48" r="2.8" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M34 62 Q40 66 45 62" fill="none" stroke="#23305c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70.0 20.0 L72.3 27.7 L80.0 30.0 L72.3 32.3 L70.0 40.0 L67.7 32.3 L60.0 30.0 L67.7 27.7 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M82.0 47.0 L83.6 52.4 L89.0 54.0 L83.6 55.6 L82.0 61.0 L80.4 55.6 L75.0 54.0 L80.4 52.4 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M58 8 C28 14 24 60 52 78 C62 86 76 84 84 78 C76 92 48 96 30 80 C4 56 16 10 58 8 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="34" cy="48" r="2.8" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M34 62 Q40 66 45 62" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70.0 20.0 L72.3 27.7 L80.0 30.0 L72.3 32.3 L70.0 40.0 L67.7 32.3 L60.0 30.0 L67.7 27.7 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M82.0 47.0 L83.6 52.4 L89.0 54.0 L83.6 55.6 L82.0 61.0 L80.4 55.6 L75.0 54.0 L80.4 52.4 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M58 8 C28 14 24 60 52 78 C62 86 76 84 84 78 C76 92 48 96 30 80 C4 56 16 10 58 8 Z" fill="#ffd23a"/>
+<circle cx="34" cy="48" r="2.8" fill="#23305c"/>
+<path d="M34 62 Q40 66 45 62" fill="none" stroke="#9a5b34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70.0 20.0 L72.3 27.7 L80.0 30.0 L72.3 32.3 L70.0 40.0 L67.7 32.3 L60.0 30.0 L67.7 27.7 Z" fill="#ffd23a"/>
+<path d="M82.0 47.0 L83.6 52.4 L89.0 54.0 L83.6 55.6 L82.0 61.0 L80.4 55.6 L75.0 54.0 L80.4 52.4 Z" fill="#ffffff"/>
+</svg>

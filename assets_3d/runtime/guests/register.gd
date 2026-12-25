@@ -177,6 +177,7 @@ func adopt(p,job:=""):
 # --- Up and down ------------------------------------------------------------
 
 func take_out(p):
+	if p.chat:p.chat.leave(p)
 	if p.job:p.job.finish()
 	if g.chosen==p:g.chosen=null
 	if g.watching==p:g.watching=null

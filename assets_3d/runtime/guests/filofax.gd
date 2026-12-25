@@ -5,7 +5,9 @@ const Lib=preload("res://brochure/activity_library.gd")
 const LEATHER=["7a4326","5b2333","24405c","2f5a43","3a3440","a0522d"]
 const SHADES={"energy":"d9541e","sociability":"c22f7d","rules":"2c5fb3","patience":"16807a","adventure":"7d49c9","tidiness":"1f77a8","spending":"a87400","temper":"d1273a","fun":"d23c94","pleasant":"2b8a4b",
 	"love":"c22f4e","hate":"6b5a4e","secret":"7d49c9"}
-const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["People","ffb3d4"],["Work","b9e08a"]]
+const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["People","ffb3d4"],["Notes","d0bdff"],["Work","b9e08a"]]
+const Words=preload("res://runtime/talk/words.gd")
+const PENS=["23305c","1f4fae","7a2d86","0f6f5c"]
 const MOODS={"strong positive":"1f8f4e","positive":"2fa866","no effect":"6d7390","negative":"d9762b","strong negative":"d1273a"}
 const SHEET=Vector2(372,470)
 var r:Dictionary
@@ -79,7 +81,7 @@ func turn(to:String):
 	empty(right)
 	padlock.icon=Art.sticker("lock" if desk.locked else "unlock",48)
 	padlock.tooltip_text="Locked. Press to make changes." if desk.locked else "Unlocked. Drag mood and energy, or change working hours."
-	tabs.get_child(3).visible=r.kind=="staff"
+	tabs.get_child(4).visible=r.kind=="staff"
 	for i in tabs.get_child_count():
 		tabs.get_child(i).position.x=0
 		tabs.get_child(i).modulate=Color.WHITE if PAGES[i][0]==page else Color(.82,.8,.78)
@@ -87,6 +89,7 @@ func turn(to:String):
 		"Me":me()
 		"Now":now()
 		"People":friends()
+		"Notes":notes()
 		"Work":work()
 	seen=g.register.revision
 	update()
@@ -255,9 +258,16 @@ func friends():
 	right.add_child(pages[1])
 	pages[0].add_child(text("People I know",24,INK,"script"))
 	pages[1].add_child(text("",24,INK,"script"))
-	if not r.links:pages[0].add_child(text("Nobody here yet. The rest of this page is for people "+{"she":"she","he":"he"}.get(r.says,"they")+" will meet.",15,SOFT,"body",true))
-	for i in r.links.size():
-		var l:Dictionary=r.links[i]
+	var met:Array=r.get("met",[]).duplicate()
+	met.sort_custom(func(a,b):return a.bond>b.bond)
+	if not r.links and not met:pages[0].add_child(text("Nobody yet. The rest of this page is for people "+{"she":"she","he":"he"}.get(r.says,"they")+" will meet.",15,SOFT,"body",true))
+	var known:Array=r.links+met
+	# Friends and family get a photograph. Everybody else gets a line in the address book.
+	var pictured:=known.slice(0,maxi(2,r.links.size()))
+	var rest:=known.slice(pictured.size())
+	if rest:pages[1].add_child(address_book(rest))
+	for i in pictured.size():
+		var l:Dictionary=pictured[i]
 		var them:Dictionary=g.register.records.get(l.id,{})
 		var h:=across(12)
 		pages[0 if i<2 else 1].add_child(h)
@@ -268,17 +278,98 @@ func friends():
 		v.size_flags_horizontal=SIZE_EXPAND_FILL
 		h.add_child(v)
 		v.add_child(text(l.name,16,INK,"title",true))
-		v.add_child(text(l.says.capitalize(),13,SOFT))
+		v.add_child(text(l.says.left(1).to_upper()+l.says.substr(1),13,SOFT))
 		var natural:=Gauge.new("We click",Color("ff6fb5"),28)
 		natural.show_value(l.click/100.,click_words(l.click))
 		var past:=Gauge.new("What we've been through",Color("7d49c9"),28)
-		past.show_value(l.bond/100.,bond_words(l.bond))
+		past.show_value(l.bond/100.,bond_words(roundi(l.bond)))
 		v.add_child(natural)
 		v.add_child(past)
 		if them:
 			var open:=key("Open their filofax",func():desk.open_filofax(them),Color("e7dfcd"),INK,12)
 			open.size_flags_horizontal=SIZE_SHRINK_BEGIN
 			v.add_child(open)
+
+func address_book(list:Array)->Control:
+	var v:=down(5)
+	for l in list.slice(0,8):
+		var h:=across(6)
+		h.mouse_filter=MOUSE_FILTER_PASS
+		h.tooltip_text="%s · %s%s"%[l.name,l.says,", "+l.where if l.get("where","") else ""]
+		var who:=key(l.first,func():desk.open_filofax(g.register.records.get(l.id,{})),Color("e7dfcd"),INK,13)
+		who.custom_minimum_size.x=92
+		h.add_child(who)
+		h.add_child(text(l.says.left(1).to_upper()+l.says.substr(1),13,Color("c22f4e") if l.bond<22 else Color("1b8a50") if l.bond>=48 else SOFT))
+		for id in ["common","gripe"]:
+			if l.get(id,""):
+				var s:=sticker(l[id],22)
+				h.add_child(s)
+				if id=="gripe":s.modulate=Color(1,.72,.72)
+		v.add_child(h)
+	return v
+
+# --- Notes ------------------------------------------------------------------
+
+# Scribbled down at the time. Plans and promises on one side, things that were
+# funny on the other. Everybody has their own pen.
+func notes():
+	live.count=-1
+	var col:=down(8)
+	left.add_child(col)
+	col.add_child(text("Notes",24,INK,"script"))
+	var roll:=scroller()
+	col.add_child(roll)
+	live.notes=down(7)
+	live.notes.size_flags_horizontal=SIZE_EXPAND_FILL
+	roll.add_child(live.notes)
+	var other:=down(8)
+	right.add_child(other)
+	other.add_child(text("You had to be there",24,INK,"script"))
+	var roll_two:=scroller()
+	other.add_child(roll_two)
+	live.jokes=down(10)
+	live.jokes.size_flags_horizontal=SIZE_EXPAND_FILL
+	roll_two.add_child(live.jokes)
+
+func write_notes():
+	var count:int=r.get("notes",[]).size()+r.get("jokes",[]).size()*1000+(int(r.notes[0].at) if r.get("notes") else 0)
+	for j in r.get("jokes",[]):count+=j.told*7+(3 if j.over else 0)
+	if live.count==count:return
+	live.count=count
+	empty(live.notes)
+	empty(live.jokes)
+	var pen:=Color(PENS[hash(r.id)%PENS.size()])
+	var day:=-1
+	for n in r.get("notes",[]).slice(0,40):
+		if floori(n.at/1440.)!=day:
+			day=floori(n.at/1440.)
+			live.notes.add_child(text(g.register.date(n.at),12,SOFT))
+		live.notes.add_child(scrawl(n.bits,16,Color("b3261e") if n.kind=="promise" else pen))
+	if not r.get("notes"):live.notes.add_child(text("Nothing written down yet.",15,SOFT,"body",true))
+	for j in r.get("jokes",[]):
+		var mine:bool=j.by_id==r.id
+		var list:Array=g.talk.book.loose.get("write joke mine" if mine else "write joke",["[joke]"])
+		var with:=""
+		for other in g.register.records.values():
+			if other!=r and other.get("jokes",[]).any(func(k):return is_same(k,j)):with=other.first
+		var bits:Array=g.talk.scribble(list[j.line%list.size()],{"B":j.by if not mine else (with if with else "They"),"place":j.place if j.place else "breakfast"},{"joke":j.stickers})
+		var v:=down(0)
+		v.add_child(scrawl(bits,18,pen if not j.over else SOFT))
+		v.add_child(text(("%s, %s"%[g.register.date(j.at),Lib.clock(j.at)])+(" · wore a bit thin" if j.over else " · told %s"%("once more" if j.told==1 else "%d times since"%j.told) if j.told else ""),11,SOFT))
+		live.jokes.add_child(v)
+	if not r.get("jokes"):live.jokes.add_child(text("No jokes shared yet. Give it an evening.",15,SOFT,"body",true))
+
+# Handwriting with stickers stuck in it.
+func scrawl(bits:Array,points:int,ink:Color)->RichTextLabel:
+	var t:=prose(points)
+	t.add_theme_font_override("normal_font",Art.font("script"))
+	t.add_theme_color_override("default_color",ink)
+	t.bbcode_enabled=false
+	for bit in bits:
+		if bit is Dictionary:
+			t.add_image(Art.sticker(bit.s,96),int(points*1.7),int(points*1.7),Color.WHITE,INLINE_ALIGNMENT_CENTER,Rect2(),null,false,Words.name_of(bit.s))
+		else:t.add_text(bit)
+	return t
 
 static func click_words(n:int)->String:return "Like that" if n>84 else "Very well" if n>68 else "Well enough" if n>50 else "Hard work" if n>34 else "Not at all"
 static func bond_words(n:int)->String:return "Everything" if n>84 else "Plenty" if n>66 else "A fair bit" if n>46 else "Not much"
@@ -395,6 +486,7 @@ func memory(entry:Dictionary)->String:
 
 func update():
 	if live.has("photo"):live.photo.show_picture(r.get("photo"))
+	if live.has("notes"):write_notes()
 	if not live.has("story"):return
 	var p=g.register.actor(r)
 	put(live.story,g.register.situation(r))

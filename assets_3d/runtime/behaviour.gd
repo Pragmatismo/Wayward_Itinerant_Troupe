@@ -272,6 +272,8 @@ func spawn(source="",job="",team="",requested=null,record=null):
 		if i<60 and district.anchors and not district.likes(site):continue
 		if not g.available_ground(site):continue
 		if g.avoidance and not g.spacing.vacant(g,site,[]):continue
+		# Some corners of a map look like floor but have no way out.
+		if i<70 and g.player and g.world.routes.route(site,Vector2(g.spawn_point.x,g.spawn_point.z),1.25).is_empty():continue
 		at=site
 		break
 	if at==null:
@@ -440,19 +442,23 @@ func plan_fun(p):
 	if holiday and elapsed>=m.get("pool_retry",0.):
 		var after_swim=previous.get("kind")=="swim" if previous else m.get("just_swam",false)
 		var lane=pool_choice(p,continuing and not after_swim,last_pool)
-		if lane:
+		# A swim is a lot to ask of somebody on their last legs.
+		if lane and randf()>g.feelings.weary(m)*1.6:
 			return {"kind":"swim","label":"Swim","at":lane.deck,"lane":lane,"beach":true}
 	var remain=continuing and randf()<.76/(1.+g.weather)
 	var outdoors=exposed(origin)
 	if holiday and not remain and facilities.clearance(origin)<2 and roll<clampf(.14+influence(p,origin)*.012,.01,.3) and (not outdoors or randf()<1./(1.+g.weather*2.)):
 		var id=g.Graph.ACTIVITIES.keys().pick_random()
-		if id!="activity_sunbathe" or (outdoors and sunshine()):
+		if id!="activity_sunbathe" and randf()<g.feelings.weary(m)*1.5:id=""
+		if id and (id!="activity_sunbathe" or (outdoors and sunshine())):
 			return {"kind":"activity","label":g.Graph.ACTIVITIES[id],"at":origin,"id":id,"beach":preferred.has(id)}
 	var best={}
 	var score=-INF
 	var prefer=m.zone.anchors and randf()<.83
+	# Nobody minds sitting near somebody they came with.
+	var mates=g.talk.whereabouts(p) if holiday else {}
 	var wander=(not remain and roll>(.95 if holiday else .82)) or (prefer and not m.zone.local_items)
-	for i in 18:
+	for i in (18 if not mates else 24):
 		var o={}
 		var at
 		if wander or not g.active_objects:
@@ -461,6 +467,7 @@ func plan_fun(p):
 		else:
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
+			if i>=18:o=mates.close.pick_random()
 			if not g.schedule.welcome(p,o) or m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
@@ -468,7 +475,7 @@ func plan_fun(p):
 				if g.orders.mode(o)=="staffed" and not g.people.any(func(a):return g.orders.working(a,rule) and g.shifts.strength(g,a,o)>0):continue
 			at=o.at
 		if not o and not g.available_ground(at):continue
-		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)
+		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)+g.feelings.effort(p,0.,origin.distance_to(at))
 		if o:
 			value+=appeal(o)
 			if remain and compatible.has(o.f.model):value+=7.
@@ -483,6 +490,7 @@ func plan_fun(p):
 		value+=influence(p,site,reason,o)
 		if m.zone.likes(at):value+=12.
 		if o:value+=g.feelings.pull(p,o.f.model)
+		if mates:value+=g.talk.togetherness(mates,at)
 		if o and m.plan.any(func(step):return step.get("id")==o.f.id):continue
 		if value>score:
 			score=value
@@ -524,7 +532,7 @@ func candidates(p,need):
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
 		var site=g.orders.customer_site(o)
-		var cost=p.here.distance_to(site)
+		var cost=p.here.distance_to(site)*(1.+g.feelings.weary(m)*.9)
 		if need=="toilet":cost+=crowd(p,site)*1.5
 		var preference=influence(p,site,"seat" if need=="eat" else "need",o)
 		cost=maxf(0.,cost-preference)
@@ -652,6 +660,7 @@ func decide(p):
 	if m.has("shift"):
 		g.shifts.work(g,p)
 		return
+	if not reason and g.talk.seek(p):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure
