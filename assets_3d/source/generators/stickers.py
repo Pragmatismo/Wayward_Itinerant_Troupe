@@ -89,7 +89,11 @@ D['rain']=[P('M26 56 C10 56 8 36 24 33 C24 14 50 10 56 26 C70 18 84 30 80 40 C92
 D['storm']=[P('M26 54 C10 54 8 34 24 31 C24 12 50 8 56 24 C70 16 84 28 80 38 C92 42 88 54 78 54 Z',GREY),P('M56 46 L34 72 H48 L40 94 L68 64 H54 L64 46 Z',YELLOW),S('M24 62 L20 74 M80 62 L76 74',BLUE,6)]
 D['lock']=[S('M34 48 V32 Q34 14 50 14 Q66 14 66 32 V48',NAVY,9),B(20,44,60,44,YELLOW,8),B(20,44,60,10,ORANGE,6),C(50,64,6.5,NAVY),S('M50 66 V77',NAVY,6)]
 D['unlock']=[S('M30 48 V30 Q30 12 46 12 Q62 12 62 28',GREY,9),B(20,44,60,44,TEAL,8),B(20,44,60,10,SKY,6),C(50,64,6.5,NAVY),S('M50 66 V77',NAVY,6)]
+def everything():
+    from sticker_talk import T
+    return {**D,**T}
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
-    for k,v in D.items():(OUT/(k+'.svg')).write_text(draw(v))
-    print(len(D),'stickers')
+    every=everything()
+    for k,v in every.items():(OUT/(k+'.svg')).write_text(draw(v))
+    print(len(every),'stickers')

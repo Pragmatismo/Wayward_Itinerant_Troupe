@@ -134,7 +134,7 @@ func find_worker(free=false):
 		if not g.world.routes.route(p.here,pickup,1.):continue
 		for door in g.world.doors:
 			if not door.get("sliding",false):continue
-			var pos=door.frame.position
+			var pos=door.frame.global_position
 			var at=Vector2(pos.x,pos.z)
 			var normal=Vector2(door.frame.basis.z.x,door.frame.basis.z.z)
 			for q in [at,at+normal*.65,at-normal*.65]:

@@ -1,0 +1,1712 @@
+; How people talk to each other. Stickers stand in for the things they mention.
+;
+; A # line starts a kind of conversation. Under it, each block with a blank line round it is
+; one little exchange. Add your own anywhere. Nothing else needs changing.
+;
+;   when:   who, where or when it suits. Leave it out and it suits anybody.
+;           who      strangers known friends couple family staff
+;           sitting  seated standing
+;           where    view garden bar pool hottub fair games queue
+;           weather  sunny rain hot
+;           time     morning evening late
+;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
+;                    toilet work drunk old young
+;           Words from the same row are either-or. Words from different rows must all be true.
+;           On the last row they must all be true as well. Put ! in front to rule something out.
+;   judge:  what decides whether they agree. Leave it out and it is down to how they get on.
+;           like 1      A likes sticker 1. Does B?
+;           hate 1      A can't stand it. Can B?
+;           1 over 2    A prefers 1 to 2.
+;           none        just talk, nobody loses
+;   A: B:   who says it. C: and D: only speak if they are there.
+;   note:   something A might write in their filofax afterwards. "note B:" for the other one.
+;
+; Marks before the name, or before "note":  + they agree   - they don't   ? sometimes
+;           ~ only somebody chatty bothers   . somebody of few words says this instead of the next line
+;
+; Stickers: [1] to [9] are picked at random and stay the same for the whole exchange.
+; What each one is called and who likes it is in stickers/words.json.
+;   [1:animal] picks from one kind: animal food wear gadget trouble character travel place thing
+;   show sky face spicy, or activity (anything), here (something this hotel has), event (on today).
+;   [old] something from a moment ago. [love] [hate] [secret] the speaker's own. [now] the weather.
+;   [joke] a joke those two share. [common] what they agree on. [gripe] what they fell out over.
+;   [face] how it went down. Or name one: [laugh] [heart] [teapot].
+; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
+;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
+;
+; People here take themselves quite seriously. The stickers do the rest.
+
+# hello
+when: seated
+A: Is anybody sitting here?
++B: You are now.
+-B: My coat.
+
+when: seated bar
+A: (Busy|Quiet) in here.
+.B: Mm.
++B: It was. (Then the coach left|Then somebody sang).
+-B: Is it.
+
+judge: like 1
+A: (Sorry, is|Is) that a [1]?
++B: It is! Good eye.
++A: I've got two at home.
+-B: No.
+
+A: Haven't we met?
++B: The [1:here]?
++A: The [1]!
+-B: I'd remember.
+
+when: queue
+A: Is this the queue?
++B: It's (certainly a queue|the end of one).
+-B: Yes. That's the back of it.
+
+when: queue
+A: (How long have you been here?|Have you been waiting long?)
+.B: Long.
++B: What year is it?
+-B: Longer than you.
+
+when: sunny hot
+A: Hot, isn't it.
++B: (I've stopped being able to feel my legs|My thighs have joined this chair).
+-B: It's an island.
+
+when: rain
+A: [rain] Typical.
++B: It was lovely until I (unpacked|bought the hat).
+-B: The garden needs it.
+
+when: pool hottub
+A: Is it warm in?
++B: It is now.
+-B: It's (wet|water).
+
+when: hottub
+A: Room for one more?
++B: Mind the (step|jets). They're forward.
+-B: ...I suppose.
+
+when: morning
+A: Morning.
+.B: Morning.
++B: Is it? I've not (found|worn) my watch since [old].
+-B: So I'm told.
+
+when: late
+A: Can't sleep either?
++B: I could. I'm choosing not to.
+-B: I was managing to be alone.
+
+when: fair games
+judge: like 1
+A: Have you had a go on the [1:here]?
++B: Three. Don't tell (my wife|my doctor|anyone).
+-B: I'm (just watching|minding the bags).
+
+when: view garden
+A: That's a (view|sight), isn't it.
++B: I've been staring at it for an hour. I think it moved.
+-B: It was better on the (brochure|postcard).
+
+A: Excuse me. Would you hold my [1]?
++B: I'd be honoured.
++A: I've been let down before.
+-B: For how long?
+
+A: You're not {who}, are you?
++B: I could be.
+-B: No.
+-A: No. Taller.
+
+when: view garden bar
+A: Is it always this [1]?
++B: You should have been here (Tuesday|on Tuesday). [1] [2] [3].
+-B: I only got here (yesterday|this morning).
+
+judge: like 1
+A: I like your [1:wear].
++B: Oh! It's from the (market|catalogue).
+-B: I'm not wearing a [1].
+
+when: standing
+A: After you.
++B: No, no. After you. I'm just (looking|stood here).
+-B: I'm not going anywhere.
+
+when: standing
+A: Do I know you from the [1:travel]?
++B: Row (nine|eleven)! You had the [2:food]!
+-B: I came by boat.
+
+when: standing
+judge: like 1
+A: You dropped your [1].
++B: Oh, you angel. I'd be lost without it.
+-B: That's not mine.
+-A: ...It is now.
+
+when: pool
+A: Which end's the deep end?
++B: The one with the (people who've stopped talking|quiet children).
+-B: Get in and see.
+
+when: pool sunny
+A: You've got good legs for a [1].
++B: They're my mother's.
+-B: ...What?
+
+when: garden view
+A: Do you know what that plant is?
++B: It's a [1:animal]wort. You can tell by the smell.
+-B: Green.
+
+when: bar
+A: What's good?
++B: The [1:food]. And anything he makes with his back to you.
+-B: Leaving early.
+
+when: bar evening late
+A: Come far?
++B: From the other end of the bar. It's been a journey.
+-B: Far enough.
+
+A: You look like somebody who'd know about [1].
++B: I've been waiting (years|all week) for someone to ask.
+-B: Why? What have you heard?
+
+judge: hate 1
+A: Sorry, is there a [1] behind me?
++B: Don't turn round. It's looking for (you|a friend).
+-B: There's nothing behind you.
+
+A: I'm trying to find the [1:here].
++B: So am I! Two days now.
+-B: It's behind the [2].
+
+A: What day is it?
++B: They took that off me at reception.
+-B: Friday. ...I think. No. Now I don't know.
+
+when: morning
+A: Did you hear that noise last night?
++B: The [1]? I thought that was you!
+-B: That WAS me.
+
+when: staff
+A: Do you work here?
++B: That's what it says on the shirt.
+-B: Until (six|I die).
+
+# names
+A: I'm {A}.
+B: {B}. (Hello|Hiya|Pleased to meet you).
+
+A: {A}, by the way.
+B: I'm {B}.
+~B: Like the [1].
+
+A: What do they call you?
+.B: {B}.
+B: {B}. To my face.
+A: {A}.
+
+A: I'm {A}, from {town}.
+B: {B}. (Is that the one with the [1:place]?|I've been through it.)
+A: (It's nearer the [2:place]|People do go through it).
+
+# hi
+A: There you are.
+B: (Here I am|I've been here the whole time).
+
+when: couple
+A: You alright, love?
+.B: Mm.
+B: (I am now|Ask me after a [cocktail]).
+
+when: couple
+A: Budge up.
+B: I am budged.
+
+when: friends
+A: Oi oi.
+B: Look what the [cat] dragged in.
+
+A: {B}!
+B: {A}!
+~A: Look at us.
+
+A: You've caught the [sun].
+B: It caught me.
+
+A: How was [1:here]?
++B: [face] (You'd love it|I'm a changed person).
+-B: [face] Don't.
+
+when: family
+A: Have you eaten?
++B: Twice.
+-B: I'm (a grown adult|fine), thank you.
+
+when: friends family
+A: What time did you get up?
++B: (Which time?|I've been up since the [1].)
+-B: Don't start.
+
+when: tired late
+A: You look (tired|done in).
++B: I am (tired|done in).
+-B: This is my face.
+
+A: Guess what I (just saw|found|nearly bought).
+B: What?
+A: [1].
++B: (Where?|In that shop?)
+-B: Again?
+
+when: missed
+A: I thought you'd (gone home|been taken).
+B: I was at the [1:here].
+~A: All this time?
+
+# gossip
+A: Did you hear (|about the )[1] [2] [3]!
+B: Oh? [3] [2] [4] [5]?
+A: Yes! [5] [2]!
++B: That's (crazy|unbelievable|terrible)!
+-B: I heard it was [6].
+A: (Yeah...|I know.)
+?+B: Reminds me of [4] [3] [6]...
+?+A: Oh! [6]! That's (funny|awful)!
+
+A: You know {who}?
+B: (Yes?|The [1] one?)
+A: Got caught with a [2] and two [3].
++B: (Two?|At that age?)
++A: Two.
+-B: (Good for them|I don't like to talk about people).
+
+A: It was in the [newspaper].
+B: What was?
+A: [1:trouble] [2:character] [3:place].
++B: In this day and age.
+-B: You can't believe [newspaper].
+
+A: (I'm not one to talk|I don't gossip).
+B: No.
+A: But [1:character]. And [2:character]. With a [3:spicy].
++B: (Never|On a Sunday?)
+-B: That was me.
+-A: ...
+
+when: seated
+A: Don't look now.
+B: Where?
+A: By the [1]. With the [2:wear].
++B: (Oh my God|That's not real).
+-B: That's my (cousin|dentist).
+
+A: {who}'s left the [1:character].
+B: For who?
+A: The [2:character].
++B: (He was always going to|She said it was over with the [2]).
+-B: That won't last. [heartbreak]
+
+when: known
+A: Room next to mine. All night.
+B: What?
+A: [1] [1] [1]. Then [2].
++B: [shock]
+~B: Then what?
+-B: That's (the pipes|just the lift).
+
+A: They've arrested somebody.
+B: For the [1]?
+A: For the [2]. The [1] was already dead.
++B: (So who had the key?|I knew it.)
+-B: I haven't got to that bit yet.
+
+A: My neighbour's got a [1:animal].
++B: (In the flat?|Is that legal?)
++A: It answers the door.
+-B: So?
+
+A: They're closing the [1:place] back home.
++B: They can't! That's where I (met|lost) {who}.
+-B: Good. It smelled of [2].
+
+when: staff
+A: Room service last night. Four [1], one [2:spicy].
++B: For one person?
++A: For a (vicar|[vicar]).
+-B: We're not supposed to say.
+
+A: You heard about the [1:travel]?
+B: No?
+A: Straight into the [2:place].
++B: Was anybody hurt?
++A: The [3:animal] was very shaken.
+-B: That was (years ago|on the telly).
+
+A: She only married him for the [1].
++B: (He only had it for the week|She can't have looked closely).
+-B: They seem happy.
+
+A: {who} rang the desk about a [1].
+B: What was wrong with it?
+A: It (was still on|wasn't theirs|bit her).
++B: You have to laugh.
+-B: I'd have rung.
+
+A: Twins. [1:character] and [2:character].
++B: And nobody noticed?
++A: Eleven years.
+-B: That's a film.
+
+# headlines
+judge: none
+A: [television] says [1] is up.
+B: Up from what?
+A: From [2].
+
+judge: none
+A: They've found a [1] on [moon].
+B: Alive?
+.A: Didn't say.
+A: They're not saying.
+
+A: Would you go up in a [rocket]?
++B: Tomorrow. One way.
+-B: I don't like (lifts|the coach).
+
+A: They say it'll all be [computer] soon.
++B: What, the [1]?
++A: Everything. You'll press a button.
+-B: They said that about the [2:gadget].
+
+A: They cloned a [1:animal].
++B: What was wrong with the first one?
+-B: I had one that looked like two.
+
+A: The [1:character] resigned.
++B: Over the [2:spicy]?
++A: Over how he got it (in there|home).
+-B: They're all the same.
+
+# versus
+judge: 1 over 2
+A: [1] is (crazy|mad|too much).
+A: Is [2] interesting?
+A: [1] vs [2]... [1]!
++B: [1]. Not even close.
+-B: [2]. Every time.
+
+judge: 1 over 2
+A: [1] or [2]?
++B: [1].
+-B: [2].
+-A: ...Right.
+
+judge: 1 over 2
+A: Desert island. [1] or [2]?
++B: [1]. You can eat a [1].
+-B: [2]. For company.
+-note: {B} would take a [2] to a desert island
+
+judge: 1 over 2
+A: If you had to be hit by one.
+A: [1] or [2]?
+.B: [1].
++B: [1]. I've thought about this.
+-B: [2]. Quicker.
+
+judge: 1 over 2
+A: Who'd win. [1:animal] or [2:animal]?
++B: [1]. All day long.
++A: Thank you.
+-B: [2], if it was angry.
+-A: It's always angry.
+
+judge: 1 over 2
+A: Which is heavier, [1] or [2]?
++B: [1]. By a mile.
+-B: A pound of [2]...
+-A: Don't.
+
+judge: 1 over 2
+A: Would you marry a [1:character] or a [2:character]?
++B: [1]. For the hours.
+-B: [2]. I like the outfit.
+?-A: You would.
+
+when: three
+judge: 1 over 2
+A: Settle something. [1] or [2]?
++B: [1].
+-B: [2].
+C: (What was the question?|Is there a third one?)
+
+judge: 1 over 2
+A: One has to go. For ever.
+A: [1] or [2].
++B: Lose the [2].
+-B: Lose the [1].
+-A: You're a monster.
+
+when: flirt
+judge: 1 over 2
+A: [1:spicy] or [2:spicy]?
++B: [1]. (Obviously|Wednesdays).
+-B: [2]. With the lights off.
+
+judge: 1 over 2
+A: Best thing about being here. [1:here] or [2:here]?
++B: [1]. By miles.
+-B: [2]. You haven't lived.
+-note: Must try [2]. {B} swears by it
+
+judge: 1 over 2
+A: [1:food] first or [2:food] first?
++B: [1], then [2].
+-B: [2]. I'm not an animal.
+
+judge: 1 over 2
+A: What's worse, [2] or [1]?
+A: I say [2].
++B: [2] is worse than anything.
+-B: You've never sat on a [1].
+
+# rate
+judge: like 1
+A: (I do like|You can't beat|I've always liked) a [1].
++B: (Can't beat it.|Who doesn't?|Oh, a good [1].)
+-B: Can't you.
+
+judge: like 1
+A: [1]?
++B: [face] [1]!
+-B: [face]
+
+judge: like 1
+A: People are too hard on [1].
++B: I've been saying this for years.
+-B: Not hard enough.
+
+judge: like 1
+A: Out of ten. [1].
++B: (Nine|Eight and a half). It lost one for the [2].
+-B: Two. And that's being kind.
+-A: TWO?
+
+judge: hate 1
+A: I can't be doing with [1].
++B: Don't get me started on [1].
+?+A: And [2]!
+?+B: And [2]!
+-B: (I've got one at home|My mother was a [1]).
+
+judge: hate 1
+A: Do you know what I (hate|can't stand)?
+B: What?
+A: [1].
++B: [1]! With their little [2].
+-B: What did [1] ever do to you?
+
+judge: like 1
+A: They don't make [1] like they used to.
++B: You could sit on them, once.
+-B: They never made them. That was a [2].
+
+judge: like 1
+A: My doctor says no more [1].
++B: Get another doctor.
++A: That's what the [1] said.
+-B: You do look better.
+
+judge: like 1
+A: If I won the lottery. [1]. Straight away.
++B: (One in each room|A proper one).
+-B: You'd only leave it out in the [rain].
+
+judge: like 1
+A: I collect them.
+B: What?
+A: [1].
+.+B: Nice.
++B: How many?
++A: (Forty-one|Two hundred. She doesn't know).
+-B: ...As a hobby?
+
+judge: like 1
+A: You know what's underrated?
+A: [1].
++B: And [2].
++A: And [2]!
+-B: I'd say it was rated about right.
+
+judge: hate 1
+A: Everyone goes on about [1].
++B: It's just a [2] with a [3] on it.
++A: THANK you.
+-B: It changed my life.
+
+judge: like 1
+when: known
+A: You used to love a [1].
++B: I still do, I just haven't got the (knees|room).
+-B: That was {who}.
+
+# confess
+A: Can I tell you something?
+.B: Go on.
+B: (Is it bad?|Always.)
+A: I've never (seen|touched|owned) a [1].
++B: Nor me! I just nod.
+-B: ...How old are you?
+
+A: I once kissed a [1:character].
++B: (Which one?|We've all kissed a [1].)
++A: It was dark.
+-B: Was it a good [2]?
+
+when: drunk late
+A: I'll be honest with you.
+A: It was me who [1] the [2].
++B: I KNEW it.
++B: Your secret's safe.
+-B: I had to pay for that.
+
+A: I told everybody I was at the [1:place].
+B: Where were you?
+A: (At home|In the car). With a [2].
++B: That sounds (nice|better).
+-B: We looked for you.
+
+A: I still sleep with my [teddy].
++B: What's he called?
++A: (Gerald|Detective Inspector).
+-B: Right.
+
+judge: like 1
+A: Between you and me? I'm frightened of [1].
++B: Everyone is. They just don't say.
+-B: It's more scared of you.
+
+when: friends couple
+A: I looked in your bag.
+B: What for?
+A: A pen. I found a [1:spicy].
++B: It's (a present|somebody else's).
++A: It's got your name on.
+-B: You want to stop looking in bags.
+
+A: I've got a [1] in my room.
++B: (Real?|How did you get it past the desk?)
++A: I said it was a [2].
+-B: You'll lose your deposit.
+
+A: I cried at the [1].
++B: I cried at the (car park|[2]).
+-B: Everyone could see you.
+
+judge: like 1
+A: Nobody knows I [1:activity].
++B: I do too. With the curtains shut.
+-B: Everybody knows.
+note: {B} knows about the [1]
+
+# dream
+A: I had a dream last night.
+.B: Mm.
+B: (Go on|Was I in it?)
+A: There was a [1]. But it was also my [2:character].
++B: I've had that one!
+-B: That's cheese, that is.
+
+A: Same dream again. [1]. [2]. No trousers.
++B: Whose trousers?
++A: That's the thing.
+-B: You want to see someone.
+
+when: couple
+A: You were talking in your sleep.
+B: What did I say?
+A: [1]. Then you laughed.
++B: It was a good [1].
+-B: ...What sort of laugh?
+
+A: I dreamt I could fly.
+A: Then I looked down. [1].
++B: It's always [1].
+-B: You had two puddings.
+
+A: You were in my dream.
++B: (Was I good?|What was I wearing?)
++A: You were a [1].
+-B: Leave me out of it.
+
+# moan
+judge: hate 1
+A: My room's got a [1].
++B: Mine's got two.
+-B: Did you ask for one?
+
+A: Eleven pounds. For a [1].
++B: ELEVEN?
++A: That's with the [2].
+-B: You're on holiday.
+
+A: My (back|knee|hip).
++B: Is it the [1]?
++A: It's always been the [1].
+-B: You should [2:activity].
+
+A: The man at the desk said [1].
++B: He told me [2]!
++A: He'd tell you anything.
+-B: He was very nice to me.
+
+A: There's no (hot water|toast left).
++B: There was [1] in mine.
++A: You got [1]?
+-B: You have to be up at seven.
+
+A: My luggage went to [1:place].
++B: On its own?
++A: It's having a better time than me.
+-B: Is that why you're wearing that?
+
+A: Somebody's put a towel on my [lounger].
++B: Move it.
++A: There was a [1] on it.
+-B: ...That's my towel.
+
+when: bored
+A: I'm bored.
++B: We could [1:here].
+~+A: We could.
+-B: You're always bored.
+
+A: The walls are thin.
++B: I know. Happy birthday, by the way.
+-B: I've not heard anything.
+-A: I have.
+
+judge: hate 1
+A: The brochure said [1:here].
++B: The brochure said a lot of things.
+-B: It's just round the corner.
++note: Find out what is wrong with [1]
+
+A: Whoever invented the [1]...
++B: Wants shooting. [revolver]
+-B: Was my grandfather.
+
+# boast
+A: I'll tell you something about me. I [1:activity] for the county.
++B: (Get away|Which county?)
++A: A small one.
+-B: Everybody says that.
+
+A: Feel that.
+A: [strongman].
++B: Ooh.
+-B: I'd rather not.
+
+A: I could've been a [1:character].
++B: You've got the (legs|shoulders) for it.
+-B: What stopped you?
+-A: ...My height.
+
+A: I've had three [1]s.
+.B: Three.
++B: At once?
++A: The third one was a surprise.
+-B: Good for you.
+
+when: strangers bar
+A: What do I drive? [1:travel].
++B: (Leather seats?|What does it do to the gallon?)
+-B: I didn't ask.
+
+A: I shook hands with the [1:character] once.
++B: What were they like?
++A: Shorter. Smelled of [2:food].
+-B: That's just a man in a hat.
+
+judge: like 1
+A: Watch this. [1:here]. One hand.
++B: [shock] Do it again.
+-B: That's how {who} lost a tooth.
+
+A: I speak four languages.
+B: Say something.
+A: [1].
++B: Beautiful.
+-B: That's just [1] in an accent.
+
+# story
+A: So there I was. [1] in one hand, [2] in the other.
+B: Go on.
+A: And in walks the [3:character].
++B: NO.
++A: So I ate the [2].
+-B: You've told me this. It was a [4].
+
+A: We were in the [1:travel].
+~A: This is before {who} had the operation.
+A: And there's a [2:animal]. In the road.
++B: What did you do?
++A: What could I do. We gave it a lift.
+-B: Is this a long one?
+
+A: My uncle. Forty years at sea.
+A: Killed by a [1].
++B: (On land?|How big was it?)
++A: In the [2:place].
+-B: Sorry for your loss.
+
+A: The doorbell goes. It's the [1:character].
+B: At that time?
+A: Holding a [2]. "Is this yours?"
++B: And was it?
++A: Half of it.
+-B: I'd have moved.
+
+when: known
+A: Remember the [1]?
++B: The [1]! And the [2] on the [3]!
++A: We can never go back there.
+-B: I've (tried not to|paid for it since).
+
+A: I went to school with a lad who swallowed a [1].
++B: Did he live?
++A: He's a (magistrate|dentist).
+-B: Every school had one.
+
+when: three known
+A: {who} got stuck in a [1].
+C: Not again.
++B: How far in?
++A: To the [2].
+-B: We said we wouldn't talk about it.
+
+when: old
+A: In my day it was all [1].
++B: And you were grateful.
++A: You had to share a [2].
+-B: It's still your day.
+
+A: The coach stops. Everybody off. And there's my [1].
++B: On the road?
++A: Overtaking us.
+-B: Which company was that?
+
+A: Never give a [1:animal] a [2:food].
++B: What happens?
++A: I can only tell you what happened to the curtains.
+-B: Why would I do that?
+
+# food
+judge: like 1
+A: Had the [1:food] yet?
++B: Twice. [heart]
+-B: I had it. It had me back.
+-note: Avoid the [1]. Trust {B}
+
+judge: like 1
+A: They do a lovely [1:food] here.
++B: With the [2:food] on top?
++A: On top AND underneath.
+-B: That was a (candle|sponge). A bath one.
+
+when: hungry
+A: I could eat a [1].
++B: I could eat the [2] it came in.
+-B: You had breakfast.
+
+judge: 1 over 2
+A: You can't put [2:food] on [1:food].
++B: It's how wars start.
+-B: Watch me.
+
+judge: like 1
+A: The secret is a bit of [1:food].
++B: In the (water|gravy|bath)?
++A: Everyone laughs. Then they taste it.
+-B: That's what that was.
+
+A: I'm trying to cut down on [1:food].
++B: You're on holiday.
++A: That's what I told the [1].
+-B: Since when?
+-A: Since you walked over.
+
+when: morning
+A: What did you have for breakfast?
+.B: [1:food].
++B: [1:food]. Then [2:food]. Then I lay down.
+-B: A cigarette and a look at the sea.
+
+# weather
+when: sunny
+judge: none
+A: [sun]
+B: [sun]
+~A: You can't complain.
+~B: I'll find something.
+
+when: sunny hot
+A: I'm going to burn.
++B: You've been burning since (Tuesday|noon).
+-B: You're in the shade.
+
+when: rain
+A: It's only [rain].
++B: It's a different sort of rain here. It means it.
+-B: I'm wearing suede.
+
+when: rain
+judge: like 1
+A: Good day for [1:here], though.
++B: Every day's a good day for [1].
+-B: It's outdoors.
+
+when: sunny
+A: What's the weather like at home?
++B: [storm] [face]
++A: [laugh]
+-B: Don't mention home.
+
+when: view evening
+A: Red sky at night.
++B: [1:character]'s delight.
+-B: Something's on fire.
+
+# view
+when: view garden
+judge: none
+A: Look at that.
+.B: Mm.
+B: (I'm looking|That's something, that is).
+
+when: view garden
+A: I could live here.
++B: You'd need a [1] and a [2].
++A: I've got a [2].
+-B: You'd hate the winters.
+
+when: view garden pool
+A: That cloud looks like a [1].
++B: It does! With a [2].
+-B: It looks like a cloud.
+
+when: view garden
+judge: none
+A: It makes you think.
+B: What about?
+A: [1].
+
+when: view garden
+A: Is that a [1] out there?
++B: Where? Oh! No. That's a [2].
+-B: That's a (rock|buoy).
+
+when: view garden pool bar
+A: Here comes [1:wear].
++B: Third time past. Slower every time.
+-B: You're not subtle.
+
+when: view garden evening
+A: I should have brought my [camera].
++B: You'd only get your thumb. [thumb]
+-B: Just look at it.
+
+# memory
+when: known
+A: Do you remember that hotel with the [1:animal]?
++B: In the bath! With the [2]!
+-B: That was a different hotel.
+-A: ...That was a different husband.
+
+when: couple
+A: What were you wearing when we met?
++B: The [1:wear]. You said it made my eyes look (big|expensive).
+-B: You don't remember.
+-A: It was dark. There was a [2].
+
+when: family
+A: You were scared of [1] when you were little.
++B: I still am.
+-B: Not in front of people.
+
+when: family
+A: Your {who} would have loved this.
++B: They'd have complained about the [1].
++A: They'd have loved that.
+-B: They're in the bar.
+
+when: friends
+A: Your twenty-first.
++B: The [1:character]. The [2]. The ambulance. [ambulance]
+-B: I've got no memory of it. Officially.
+
+when: known
+judge: like 1
+A: We should do [1:activity] again.
++B: When my (stitches come out|ban runs out).
+-B: We said never again.
++note: {B} says yes to [1] some day
+
+when: known common
+A: Still like [common]?
++B: Till I die.
+-B: I've gone off it, to be honest.
+
+# tryit
+judge: like 1
+A: Have you ever [1:here]?
++B: [face] Best thing I've done all year.
+-B: [face]
+-A: Not your thing?
++note: Ask {B} along to [1]
+
+judge: like 1
+A: I'm thinking of having a go at [1:here].
++B: Do it. Life's short.
+-B: At our age?
+
+judge: like 1
+A: I tried the [1:here].
+B: And?
+A: [2]. [3]. Then a (certificate|plaster).
++B: Sign me up.
+-B: I'll stick to [4:here].
+
+judge: hate 1
+A: You wouldn't catch me doing [1:here].
++B: You need the (hips|insurance) for it.
+-B: I'm booked in at four.
+?-A: I'd watch.
+
+A: My secret? [secret].
++B: [face] You kept that quiet.
+-B: You'd hurt yourself.
+note: Told {B} about [secret]. Regret it slightly
+
+# event
+when: event
+judge: like 1
+A: Are you going to the [1:event]?
++B: Got my good [2:wear] on already.
+-B: I'm having an early night.
+
+when: event
+judge: like 1
+A: They've got [1:event] on today.
++B: Front row. With a [2:food].
+-B: What, again?
++note: {B} is keen on the [1] later
+
+when: event
+judge: like 1
+A: You'd better not be good at [1:event].
++B: I've got my own (shoes|gloves).
+-B: I've got a note.
+
+# flirt
+when: flirt
+A: Do you come here often?
++B: I've started to.
+-B: I'm staying here. We all are.
+
+when: flirt
+A: That's a nice [1:wear].
++B: You should see it on a [2].
+-B: It was my (husband's|mother's).
+
+when: flirt
+A: I've got a [1:spicy] upstairs.
++B: (Does it work?|Fourth floor?)
++A: It did on Tuesday. [blush]
+-B: Good. You can go and look at it.
+
+when: flirt
+A: Did it hurt?
+B: What?
+A: When you sat on the [1].
++B: A bit. [blush]
+-B: Is that how it goes?
+
+when: flirt seated
+A: I'm told I give a very good [1:activity].
++B: Who told you?
++A: It was on a (form|plaque).
+-B: Ask for your money back.
+
+when: flirt
+A: You've got lovely [teeth].
++B: Thank you. They're nearly paid for.
+-B: You've been looking at them a while.
+
+when: flirt
+A: Can I buy you a [cocktail]?
++B: You can buy me a [cocktail] and a [1:food].
+-B: It's all inclusive.
+
+when: flirt smitten
+A: I was hoping you'd be here.
++B: I was hoping you'd be hoping.
+-B: I'm meeting {who}.
+
+when: flirt hottub pool
+A: Is that your foot?
++B: It is now.
+-B: It's the filter.
+
+when: flirt late
+A: It's late.
++B: It is. [moon]
++A: We should be sensible.
++B: We should. [heart]
+-B: It is. Night.
+
+# couple
+when: couple
+A: Did you lock the door?
++B: I locked it. I checked it. I [1] it.
+-B: I thought YOU did.
+
+when: couple
+A: Did you pack the [1:spicy]?
++B: Side pocket. [blush]
+-B: There wasn't room, with your [2].
+
+when: couple
+A: Which way's the car?
++B: We came by [plane].
+-B: I'm not doing this again.
+
+when: couple
+A: You've gone quiet.
+.B: Have I.
++B: I was thinking about the [1].
++A: ...Me too.
+-B: One of us had to.
+
+when: couple
+A: Do you still find me [1]?
++B: More [1] every year. [heart]
+-B: Is this a trick?
+
+when: couple
+A: You were looking at that [1:character].
++B: So were you.
++A: Well, yes.
+-B: There was a wasp.
+
+when: couple
+A: Remember when we used to [1:activity]?
++B: On the kitchen table.
+-B: You'd do your back.
+
+when: couple
+judge: 1 over 2
+A: For the bathroom. [1] or [2]?
++B: [1]. It'll hide the damp.
+-B: We're on HOLIDAY.
+
+when: couple seated
+judge: none
+A: This is nice.
+B: It is nice.
+~A: We should do this at home.
+~B: We'd need a [1].
+
+when: couple
+A: Shall we get a [1:animal]?
++B: Where would it sleep?
++A: Your side.
+-B: We've still got the last one.
+
+# family
+when: family
+A: Are you eating properly?
++B: I had a [1:food] on Thursday.
+-B: Mum. I'm forty.
+-A: You're thirty-eight.
+
+when: family
+A: Your cousin's got a [1] now.
++B: Good for him. What does it do?
+-B: I'm not him.
+
+when: family
+A: Put some cream on.
++B: I have.
++A: Not there you haven't.
+-B: Stop it.
+
+when: family
+A: When you're gone, can I have the [1]?
++B: I've put your name on the bottom.
+-B: It's going to the [donkey]s.
+
+when: family
+A: Is there anyone special?
++B: There's a [1:character]. It's early days.
+-B: Look, a [2:animal].
+
+when: family
+A: You've got my mother's [1].
++B: I've got your knees as well.
+-B: It was in the skip.
+
+when: family
+A: I read in your diary about the [1].
++B: That was 1984.
+-B: You did WHAT?
+
+# staffroom
+when: staff
+A: Who's on tonight?
++B: You are.
++A: No. ...Am I?
+-B: Read the board.
+
+when: staff
+A: Somebody's left a [1:spicy] in lost property.
++B: Again? That's three.
+-B: Put it back. That's mine.
+
+when: staff
+A: Room 214 wants a [1].
+B: At this hour?
+A: And a [2] to go with it.
++B: I'll take it up. I want to see their face.
+-B: Tell them we're out.
+
+when: staff
+A: My feet.
++B: Your feet? I've done four floors and a [1:animal].
+-B: You've been sat down since lunch.
+
+when: staff
+A: Do you ever think about leaving?
++B: Every day. Then I see the [sun].
+-B: Who's asking?
+
+when: staff
+A: Smile, they said.
++B: [teeth]
++A: Not like that.
+-B: Not on that wage.
+
+when: staff
+judge: like 1
+A: A guest asked me to hold their [1].
++B: Did you?
++A: I'm still holding it.
+-B: That's not in the handbook.
+
+# three
+when: three
+A: Who's having a [cocktail]?
++B: Me.
+C: Me.
+D: I'll just have the [1:food].
+
+when: three
+A: Right. Worst holiday.
+B: [1:place]. [2] in the bed.
+C: [3:place]. No [loo].
++A: C wins that.
+-A: Mine's this one.
+
+when: three
+judge: like 1
+A: Hands up for [1].
++B: Me.
+C: (What are we voting for?|Me, if there's [3:food].)
+-B: Nobody wants [1], {A}.
+
+when: three
+A: One of us isn't telling the truth.
+B: About the [1]?
+C: What [1]?
++A: Interesting.
+-A: I never said it was a [1].
+
+when: three
+A: {C} was just saying about the [1].
+C: I wasn't.
++B: I'd heard it was a [2].
+-B: Leave {C} alone.
+
+when: three
+judge: none
+A: Who smells of [1:food]?
+C: Not me.
+B: It's a cologne.
+
+# quiet
+judge: none
+A: ...
+B: ...
+
+judge: none
+A: Nice, this.
+.B: Mm.
+B: It is.
+
+judge: none
+A: [1].
+B: Mm?
+A: Nothing. Just [1].
+
+judge: none
+A: What time is it?
+B: (Does it matter?|Later than it was.)
+
+when: seated
+judge: none
+A: (You asleep?|Still awake?)
+B: Resting my eyes.
+
+judge: none
+A: I was just thinking.
+B: Careful.
+
+when: sunny
+judge: none
+A: You're going red.
+B: It'll go brown.
+~A: That's what you said last year.
+
+when: view garden
+judge: none
+A: That [seagull]'s back.
+B: He never left.
+
+when: bar
+judge: none
+A: I like this one. [music]
+B: They played this at my (wedding|hearing).
+
+judge: none
+A: Do you ever wonder about [old]?
+B: (No|Sometimes|Not until just now).
+
+# aside
+judge: none
+A: [1].
+B: I know.
+
+judge: none
+A: Smells of [1:food].
+B: It does, doesn't it.
+
+judge: none
+A: Did you see that [1:wear]?
+B: I'm trying not to.
+
+judge: none
+A: Lovely [now].
+B: (It is|For now).
+
+judge: like 1
+A: [1:here] later?
++B: [face] Go on then.
+-B: [face]
+
+judge: none
+A: Mind the [1].
+B: What [1]?
+
+judge: none
+A: You've got a bit of [1:food] there.
+B: I'm saving it.
+
+when: known
+judge: none
+A: Seen {who}?
+B: By the [1:here].
+
+when: known
+judge: none
+A: Alright?
+.B: Alright.
+B: Can't complain. Well. [1].
+
+judge: none
+when: staff
+A: Which way to the [1:here]?
+B: (Left at the [2]|Follow the noise).
+
+# joke
+when: joke
+A: [joke]
+B: [laugh]
+~B: Every time.
+
+when: joke
+A: Go on. Say it.
+B: ...[joke]
+A: [laugh] [laugh]
+
+when: joke three
+A: [joke]
+B: [laugh] [joke]!
+C: (What's that mean?|You had to be there, did you?)
+
+when: joke
+A: That reminds me.
+B: Don't.
+A: [joke]!
+B: [laugh]
+
+when: joke
+A: {B}. {B}.
+B: What?
+A: [joke]
+B: I hate you. [laugh]
+
+when: joke
+A: I nearly said it. At dinner.
+B: Said what?
+A: [joke]
+B: [laugh] You'd have been arrested.
+
+# stale
+when: joke
+A: [joke]!
+B: Yeah.
+A: ...It was funny at the time.
+
+when: joke
+A: [joke]?
+B: Give it a rest, {A}.
+
+when: joke
+A: What about [joke]!
+.B: ...
+B: (That was Tuesday|You've said).
+
+# laugh
+A: [last]
+B: [laugh] [laugh]
+B: Say that again!
+A: [last]!
+
+A: Did you just say [last]?
+B: I think I did.
+A: [laugh] I'm keeping that.
+
+B: Wait. [last]?
+A: ...[last].
+B: [laugh] Stop it. My (ribs|wig|stitches)!
+
+A: [last]!
+C: [laugh]
+B: [laugh] I've gone. That's me gone.
+
+B: [last]. On a (Sunday|Thursday)!
+A: [laugh]
+~A: Don't. I've got a drink in my hand.
+
+# warm
+; Said near the end when it has gone well.
+A: You're alright, you are.
+B: So are you.
+
+A: I'm glad I sat here.
+B: (It was the last seat|Me too).
+
+A: We should do this again.
+B: Same place?
+A: I'll bring the [old].
+
+judge: none
+A: I don't normally talk to people.
+B: You're a natural. [heart]
+
+# bye
+A: Right. This won't get the [1] [2].
+B: (Off you go|See you).
+
+A: Anyway.
+B: Anyway.
+
+A: I'd better go and find {who}.
+B: Tell them [old].
+
+A: Well. Lovely talking to you.
+B: And you.
+
+A: I'll let you get on.
+.B: Right.
+B: I wasn't doing anything. But thank you.
+
+A: See you at the [1:here]?
+B: If I'm spared.
+
+when: known
+A: Laters.
+B: Mind how you go.
+
+when: toilet
+A: Excuse me. [loo]
+B: (Say no more|You've been brave).
+
+when: hungry
+A: I need a [1:food] or I'll turn.
+B: Go. Save yourself.
+
+when: thirsty
+A: I'm dry as a [cactus].
+B: Get us one.
+
+when: tired
+A: I'm going to have to go to [bed].
+B: (Go on, you lightweight|Sleep well).
+
+when: evening late
+A: Night, then.
+B: Night. Don't let the [1:animal]s bite.
+
+when: work
+A: Back to it.
+B: Rather you than me.
+
+# bail
+A: Is that the time.
+B: You're not wearing a watch.
+
+A: I think that's my [telephone].
+B: That's a [1].
+
+A: Anyway. I'll be over there.
+B: ...
+
+A: Oh look. {who}.
+.B: Right.
+B: Where?
+
+A: I've left the [1:gadget] on.
+B: In your room?
+A: At home.
+
+when: seated
+A: ...
+B: ...
+A: Well.
+
+# snub
+; The very first line and it is already over.
+B: I'm (reading|waiting for someone|on my break).
+
+B: [face]
+
+B: Mm.
+
+B: Sorry, no [money].
+
+# again
+; Two people who did not get on, meeting again.
+when: gripe
+A: Oh. It's you.
+B: It's a small hotel.
+
+when: gripe
+A: Still going on about [gripe]?
+B: Still wrong about it?
+
+when: gripe
+A: I've been thinking. About [gripe].
++B: So have I. I may have been (sharp|hasty).
+-B: Well, don't.
+
+# suggest
+; Deciding what to do together. [plan] is the thing being suggested.
+A: [plan]?
+
+A: How about [plan]?
+
+A: Fancy a go at [plan]?
+
+A: I say [plan].
+
+A: Hear me out. [plan].
+
+A: We haven't done [plan] yet.
+
+when: tired
+A: Something with a chair. [plan]?
+
+# answer5
+B: YES. [face]
+
+B: I've been waiting for someone to say it. [face]
+
+B: [face] [plan]!
+
+# answer4
+B: Ooh, yes. [face]
+
+B: [face] Go on!
+
+B: [plan]? I'm in.
+
+# answer3
+B: Go on then. [face]
+
+B: I could do [plan]. [face]
+
+B: [face] Alright.
+
+# answer2
+B: If I must. [face]
+
+B: [face] I'll hold the coats.
+
+B: It's that or the [bed], I suppose.
+
+# answer1
+B: Rather not. [face]
+
+B: [face] With my knees?
+
+B: I'm not dressed for it.
+
+# answer0
+B: No. Not ever. [face]
+
+B: [face] We talked about this.
+
+B: I'd sooner eat my own [1:wear].
+
+# deal
+A: [plan] it is.
+B: I'll get my [1].
+
+A: Settled. [plan].
+B: (Lead on|After you).
+
+A: Come on then, before we sit down again.
+B: I am sat down.
+
+A: Right. [plan]. Loser buys the [cocktail].
+B: You always say that. [money]
+
+# owe
+; One of them gives in and is owed for it.
+B: Fine. [plan].
+B: But next time it's [owed].
+A: Deal.
+
+B: Alright. [plan]. You owe me a [owed].
+A: Put it on the list.
+
+B: If I do [plan], we do [owed] tomorrow.
+A: ...Go on then.
+
+# cash
+; Somebody was promised something, and has not forgotten.
+A: You owe me a [plan].
+B: ...I do, don't I. [face]
+
+A: Now then. [plan]. You promised.
+B: [face] I was hoping you'd forgotten.
+
+# split
+; Nobody can agree, so they go their own ways and meet up after.
+A: You do [owed], I'll do [plan].
+B: Meet at the [meet] after?
+A: Perfect.
+
+A: Let's not fall out. I'll [plan], you [owed].
+B: [meet] after?
+A: First one there gets them in.
+
+B: You go. Honestly. I'll have a bit of [owed].
+A: [meet] in a bit?
+B: I'll be the one with the [1].
+
+# so
+; Dropped in front of a line by people who like the sound of their own voice.
+So,
+Honestly,
+Listen.
+Now then.
+I'll tell you what,
+Do you know what,
+No, but seriously.
+
+; --- Scribbles --------------------------------------------------------------
+; Plain lines, one each, for the notes in the back of a filofax. Handwritten.
+; {B} is the other person, {place} where it was, {time} the time. [joke] is the joke itself.
+
+# write joke
+haha {B} said [joke]! never gets old
+[joke] !!! {B} you absolute menace
+"[joke]" - {B}, {place}
+do NOT mention [joke] at breakfast
+{B}: [joke]. I nearly died
+[joke]. (ask {B})
+still laughing about [joke]
+if I ever get a tattoo: [joke]
+
+# write joke mine
+I said [joke] and {B} had to sit down
+[joke]! {B} cried. I've still got it
+apparently I'm funny: [joke]
+said [joke] without thinking. best thing I've ever said
+
+# write met good
+Met {B} at {place}. Good sort. Also likes [common]
+{B}! {place}. We agree about [common]
+{B} from {place}. Must say hello again
+Got talking to {B}. An hour went
+{B} is a laugh. Look out for them
+
+# write met
+{B}. Met at {place}. Nice enough
+{B}? {B}. Think it was {B}
+
+# write met bad
+{B}. AVOID. Will go on about [gripe]
+Trapped by {B} at {place}. Never sit there again
+{B} and [gripe]. Enough said
+If {B} is at {place}, go round
+
+# write plan
+{time} [plan] with {B}
+[plan]! with {B}. Come on
+{B} said yes to [plan]
+
+# write split
+[plan] for me, [owed] for {B}. Then [meet]
+Left {B} to do some [owed]. Meeting at [meet] after
+{B} gone to [owed]. I'm at [plan]. [meet] later
+
+# write owed
+{B} OWES me a [owed]
+did [plan] for {B}. next time it's [owed]
+[owed] next. {B} promised
+
+# write owe
+owe {B} a [owed]. don't forget
+promised {B} a [owed]. what have I done
+
+# write paid
+[plan] done. {B} and me are square
+{B} came through. [plan], as promised
+Cashed in my [plan]. Worth it
+
+# write late
+Past half two and still up. No regrets
+02:30! Can't remember the last time
+Told myself one more. That was at midnight

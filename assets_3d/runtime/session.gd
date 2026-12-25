@@ -298,7 +298,8 @@ func tick(dt):
 		return
 	if automatic and phase=="nodes" and not leaving and not leader.asleep:
 		pause-=dt
-		if pause<=0:
+		# Nobody gets up in the middle of a conversation.
+		if pause<=0 and not game.talk.stays(leader,self):
 			decide()
 			return
 	if repeat_left>0:repeat_left=maxf(0.,repeat_left-dt)

@@ -66,6 +66,13 @@ var hand=MeshInstance3D.new()
 var action={}
 # Set while asleep in a chair, on the floor or, for the player, in bed.
 var asleep={}
+# The conversation they are in, and whatever their hands are doing about it.
+var chat=null
+var gesture={}:
+	set(value):
+		gesture=value
+		gesture_clock=0.
+var gesture_clock=0.
 var clock=0.
 var work_clip={}
 var work_gear="":
@@ -239,6 +246,14 @@ func animate(dt,speed):
 	if key!=gait:
 		gait=key
 		clock=0.
+	if gesture and gait=="idle" and not water:
+		gesture_clock+=dt*24.
+		if gesture_clock<gesture.frames:
+			body.pose(gesture,gesture_clock)
+			hand.visible=not work_gear and not held.is_empty()
+			if held:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
+			return
+		gesture={}
 	var c=motions[gait]
 	if work_clip and gait in ["walk","idle"]:
 		c=work_clip

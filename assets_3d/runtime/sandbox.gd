@@ -13,12 +13,14 @@ var mess=preload("res://runtime/mess.gd").new()
 var maintenance=preload("res://runtime/maintenance.gd").new()
 var shifts=preload("res://runtime/shifts.gd").new()
 var speech=preload("res://runtime/speech.gd").new()
+var bubbles=preload("res://runtime/talk/bubbles.gd").new()
 var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
 var feelings=preload("res://runtime/feelings.gd").new()
 var bookings=preload("res://runtime/guests/bookings.gd").new()
 var rest=preload("res://runtime/rest.gd").new()
+var talk=preload("res://runtime/talk/talk.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
@@ -46,6 +48,7 @@ func start(folder,cfg):
 	schedule.setup(self)
 	rest.g=self
 	register.setup(self)
+	talk.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
 	delivery.g=self
@@ -58,6 +61,8 @@ func start(folder,cfg):
 	ui=preload("res://runtime/hud.gd").new()
 	add_child(ui)
 	ui.add_child(speech)
+	ui.add_child(bubbles)
+	bubbles.setup(self)
 	ui.setup(self)
 
 func clip(styles,section,id):
@@ -193,6 +198,7 @@ func reset_npcs(only=null):
 		queued_click=null
 	for p in cast:
 		if p==player:continue
+		if p.chat:p.chat.leave(p)
 		maintenance.cancel(p)
 		if p.order:orders.cancel(p.order)
 		if p.job:p.job.finish()
@@ -287,6 +293,7 @@ func travel(id,lift:=false):
 		note("Invalid map · "+info.file)
 		return false
 	delivery.leave_floor()
+	talk.floor_changed()
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
 	if ui:ui.close()
@@ -495,7 +502,7 @@ func can_join(p,at):
 	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
-	return not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
+	return not p.chat and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
 func partner_for(p,auto):
 	var partner=null
@@ -601,6 +608,9 @@ func close_by():
 	for o in world.objects.values():
 		if o.prop and o.node.position.distance_to(player.position+Vector3.UP*.8)<1.85:
 			out.append(["Pick up "+o.f.name,"prop",o])
+	if talk.ready(player):
+		for p in local_cast():
+			if p!=player and p.here.distance_to(player.here)<2.6 and talk.ready(p) not in ["","queue"]:out.append(["Talk to "+register.of(p).first,"talk",p])
 	var nearby=null
 	for lane in lanes:
 		if player.here.distance_to(lane.deck)<2.5 and (not nearby or player.here.distance_to(lane.deck)<player.here.distance_to(nearby.deck)):nearby=lane
@@ -684,6 +694,7 @@ func _physics_process(dt):
 		schedule.tick(dt*speed)
 		rest.tick(dt*speed)
 		bookings.tick(dt*speed)
+		talk.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -705,7 +716,7 @@ func _physics_process(dt):
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
-				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit"):
+				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not talk.holds(p):
 					planning_delay=.12
 					if p.mind:behaviour.decide(p)
 					else:explore(p)
@@ -713,6 +724,7 @@ func _physics_process(dt):
 			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
 	update_camera()
+	bubbles.tick(dt)
 	if placing:
 		if get_viewport().gui_get_hovered_control():ghost.hide()
 		else:preview_site(get_viewport().get_mouse_position())
@@ -858,6 +870,7 @@ func click(request):
 func reload_all():
 	models.clear()
 	reload_people()
+	talk.reload()
 	clips.clear()
 	graphs.clear()
 	if travel(map_id):

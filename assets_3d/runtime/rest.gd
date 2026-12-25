@@ -11,22 +11,42 @@ const RATE=.035  # Share of a full tank for each quarter hour in bed.
 const NAP=.06    # An hour or so upstairs does wonders.
 const ROUGH=.026 # The same on a floor or in a chair.
 const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner"]
+const HALF_TWO=1590. # Half past two. After this it takes a bit of nerve.
 var g
 var wait:=0.
 
 func clock()->float:return fposmod(g.minutes,1440.)
+func night()->bool:return clock()>=1320. or clock()<300.
 func late()->bool:return clock()>=1230. or clock()<300.
 
-# Between ten and one. The lower the energy, the sooner. Rebels with plenty of
-# go in them last longest.
-func drowsy(mind:Dictionary)->bool:
+# From ten o'clock, the lower the energy the sooner. Rebels with plenty of go in them
+# last longest. Nobody is ever sent to bed by the clock, but at half past two everybody
+# still up asks themselves one question, and most of them do the sensible thing.
+func drowsy(mind:Dictionary,only_asking:=false)->bool:
 	var t:=clock()
 	if t<720.:t+=1440.
-	if t<1320. or t>=1740.:return false
+	if t<1320.:return false
 	if mind.has("called"):return true
 	var traits:Dictionary=mind.get("traits",{})
+	var night:=floori((g.minutes-720.)/1440.)
+	if t>=HALF_TWO:
+		if mind.get("night",{}).get("day",-99)!=night:
+			# They slept through it.
+			if t>=1740.:return false
+			if only_asking:return mind.energy<.4
+			mind.night={"day":night,"out":randf()<naughty(mind)}
+		return mind.energy<=.2 if mind.night.out else t<1740.
 	var owl:=clampf(traits.get("fun",50)+traits.get("energy",50)-traits.get("rules",50)-50.,0.,90.)
-	return mind.energy<=lerpf(.24,1.01,clampf((t-1320.-owl)/180.,0.,1.))
+	return mind.energy<=lerpf(.24,.62,clampf((t-1320.-owl)/150.,0.,1.))
+
+# The chance of staying up past half two. Rule breakers, thrill seekers, people having
+# a very good night and people on their third drink. Hardly anybody else.
+func naughty(mind:Dictionary)->float:
+	var t:Dictionary=mind.get("traits",{})
+	var v:float=.10+(50.-t.get("rules",50))*.0065+(t.get("fun",50)-50.)*.004+(t.get("adventure",50)-50.)*.0025
+	v+=clampf((mind.get("mood",60.)-60.)*.004,-.08,.14)+minf(.12,mind.get("drinks",0)*.05)
+	if mind.get("chatted",-INF)>g.minutes-25.:v+=.08
+	return clampf(v,.01,.75)
 
 func tick(dt:float):
 	wait-=dt
@@ -57,11 +77,20 @@ func check(p):
 		m.tired=g.minutes+randf_range(20.,90.)
 		g.behaviour.log_event(p,"Could do with a lie down")
 	if m.has("tired") and m.energy<URGENT:m.tired=minf(m.tired,g.minutes)
-	if drowsy(m):return turn_in(p,"night")
+	var up:bool=m.get("night",{}).get("out",false)
+	if drowsy(m):
+		# Say goodnight first.
+		if p.chat and m.energy>.1:return p.chat.excuse("tired")
+		return turn_in(p,"night")
+	if not up and m.get("night",{}).get("out",false):
+		g.behaviour.log_event(p,"Staying up past half two")
+		g.feelings.moment(p,"positive","up past half two, against all advice")
+		g.talk.jot(g.register.of(p),"late","write late",{})
 	if not m.has("tired") or g.minutes<m.tired:return
 	# A good lounger does the job, so there is no need for bed as well.
 	var doing:String=g.feelings.doing(p)
 	if doing and doing!="waiting" and Lib.feels(doing).x>0:return
+	if p.chat and m.energy>URGENT:return p.chat.excuse("tired")
 	turn_in(p,"night" if late() else "nap")
 
 # --- Going to bed -----------------------------------------------------------

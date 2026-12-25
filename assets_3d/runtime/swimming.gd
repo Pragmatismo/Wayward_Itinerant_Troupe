@@ -200,6 +200,7 @@ func steer(p,dt):
 		play(p)
 	if phase=="play":
 		pause-=dt
+		if p.chat and not p.chat.over:return Vector2.ZERO
 		if pause>0:return Vector2.ZERO
 		phase="back"
 	if not p.game.avoidance:waiting=false

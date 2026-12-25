@@ -80,7 +80,7 @@ func doing(p)->String:
 			return task if task else "front_desk"
 		if p.job.key in ["dine","eat"] and model=="restaurant_chair":return "dining"
 		return activity_of(model)
-	if p.order or p.mind.get("visit",{}).get("phase","")=="queue":return "" if p.moving() else "waiting"
+	if p.order or p.mind.get("visit",{}).get("phase","")=="queue":return "" if p.moving() or p.chat else "waiting"
 	return ""
 
 # --- Time passing -----------------------------------------------------------
@@ -141,6 +141,8 @@ func close(p):
 	var share:=clampf(q.busy/ENOUGH,0.,1.)
 	var energy:float=lerpf(COST[2],q.energy/maxf(q.busy,.001),share)
 	var feeling:float=lerpf(around(p),q.mood/maxf(q.busy,.001),share)
+	# A chair is no substitute for a bed once it gets to ten at night.
+	if energy>0. and g.rest.night():energy=COST[2]*.6
 	if energy<0.:energy*=drain(m.get("traits",{}))
 	# Nothing is much fun when you can hardly stand.
 	if m.energy<.15:feeling-=1.
@@ -214,12 +216,23 @@ func moment(p,feeling:String,why:String,id:=""):
 
 # --- Choosing ---------------------------------------------------------------
 
+# 0 while there is plenty left, creeping up to 1 when there is nothing left at all.
+static func weary(mind:Dictionary)->float:
+	return pow(clampf((.62-mind.get("energy",1.))/.57,0.,1.),1.35)
+
+# What an easy option is worth to somebody, in the points used for choosing things.
+# step is -2 very tiring to 2 very restful, metres is how far they would have to walk.
+# A lift in a buggy is a restful way of covering no metres, so it wins when they are
+# tired even if it is slower or costs more.
+func effort(p,step:float,metres:=0.)->float:
+	var w:=weary(p.mind)
+	var fresh:=clampf((p.mind.energy-.62)/.38,0.,1.)
+	return step*(w*13.-fresh*1.1)-minf(40.,metres)*w*.55
+
 # Tired people drift towards sofas. Everybody drifts a little towards what they love.
 func pull(p,model:String)->float:
 	var id:=activity_of(model)
 	if not id:return 0.
-	var step:=Lib.feels(id).x
-	var value:float=step*(.55-p.mind.energy)*(7. if p.mind.energy<.55 else 3.)
-	value+=mood_step(p,id)*1.4
+	var value:=effort(p,Lib.feels(id).x)+mood_step(p,id)*1.4
 	if g.schedule.during(id):value+=8.
 	return value

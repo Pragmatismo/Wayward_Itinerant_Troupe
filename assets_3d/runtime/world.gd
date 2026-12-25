@@ -66,7 +66,7 @@ func load_plan(doc,delta,focus):
 			body.collision_layer=4
 			walls[body]=prev
 	for d in doors:
-		var at=Vector2(d.frame.position.x,d.frame.position.z)
+		var at=Vector2(d.frame.global_position.x,d.frame.global_position.z)
 		var reach=Vector2.ONE*OPEN_RANGE
 		var lo=door_cell(at-reach)
 		var hi=door_cell(at+reach)
@@ -202,7 +202,7 @@ func toggle(d,on):
 func nearest_door(p,limit:=1.7):
 	var found={}
 	for d in doors:
-		var at=d.frame.position
+		var at=d.frame.global_position
 		var dist=p.distance_to(Vector2(at.x,at.z))
 		if dist<limit:
 			found=d
@@ -218,7 +218,7 @@ func open_route(p,path,step):
 	var cell=door_cell(p)
 	if not door_cells.has(cell):return
 	for d in door_cells[cell]:
-		var center=d.frame.position
+		var center=d.frame.global_position
 		if p.distance_squared_to(Vector2(center.x,center.z))>OPEN_RANGE*OPEN_RANGE:continue
 		var inv=d.frame.global_transform.affine_inverse()
 		var last=inv*Vector3(p.x,0,p.y)
