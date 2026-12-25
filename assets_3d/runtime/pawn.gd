@@ -70,6 +70,8 @@ var asleep={}
 var chat=null
 # How far their head is turned to look at somebody, in radians.
 var look:=0.
+# Walking pace beside other people. 1 is their own.
+var stride:=1.
 var gesture={}:
 	set(value):
 		gesture=value
@@ -354,7 +356,7 @@ func advance(dt,input,run,look):
 		while moving() and here.distance_to(path[step])<.09:step+=1
 		if moving():
 			var dist=path[step]-here
-			v=dist.limit_length(1.55*dt)/dt
+			v=dist.limit_length(1.55*stride*dt)/dt
 			game.world.open_route(here,path,step)
 	if game.avoidance and not action:
 		v=game.spacing.steer(self,v,dt)

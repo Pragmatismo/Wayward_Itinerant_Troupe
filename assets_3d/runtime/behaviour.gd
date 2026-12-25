@@ -613,7 +613,7 @@ func decide(p):
 		if service(p,need,counters):return
 		m.erase("return_table")
 		m.erase("round")
-	if not m.has("shift") and paths.automatic and paths.pick(self,p):return
+	if not m.has("shift") and paths.automatic and (m.needs or not g.talk.outings.busy(p)) and paths.pick(self,p):return
 	if m.drink:
 		var glass=m.drink
 		for prop in p.bag:
@@ -630,7 +630,7 @@ func decide(p):
 		m.why="Eating the meal just collected"
 		service(p,"eat",candidates(p,"eat"))
 		return
-	for i in range(0 if m.has("shift") else 3-m.plan.size()):
+	for i in range(0 if m.has("shift") or g.talk.outings.busy(p) else 3-m.plan.size()):
 		var step=plan_fun(p)
 		if step:m.plan.append(step)
 	var reason=""
@@ -660,7 +660,10 @@ func decide(p):
 	if m.has("shift"):
 		g.shifts.work(g,p)
 		return
-	if not reason and g.talk.seek(p):return
+	if not m.has("shift") and not m.needs and g.talk.outings.busy(p):
+		if dry_off(p):return
+		if g.talk.outings.lead(p):return
+	if not reason and (g.talk.outings.drawn(p) or g.talk.seek(p)):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure

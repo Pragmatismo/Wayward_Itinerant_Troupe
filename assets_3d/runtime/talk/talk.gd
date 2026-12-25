@@ -20,6 +20,7 @@ var book
 var settings=Settings.new()
 var gestures=Gestures.new()
 var places=Places.new()
+var outings=preload("res://runtime/talk/outings.gd").new()
 var chats:=[]
 var recent:=[]
 var serial:=1
@@ -39,6 +40,8 @@ signal finished(chat)
 func setup(game):
 	g=game
 	places.g=g
+	outings.g=g
+	outings.talk=self
 	Words.read(g.base)
 	book=Book.new(g.base.path_join("people/voices/talk.txt"))
 	for line in book.problems:push_warning("talk.txt "+line)
@@ -49,6 +52,7 @@ func reload():
 	for line in book.problems:push_warning("talk.txt "+line)
 
 func floor_changed():
+	outings.reset()
 	for c in chats.duplicate():drop(c)
 	survey=-1.
 
@@ -129,6 +133,7 @@ func surroundings(p,how:String)->Dictionary:
 	else:t.standing=true
 	if how=="water":t.pool=true
 	if how=="queue":t.queue=true
+	if outings.busy(p):t.watching=true
 	var name:String=g.behaviour.place(p.here).to_lower()
 	var model:String=p.job.doc.get("asset","") if p.job else ""
 	if "bar" in name.split(" ") or model.begins_with("bar_"):t.bar=true
@@ -165,6 +170,8 @@ func ready(p)->String:
 	if p.swim.phase=="play" and p.orders=="Explore":return "water"
 	if p.swim.phase or p.swim.wet or p in g.delivery.guests or p==g.delivery.worker or p.mind.has("bedtime"):return ""
 	if p!=g.player and p.orders!="Explore":return ""
+	# People on an outing already have somebody to talk to.
+	if outings.has(p):return ""
 	var m:Dictionary=p.mind
 	# Nobody starts a story with their legs crossed, or on the way to bed.
 	if p!=g.player and (m.needs.has("toilet") or g.rest.drowsy(m,true)):return ""
@@ -191,6 +198,8 @@ func at_ease(p)->String:
 func fit(p,c)->bool:
 	if p.is_queued_for_deletion() or p.floor_id!=g.map_id or p.asleep or not p.visible or not p.mind:return false
 	var how:String=c.mode[p]
+	if how=="outing":
+		return c.outing!=null and is_same(outings.of(p),c.outing) and not outings.away(p) and c.people.any(func(q):return q!=p and is_instance_valid(q) and q.here.distance_to(p.here)<13.)
 	if c.moves.has(p):return p==g.player or p.orders=="Explore"
 	if p.swim.wet and how!="water":return false
 	var reach:=9. if how in ["walking","water"] else 12. if c.moves else 7.5 if c.rows.is_empty() else 4.2
@@ -274,7 +283,7 @@ func mingle(spent:float):
 			mate=company(p,pool)
 		if mate!=null:start(p,mate,pool)
 	for c in chats:
-		if not c.strangers and not c.over and c.stage=="talk" and c.people.size()<Chat.MOST:drop_in(c,pool)
+		if c.outing==null and not c.strangers and not c.over and c.stage=="talk" and c.people.size()<Chat.MOST:drop_in(c,pool)
 
 # Where the people they came with, or have made friends with, are or are heading.
 # Couples and families like to be close by, though not every single time.
@@ -577,6 +586,12 @@ func glance(p):
 				# Rotation about up runs the other way from an angle on the floor plan.
 				var angle:float=-s.way.angle_to(to)
 				if absf(angle)<2.3:want=clampf(angle,-.95,.95)
+	elif p.mind.has("gaze"):
+		var gaze:Dictionary=p.mind.gaze
+		var s:Dictionary=Places.stance(p)
+		var angle:float=-s.way.angle_to(gaze.at-s.at) if s.way else 0.
+		if absf(angle)<2.3:want=clampf(angle,-.95,.95)
+		if g.minutes>gaze.until or p.asleep:p.mind.erase("gaze")
 	p.look=lerpf(p.look,want,.09)
 	if absf(p.look)<.01:return
 	var rig=p.body.rig
@@ -629,7 +644,7 @@ func begin(cast:Array,kind:="",rounds:=0.):
 
 # Things that cannot wait any longer.
 func manners(c):
-	if c.closing or c.over:return
+	if c.closing or c.over or c.outing!=null:return
 	for p in c.people.duplicate():
 		if p==g.player or c.mode[p] in ["walking","queue"]:continue
 		var why:=""
@@ -772,7 +787,7 @@ func scribble(line:String,words:Dictionary,stickers:Dictionary)->Array:
 
 func can_plan(p)->bool:
 	var m:Dictionary=p.mind
-	return p!=g.player and g.register.of(p).kind=="guest" and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
+	return p!=g.player and not outings.has(p) and g.register.of(p).kind=="guest" and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
 
 # Everything open that all of them could do now.
 func options(team:Array)->Array:
@@ -798,6 +813,8 @@ func favourite(p,ids:Array)->String:
 	var top:=-INF
 	for id in ids:
 		var v:=appetite(p,id)+randf()*2.2
+		# Some things are better with company.
+		if outings.SHOW.get(id,0.)>.5 or id in outings.SIT:v+=1.3
 		if v>top:
 			top=v
 			out=id
@@ -811,7 +828,7 @@ func keen(p,asker:Dictionary,id:String,extra:=0.)->Dictionary:
 	return Chat.roll(r,appetite(p,id)*.42-.25+warmth(r,asker)*.45+extra+(.5 if id==r.secret else 0.),false)
 
 func meeting_place()->String:
-	for id in ["bar_tables","bar","coffee","garden_seats","armchairs"]:
+	for id in ["bar_tables","garden_seats","armchairs","bar"]:
 		if spots.has(id):return id
 	return spots.keys()[0] if spots else "bar"
 
@@ -842,14 +859,19 @@ func send(p,id:String,taken:Array):
 	if p.job and p.job.automatic and not p.job.leaving:p.job.cancel()
 	p.cooldown=.3
 
+# The same swimming pool for everybody, and otherwise as a group if there is somewhere to go.
+func send_all(team:Array,id:String,who,faces:={}):
+	if team.size()>1 and id not in ["swimming","sea_swimming"] and outings.begin(team,id,who,faces):return
+	var taken:=[]
+	for p in team:send(p,id,taken)
+
 func names(team:Array,but)->String:return g.register.and_list(team.filter(func(p):return p!=but).map(func(p):return g.register.of(p).first))
 
 func agreed(c,l:Dictionary):
 	var icon:=[Words.icon(l.id)]
-	var taken:=[]
-	for p in l.team:
-		if not is_instance_valid(p) or p not in c.people:continue
-		send(p,l.id,taken)
+	var going:Array=l.team.filter(func(p):return is_instance_valid(p) and p in c.people)
+	send_all(going,l.id,l.who,l.get("faces",{}))
+	for p in going:
 		var r:Dictionary=c.recs[p]
 		jot(r,"plan","write plan",{"B":names(l.team,p),"time":Lib.clock(g.minutes)},{"plan":icon})
 		g.behaviour.log_event(p,"Agreed on %s with %s"%[Lib.activities[l.id].name.to_lower(),names(l.team,p)])
@@ -868,13 +890,29 @@ func agreed(c,l:Dictionary):
 		jot(from,"promise","write owe",{"B":to.first},{"owed":owe,"plan":icon})
 
 func parted(c,l:Dictionary):
-	var taken:=[]
+	var everyone:=[]
 	for side in [[l.one,l.id,l.two,l.other],[l.two,l.other,l.one,l.id]]:
-		for p in side[0]:
-			if not is_instance_valid(p) or p not in c.people:continue
-			send(p,side[1],taken)
+		var going:Array=side[0].filter(func(p):return is_instance_valid(p) and p in c.people)
+		everyone.append_array(going)
+		if going:send_all(going,side[1],going[0])
+		for p in going:
 			jot(c.recs[p],"plan","write split",{"B":names(side[2],p)},{"plan":[Words.icon(side[1])],"owed":[Words.icon(side[3])],"meet":[Words.icon(l.meet)]})
 			g.behaviour.log_event(p,"Off to do something separately")
+	# And they do meet up again after.
+	if everyone.size()>1:outings.make_date(everyone,l.meet,g.minutes+randf_range(45.,80.))
+
+# Something to look forward to.
+func agreed_later(c,l:Dictionary):
+	var team:Array=l.team.filter(func(p):return is_instance_valid(p) and p in c.people)
+	if team.size()<2:return
+	outings.make_date(team,l.id,l.at)
+	for p in team:
+		jot(c.recs[p],"plan","write later",{"B":names(team,p),"time":Lib.clock(l.at)},{"plan":[Words.icon(l.id)]})
+		g.behaviour.log_event(p,"Meeting %s at %s"%[names(team,p),Lib.clock(l.at)])
+
+# How they feel about it today, which is not always how they felt yesterday.
+func whim_today(p,id:String)->float:
+	return (hash("%s/%s/%d"%[g.register.of(p).get("id",""),id,floori(g.minutes/1440.)])%2001)/1000.-1.
 
 # --- Body language ----------------------------------------------------------
 
@@ -884,4 +922,4 @@ func act_out(c,l:Dictionary):
 		# A bar table already has its own way of talking.
 		if p!=g.player and p.job.doc.get("asset","")=="bar_table" and p.job.phase=="nodes" and p.job.key=="seated" and randf()<.5:p.job.choose("chat")
 		return
-	if c.mode[p] in ["standing","staff","queue"]:p.gesture=gestures.pick(l.bits,gab(c.recs[p]))
+	if c.mode[p] in ["standing","staff","queue"] or c.mode[p]=="outing" and not p.moving():p.gesture=gestures.pick(l.bits,gab(c.recs[p]))

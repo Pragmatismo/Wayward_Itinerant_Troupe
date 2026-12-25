@@ -80,7 +80,7 @@ func check(p):
 	var up:bool=m.get("night",{}).get("out",false)
 	if drowsy(m):
 		# Say goodnight first.
-		if p.chat and m.energy>.1:return p.chat.excuse("tired")
+		if p.chat and m.energy>.1 and p.chat.excuse("tired",p):return
 		return turn_in(p,"night")
 	if not up and m.get("night",{}).get("out",false):
 		g.behaviour.log_event(p,"Staying up past half two")
@@ -90,7 +90,7 @@ func check(p):
 	# A good lounger does the job, so there is no need for bed as well.
 	var doing:String=g.feelings.doing(p)
 	if doing and doing!="waiting" and Lib.feels(doing).x>0:return
-	if p.chat and m.energy>URGENT:return p.chat.excuse("tired")
+	if p.chat and m.energy>URGENT and p.chat.excuse("tired",p):return
 	turn_in(p,"night" if late() else "nap")
 
 # --- Going to bed -----------------------------------------------------------

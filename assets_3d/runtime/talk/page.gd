@@ -13,6 +13,7 @@ const SLIDERS=[
 		["fast","Speeds up with the game, at most",1.,8.,.5,"%.1f×",1.]]],
 	["HOW MUCH THEY TALK",[
 		["chatty","Chattiness",0.,4.,.1,"%d%%",100.],
+		["curious","Stopping to watch other people",0.,4.,.1,"%d%%",100.],
 		["length","Length of conversations",.3,3.,.1,"%d%%",100.],
 		["most","Most conversations at once",1.,24.,1.,"%d",1.],
 		["spice","Sauciness",0.,2.5,.1,"%d%%",100.]]]]

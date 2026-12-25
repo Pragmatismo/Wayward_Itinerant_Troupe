@@ -2510,7 +2510,7 @@ func talk_check():
 		R.of(q).notes=[]
 	c=K.begin(pals,"decide")
 	expect(c and await wait_until(func():return c not in K.chats,3000),"Decided")
-	expect(pals.all(func(q):return q.mind.plan.size()==1 or q.job or q.moving() or q.swim.phase),"Has something to do")
+	expect(pals.all(func(q):return q.mind.plan.size()==1 or K.outings.has(q) or q.job or q.moving() or q.swim.phase),"Has something to do")
 	expect(R.of(pals[0]).get("notes",[]).any(func(n):return n.kind=="plan"),"Wrote it down")
 	# Promises are kept track of until somebody pays up.
 	var ra=R.of(pals[0])
@@ -2591,6 +2591,7 @@ func talk_check():
 		tiring.append(float(n)/maxi(1,all))
 	expect(tiring[1]<tiring[0]*.45,"Tired people pick the easy thing "+str(tiring))
 	await comfort_check()
+	await outing_check()
 	print("Talk failures ",failed)
 
 # Back to back, then over the ice breaker, then somewhere they can see each other.
@@ -2664,3 +2665,113 @@ func comfort_check():
 	pairs.sort()
 	print("Agreement by pair, lowest %.2f middle %.2f highest %.2f"%[pairs[2],pairs[pairs.size()/2],pairs[-3]])
 	expect(pairs[pairs.size()/2]>.35 and pairs[pairs.size()/2]<.85 and pairs[pairs.size()/5]>.15,"Anybody might get on "+str(pairs))
+
+# Off together, turn about, with somebody stopping to look.
+func outing_check():
+	var K=g.talk
+	var O=K.outings
+	K.settings.values.show=.3
+	K.settings.values.gap=0.
+	K.settings.values.curious=0.
+	g.speed=6.
+	g.minutes=13*60.
+	g.clock_rate=.4
+	for p in g.local_cast():
+		if p!=g.player and p.mind and not p.mind.has("shift"):
+			if p.job:p.job.finish()
+			p.cooldown=1e6
+	K.look_about()
+	var kinds=["arcade","mini_golf","bar_games"].filter(func(id):return K.spots.has(id))
+	expect(kinds.size()==3,"Games to play")
+	for id in kinds:
+		var team=idle_guests(3)
+		for a in team:
+			a.mind.day=floor(g.minutes/1440.)
+			for b in team:
+				if a!=b:K.introduce(R_of(a),R_of(b))
+		var o=O.begin(team,id,team[0])
+		expect(o and team.all(func(p):return O.has(p)),"Off to "+id)
+		if not o:continue
+		o.rounds=1
+		for p in team:o.keen[p]=500.
+		var kept=[0.,0]
+		var order=[]
+		var t={"seen":false,"faced":0,"looked":0,"clear":true,"solo":true}
+		var done=await wait_until(func():
+			for p in team:
+				p.mind.needs.clear()
+				p.mind.events.clear()
+				p.mind.energy=.9
+			if o.stage=="walk" and team.all(func(p):return p.moving()):
+				kept[0]+=team[0].here.distance_to(team[1].here)+team[0].here.distance_to(team[2].here)
+				kept[1]+=2
+			if o.turn and o.turn.session in g.sessions and o.turn.session.phase!="approach":
+				var cast=o.turn.people
+				if order.is_empty() or order[-1]!=cast:order.append(cast)
+				if team.filter(func(p):return p.job).size()!=cast.size():t.solo=false
+				for p in team:
+					if p in cast or p.moving() or O.away(p):continue
+					t.looked+=1
+					var to=(O.focus(cast)-p.here).normalized()
+					if Vector2(sin(p.rotation.y),cos(p.rotation.y)).dot(to)>.5:t.faced+=1
+					if cast.any(func(q):return q.here.distance_to(p.here)<.6):t.clear=false
+			if o.chat:t.seen=true
+			return o not in O.all,16000)
+		print(id," goes ",order.size()," apart ",snappedf(kept[0]/maxi(1,kept[1]),.1)," facing ",t.faced,"/",t.looked," ",O.count)
+		expect(done,"Finished "+id)
+		expect(order.size()>=(2 if id=="bar_games" else 3) and t.solo,"Took turns at %s %d"%[id,order.size()])
+		expect(o.goes.values().all(func(n):return n>=1) and o.goes.size()>=2,"Everybody had a go "+str(o.goes.values()))
+		expect(t.looked>0 and t.faced>t.looked*.7 and t.clear,"Watched the others %s"%t)
+		expect(t.seen,"Talked about it")
+		expect(kept[1]==0 or kept[0]/kept[1]<7.,"Kept together %.1f"%(kept[0]/maxi(1,kept[1])))
+		expect(team.all(func(p):return not O.has(p) and p.stride==1.),"Free again")
+		for p in team:
+			if p.chat:K.drop(p.chat)
+			p.cooldown=1e6
+	# Somebody passing takes an interest, watches from a sensible distance and goes on their way.
+	var two=idle_guests(2)
+	var item=K.spots.arcade[0]
+	var spot=O.viewpoint(two[0],item,[],[])
+	expect(spot!=Vector2.INF,"Room to watch")
+	g.jump_to(spot,two[0])
+	expect(g.interact(two[0],item,"",true),"Playing")
+	expect(await wait_until(func():return two[0].job and two[0].job.phase!="approach",900),"Started")
+	two[0].job.scripted=true
+	two[0].job.sequence=["play","play","play"]
+	two[0].job.lasting=[60.,60.,60.]
+	var beside=O.viewpoint(two[1],item,[],[two[0]])
+	g.jump_to(beside+Vector2(.3,.3),two[1])
+	expect(O.shows().any(func(x):return two[0] in x.cast),"Something to see")
+	expect(O.stop_by(two[1],O.shows().filter(func(x):return two[0] in x.cast)[0]),"Stopped to look")
+	expect(O.watching.has(two[1]) and O.crowd(O.shows().filter(func(x):return two[0] in x.cast)[0])==1,"A crowd of one")
+	expect(await wait_until(func():return not two[1].moving(),900),"Got there")
+	two[1].mind.needs.clear()
+	two[1].cooldown=0.
+	O.watching[two[1]].until=g.minutes+1.
+	expect(await wait_until(func():return not O.watching.has(two[1]),1500),"Lost interest")
+	if two[0].job:two[0].job.finish()
+	# An arrangement for later is kept, and being stood up stings.
+	var pals=idle_guests(2)
+	for a in pals:
+		for b in pals:
+			if a!=b:K.introduce(R_of(a),R_of(b))
+		a.cooldown=1e6
+	O.make_date(pals,"arcade",g.minutes+1.)
+	expect(await wait_until(func():return pals.all(func(p):return O.has(p)),1200),"Kept the date")
+	var o=O.of(pals[0])
+	expect(o.get("date",false) and o.stage=="walk","On their way separately")
+	var bond=K.tie(R_of(pals[0]),R_of(pals[1]).id).bond
+	O.settle_in(o,[pals[0]])
+	expect(o not in O.all and K.tie(R_of(pals[0]),R_of(pals[1]).id).bond<bond,"Stood up")
+	# Needs come first, and the rest carry on.
+	var trio=idle_guests(3)
+	o=O.begin(trio,"arcade",trio[0])
+	trio[2].mind.needs={"toilet":g.behaviour.elapsed}
+	expect(O.away(trio[2]) and not O.away(trio[0]),"Excused")
+	O.drop(trio[2],o)
+	expect(o.people.size()==2 and not O.has(trio[2]),"Left them to it")
+	O.end(o,"")
+	expect(trio.all(func(p):return not O.has(p)),"Over")
+	g.clock_rate=0.
+
+func R_of(p)->Dictionary:return g.register.of(p)
