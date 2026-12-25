@@ -137,7 +137,8 @@ Each activity is one small file in [activities](../activities). Its folder is it
   "icon": "bigtop",
   "sell": "Every ring a winner! Nearly.",
   "also": {"connection": 0.3},
-  "place": "Fairground"
+  "place": "Fairground",
+  "feels": { "energy": "no effect", "mood": "positive" }
 }
 ```
 
@@ -147,12 +148,66 @@ Each activity is one small file in [activities](../activities). Its folder is it
 | `sell` | its line in the brochure |
 | `also` | other needs it helps, from 0 to 1 |
 | `place` | what to call somewhere that is mainly this, if nobody named it |
+| `feels` | how it leaves people, in [two words](#energy-and-mood). Its need answers if this is missing |
+| `open` | `"always"` for somewhere that never shuts |
 | `staff` | the job that must have a painted zone there |
 | `enough` | for things enjoyed by looking, how many make it worth a visit |
 | `ready`, `waiting` | `false` and the reason, when the objects exist but guests cannot use them yet |
 | `story` | kept for story events and never advertised |
 
 Then label the objects. Nothing else needs changing. New needs and branches go in [needs.json](../activities/needs.json) with their words. Check with `godot --headless --path assets_3d/map_editor -s tests/brochure.gd`.
+
+## Energy and mood
+
+Activities say how they feel in words. There are no scores to balance.
+
+| | | | | | |
+|---|---|---|---|---|---|
+| `energy` | very tiring | tiring | no effect | restful | very restful |
+| `mood` | strong negative | negative | no effect | positive | strong positive |
+
+Every quarter of an hour the game averages what somebody did and nudges both bars over the next quarter. Ten short sits and one long one come to the same thing. Five busy minutes are enough to colour the whole quarter, so walking between two games costs nothing.
+
+- **Awake costs a little.** "No effect" still drains energy slowly. A full day out ends near 20%.
+- **Taste shifts the word.** One step up for something they love or secretly want to try, two down for something they hate. Everyone else leans up to half a step with their traits.
+- **It wears off.** After an hour or three of the same thing the good feeling fades, more slowly for patient people and slower still for lying about. It comes back with a break.
+- **Mood settles.** It drifts back to what is normal for that person, a little lower with a quick temper.
+- **Nothing on?** Then it comes down to the Pleasant and Fun paint where they are standing, and the rain.
+- **Moments** land all at once: a win, a long wait, nowhere to sit. They use the same mood words and one cause counts once in two hours. Code can add one with `g.feelings.moment(person, "negative", "missed the boat")`.
+
+Tired people look for somewhere restful. Everyone leans towards what they love. Each spell is remembered with its word and reason, ready for the diary. Unlock a filofax to drag either bar.
+
+Nobody goes to bed yet, so energy stays low after the first night.
+
+## The hotel schedule
+
+**F2 → Hotel schedule.** Everything about time reads from this one page: what guests can use, the brochure and who is working. Sunward's lives in [schedule.json](../../minigames/Sunward/schedule.json). Changes made in the game last until it closes.
+
+**Hours.** Places appear by themselves from what is on the map. Drag the ends of a bar, or its middle. `24h` means it never shuts. Places open 7am to 11pm unless the file says otherwise. Guests finish up and leave at closing time. Seats, toilets and machines are always available.
+
+**Staff.** Shifts come from the hours, with half an hour either side to set up and close. Choose **All staff** or how many to have on duty. Long days are split into halves or thirds, and spare people take days off in turn. If somebody is off sick, the others cover, and a short team works longer days. Nothing else has to be told.
+
+**One person.** The *Work* page of a staff filofax shows their week. Unlocked, it can give them their own hours, a sick day or two days away. The padlock on the cover locks every filofax.
+
+**What's on.** An event has an activity, days and times. It draws people in, feels half a step better and keeps its place open late.
+
+**Behind the scenes** adds everybody's shifts, mealtimes, arrivals and departures, and the weather to come. Weather follows the forecast. Picking weather by hand holds until the forecast next changes, and the **Forecast** button turns it off.
+
+Off-duty staff do as they please, and can still use staff areas. Test with `--check --schedule`.
+
+## Getting together
+
+**Agreed, not built.**
+
+- A **get-together** is a few people, a need, a place and a rough time. Each person keeps their own copy, so it can be inked for one and pencilled for another. Six people at most.
+- Groups move loosely. Some keep close, some wander off for a drink and catch up.
+- **Choosing** happens in stickers. Outgoing people suggest something and the others answer from 0 to 5. A 0 is a veto, and nobody has more than two. A tie is settled with a promise: next time we do yours. Promises go in the filofax.
+- They talk for longer where they are enjoying themselves, and are likelier to start a conversation there.
+- Couples and friends often split up for a while so each can do what the other would not, then meet again. Very close and less independent ones do it less.
+- When there is no room for everyone, some watch and wait their turn. Watching can cheer people up or drive them away. A full dance floor is more fun than an empty one.
+- **Strangers** who share a table or a hot tub may chat. After a greeting it is best of 3, 5 or 9 depending on the place. Each scores it for themselves, so one can leave keen and the other relieved.
+- They wait 10 to 40 minutes for each other, longer if very patient and very fond.
+- Staff can make friends with guests, and it slows their work.
 
 ## Pastimes and time
 
@@ -294,7 +349,7 @@ Other voices can be new files in the same folder with the same list names.
 
 **Info card.** Click a person. The card is live. Drag it anywhere and it stays, or press the pin. Clicking somebody else replaces only a loose card, so you can keep several. A coloured pin floats over that person's head.
 
-**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom and what they are doing. *People* is everyone they know, and opens their filofaxes too.
+**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too.
 
 **Hotel register.** F2, then Hotel register. Arrivals with their travel company, room, nights and status, and a page for staff.
 
@@ -392,6 +447,10 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 1. ~~Activity labels and parts on every object.~~ Done.
 2. ~~The survey, the library switch and the brochure.~~ Done.
 3. ~~The guest register, biographies, info cards and filofax.~~ Done.
-4. The planner and to-do list in the filofax.
-5. Guests choosing from the tree, with work or play marked on each action.
-6. Ratings, friendships and being naughty.
+4. ~~Energy and mood, the hotel schedule and shifts.~~ Done.
+5. Naps, bed and falling asleep.
+6. Conversations in stickers.
+7. Get-togethers.
+8. The planner and to-do list in the filofax.
+9. Guests choosing from the tree, with work or play marked on each action.
+10. Ratings and being naughty.

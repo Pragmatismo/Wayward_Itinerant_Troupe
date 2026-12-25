@@ -2,5 +2,7 @@
   "name": "Dining seats",
   "icon": "plate",
   "one": "dining seat",
-  "many": "dining seats"
+  "many": "dining seats",
+  "feels": { "energy": "restful", "mood": "no effect" },
+  "open": "always"
 }

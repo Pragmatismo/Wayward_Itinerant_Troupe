@@ -183,7 +183,7 @@ func need_box(need:String,r:Rect2,index:int):
 		for line in rows:
 			centred("body",line,x,y,15,Color.WHITE)
 			y+=16
-		hot.append([Rect2(x-gap*.5,r.position.y+120,gap,130),"%s   ·   best at %s   ·   %.1f out of 10"%[a.name,shown[i].place,shown[i].score]])
+		hot.append([Rect2(x-gap*.5,r.position.y+120,gap,130),"%s   ·   best at %s   ·   %.1f out of 10   ·   %s"%[a.name,shown[i].place,shown[i].score,Lib.times_text(shown[i].id)]])
 	var points:=fit("script",text,23,r.size.x-44)
 	centred("script",text,r.get_center().x,r.end.y-25,points,Color.WHITE)
 
@@ -248,7 +248,36 @@ func centre_piece():
 		words("title",a.name,Vector2(610,mid-3),24,Color(Lib.tree.needs[a.need].colour).darkened(.12))
 		words("body",a.sell,Vector2(610,mid+22),fit("body",a.sell,20,540),INK)
 
+# "Open 7am to 11pm", then whatever differs, then the places that never shut.
+func opening()->String:
+	var times:={}
+	var never:=[]
+	for need in Lib.ORDER:
+		for offer in report.needs[need].offers:
+			var place:String=Lib.place_name(offer.id)
+			var words:=Lib.times_text(offer.id)
+			if words=="Always open":
+				if place not in never:never.append(place)
+				continue
+			if not times.has(words):times[words]=[]
+			if place not in times[words]:times[words].append(place)
+	var usual:=""
+	for words in times:
+		if usual.is_empty() or times[words].size()>times[usual].size():usual=words
+	var bits:=[usual] if usual else []
+	for words in times:
+		if words!=usual:bits.append("%s %s"%[times[words][0],words.trim_prefix("Open ")])
+	bits=bits.slice(0,3)
+	if never:bits.append("%s never close%s"%[" and ".join(never.slice(0,2)),"s" if never.size()==1 else ""])
+	return "   ·   ".join(bits)
+
 func footer():
+	var open:=opening()
+	if open:
+		var strip:=Rect2(508,1032,664,38)
+		rounded(strip,YELLOW,19,4,Color.WHITE,4)
+		paste("clock",Vector2(strip.position.x+14,strip.get_center().y),58,-8)
+		centred("body",open,strip.get_center().x+14,strip.get_center().y+7,fit("body",open,20,590),INK)
 	var r:=Rect2(34,1080,1612,78)
 	rounded(r,INK,38,5,Color.WHITE,8)
 	var bits:=[]

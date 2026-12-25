@@ -5,5 +5,7 @@
   "also": {
     "relaxation": 0.4
   },
-  "place": "Picnic lawn"
+  "place": "Picnic lawn",
+  "feels": { "energy": "restful", "mood": "positive" },
+  "open": "always"
 }

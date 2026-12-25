@@ -1,0 +1,373 @@
+extends "res://runtime/guests/window.gd"
+## The hotel's timetable. Drag the ends of a bar to change the hours, or the middle to
+## move it. Behind the scenes adds shifts, meals, comings and goings and the weather.
+const Lib=preload("res://brochure/activity_library.gd")
+const FROM=300 # The day on the board runs from 5am to 5am.
+const SPAN=1440.
+const NAMES=184.
+const WIDE=690.
+const SIDE=196.
+const STEP=15.
+const SKY_ICONS=["sun","rain","rain","rain","storm","storm","cloud","sun"]
+const SKY_COLOURS=["ffe07a","bfdcf5","9cc6ee","78aade","8f94b8","6f7299","dfe6ee","ffe9a6"]
+const DAYS=["S","M","T","W","T","F","S"]
+var S
+var day:=0
+var following:=true
+var backstage:=false
+var seen:=-1
+var seen_people:=-1
+var list:VBoxContainer
+var date:Label
+var behind:Button
+var needle:Control
+var roll:ScrollContainer
+var dragging:=false
+
+func _ready():
+	S=g.schedule
+	theme=tip_theme()
+	custom_minimum_size=Vector2(1140,660)
+	size=custom_minimum_size
+	position=((get_viewport_rect().size-size)*.5).floor()
+	var col:=down(8)
+	add_child(col)
+	col.position=Vector2(30,26)
+	col.size=size-Vector2(60,52)
+	col.custom_minimum_size=col.size
+	var head:=across(8)
+	col.add_child(head)
+	head.add_child(sticker("calendar",42))
+	var title:=text("Hotel schedule",28,Color("ef3b4b"),"script")
+	title.size_flags_horizontal=SIZE_EXPAND_FILL
+	head.add_child(title)
+	behind=key("Behind the scenes",func():
+		backstage=not backstage
+		fill(),Color("e7dfcd"),INK)
+	behind.tooltip_text="Shifts, meals, comings and goings, and the weather to come"
+	behind.size_flags_vertical=SIZE_SHRINK_CENTER
+	head.add_child(behind)
+	for step in [-1,0,1]:
+		if step==0:
+			date=text("",15)
+			date.custom_minimum_size.x=190
+			date.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			date.size_flags_vertical=SIZE_SHRINK_CENTER
+			head.add_child(date)
+			continue
+		var b:=key("‹" if step<0 else "›",move_day.bind(step),INK,Color.WHITE,17)
+		b.size_flags_vertical=SIZE_SHRINK_CENTER
+		head.add_child(b)
+	col.add_child(Hours.new())
+	roll=scroller()
+	col.add_child(roll)
+	list=down(3)
+	list.size_flags_horizontal=SIZE_EXPAND_FILL
+	roll.add_child(list)
+	var note:=text("Drag the ends of a bar to change the hours. Shifts follow by themselves.",12,SOFT)
+	col.add_child(note)
+	needle=Needle.new()
+	needle.board=self
+	add_child(needle)
+	var shut_key:=key("×",close,Color(0,0,0,.25),Color.WHITE,17)
+	add_child(shut_key)
+	shut_key.position=Vector2(1104,-2)
+	day=S.today()
+	fill()
+
+func _draw():
+	draw_style_box(box(Color("b9834e"),14,0,4,Color("8a5a30"),16),Rect2(Vector2.ZERO,size))
+	draw_style_box(box(PAPER,6,0,0,INK,4),Rect2(16,14,size.x-32,size.y-28))
+	for at in [Vector2(26,24),Vector2(size.x-64,24),Vector2(26,size.y-24),Vector2(size.x-26,size.y-24)]:
+		draw_circle(at+Vector2(1,2),7,Color(0,0,0,.2),true,-1,true)
+		draw_circle(at,7,Color("ef3b4b"),true,-1,true)
+		draw_circle(at-Vector2(2,2),2.2,Color("ffb0b6"),true,-1,true)
+
+func move_day(step:int):
+	day=maxi(0,day+step)
+	following=day==S.today()
+	fill()
+
+func _process(dt):
+	refresh_left-=dt
+	needle.queue_redraw()
+	if refresh_left>0. or dragging:return
+	refresh_left=.4
+	if following and day!=S.today():
+		day=S.today()
+		fill()
+	elif seen!=S.revision or backstage and seen_people!=g.register.revision:fill()
+
+func heading(words:String):
+	var l:=text(words,18,INK,"script")
+	list.add_child(l)
+
+func fill():
+	seen=S.revision
+	seen_people=g.register.revision
+	date.text=g.register.date(day*1440.)+("  (today)" if day==S.today() else "")
+	behind.modulate=Color.WHITE if backstage else Color(1,1,1,.6)
+	empty(list)
+	if backstage:scenes()
+	heading("Open")
+	var staffed:Array=S.order.filter(func(n):return S.team(n).size()>0)
+	for name in staffed:place(name)
+	for name in S.order:
+		if name not in staffed and S.rows[name].activities:place(name)
+	heading("What's on")
+	for e in S.events:event(e)
+	list.add_child(adder())
+
+func line(icon:String,words:String,tall:=36.)->Array:
+	var h:=across(8)
+	h.custom_minimum_size.y=tall
+	list.add_child(h)
+	var tag:=across(7)
+	tag.custom_minimum_size.x=NAMES
+	h.add_child(tag)
+	if icon:tag.add_child(sticker(icon,int(minf(28,tall-4))))
+	else:
+		var gap:=Control.new()
+		gap.custom_minimum_size.x=28
+		gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		tag.add_child(gap)
+	var name:=text(words,15 if tall>30 else 13,INK if tall>30 else SOFT)
+	name.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	name.size_flags_horizontal=SIZE_EXPAND_FILL
+	name.size_flags_vertical=SIZE_SHRINK_CENTER
+	tag.add_child(name)
+	var lane:=Lane.new()
+	lane.board=self
+	lane.custom_minimum_size=Vector2(WIDE,tall)
+	h.add_child(lane)
+	var side:=across(4)
+	side.custom_minimum_size.x=SIDE
+	side.alignment=BoxContainer.ALIGNMENT_BEGIN
+	h.add_child(side)
+	return [lane,side]
+
+func small(words:String,cb:Callable,tip:="",on:=false)->Button:
+	var b:=key(words,cb,INK if on else Color("e7dfcd"),Color.WHITE if on else INK,12)
+	b.size_flags_vertical=SIZE_SHRINK_CENTER
+	b.tooltip_text=tip
+	return b
+
+func place(name:String):
+	var r:Dictionary=S.rows[name]
+	var made:=line(r.icon,name)
+	var lane=made[0]
+	var side:HBoxContainer=made[1]
+	if r.always:lane.bars=[{"from":FROM,"to":FROM+1440,"colour":Color("cfe9d6"),"words":"Always open","ink":INK}]
+	else:
+		lane.bars=[{"from":r.opens,"to":r.closes,"colour":Color("2fb56a"),"words":"%s to %s"%[Lib.clock(r.opens),Lib.clock(r.closes)],"ink":Color.WHITE,"row":r,"keys":["opens","closes"]}]
+	side.add_child(small("24h",func():
+		r.always=not r.always
+		S.touch(),"Never closes",r.always))
+	var people:Array=S.team(name)
+	if people:
+		side.add_child(small("−",func():change_staff(r,people.size(),-1),"Fewer on duty at once"))
+		var n:=text("All staff" if r.staff is String else "%d at a time"%r.staff,13)
+		n.custom_minimum_size.x=74
+		n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		n.size_flags_vertical=SIZE_SHRINK_CENTER
+		side.add_child(n)
+		side.add_child(small("+",func():change_staff(r,people.size(),1),"More on duty at once"))
+	if backstage and people:
+		var rota:Dictionary=S.rota(name,day)
+		for who in people:
+			var row:=line("",who.name,25.)
+			row[0].who=who
+			row[0].tooltip_text="Open %s's filofax"%who.first
+			for span in rota.get(who.id,[]):row[0].bars.append({"from":span[0],"to":span[1],"colour":Color("86d6ff") if not who.has("hours") else Color("ffd23a"),"words":"%s to %s"%[Lib.clock(span[0]),Lib.clock(span[1])],"ink":INK})
+			if S.away(who,day):row[0].empty_words=who.absent.why
+			elif row[0].bars.is_empty():row[0].empty_words="Day off"
+
+# All, then one fewer than all, down to one.
+func change_staff(r:Dictionary,total:int,step:int):
+	var n:int=total if r.staff is String else r.staff
+	n=clampi(n+step,1,total)
+	r.staff="all" if n==total and step>0 else n
+	S.touch()
+
+func event(e:Dictionary):
+	var made:=line(Lib.activities[e.activity].icon,e.name)
+	var lane=made[0]
+	if S.on_day(e,day):
+		lane.bars=[{"from":e.starts,"to":e.ends,"colour":Color("e6489b"),"words":"%s to %s"%[Lib.clock(e.starts),Lib.clock(e.ends)],"ink":Color.WHITE,"row":e,"keys":["starts","ends"]}]
+	else:lane.empty_words="Not today"
+	var side:HBoxContainer=made[1]
+	side.add_theme_constant_override("separation",2)
+	for d in 7:
+		var b:=small(DAYS[d],func():
+			if d in e.days:e.days.erase(d)
+			else:e.days.append(d)
+			S.touch(),["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d],d in e.days)
+		for state in ["normal","hover","pressed"]:
+			var s:StyleBoxFlat=b.get_theme_stylebox(state)
+			s.content_margin_left=4
+			s.content_margin_right=4
+		b.custom_minimum_size.x=22
+		side.add_child(b)
+	side.add_child(small("×",func():
+		S.events.erase(e)
+		S.touch(),"Cancel this event"))
+
+func adder()->Control:
+	var h:=across(8)
+	var pick:=OptionButton.new()
+	pick.focus_mode=Control.FOCUS_NONE
+	pick.add_theme_font_override("font",Art.font("body"))
+	pick.add_theme_font_size_override("font_size",13)
+	pick.add_item("+ Add an event…")
+	var ids:=[""]
+	for name in S.order:
+		for id in S.rows[name].activities:
+			pick.add_item(Lib.activities[id].name)
+			ids.append(id)
+	pick.item_selected.connect(func(i):
+		if i<1:return
+		S.events.append({"name":Lib.activities[ids[i]].name+" special","activity":ids[i],"starts":900,"ends":1020,"days":[S.weekday(day)]})
+		S.touch())
+	h.add_child(pick)
+	return h
+
+# --- Behind the scenes ------------------------------------------------------
+
+func scenes():
+	heading("Behind the scenes")
+	var sky:=line("cloud","Weather")
+	var plan:Array=S.forecast(day)
+	for i in plan.size():sky[0].bars.append(sky_bar(plan[i],plan[i+1] if i+1<plan.size() else [FROM+1440,0]))
+	sky[1].add_child(small("Forecast",func():
+		S.forecast_on=not S.forecast_on
+		S.sky_key=""
+		S.touch(),"Follow the forecast. Off leaves the weather to you.",S.forecast_on))
+	var meals:=line("burger","Getting hungry")
+	for entry in g.behaviour.data.get("schedule",[]):
+		if entry[0]=="hunger":meals[0].bars.append({"from":entry[1],"to":entry[2],"colour":Color("ffb06b"),"words":"%s to %s"%[Lib.clock(entry[1]),Lib.clock(entry[2])],"ink":INK})
+	var doors:=line("taxi","Comings and goings")
+	for p in g.register.parties.values():
+		for pair in [["arrived","2fb56a","arrived"],["leaves","ef3b4b","going home"]]:
+			if not p.has(pair[0]) or floori(p[pair[0]]/1440.)!=day:continue
+			doors[0].dots.append([fposmod(p[pair[0]],1440.),Color(pair[1]),"%s, %s, %s"%[desk.Book.title_of(p),pair[2],Lib.clock(p[pair[0]])]])
+
+func sky_bar(entry:Array,following_one:Array)->Dictionary:
+	var kind:int=entry[1]
+	return {"from":maxf(FROM,entry[0]),"to":following_one[0],"colour":Color(SKY_COLOURS[kind]),"words":S.SKIES[kind],"ink":INK,"icon":SKY_ICONS[kind]}
+
+# --- Drawing ----------------------------------------------------------------
+
+class Hours extends Control:
+	func _init():
+		custom_minimum_size=Vector2(0,20)
+		mouse_filter=Control.MOUSE_FILTER_IGNORE
+	func _draw():
+		for i in range(0,25,3):
+			var words:=Lib.clock(FROM+i*60)
+			var f:=Art.font("body")
+			draw_string(f,Vector2(NAMES+8+i/24.*WIDE-f.get_string_size(words,0,-1,12).x*.5,15),words,HORIZONTAL_ALIGNMENT_LEFT,-1,12,SOFT)
+
+class Needle extends Control:
+	var board
+	func _init():
+		mouse_filter=Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+	func _draw():
+		if not board or board.day!=board.S.today():return
+		var t:=fposmod(board.g.minutes-FROM,1440.)
+		var x:float=30+NAMES+8+t/1440.*WIDE
+		var top:float=board.roll.global_position.y-board.global_position.y
+		draw_line(Vector2(x,top-4),Vector2(x,top+board.roll.size.y),Color("ef3b4b"),2.,true)
+		draw_circle(Vector2(x,top-5),5,Color("ef3b4b"),true,-1,true)
+
+class Lane extends Control:
+	var board
+	var bars:=[]
+	var dots:=[]
+	var who:={}
+	var empty_words:=""
+	var held:={}
+	var part:=0
+	var start:=0.
+	var before:=[]
+	func _init():mouse_filter=Control.MOUSE_FILTER_PASS
+	func x_of(minute:float)->float:return (minute-FROM)/SPAN*WIDE
+	func spot(b:Dictionary)->Rect2:
+		var a:=clampf(x_of(b.from),0.,WIDE)
+		return Rect2(a,4,maxf(6.,clampf(x_of(b.to),0.,WIDE)-a),size.y-8)
+	func _draw():
+		draw_style_box(Paper.box(Color("f1e9d8"),6),Rect2(0,4,WIDE,size.y-8))
+		for i in range(1,8):draw_line(Vector2(i/8.*WIDE,5),Vector2(i/8.*WIDE,size.y-5),Color("e0d6bf"),1.)
+		var f:=Art.font("body")
+		for b in bars:
+			var r:=spot(b)
+			draw_style_box(Paper.box(b.colour,6),r)
+			if b.has("row"):
+				for x in [r.position.x+5,r.end.x-5]:draw_line(Vector2(x,r.position.y+6),Vector2(x,r.end.y-6),Color(1,1,1,.75),2.,true)
+			var points:=13 if size.y>30 else 11
+			var words:String=b.words
+			var left:=r.position.x+12
+			if b.has("icon"):
+				draw_texture_rect(Art.sticker(b.icon,52),Rect2(r.position+Vector2(3,1),Vector2(26,26)),false)
+				left+=20
+			if f.get_string_size(words,0,-1,points).x<r.end.x-left-6:draw_string(f,Vector2(left,size.y*.5+points*.36),words,HORIZONTAL_ALIGNMENT_LEFT,-1,points,b.ink)
+		if empty_words:draw_string(f,Vector2(10,size.y*.5+4),empty_words,HORIZONTAL_ALIGNMENT_LEFT,-1,11 if size.y<30 else 13,SOFT)
+		for d in dots:
+			draw_circle(Vector2(x_of(d[0] if d[0]>=FROM else d[0]+1440),size.y*.5),8,Color.WHITE,true,-1,true)
+			draw_circle(Vector2(x_of(d[0] if d[0]>=FROM else d[0]+1440),size.y*.5),6,d[1],true,-1,true)
+	func under(x:float)->Dictionary:
+		for b in bars:
+			if b.has("row") and x>=spot(b).position.x-4 and x<=spot(b).end.x+4:return b
+		return {}
+	func side_of(b:Dictionary,x:float)->int:
+		var r:=spot(b)
+		if x<r.position.x+minf(12.,r.size.x*.3):return -1
+		return 1 if x>r.end.x-minf(12.,r.size.x*.3) else 0
+	func _get_cursor_shape(at:=Vector2.ZERO)->int:
+		if who:return Control.CURSOR_POINTING_HAND
+		var b:=under(at.x)
+		return Control.CURSOR_ARROW if b.is_empty() else (Control.CURSOR_HSIZE if side_of(b,at.x) else Control.CURSOR_DRAG)
+	func _get_tooltip(at:Vector2)->String:
+		for d in dots:
+			if absf(x_of(d[0] if d[0]>=FROM else d[0]+1440)-at.x)<9:return d[2]
+		return tooltip_text
+	func _gui_input(e):
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				if who:
+					board.desk.open_filofax(who,"Work")
+					accept_event()
+					return
+				held=under(e.position.x)
+				if held.is_empty():return
+				part=side_of(held,e.position.x)
+				start=e.position.x
+				before=[held.from,held.to]
+				board.dragging=true
+			elif not held.is_empty():
+				held={}
+				board.dragging=false
+				board.S.touch()
+			accept_event()
+		elif e is InputEventMouseMotion and not held.is_empty():
+			drag(e.position.x-start)
+			accept_event()
+	func drag(moved:float):
+		var by:=roundi(moved/WIDE*1440./STEP)*STEP
+		var a:float=before[0]
+		var b:float=before[1]
+		if part<=0:a+=by
+		if part>=0:b+=by
+		if part==0:
+			var fix:=maxf(0.,FROM-a)-maxf(0.,b-FROM-1440.)
+			a+=fix
+			b+=fix
+		a=clampf(a,FROM,FROM+1440-STEP) if part<=0 else a
+		b=clampf(b,FROM+STEP,FROM+1440) if part>=0 else b
+		if b-a<STEP*2:return
+		held.from=a
+		held.to=b
+		held.row[held.keys[0]]=int(a)
+		held.row[held.keys[1]]=int(b)
+		held.words="%s to %s"%[Lib.clock(a),Lib.clock(b)]
+		queue_redraw()

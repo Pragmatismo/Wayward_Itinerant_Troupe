@@ -4,5 +4,6 @@
   "sell": "Walk in windswept, walk out wonderful!",
   "also": {
     "indulgence": 0.5
-  }
+  },
+  "feels": { "energy": "restful", "mood": "positive" }
 }

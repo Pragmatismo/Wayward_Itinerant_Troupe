@@ -2,5 +2,7 @@
   "name": "Snacks and cold drinks",
   "icon": "can",
   "one": "snack and drinks stop",
-  "many": "snack and drinks stops"
+  "many": "snack and drinks stops",
+  "feels": { "energy": "no effect", "mood": "no effect" },
+  "open": "always"
 }

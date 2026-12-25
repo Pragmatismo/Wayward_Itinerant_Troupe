@@ -1,0 +1,218 @@
+extends RefCounted
+## Energy and mood. Activities say how they feel in words. Every quarter of an hour
+## the game averages what somebody actually did, so ten short sits and one long one
+## come to the same thing. The bars then glide there over the next quarter.
+const Lib=preload("res://brochure/activity_library.gd")
+const Maker=preload("res://runtime/guests/maker.gd")
+const QUARTER=15.
+# Share of a full tank per quarter hour, from very tiring to very restful.
+# "No effect" still costs a little. Being awake does. A day out ends near 20%.
+const COST=[-.040,-.025,-.0125,.010,.025]
+const MOOD_STEP=2.
+# How quickly a mood fades back to normal for that person.
+const SETTLE=.08
+# Five busy minutes colour a whole quarter. Less than that counts in part.
+const ENOUGH=5.
+const MOMENT=[-10.,-5.,0.,5.,10.]
+const PARTNER_ACTS={"activity_dance":"dancing","activity_social":"dancing","activity_sunbathe":"sunbathing"}
+var g
+var last:=-1.
+
+# --- What somebody is like --------------------------------------------------
+
+static func normal(traits:Dictionary)->float:
+	return 60.-(traits.get("temper",50)-50.)*.14+(traits.get("fun",50)-50.)*.06
+
+func morning(traits:Dictionary)->float:
+	var awake:=clampf((fposmod(g.minutes,1440.)-420.)/QUARTER,0.,64.)
+	return clampf(randf_range(.88,1.)-awake*.0125*drain(traits),.45,1.)
+
+# Lively people get more out of a day.
+static func drain(traits:Dictionary)->float:return 1.35-traits.get("energy",50)*.007
+
+# Loves lift a word one step, hates drop it two, and everyone else leans a little.
+func taste(p,id:String)->float:
+	var a:Dictionary=Lib.activities.get(id,{})
+	if a.is_empty() or not Lib.is_need(id):return 0.
+	var r:Dictionary=g.register.of(p)
+	if id in r.get("loves",[]) or id==r.get("secret",""):return 1.
+	if id in r.get("hates",[]):return -2.
+	var traits:Dictionary=p.mind.get("traits",{})
+	if traits.size()<10:return 0.
+	return clampf((Maker.fancy(a.need,a.branch,traits)-50.)/50.,-1.,1.)*.6
+
+# The fun wears off, slowly for patient people and slower still for lying about.
+func fade(p,id:String)->float:
+	var grace:float=60.+p.mind.get("traits",{}).get("patience",50)*1.2
+	if Lib.activities.get(id,{}).get("need","")=="relaxation":grace*=2.
+	return clampf(1.-(p.mind.familiar.get(id,0.)-grace)/240.,.25,1.)
+
+func mood_step(p,id:String)->float:
+	var base:=float(Lib.feels(id).y)
+	var step:=clampf(base+taste(p,id),-2.,2.)
+	if g.schedule.during(id):step=minf(2.,step+.5)
+	return step*fade(p,id) if step>0. else step
+
+# --- What they are doing ----------------------------------------------------
+
+# The activity a fixture mostly stands for. Staff are working at it instead.
+func activity_of(model:String,working:=false)->String:
+	var parts:Dictionary=Lib.objects.get(model,{})
+	var best:=""
+	var strength:=0.
+	for id in parts:
+		if parts[id].part!="active" or (Lib.activities[id].need=="work")!=working:continue
+		var s:float=parts[id].strength+(.5 if Lib.is_need(id) else 0.)
+		if s>strength:
+			strength=s
+			best=id
+	return best
+
+func doing(p)->String:
+	if p.swim.phase in ["out","back","play"] or p.swim.wet:return g.schedule.water(p.swim.lane) if p.swim.lane else ("sea_swimming" if p.swim.offshore(p) else "swimming")
+	if p.job:
+		if p.job.phase=="approach":return ""
+		var model:String=p.job.doc.get("asset","")
+		if PARTNER_ACTS.has(model):return PARTNER_ACTS[model]
+		if p.mind.has("shift"):
+			var task:=activity_of(model,true)
+			return task if task else "front_desk"
+		if p.job.key in ["dine","eat"] and model=="restaurant_chair":return "dining"
+		return activity_of(model)
+	if p.order or p.mind.get("visit",{}).get("phase","")=="queue":return "" if p.moving() else "waiting"
+	return ""
+
+# --- Time passing -----------------------------------------------------------
+
+func tick():
+	var now:float=g.minutes
+	var dt:=now-last
+	if last<0. or dt<0. or dt>30.:
+		last=now
+		return
+	if dt<.1:return
+	last=now
+	var bell:=floori(now/QUARTER)
+	for p in g.local_cast():
+		if p.mind and p.mind.has("mood"):live(p,dt,now,bell)
+
+func live(p,dt:float,now:float,bell:int):
+	var m:Dictionary=p.mind
+	if m.get("bell",-1)!=bell:
+		if m.has("quarter"):close(p)
+		m.bell=bell
+		m.quarter={"busy":0.,"energy":0.,"mood":0.,"length":0.}
+	var q:Dictionary=m.quarter
+	q.length+=dt
+	var id:=doing(p)
+	for key in m.familiar.keys():
+		if key!=id:
+			m.familiar[key]-=dt*.5
+			if m.familiar[key]<=0.:m.familiar.erase(key)
+	if id:
+		q.busy+=dt
+		if id=="waiting":
+			q.energy+=COST[2]*dt
+			q.mood-=dt
+		else:
+			m.familiar[id]=m.familiar.get(id,0.)+dt
+			q.energy+=COST[Lib.feels(id).x+2]*dt
+			q.mood+=mood_step(p,id)*dt
+	remember(p,id,dt,now)
+	var glide:Dictionary=m.get("glide",{})
+	if glide:
+		var part:=minf(dt,glide.left)
+		m.energy=clampf(m.energy+glide.energy*part/QUARTER,0.,1.)
+		m.mood=clampf(m.mood+glide.mood*part/QUARTER,0.,100.)
+		glide.left-=part
+		if glide.left<=0.:m.erase("glide")
+
+# The quarter is over. Work out what it was like, then let the bars drift there.
+func close(p):
+	var m:Dictionary=p.mind
+	var q:Dictionary=m.quarter
+	if q.length<=0.:return
+	var share:=clampf(q.busy/ENOUGH,0.,1.)
+	var energy:float=lerpf(COST[2],q.energy/maxf(q.busy,.001),share)
+	var feeling:float=lerpf(around(p),q.mood/maxf(q.busy,.001),share)
+	if energy<0.:energy*=drain(m.get("traits",{}))
+	m.around=around(p)
+	var ran:=minf(1.,q.length/QUARTER)
+	var left:Dictionary=m.get("glide",{})
+	if left:
+		m.energy=clampf(m.energy+left.energy*left.left/QUARTER,0.,1.)
+		m.mood=clampf(m.mood+left.mood*left.left/QUARTER,0.,100.)
+	m.glide={"energy":energy*ran,"mood":(feeling*MOOD_STEP+(normal(m.get("traits",{}))-m.mood)*SETTLE)*ran,"left":QUARTER}
+
+# With nothing much on, it comes down to where you are standing and the weather.
+func around(p)->float:
+	var here:float=clampf(g.behaviour.influence(p,p.here,"walk")*.2,-1.,1.)
+	if g.weather>=2 and g.behaviour.exposed(p.here):here-=1.
+	return clampf(here,-2.,1.)
+
+func rested(p,minutes:float):
+	var quarters:=clampf(minutes/QUARTER,0.,40.)
+	p.mind.energy=clampf(p.mind.energy+COST[3]*quarters,0.,1.)
+	p.mind.mood+=(normal(p.mind.get("traits",{}))-p.mind.mood)*(1.-pow(1.-SETTLE,quarters))
+
+# --- Things worth remembering -----------------------------------------------
+
+func remember(p,id:String,dt:float,now:float):
+	var m:Dictionary=p.mind
+	var spell:Dictionary=m.get("spell",{})
+	if id=="waiting" or id=="":
+		if spell and now-spell.seen>12.:file(p)
+		return
+	if spell and spell.id!=id:
+		file(p)
+		spell={}
+	if spell.is_empty():
+		spell={"id":id,"at":now,"minutes":0.}
+		m.spell=spell
+	spell.minutes+=dt
+	spell.seen=now
+
+# One line for the filofax, and later the diary.
+func file(p):
+	var s:Dictionary=p.mind.get("spell",{})
+	p.mind.erase("spell")
+	if s.is_empty() or s.minutes<2. or not Lib.is_need(s.id):return
+	var r:Dictionary=g.register.of(p)
+	var why:=""
+	if s.id in r.get("hates",[]):why="never again"
+	elif s.id in r.get("loves",[]):why="loves it"
+	elif s.id==r.get("secret",""):why="always wanted to try it"
+	elif fade(p,s.id)<.6:why="had enough of it for one day"
+	mark(p,{"at":s.at,"id":s.id,"mood":word(mood_step(p,s.id)),"why":why})
+
+func mark(p,entry:Dictionary):
+	var marks:Array=p.mind.marks
+	if marks and entry.id and marks[0].id==entry.id and entry.at-marks[0].at<60.:
+		marks[0].mood=entry.mood
+		if entry.why:marks[0].why=entry.why
+		return
+	marks.push_front(entry)
+	if marks.size()>40:marks.pop_back()
+
+static func word(step:float)->String:return Lib.MOOD[clampi(roundi(step)+2,0,4)]
+
+# Something that happens all at once: a win, a soaking, a terrible haircut.
+# The same thing cannot count twice in two hours.
+func moment(p,feeling:String,why:String,id:=""):
+	if not is_instance_valid(p) or not p.mind or not p.mind.has("mood"):return
+	for entry in p.mind.marks:
+		if entry.why==why and g.minutes-entry.at<120.:return
+	p.mind.mood=clampf(p.mind.mood+MOMENT[maxi(0,Lib.MOOD.find(feeling))],0.,100.)
+	mark(p,{"at":g.minutes,"id":id,"mood":feeling,"why":why,"moment":true})
+
+# --- Choosing ---------------------------------------------------------------
+
+# Tired people drift towards sofas. Everybody drifts a little towards what they love.
+func pull(p,model:String)->float:
+	var id:=activity_of(model)
+	if not id:return 0.
+	var step:=Lib.feels(id).x
+	var value:float=step*(.55-p.mind.energy)*(7. if p.mind.energy<.55 else 3.)
+	value+=mood_step(p,id)*1.4
+	if g.schedule.during(id):value+=8.
+	return value

@@ -4,5 +4,6 @@
   "sell": "Beat the high score. Then beat your friends.",
   "also": {
     "connection": 0.2
-  }
+  },
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

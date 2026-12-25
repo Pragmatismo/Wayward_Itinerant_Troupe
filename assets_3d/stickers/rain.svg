@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M26 56 C10 56 8 36 24 33 C24 14 50 10 56 26 C70 18 84 30 80 40 C92 44 88 56 78 56 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M26 56 C16 56 11 48 14 42 C24 50 74 50 87 46 C88 52 84 56 78 56 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M30 64 L25 76 M48 64 L43 76 M66 64 L61 76 M39 78 L34 90 M57 78 L52 90 M75 78 L70 90" fill="none" stroke="#23305c" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M26 56 C10 56 8 36 24 33 C24 14 50 10 56 26 C70 18 84 30 80 40 C92 44 88 56 78 56 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M26 56 C16 56 11 48 14 42 C24 50 74 50 87 46 C88 52 84 56 78 56 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M30 64 L25 76 M48 64 L43 76 M66 64 L61 76 M39 78 L34 90 M57 78 L52 90 M75 78 L70 90" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 56 C10 56 8 36 24 33 C24 14 50 10 56 26 C70 18 84 30 80 40 C92 44 88 56 78 56 Z" fill="#ffffff"/>
+<path d="M26 56 C16 56 11 48 14 42 C24 50 74 50 87 46 C88 52 84 56 78 56 Z" fill="#86d6ff"/>
+<path d="M30 64 L25 76 M48 64 L43 76 M66 64 L61 76 M39 78 L34 90 M57 78 L52 90 M75 78 L70 90" fill="none" stroke="#2f7fe0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

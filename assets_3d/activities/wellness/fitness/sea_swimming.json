@@ -6,5 +6,7 @@
     "excitement": 0.6,
     "discovery": 0.5
   },
-  "place": "The beach"
+  "place": "The beach",
+  "feels": { "energy": "very tiring", "mood": "positive" },
+  "open": "always"
 }

@@ -1,4 +1,5 @@
 {
   "name": "Front desk and office",
-  "icon": ""
+  "icon": "",
+  "feels": { "energy": "no effect", "mood": "no effect" }
 }

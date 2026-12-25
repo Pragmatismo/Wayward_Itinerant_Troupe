@@ -7,5 +7,7 @@
   },
   "enough": {
     "passive": 6
-  }
+  },
+  "feels": { "energy": "restful", "mood": "positive" },
+  "open": "always"
 }

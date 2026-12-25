@@ -1,5 +1,6 @@
 {
   "name": "Fresh coffee",
   "icon": "coffee",
-  "sell": "Proper coffee, properly early."
+  "sell": "Proper coffee, properly early.",
+  "feels": { "energy": "restful", "mood": "positive" }
 }

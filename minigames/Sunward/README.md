@@ -34,6 +34,10 @@ Click anybody for a live info card. Drag it somewhere and it stays, so you can k
 
 Guests arrive in parties, go up to their rooms, come back down and check out when their stay ends. Nothing is saved between games yet. Test with `--check --register`. [How it works](../../assets_3d/guides/guests.md#who-the-guests-are).
 
+## Run the hotel's day
+
+Press **F2 → Hotel schedule**. Drag a green bar to change when somewhere opens, choose how many staff to have on duty and add events. Shifts, guests and the brochure follow. **Behind the scenes** shows everybody's shifts, mealtimes, arrivals and departures and the weather forecast. The starting timetable is [schedule.json](schedule.json). Test with `--check --schedule`. [How it works](../../assets_3d/guides/guests.md#the-hotel-schedule).
+
 ## Read the brochure
 
 Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).
@@ -83,7 +87,7 @@ The sandbox loads the shared catalogue and looks for painted variants in Charact
 
 Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes one real hour per day at 1×. The buttons beside the guest box pause or speed up everything, as do **P**, **−** and **=**. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both and resumes at the last speed. **Studio lighting** holds neutral light while the clock continues.
 
-Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. This setting starts clear and carries across maps. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
+Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. Weather follows the hotel forecast, starting clear. Picking it by hand holds until the forecast next changes. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
 
 Try **3** to walk from a covered room onto a terrace. Press **1** for an open view of the same room. If a room goes dark at night, paint it in the map editor with **Ceilings → Fill enclosed room**. The sandbox keeps its clock across map changes. Scheduled needs follow the sandbox clock.
 
@@ -114,7 +118,7 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 | Space | Open or close the nearest door |
 | I, U, G | Bag, use held prop, drop |
 | Esc | Release mouse, close panel or cancel movement or interaction. A second cancellation during an exit snaps back. |
-| F2 | Hotel register, roster, Spawn & inspect, places, props, camera, time controls, labels, paths and wall cutaway |
+| F2 | Hotel register, hotel schedule, roster, Spawn & inspect, places, props, camera, time controls, labels, paths and wall cutaway |
 | Ctrl-click | Jump controlled character to nearby walkable ground |
 | P | Pause or resume simulation |
 | F5 in game | Reread current plan and animation clips. Also available in F2. |

@@ -4,5 +4,6 @@
   "sell": "All the hits and one or two misses.",
   "also": {
     "connection": 0.3
-  }
+  },
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

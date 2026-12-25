@@ -7,5 +7,6 @@
   },
   "place": "The big top",
   "ready": false,
-  "waiting": "a show to perform and seats to watch from"
+  "waiting": "a show to perform and seats to watch from",
+  "feels": { "energy": "no effect", "mood": "strong positive" }
 }

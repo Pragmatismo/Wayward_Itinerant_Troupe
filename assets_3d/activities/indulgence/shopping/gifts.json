@@ -7,5 +7,6 @@
   },
   "place": "The shop",
   "ready": false,
-  "waiting": "browsing and buying"
+  "waiting": "browsing and buying",
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

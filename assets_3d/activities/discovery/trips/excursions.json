@@ -6,5 +6,6 @@
     "excitement": 0.5
   },
   "ready": false,
-  "waiting": "somewhere to go"
+  "waiting": "somewhere to go",
+  "feels": { "energy": "tiring", "mood": "strong positive" }
 }

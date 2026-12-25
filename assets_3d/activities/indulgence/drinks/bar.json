@@ -7,5 +7,6 @@
     "excitement": 0.2
   },
   "place": "The bar",
-  "staff": "bartender"
+  "staff": "bartender",
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

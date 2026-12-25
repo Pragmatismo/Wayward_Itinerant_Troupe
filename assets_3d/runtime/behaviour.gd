@@ -119,9 +119,10 @@ func appeal(o):
 func pool_choice(p,continuing=false,last_pool=null,requested=false):
 	var best={}
 	var score=-INF
-	if not g.lanes:return best
-	for i in mini(8,g.lanes.size()):
-		var lane=g.lanes.pick_random()
+	var open_lanes=g.lanes if requested else g.lanes.filter(g.schedule.pool_open)
+	if not open_lanes:return best
+	for i in mini(8,open_lanes.size()):
+		var lane=open_lanes.pick_random()
 		var value=randf()+(.7 if last_pool!=null and lane.pool!=last_pool else 0.)
 		value+=influence(p,lane.deck)*.12
 		if g.weather and lane.get("open_air",true):value-=g.weather
@@ -298,11 +299,11 @@ func assign(p,job="",team="",id="",rules=null,record={}):
 	var traits=body.get("personality",{})
 	if traits.has("rules"):rules=traits.rules
 	if rules==null:rules=clampf(p.mind.get("rules",randf_range(40.,100.)),0.,100.)
-	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":traits.energy*.01 if traits.has("energy") else randf_range(.25,.9),
+	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":g.feelings.morning(traits),"mood":g.feelings.normal(traits)+8.,"marks":[],"familiar":{},
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
-		"visit":{},"day":-1,"events":[],"dry":0.,"enjoyment":0,"service_mood":0,"service_until":0.,"look":""}
+		"visit":{},"day":-1,"events":[],"dry":0.,"service_mood":0,"service_until":0.,"look":""}
 	if previous:
-		for key in ["needs","day","events","history","drinks","enjoyment","energy","rules","id"]:
+		for key in ["needs","day","events","history","drinks","energy","mood","marks","familiar","rules","id"]:
 			p.mind[key]=previous[key]
 	if not p.identity.has("personal_items"):
 		p.identity.personal_items=record.get("personal",g.outfits.Rules.choose(g.outfits.catalogue,body.get("wardrobe",{}),p.identity.model))
@@ -407,7 +408,8 @@ func completed(p,s,key):
 	var m=p.mind
 	var model=s.doc.asset
 	log_event(p,s.beat.get("label",key.capitalize()))
-	m.enjoyment=mini(10,m.enjoyment+1)
+	if key=="victory":g.feelings.moment(p,"strong positive","won on "+s.obj.f.name)
+	elif key=="defeat":g.feelings.moment(p,"negative","lost on "+s.obj.f.name)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
 	if key=="dine" or (key=="eat" and model in ["restaurant_chair","bar_table"]):
 		g.mess.consume(p,"Wrapper" if m.meal=="snack" or "snack" in s.beat.get("consumes",[]) else "Dirty plate",s.obj)
@@ -459,7 +461,7 @@ func plan_fun(p):
 		else:
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
-			if m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
+			if not g.schedule.welcome(p,o) or m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
 				if g.orders.provider(p,rule) or rule.need!="thirst" or g.orders.busy(o):continue
@@ -480,7 +482,7 @@ func plan_fun(p):
 		if facilities.clearance(site)>=2:continue
 		value+=influence(p,site,reason,o)
 		if m.zone.likes(at):value+=12.
-		if o and data.exercise.has(o.f.model):value+=(m.energy-.5)*7.
+		if o:value+=g.feelings.pull(p,o.f.model)
 		if o and m.plan.any(func(step):return step.get("id")==o.f.id):continue
 		if value>score:
 			score=value
@@ -509,7 +511,7 @@ func candidates(p,need):
 	var targets=[]
 	for o in services[need]:
 		if need=="eat" and o.f.model=="bar_table" and not m.get("bar_meal"):continue
-		if m.avoid.get(o.f.id,0.)>elapsed:continue
+		if m.avoid.get(o.f.id,0.)>elapsed or not g.schedule.welcome(p,o):continue
 		var occupied=g.orders.busy(o)
 		if occupied and o.f.model!="bar_table" and need not in ["hunger","thirst"]:continue
 		var workers=[]
@@ -568,6 +570,7 @@ func service(p,need,targets):
 	if need=="eat":
 		m.visit={"at":p.here,"left":4.,"timeout":12.,"need":"eat"}
 		m.why="No available seat · eating here"
+		g.feelings.moment(p,"negative","nowhere to sit, so ate standing up")
 		return true
 	return false
 
@@ -649,6 +652,8 @@ func decide(p):
 	if m.has("shift"):
 		g.shifts.work(g,p)
 		return
+	# Nobody sets off for tennis on their last legs.
+	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure
 	if not m.plan:
 		change_back(p)
@@ -662,7 +667,8 @@ func decide(p):
 		"object":
 			m.last_item=step.id
 			var o=g.world.objects.get(step.id)
-			if o and g.orders.rules.has(o.f.model):
+			if o and not g.schedule.welcome(p,o):m.why=step.label+" is closed"
+			elif o and g.orders.rules.has(o.f.model):
 				if not g.orders.request(p,o):m.avoid[step.id]=elapsed+12.
 			elif o and data.services.has(o.f.model) and not data.services[o.f.model].has("toilet"):
 				if not g.orders.approach(p,o):m.avoid[step.id]=elapsed+12.
@@ -688,7 +694,7 @@ func decide(p):
 			if p.go(step.at):log_event(p,step.label)
 
 func mood(m):
-	var value=80+m.enjoyment
+	var value=roundi(m.mood)
 	if elapsed<m.service_until:value+=m.service_mood
 	for key in m.needs:value-=mini(26,8+int((elapsed-m.needs[key])/4.))
 	return clampi(value,0,100)
@@ -696,7 +702,7 @@ func mood(m):
 func sit_for_drink(p):
 	var options=[]
 	for o in g.active_objects:
-		if o.f.model not in ["bar_chair","bar_stool","bar_table"]:continue
+		if o.f.model not in ["bar_chair","bar_stool","bar_table"] or not g.schedule.welcome(p,o):continue
 		if p.here.distance_to(o.at)<9. or o.f.id==p.mind.get("return_table"):
 			options.append([p.here.distance_to(o.at)-influence(p,o.at,"seat",o)+randf()*5.,o])
 	for option in options:

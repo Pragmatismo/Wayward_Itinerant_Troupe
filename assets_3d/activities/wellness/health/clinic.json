@@ -2,5 +2,6 @@
   "name": "Clinic",
   "icon": "firstaid",
   "sell": "In safe hands.",
-  "story": true
+  "story": true,
+  "feels": { "energy": "restful", "mood": "negative" }
 }

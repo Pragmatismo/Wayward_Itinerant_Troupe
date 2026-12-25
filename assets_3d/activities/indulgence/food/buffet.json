@@ -5,5 +5,6 @@
   "also": {
     "connection": 0.3
   },
-  "place": "The buffet"
+  "place": "The buffet",
+  "feels": { "energy": "no effect", "mood": "positive" }
 }

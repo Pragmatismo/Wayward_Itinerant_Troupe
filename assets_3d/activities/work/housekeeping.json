@@ -1,4 +1,5 @@
 {
   "name": "Housekeeping",
-  "icon": ""
+  "icon": "",
+  "feels": { "energy": "tiring", "mood": "no effect" }
 }

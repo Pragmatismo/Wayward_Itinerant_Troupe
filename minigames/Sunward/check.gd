@@ -887,6 +887,10 @@ func run(game):
 		print("Chain checks ",failed," ",p.mind.history)
 		get_tree().quit(int(failed>0))
 		return
+	if "--schedule" in OS.get_cmdline_user_args():
+		await schedule_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--register" in OS.get_cmdline_user_args():
 		await register_check()
 		get_tree().quit(int(failed>0))
@@ -2132,14 +2136,15 @@ func register_check():
 	# Up to the room and back
 	var actor=g.people[-1]
 	var r=R.of(actor)
-	actor.mind.enjoyment=7
+	actor.mind.mood=37.
+	actor.mind.marks=[{"at":1.,"id":"","why":"marker"}]
 	R.upstairs(actor)
 	expect(r.where=="upstairs" and actor not in g.people,"Upstairs")
 	g.ui.monitor.sample()
 	expect(g.ui.monitor.latest.staying==g.ui.monitor.latest.total+R.records.values().filter(func(o):return o.where=="upstairs").size(),"Guest box counts rooms")
 	r.back=g.minutes
 	await wait_until(func():return r.where=="here")
-	expect(R.actor(r) and R.actor(r).identity.name==r.name and R.actor(r).mind.enjoyment==7,"Back down with memory")
+	expect(R.actor(r) and R.actor(r).identity.name==r.name and R.actor(r).mind.mood<45. and R.actor(r).mind.marks.any(func(k):return k.why=="marker"),"Back down with memory")
 	# Work
 	g.behaviour.assign(R.actor(r),"bartender")
 	expect(r.kind=="staff" and r.job=="bartender","Record follows the job")
@@ -2166,3 +2171,110 @@ func register_check():
 	expect(await wait_until(func():return leaving.status=="Left",6000),"Checked out")
 	expect(leaving.keys.all(func(n):return not R.rooms.has(n)),"Keys handed back")
 	print("Register failures ",failed)
+
+func schedule_check():
+	seed(8)
+	var S=g.schedule
+	var F=g.feelings
+	var Lib=S.Lib
+	S.forecast_on=false
+	g.clock_rate=0.
+	for id in Lib.activities:
+		var words=Lib.activities[id].get("feels",{})
+		expect(words.get("energy") in Lib.ENERGY and words.get("mood") in Lib.MOOD,"Feelings of "+id)
+	# Ten short goes come to the same as one long one, whatever the walking between.
+	var p=g.behaviour.spawn()
+	p.direct("Stay")
+	var spend=func(id,pieces,busy):
+		p.mind.erase("glide")
+		p.mind.familiar.clear()
+		p.mind.energy=.6
+		p.mind.mood=50.
+		p.mind.quarter={"busy":busy,"energy":F.COST[Lib.feels(id).x+2]*busy,"mood":F.mood_step(p,id)*busy,"length":15.}
+		F.close(p)
+		return [p.mind.glide.energy,p.mind.glide.mood]
+	var long_go=spend.call("arcade",1,15.)
+	var short_goes=spend.call("arcade",10,7.)
+	expect(is_equal_approx(long_go[0],short_goes[0]) and is_equal_approx(long_go[1],short_goes[1]),"Short goes add up")
+	expect(spend.call("sunbathing",1,15.)[0]>0. and spend.call("tennis",1,15.)[0]<spend.call("arcade",1,15.)[0],"Rest and exercise")
+	# Taste, tedium and moments
+	var r=g.register.of(p)
+	r.loves=["arcade"]
+	r.hates=["tennis"]
+	r.secret=""
+	expect(F.mood_step(p,"arcade")>F.mood_step(p,"slots") and F.mood_step(p,"tennis")<=0.,"Taste")
+	var fresh=F.mood_step(p,"arcade")
+	p.mind.familiar["arcade"]=600.
+	expect(F.mood_step(p,"arcade")<fresh and F.mood_step(p,"arcade")>0.,"The fun wears off")
+	var before=p.mind.mood
+	F.moment(p,"negative","missed the boat")
+	F.moment(p,"negative","missed the boat")
+	expect(is_equal_approx(p.mind.mood,before-5.) and p.mind.marks[0].why=="missed the boat","A moment counts once")
+	# Opening hours
+	var bar=S.row("The bar")
+	var stool=g.active_objects.filter(func(o):return o.f.model=="bar_counter")[0]
+	g.minutes=12*60.
+	S.touch()
+	expect(S.is_open("The bar") and S.usable(stool),"Open at noon")
+	g.minutes=3*60.
+	S.touch()
+	expect(not S.is_open("The bar") and not S.usable(stool) and S.is_open("Sun terrace"),"Shut at three in the morning")
+	expect(not g.behaviour.candidates(p,"thirst").any(func(c):return c.o==stool),"Nobody queues at a closed bar")
+	bar.closes=25*60
+	g.minutes=1440+30.
+	S.touch()
+	expect(S.is_open("The bar") and Lib.times_text("bar")=="Open 7am to 1am","Past midnight")
+	bar.closes=23*60
+	# Shifts
+	var team_id=g.world.plan.overlays["Bartender zone"].team_id
+	for i in 2:g.behaviour.spawn("","bartender",team_id)
+	var crew=S.team("The bar")
+	expect(crew.size()==3,"Three bartenders")
+	var worked=func(day):return S.rota("The bar",day).values()
+	expect(worked.call(0).all(func(s):return s==[[390,1410]]),"All staff all day")
+	bar.staff=1
+	for day in 7:
+		for hour in range(7,23):
+			expect(worked.call(day).filter(func(s):return s.any(func(x):return x[0]<=hour*60 and x[1]>hour*60)).size()==1,"One on duty, day %d at %d"%[day,hour])
+	expect(range(6).all(func(day):return worked.call(day).count([])==1),"One has the day off")
+	expect(crew.all(func(who):return range(6).any(func(day):return S.shift_of(who,day).is_empty())),"Everyone gets a day off")
+	g.minutes=1440*2+12*60.
+	S.call_away(crew[0],"Off sick",1)
+	S.call_away(crew[1],"Away",2)
+	expect(S.shift_of(crew[2],2)==[[390,1410]] and S.shift_of(crew[0],2).is_empty(),"Whoever is left works all day")
+	g.speed=1.
+	expect(await wait_until(func():return crew[0].where=="away" and crew[1].where=="away",3000),"Staff away")
+	expect(g.register.actor(crew[2]).mind.has("shift"),"Still covering")
+	g.minutes+=1440.
+	expect(await wait_until(func():return crew[0].where=="here" and g.register.actor(crew[0]),600),"Back at work")
+	expect(crew[1].where=="away","Still away")
+	expect(g.register.actor(crew[0]).mind.has("employment"),"Job kept")
+	crew[2].hours=[600,720]
+	expect(S.shift_of(crew[2],3)==[[600,720]],"Own hours")
+	crew[2].erase("hours")
+	bar.staff="all"
+	g.minutes=1440*4+2*60.
+	S.touch()
+	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and a.mind.has("shift")),3000),"Everybody off at night")
+	g.minutes=1440*4+8*60.
+	expect(await wait_until(func():return g.people.filter(func(a):return a.mind.has("shift")).size()>=5,3000),"Morning shift")
+	# Events and weather
+	S.events=[{"name":"Party","activity":"dancing","starts":1410,"ends":1500,"days":[S.weekday(4)]}]
+	g.minutes=1440*4+23*60+45.
+	S.touch()
+	expect(S.during("dancing") and S.is_open("Dance floor") and not S.is_open("Tennis court"),"A party keeps its own hours")
+	g.minutes=1440*5+30.
+	expect(S.during("dancing"),"Into the small hours")
+	for day in 30:
+		var last=-1
+		for entry in S.forecast(day):
+			expect(entry[0]>last and entry[1]>=0 and entry[1]<S.SKIES.size(),"Forecast day %d"%day)
+			last=entry[0]
+	g.ui.desk.open_schedule()
+	g.ui.desk.board.backstage=true
+	g.ui.desk.board.move_day(1)
+	var pages=g.ui.desk.open_filofax(crew[2],"Work")
+	pages.padlock.pressed.emit()
+	expect(g.ui.desk.locked,"Padlock")
+	await get_tree().process_frame
+	print("Schedule failures ",failed)

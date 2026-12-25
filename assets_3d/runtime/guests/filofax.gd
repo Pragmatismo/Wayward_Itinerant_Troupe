@@ -5,7 +5,8 @@ const Lib=preload("res://brochure/activity_library.gd")
 const LEATHER=["7a4326","5b2333","24405c","2f5a43","3a3440","a0522d"]
 const SHADES={"energy":"d9541e","sociability":"c22f7d","rules":"2c5fb3","patience":"16807a","adventure":"7d49c9","tidiness":"1f77a8","spending":"a87400","temper":"d1273a","fun":"d23c94","pleasant":"2b8a4b",
 	"love":"c22f4e","hate":"6b5a4e","secret":"7d49c9"}
-const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["People","ffb3d4"]]
+const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["People","ffb3d4"],["Work","b9e08a"]]
+const MOODS={"strong positive":"1f8f4e","positive":"2fa866","no effect":"6d7390","negative":"d9762b","strong negative":"d1273a"}
 const SHEET=Vector2(372,470)
 var r:Dictionary
 var page:="Me"
@@ -13,6 +14,7 @@ var left:MarginContainer
 var right:MarginContainer
 var tabs:VBoxContainer
 var numbers:=false
+var padlock:Button
 var live:={}
 var seen:=-1
 
@@ -34,6 +36,13 @@ func _ready():
 	var shut:=key("×",close,Color(0,0,0,.25),Color.WHITE,17)
 	add_child(shut)
 	shut.position=Vector2(784,-4)
+	padlock=key("",func():
+		desk.locked=not desk.locked
+		for other in desk.get_children():
+			if other.get_script()==get_script():other.turn(other.page),Color(0,0,0,.18))
+	padlock.add_theme_constant_override("icon_max_width",24)
+	add_child(padlock)
+	padlock.position=Vector2(738,-6)
 	turn(page)
 
 func sheet(at:Vector2)->MarginContainer:
@@ -68,6 +77,9 @@ func turn(to:String):
 	live.clear()
 	empty(left)
 	empty(right)
+	padlock.icon=Art.sticker("lock" if desk.locked else "unlock",48)
+	padlock.tooltip_text="Locked. Press to make changes." if desk.locked else "Unlocked. Drag mood and energy, or change working hours."
+	tabs.get_child(3).visible=r.kind=="staff"
 	for i in tabs.get_child_count():
 		tabs.get_child(i).position.x=0
 		tabs.get_child(i).modulate=Color.WHITE if PAGES[i][0]==page else Color(.82,.8,.78)
@@ -75,6 +87,7 @@ func turn(to:String):
 		"Me":me()
 		"Now":now()
 		"People":friends()
+		"Work":work()
 	seen=g.register.revision
 	update()
 
@@ -203,6 +216,11 @@ func now():
 	live.energy=Gauge.new("Energy",Color("ff8a1f"),30)
 	bars.add_child(live.mood)
 	bars.add_child(live.energy)
+	if not desk.locked:
+		live.mood.changed=func(v):if g.register.actor(r):g.register.actor(r).mind.mood=v*100.
+		live.energy.changed=func(v):if g.register.actor(r):g.register.actor(r).mind.energy=v
+	live.feel=prose(14)
+	other.add_child(live.feel)
 	other.add_child(text("Lately",18,INK,"script"))
 	var roll:=scroller()
 	other.add_child(roll)
@@ -265,6 +283,82 @@ func friends():
 static func click_words(n:int)->String:return "Like that" if n>84 else "Very well" if n>68 else "Well enough" if n>50 else "Hard work" if n>34 else "Not at all"
 static func bond_words(n:int)->String:return "Everything" if n>84 else "Plenty" if n>66 else "A fair bit" if n>46 else "Not much"
 
+# --- Work -------------------------------------------------------------------
+
+func work():
+	if r.kind!="staff":return turn("Me")
+	var S=g.schedule
+	var name:String=S.place_for(r.job)
+	var row:Dictionary=S.row(name)
+	var col:=down(10)
+	left.add_child(col)
+	col.add_child(text("Work",24,INK,"script"))
+	var top:=across(8)
+	col.add_child(top)
+	top.add_child(sticker(row.icon,40))
+	var v:=down(0)
+	top.add_child(v)
+	v.add_child(text(g.shifts.definitions.get(r.job,{}).get("name","Staff"),16,INK,"title"))
+	v.add_child(text(name,14,SOFT))
+	col.add_child(text("Follows the hotel schedule" if not r.has("hours") else "Keeps their own hours",15))
+	if r.has("hours"):
+		for i in 2:
+			var h:=across(8)
+			col.add_child(h)
+			var l:=text(["Starts","Finishes"][i],14,SOFT)
+			l.custom_minimum_size.x=70
+			h.add_child(l)
+			if not desk.locked:h.add_child(key("−",nudge_hours.bind(i,-30),Color("e7dfcd"),INK,15))
+			var t:=text(S.Lib.clock(r.hours[i]),17)
+			t.custom_minimum_size.x=74
+			t.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			h.add_child(t)
+			if not desk.locked:h.add_child(key("+",nudge_hours.bind(i,30),Color("e7dfcd"),INK,15))
+	if S.away(r,S.today()):
+		col.add_child(text("%s until %s"%[r.absent.why,g.register.date(r.absent.until*1440.)],15,Color("d1273a"),"body",true))
+	if not desk.locked:
+		var keys:=HFlowContainer.new()
+		keys.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		col.add_child(keys)
+		if r.has("hours"):keys.add_child(key("Follow the hotel schedule",func():
+			r.erase("hours")
+			S.touch()
+			turn("Work")))
+		else:keys.add_child(key("Give them their own hours",func():
+			var mine:Array=S.shift_of(r,S.today())
+			r.hours=mine[0].duplicate() if mine else [540,1020]
+			S.touch()
+			turn("Work")))
+		var gone:=HFlowContainer.new()
+		gone.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		col.add_child(gone)
+		if S.away(r,S.today()):gone.add_child(key("Back to work",func():
+			S.call_back(r)
+			turn("Work"),Color("2fb56a")))
+		else:
+			for entry in [["Off sick today","Off sick",1],["Away for two days","Away for a couple of days",2]]:
+				gone.add_child(key(entry[0],func():
+					S.call_away(r,entry[1],entry[2])
+					turn("Work"),Color("e7dfcd"),INK))
+	var week:=down(9)
+	right.add_child(week)
+	week.add_child(text("This week",24,INK,"script"))
+	for d in range(S.today(),S.today()+7):
+		var h:=across(8)
+		week.add_child(h)
+		var when:=text(g.register.date(d*1440.),14,INK if d==S.today() else SOFT)
+		when.custom_minimum_size.x=150
+		h.add_child(when)
+		var spans:Array=S.shift_of(r,d)
+		h.add_child(text(r.absent.why if S.away(r,d) else (S.span_text(spans) if spans else "Day off"),14,INK if spans else Color("2fa866")))
+
+func nudge_hours(which:int,by:int):
+	var h:Array=r.hours
+	h[which]=clampi(h[which]+by,0,1800)
+	if h[1]-h[0]<30:h[1-which]=h[which]+(30 if which==0 else -30)
+	g.schedule.touch()
+	turn("Work")
+
 # --- Live -------------------------------------------------------------------
 
 func _process(dt):
@@ -273,7 +367,7 @@ func _process(dt):
 	refresh_left=.3
 	if seen!=g.register.revision:
 		seen=g.register.revision
-		if page=="People":return turn(page)
+		if page in ["People","Work"]:return turn(page)
 	update()
 
 # The lettering has one weight, so the important parts are picked out in colour.
@@ -283,6 +377,20 @@ static func picked_out(words:String)->String:
 func put(node,words:String):
 	words=picked_out(words)
 	if node.text!=words:node.text=words
+
+# What the thing they are doing is like, in the same words the activity files use.
+func feeling(p)->String:
+	var id:String=g.feelings.doing(p)
+	if id=="waiting":return "Waiting about.  [color=#%s]negative[/color]"%MOODS.negative
+	if not id:return "Nothing much on"+(". Tired." if p.mind.energy<.3 else ".")
+	var mood:String=g.feelings.word(g.feelings.mood_step(p,id))
+	return "%s.  [color=#a35a10]%s[/color], [color=#%s]%s[/color]"%[Lib.activities[id].name,Lib.ENERGY[Lib.feels(id).x+2],MOODS[mood],mood]
+
+func memory(entry:Dictionary)->String:
+	var name:String=Lib.activities[entry.id].name if entry.id else ""
+	var why:String=entry.why
+	var words:=(name+(", "+why if why else "")) if name else why.left(1).to_upper()+why.substr(1)
+	return "[color=#6d7390]%s[/color]  %s  [color=#%s]%s[/color]"%[Lib.clock(entry.at),words,MOODS.get(entry.get("mood",""),"6d7390"),entry.get("mood","")]
 
 func update():
 	if live.has("photo"):live.photo.show_picture(r.get("photo"))
@@ -297,10 +405,12 @@ func update():
 		if wants:lines.append("[color=#d1273a]%s %s.[/color]"%[{"she":"She's","he":"He's"}.get(r.says,"They're"),g.register.and_list(wants)])
 		live.mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		live.energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
-	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way"}.get(r.where,""))
+	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
 	put(live.doing,"\n".join(lines))
+	put(live.feel,feeling(p) if p else "")
 	var past:PackedStringArray=[]
-	if p:past.append_array(PackedStringArray(p.mind.history.slice(0,8)))
-	elif r.has("saved"):past.append_array(PackedStringArray(r.saved.mind.history.slice(0,8)))
+	var mind:Dictionary=p.mind if p else r.get("saved",{}).get("mind",{})
+	for entry in mind.get("marks",[]).slice(0,14):past.append(memory(entry))
+	if past.is_empty():past.append_array(PackedStringArray(mind.get("history",[]).slice(0,4)))
 	for i in range(r.events.size()-1,-1,-1):past.append("[color=#6d7390]%s · %s[/color]"%[g.register.date(r.events[i].at),r.events[i].text])
 	put(live.history,"\n".join(past))

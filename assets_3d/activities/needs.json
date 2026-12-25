@@ -46,7 +46,8 @@
           "title": "Thrills!",
           "place": "Thrill zone"
         }
-      }
+      },
+      "feels": { "energy": "no effect", "mood": "positive" }
     },
     "relaxation": {
       "title": "Relaxation",
@@ -81,7 +82,8 @@
           "title": "Scenery!",
           "place": "The gardens"
         }
-      }
+      },
+      "feels": { "energy": "restful", "mood": "positive" }
     },
     "wellness": {
       "title": "Wellness",
@@ -116,7 +118,8 @@
           "title": "Health!",
           "place": "The clinic"
         }
-      }
+      },
+      "feels": { "energy": "tiring", "mood": "positive" }
     },
     "connection": {
       "title": "Connection",
@@ -155,7 +158,8 @@
           "title": "Celebrations!",
           "place": "Party room"
         }
-      }
+      },
+      "feels": { "energy": "no effect", "mood": "positive" }
     },
     "discovery": {
       "title": "Discovery",
@@ -194,7 +198,8 @@
           "title": "Learning!",
           "place": "Classroom"
         }
-      }
+      },
+      "feels": { "energy": "tiring", "mood": "positive" }
     },
     "indulgence": {
       "title": "Indulgence",
@@ -233,7 +238,8 @@
           "title": "Luxury!",
           "place": "The suite"
         }
-      }
+      },
+      "feels": { "energy": "restful", "mood": "positive" }
     }
   },
   "basics": {
@@ -278,5 +284,9 @@
       "Off the beaten track!",
       "Peace, quiet and plenty of parking!"
     ]
+  },
+  "hours": {
+    "opens": "7:00",
+    "closes": "23:00"
   }
 }

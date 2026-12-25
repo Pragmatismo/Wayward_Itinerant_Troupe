@@ -1,0 +1,23 @@
+{
+  "about": "When things open, who is needed and what is on. Leave a place out and it keeps the usual hours in activities/needs.json. staff is \"all\" or how many to have on duty at once.",
+  "setup": 30,
+  "places": {
+    "Reception": { "opens": "7:00", "closes": "23:00", "staff": "all" },
+    "The bar": { "opens": "7:00", "closes": "23:00", "staff": "all" },
+    "The spa": { "opens": "7:00", "closes": "23:00", "staff": "all" },
+    "Housekeeping": { "opens": "7:00", "closes": "23:00", "staff": "all" },
+    "Bellhops": { "opens": "7:00", "closes": "23:00", "staff": "all" }
+  },
+  "teams": {
+    "receptionist": { "name": "Reception", "icon": "bell" },
+    "cleaner": { "name": "Housekeeping", "icon": "shower" },
+    "bellhop": { "name": "Bellhops", "icon": "briefcase" }
+  },
+  "events": [
+    { "name": "Tea dance", "activity": "dancing", "starts": "15:00", "ends": "16:30", "days": [0, 3, 6] },
+    { "name": "Happy hour", "activity": "bar", "starts": "17:30", "ends": "18:30" },
+    { "name": "Quiz night", "activity": "bar_tables", "starts": "20:00", "ends": "22:00", "days": [2, 5] },
+    { "name": "Tennis knockout", "activity": "tennis", "starts": "14:00", "ends": "16:00", "days": [6] }
+  ],
+  "weather": { "forecast": true }
+}
