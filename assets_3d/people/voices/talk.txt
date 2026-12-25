@@ -26,17 +26,30 @@
 ;
 ; Stickers: [1] to [9] are picked at random and stay the same for the whole exchange.
 ; What each one is called and who likes it is in stickers/words.json.
-;   [1:animal] picks from one kind: animal food wear gadget trouble character travel place thing
-;   show sky face spicy, or activity (anything), here (something this hotel has), event (on today).
+;   [1:animal] picks from one kind: animal food drink wear gadget trouble character travel place
+;   thing show body tool plant home sport sky mystery treasure face spicy, or activity (anything), here (something this hotel has), event (on today).
 ;   [old] something from a moment ago. [love] [hate] [secret] the speaker's own. [now] the weather.
 ;   [joke] a joke those two share. [common] what they agree on. [gripe] what they fell out over.
 ;   [face] how it went down. Or name one: [laugh] [heart] [teapot].
 ; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
 ;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
 ;
+; The best ones could be about almost anything. Leave gaps and let whoever is watching fill them in.
 ; People here take themselves quite seriously. The stickers do the rest.
 
 # hello
+A: Is that [1] with you?
++B: It is tonight.
+-B: Never seen it before.
+
+A: Are you here for the [1]?
++B: Is it that obvious?
+-B: There's a [1]?
+
+A: You look like you've lost a [1].
++B: Years ago. You're very kind.
+-B: This is my face.
+
 when: seated
 A: Is anybody sitting here?
 +B: You are now.
@@ -273,6 +286,65 @@ B: I was at the [1:here].
 ~A: All this time?
 
 # gossip
+A: They found it.
+B: The [1]?
+A: Under the [2].
++B: All that time.
+-B: That's not where I left it.
+
+A: She's kept the [1].
++B: After what he did with it?
+-B: I'd have kept it.
+
+A: It wasn't a [1] at all.
+B: No?
+A: It was two [2] in a [3:wear].
++B: I SAID that.
+-B: They never proved it.
+
+A: You know why he walks like that.
+B: Why?
+A: [1].
++B: Still?
+-B: I thought that was the shoes.
+
+A: Apparently she's allergic.
+B: To [1]?
+A: To him. The [1] just set it off.
++B: It would.
+-B: She was fine on Tuesday.
+
+A: He told everybody it was a [1].
++B: It was never a [1].
+-B: He told me it was a [2].
+
+A: I won't say who. But [1].
++B: No. Her?
++A: And him.
+-B: You just said who.
+
+when: known
+A: {who}'s been seen with a [1].
++B: In public?
+-B: It's only been a week.
+
+A: Three of them. In one [1].
++B: And the [2]?
++A: On the roof.
+-B: You can get four in if you know how.
+
+A: They only opened the box.
+B: And?
+A: [1]. Hundreds.
++B: Somebody must have known.
+-B: That's where they went!
+
+A: He left her everything.
+B: The [1]?
+A: Everything but the [1].
++B: Ooh. That's pointed.
+-B: She never liked it.
+
 A: Did you hear (|about the )[1] [2] [3]!
 B: Oh? [3] [2] [4] [5]?
 A: Yes! [5] [2]!
@@ -367,25 +439,57 @@ A: Twins. [1:character] and [2:character].
 -B: That's a film.
 
 # headlines
+A: Man bites [1:animal].
++B: Good.
+-B: There'll be another side to it.
+
+A: They're bringing back the [1].
++B: About time.
+-B: Over my dead body.
+
+A: It says here [1] causes [2].
++B: I could have told them that.
+-B: Last week it cured it.
+
+A: You're not allowed [1] now.
++B: Since when?
++A: Since the [2].
+-B: You are on Sundays.
+
+A: Largest [1] in the world.
+B: How big?
+A: They had to move the [2:place].
++B: And people live there?
+-B: I've seen bigger.
+
 judge: none
-A: [television] says [1] is up.
+A: Still no news on the [1].
+B: They'd have said.
+
+A: They let the [1:character] off.
++B: They always do.
+-B: There was no [2]. No [2], no case.
+
+judge: none
+A: [1] is up.
 B: Up from what?
 A: From [2].
 
 judge: none
-A: They've found a [1] on [moon].
+A: They've found a [1] on the [2:sky].
 B: Alive?
 .A: Didn't say.
 A: They're not saying.
 
-A: Would you go up in a [rocket]?
-+B: Tomorrow. One way.
--B: I don't like (lifts|the coach).
+A: Ever been in a [1:travel]?
++B: (Once. We don't discuss it.|Only the back of one.)
+?+A: Same.
+-B: I get the [2].
 
-A: They say it'll all be [computer] soon.
-+B: What, the [1]?
-+A: Everything. You'll press a button.
--B: They said that about the [2:gadget].
+A: They say it'll all be [1:gadget] soon.
++B: What, the [2] as well?
++A: Everything.
+-B: They said that about [3].
 
 A: They cloned a [1:animal].
 +B: What was wrong with the first one?
@@ -397,6 +501,38 @@ A: The [1:character] resigned.
 -B: They're all the same.
 
 # versus
+judge: 1 over 2
+A: Is a [1] a kind of [2]?
++B: Other way round.
+-B: Only legally.
+
+judge: 1 over 2
+A: Wake up. No memory. You're holding one thing.
+A: [1] or [2]?
++B: [1]. Then at least I'd have a story.
+-B: [2]. Less paperwork.
+
+judge: 1 over 2
+A: What's older, [1] or [2]?
++B: [1]. By a week.
+-B: [2]. You can tell by the smell.
+
+judge: 1 over 2
+A: Which would you tell the truth to?
+A: [1] or [2]?
++B: [1]. It's got that sort of look.
+-B: [2]. Who's it going to tell?
+
+judge: 1 over 2
+A: [1:home] or [2:home]. In a fire.
++B: [1]. Sentimental.
+-B: [2]. I'm still paying for it.
+
+judge: 1 over 2
+A: My money's on the [1]. Not the [2].
++B: Everybody's is.
+-B: That's what they want you to think.
+
 judge: 1 over 2
 A: [1] is (crazy|mad|too much).
 A: Is [2] interesting?
@@ -481,6 +617,42 @@ A: I say [2].
 
 # rate
 judge: like 1
+A: Say what you like about [1].
++B: I won't hear a word.
+-B: I will, then.
+
+judge: like 1
+A: There's something about a [1].
++B: There is. I've never put my finger on it.
+-B: There's something wrong with it.
+
+judge: hate 1
+A: I've gone off [1].
++B: It was the [2] that did it for me.
+-B: You'll come back to it.
+
+judge: like 1
+A: I'd forgotten about [1].
++B: You don't, though. Not really.
+-B: I'd managed to.
+
+judge: like 1
+A: You can tell a lot from somebody's [1].
++B: You can tell everything.
+-B: I haven't got one.
+-A: Well, there you go.
+
+judge: hate 1
+A: It's not the [1] I mind. It's the noise.
++B: At that hour.
+-B: You get used to it.
+
+judge: like 1
+A: Everybody should have a [1]. Once.
++B: I had mine late.
+-B: Some of us can't.
+
+judge: like 1
 A: (I do like|You can't beat|I've always liked) a [1].
 +B: (Can't beat it.|Who doesn't?|Oh, a good [1].)
 -B: Can't you.
@@ -560,6 +732,43 @@ A: You used to love a [1].
 -B: That was {who}.
 
 # confess
+A: I've still got it, you know.
+B: The [1]?
+A: Shh.
++B: Where do you keep it?
++A: With the [2].
+-B: You told the police it was stolen.
+
+A: It was never about the [1].
++B: No. I know.
+-B: You said it was about the [1].
+
+A: I looked.
+B: You never.
+A: [1].
++B: I looked as well.
+-B: We agreed not to look.
+
+A: Sometimes I just sit there. With the [1].
++B: In the dark?
++A: It prefers it.
+-B: You should get out more.
+
+A: I said I'd posted it.
+B: And?
+A: It's in the [1].
++B: Leave it there.
+-B: They're still waiting.
+
+A: That wasn't my real [1].
++B: I had wondered.
+-B: Then whose was it?
+
+A: There's a [1] I've never told anyone about.
++B: Does it hurt?
++A: Only in the [2:sky].
+-B: Then don't start now.
+
 A: Can I tell you something?
 .B: Go on.
 B: (Is it bad?|Always.)
@@ -585,7 +794,7 @@ A: (At home|In the car). With a [2].
 +B: That sounds (nice|better).
 -B: We looked for you.
 
-A: I still sleep with my [teddy].
+A: I still sleep with my [1].
 +B: What's he called?
 +A: (Gerald|Detective Inspector).
 -B: Right.
@@ -619,6 +828,21 @@ A: Nobody knows I [1:activity].
 note: {B} knows about the [1]
 
 # dream
+A: Falling. Then [1]. Then I'm awake.
++B: I always get the [1] first.
+-B: You don't want to land on that.
+
+A: I'm back at school. I'm late. [1].
++B: And you're the [1].
++A: How did you know?
+-B: Everyone has that one.
+
+A: The [1] could talk.
+B: What did it say?
+A: "[2]."
++B: That's a sign.
+-B: That was the radio.
+
 A: I had a dream last night.
 .B: Mm.
 B: (Go on|Was I in it?)
@@ -649,6 +873,35 @@ A: You were in my dream.
 -B: Leave me out of it.
 
 # moan
+A: I asked for a [1].
+B: What did you get?
+A: [2].
++B: They do that.
+-B: What's the difference?
+
+A: It's gone in my [1:body] now.
++B: It travels.
+-B: You want to put a [2] on that.
+
+A: You can't get the parts.
+B: For the [1]?
+A: For any of them.
++B: They want you to buy a new one.
+-B: I know a man.
+
+A: They've moved the [1].
++B: It was fine where it was!
+-B: It was in the way.
+
+A: I'm not being funny, but [1]?
++B: At those prices.
+-B: I voted for it.
+
+A: Forty minutes. For a [1].
++B: Was it hot at least?
++A: It was a [1].
+-B: You can't rush them.
+
 judge: hate 1
 A: My room's got a [1].
 +B: Mine's got two.
@@ -702,17 +955,39 @@ A: The brochure said [1:here].
 +note: Find out what is wrong with [1]
 
 A: Whoever invented the [1]...
-+B: Wants shooting. [revolver]
++B: Wants a [2] up their [3].
 -B: Was my grandfather.
 
 # boast
+A: You're looking at the only person here who's [1] a [2:animal].
++B: Standing up?
+-B: You don't know that.
+
+A: I had it valued.
+B: The [1]?
+A: The [2] alone was worth more than the house.
++B: You kept that quiet.
+-B: Who told you that?
+
+A: They named one after me.
+B: What?
+A: [1].
++B: I've got one of those!
+-B: Was it an insult?
+
+A: I can do it with my eyes shut.
+B: [1]?
+A: Both hands.
++B: You should charge.
+-B: Please don't.
+
 A: I'll tell you something about me. I [1:activity] for the county.
 +B: (Get away|Which county?)
 +A: A small one.
 -B: Everybody says that.
 
 A: Feel that.
-A: [strongman].
+A: [1:body].
 +B: Ooh.
 -B: I'd rather not.
 
@@ -749,6 +1024,64 @@ A: [1].
 -B: That's just [1] in an accent.
 
 # story
+A: My grandmother had one word for it. [1].
++B: She was right.
++A: She was in prison.
+-B: That's two words.
+
+A: He opened the door. Nothing on but a [1].
+B: And?
+A: And the [2:animal] just looked at him.
++B: They know.
+-B: You said this was about your job.
+
+A: Never saw him again.
+B: What about the [1]?
+A: It turned up. In the [2:place].
++B: How did it get up there?
+-B: So he DID go back.
+
+A: Lovely man. Lost it all on [1].
++B: It gets a hold of you.
+-B: He told me it was [2].
+
+A: The doctor took one look. [1].
++B: At your age?
++A: In both of them.
+-B: They say that to everyone.
+
+A: It was me, a [1:character] and a [2].
++B: I can see where this is going.
++A: You can't.
+-B: This isn't a joke, is it.
+
+A: We buried it in the garden.
+B: The [1]?
+A: Every spring. A little [2:plant].
++B: That's beautiful.
+-B: You buried it?
+
+A: Twenty years I drove that [1:travel].
+A: Never once saw a [2].
++B: And then?
++A: Then two.
+-B: Is that it?
+
+A: My cousin went in for a [1]. Came out with a [2].
++B: They got the charts mixed up.
+-B: Which one, though?
+-A: The tall one.
+
+when: old
+A: We had no [1]. We had a picture of a [1].
++B: You had a picture?
+-B: It was 1974.
+
+A: He looked me in the eye and said [1].
++B: To your face?
+-B: And what did you say?
+-A: [2]. It just came out.
+
 A: So there I was. [1] in one hand, [2] in the other.
 B: Go on.
 A: And in walks the [3:character].
@@ -811,6 +1144,20 @@ A: Never give a [1:animal] a [2:food].
 -B: Why would I do that?
 
 # food
+A: It's how my mother made it. With a [1].
++B: You can taste the love.
+-B: You can taste the [1].
+
+A: What's in it?
+B: [1:food]. And something else.
+A: [2]?
++B: I wasn't going to say.
+-B: Don't ask questions.
+
+A: I found a [1] in mine.
++B: You're supposed to make a wish.
+-B: I've been looking for that.
+
 judge: like 1
 A: Had the [1:food] yet?
 +B: Twice. [heart]
@@ -852,6 +1199,14 @@ A: What did you have for breakfast?
 -B: A cigarette and a look at the sea.
 
 # weather
+A: My [1:body] says [2:sky].
++B: Mine too. Since lunch.
+-B: The paper says [3:sky].
+
+A: It'll be [1:sky] by teatime.
++B: Then we're all in trouble.
+-B: You said that yesterday.
+
 when: sunny
 judge: none
 A: [sun]
@@ -887,6 +1242,23 @@ A: Red sky at night.
 -B: Something's on fire.
 
 # view
+when: view garden pool
+A: There. By the [1]. Did you see it?
++B: Just the tail.
+-B: You've had too much sun.
+
+when: view garden bar
+judge: none
+A: They all look like [1] from up here.
+B: We are up here.
+
+when: view garden
+A: That's new.
+B: The [1]?
+A: Behind the [1].
++B: Oh. OH.
+-B: That's always been there.
+
 when: view garden
 judge: none
 A: Look at that.
@@ -921,11 +1293,32 @@ A: Here comes [1:wear].
 -B: You're not subtle.
 
 when: view garden evening
-A: I should have brought my [camera].
-+B: You'd only get your thumb. [thumb]
+A: I should have brought my [1].
++B: You'd only have dropped it.
 -B: Just look at it.
 
 # memory
+when: known
+A: We said we'd never mention the [1].
++B: You just did.
+-B: What [1]?
+
+when: known
+A: Whatever happened to your [1]?
++B: It outgrew me.
+-B: We don't talk about it.
+
+when: known
+A: You still owe me for the [1].
++B: I gave you a [2]!
++A: It wasn't the same.
+-B: That was a gift.
+
+when: known
+A: That night with the [1].
++B: I found bits of it for months.
+-B: I wasn't there. Ask anybody.
+
 when: known
 A: Do you remember that hotel with the [1:animal]?
 +B: In the bath! With the [2]!
@@ -1048,9 +1441,9 @@ A: I'm told I give a very good [1:activity].
 -B: Ask for your money back.
 
 when: flirt
-A: You've got lovely [teeth].
-+B: Thank you. They're nearly paid for.
--B: You've been looking at them a while.
+A: You've got a lovely [1:body].
++B: Thank you. It's nearly paid for.
+-B: You've been looking at it a while.
 
 when: flirt
 A: Can I buy you a [cocktail]?
@@ -1076,6 +1469,24 @@ A: It's late.
 
 # couple
 when: couple
+A: You brought the [1].
++B: You said to bring the [1].
++A: I said BIN the [1].
+-B: I always bring the [1].
+
+when: couple
+A: It's my turn with the [1] tonight.
++B: Be gentle with it.
+-B: You had it all week.
+
+when: couple
+A: Say it again.
+.B: ...[1].
+B: [1].
++A: [heart]
+-A: It was better the first time.
+
+when: couple
 A: Did you lock the door?
 +B: I locked it. I checked it. I [1] it.
 -B: I thought YOU did.
@@ -1087,7 +1498,7 @@ A: Did you pack the [1:spicy]?
 
 when: couple
 A: Which way's the car?
-+B: We came by [plane].
++B: We came by [1:travel].
 -B: I'm not doing this again.
 
 when: couple
@@ -1134,6 +1545,20 @@ A: Shall we get a [1:animal]?
 
 # family
 when: family
+A: You get that from your father.
+B: The [1]?
+A: All of it.
++B: I'm proud of my [1].
+-B: He said I got it from you.
+
+when: family
+A: Is that still in the loft?
+B: The [1]?
+A: It was making a noise.
++B: That'll be the [2].
+-B: We moved house, Mum.
+
+when: family
 A: Are you eating properly?
 +B: I had a [1:food] on Thursday.
 -B: Mum. I'm forty.
@@ -1172,6 +1597,19 @@ A: I read in your diary about the [1].
 
 # staffroom
 when: staff
+A: Somebody's reported a [1].
++B: Again? Which floor?
++A: All of them.
+-B: Not my department.
+
+when: staff
+A: I'm not cleaning that up.
+B: What is it?
+A: [1]. Mostly.
++B: Get the [2].
+-B: You're nearest.
+
+when: staff
 A: Who's on tonight?
 +B: You are.
 +A: No. ...Am I?
@@ -1196,12 +1634,12 @@ A: My feet.
 
 when: staff
 A: Do you ever think about leaving?
-+B: Every day. Then I see the [sun].
++B: Every day. Then I see the [1].
 -B: Who's asking?
 
 when: staff
 A: Smile, they said.
-+B: [teeth]
++B: [1]
 +A: Not like that.
 -B: Not on that wage.
 
@@ -1213,6 +1651,19 @@ A: A guest asked me to hold their [1].
 -B: That's not in the handbook.
 
 # three
+when: three
+A: So it's agreed. [1].
+B: [1].
+C: I said [2].
++A: It's agreed.
+-B: Hang on, though.
+
+when: three
+A: It's either me or the [1].
+C: The [1].
++B: You didn't have to say it so fast.
+-B: Can we keep both?
+
 when: three
 A: Who's having a [cocktail]?
 +B: Me.
@@ -1252,7 +1703,103 @@ A: Who smells of [1:food]?
 C: Not me.
 B: It's a cologne.
 
+# musing
+; Nobody knows what these are about. Neither do they, entirely.
+A: It's always the [1].
++B: It's never not the [1].
+-B: It was the [2] last time.
+
+A: You don't choose [1]. [1] chooses you.
++B: I tried to give it back.
+-B: I chose mine. From a rack.
+
+A: Once you've seen a [1]...
++B: You can't go back to [2].
+-B: You've seen them all.
+
+A: What if it's the [1] that's looking at US?
++B: I've thought that since the car park.
+-B: Drink your drink.
+
+A: It's not the [1]. It's what's behind the [1].
++B: And what's behind that?
++A: [2].
+-B: There's a wall behind it.
+
+A: You can have too much [1].
++B: You can have too little [2], that's the trouble.
+-B: Not where I'm from.
+
+A: I'm at that age now. [1].
++B: It creeps up.
+-B: You were always at that age.
+
+A: They never tell you about the [1].
++B: You find out on your own. In the dark.
+-B: They told me.
+
+A: I could have done something with [1].
++B: It's not too late.
+-B: You could have done something with your hair.
+
+A: Everyone's got a [1] inside them.
++B: Mine's quite near the front.
+-B: Mine was removed.
+
+A: [1].
+B: Is that a question?
+A: I don't think so.
++B: Then yes.
+-B: Then no.
+
+A: First it's [1]. Then it's [2]. Where does it end?
++B: [3].
++A: [3]. Exactly.
+-B: About half past four.
+
+A: I don't trust it.
+B: What?
+A: The [1]. It's too quiet.
++B: It's planning something.
+-B: You don't trust anyone.
+
+A: One day this'll all be [1].
++B: Good.
+-B: It was all [1].
+
+A: It's like a [1], isn't it. Life.
++B: You get out what the [2] puts in.
+-B: Mine's more of a [2].
+
+A: Nobody warns you.
+B: About what?
+A: [1], mainly.
++B: And by then you've signed for it.
+-B: It was on the leaflet.
+
+A: Do you ever just...
+A: [1]?
++B: Every time I shut the door.
+-B: No. Never. Stop it.
+
+A: I've been thinking about what you said. About [1].
++B: I meant every word.
+-B: I never said [1]. I said [2].
+
 # quiet
+judge: none
+A: [1] or no [1]...
+B: Mm.
+~A: You're right.
+
+judge: none
+A: You'd think they'd have a [1].
+B: You would.
+
+judge: none
+A: ...and that was the last I saw of the [1].
+B: Mm.
+
 judge: none
 A: ...
 B: ...
@@ -1301,6 +1848,26 @@ A: Do you ever wonder about [old]?
 B: (No|Sometimes|Not until just now).
 
 # aside
+judge: none
+A: [1], though.
+B: I know. [1].
+
+judge: none
+A: That's a [1] if ever I saw one.
+B: Don't point.
+
+judge: none
+A: Not another [1].
+B: Third today.
+
+judge: none
+A: Is that your [1]?
+B: It's following me.
+
+judge: none
+A: It's all [1] these days.
+B: And [2]. You forget the [2].
+
 judge: none
 A: [1].
 B: I know.
@@ -1529,6 +2096,31 @@ A: I've been thinking. About [gripe].
 +B: So have I. I may have been (sharp|hasty).
 -B: Well, don't.
 
+# shift
+; They like each other enough to get comfortable. A is the one who moves.
+judge: none
+A: Hang on. I'll come round there.
+B: (Mind the [1].|Go on, then.)
+
+judge: none
+A: I can't talk to the back of your head.
+B: It's my best side.
+
+judge: none
+A: Budge up. I can't hear you.
+B: I said [1].
+
+judge: none
+A: Shall I come and sit there?
+B: (I saved it for you.|It's still warm.)
+
+judge: none
+B: Come here a minute. You're miles away.
+A: Coming.
+
+judge: none
+A: Wait. I want to see your face when I tell you this.
+
 # suggest
 ; Deciding what to do together. [plan] is the thing being suggested.
 A: [plan]?
@@ -1540,6 +2132,16 @@ A: Fancy a go at [plan]?
 A: I say [plan].
 
 A: Hear me out. [plan].
+
+A: Right. Well. How about some [plan]?
+
+A: Anyway. [plan]?
+
+A: That settles it. [plan].
+
+A: You know what'd sort this out? [plan].
+
+A: Enough about [old]. [plan]?
 
 A: We haven't done [plan] yet.
 

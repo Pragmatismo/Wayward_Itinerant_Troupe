@@ -7,8 +7,8 @@ const Maker=preload("res://runtime/guests/maker.gd")
 const MOST=6
 const COLOURS=["c22f4e","1f6fc4","1b8a50","a5530a","7d49c9","0f7f86","b3268c","7a4a22"]
 # How likely each sort of thing is to come up. Anything without a suitable line is left out.
-const STRANGERS={"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
-const KNOWN={"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
+const STRANGERS={"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
+const KNOWN={"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
 var g
 var talk
 var people:=[]
@@ -38,6 +38,11 @@ var noted:={}
 var closing:=""
 var over:=false
 var decided:=false
+var settled:=false
+# People changing places: who -> {"seat" or "ground", "step", "until"}.
+var moves:={}
+# Some days two people just click, or don't. It has nothing to do with who they are.
+var spark:=randfn(0.,.35)
 var cold:=false
 var began:=0.
 var turn:=0
@@ -70,6 +75,7 @@ func join(p,how:String):
 
 func leave(p):
 	people.erase(p)
+	moves.erase(p)
 	line_up=line_up.filter(func(l):return l.get("who")!=p)
 	if is_instance_valid(p):
 		p.chat=null
@@ -133,6 +139,7 @@ func tick(dt:float):
 			over=true
 			return talk.finish(self,"cut")
 	for p in people:face(p,dt)
+	for p in moves.keys():talk.shift(self,p)
 	if wait>0.:return
 	while line_up:
 		var l:Dictionary=line_up.pop_front()
@@ -145,6 +152,8 @@ func tick(dt:float):
 		if not is_instance_valid(l.who) or l.who not in people:continue
 		return say(l)
 	if over:return talk.finish(self,"done")
+	# Give them a moment to sit down again.
+	if moves:return
 	carry_on()
 	if line_up.is_empty() and wait<=0.:wait=.2
 
@@ -196,8 +205,15 @@ func carry_on():
 			if left<=0.:
 				stage="end"
 				return
+			# The ice is broken. Is this really the best place to do this?
+			if not settled and left>=2.:
+				settled=true
+				if talk.settle(self):return
 			chatter()
 		"end":
+			stage="off"
+			# A good chat often ends with somebody suggesting something.
+			if not decided and not strangers and randf()<.35 and decide():return
 			stage="off"
 			goodbye()
 		_:over=true
@@ -247,7 +263,7 @@ func chatter():
 		left-=1.
 		return pause()
 	var table:Dictionary=(STRANGERS if strangers else KNOWN).duplicate()
-	if pace=="quick":table={"aside":60,"gossip":10,"rate":12,"versus":10,"headlines":5,"event":8,"joke":14}
+	if pace=="quick":table={"aside":60,"musing":14,"gossip":10,"rate":12,"versus":10,"headlines":5,"event":8,"joke":14}
 	for kind in table.keys():
 		if kind in kinds_used.slice(-2):table[kind]*=.12
 		if not talk.book.has(kind,here):table.erase(kind)
@@ -340,7 +356,10 @@ func perform(beat:Dictionary,a,b,known:={})->Dictionary:
 		line_up.append(line)
 		var here:=bits.filter(func(x):return x is Dictionary and Words.all.get(x.s,{}).get("kind","face") not in ["face","sign"]).map(func(x):return x.s)
 		if here.size()>1 or here and run.is_empty():run=here
-	if run:last=run.slice(0,3)
+	var apart:=[]
+	for id in run:
+		if id not in apart:apart.append(id)
+	if apart:last=apart.slice(0,3)
 	line_up.append({"do":"score","a":a,"b":b,"went":went,"judge":beat.judge,"used":used,"notes":beat.notes,"context":context})
 	for n in used:
 		if Words.all.get(used[n],{}).get("kind") in Words.ODD:old.append(used[n])
@@ -467,15 +486,23 @@ func answer(judge:Array,a,b,used:Dictionary)->Dictionary:
 	match judge[0]:
 		"like":v=Words.opinion(rb,used[judge[1]])*1.5+warm*.6
 		"hate":v=-Words.opinion(rb,used[judge[1]])*1.5+warm*.6
-		"none":v=.95+warm*.5
-		"vibe":v=.12+warm*1.1+(rb.traits.get("sociability",50)-50.)/100.
+		"none":v=.8+warm*.5+taste(rb,used)
+		"vibe":v=.12+warm*.9+(rb.traits.get("sociability",50)-50.)/100.+taste(rb,used)
 		_:v=(Words.opinion(rb,used[judge[0]])-Words.opinion(rb,used[judge[2]]))*1.35+warm*.5+.1
+	v+=spark
 	if b.mind.has("mood"):v+=(b.mind.mood-58.)/80.
 	return roll(rb,v,strangers)
 
+# Whatever was said was about something, so it always counts for a little. A nudge, never
+# the answer: the dice are worth four times as much.
+static func taste(r:Dictionary,used:Dictionary)->float:
+	var sum:=0.
+	for n in used:sum+=Words.opinion(r,used[n])
+	return clampf(sum/maxf(1.,used.size())*.7,-.4,.4)
+
 static func roll(r:Dictionary,v:float,polite:bool)->Dictionary:
 	var d:=randi_range(1,20)
-	var real:=2.25+v+(d-10.5)*.155
+	var real:=2.05+v+(d-10.5)*.155
 	if d==20:real=maxf(real,4.6)
 	elif d==1:real=minf(real,.8)
 	real=clampf(real,0.,5.)
@@ -613,5 +640,6 @@ func part(l:Dictionary):
 func excuse(why:String):
 	if not closing:
 		closing=why
+		talk.stay_put(self)
 		line_up.clear()
 		wait=minf(wait,1.2)

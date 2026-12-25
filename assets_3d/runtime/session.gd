@@ -222,6 +222,7 @@ func sample():
 			body.origin.position+=entry_offsets[role]*weight
 		actors[role].pending_pose=null
 		body.pose(tracks[role],frame,shift)
+		if actors[role].chat or absf(actors[role].look)>.01:game.talk.glance(actors[role])
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 		ensemble.smear(body,role,beat,frame)
 		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):

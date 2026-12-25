@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<g opacity="0.28" transform="translate(1.6 3)">
+<path d="M22 46 Q14 74 24 86 L36 60 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M78 46 Q86 74 76 86 L64 60 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M16 92 C18 70 82 70 84 92 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="54" r="19" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M54 2 L70 38 H32 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="50" cy="39" rx="40" ry="7" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M34 30 H66 L69 37 H31 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="42" cy="51" r="2.6" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="58" cy="51" r="2.6" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M49 54 L62 60 L50 61 Z" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+<path d="M40 66 Q47 73 54 66" fill="none" stroke="#23305c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="60" r="2" fill="#23305c" stroke="#23305c" stroke-width="9" stroke-linejoin="round"/>
+</g>
+<path d="M22 46 Q14 74 24 86 L36 60 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M78 46 Q86 74 76 86 L64 60 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M16 92 C18 70 82 70 84 92 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="50" cy="54" r="19" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M54 2 L70 38 H32 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="50" cy="39" rx="40" ry="7" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M34 30 H66 L69 37 H31 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="42" cy="51" r="2.6" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="58" cy="51" r="2.6" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M49 54 L62 60 L50 61 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M40 66 Q47 73 54 66" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="60" r="2" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linejoin="round"/>
+<path d="M22 46 Q14 74 24 86 L36 60 Z" fill="#ff8a1f"/>
+<path d="M78 46 Q86 74 76 86 L64 60 Z" fill="#ff8a1f"/>
+<path d="M16 92 C18 70 82 70 84 92 Z" fill="#23305c"/>
+<circle cx="50" cy="54" r="19" fill="#9bd84a"/>
+<path d="M54 2 L70 38 H32 Z" fill="#23305c"/>
+<ellipse cx="50" cy="39" rx="40" ry="7" fill="#23305c"/>
+<path d="M34 30 H66 L69 37 H31 Z" fill="#7d49c9"/>
+<circle cx="42" cy="51" r="2.6" fill="#23305c"/>
+<circle cx="58" cy="51" r="2.6" fill="#23305c"/>
+<path d="M49 54 L62 60 L50 61 Z" fill="#1e8f55"/>
+<path d="M40 66 Q47 73 54 66" fill="none" stroke="#23305c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38" cy="60" r="2" fill="#1e8f55"/>
+</svg>

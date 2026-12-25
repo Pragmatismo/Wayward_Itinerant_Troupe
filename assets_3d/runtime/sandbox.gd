@@ -502,7 +502,7 @@ func can_join(p,at):
 	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
-	return not p.chat and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
+	return (not p.chat or p.chat.moves.has(p)) and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
 func partner_for(p,auto):
 	var partner=null

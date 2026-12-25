@@ -68,6 +68,8 @@ var action={}
 var asleep={}
 # The conversation they are in, and whatever their hands are doing about it.
 var chat=null
+# How far their head is turned to look at somebody, in radians.
+var look:=0.
 var gesture={}:
 	set(value):
 		gesture=value

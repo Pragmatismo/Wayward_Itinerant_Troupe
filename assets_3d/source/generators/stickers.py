@@ -91,7 +91,9 @@ D['lock']=[S('M34 48 V32 Q34 14 50 14 Q66 14 66 32 V48',NAVY,9),B(20,44,60,44,YE
 D['unlock']=[S('M30 48 V30 Q30 12 46 12 Q62 12 62 28',GREY,9),B(20,44,60,44,TEAL,8),B(20,44,60,10,SKY,6),C(50,64,6.5,NAVY),S('M50 66 V77',NAVY,6)]
 def everything():
     from sticker_talk import T
-    return {**D,**T}
+    from sticker_more import T as M
+    assert not set(M)&(set(D)|set(T)),set(M)&(set(D)|set(T))
+    return {**D,**T,**M}
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)
     every=everything()
