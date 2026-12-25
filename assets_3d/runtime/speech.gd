@@ -5,6 +5,9 @@ const GOLD=Color("ffcf59")
 const INK=Color("142639")
 const SIZE=19
 var lines={}
+var sleepers=[]
+var snore=0.
+const Art=preload("res://brochure/art.gd")
 var camera
 var panel=StyleBoxFlat.new()
 
@@ -25,6 +28,11 @@ func hush(actor):
 	if lines.erase(actor):queue_redraw()
 
 func tick(cam,dt):
+	if sleepers:
+		sleepers=sleepers.filter(func(p):return is_instance_valid(p) and p.asleep and p.is_visible_in_tree())
+		snore+=dt
+		camera=cam
+		queue_redraw()
 	if not lines:return
 	camera=cam
 	for actor in lines.keys():
@@ -45,8 +53,26 @@ func keys(at):
 			draw_line(point,point+side*4,GOLD,2.4,true)
 	draw_arc(at,5,0,TAU,28,GOLD,2.7,true)
 
+# Three letters drifting up from anybody who has nodded off.
+func zeds(p):
+	var rig=p.body.rig
+	var head=rig.to_global(rig.get_bone_global_pose(rig.find_bone("head")).origin)+Vector3.UP*.2
+	if camera.is_position_behind(head):return
+	var tip=camera.unproject_position(head)
+	if not Rect2(Vector2.ZERO,size).has_point(tip):return
+	var letters=Art.font("title")
+	for i in 3:
+		var t=fposmod(snore*.33+i/3.+hash(p.identity.name)%10*.1,1.)
+		var points=int(13+t*15)
+		var at=tip+Vector2(6+t*26+sin(t*9.)*4.,-6-t*50)
+		var see=minf(1.,minf(t*5.,(1.-t)*3.))
+		draw_string_outline(letters,at,"Z",HORIZONTAL_ALIGNMENT_LEFT,-1,points,8,Color(INK,see))
+		draw_string(letters,at,"Z",HORIZONTAL_ALIGNMENT_LEFT,-1,points,Color(Color("b9e4ff"),see))
+
 func _draw():
 	if not camera:return
+	for p in sleepers:
+		if is_instance_valid(p) and p.asleep:zeds(p)
 	var font=get_theme_default_font()
 	for actor in lines:
 		if not is_instance_valid(actor):continue

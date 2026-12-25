@@ -1,6 +1,7 @@
 {
-  "about": "When things open, who is needed and what is on. Leave a place out and it keeps the usual hours in activities/needs.json. staff is \"all\" or how many to have on duty at once.",
+  "about": "When things open, who is needed and what is on. Leave a place out and it keeps the usual hours in activities/needs.json. staff is \"all\" or how many to have on duty at once. occupancy is how full to aim for, in percent.",
   "setup": 30,
+  "guests": { "limit": 60, "occupancy": 50 },
   "places": {
     "Reception": { "opens": "7:00", "closes": "23:00", "staff": "all" },
     "The bar": { "opens": "7:00", "closes": "23:00", "staff": "all" },

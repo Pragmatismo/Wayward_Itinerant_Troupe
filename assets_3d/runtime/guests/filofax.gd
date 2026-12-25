@@ -380,6 +380,7 @@ func put(node,words:String):
 
 # What the thing they are doing is like, in the same words the activity files use.
 func feeling(p)->String:
+	if p.asleep:return "Fast asleep.  [color=#a35a10]very restful[/color]"
 	var id:String=g.feelings.doing(p)
 	if id=="waiting":return "Waiting about.  [color=#%s]negative[/color]"%MOODS.negative
 	if not id:return "Nothing much on"+(". Tired." if p.mind.energy<.3 else ".")
@@ -402,10 +403,11 @@ func update():
 		var at:String=g.behaviour.place(p.here)
 		lines.append("[b]%s[/b]%s"%[g.ui.activity(p).replace("_"," "),", "+at if at else ""])
 		var wants:Array=p.mind.needs.keys().map(func(k):return {"hunger":"hungry","thirst":"thirsty","toilet":"in need of the toilet"}.get(k,k))
+		if p.mind.has("tired") and not p.asleep:wants.append("ready for a lie down")
 		if wants:lines.append("[color=#d1273a]%s %s.[/color]"%[{"she":"She's","he":"He's"}.get(r.says,"They're"),g.register.and_list(wants)])
 		live.mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		live.energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
-	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
+	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
 	put(live.doing,"\n".join(lines))
 	put(live.feel,feeling(p) if p else "")
 	var past:PackedStringArray=[]

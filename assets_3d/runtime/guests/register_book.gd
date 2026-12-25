@@ -87,7 +87,7 @@ func fill():
 				last=r.job
 				list.add_child(text(g.shifts.definitions.get(r.job,{}).get("name","Staff"),13,SOFT))
 			var p=R.actor(r)
-			list.add_child(entry(r.id,Color("23305c"),"bed",r.name,"%d, from %s"%[r.age,r.home],"On duty" if p and p.mind.has("shift") else ("Off duty" if p else r.get("absent",{}).get("why","Away")),"2fb56a" if p and p.mind.has("shift") else "8d8778"))
+			list.add_child(entry(r.id,Color("23305c"),"bed",r.name,"%d, from %s"%[r.age,r.home],"On duty" if p and p.mind.has("shift") else ("Off duty" if p else "Asleep" if r.where=="asleep" else r.get("absent",{}).get("why","Away")),"2fb56a" if p and p.mind.has("shift") else "8d8778"))
 	else:
 		var all:Array=R.parties.values()
 		all.sort_custom(func(a,b):
@@ -173,7 +173,7 @@ func show_detail():
 		facts.add_theme_constant_override("h_separation",14)
 		facts.add_theme_constant_override("v_separation",1)
 		detail.add_child(facts)
-		var rows:=[["Arrived" if p.has("arrived") else "Due",R.date(p.get("arrived",p.booked))],["Leaves",R.date(p.leaves) if p.has("leaves") else "%d nights"%p.nights],["Nights",str(p.nights)],["Room" if p.keys.size()==1 else "Rooms",", ".join(p.keys.map(func(n):return str(n)))]]
+		var rows:=[["Arrived" if p.has("arrived") else "Due",R.date(p.get("arrived",p.get("due",p.booked)))+("" if p.has("arrived") or not p.has("due") else ", "+g.schedule.Lib.clock(p.due))],["Leaves",R.date(p.leaves) if p.has("leaves") else "%d nights"%p.nights],["Nights",str(p.nights)],["Room" if p.keys.size()==1 else "Rooms",", ".join(p.keys.map(func(n):return str(n)))]]
 		for row in rows:facts.add_child(text(row[0],12,SOFT))
 		for row in rows:facts.add_child(text(row[1],14))
 		var why:=across(6)
@@ -214,4 +214,4 @@ func show_detail():
 			story.text=Filofax.picked_out(R.situation(r))
 			col.add_child(story)
 		if R.actor(r) and R.actor(r).floor_id==g.map_id:keys.add_child(key("Find",func():if R.actor(r):g.ui.locate(R.actor(r)),Color("e7dfcd"),INK,12))
-		elif r.where in ["upstairs","left"]:keys.add_child(text("Upstairs" if r.where=="upstairs" else "Gone home",12,SOFT))
+		elif r.where in ["upstairs","asleep","left"]:keys.add_child(text({"upstairs":"Upstairs","asleep":"Asleep"}.get(r.where,"Gone home"),12,SOFT))

@@ -235,6 +235,7 @@ func adder()->Control:
 
 func scenes():
 	heading("Behind the scenes")
+	guests()
 	var sky:=line("cloud","Weather")
 	var plan:Array=S.forecast(day)
 	for i in plan.size():sky[0].bars.append(sky_bar(plan[i],plan[i+1] if i+1<plan.size() else [FROM+1440,0]))
@@ -246,10 +247,46 @@ func scenes():
 	for entry in g.behaviour.data.get("schedule",[]):
 		if entry[0]=="hunger":meals[0].bars.append({"from":entry[1],"to":entry[2],"colour":Color("ffb06b"),"words":"%s to %s"%[Lib.clock(entry[1]),Lib.clock(entry[2])],"ink":INK})
 	var doors:=line("taxi","Comings and goings")
+	for p in g.bookings.due():
+		if floori(p.due/1440.)==day:doors[0].dots.append([fposmod(p.due,1440.),Color("2f7fe0"),"%s, due about %s"%[desk.Book.title_of(p),Lib.clock(p.due)]])
 	for p in g.register.parties.values():
 		for pair in [["arrived","2fb56a","arrived"],["leaves","ef3b4b","going home"]]:
 			if not p.has(pair[0]) or floori(p[pair[0]]/1440.)!=day:continue
 			doors[0].dots.append([fposmod(p[pair[0]],1440.),Color(pair[1]),"%s, %s, %s"%[desk.Book.title_of(p),pair[2],Lib.clock(p[pair[0]])]])
+
+# How many guests there is room for, and how many to expect this time of year.
+func guests():
+	var B=g.bookings
+	var h:=across(8)
+	h.custom_minimum_size.y=36
+	list.add_child(h)
+	var tag:=across(7)
+	tag.custom_minimum_size.x=NAMES
+	h.add_child(tag)
+	tag.add_child(sticker("bed",28))
+	var name:=text("Guests",15)
+	name.size_flags_vertical=SIZE_SHRINK_CENTER
+	tag.add_child(name)
+	var crowd:=Crowd.new()
+	crowd.board=self
+	h.add_child(crowd)
+	var side:=across(4)
+	side.custom_minimum_size.x=SIDE
+	h.add_child(side)
+	var room_for:=text("Room for",12,SOFT)
+	room_for.size_flags_vertical=SIZE_SHRINK_CENTER
+	side.add_child(room_for)
+	side.add_child(small("−",func():change_limit(-5),"Fewer rooms"))
+	var n:=text(str(B.limit),14)
+	n.custom_minimum_size.x=28
+	n.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	n.size_flags_vertical=SIZE_SHRINK_CENTER
+	side.add_child(n)
+	side.add_child(small("+",func():change_limit(5),"More rooms"))
+
+func change_limit(by:int):
+	g.bookings.limit=clampi(g.bookings.limit+by,5,140)
+	S.touch()
 
 func sky_bar(entry:Array,following_one:Array)->Dictionary:
 	var kind:int=entry[1]
@@ -279,6 +316,41 @@ class Needle extends Control:
 		var top:float=board.roll.global_position.y-board.global_position.y
 		draw_line(Vector2(x,top-4),Vector2(x,top+board.roll.size.y),Color("ef3b4b"),2.,true)
 		draw_circle(Vector2(x,top-5),5,Color("ef3b4b"),true,-1,true)
+
+# Drag along the bar to say how busy it should be.
+class Crowd extends Control:
+	var board
+	var pulling:=false
+	func _init():
+		custom_minimum_size=Vector2(WIDE,36)
+		mouse_filter=Control.MOUSE_FILTER_PASS
+		mouse_default_cursor_shape=Control.CURSOR_HSIZE
+		tooltip_text="Drag to set how busy this time of year is"
+	func _process(_dt):queue_redraw()
+	func _draw():
+		var B=board.g.bookings
+		var f:=Art.font("body")
+		var wide:float=B.busy*.01*WIDE
+		draw_style_box(Paper.box(Color("f1e9d8"),6),Rect2(0,4,WIDE,28))
+		if wide>8.:draw_style_box(Paper.box(Color("ffd9a0"),6),Rect2(0,4,wide,28))
+		var here:int=B.heads(B.staying())
+		var now:=clampf(float(here)/B.limit,0.,1.)*WIDE
+		if now>8.:draw_style_box(Paper.box(Color("ff8a1f"),6),Rect2(0,22,now,10))
+		draw_line(Vector2(wide,2),Vector2(wide,34),INK,3.,true)
+		draw_circle(Vector2(wide,18),7,INK,true,-1,true)
+		draw_circle(Vector2(wide,18),3,Color.WHITE,true,-1,true)
+		var words:="%s, %d%% full   ·   %d staying, %d on the way"%[B.words(B.busy),B.busy,here,B.heads(B.due())]
+		var long:=f.get_string_size(words,0,-1,13).x
+		var x:=wide+16. if wide+long+24.<WIDE else maxf(10.,wide-long-16.)
+		draw_string(f,Vector2(x,18),words,HORIZONTAL_ALIGNMENT_LEFT,-1,13,INK)
+	func _gui_input(e):
+		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+			pulling=e.pressed
+			board.dragging=pulling
+			accept_event()
+		if pulling and e is InputEventMouse:
+			board.g.bookings.busy=clampi(roundi(e.position.x/WIDE*20.)*5,0,100)
+			accept_event()
 
 class Lane extends Control:
 	var board

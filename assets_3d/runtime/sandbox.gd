@@ -17,6 +17,8 @@ var delivery=preload("res://runtime/delivery.gd").new()
 var orders=preload("res://runtime/orders.gd").new()
 var behaviour=preload("res://runtime/behaviour.gd").new()
 var feelings=preload("res://runtime/feelings.gd").new()
+var bookings=preload("res://runtime/guests/bookings.gd").new()
+var rest=preload("res://runtime/rest.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
@@ -42,6 +44,7 @@ func start(folder,cfg):
 	add_child(path_lines)
 	feelings.g=self
 	schedule.setup(self)
+	rest.g=self
 	register.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
@@ -283,7 +286,7 @@ func travel(id,lift:=false):
 	if not doc:
 		note("Invalid map · "+info.file)
 		return false
-	delivery.cancel()
+	delivery.leave_floor()
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
 	if ui:ui.close()
@@ -573,6 +576,7 @@ func close_by():
 		return out
 	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
 		out.append(["Take lift","lift",null])
+		if player.mind:out.append(["Go to bed","bed",null])
 	var door=world.nearest_door(player.here)
 	if door:out.append(["Close door" if door.open else "Open door","door",door])
 	for o in active_objects:
@@ -678,6 +682,8 @@ func _physics_process(dt):
 		register.tick(dt*speed)
 		feelings.tick()
 		schedule.tick(dt*speed)
+		rest.tick(dt*speed)
+		bookings.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -703,7 +709,7 @@ func _physics_process(dt):
 					planning_delay=.12
 					if p.mind:behaviour.decide(p)
 					else:explore(p)
-			var steer=p==player and mode in [1,2,3]
+			var steer=p==player and mode in [1,2,3] and not p.asleep
 			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
 	update_camera()
@@ -810,7 +816,7 @@ func click(request):
 	if request.right and chosen and actor.job and actor.job.automatic:
 		actor.job.finish()
 		actor.direct("Stay")
-	if actor.job or actor.action:return
+	if actor.job or actor.action or actor.asleep:return
 	if actor.order:orders.cancel(actor.order)
 	if actor.mind and actor.mind.visit:behaviour.cancel(actor)
 	if obj.has_meta("item"):
@@ -887,6 +893,8 @@ func _unhandled_input(e):
 			KEY_SPACE:
 				var d=world.nearest_door(player.here)
 				if d:world.toggle(d,not d.open)
+			KEY_E when player.asleep:rest.shake(player)
+			KEY_I,KEY_U,KEY_G,KEY_ESCAPE when player.asleep:pass
 			KEY_E:
 				if player.job:ui.toggle("actions")
 				else:ui.toggle("near")

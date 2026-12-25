@@ -4,6 +4,7 @@ extends RefCounted
 ## come to the same thing. The bars then glide there over the next quarter.
 const Lib=preload("res://brochure/activity_library.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
+const Rest=preload("res://runtime/rest.gd")
 const QUARTER=15.
 # Share of a full tank per quarter hour, from very tiring to very restful.
 # "No effect" still costs a little. Being awake does. A day out ends near 20%.
@@ -103,6 +104,11 @@ func live(p,dt:float,now:float,bell:int):
 		m.bell=bell
 		m.quarter={"busy":0.,"energy":0.,"mood":0.,"length":0.}
 	var q:Dictionary=m.quarter
+	if p.asleep:
+		m.energy=clampf(m.energy+(Rest.RATE if p.asleep.get("bed",false) else Rest.ROUGH)*dt/QUARTER,0.,1.)
+		m.erase("glide")
+		m.familiar.clear()
+		return remember(p,"",dt,now)
 	q.length+=dt
 	var id:=doing(p)
 	for key in m.familiar.keys():
@@ -136,7 +142,8 @@ func close(p):
 	var energy:float=lerpf(COST[2],q.energy/maxf(q.busy,.001),share)
 	var feeling:float=lerpf(around(p),q.mood/maxf(q.busy,.001),share)
 	if energy<0.:energy*=drain(m.get("traits",{}))
-	m.around=around(p)
+	# Nothing is much fun when you can hardly stand.
+	if m.energy<.15:feeling-=1.
 	var ran:=minf(1.,q.length/QUARTER)
 	var left:Dictionary=m.get("glide",{})
 	if left:
@@ -150,9 +157,9 @@ func around(p)->float:
 	if g.weather>=2 and g.behaviour.exposed(p.here):here-=1.
 	return clampf(here,-2.,1.)
 
-func rested(p,minutes:float):
-	var quarters:=clampf(minutes/QUARTER,0.,40.)
-	p.mind.energy=clampf(p.mind.energy+COST[3]*quarters,0.,1.)
+func rested(p,minutes:float,rate:=COST[3]):
+	var quarters:=clampf(minutes/QUARTER,0.,60.)
+	p.mind.energy=clampf(p.mind.energy+rate*quarters,0.,1.)
 	p.mind.mood+=(normal(p.mind.get("traits",{}))-p.mind.mood)*(1.-pow(1.-SETTLE,quarters))
 
 # --- Things worth remembering -----------------------------------------------

@@ -33,6 +33,7 @@ func setup(game):
 	for e in data.get("events",[]):
 		events.append({"name":e.name,"activity":e.activity,"starts":Lib.minutes(e.starts),"ends":Lib.minutes(e.ends),"days":e.get("days",[0,1,2,3,4,5,6]).map(func(d):return int(d))})
 	for name in Lib.hours:row(name)
+	g.bookings.setup(g,data.get("guests",{}))
 
 func touch():
 	revision+=1
@@ -192,6 +193,13 @@ func due(r:Dictionary)->bool:
 static func span_text(spans:Array)->String:
 	return " and ".join(spans.map(func(s):return "%s to %s"%[Lib.clock(s[0]),Lib.clock(s[1])]))
 
+# When somebody is next needed, today or tomorrow.
+func next_start(r:Dictionary)->float:
+	for day in [today(),today()+1]:
+		for span in shift_of(r,day):
+			if day*DAY+span[0]>g.minutes:return day*DAY+span[0]
+	return INF
+
 func call_away(r:Dictionary,why:String,days:int):
 	r.absent={"why":why,"from":today(),"until":today()+days}
 	g.register.log_event(r,why)
@@ -246,6 +254,7 @@ func tick(dt:float):
 
 func clock_in(r:Dictionary):
 	var gone:=away(r,today())
+	if r.where=="asleep":return
 	if r.where=="away":
 		if not gone:g.register.return_to_work(r)
 		return
@@ -259,7 +268,7 @@ func clock_in(r:Dictionary):
 		return
 	var on:=due(r)
 	# Time to get off the sun lounger. Work gets finished first, leisure does not.
-	if on and p!=g.player and p.mind.get("pending_duty",false) and p.job and p.job.leader==p and not p.job.leaving and not p.job.ticket:p.job.cancel()
+	if on and p!=g.player and p.mind.get("pending_duty",false) and p.job and p.job.leader==p and not p.job.leaving and not p.job.ticket and not p.asleep:p.job.cancel()
 	# Only the moment a shift starts or ends matters, so hand-made changes hold.
 	if r.has("rota") and r.rota==on:return
 	r.rota=on
@@ -270,7 +279,7 @@ func clock_in(r:Dictionary):
 
 # Last orders. Finish properly, then find somewhere else to be.
 func turn_out(p):
-	if p.mind.has("shift"):return
+	if p.mind.has("shift") or p.asleep:return
 	if p.job and p.job.leader==p and p.job.phase!="approach" and not p.job.leaving and p.job.obj.f.has("id") and not usable(p.job.obj):
 		g.behaviour.log_event(p,p.job.obj.f.name+" closed")
 		p.job.cancel()
