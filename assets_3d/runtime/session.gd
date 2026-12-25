@@ -31,6 +31,8 @@ var automatic=false
 var repeat_left=0.
 var pause=0.
 var sequence=[]
+# How long each step of the sequence carries on for, if somebody has decided.
+var lasting=[]
 var scripted=false
 var ticket={}
 var appointment={}
@@ -222,7 +224,7 @@ func sample():
 			body.origin.position+=entry_offsets[role]*weight
 		actors[role].pending_pose=null
 		body.pose(tracks[role],frame,shift)
-		if actors[role].chat or absf(actors[role].look)>.01:game.talk.glance(actors[role])
+		if actors[role].chat or actors[role].mind.has("gaze") or absf(actors[role].look)>.01:game.talk.glance(actors[role])
 		if contacts.has(role):ensemble.contact(body,contacts[role],frame)
 		ensemble.smear(body,role,beat,frame)
 		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):
@@ -399,6 +401,7 @@ func decide():
 			return
 		var action=sequence.pop_front()
 		var duration=game.massage_duration if appointment and repeatable(action) else 0.
+		if lasting:duration=lasting.pop_front()
 		if not choose(action,duration):cancel()
 		return
 	pause=randf_range(1.,4.)

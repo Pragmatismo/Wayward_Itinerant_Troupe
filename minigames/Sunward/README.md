@@ -36,7 +36,7 @@ Guests arrive in parties, go up to their rooms, come back down and check out whe
 
 ## Listen in
 
-People chat in stickers, in a groupchat that floats between them. Click one to bring it forward and right-click to wave it away. Selecting anybody in it brings it back. Press **F2 → Conversations** to switch to separate bubbles, change the timing and size, or set a conversation off. Stand next to somebody and press **E** to talk to them. What they agree on, promise and laugh about goes on the *Notes* page of their filofax. Every line is in [talk.txt](../../assets_3d/people/voices/talk.txt). Test with `--check --talk`. [How it works](../../assets_3d/guides/guests.md#talking).
+People chat in stickers, in a groupchat that floats between them. Click one to bring it forward and right-click to wave it away. Selecting anybody in it brings it back. Press **F2 → Conversations** to switch to separate bubbles, change the timing and size, or set a conversation off. Stand next to somebody and press **E** to talk to them. What they agree on, promise and laugh about goes on the *Notes* page of their filofax. Every line is in [talk.txt](../../assets_3d/people/voices/talk.txt). Friends walk over to things together, take turns and watch each other play, and people nearby may stop to look or ask for a go. Test with `--check --talk`. [How it works](../../assets_3d/guides/guests.md#talking).
 
 ## Sleep
 

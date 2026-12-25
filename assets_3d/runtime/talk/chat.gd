@@ -38,6 +38,8 @@ var noted:={}
 var closing:=""
 var over:=false
 var decided:=false
+# The outing they are on, if any. Then the talk goes along with what they are doing.
+var outing=null
 var settled:=false
 # People changing places: who -> {"seat" or "ground", "step", "until"}.
 var moves:={}
@@ -210,6 +212,7 @@ func carry_on():
 				settled=true
 				if talk.settle(self):return
 			chatter()
+		"outing":commentary()
 		"end":
 			stage="off"
 			# A good chat often ends with somebody suggesting something.
@@ -438,7 +441,7 @@ func someone(p)->String:
 # Turns a written line into words and stickers.
 func fill(text:String,p,context:Dictionary)->Array:
 	for key in context.cast:text=text.replace("{%s}"%key,recs[context.cast[key]].first)
-	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{job}",g.register.maker.card(recs[p].job).a)
+	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{score}",str(extra.get("score","1–0"))).replace("{time}",str(extra.get("time","later"))).replace("{job}",g.register.maker.card(recs[p].job).a)
 	if text.contains("{place}"):text=text.replace("{place}",g.behaviour.place(p.here) if g.behaviour.place(p.here) else "here")
 	var bits:=[]
 	var at:=0
@@ -561,6 +564,9 @@ func decide()->bool:
 	decided=true
 	var team:Array=people.filter(func(p):return talk.can_plan(p))
 	if team.size()<2 or team.size()<people.size():return false
+	# Something is on later. Worth making an arrangement.
+	var on:Dictionary=talk.outings.upcoming(team) if randf()<.4 else {}
+	if on and plan_ahead(team,on):return true
 	var options:Array=talk.options(team)
 	if options.is_empty():return false
 	var tried:=[]
@@ -592,7 +598,7 @@ func decide()->bool:
 		if best.is_empty() or mean>best.mean:best={"mean":mean,"id":id,"who":a,"answers":answers}
 		if low>=2 and mean>=2.5:
 			say_list("deal",a,low_who,{"face":4,"real":4.,"dice":0})
-			line_up.append({"do":"go","team":team,"id":id,"who":a,"paid":owed})
+			line_up.append({"do":"go","faces":faces(answers),"team":team,"id":id,"who":a,"paid":owed})
 			return true
 		# One person holding out can be bought off with next time.
 		if low==1 and mean>=2. or low==2:
@@ -600,7 +606,7 @@ func decide()->bool:
 			if swap and randf()<.35+recs[low_who].traits.get("pleasant",50)*.005:
 				extra.owed=[Words.icon(swap)]
 				say_list("owe",a,low_who,{"face":3,"real":2.6,"dice":0})
-				line_up.append({"do":"go","team":team,"id":id,"who":a,"promise":{"to":low_who,"id":swap}})
+				line_up.append({"do":"go","faces":faces(answers),"team":team,"id":id,"who":a,"promise":{"to":low_who,"id":swap}})
 				return true
 	# Nobody can agree, so go separately and meet up again after.
 	var a=best.who
@@ -618,11 +624,37 @@ func decide()->bool:
 	line_up.append({"do":"part","one":going,"two":team.filter(func(p):return p not in going),"id":best.id,"other":other,"meet":meet})
 	return true
 
+static func faces(answers:Dictionary)->Dictionary:
+	var out:={}
+	for p in answers:out[p]=answers[p].face
+	return out
+
+func plan_ahead(team:Array,on:Dictionary)->bool:
+	if talk.outings.dates.any(func(d):return d.id==on.id and d.people.any(func(p):return p in team)):return false
+	extra.plan=[Words.icon(on.id)]
+	extra.time=talk.Lib.clock(on.at)
+	var a=pick_speaker()
+	if a not in team:a=team[0]
+	var coming:=[a]
+	var first:=true
+	for p in team:
+		if p==a:continue
+		var went:Dictionary=talk.keen(p,recs[a],on.id,.4)
+		say_list("later" if first else "answer%d"%went.face,a,p,went)
+		if first:say_list("answer%d"%went.face,a,p,went)
+		first=false
+		if went.face>=2:coming.append(p)
+	if coming.size()>1:line_up.append({"do":"later","team":coming,"id":on.id,"at":on.at})
+	return true
+
 func say_list(kind:String,a,b,went:Dictionary):
 	var beat:Dictionary=talk.book.pick(kind,tags_for(a,b),heard)
 	if beat.is_empty():return
 	heard.append(beat.id)
 	perform(beat,a,b,went)
+
+func later(l:Dictionary):
+	talk.agreed_later(self,l)
 
 func go(l:Dictionary):
 	talk.agreed(self,l)
@@ -636,10 +668,44 @@ func part(l:Dictionary):
 	stage="off"
 	over=true
 
-# Asked to wrap up: a need, a bedtime, a shift.
-func excuse(why:String):
+# Said while walking somewhere, waiting for a go or watching. Plenty of gaps.
+func commentary():
+	if outing==null:
+		stage="end"
+		return
+	extra.plan=[Words.icon(outing.id)]
+	var players:Array=outing.turn.get("people",[])
+	var idle:=people.filter(func(p):return p not in players)
+	var a=pick_speaker()
+	# Mostly the ones with nothing to do, though people do like to talk while they play.
+	if a in players and idle and randf()<.75:a=idle.pick_random()
+	var b=pick_listener(a)
+	if b in players and idle.size()>1 and randf()<.6:b=idle.filter(func(p):return p!=a).pick_random()
+	if b==null:b=pick_listener(a)
+	var here:=tags_for(a,b)
+	var table:Dictionary=talk.outings.topic(outing)
+	for kind in table.keys():
+		if kind in kinds_used.slice(-2):table[kind]*=.2
+		if not talk.book.has(kind,here):table.erase(kind)
+	if table.is_empty():return
+	var kind:String=Maker.weighted(table)
+	kinds_used.append(kind)
+	if kind=="joke":joke_again(a,b)
+	else:play(kind,a,b)
+	line_up.append({"rest":randf_range(3.,9.)*(1.5-talk.gab(recs[a])*.6)})
+
+func wander(l:Dictionary):
+	if is_instance_valid(l.who) and l.who in people:leave(l.who)
+
+# Asked to wrap up: a need, a bedtime, a shift. False if there is nothing to wait for.
+func excuse(why:String,who=null)->bool:
+	if outing!=null:
+		# The others carry on without them.
+		if who!=null:talk.outings.drop(who,outing)
+		return false
 	if not closing:
 		closing=why
 		talk.stay_put(self)
 		line_up.clear()
 		wait=minf(wait,1.2)
+	return true

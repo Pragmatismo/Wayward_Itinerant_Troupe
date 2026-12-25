@@ -223,7 +223,23 @@ Off-duty staff do as they please, and can still use staff areas. Test with `--ch
 
 ## Getting together
 
-Talking, friends finding each other, deciding, promises and splitting up are built. See [Talking](#talking). Arranging a time, walking there together and watching others play come next.
+Deciding, promises and splitting up are part of [Talking](#talking). Once people agree on something they have an **outing**, and it goes like this.
+
+1. **Setting off.** Everybody gets up, then walks over in a loose bunch. Whoever is ahead dawdles and whoever is behind hurries. They talk on the way.
+2. **Waiting.** The first ones there wait 10 to 40 minutes for the rest, longer if they are patient. Somebody who needs the toilet or lunch goes, and catches up.
+3. **Taking turns.** One go each, fewest goes first, while the others stand round and watch, talk, clap and wince. Tennis, pool and air hockey take two at a time and swap round. Golf goes from hole to hole. If the machine is taken they try another nearby.
+4. **Winning.** Mostly luck. Liking the game and being awake help a little. Who has beaten whom is remembered, comes up in conversation and goes in the filofax. Hot-tempered people take losing badly.
+5. **Finishing.** It ends when everybody has had their goes, or people drift off when they have had enough. Often somebody suggests the next thing.
+
+Chairs, picnics and sunbathing work the same way, but they sit where they can see each other and have a chat. Massages, yoga and the gym are one each, side by side if there is room. The bar is a queue as usual.
+
+**Meeting later.** If something is on in the next four hours they may arrange to meet there. Couples who split up meet afterwards where they said. Each makes their own way, and being stood up hurts.
+
+**Passers-by.** Anybody at a loose end may come over to see what is going on, and somebody walking past may stop. A small crowd draws a bigger one, and so does somebody they know. They watch for a while and go on to wherever they were going. Now and then one asks to join in, or has a go once it is free. People sitting nearby glance up. Outgoing players love an audience and shy ones hate it. **F2 → Conversations → Stopping to watch other people** sets how often.
+
+How much of a spectacle each activity is (`SHOW`) and what a go is made of (`GOES`) are at the top of [outings.gd](../runtime/talk/outings.gd). Add a line to `GOES` and people will take turns on a new machine.
+
+What was agreed, for reference:
 
 - A **get-together** is a few people, a need, a place and a rough time. Each person keeps their own copy, so it can be inked for one and pencilled for another. Six people at most.
 - Groups move loosely. Some keep close, some wander off for a drink and catch up.
@@ -284,7 +300,7 @@ Keep lines short enough to read in two seconds. People here take themselves seri
 
 Draw it in [sticker_more.py](../source/generators/sticker_more.py), run `python3 source/generators/stickers.py`, and give it a line in [words.json](../stickers/words.json): what it is called, what kind of thing it is, any other groups it belongs to under `also`, and which traits tend to like it. Make it easy to tell from the rest: one hat, not twelve. `"spicy": true` puts it under the sauciness slider and keeps it away from parents. It turns up in conversation straight away.
 
-Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `places.gd` judges where they sit, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
+Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `outings.gd` runs [outings](#getting-together), `places.gd` judges where they sit, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
 
 ## Pastimes and time
 
@@ -528,7 +544,7 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 4. ~~Energy and mood, the hotel schedule and shifts.~~ Done.
 5. ~~Naps, bed, falling asleep and how full the hotel is.~~ Done.
 6. ~~Conversations in stickers, friends finding each other and deciding what to do.~~ Done.
-7. Get-togethers: arranging a time, going together, taking turns and watching.
+7. ~~Get-togethers: arranging a time, going together, taking turns and watching.~~ Done.
 8. The planner and to-do list in the filofax.
 9. Guests choosing from the tree, with work or play marked on each action.
 10. Ratings and being naughty.

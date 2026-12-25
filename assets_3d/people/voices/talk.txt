@@ -10,7 +10,7 @@
 ;           weather  sunny rain hot
 ;           time     morning evening late
 ;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
-;                    toilet work drunk old young
+;                    toilet work drunk old young watching
 ;           Words from the same row are either-or. Words from different rows must all be true.
 ;           On the last row they must all be true as well. Put ! in front to rule something out.
 ;   judge:  what decides whether they agree. Leave it out and it is down to how they get on.
@@ -2096,6 +2096,276 @@ A: I've been thinking. About [gripe].
 +B: So have I. I may have been (sharp|hasty).
 -B: Well, don't.
 
+# on the way
+; Walking somewhere together. [plan] is what they are off to do.
+A: Is it this way?
++B: It was yesterday.
+-B: I'm following you.
+
+A: Have you done [plan] before?
+.B: Once.
++B: Once. I'm not allowed to say where.
+-B: I've watched.
+
+judge: like 1
+A: Did you bring the [1]?
++B: Would I forget the [1]?
+-B: You had the [1].
+-A: ...I had the [1].
+
+A: Slow down.
++B: I'm not even walking. This is just how I stand.
+-B: Speed up.
+
+judge: none
+A: What are the rules?
+B: Of [plan]?
+A: Roughly.
+B: Don't touch the [1].
+
+judge: none
+A: Wait for {B}.
+B: I'm coming. I had a [1] in my shoe.
+
+A: We don't have to go. We could just say we went.
++B: We could describe it to people.
+-B: We're nearly there.
+
+judge: none
+A: Last one there buys the [1:drink].
+B: You've already started walking.
+
+A: I've got a feeling about today.
+B: A good one?
+A: It's more of a [1].
++B: I've got that as well.
+-B: You want to get that looked at.
+
+A: Nobody mention the [1].
++B: Who'd bring up the [1]?
+-B: You just did.
+
+when: three
+A: Where's {C}?
+C: Behind you.
++A: Don't DO that.
+B: Every time.
+
+# waiting a go
+; Standing about until it is their turn.
+A: Is it me next?
++B: It's you, then me, then the [1].
+-B: You've just been.
+
+A: You can have my go.
++B: Really?
++A: No.
+-B: Keep it. My [1:body].
+
+judge: none
+A: How do you hold it?
+B: Like a [1].
+~A: Which end?
+
+A: I'm only waiting for the right moment.
++B: You can't rush [plan].
+-B: You're waiting for a sit down.
+
+A: I used to be good at this.
++B: What happened?
++A: [1].
+-B: Did you.
+
+judge: 1 over 2
+A: If I win, I'm having a [1].
++B: And if you lose?
++A: Also a [1].
+-B: The prize is a [2].
+
+judge: none
+A: Whose go is it?
+B: (Yours.|Mine.|I thought you were counting.)
+
+A: It's all in the [1:body].
++B: That's what they told {who}.
+-B: It's all in the machine.
+
+# spectating
+; Watching somebody else have their go.
+judge: none
+A: Ooh.
+B: Ooh.
+
+A: See, I'd have gone for the [1].
++B: Everybody would.
+-B: That's why you lost.
+
+judge: none
+A: Look at that wrist.
+B: That's years of [1].
+
+A: Is that allowed?
++B: It is if nobody says anything.
+-B: Shh.
+
+A: They're better than they look.
++B: They'd have to be.
+-B: They're exactly as good as they look.
+
+A: Bit of [1] on that one.
++B: You can hear it.
+-B: That was the wind.
+
+judge: like 1
+A: They play like a [1].
++B: A [1] with something to prove.
+-B: I've seen a [1] play. It was better.
+
+judge: none
+A: I can't watch.
+B: You're watching.
+
+A: They want to keep their eye on the [1].
++B: Never take your eye off a [1].
+-B: What [1]?
+
+judge: none
+A: Did you see that?
+B: See what?
+A: You've missed it now. It was a [1].
+
+A: That's put the [1] among the [2].
++B: They'll never get it back.
+-B: I think that was meant.
+
+when: three
+A: Who are we supporting?
+C: Whoever's losing.
++B: So, {A}.
+-B: I've got money on this.
+
+# after you
+A: Go on. Show me how it's done.
+B: You're the one holding the [1].
+
+A: I'll go first, then. So you've something to beat.
++B: We'll need a lower bar than that.
+-B: Go on. We're all ageing.
+
+A: After you.
++B: No, no. Beauty before [1].
+-B: You're nearest.
+
+# good go
+; A has just done well. B was watching.
+A: Did you SEE that?
++B: I saw it! [face]
+-B: I was looking at the [1].
+
+A: And THAT'S how you [plan].
++B: Again! Do it again!
+-B: You said you'd never done it before.
+
+B: Where did THAT come from?
+A: (The [1:body], mainly.|I closed my eyes.|I thought about my [1].)
+
+B: [shock]
+A: I know.
+B: Did you mean to?
+A: Obviously.
+
+A: [strongman]
++B: Don't let it go to your [1:body].
+-B: One. That was one.
+
+# bad go
+; A has just made a mess of it.
+A: It's the [1]. It pulls to the left.
++B: It pulled for me as well.
+-B: It didn't pull for {who}.
+
+A: Nobody saw that.
++B: Saw what?
+-B: They saw it from the car park.
+
+A: I was distracted. By a [1].
++B: It was very bright.
+-B: Where?
+
+B: Unlucky.
+A: Don't say unlucky.
+B: ...Very poor.
+
+A: That was a practice one.
++B: Best of three.
+-B: You've had four practice ones.
+
+B: Is it supposed to do that?
+A: It's a [1:tool] problem.
+
+# beat you
+; A won. {score} is how it stands between them.
+A: That's {score} to me.
++B: I let you have that one.
+-B: I wasn't counting.
+-A: I was.
+
+A: Better luck next time.
++B: Next time I'm bringing my own [1].
+-B: You had your foot over the line.
+
+A: {score}. Not that it matters.
++B: It doesn't.
++A: It's {score}, though.
+-B: Say it again and I'm going in.
+
+A: Good game.
++B: Good game. [heart]
+-B: [face]
+
+A: Do you want to go again?
++B: I want a [1:drink].
+-B: I want an apology.
+
+# had enough
+; A is off.
+A: I'm going to get a [1:drink]. You carry on.
+B: Bring me a [2:food].
+
+A: I've seen enough [plan] for one [1:sky].
+B: Lightweight.
+
+A: My [1:body]'s gone. I'll be over there.
+B: Which one?
+
+# can I play
+; A was watching and would like a go. B decides.
+A: Room for one more?
++B: Grab a [1].
+-B: We've only got the one [1].
+
+A: I couldn't help noticing you're terrible at this.
++B: Oh, go on, then. Show us.
+-B: It's a private terrible.
+
+A: Is this a closed group?
++B: Not since {who} left.
+-B: It's more of a family thing.
+
+A: I used to [plan] for a living.
++B: You're on my side.
+-B: Then you'll want a rest.
+
+# later
+; Making an arrangement. {time} is when it starts.
+A: [plan] at {time}?
+
+A: There's [plan] on later. {time}.
+
+A: Shall we do the [plan]? It's not till {time}.
+
+A: {time}. [plan]. Wear the [1:wear].
+
 # shift
 ; They like each other enough to get comfortable. A is the one who moves.
 judge: none
@@ -2312,3 +2582,23 @@ Cashed in my [plan]. Worth it
 Past half two and still up. No regrets
 02:30! Can't remember the last time
 Told myself one more. That was at midnight
+
+# write later
+{time} [plan] with {B}. DON'T be late
+[plan], {time}. {B} is coming too
+said I'd meet {B} for [plan]. {time}
+
+# write stood up
+waited for {B}. No sign
+{B} never showed. Did the [plan] thing on my own like a lemon
+stood up by {B}. Noted
+
+# write won
+beat {B} at [plan]. They blamed the wind
+[plan]: me 1, {B} nil
+{B} wants a rematch at [plan]. I bet they do
+
+# write lost
+lost to {B} at [plan]. It was the sun
+{B} won at [plan] and will NOT stop
+[plan]. We don't need to go into it

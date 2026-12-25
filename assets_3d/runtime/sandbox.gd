@@ -502,7 +502,7 @@ func can_join(p,at):
 	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
-	return (not p.chat or p.chat.moves.has(p)) and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
+	return (not p.chat or p.chat.moves.has(p) or p.chat.outing) and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
 
 func partner_for(p,auto):
 	var partner=null
@@ -695,6 +695,7 @@ func _physics_process(dt):
 		rest.tick(dt*speed)
 		bookings.tick(dt*speed)
 		talk.tick(dt*speed)
+		talk.outings.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
