@@ -7,14 +7,15 @@ const Maker=preload("res://runtime/guests/maker.gd")
 const MOST=6
 const COLOURS=["c22f4e","1f6fc4","1b8a50","a5530a","7d49c9","0f7f86","b3268c","7a4a22"]
 # How likely each sort of thing is to come up. Anything without a suitable line is left out.
-const STRANGERS={"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
-const KNOWN={"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
+const STRANGERS={"day trip":34,"same trip":16,"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
+const KNOWN={"day trip":46,"same trip":26,"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
 var g
 var talk
 var people:=[]
 var recs:={}
 var mode:={}
 var colours:={}
+var regaled:=[]    # who has already said where they have been
 var strangers:=false
 var tags:={}
 var left:=1.
@@ -117,6 +118,8 @@ func tags_for(a,b)->Dictionary:
 	if tie.get("gripe",""):t.gripe=true
 	if tie and g.minutes-tie.get("seen",g.minutes)>240.:t.missed=true
 	if talk.shared(ra,rb):t.joke=true
+	if g.trips.shared(ra,rb):t.sametrip=true
+	elif g.trips.tale(ra):t.trip=true
 	var m:Dictionary=a.mind
 	if m.energy<.3:t.tired=true
 	if m.needs.has("hunger"):t.hungry=true
@@ -270,6 +273,17 @@ func pick_listener(a):
 	return Maker.weighted(table)
 
 func chatter():
+	# Whoever has been out for the day gets it in early.
+	for p in people:
+		if p in regaled or p==g.player or not g.trips.bursting(recs[p]):continue
+		var listener=pick_listener(p)
+		regaled.append(p)
+		if g.trips.shared(recs[p],recs[listener]) or randf()>.35+talk.gab(recs[p]):continue
+		if play("day trip",p,listener):
+			kinds_used.append("day trip")
+			left-=1.
+			if pace=="slow":pause()
+			return
 	var a=pick_speaker()
 	var b=pick_listener(a)
 	if not decided and not strangers and (pace!="slow" or left<4.) and randf()<.17 and decide():return
@@ -455,6 +469,11 @@ func someone(p)->String:
 
 # Turns a written line into words and stickers.
 func fill(text:String,p,context:Dictionary)->Array:
+	if text.contains("{tale}") or text.contains("{trip}"):
+		var teller:Dictionary=recs[context.cast.A]
+		var t:Dictionary=g.trips.tale(teller)
+		if t.is_empty():return []
+		text=text.replace("{trip}",t.did).replace("{tale}",g.trips.tell(teller) if text.contains("{tale}") else "")
 	for key in context.cast:text=text.replace("{%s}"%key,recs[context.cast[key]].first)
 	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{score}",str(extra.get("score","1–0"))).replace("{time}",str(extra.get("time","later"))).replace("{when}",when(recs[p])).replace("{job}",g.register.maker.card(recs[p].job).a)
 	if text.contains("{place}"):text=text.replace("{place}",g.behaviour.place(p.here) if g.behaviour.place(p.here) else "here")
@@ -487,6 +506,9 @@ func resolve(slot:String,p,context:Dictionary)->Array:
 		"hate":return [Words.icon(r.hates.pick_random())] if r.hates else []
 		"secret":return [Words.icon(r.secret)] if r.secret else []
 		"now":return [talk.sky()]
+		"trip":
+			var t:Dictionary=g.trips.tale(recs[context.cast.A])
+			return [t.icon] if t else []
 		"next":
 			var e:Dictionary=g.planner.next(r)
 			return [Words.icon(e.id)] if e and e.why!="meal" else []

@@ -599,7 +599,7 @@ func dry_off(p):
 	return false
 
 func decide(p):
-	if g.events.holds(p) or g.commute.holds(p):return
+	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return

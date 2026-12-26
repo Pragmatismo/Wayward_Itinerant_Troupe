@@ -50,6 +50,10 @@ Press **F2 → Hotel schedule**. Drag a green bar to change when somewhere opens
 
 Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea dance, a juggling lesson or bagpipes in any named room at any time. Stand nearby and press **E** to join in. Teachers from outside arrive by taxi, or by car or bike once parking is painted on the map. Test with `--check --events` and `--check --commute`. [How it works](../../assets_3d/guides/events.md).
 
+## Send people out for the day
+
+**F2 → Hotel schedule → Day trips** says what is going and how often. The minibus uses the taxi stop. The boat needs a jetty, which you switch on under **World** in the map editor. Test with `--check --trips`. [How it works](../../assets_3d/guides/trips.md).
+
 ## Read the brochure
 
 Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).

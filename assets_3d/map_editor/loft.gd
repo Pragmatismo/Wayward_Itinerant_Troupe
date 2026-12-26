@@ -8,12 +8,14 @@ extends RefCounted
 ##   corner squares the whole outline. 2 is an oval, 4 a soft rectangle
 ##   wave   [depth, count] of soft gathers round the shape
 ##   exact  true shows the colours as written. Older kits were balanced by eye without it
+##   bow    0-1 draws the front (+Z) to a point and squares the back, for boats
 ##   open   true leaves the ends uncapped and shows the inside
 static func add(mesh:ArrayMesh,p:Array)->void:
 	var o:Dictionary=p[12]
 	var n:int=o.get("n",28)
 	var toe:float=o.get("toe",0.)
 	var corner:float=2./o.get("corner",2.)
+	var bow:float=o.get("bow",0.)
 	var wave:Array=o.get("wave",[0.,0])
 	var basis:=Basis(Vector3.UP,deg_to_rad(p[8]))*Basis(Vector3.BACK,deg_to_rad(p[10] if p.size()>10 else 0.))*Basis(Vector3.RIGHT,deg_to_rad(p[11] if p.size()>11 else 0.))
 	var at:=Vector3(p[2],p[3],p[4])
@@ -25,8 +27,12 @@ static func add(mesh:ArrayMesh,p:Array)->void:
 			var c:=cos(a)
 			var s:=sin(a)
 			var k:=corner*(1.-toe*.36*smoothstep(0.,.7,c))
+			var kz:=k
+			if bow>0.:
+				k=lerpf(k,1.3,bow) if c>0. else k
+				kz=lerpf(kz,1.,bow) if c>0. else kz
 			var ripple:float=1.+wave[0]*cos(a*wave[1]+r[0]*9.)
-			ring.append(Vector3(r[1]+r[3]*ripple*signf(s)*pow(absf(s),k),r[0],r[2]+r[4]*ripple*signf(c)*pow(absf(c),k)))
+			ring.append(Vector3(r[1]+r[3]*ripple*signf(s)*pow(absf(s),k),r[0],r[2]+r[4]*ripple*signf(c)*pow(absf(c),kz)))
 		grid.append(ring)
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)

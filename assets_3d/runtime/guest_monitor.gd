@@ -87,7 +87,7 @@ func sample():
 	s.staying=s.total
 	for r in game.register.records.values():
 		var p=game.register.actor(r)
-		if r.kind=="guest" and p!=game.player and (r.where in ["upstairs","asleep"] or p and p.floor_id!=game.map_id):s.staying+=1
+		if r.kind=="guest" and p!=game.player and (r.where in ["upstairs","asleep","out"] or p and p.floor_id!=game.map_id):s.staying+=1
 	if latest and s.time<latest.time:history.clear()
 	latest=s
 	# A manual clock jump is not simulated history.

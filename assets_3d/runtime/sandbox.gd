@@ -25,6 +25,7 @@ var planner=preload("res://runtime/guests/planner.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
 var events=preload("res://runtime/events/events.gd").new()
 var commute=preload("res://runtime/events/commute.gd").new()
+var trips=preload("res://runtime/events/trips.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
@@ -57,6 +58,7 @@ func start(folder,cfg):
 	orders.setup(self)
 	delivery.g=self
 	commute.setup(self)
+	trips.setup(self)
 	events.setup(self)
 	travel(cfg.start)
 	if not world:return
@@ -301,6 +303,7 @@ func travel(id,lift:=false):
 	delivery.leave_floor()
 	if world:
 		events.reset()
+		trips.leave_floor()
 		commute.leave_floor()
 	talk.floor_changed()
 	orders.reset()
@@ -509,7 +512,7 @@ func available_ground(at):
 	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
 
 func can_join(p,at):
-	return not p.mind or (not p.mind.has("shift") and not events.has(p) and not commute.busy(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
+	return not p.mind or (not p.mind.has("shift") and not events.has(p) and not commute.busy(p) and not trips.has(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
 	return (not p.chat or p.chat.moves.has(p) or p.chat.outing) and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
@@ -712,6 +715,7 @@ func _physics_process(dt):
 		planner.tick(dt*speed)
 		events.tick(dt*speed)
 		commute.tick(dt*speed)
+		trips.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -728,7 +732,7 @@ func _physics_process(dt):
 		behaviour.facilities.tick(cast,step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
-			if not p.visible or (buggy.vehicle and p==player) or commute.riding.has(p):continue
+			if not p.visible or (buggy.vehicle and p==player) or commute.riding.has(p) or trips.carried.has(p):continue
 			if p.mind:behaviour.update(p,step_time)
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:

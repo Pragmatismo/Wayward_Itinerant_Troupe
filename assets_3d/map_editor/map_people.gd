@@ -87,7 +87,7 @@ func reload_sources():
 	rides=[["","Lives in"],["taxi","Comes by taxi"]]
 	Catalog.read_library()
 	for id in Catalog.entries:
-		if not Catalog.entries[id].has("vehicle"):continue
+		if Catalog.entries[id].get("vehicle",{}).get("kind","") not in ["car","bike","motorbike"]:continue
 		for variant in Catalog.entries[id].variants:rides.append([id+"/"+variant,Catalog.entries[id].title+" · "+variant.to_lower()])
 	if not sources.has(source):source=sources.keys().front() if sources else ""
 

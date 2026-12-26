@@ -51,8 +51,8 @@ func of(p)->Dictionary:
 	return p.mind.get("outing",{})
 
 func has(p)->bool:return not of(p).is_empty()
-func busy(p)->bool:return has(p) or watching.has(p) or g.events.has(p)
-func busy_elsewhere(p)->bool:return has(p) or g.events.has(p)
+func busy(p)->bool:return has(p) or watching.has(p) or g.events.has(p) or g.trips.has(p)
+func busy_elsewhere(p)->bool:return has(p) or g.events.has(p) or g.trips.has(p)
 func first(p)->String:return g.register.of(p).first
 static func usable(p)->bool:return is_instance_valid(p) and not p.is_queued_for_deletion() and p.visible and not p.asleep and p.mind and not p.mind.has("bedtime")
 

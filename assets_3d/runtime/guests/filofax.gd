@@ -739,7 +739,7 @@ func update():
 		if wants:lines.append("[color=#d1273a]%s %s.[/color]"%[{"she":"She's","he":"He's"}.get(r.says,"They're"),g.register.and_list(wants)])
 		live.mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		live.energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
-	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
+	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","out":g.trips.whereabouts(r)[0],"left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
 	put(live.doing,"\n".join(lines))
 	put(live.feel,feeling(p) if p else "")
 	var past:PackedStringArray=[]

@@ -63,7 +63,7 @@ func check(p):
 	var m:Dictionary=p.mind
 	if p.asleep:return doze(p)
 	# They will see it through to the end of the class.
-	if g.events.has(p) or g.commute.riding.has(p):return
+	if g.events.has(p) or g.commute.riding.has(p) or g.trips.has(p):return
 	if m.energy<=GONE and drop_off(p):return
 	if p==g.player:
 		m.erase("bedtime")

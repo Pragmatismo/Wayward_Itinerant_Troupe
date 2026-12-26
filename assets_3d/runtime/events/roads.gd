@@ -3,6 +3,7 @@ extends RefCounted
 ## of paint is divided into spaces that a car or a bike can actually get into.
 const Plan=preload("res://plan.gd")
 const LAYERS={"car":"Car park","bike":"Bike park"}
+const FAR={"car":170.,"motorbike":150.,"bike":80.}   # how far down the road they come into view
 const SIZE={"car":Vector2(2.7,5.2),"bike":Vector2(.85,2.)}
 var g
 var grid:=AStarGrid2D.new()
@@ -146,7 +147,38 @@ func space_for(kind:String)->Dictionary:
 	if open.is_empty() and kind!="car":open=bays.car.filter(func(b):return b.who=="")
 	return open.pick_random() if open else {}
 
+# --- Beyond the gate --------------------------------------------------------
+
+# Outwards, and how far left of the middle to keep, if the road carries on past this gate.
+static func beyond(doc:Dictionary,at:Vector2)->Dictionary:
+	if not Plan.WorldData.active(doc):return {}
+	var box:Rect2=Plan.WorldData.box(doc.world)
+	for each in doc.world.gates:
+		if each.get("route","Off")=="Off" or each.get("kind","")=="Foot":continue
+		if Plan.WorldData.point(box,int(each.edge),each.offset).distance_to(at)>4.5:continue
+		return {"out":[Vector2.LEFT,Vector2.UP,Vector2.RIGHT,Vector2.DOWN][int(each.edge)],"lane":maxf(0.,Plan.WorldData.width(each)*.5-1.75)}
+	return {}
+
+# The stretch from a long way off up to the gate, keeping left.
+static func approach(doc:Dictionary,at:Vector2,far:float)->PackedVector2Array:
+	var road:=beyond(doc,at)
+	if road.is_empty():return []
+	var side:Vector2=(-road.out).orthogonal()*road.lane
+	return [at+road.out*far+side,at+road.out*18.+side,at+road.out*9.+side*.8]
+
+static func departure(doc:Dictionary,at:Vector2,far:float)->PackedVector2Array:
+	var road:=beyond(doc,at)
+	if road.is_empty():return []
+	var side:Vector2=road.out.orthogonal()*road.lane
+	return [at+road.out*9.+side*.8,at+road.out*18.+side,at+road.out*far+side]
+
 # --- Driving ----------------------------------------------------------------
+
+func way_out(bay:Dictionary,kind:String)->PackedVector2Array:
+	var out:=way_in(bay,kind)
+	out.reverse()
+	out.append_array(departure(g.world.plan,gate,FAR.get(kind,150.)))
+	return out
 
 func way_in(bay:Dictionary,kind:String)->PackedVector2Array:
 	var a:AStarGrid2D=grid if kind!="bike" else paths

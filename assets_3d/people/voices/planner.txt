@@ -10,6 +10,7 @@
 ;   with              how they add the other people. {B} is their name or names.
 ;   done/<feeling>    scribbled underneath afterwards
 ;   missed/<why>      scribbled underneath when it did not happen
+;   trip              a day trip. {name} is what it is.
 ;   instead           what they did about it. Goes in front of the new entry.
 ;   todo/<kind>       the to-do list
 ;
@@ -205,6 +206,12 @@ Bagpipes. Mum said I had the lungs
 Bagpipes. If not now, when
 Bagpipes. Eat light beforehand
 
+# plan/excursions
+Day trip
+Out. ALL day
+[plan]. Back by four
+Leave the premises
+
 # plan/jukebox
 Put a record on
 Jukebox. MY song
@@ -239,6 +246,15 @@ Something to eat
 {name}
 {name}. Everybody's going
 It's {name}. Might as well
+
+# trip
+{name}
+{name}. Packed lunch
+{name}! Set TWO alarms
+{name}. Flat shoes
+{name}. Do not be the one they wait for
+{name}. Take the big camera
+[plan] all day. Hat
 
 # with
 with {B}
@@ -285,6 +301,18 @@ rained off
 it's coming down sideways
 typical. [rain]
 not in this
+
+# missed/boat
+It went without me. I WAVED
+Missed it. By that much
+They left. I was tying my shoe
+I'd only gone back for a jumper
+
+# missed/trip
+Out all day instead
+Went out. Sorry, everyone
+Double booked myself
+Another day. I've got a trip
 
 # missed/tired
 too tired

@@ -76,6 +76,7 @@ static func lanes(world):
 			sea.beach=s.side
 			for j in n:
 				var edge=s.start+s.along*(s.width*(j+.5)/n)
+				if world.terrain.jetties.any(func(a):return a.side==s.side and absf((edge-a.foot).dot(a.along))<4.4):continue
 				var cell=r.nearest(edge-s.out*.55,.22)
 				if cell==r.INVALID or absf(world.ground(edge).y)>.25:continue
 				var deck=r.grid.get_point_position(cell)
@@ -173,7 +174,7 @@ func reroute(p,blocked=false):
 
 func offshore(p):
 	var surf=p.game.world.terrain.surf
-	return surf and not surf.shore_at(p.here).is_empty()
+	return surf and not surf.shore_at(p.here).is_empty() and p.game.world.terrain.jetty_at(p.here).is_empty()
 
 func leave(p):
 	if not immersed(p) and not offshore(p):return

@@ -1,11 +1,15 @@
 {
-  "name": "Excursions",
-  "icon": "taxi",
-  "sell": "Ask at the desk!",
+  "name": "Day trips",
+  "icon": "compass",
+  "sell": "Back by four. Different person.",
   "also": {
     "excitement": 0.5
   },
   "ready": false,
-  "waiting": "somewhere to go",
-  "feels": { "energy": "tiring", "mood": "strong positive" }
+  "waiting": "a jetty or a taxi stop",
+  "feels": {
+    "energy": "tiring",
+    "mood": "strong positive"
+  },
+  "event": true
 }

@@ -29,7 +29,7 @@ To choose the person yourself, make them in the character studio, add them in th
 
 Under **Getting to work** in the People tab, anybody on the staff can have a vehicle, come by taxi, or live in. Living in means a room such as `B1`. It is only a name for now. Give two people the same one and they share it. Staff with a vehicle or a taxi arrive before their shift and go home after it.
 
-Paint **Car park** and **Bike park** in the map editor's Overlays. The game divides the paint into spaces. A car needs about 3 × 6 m with road beside it. A bike needs about 1 × 2 m beside a road or path. Everyone drives in through the taxi's gate. With no space free, they come by taxi. Motorbikes and scooters use the bike park first and a car space if it is full.
+Paint **Car park** and **Bike park** in the map editor's Overlays. The game divides the paint into spaces. A car needs about 3 × 6 m with road beside it. A bike needs about 1 × 2 m beside a road or path. Everyone drives in through the taxi's gate, from a long way down the road if it [carries on past the gate](trips.md#setting-up). With no space free, they come by taxi. Motorbikes and scooters use the bike park first and a car space if it is full.
 
 Vehicles are ordinary kits in `library/vehicles` with a `vehicle` block:
 

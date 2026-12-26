@@ -214,4 +214,4 @@ func show_detail():
 			story.text=Filofax.picked_out(R.situation(r))
 			col.add_child(story)
 		if R.actor(r) and R.actor(r).floor_id==g.map_id:keys.add_child(key("Find",func():if R.actor(r):g.ui.locate(R.actor(r)),Color("e7dfcd"),INK,12))
-		elif r.where in ["upstairs","asleep","left"]:keys.add_child(text({"upstairs":"Upstairs","asleep":"Asleep"}.get(r.where,"Gone home"),12,SOFT))
+		elif r.where in ["upstairs","asleep","left","out"]:keys.add_child(text({"upstairs":"Upstairs","asleep":"Asleep","out":"Out for the day"}.get(r.where,"Gone home"),12,SOFT))

@@ -6,6 +6,8 @@ Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5
 
 Leave **World → Outdoor boundaries** off for enclosed maps such as the basement. Old maps open with no change. Enabling it fits a six-metre margin around existing content, or starts a blank map at 40 × 30 metres. **Fit** frames the play area.
 
+A side with **Beach** or **Ocean** scenery can have a **Jetty**. Switch it on and slide it along the shore. Boats for [day trips](../guides/trips.md) tie up at the end. A fenced side gets a gap for it. A road gate with **Continue beyond edge** switched on lets traffic come and go along that road into the distance.
+
 1. Drag a perimeter line or corner in top-down or angled edit mode. The box snaps to whole metres. You can also enter west/east X and north/south Z coordinates. Each side must span at least 4 m. The sandbox navigation limit is 150,000 m².
 2. Choose the base texture for unpainted areas. Painted floors, pools and slopes remain intact. The editor refuses a resize through existing content. Drawing beyond the boundary expands it automatically. If that exceeds the navigation limit the editor preserves your work and disables boundaries.
 3. Select **N**, **E**, **S** or **W**, or click a line. Choose a preset, adjust the scenery and fence independently, then set density and seed. **Copy edge to all sides** leaves gate positions alone. **Save to world library** creates a new shared preset with a unique name. Each map keeps a copy of its choices.

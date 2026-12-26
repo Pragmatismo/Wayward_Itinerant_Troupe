@@ -48,6 +48,13 @@ static func whole(x,limit:int)->bool:
 static func recipe(e)->bool:
 	return e is Dictionary and e.get("landscape") in LAND and e.get("barrier") in FENCES and whole(e.get("density"),100) and e.density>=0 and whole(e.get("seed"),999999) and e.seed>=0
 
+# The look of an edge without its jetty, which belongs to one place on one map.
+static func plain(e:Dictionary)->Dictionary:
+	var out:=e.duplicate()
+	out.erase("jetty")
+	out.erase("jetty_at")
+	return out
+
 static func read(path:String):
 	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary:
@@ -63,6 +70,10 @@ static func valid(w)->bool:
 	if r.size.x<4 or r.size.y<4 or r.get_area()>MAX_AREA:return false
 	for edge in w.edges:
 		if not recipe(edge):return false
+	for i in 4:
+		var e:Dictionary=w.edges[i]
+		if e.has("jetty") and not e.jetty is bool:return false
+		if e.has("jetty_at") and (not (e.jetty_at is float or e.jetty_at is int) or e.jetty_at<0 or e.jetty_at>length(r,i)):return false
 	if not w.get("gates") is Array:return false
 	var names:={}
 	var occupied:={}

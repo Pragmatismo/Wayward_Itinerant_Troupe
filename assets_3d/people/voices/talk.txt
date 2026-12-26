@@ -11,7 +11,7 @@
 ;           time     morning evening late
 ;           diary    plans (something written in for later) due (it is time) curious (something to ask about)
 ;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
-;                    toilet work drunk old young watching
+;                    toilet work drunk old young watching trip (just been on a day trip) sametrip (they both went)
 ;           Words from the same row are either-or. Words from different rows must all be true.
 ;           On the last row they must all be true as well. Put ! in front to rule something out.
 ;   judge:  what decides whether they agree. Leave it out and it is down to how they get on.
@@ -35,6 +35,7 @@
 ;   [next] what the speaker has in the planner next, with {when} for the time. [ask] what they have been
 ;   meaning to ask somebody about.
 ; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
+;   {trip} what they did on their day trip, after "We". {tale} one thing that happened on it. [trip] its sticker.
 ;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
 ;
 ; The best ones could be about almost anything. Leave gaps and let whoever is watching fill them in.
@@ -1299,6 +1300,135 @@ when: view garden evening
 A: I should have brought my [1].
 +B: You'd only have dropped it.
 -B: Just look at it.
+
+# day trip
+; A has been out for the day. B has not.
+when: trip
+A: We {trip}.
+A: {tale}
++B: No!
++A: (Yes!|I've got a photo. It's mostly my thumb.)
+-B: (Was there a toilet?|I had a lie down.)
+
+when: trip
+A: Ask me what I did (yesterday|today|with my day).
+B: What did you do?
+A: {tale}
++B: You didn't.
+-B: Right.
+?-A: You had to be there.
+
+when: trip
+A: [trip] {tale}
++B: (I should've come|Is there another one?|And you came BACK?)
+-B: (Mm.|I'm not very good with boats|Lunch was nice here.)
+
+when: trip
+A: You should have come.
+B: Should I?
+A: {tale}
++B: I should have come.
+-B: No. I was right.
+-note: {A} went on about [trip] again
+
+when: trip
+A: I'm a changed (person|animal|passenger).
++B: What happened?
++A: {tale}
+-B: You've caught the sun, that's all.
+
+when: trip
+A: {tale}
++B: Start again. From the beginning.
++A: We {trip}.
+-B: You told me. It was fewer last time.
+
+when: trip
+A: Do you want to hear about the [trip]?
++B: Go on.
++A: {tale}
+-B: Is it long?
+-A: It's {tale}
+-B: It was long.
+
+when: trip friends
+A: I thought of you.
+B: Did you?
+A: {tale}
++B: That IS me.
+-B: Why did that make you think of me?
+
+when: trip couple
+A: Did you miss me?
++B: Dreadfully. I had two puddings.
+-B: Were you out?
+A: {tale}
+
+when: trip strangers
+A: Been out for the day?
+B: No. You?
+A: We {trip}.
+~A: {tale}
++B: Is it far?
+-B: I don't leave the grounds.
+
+when: trip staff
+A: We {trip}.
++B: I've worked here nine years. I've never been.
++A: {tale}
+-B: They all say that.
+
+when: trip evening
+A: I can still feel it moving.
++B: The [trip]?
++A: The floor.
+-B: Have some water.
+
+when: trip bored
+A: Never again.
++B: That bad?
++A: {tale}
+-B: You said that about [1].
+
+# same trip
+; They both went.
+when: sametrip
+A: Are we telling people about the [trip]?
++B: (Some of it|Not the end).
+-B: I've told everyone.
+
+when: sametrip
+A: {tale}
++B: I was THERE. It was better than that.
+-B: That's not how it went.
+-note: {B} remembers the [trip] all wrong
+
+when: sametrip
+A: We {trip}.
+B: We did.
++A: We'll always have that.
+-A: Let's not go on about it.
+
+when: sametrip
+A: Did you keep the [1]?
++B: It's in my room. It's looking at me.
+-B: What [1]?
+
+when: sametrip strangers
+A: You were on the [trip].
++B: You're the one who screamed.
++note: {B} from the [trip]. Good value
+-B: Was I?
+
+when: sametrip friends
+A: Same again tomorrow?
++B: I'll need new shoes.
+-B: I've only got one liver.
+
+when: sametrip
+A: That driver.
++B: That DRIVER.
+-B: I thought he was very good.
 
 # memory
 when: known
