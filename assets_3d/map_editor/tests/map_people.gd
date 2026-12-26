@@ -19,6 +19,30 @@ func run():
 	r.set_job(p,"bartender")
 	r.make_team(p)
 	var name1=b.overlays.key
+	# How they get to work.
+	assert(p.room=="B1" and not p.has("event"))
+	r.create("unique/basil")
+	var other=r.roster()[r.current]
+	other.staff=true
+	r.set_job(other,"run_event")
+	assert(other.event in r.events and other.vehicle=="taxi" and not other.has("room"))
+	assert(r.rides.size()>20 and r.rides.any(func(v):return v[0].begins_with("town_bicycle/")))
+	other.vehicle=""
+	r.set_job(other,"bartender")
+	assert(other.room=="B2" and not other.has("event"))
+	other.room="B1"
+	r.refresh()
+	assert(Plan.valid(b.doc))
+	other.vehicle=3
+	assert(not Plan.valid(b.doc))
+	other.vehicle="motorbike/Black"
+	assert(Plan.valid(b.doc))
+	b.doc.people.erase(r.current)
+	r.select_person(id)
+	r.make_team(p)
+	r.paint(name1)
+	b.doc.overlays.erase("Bartender 2 zone")
+	p.team=b.doc.overlays[name1].team_id
 	b.overlays.strength=3
 	b.overlays.begin(b,Vector2(.5,.5))
 	b.overlays.release(b,Vector2(.5,.5))

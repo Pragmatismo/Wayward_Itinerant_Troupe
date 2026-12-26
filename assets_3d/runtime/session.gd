@@ -34,6 +34,8 @@ var sequence=[]
 # How long each step of the sequence carries on for, if somebody has decided.
 var lasting=[]
 var scripted=false
+# Stays put between steps, waiting to be told what is next.
+var steady=false
 var ticket={}
 var appointment={}
 var purchase=false
@@ -397,6 +399,7 @@ func decide():
 	if scripted:
 		pause=.4
 		if sequence.is_empty():
+			if steady:return
 			cancel()
 			return
 		var action=sequence.pop_front()

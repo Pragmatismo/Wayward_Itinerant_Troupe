@@ -186,6 +186,25 @@ Dancing. Flat shoes
 A dance. One. See how the hip goes
 Get up and dance. Nobody knows me here
 
+# plan/quiz
+Quiz night. I know capitals
+Quiz. Don't shout this time
+[plan]. Bring own pen
+Quiz. Read up on [1] first
+Win the quiz
+
+# plan/juggling
+Juggling. I've got the wrists
+[plan]. Lower expectations
+Learn to juggle. Trim nails
+Juggling. Three balls. How hard
+
+# plan/bagpipes
+Bagpipes. Mum said I had the lungs
+[plan]. Tell no one
+Bagpipes. If not now, when
+Bagpipes. Eat light beforehand
+
 # plan/jukebox
 Put a record on
 Jukebox. MY song

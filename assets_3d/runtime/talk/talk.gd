@@ -117,6 +117,7 @@ func look_about():
 	for e in g.schedule.events:
 		if g.schedule.on_day(e,g.schedule.today()) and e.ends>fposmod(g.minutes,1440.):
 			var icon:=Words.icon(e.activity)
+			if e.has("event"):icon=g.events.defs.get(e.event,{}).get("icon",icon)
 			if icon not in events:events.append(icon)
 	spots.clear()
 	for o in g.active_objects:
@@ -171,7 +172,7 @@ func ready(p)->String:
 	if p.swim.phase or p.swim.wet or p in g.delivery.guests or p==g.delivery.worker or p.mind.has("bedtime"):return ""
 	if p!=g.player and p.orders!="Explore":return ""
 	# People on an outing already have somebody to talk to.
-	if outings.has(p):return ""
+	if outings.has(p) or g.events.has(p):return ""
 	var m:Dictionary=p.mind
 	# Nobody starts a story with their legs crossed, or on the way to bed.
 	if p!=g.player and (m.needs.has("toilet") or g.rest.drowsy(m,true)):return ""
@@ -250,7 +251,8 @@ func tick(dt:float):
 	if survey<0. or g.minutes-survey>30. or g.minutes<survey:look_about()
 	var spent:=0. if last<0. else clampf(g.minutes-last,0.,10.)
 	last=g.minutes
-	for c in chats.duplicate():manners(c)
+	for c in chats.duplicate():
+		if c.stage!="event":manners(c)
 	mingle(spent)
 
 func urge(p)->float:
@@ -788,7 +790,7 @@ func scribble(line:String,words:Dictionary,stickers:Dictionary)->Array:
 
 func can_plan(p)->bool:
 	var m:Dictionary=p.mind
-	return p!=g.player and not outings.has(p) and g.register.of(p).kind=="guest" and not g.planner.soon(g.register.of(p),22.) and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
+	return p!=g.player and not outings.has(p) and not g.events.has(p) and g.register.of(p).kind=="guest" and not g.planner.soon(g.register.of(p),22.) and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
 
 # Everything open that all of them could do now.
 func options(team:Array)->Array:

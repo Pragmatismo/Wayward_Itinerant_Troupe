@@ -1,0 +1,258 @@
+{
+  "name": "Yoga class",
+  "icon": "yoga",
+  "about": "A teacher at the front, a mat each, and a certain amount of wobbling.",
+  "activity": "yoga",
+  "leader": {
+    "title": "yoga teacher",
+    "from": "outside"
+  },
+  "rooms": [
+    "gym",
+    "studio",
+    "yoga",
+    "lawn"
+  ],
+  "minutes": 60,
+  "people": [
+    2,
+    12
+  ],
+  "spots": {
+    "mat": "yoga_mat"
+  },
+  "draw": 0.6,
+  "skill": {
+    "energy": 0.4,
+    "patience": 0.4,
+    "tidiness": 0.2
+  },
+  "start": [
+    {
+      "say": "welcome"
+    },
+    {
+      "say": "intentions"
+    },
+    {
+      "show": "stretch",
+      "for": [
+        5,
+        8
+      ],
+      "say": "watch me"
+    },
+    {
+      "try": "stretch",
+      "for": [
+        10,
+        14
+      ],
+      "say": "first go",
+      "hard": 0.2
+    }
+  ],
+  "during": [
+    {
+      "one of": [
+        {
+          "try": "stretch",
+          "for": [
+            10,
+            15
+          ],
+          "say": "stretch",
+          "hard": 0.22,
+          "often": 1.4
+        },
+        {
+          "try": "bend",
+          "for": [
+            10,
+            15
+          ],
+          "say": "bend",
+          "hard": 0.3,
+          "often": 1.3
+        },
+        {
+          "try": "squat",
+          "for": [
+            8,
+            13
+          ],
+          "say": "squat",
+          "hard": 0.45
+        },
+        {
+          "in order": [
+            {
+              "say": "balance warning"
+            },
+            {
+              "try": "balance",
+              "for": [
+                9,
+                14
+              ],
+              "say": "balance",
+              "hard": 0.62
+            }
+          ],
+          "often": 1.2
+        },
+        {
+          "try": "balance",
+          "for": [
+            12,
+            16
+          ],
+          "say": "other leg",
+          "hard": 0.55,
+          "lead": false,
+          "often": 0.8
+        },
+        {
+          "in order": [
+            {
+              "say": "breathe"
+            },
+            {
+              "wait": true,
+              "for": [
+                5,
+                8
+              ]
+            }
+          ],
+          "often": 0.8
+        },
+        {
+          "walk": 2,
+          "often": 0.5
+        }
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "try": "stretch",
+      "for": [
+        9,
+        12
+      ],
+      "say": "wind down",
+      "hard": 0.15
+    },
+    {
+      "say": "goodbye"
+    },
+    {
+      "clap": true
+    }
+  ],
+  "lines": {
+    "setup": [
+      "Mats are here. Take one. Give it back.",
+      "I'll be at the front. That's how you'll know me."
+    ],
+    "greet": [
+      "Lovely. Take a mat, {B}.",
+      "Hello, {B}. Mats are just there. Any knees?",
+      "Welcome, {B}. Leave the day at the door.",
+      "Take a mat and find your space, {B}. Not that one."
+    ],
+    "welcome": [
+      "Welcome to {name}. Everything here is optional except breathing.",
+      "Good morning, bodies.",
+      "Let's arrive. Some of you have arrived already. Well done.",
+      "If it hurts, stop. If it's just embarrassing, carry on."
+    ],
+    "intentions": [
+      "Set an intention. Mine's private.",
+      "Think of somewhere peaceful. Not [1].",
+      "Close your eyes. Not you, you'll fall over.",
+      "Let your shoulders drop. Further. Those are your ears."
+    ],
+    "watch me": [
+      "Watch me first. Then forget what you saw.",
+      "It goes like this. It's all in the ribs.",
+      "This one is called the [1]."
+    ],
+    "first go": [
+      "Now you.",
+      "And everybody. Slowly. Slower than that.",
+      "Reach for something you'll never have."
+    ],
+    "stretch": [
+      "And over to the side, like tired bamboo.",
+      "Reach. As if for the last [1].",
+      "Lengthen. You're all taller than this.",
+      "Breathe into your sides. They've been waiting."
+    ],
+    "bend": [
+      "And bend. Say hello to your hip.",
+      "Fold like a good letter.",
+      "Lean over as if you've heard a rumour.",
+      "Down the side. We are teapots. We are DIGNIFIED teapots."
+    ],
+    "squat": [
+      "And sit into a chair that isn't there.",
+      "Lower. Lower. That's far enough, thank you.",
+      "Thighs. We forget them, but they don't forget us.",
+      "Imagine a very small stool."
+    ],
+    "balance warning": [
+      "Now. One leg.",
+      "Find a spot on the wall and trust it.",
+      "Some of you won't like this one."
+    ],
+    "balance": [
+      "Be a tree. Any tree.",
+      "And lift. You are a flamingo with nowhere to be.",
+      "Hold. The floor can wait."
+    ],
+    "other leg": [
+      "Other leg. The one you don't talk about.",
+      "And the left. Your other left."
+    ],
+    "breathe": [
+      "Breathe in through the nose. Out through whatever's left.",
+      "In for four. Out for as long as you like. I'm not your mother.",
+      "Notice your breath. Don't judge it."
+    ],
+    "help": [
+      "May I? There. That's your hip.",
+      "Softer, {B}. You're not lifting a wardrobe.",
+      "Tuck in, {B}. No. The other end.",
+      "I'm just going to put this elbow somewhere better.",
+      "Unclench, {B}. All of it."
+    ],
+    "wind down": [
+      "Last one. Make it count, or don't.",
+      "And let it all go. Within reason."
+    ],
+    "goodbye": [
+      "Thank you for sharing your bodies.",
+      "Drink some water. Be kind to stairs.",
+      "That's us. You may all go back to being yourselves."
+    ],
+    "comment": [
+      "Something clicked. Is that good?",
+      "I think I've found a new muscle.",
+      "How is she doing that?",
+      "I can see [1] from down here."
+    ],
+    "wobble": [
+      "Timber!",
+      "It's a slopey floor.",
+      "The tree's come down.",
+      "I got distracted by [1]."
+    ],
+    "refuse": [
+      "My knee doesn't do that.",
+      "I'll just breathe for this one.",
+      "I'm not showing the back row that."
+    ]
+  }
+}

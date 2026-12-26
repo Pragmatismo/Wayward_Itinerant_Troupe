@@ -1,12 +1,15 @@
 extends VBoxContainer
 ## Roster records outlive the optional Person feature with the same ID.
 const Plan=preload("res://plan.gd")
+const Catalog=preload("res://catalog.gd")
 var app
 var board
 var current=""
 var source=""
 var sources={}
 var jobs={}
+var events={}   # id -> name, from assets_3d/events
+var rides=[]    # [record value, what it is called]
 var people
 var roles
 var outfits
@@ -76,6 +79,16 @@ func reload_sources():
 	for pair in people.templates(root):
 		sources["group/"+pair[0].get_file().get_basename()]=["Group · "+pair[1].body.name,pair[1]]
 	jobs=roles.scan(root+"/jobs")
+	events.clear()
+	for file in DirAccess.get_files_at(root+"/events"):
+		if file.get_extension()!="json" or file=="common.json":continue
+		var e=JSON.parse_string(FileAccess.get_file_as_string(root+"/events/"+file))
+		if e is Dictionary and e.get("name") is String:events[file.get_basename()]=e.name
+	rides=[["","Lives in"],["taxi","Comes by taxi"]]
+	Catalog.read_library()
+	for id in Catalog.entries:
+		if not Catalog.entries[id].has("vehicle"):continue
+		for variant in Catalog.entries[id].variants:rides.append([id+"/"+variant,Catalog.entries[id].title+" · "+variant.to_lower()])
 	if not sources.has(source):source=sources.keys().front() if sources else ""
 
 func roster():
@@ -133,6 +146,12 @@ func set_job(record,key):
 	record.job=key
 	record.team=""
 	record.wear=record.personal.duplicate()
+	if key!="run_event":record.erase("event")
+	elif not events.has(record.get("event","")) and events:
+		# Somebody in just for this comes and goes. Everybody else has a bed downstairs.
+		record.event=events.keys()[0]
+		if not record.get("room",""):record.vehicle=record.get("vehicle","") if record.get("vehicle","") else "taxi"
+	if key and not record.get("vehicle","") and not record.get("room",""):record.room=next_room()
 	if jobs.has(key):
 		var job=roles.resolve(jobs,jobs[key])
 		if job:
@@ -140,6 +159,60 @@ func set_job(record,key):
 			record.wear=roles.outfit(record.personal,job.uniform,uniform)
 	app.changed()
 	refresh()
+
+# B1, B2 and so on, for rooms nobody has drawn yet. People can share one.
+func next_room()->String:
+	var n=1
+	while roster().values().any(func(p):return p.get("room","").to_lower()=="b%d"%n):n+=1
+	return "B%d"%n
+
+# Which event, how they get here, and which room is theirs.
+func work_life(record):
+	if record.job=="run_event":
+		var ids=events.keys()
+		if ids.is_empty():app.label(self,"No events in assets_3d/events",12)
+		else:
+			var which=app.option(self,ids.map(func(k):return events[k]),ids.find(record.get("event","")))
+			which.fit_to_longest_item=false
+			which.tooltip_text="The event this person runs"
+			which.item_selected.connect(func(i):
+				record.event=ids[i]
+				app.changed())
+			if record.get("event","") not in ids:app.label(self,"Missing event · "+str(record.get("event","")),12)
+	app.label(self,"Getting to work",12)
+	var at=rides.find_custom(func(v):return v[0]==record.get("vehicle",""))
+	var travel=app.option(self,rides.map(func(v):return v[1]),at)
+	travel.fit_to_longest_item=false
+	travel.tooltip_text="Paint a Car park and a Bike park in the overlays for people who drive or ride in"
+	travel.item_selected.connect(func(i):
+		record.vehicle=rides[i][0]
+		if record.vehicle:record.erase("room")
+		elif not record.get("room",""):record.room=next_room()
+		app.changed()
+		refresh())
+	if at<0:app.label(self,"Missing vehicle · "+str(record.get("vehicle","")),12)
+	if record.get("vehicle",""):return
+	var row=HBoxContainer.new()
+	add_child(row)
+	app.label(row,"Room",12)
+	var field=LineEdit.new()
+	field.text=record.get("room","")
+	field.placeholder_text=next_room()
+	field.max_length=24
+	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	field.tooltip_text="Any name. Give two people the same one and they share it."
+	row.add_child(field)
+	var share=app.label(self,"",12)
+	var tell=func():
+		var with=roster().values().filter(func(p):return p!=record and record.get("room","") and p.get("room","")==record.room).map(func(p):return p.name)
+		share.text="Shares with "+", ".join(with) if with else ""
+		share.visible=share.text!=""
+	tell.call()
+	field.text_changed.connect(func(v):
+		if v.strip_edges():record.room=v.strip_edges()
+		else:record.erase("room")
+		tell.call()
+		app.changed())
 
 func make_team(record):
 	var title=jobs[record.job].name.strip_edges().left(32)
@@ -313,6 +386,7 @@ func refresh():
 				refresh())
 			if record.team in keys and record.team:app.button(self,"Paint team zone",paint.bind(names[keys.find(record.team)]))
 			app.button(self,"+ New team zone",make_team.bind(record))
+			work_life(record)
 	var placed=not find_person(current).is_empty()
 	app.button(self,"Place on map",arm)
 	var row=HBoxContainer.new()

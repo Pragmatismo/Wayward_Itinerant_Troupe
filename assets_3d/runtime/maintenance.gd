@@ -30,7 +30,7 @@ func release(r):
 
 func update():
 	for p in rounds.keys():
-		if not is_instance_valid(p) or p==g.player or p.orders!="Explore" or not p.mind.has("shift") or not p.mind.has("flow") or p.order:
+		if not is_instance_valid(p) or p==g.player or p.orders!="Explore" or not g.orders.has_shift(p) or not p.mind.has("flow") or p.order:
 			cancel(p)
 
 func inside(p,at):

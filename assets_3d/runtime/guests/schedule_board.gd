@@ -64,7 +64,7 @@ func _ready():
 	list=down(3)
 	list.size_flags_horizontal=SIZE_EXPAND_FILL
 	roll.add_child(list)
-	var note:=text("Drag the ends of a bar to change the hours. Shifts follow by themselves.",12,SOFT)
+	var note:=text("Drag the ends of a bar to change the hours. Click an event's name to change the rest. Shifts follow by themselves.",12,SOFT)
 	col.add_child(note)
 	needle=Needle.new()
 	needle.board=self
@@ -115,10 +115,26 @@ func fill():
 	for name in S.order:
 		if name not in staffed and S.rows[name].activities:place(name)
 	heading("What's on")
-	for e in S.events:event(e)
-	list.add_child(adder())
+	var lined:Array=S.events.filter(func(e):return not e.has("date") or e.date==day)
+	for e in lined:event(e)
+	var more:=across(10)
+	list.add_child(more)
+	more.add_child(key("+ Put something on",open_pad.bind({}),Color("ef3b4b"),Color.WHITE,15))
+	more.add_child(adder())
 
-func line(icon:String,words:String,tall:=36.)->Array:
+func open_pad(e:Dictionary):
+	for c in get_children():
+		if c.has_method("room_for"):c.queue_free()
+	if g.events.defs.is_empty():return
+	var pad=load("res://runtime/guests/event_pad.gd").new()
+	pad.g=g
+	pad.desk=desk
+	pad.board=self
+	pad.entry=e
+	add_child(pad)
+	pad.position=Vector2((size.x-pad.WIDE)*.5,90)
+
+func line(icon:String,words:String,tall:=36.,under:="")->Array:
 	var h:=across(8)
 	h.custom_minimum_size.y=tall
 	list.add_child(h)
@@ -135,7 +151,16 @@ func line(icon:String,words:String,tall:=36.)->Array:
 	name.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	name.size_flags_horizontal=SIZE_EXPAND_FILL
 	name.size_flags_vertical=SIZE_SHRINK_CENTER
-	tag.add_child(name)
+	if under:
+		var two:=down(-3)
+		two.size_flags_horizontal=SIZE_EXPAND_FILL
+		two.size_flags_vertical=SIZE_SHRINK_CENTER
+		tag.add_child(two)
+		two.add_child(name)
+		var below:=text(under,11,SOFT)
+		below.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		two.add_child(below)
+	else:tag.add_child(name)
 	var lane:=Lane.new()
 	lane.board=self
 	lane.custom_minimum_size=Vector2(WIDE,tall)
@@ -190,14 +215,37 @@ func change_staff(r:Dictionary,total:int,step:int):
 	S.touch()
 
 func event(e:Dictionary):
-	var made:=line(Lib.activities[e.activity].icon,e.name)
+	var under:=""
+	var on=null
+	if e.has("event"):
+		on=g.events.running(e) if day==S.today() else null
+		var who:Dictionary=on.record if on and on.record else g.register.records.get(e.leader if e.leader else g.events.regulars.get(e.event,""),{})
+		under=" · ".join([on.room() if on else g.events.where(e),who.name if who else ""].filter(func(v):return v!=""))
+	var made:=line(g.events.defs[e.event].icon if e.has("event") else Lib.activities[e.activity].icon,e.name,36.,under)
 	var lane=made[0]
+	if e.has("event"):
+		var tag:Control=lane.get_parent().get_child(0)
+		tag.mouse_filter=Control.MOUSE_FILTER_STOP
+		tag.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		tag.tooltip_text="Change where, when or who"
+		tag.gui_input.connect(func(input):
+			if input is InputEventMouseButton and input.pressed and input.button_index==MOUSE_BUTTON_LEFT:open_pad.call_deferred(e))
 	if S.on_day(e,day):
 		lane.bars=[{"from":e.starts,"to":e.ends,"colour":Color("e6489b"),"words":"%s to %s"%[Lib.clock(e.starts),Lib.clock(e.ends)],"ink":Color.WHITE,"row":e,"keys":["starts","ends"]}]
+		if on and on.started():lane.bars[0].words+="   ·   on now, %d there"%on.people.size()
 	else:lane.empty_words="Not today"
 	var side:HBoxContainer=made[1]
 	side.add_theme_constant_override("separation",2)
-	for d in 7:
+	if e.has("date"):
+		var just:=text("Just today" if e.date==S.today() else "Just this once",13,SOFT)
+		just.size_flags_vertical=SIZE_SHRINK_CENTER
+		just.custom_minimum_size.x=82
+		side.add_child(just)
+		side.add_child(small("Every week",func():
+			e.erase("date")
+			e.days=[S.weekday(day)]
+			S.touch(),"Do it again next week"))
+	else:for d in 7:
 		var b:=small(DAYS[d],func():
 			if d in e.days:e.days.erase(d)
 			else:e.days.append(d)
@@ -209,8 +257,7 @@ func event(e:Dictionary):
 		b.custom_minimum_size.x=22
 		side.add_child(b)
 	side.add_child(small("×",func():
-		S.events.erase(e)
-		S.touch(),"Cancel this event"))
+		g.events.cancel(e),"Cancel this event"))
 
 func adder()->Control:
 	var h:=across(8)
@@ -218,7 +265,8 @@ func adder()->Control:
 	pick.focus_mode=Control.FOCUS_NONE
 	pick.add_theme_font_override("font",Art.font("body"))
 	pick.add_theme_font_size_override("font_size",13)
-	pick.add_item("+ Add an event…")
+	pick.add_item("+ Something simpler…")
+	pick.tooltip_text="Extra time for something the hotel does anyway"
 	var ids:=[""]
 	for name in S.order:
 		for id in S.rows[name].activities:

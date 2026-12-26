@@ -230,11 +230,12 @@ func send_away(p):
 	take_out(p)
 	touch()
 
-func return_to_work(r:Dictionary,why:="Back at work"):
+func return_to_work(r:Dictionary,why:="Back at work",at=null):
 	var work:Dictionary=r.saved.work
 	if g.map_id!=work.floor:return
 	var chosen=g.chosen
-	var p=g.spawn_actor(r.saved.identity,g.world.portals.get(g.config.get("lift",""),Vector2(g.spawn_point.x,g.spawn_point.z)))
+	if at==null:at=g.world.portals.get(g.config.get("lift",""),Vector2(g.spawn_point.x,g.spawn_point.z))
+	var p=g.spawn_actor(r.saved.identity,at)
 	g.chosen=chosen
 	if not p:return
 	g.behaviour.assign(p,work.job,work.team,work.id,null,g.world.plan.get("people",{}).get(work.id,{}))
@@ -334,7 +335,8 @@ func situation(r:Dictionary)->String:
 	if r.kind=="staff":
 		var name:String=g.shifts.definitions.get(r.job,{}).get("name","").to_lower()
 		out="[b]%s[/b] works at %s"%[r.first,hotel()]
-		if name:out+=" as a [b]%s[/b]"%name
+		if r.job=="run_event":out="[b]%s[/b] runs [b]%s[/b] at %s"%[r.first,g.events.defs.get(r.get("event",""),{}).get("name","events").to_lower(),hotel()]
+		elif name:out+=" as a [b]%s[/b]"%name
 		var work:Dictionary=p.mind.get("employment",{}) if p else {}
 		if work.get("area"):out+=", as part of the [b]%s[/b]"%str(work.area).to_upper()
 		out+="."

@@ -70,15 +70,24 @@ func refresh(app):
 		"Pleasant":"Encourages relaxation, sitting and walks.",
 		"Keep Clear":"Low discourages lingering. Medium keeps queues and activities away. High also moves idle guests aside. Paths stay open.",
 		"Fun":"Attracts guests seeking entertainment.",
+		"Car park":"Where staff and visitors leave their cars. Each space is about 3 × 6 m and needs a road beside it.",
+		"Bike park":"Bicycles, scooters and motorbikes. Each space is about 1 × 2 m and needs a road or path beside it.",
 		"Crowd":"Red attracts and blue discourages guests as more people gather nearby."
 	}.get(key,"Team area · "+layer(app.board.doc).get("job","").capitalize() if team else "Custom layer for future game logic."),13)
 	tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if key=="Crowd":
 		var sign_box=app.option(panel,["+ Better when busy","− Worse when busy"],int(negative))
 		sign_box.item_selected.connect(func(i):negative=i==1;redraw(app))
-	app.label(panel,"Strength",13)
-	var levels=app.option(panel,["None · erase","Low · occasional","Medium · general","High · core"] if team else ["None · erase","Low","Medium","High"],strength)
-	levels.item_selected.connect(func(i):strength=i;redraw(app))
+	var parking:bool=key in Plan.PARKING
+	if parking:
+		var count:int=layer(app.board.doc).get("floor_tiles",{}).size()
+		var each:=15. if key=="Car park" else 2.
+		app.label(panel,"Nothing painted yet" if count==0 else "Room for about %d"%int(count/each),13)
+		var paint_box=app.option(panel,["Erase","Paint"],mini(strength,1))
+		paint_box.item_selected.connect(func(i):strength=i*2;redraw(app))
+	else:app.label(panel,"Strength",13)
+	var levels=null if parking else app.option(panel,["None · erase","Low · occasional","Medium · general","High · core"] if team else ["None · erase","Low","Medium","High"],strength)
+	if levels:levels.item_selected.connect(func(i):strength=i;redraw(app))
 	app.label(panel,"Tool",13)
 	var pick=app.option(panel,["Brush","Line","Rectangle","Flood fill","Fill enclosed room","Fill region · click inside"],MODES.find(mode))
 	pick.item_selected.connect(func(i):mode=MODES[i];select_layer(app,key))

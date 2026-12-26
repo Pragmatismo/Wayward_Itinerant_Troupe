@@ -1,0 +1,231 @@
+{
+  "name": "Bagpipes for beginners",
+  "icon": "bagpipes",
+  "about": "Everybody gets a set. Everybody nearby gets it too.",
+  "activity": "bagpipes",
+  "leader": {
+    "title": "piper",
+    "from": "outside"
+  },
+  "rooms": [
+    "butterfly",
+    "garden",
+    "lawn",
+    "terrace",
+    "lobby"
+  ],
+  "minutes": 60,
+  "people": [
+    1,
+    10
+  ],
+  "spots": {
+    "floor": [
+      1.4,
+      1.5
+    ]
+  },
+  "draw": 1.5,
+  "stubborn": true,
+  "noise": {
+    "reach": 18,
+    "what": "bagpipes"
+  },
+  "skill": {
+    "energy": 0.5,
+    "patience": 0.3,
+    "adventure": 0.2
+  },
+  "start": [
+    {
+      "say": "welcome"
+    },
+    {
+      "show": "bagpipe_play",
+      "for": [
+        9,
+        13
+      ],
+      "say": "show off"
+    },
+    {
+      "say": "parts"
+    },
+    {
+      "try": "bagpipe_squeak",
+      "for": [
+        6,
+        8
+      ],
+      "say": "first breath",
+      "hard": 0.1
+    }
+  ],
+  "during": [
+    {
+      "one of": [
+        {
+          "try": "bagpipe_squeak",
+          "for": [
+            6,
+            9
+          ],
+          "say": "first breath",
+          "hard": 0.1,
+          "often": 0.7
+        },
+        {
+          "try": "bagpipe_play",
+          "wrong": "bagpipe_squeak",
+          "for": [
+            11,
+            17
+          ],
+          "say": "play",
+          "hard": 0.5,
+          "often": 1.6
+        },
+        {
+          "try": "bagpipe_play",
+          "wrong": "bagpipe_squeak",
+          "for": [
+            9,
+            14
+          ],
+          "say": "tune",
+          "hard": 0.62,
+          "lead": false
+        },
+        {
+          "walk": 2,
+          "often": 0.5
+        },
+        {
+          "say": "history",
+          "often": 0.7
+        }
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "try": "bagpipe_play",
+      "wrong": "bagpipe_squeak",
+      "for": [
+        12,
+        16
+      ],
+      "say": "together",
+      "hard": 0.4
+    },
+    {
+      "say": "goodbye"
+    },
+    {
+      "clap": true
+    }
+  ],
+  "lines": {
+    "setup": [
+      "Help yourselves to a bag. They're warm. Don't ask."
+    ],
+    "greet": [
+      "Hello, {B}. Big breath. Bigger. That'll do.",
+      "Welcome, {B}. Do you live near anybody?",
+      "{B}. Lovely lungs. I can tell."
+    ],
+    "welcome": [
+      "There are two kinds of people. Pipers, and people who've asked us to stop.",
+      "This is not a noise. It's a tradition.",
+      "Permission has been sought. It was not given."
+    ],
+    "show off": [
+      "This one's about a sad thing that happened to a [1]."
+    ],
+    "parts": [
+      "This is the bag. This is the chanter. These are the drones. That's you.",
+      "Blow here. Squeeze there. Never the other way about."
+    ],
+    "first breath": [
+      "Blow, squeeze, and think of rain.",
+      "One long note. Any note. It'll choose."
+    ],
+    "play": [
+      "And now a tune. It's in there somewhere.",
+      "Elbow! It's all elbow!",
+      "Louder. They can still hear themselves."
+    ],
+    "tune": [
+      "Now without me. Be brave.",
+      "A slow air. Sadder. You've lost a [1]."
+    ],
+    "history": [
+      "They used to play these before a battle. The battle was a relief.",
+      "The bag was once a [1]. We thank it.",
+      "Three neighbours have moved because of me."
+    ],
+    "together": [
+      "All together. For everyone who said we couldn't."
+    ],
+    "goodbye": [
+      "Lie down if you're dizzy. It passes.",
+      "Practise at home. Practise at somebody else's home."
+    ],
+    "help": [
+      "You're strangling it, {B}. Cuddle it.",
+      "Arm, {B}. ARM.",
+      "From the stomach, {B}. The other stomach."
+    ],
+    "wobble": [
+      "It bit me.",
+      "That wasn't me, that was the bag.",
+      "I've gone all dots.",
+      "Is it meant to come out there?"
+    ],
+    "proud": [
+      "That was a TUNE.",
+      "I've gone deaf, but in a good way.",
+      "I want one."
+    ],
+    "comment": [
+      "I can't feel my lips.",
+      "It's got a smell, hasn't it?"
+    ],
+    "refuse": [
+      "I'm just going to hold it.",
+      "I need a minute. And a chair."
+    ],
+    "bystander": [
+      "Is that a cat?",
+      "Can somebody shut a window? ANY window?",
+      "Who said yes to this?",
+      "It's still going.",
+      "I thought it was my knee.",
+      "I came here for my nerves.",
+      "Is it a protest?",
+      "I've lost my place in this book.",
+      "It's coming from over THERE.",
+      "That's going in the letter.",
+      "They're doing it on purpose."
+    ],
+    "lovebirds": [
+      "I was about to ask you something, {B}.",
+      "I love you, {B}. I SAID, I LOVE... never mind.",
+      "Shall we go somewhere else, {B}? Anywhere else.",
+      "Your eyes are like... what IS that?",
+      "We could just hold hands, {B}. Tightly.",
+      "That's our song now, {B}."
+    ],
+    "rather like it": [
+      "My grandad would've cried.",
+      "Finally, some proper music.",
+      "I've come over all proud.",
+      "It gets you right in the [1], doesn't it?",
+      "I'd have that at my funeral."
+    ],
+    "loved it": [
+      "I'm buying a set. Don't tell anyone.",
+      "I've never been so loud."
+    ]
+  }
+}

@@ -8,7 +8,7 @@ func pick(b,p):
 	if m.drink or m.meal or p.before_swim or b.elapsed<m.get("next_chain",0):return false
 	var need="entertainment"
 	if m.needs:need=m.needs.keys()[0]
-	elif b.g.orders.has_shift(p):return false
+	elif p.mind.has("shift"):return false
 	elif randf()>.18:return false
 	var options=library.keys().filter(func(key):return library[key].need==need)
 	if not options:return false

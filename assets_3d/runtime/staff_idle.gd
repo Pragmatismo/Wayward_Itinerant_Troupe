@@ -13,7 +13,7 @@ var previous=""
 var partner
 
 static func request(g,p,kind,verb):
-	if not p.mind.has("shift") or p==g.player or p.orders!="Explore" or not p.mind.get("pending_duty",true):return ""
+	if not g.orders.has_shift(p) or p==g.player or p.orders!="Explore" or not p.mind.get("pending_duty",true):return ""
 	var job=p.mind.shift.job
 	var valid=[]
 	for id in job.tasks:
@@ -169,7 +169,7 @@ func update(s):
 	if s.leaving:return false
 	var p=s.leader
 	var g=s.game
-	if not p.mind.has("shift") or p.mind.has("pending_duty") or p==g.player or p.orders!="Explore" or not p.mind.has("flow"):
+	if not g.orders.has_shift(p) or p.mind.has("pending_duty") or p==g.player or p.orders!="Explore" or not p.mind.has("flow"):
 		closing=true
 	elif not reception and (p.mind.needs or (g.delivery.waiting and request(g,p,"luggage","escort"))):
 		closing=true

@@ -611,8 +611,24 @@ func work():
 	top.add_child(sticker(row.icon,40))
 	var v:=down(0)
 	top.add_child(v)
-	v.add_child(text(g.shifts.definitions.get(r.job,{}).get("name","Staff"),16,INK,"title"))
-	v.add_child(text(name,14,SOFT))
+	var ev:Dictionary=g.events.defs.get(r.get("event",""),{}) if r.job=="run_event" else {}
+	if ev:
+		top.get_child(0).texture=Art.sticker(ev.icon,80)
+		v.add_child(text(ev.leader.get("title","visitor").capitalize(),16,INK,"title"))
+		v.add_child(text("Comes in for "+ev.name.to_lower(),14,SOFT))
+	else:
+		v.add_child(text(g.shifts.definitions.get(r.job,{}).get("name","Staff"),16,INK,"title"))
+		v.add_child(text(name,14,SOFT))
+	var ride:=across(8)
+	col.add_child(ride)
+	ride.add_child(sticker({"car":"car","bike":"bicycle","motorbike":"scooter"}.get(g.commute.kind(r),"taxi" if r.get("vehicle","")=="taxi" or ev and not r.get("room","") else "bed"),28))
+	var how:=text(g.commute.way_words(r),15)
+	how.size_flags_vertical=SIZE_SHRINK_CENTER
+	ride.add_child(how)
+	if ev:
+		for e in S.events.filter(func(e):return e.has("event") and (e.leader==r.id or not e.leader and e.event==r.get("event",""))):
+			col.add_child(text("%s · %s, %s"%[g.events.where(e),S.Lib.clock(e.starts),"once" if e.has("date") else ", ".join(e.days.map(func(d):return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]))],14,INK,"body",true))
+		return
 	col.add_child(text("Follows the hotel schedule" if not r.has("hours") else "Keeps their own hours",15))
 	if r.has("hours"):
 		for i in 2:

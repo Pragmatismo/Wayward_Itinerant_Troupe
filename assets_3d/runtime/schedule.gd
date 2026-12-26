@@ -31,7 +31,7 @@ func setup(game):
 	setup_time=int(data.get("setup",30))
 	forecast_on=data.get("weather",{}).get("forecast",false)
 	for e in data.get("events",[]):
-		events.append({"name":e.name,"activity":e.activity,"starts":Lib.minutes(e.starts),"ends":Lib.minutes(e.ends),"days":e.get("days",[0,1,2,3,4,5,6]).map(func(d):return int(d))})
+		events.append({"name":e.get("name",""),"activity":e.get("activity",""),"starts":Lib.minutes(e.starts),"ends":Lib.minutes(e.ends),"days":e.get("days",[0,1,2,3,4,5,6]).map(func(d):return int(d))}.merged({"event":e.event,"place":e.get("place",""),"leader":e.get("leader","")} if e.has("event") else {}))
 	for name in Lib.hours:row(name)
 	g.bookings.setup(g,data.get("guests",{}))
 
@@ -92,6 +92,7 @@ func is_open(name:String)->bool:
 # machines and toilets never are.
 func usable(o)->bool:
 	var id:String=o.f.id
+	if g.events.aside(id):return false
 	if shut.get("until",-1.)<g.minutes or shut.get("from",INF)>g.minutes:
 		shut={"from":g.minutes,"until":g.minutes+1.}
 	if not shut.has(id):
@@ -112,7 +113,8 @@ func pool_open(lane)->bool:return is_open(Lib.place_name(water(lane)))
 func weekday(day:int)->int:return posmod(day+5,7)
 func today()->int:return floori(g.minutes/DAY)
 
-func on_day(e:Dictionary,day:int)->bool:return weekday(day) in e.days
+# A one-off has a date. Anything regular has days of the week.
+func on_day(e:Dictionary,day:int)->bool:return day==e.date if e.has("date") else weekday(day) in e.days
 func running(e:Dictionary)->bool:
 	var t:=fposmod(g.minutes,1440.)
 	return on_day(e,today()) and t>=e.starts and t<e.ends or on_day(e,today()-1) and t+DAY>=e.starts and t+DAY<e.ends
@@ -178,7 +180,8 @@ func rota(name:String,day:int)->Dictionary:
 				if span[1]==to:span[1]+=setup_time
 	return out
 
-func shift_of(r:Dictionary,day:int)->Array:return rota(place_for(r.job),day).get(r.id,[])
+# People who come in to run something work when it is on.
+func shift_of(r:Dictionary,day:int)->Array:return g.events.hours(r,day) if r.job=="run_event" else rota(place_for(r.job),day).get(r.id,[])
 
 func due(r:Dictionary)->bool:
 	var t:=fposmod(g.minutes,1440.)
@@ -254,8 +257,10 @@ func tick(dt:float):
 
 func clock_in(r:Dictionary):
 	var gone:=away(r,today())
+	if g.commute.trip_of(r):return
 	if r.where=="asleep":return
 	if r.where=="away":
+		if g.commute.looks_after(r):return
 		if not gone:g.register.return_to_work(r)
 		return
 	var p=g.register.actor(r)
@@ -279,7 +284,7 @@ func clock_in(r:Dictionary):
 
 # Last orders. Finish properly, then find somewhere else to be.
 func turn_out(p):
-	if p.mind.has("shift") or p.asleep:return
+	if p.mind.has("shift") or p.asleep or g.events.has(p):return
 	if p.job and p.job.leader==p and p.job.phase!="approach" and not p.job.leaving and p.job.obj.f.has("id") and not usable(p.job.obj):
 		g.behaviour.log_event(p,p.job.obj.f.name+" closed")
 		p.job.cancel()

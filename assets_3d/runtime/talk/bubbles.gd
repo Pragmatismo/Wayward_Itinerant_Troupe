@@ -224,7 +224,7 @@ func group(c,look:Dictionary,heads:Dictionary,placed:Array):
 	return func():
 		var see:float=look.seen
 		var last=rows[-1].who
-		for p in heads:tail(sheet,heads[p],Color(c.colours[p]),see,p==last)
+		for p in heads:tail(sheet,heads[p],Color(c.colour(p)),see,p==last)
 		box_style.bg_color=Color(PAGE,see)
 		box_style.shadow_color=Color(0,0,0,.26*see)
 		box_style.set_border_width_all(2 if c==picked else 0)
@@ -239,10 +239,10 @@ func group(c,look:Dictionary,heads:Dictionary,placed:Array):
 			var dim:float=minf(1.,see*1.65)*come*(1. if i>=laid.size()-2 else .62)
 			var at:=Vector2(sheet.position.x+pad.x,foot+l.y+(1.-come)*7.)
 			if at.y<sheet.position.y-2.:continue
-			if l.named and c.recs.has(l.row.who):draw_string(font,at+Vector2(0,points*1.55*.5+name_points*.36),c.recs[l.row.who].first,HORIZONTAL_ALIGNMENT_LEFT,-1,name_points,Color(Color(c.colours[l.row.who]),dim))
+			if l.named and c.recs.has(l.row.who):draw_string(font,at+Vector2(0,points*1.55*.5+name_points*.36),c.recs[l.row.who].first,HORIZONTAL_ALIGNMENT_LEFT,-1,name_points,Color(Color(c.colour(l.row.who)),dim))
 			put(l.lay.parts,at,font,points,dim)
 			if v.dice and l.row.dice:dice(Vector2(sheet.end.x-4,at.y+points*.75),l.row.dice,see)
-		if typing:dots(Vector2(sheet.position.x+20,sheet.end.y+1),Color(c.colours[next]),c.clock,see)
+		if typing:dots(Vector2(sheet.position.x+20,sheet.end.y+1),Color(c.colour(next)),c.clock,see)
 		if v.dice:tally(c,sheet,see)
 
 # A curved stalk from the page to somebody's head. The one talking has the solid one.
@@ -292,7 +292,7 @@ func tally(c,sheet:Rect2,see:float):
 		var t:Dictionary=c.tally[c.recs[p].id]
 		var words:="%s %d of %d"%[c.recs[p].first,t.won,t.rounds]
 		var w:=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x
-		draw_style_box(Paper.box(Color(Color(c.colours[p]),see),7),Rect2(x-6,sheet.position.y-17,w+12,16))
+		draw_style_box(Paper.box(Color(Color(c.colour(p)),see),7),Rect2(x-6,sheet.position.y-17,w+12,16))
 		draw_string(font,Vector2(x,sheet.position.y-5),words,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color(1,1,1,see))
 		x+=w+18.
 
@@ -327,11 +327,11 @@ func each(c,look:Dictionary,heads:Dictionary,placed:Array):
 		for d in drawn:
 			var come:=clampf(d[4]*8.,0.,1.)
 			var see:float=look.seen*come*(1. if d[1]==c.rows[-1] else .7)
-			tail(d[3],heads[d[0]],Color(c.colours[d[0]]),see,true)
+			tail(d[3],heads[d[0]],Color(c.colour(d[0])),see,true)
 			box_style.bg_color=Color(PAGE,see)
 			box_style.shadow_color=Color(0,0,0,.26*see)
 			box_style.set_border_width_all(2)
-			box_style.border_color=Color(Color(c.colours[d[0]]),see) if not c==picked else Color(Color("ffb52e"),see)
+			box_style.border_color=Color(Color(c.colour(d[0])),see) if not c==picked else Color(Color("ffb52e"),see)
 			draw_style_box(box_style,d[3])
 			put(d[2].parts,d[3].position+pad,font,points,minf(1.,see*1.65))
 			if v.dice and d[1].dice:dice(d[3].position+Vector2(d[3].size.x,4),d[1].dice,see)

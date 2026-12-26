@@ -221,4 +221,6 @@ Choose **Place on map** and drag while pressing to set facing. **Find** centres 
 
 The optional map `people` dictionary stores each person's Studio source, sampled appearance, personal clothes, current clothing IDs, job and team. A placed Person feature shares the roster ID. Team layers store `team_id` and `job`. Older scale figures still load. Rendered mode uses the shared Studio assets and the idle pose. A plain T-shirt and shorts are used for older characters without wardrobe rules. These are planning records for later runtime spawning and work assignment.
 
+For the job **Run event**, choose the event from the list. A team zone is optional and becomes the place it is held. **Getting to work** gives any member of staff a vehicle, a taxi or a room. New staff are given the next free room, B1, B2 and so on. Type the same room for two people to have them share. Paint **Car park** and **Bike park** in Overlays, beside a road, for people who drive or ride in. See [Events and the people who run them](../guides/events.md).
+
 Check with `godot --headless --path assets_3d/map_editor -s tests/map_people.gd` from the repository root.

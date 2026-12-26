@@ -23,6 +23,8 @@ var rest=preload("res://runtime/rest.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
 var planner=preload("res://runtime/guests/planner.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
+var events=preload("res://runtime/events/events.gd").new()
+var commute=preload("res://runtime/events/commute.gd").new()
 var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
@@ -54,6 +56,8 @@ func start(folder,cfg):
 	behaviour.setup(self)
 	orders.setup(self)
 	delivery.g=self
+	commute.setup(self)
+	events.setup(self)
 	travel(cfg.start)
 	if not world:return
 	behaviour.spawn("","","",Vector2(spawn_point.x,spawn_point.z))
@@ -295,6 +299,9 @@ func travel(id,lift:=false):
 		note("Invalid map · "+info.file)
 		return false
 	delivery.leave_floor()
+	if world:
+		events.reset()
+		commute.leave_floor()
 	talk.floor_changed()
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
@@ -362,6 +369,7 @@ func travel(id,lift:=false):
 	chosen=null
 	schedule.floor_changed()
 	behaviour.floor_changed()
+	commute.floor_changed()
 	if player:shifts.enter(self)
 	free_at=spawn_point
 	changed()
@@ -501,7 +509,7 @@ func available_ground(at):
 	return not world.terrain.pool_at(at) and world.terrain.zone(at)==0
 
 func can_join(p,at):
-	return not p.mind or (not orders.has_shift(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
+	return not p.mind or (not p.mind.has("shift") and not events.has(p) and not commute.busy(p) and not p.moving() and not p.mind.visit and not p.before_swim and not p.mind.meal and not p.mind.drink)
 
 func available_for_activity(p):
 	return (not p.chat or p.chat.moves.has(p) or p.chat.outing) and not p.order and not p.job and not p.action and not p.swim.phase and not world.terrain.pool_at(p.here) and world.terrain.zone(p.here)==0
@@ -613,6 +621,9 @@ func close_by():
 	if talk.ready(player):
 		for p in local_cast():
 			if p!=player and p.here.distance_to(player.here)<2.6 and talk.ready(p) not in ["","queue"]:out.append(["Talk to "+register.of(p).first,"talk",p])
+	for ev in events.live:
+		if events.of(player)==ev:out.append(["Leave "+ev.title(),"event_leave",ev])
+		elif not events.has(player) and ev.open() and ev.stand.at.distance_to(player.here)<14.:out.append(["Join in · "+ev.title(),"event_join",ev])
 	var nearby=null
 	for lane in lanes:
 		if player.here.distance_to(lane.deck)<2.5 and (not nearby or player.here.distance_to(lane.deck)<player.here.distance_to(nearby.deck)):nearby=lane
@@ -699,6 +710,8 @@ func _physics_process(dt):
 		talk.tick(dt*speed)
 		talk.outings.tick(dt*speed)
 		planner.tick(dt*speed)
+		events.tick(dt*speed)
+		commute.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
@@ -715,7 +728,7 @@ func _physics_process(dt):
 		behaviour.facilities.tick(cast,step_time)
 		if avoidance:spacing.tick(cast,step_time)
 		for p in cast:
-			if not p.visible or (buggy.vehicle and p==player):continue
+			if not p.visible or (buggy.vehicle and p==player) or commute.riding.has(p):continue
 			if p.mind:behaviour.update(p,step_time)
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
@@ -875,6 +888,7 @@ func reload_all():
 	models.clear()
 	reload_people()
 	talk.reload()
+	events.reload()
 	clips.clear()
 	graphs.clear()
 	if travel(map_id):

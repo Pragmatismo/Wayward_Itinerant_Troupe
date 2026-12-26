@@ -725,6 +725,15 @@
    "lean": {
     "sociability": 6
    }
+  },
+  "run_event": {
+   "a": "in to run something",
+   "wage": 2,
+   "lean": {
+    "sociability": 16,
+    "fun": 8,
+    "energy": 6
+   }
   }
  }
 }

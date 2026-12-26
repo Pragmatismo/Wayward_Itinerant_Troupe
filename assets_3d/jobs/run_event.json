@@ -1,0 +1,27 @@
+{
+  "id": "run_event",
+  "name": "Run event",
+  "description": "Runs one event, chosen from the list in the map editor's People tab. Comes in for it and goes home after, unless they have a room.",
+  "parent": "hospitality",
+  "need": "event_work",
+  "interval": [
+    60,
+    120
+  ],
+  "uniform": {
+    "head": {
+      "mode": "keep",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "keep",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    }
+  },
+  "tasks": {},
+  "equipment": {}
+}
