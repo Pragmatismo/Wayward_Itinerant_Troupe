@@ -1,0 +1,319 @@
+{
+  "name": "Quiz night",
+  "icon": "quiz",
+  "about": "Teams are whoever is at the table. The quizmaster's decision is final, and often wrong.",
+  "activity": "quiz",
+  "leader": {
+    "title": "quizmaster",
+    "from": "hotel",
+    "jobs": [
+      "bartender",
+      "receptionist",
+      "bellhop"
+    ],
+    "talk": "mic_speak"
+  },
+  "rooms": [
+    "bar",
+    "lounge",
+    "pub"
+  ],
+  "minutes": 120,
+  "people": [
+    3,
+    18
+  ],
+  "spots": {
+    "seats": [
+      "bar_table",
+      "restaurant_table_2",
+      "restaurant_table_4",
+      "picnic_table"
+    ]
+  },
+  "draw": 0.8,
+  "skill": {
+    "patience": 0.5,
+    "rules": 0.2,
+    "tidiness": 0.3
+  },
+  "start": [
+    {
+      "show": "mic_tap",
+      "for": [
+        3,
+        4
+      ]
+    },
+    {
+      "say": "welcome"
+    },
+    {
+      "say": "rules"
+    },
+    {
+      "say": "rules"
+    }
+  ],
+  "during": [
+    {
+      "times": [
+        4,
+        5
+      ],
+      "do": {
+        "question": true,
+        "for": [
+          8,
+          13
+        ]
+      }
+    },
+    {
+      "say": "hurry"
+    },
+    {
+      "answers": true
+    },
+    {
+      "scores": "so far"
+    },
+    {
+      "chance": 0.7,
+      "do": {
+        "say": "banter"
+      }
+    },
+    {
+      "walk": 1
+    }
+  ],
+  "finish": [
+    {
+      "say": "last"
+    },
+    {
+      "answers": true
+    },
+    {
+      "scores": "final"
+    },
+    {
+      "say": "goodbye"
+    },
+    {
+      "clap": true
+    }
+  ],
+  "teams": [
+    "Quizzy Rascals",
+    "Table Manners",
+    "The Other Halves",
+    "Norfolk and Chance",
+    "Les Quizerables",
+    "The Early Night",
+    "We Thought This Was Bingo",
+    "The Second Honeymoon",
+    "Universally Challenged",
+    "Let's Get Quizzical",
+    "The Unread Postcards",
+    "Her Idea"
+  ],
+  "questions": [
+    [
+      "What is heavier, [1] or [2]?",
+      "It was [2]. We weighed them."
+    ],
+    [
+      "How many legs on three of [1]?",
+      "Twelve. Assume the usual."
+    ],
+    [
+      "Which came first, [1] or [2]?",
+      "[1]. By about a week."
+    ],
+    [
+      "Name the capital of somewhere with a lot of [1].",
+      "We'd have accepted most of them."
+    ],
+    [
+      "True or false. A [1] can see in the dark.",
+      "False. It's guessing."
+    ],
+    [
+      "What would you find inside a [1]?",
+      "Mostly [2]."
+    ],
+    [
+      "Who is said to have invented the [1]?",
+      "A man called Keith."
+    ],
+    [
+      "What do you call a group of [1]?",
+      "A worry."
+    ],
+    [
+      "In what year did [1] become legal?",
+      "1974. Some say it still isn't."
+    ],
+    [
+      "Finish the saying. A [1] in the hand is worth...",
+      "Two in the bush. Whoever put [2], see me afterwards."
+    ],
+    [
+      "What is the opposite of [1]?",
+      "[2]. Think about it."
+    ],
+    [
+      "How far is it to the moon, to the nearest [1]?",
+      "Quite a lot of them."
+    ],
+    [
+      "Spot the odd one out: [1], [2], [3].",
+      "[3]. It's the only one I've been bitten by."
+    ],
+    [
+      "What did the Romans use instead of [1]?",
+      "Their hands."
+    ],
+    [
+      "Which of these floats, [1] or [2]?",
+      "Both, if you leave them long enough."
+    ],
+    [
+      "How long can you safely look at a [1]?",
+      "Four minutes."
+    ],
+    [
+      "What is the hotel's most stolen item?",
+      "The [1]. You know who you are."
+    ],
+    [
+      "Complete the lyric... no. We've been asked not to.",
+      "A free point for everybody."
+    ],
+    [
+      "What do [1] and [2] have in common?",
+      "Neither is allowed in the lift."
+    ],
+    [
+      "On a scale of one to ten, what is [1]?",
+      "Seven. It's always seven."
+    ]
+  ],
+  "lines": {
+    "setup": [
+      "Quiz in a minute. Phones away. If you've got one, well done.",
+      "Pens are on the bar. Half of them work."
+    ],
+    "greet": [
+      "Sit anywhere, {B}. Choose your friends carefully.",
+      "Evening, {B}. Thinking cap?",
+      "Grab a table, {B}. Somebody needs you.",
+      "You look clever, {B}. We'll see."
+    ],
+    "gathering": [
+      "Teams of up to six. No calling your brother.",
+      "Last chance to swap your partner."
+    ],
+    "welcome": [
+      "Good evening. My name is {leader} and I have the answers.",
+      "Welcome to {name}. There are no wrong answers. There are, though.",
+      "Settle down. Not you, you're fine."
+    ],
+    "rules": [
+      "No conferring between tables. Conferring is for winners.",
+      "My decision is final, even when I change it.",
+      "Any arguments, take them up with the [1].",
+      "Spelling doesn't count. Neither does shouting."
+    ],
+    "question": [
+      "Question {n}.",
+      "Number {n}. Think about it before you say it.",
+      "{n}. This one split the staff.",
+      "And {n}. For the older players."
+    ],
+    "confer": [
+      "It's [1]. I'd put my house on it.",
+      "Write something. Write ANYTHING.",
+      "I know this. I know this. Don't tell me.",
+      "We did this at school.",
+      "Put [1]. Trust me.",
+      "My ex would know."
+    ],
+    "confer back": [
+      "Are you sure?",
+      "You said that last time.",
+      "That's what THEY want you to put.",
+      "I've already written [2].",
+      "Keep your voice down."
+    ],
+    "hurry": [
+      "Pens down. DOWN, I said.",
+      "Time's up. I can see you.",
+      "Swap papers. Be generous, but not too generous."
+    ],
+    "answer": [
+      "Number {n}.",
+      "{n}. The answer was as follows.",
+      "For {n}, I'd have accepted silence."
+    ],
+    "knew it": [
+      "I SAID that!",
+      "Told you.",
+      "In your face. Sorry.",
+      "That's for the over-forties."
+    ],
+    "robbed": [
+      "That can't be right.",
+      "That's what we PUT. Nearly.",
+      "Can we see the workings?",
+      "I want that looked into."
+    ],
+    "so far": [
+      "Out in front, {team}, on {points}. Early days.",
+      "{team} lead with {points}. Suspicious.",
+      "It's {team} on {points}. Don't clap, it encourages them."
+    ],
+    "score": [
+      "{team}. {points}. You were all here.",
+      "With {points}, {team}. Every point a struggle.",
+      "{points} for {team}, who I'm told were enjoying themselves."
+    ],
+    "winner": [
+      "And the winners, with {points}... {team}!",
+      "{points}. {team}. Come and get your [1]."
+    ],
+    "banter": [
+      "The next round is geography. You'll find it hard to place.",
+      "If anybody's lost a [1], it's behind the bar.",
+      "I had a question about time travel, but you lot didn't like it."
+    ],
+    "last": [
+      "That's your lot. Last answers now.",
+      "Final scores. Hold somebody's hand."
+    ],
+    "goodbye": [
+      "You've been a table. You've all been tables.",
+      "Goodnight. Look it up if you don't believe me."
+    ],
+    "help": [
+      "No. Don't show me. I'll cry.",
+      "Is that a drawing, {B}?",
+      "Interesting, {B}. Very interesting."
+    ],
+    "thanks": [
+      "Is it right, though?",
+      "Can we have a clue?"
+    ],
+    "clap": [
+      "Fix!",
+      "Well played.",
+      "Same again next week?"
+    ],
+    "comment": [
+      "What did they say?",
+      "I only came for a drink."
+    ]
+  }
+}

@@ -70,6 +70,7 @@ func activity_of(model:String,working:=false)->String:
 	return best
 
 func doing(p)->String:
+	if p.mind.has("event") and g.events.has(p) and p.mind.event.running() and p.mind.event.states.get(p,{}).get("at","")=="ready":return p.mind.event.activity()
 	if p.swim.phase in ["out","back","play"] or p.swim.wet:return g.schedule.water(p.swim.lane) if p.swim.lane else ("sea_swimming" if p.swim.offshore(p) else "swimming")
 	if p.job:
 		if p.job.phase=="approach":return ""

@@ -1,0 +1,210 @@
+{
+  "about": "Things anybody might say at any event. An event's own lines come first. {leader} is whoever runs it, {B} is who they are talking to, {name} is the event, {place} the room, [1] a random sticker, [plan] the event's own.",
+  "lines": {
+    "hello": [
+      "Is this the {name}?",
+      "Am I in the right place?",
+      "I've not done this before.",
+      "I rang about it. Well, I thought about ringing.",
+      "Is it all right if I stand at the back?",
+      "Do I need [1]?",
+      "I was told there'd be a [1]."
+    ],
+    "hello again": [
+      "Me again.",
+      "I practised.",
+      "I've brought myself, like last time.",
+      "I told somebody about you.",
+      "Same as last time?"
+    ],
+    "greet": [
+      "Lovely. Find a space.",
+      "Anywhere you like, {B}.",
+      "You're very welcome. Shoes are up to you.",
+      "Come in, come in. Don't look at the clock.",
+      "Hello, {B}. Any injuries I should know about?",
+      "{B}. Good strong name."
+    ],
+    "arriving": [
+      "Is it always this quiet?",
+      "Shall we just start?",
+      "I've left somebody with my [1].",
+      "Is that where we look?",
+      "I'm only here for the [1]."
+    ],
+    "waiting": [
+      "Is anybody running this?",
+      "It did say {name}.",
+      "Shall we do it ourselves?",
+      "I'll give it five more minutes.",
+      "I could've been in the bath."
+    ],
+    "gathering": [
+      "We'll give it another minute.",
+      "Don't be shy. It shows.",
+      "Plenty of room at the front. There's always plenty of room at the front.",
+      "Is this everybody?",
+      "I'm just waiting for my [1]."
+    ],
+    "empty": [
+      "Any minute now.",
+      "I was told there'd be interest.",
+      "I'll do it for one. I've done it for none."
+    ],
+    "few": [
+      "Small but perfect.",
+      "Quality, then.",
+      "More of me each."
+    ],
+    "nobody": [
+      "Well. I'll put it down as a private session.",
+      "Same time next week, then.",
+      "I enjoyed it, anyway."
+    ],
+    "sorry late": [
+      "Sorry. Sorry. Carry on.",
+      "There was a [1]. I'll explain after.",
+      "Don't mind me.",
+      "I went to the wrong {place}."
+    ],
+    "latecomer": [
+      "We've only done the important part.",
+      "{B}. There you are. Squeeze in.",
+      "We'll catch you up. We won't, but we'll try."
+    ],
+    "full": [
+      "There's no room!",
+      "I'm not standing on somebody.",
+      "Next week, then."
+    ],
+    "help": [
+      "May I?",
+      "Up a bit. There.",
+      "That's not wrong. It's just not this.",
+      "Look at me, not at [1].",
+      "Have you done something to that shoulder?",
+      "{B}. Soften.",
+      "Think of a [1]. No, softer."
+    ],
+    "thanks": [
+      "Ooh.",
+      "Oh. That's completely different.",
+      "Is it meant to feel like that?",
+      "Nobody's ever told me that."
+    ],
+    "hands off": [
+      "I've got it, thank you.",
+      "I'd rather you didn't.",
+      "That's as far as it goes."
+    ],
+    "wobble": [
+      "Whoops.",
+      "That was the floor.",
+      "I meant that.",
+      "It's the other leg that's good.",
+      "Nobody saw.",
+      "I had it a minute ago.",
+      "I think I'm facing the wrong way."
+    ],
+    "encourage": [
+      "Lovely idea.",
+      "That's how you learn, {B}.",
+      "We've all been there. I haven't, but we have.",
+      "Nearly. In a way.",
+      "Again, but as if you meant it."
+    ],
+    "refuse": [
+      "I'll sit this one out.",
+      "I don't think I will.",
+      "Not with my [1].",
+      "You go ahead.",
+      "I came for the other bit."
+    ],
+    "never mind": [
+      "Listen to your body, {B}.",
+      "No pressure. A bit of pressure.",
+      "That's fine. It's fine."
+    ],
+    "praise": [
+      "{B}! Look at {B}, everybody.",
+      "Now THAT.",
+      "Where have you been hiding?",
+      "Very good. Too good, almost.",
+      "That's it. That's all it is."
+    ],
+    "proud": [
+      "Did anybody see that?",
+      "I think I'm a natural.",
+      "I used to do [1]. It helps.",
+      "Somebody should've filmed that."
+    ],
+    "comment": [
+      "I can feel that in my [1].",
+      "Is it nearly the end?",
+      "This is actually all right.",
+      "I'll know about this tomorrow.",
+      "My mum would love this.",
+      "How long do we hold it?"
+    ],
+    "excuse me": [
+      "I'll just be a minute.",
+      "Too much coffee. Sorry.",
+      "Carry on without me."
+    ],
+    "worn out": [
+      "I need to lie down. Properly.",
+      "That's me done."
+    ],
+    "storm off": [
+      "No. I've had enough of this.",
+      "I could've been at the bar.",
+      "I've never been so [1] in my life.",
+      "You can keep your {name}.",
+      "I'll be writing to somebody."
+    ],
+    "somebody left": [
+      "Let them go.",
+      "It's not for everyone.",
+      "We send {B} our best."
+    ],
+    "clap": [
+      "Bravo!",
+      "Well done, us.",
+      "Is it finished? Oh. Well done!"
+    ],
+    "loved it": [
+      "That's the best thing I've done all week.",
+      "Same time next week?",
+      "I feel about nine.",
+      "I'm telling everybody."
+    ],
+    "not for me": [
+      "Well, I've done it now.",
+      "It takes all sorts.",
+      "I'll stick to [1]."
+    ],
+    "rained off": [
+      "It's not me, it's the sky.",
+      "I'm not insured for this. Everybody in.",
+      "We'll call it there, before somebody slips."
+    ],
+    "bystander": [
+      "What IS that?",
+      "Is somebody hurt?",
+      "How long does it go on for?",
+      "I paid for this view.",
+      "Is it meant to sound like that?"
+    ],
+    "lovebirds": [
+      "Where were we?",
+      "Say that again, {B}?",
+      "Pretend it's the sea, {B}.",
+      "This was going so well."
+    ],
+    "rather like it": [
+      "Turn it UP.",
+      "That's got something.",
+      "Now that's a holiday."
+    ]
+  }
+}

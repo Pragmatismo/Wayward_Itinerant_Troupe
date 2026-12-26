@@ -79,6 +79,8 @@ func look_about():
 	known.clear()
 	for id in g.talk.spots:
 		if id not in MEALS and g.talk.spots[id].any(served):known[id]=g.talk.spots[id].all(func(o):return g.behaviour.outside.get(o.f.id,false))
+	for e in g.schedule.events:
+		if e.has("event") and not known.has(e.activity):known[e.activity]=false
 	for lane in g.lanes:
 		var id:String=g.schedule.water(lane)
 		known[id]=known.get(id,true) and lane.get("open_air",true)
@@ -105,6 +107,8 @@ func event_at(id:String,at:float)->Dictionary:
 	return {}
 
 func open_at(id:String,at:float)->bool:
+	# Some things only happen when somebody is running them.
+	if Lib.activities[id].get("event",false):return not event_at(id,at).is_empty()
 	var t:Array=Lib.times(id)
 	return t.is_empty() or g.schedule.within(at,t[0],t[1]-30.) or not event_at(id,at).is_empty()
 
@@ -366,6 +370,9 @@ func due(r:Dictionary,p,e:Dictionary):
 			g.note("In your planner for %s: %s%s"%[Lib.clock(e.at),Lib.activities[e.id].name.to_lower()," "+who if who else ""])
 		if late>75.:miss(r,e,"any")
 		return
+	# A class or a quiz. They join in with everybody else rather than going to a machine.
+	var show:Dictionary=g.events.about(e.id,e.at)
+	if show and not e.date:return attend(r,p,e,show,late)
 	# Shared ones wait for everybody. See keep_date in outings.gd.
 	if e.date and e.state=="":
 		if late>45.:miss(r,e,held(p))
@@ -381,6 +388,29 @@ func due(r:Dictionary,p,e:Dictionary):
 		if no:return miss(r,e,no)
 	if late>38.:return miss(r,e,e.get("held","any"))
 	set_off(r,p,e)
+
+func attend(r:Dictionary,p,e:Dictionary,show:Dictionary,late:float):
+	var ev=g.events.running(show)
+	if g.events.of(p)!=null:
+		e.state="doing"
+		return
+	if e.state=="doing":
+		# They were there. Whether it counts was settled when it finished.
+		return miss(r,e,"any")
+	if not e.has("asked"):
+		e.asked=true
+		var no:=reluctant(r,p,e)
+		if no and no!="rain" and no!="shut":return miss(r,e,no)
+	if ev==null:
+		if late>20.:miss(r,e,"company")
+		return
+	if g.events.join(p,ev):
+		e.state="doing"
+		e.sent=g.minutes
+		e.tries=1
+		p.mind.why="Off to "+ev.title()
+		touch(r)
+	elif late>40. or late>4. and not ev.open():miss(r,e,"busy")
 
 func at_it(p,e:Dictionary)->bool:
 	var id:String=g.feelings.doing(p)

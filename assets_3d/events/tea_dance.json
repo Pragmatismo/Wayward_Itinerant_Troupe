@@ -1,0 +1,229 @@
+{
+  "name": "Tea dance",
+  "icon": "disco",
+  "about": "Everybody in rows, then everybody all over the place.",
+  "activity": "dancing",
+  "leader": {
+    "title": "dance teacher",
+    "from": "outside"
+  },
+  "rooms": [
+    "dance",
+    "dancefloor",
+    "ballroom",
+    "bar",
+    "lobby"
+  ],
+  "minutes": 90,
+  "people": [
+    2,
+    16
+  ],
+  "spots": {
+    "floor": [
+      1.35,
+      1.45
+    ]
+  },
+  "draw": 1.3,
+  "skill": {
+    "energy": 0.4,
+    "fun": 0.4,
+    "sociability": 0.2
+  },
+  "start": [
+    {
+      "say": "welcome"
+    },
+    {
+      "show": "dance:sway",
+      "for": [
+        6,
+        8
+      ],
+      "say": "watch me"
+    },
+    {
+      "try": "dance:sway",
+      "for": [
+        14,
+        18
+      ],
+      "say": "sway",
+      "hard": 0.15
+    }
+  ],
+  "during": [
+    {
+      "one of": [
+        {
+          "try": "dance:sway",
+          "for": [
+            14,
+            22
+          ],
+          "say": "sway",
+          "hard": 0.15,
+          "often": 1.4
+        },
+        {
+          "try": "dance:twist",
+          "for": [
+            14,
+            22
+          ],
+          "say": "twist",
+          "hard": 0.4
+        },
+        {
+          "try": "dance:disco_point",
+          "for": [
+            14,
+            22
+          ],
+          "say": "point",
+          "hard": 0.35
+        },
+        {
+          "try": "dance:raise_roof",
+          "for": [
+            14,
+            22
+          ],
+          "say": "roof",
+          "hard": 0.35,
+          "often": 0.7
+        },
+        {
+          "try": "dance:dance",
+          "for": [
+            14,
+            22
+          ],
+          "say": "freestyle",
+          "hard": 0.3,
+          "lead": false,
+          "often": 1.3
+        },
+        {
+          "try": "dance:running_man",
+          "for": [
+            14,
+            22
+          ],
+          "say": "run",
+          "hard": 0.68,
+          "often": 0.5
+        },
+        {
+          "walk": 2,
+          "often": 0.6
+        },
+        {
+          "say": "etiquette",
+          "often": 0.6
+        }
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "try": "dance:sway",
+      "for": [
+        14,
+        22
+      ],
+      "say": "last dance",
+      "hard": 0.1
+    },
+    {
+      "say": "goodbye"
+    },
+    {
+      "clap": true
+    }
+  ],
+  "lines": {
+    "setup": [
+      "Floor's open. Mind the shiny bit.",
+      "Handbags in the middle. Husbands round the edge."
+    ],
+    "greet": [
+      "Hello, {B}. Do you lead or do you follow?",
+      "{B}! I can tell from the walk. You're a dancer.",
+      "Come in, {B}. Those shoes will be fine. Probably."
+    ],
+    "welcome": [
+      "Ladies, gentlemen and undecided. Welcome.",
+      "Hearts up, bottoms in. That's half of it.",
+      "If you can walk, you can dance. If you can't walk, sway."
+    ],
+    "watch me": [
+      "From the hip. The hip starts it and the rest hears about it later.",
+      "Watch my feet. Not up there. My FEET."
+    ],
+    "sway": [
+      "And sway. Like a boat that's had some news.",
+      "Side to side. You're being rocked by somebody rich.",
+      "Gently. This is a Tuesday sway."
+    ],
+    "twist": [
+      "The twist. Dry your back. Put out the cigarette.",
+      "And twist. If something goes, let it go."
+    ],
+    "point": [
+      "Point at your future. Now point at the carpet.",
+      "And point! Not AT anybody, please."
+    ],
+    "roof": [
+      "Raise the roof. Gently. It's old.",
+      "Hands up. Like you've been caught with a [1]."
+    ],
+    "freestyle": [
+      "Do what you like. Within reason, {B}.",
+      "Free expression. Two minutes. I'll be coming round."
+    ],
+    "run": [
+      "This is called the running man. He got away.",
+      "Knees! KNEES!"
+    ],
+    "etiquette": [
+      "If you bump into somebody, that's how I met my second husband.",
+      "Always thank your partner. Even if you know what they did.",
+      "No [1] on the dance floor. You know who you are."
+    ],
+    "last dance": [
+      "Last dance. Find somebody. Or don't, it's very modern."
+    ],
+    "goodbye": [
+      "You were all marvellous. Some of you were dancing.",
+      "That's tea. Sit down before you fall down."
+    ],
+    "help": [
+      "Hold me as if I'm a tray of drinks.",
+      "Bend, {B}. You're not a door.",
+      "Count with me, {B}. No, out loud.",
+      "It's all in the bottom, {B}. Let it speak."
+    ],
+    "comment": [
+      "I met my first wife doing this.",
+      "My hips have gone quiet.",
+      "Is this what they do at tea?",
+      "I used to be thrown over people."
+    ],
+    "wobble": [
+      "That was my foot.",
+      "That was YOUR foot.",
+      "I went left. I always go left.",
+      "I'm fine. It's a new step."
+    ],
+    "refuse": [
+      "I don't do that one. Not since [1].",
+      "I'll hold the handbags."
+    ],
+    "proud": [
+      "I've still got it.",
+      "They used to clear a circle for me."
+    ]
+  }
+}

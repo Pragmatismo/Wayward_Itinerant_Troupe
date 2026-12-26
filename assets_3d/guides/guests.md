@@ -222,6 +222,8 @@ If the bellhop is busy, off sick or asleep, guests carry their own bags to the l
 
 Off-duty staff do as they please, and can still use staff areas. Test with `--check --schedule`.
 
+An event run by a person, such as a class or a quiz, has a file of its own. See [Events and the people who run them](events.md).
+
 ## Getting together
 
 Deciding, promises and splitting up are part of [Talking](#talking). Once people agree on something they have an **outing**, and it goes like this.

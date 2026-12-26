@@ -161,6 +161,8 @@ static func valid(doc: Variant) -> bool:
 		if not id is String or not id or not p is Dictionary:return false
 		for field in ["name","source","job","team"]:
 			if not p.get(field) is String:return false
+		for field in ["vehicle","room","event"]:
+			if not p.get(field,"") is String or p.get(field,"").length()>80:return false
 		if not p.name.strip_edges() or not p.get("staff") is bool:return false
 		if not p.staff and (p.job or p.team):return false
 		if p.team and teams.get(p.team)!=p.job:return false
@@ -331,7 +333,8 @@ static func grants(value:String,groups:Array)->bool:
 			if id==key or id.begins_with(key+"/"):return true
 	return false
 
-const CORE=["Staff","Pleasant","Fun","Crowd","Keep Clear"]
+const PARKING=["Car park","Bike park"]
+const CORE=["Staff","Pleasant","Fun","Crowd","Keep Clear","Car park","Bike park"]
 const LEVELS=["None","Low","Medium","High"]
 
 static func layers(doc:Dictionary)->Array:

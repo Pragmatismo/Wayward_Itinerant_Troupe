@@ -289,6 +289,9 @@ func use_near(item):
 		"talk":
 			if not g.talk.begin([g.player,item[2]]):g.note(item[2].identity.name+" is busy")
 		"prop":g.pickup(item[2])
+		"event_join":
+			if not g.events.join(g.player,item[2]):g.note("No room left")
+		"event_leave":item[2].drop(g.player,"")
 		"object":g.use_object(g.player,item[2])
 		"prepare":g.interact(g.player,item[2])
 		"cancel_order":g.orders.cancel(item[2])

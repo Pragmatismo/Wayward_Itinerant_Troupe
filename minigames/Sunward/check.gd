@@ -897,6 +897,14 @@ func run(game):
 		print("Planner failures ",failed)
 		get_tree().quit(1 if failed else 0)
 		return
+	if "--events" in OS.get_cmdline_user_args():
+		await events_check()
+		get_tree().quit(int(failed>0))
+		return
+	if "--commute" in OS.get_cmdline_user_args():
+		await commute_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--talk" in OS.get_cmdline_user_args():
 		await talk_check()
 		get_tree().quit(1 if failed else 0)
@@ -2418,7 +2426,7 @@ func idle_guests(count:int)->Array:
 	return out
 
 func talk_check():
-	seed(21)
+	seed(28)
 	var K=g.talk
 	var W=K.Words
 	var R=g.register
@@ -2490,6 +2498,9 @@ func talk_check():
 	expect(not c.cold and c.transcript.size()>6 and K.knows(a,b) and K.knows(b,a),"Met")
 	expect(K.tie(a,b.id).says in ["friend","met here","keeping clear of"] and K.tie(a,b.id).at==g.minutes,"Knows where from")
 	# In-jokes belong to both of them and wear out.
+	# They may have come up with one of their own by now.
+	a.jokes=[]
+	b.jokes=[]
 	K.new_joke({"people":two,"recs":{two[0]:a,two[1]:b}},two[0],two[1],["ringmaster","potato","helicopter"])
 	var joke=K.shared(a,b)
 	expect(joke and is_same(joke,b.jokes[0]) and joke.by==a.first,"Shared joke")
@@ -2943,3 +2954,175 @@ func planner_check():
 	g.clock_rate=0.
 
 func R_of(p)->Dictionary:return g.register.of(p)
+
+# Every event has somewhere to happen, somebody to run it and something to say. Then one of
+# each kind is run from start to finish.
+func events_check():
+	seed(12)
+	var E=g.events
+	g.weather=0
+	g.schedule.forecast_on=false
+	g.schedule.events.clear()
+	g.clock_rate=.4
+	g.speed=6.
+	g.minutes=1440.+9*60.
+	expect(E.problems.is_empty(),"Event files read: %s"%[E.problems])
+	expect(["yoga","quiz","tea_dance","juggling","bagpipes"].all(func(id):return E.defs.has(id)),"All events are there")
+	expect(E.check({"name":"Nonsense","activity":"yoga","during":[{"sing":"loudly"}]})!="","A broken file is noticed")
+	var room=E.stage.room("gym")
+	expect(E.usual_room(E.defs.yoga)=="gym" and room,"Yoga is in the gym")
+	for id in E.defs:
+		var d=E.defs[id]
+		expect(g.behaviour.Lib.activities.has(d.activity) if g.behaviour.get("Lib") else true,"Activity for "+id)
+		var name=E.usual_room(d)
+		var spot=E.stage.find(E.stage.room(name),d.spots,int(d.people[1]))
+		if not expect(spot and spot.places.size()>=int(d.people[0]),"Room for "+id):continue
+		expect(spot.places.slice(0,int(d.people[1])).all(func(q):return spot.way.dot((q.at-spot.at).normalized())>.1),"Everybody at %s is in front"%id)
+		var tight=false
+		for i in spot.places.size():
+			for j in i:tight=tight or spot.places[i].at.distance_to(spot.places[j].at)<.45
+		expect(not tight,"Nobody at %s is on anybody else"%id)
+	# Yoga, run by a stranger who comes by taxi.
+	var team=idle_guests(6)
+	for p in team:p.cooldown=0.
+	var e=E.book("yoga","gym",9*60+50)
+	expect(g.schedule.on_day(e,1) and not g.schedule.on_day(e,2),"Once means once")
+	expect(await wait_until(func():return E.running(e)!=null,2400),"The class is called")
+	var ev=E.running(e)
+	if ev==null:return
+	expect(await wait_until(func():return ev.leader!=null,6000),"The teacher turns up")
+	expect(await wait_until(func():return ev.open(),4000),"Doors open")
+	for p in team.slice(0,5):expect(E.has(p) or E.join(p,ev),"Joins in")
+	expect(not E.join(team[0],ev),"Only joins once")
+	var teacher=ev.record
+	expect(teacher.job=="run_event" and teacher.event=="yoga","The teacher is a yoga teacher")
+	var met={}
+	expect(await wait_until(func():
+		for p in ev.people:
+			if ev.states[p].at=="hello":met[p]=true
+		return ev.stage=="run" or ev.over,9000),"The class begins")
+	expect(met.size()>=2,"People say hello first %d"%met.size())
+	expect(ev.leader and ev.leader.here.distance_to(ev.stand.at)<1.6,"The teacher is at the front %s"%[[ev.why,ev.stage,ev.lead.get("at"),ev.leader.here if ev.leader else null,ev.stand.at]])
+	expect(await wait_until(func():return ev.over or ev.ready().size()>=4,3000),"They find their places")
+	var mats=ev.ready().filter(func(p):return p.job and p.job.obj.f.model=="yoga_mat")
+	expect(mats.size()>=3,"On mats of their own %d"%mats.size())
+	expect(mats.all(func(p):return p.job.obj.get("borrowed",false)),"The mats were brought in")
+	expect(await wait_until(func():return ev.over,14000),"The class ends")
+	expect(ev.why=="" and ev.count.good+ev.count.fine+ev.count.wobble>5,"They did some yoga %s"%[ev.count])
+	expect(g.world.objects.values().filter(func(o):return o.get("borrowed",false)).is_empty(),"Mats are put away")
+	expect(team.all(func(p):return not p.mind.has("event")),"Everybody is free again")
+	expect(E.visitor(E.defs.yoga)==teacher,"The same teacher next week")
+	# The quiz, run by whoever is behind the bar.
+	for p in team:
+		p.mind.needs.clear()
+		if p.job:p.job.cancel()
+	var q=E.book("quiz","Bar",fposmod(g.minutes,1440.)+55.)
+	expect(await wait_until(func():return E.running(q)!=null,3000),"The quiz is called")
+	ev=E.running(q)
+	if ev==null:return
+	await wait_until(func():return ev.open(),4000)
+	for p in team:E.join(p,ev)
+	expect(await wait_until(func():return ev.stage=="run" or ev.over,9000) and not ev.over,"The quiz begins %s"%ev.why)
+	expect(ev.record.job!="run_event" and ev.leader.mind.has("shift"),"Staff run the quiz")
+	expect(not g.orders.has_shift(ev.leader),"Nobody orders drinks from the quizmaster")
+	expect(ev.ready().any(func(p):return p.job and p.job.obj.f.model=="bar_table"),"Teams sit at tables")
+	expect(await wait_until(func():return ev.asked.size()>=2 or ev.over,5000),"Questions are asked")
+	var on_floor=ev.people.duplicate()
+	E.cancel(q)
+	expect(ev.over and q not in g.schedule.events and on_floor.all(func(p):return not p.mind.has("event")),"Cancelled in the middle")
+	expect(ev.leader==null or not ev.leader.mind.has("leads"),"The quizmaster goes back to work")
+	# Every line can be said.
+	var bad=0
+	for id in E.defs:
+		for list in E.defs[id].lines.keys()+E.common.lines.keys():
+			for text in E.defs[id].lines.get(list,E.common.lines.get(list,[])):
+				var words="".join(g.talk.scribble(text,{"name":"yoga","place":"gym","leader":"Bob","A":"Ann","B":"Bob","n":"3","team":"Them","points":"4 points"},{"1":["teapot"],"2":["golf"],"3":["sun"],"plan":["yoga"]}).filter(func(b):return b is String))
+				if words=="" or words.contains("{") or words.contains("["):
+					bad+=1
+					print("Cannot say ",id," ",list,": ",text)
+	expect(bad==0,"Lines read")
+	# A change of mind about the room before it starts.
+	var b=E.book("bagpipes","Bar",fposmod(g.minutes,1440.)+40.)
+	await wait_until(func():return E.running(b)!=null,1200)
+	b.place="Lobby"
+	E.changed(b)
+	expect(await wait_until(func():return E.running(b) and E.running(b).room()=="Lobby",600),"Moved to another room")
+	g.travel("basement")
+	expect(E.live.is_empty(),"Nothing carries on behind your back")
+	g.clock_rate=0.
+
+# People who drive in, ride in, come by taxi and live downstairs.
+func commute_check():
+	seed(4)
+	var C=g.commute
+	var E=g.events
+	g.weather=0
+	g.schedule.forecast_on=false
+	g.schedule.events.clear()
+	g.clock_rate=.4
+	g.speed=5.
+	g.minutes=1440.+9*60.
+	var kits=C.types(g.World.Cat.entries)
+	expect(kits.size()>=8 and kits.values().any(func(k):return k.vehicle.kind=="bike") and kits.values().any(func(k):return k.vehicle.kind=="motorbike"),"Things to travel on %d"%kits.size())
+	for id in kits:
+		if kits[id].vehicle.has("pose"):expect(not g.clip(["default"],"prop",kits[id].vehicle.pose).is_empty(),"Can ride "+id)
+		var whole=kits[id].variants.values()[0].values()[0].size()
+		expect(kits[id].vehicle.turns.size()>=2 and kits[id].vehicle.turns.all(func(t):return t.from<t.to and t.to<=whole),"Wheels on "+id)
+		expect(kits[id].variants.values().all(func(v):return v.values()[0].size()==whole),"Every "+id+" is the same underneath")
+	# Paint some parking beside the drive. Only here, never in the map itself.
+	var paint={"Car park":Rect2i(-24,12,6,16),"Bike park":Rect2i(-24,9,3,3)}
+	if not g.world.plan.has("overlays"):g.world.plan.overlays={}
+	for name in paint:
+		var tiles={}
+		for x in paint[name].size.x:
+			for y in paint[name].size.y:tiles["%d,%d"%[paint[name].position.x+x,paint[name].position.y+y]]="2"
+		g.world.plan.overlays[name]={"floor_tiles":tiles}
+	C.roads.build(g)
+	expect(C.roads.ready and C.roads.bays.car.size()>=4 and C.roads.bays.bike.size()>=2,"Spaces are marked out")
+	for kind in C.roads.bays:
+		for bay in C.roads.bays[kind]:expect(C.roads.way_in(bay,kind).size()>3,"A way in to "+bay.id)
+	var ways=[["yoga","small_hatchback/Plum",""],["juggling","town_bicycle/Claret",""],["bagpipes","taxi",""],["tea_dance","","B7"]]
+	var cast=[]
+	for i in ways.size():
+		var r=E.visitor(E.defs[ways[i][0]])
+		r.vehicle=ways[i][1]
+		r.room=ways[i][2]
+		cast.append(r)
+		E.book(ways[i][0],["gym","Lobby","Pool Area","Bar"][i],10*60+i*4,r.id)
+	var rode={}
+	var held={}
+	expect(await wait_until(func():
+		for r in cast:
+			var p=g.register.actor(r)
+			if p and C.riding.has(p):rode[r.id]=true
+			if p and C.hellos.has(p):held[r.id]=true
+		return cast.all(func(r):return r.where=="here" and C.trip_of(r).is_empty()),12000),"Everybody gets here %s"%[C.count])
+	expect(C.parked.has(cast[0].id) and C.parked.has(cast[1].id) and not C.parked.has(cast[2].id),"Cars and bikes are parked")
+	expect(rode.has(cast[1].id) and rode.size()==1,"Only the bicycle is ridden")
+	expect(C.count.taxi>=1 and C.count.lift>=1,"One by taxi and one from downstairs")
+	expect(C.roads.bays.car.any(func(b):return b.who==cast[0].id),"The space is taken")
+	expect(held.size()>0,"Somebody says hello on the way in")
+	if C.parked.has(cast[0].id):
+		var spot=C.parked[cast[0].id]
+		expect(not spot.cells.is_empty() and spot.cells.all(func(c):return g.world.routes.grid.is_point_solid(c)),"People walk round the car")
+	# Time to go. Nothing is on any more, so nobody is needed.
+	for e in g.schedule.events.duplicate():E.cancel(e)
+	for r in cast:
+		var p=g.register.actor(r)
+		if p:
+			p.mind.needs.clear()
+			p.mind.energy=.9
+	expect(await wait_until(func():
+		for r in cast:
+			var p=g.register.actor(r)
+			if p:p.mind.needs.clear()
+		return cast.all(func(r):return r.where=="away" and C.trip_of(r).is_empty()) and C.trips.is_empty(),16000),"Everybody goes home %s"%[cast.map(func(r):return r.first+" "+r.where+" "+(g.register.actor(r).mind.why if g.register.actor(r) else ""))])
+	expect(C.parked.is_empty() and C.riding.is_empty() and C.roads.bays.car.all(func(b):return b.who==""),"Every space is free again")
+	# Halfway up the drive when the floor changes.
+	E.book("juggling","Lobby",fposmod(g.minutes,1440.)+60.,cast[1].id)
+	expect(await wait_until(func():return not C.trip_of(cast[1]).is_empty(),4000),"Sets off again")
+	await wait_until(func():return false,90)
+	g.travel("basement")
+	await wait_until(func():return false,60)
+	expect(C.trips.is_empty() and C.riding.is_empty(),"Nobody is left on the drive")
+	g.clock_rate=0.

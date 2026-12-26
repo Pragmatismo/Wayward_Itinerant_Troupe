@@ -46,6 +46,10 @@ Guests and staff go up in the lift to bed from ten o'clock as they run out of en
 
 Press **F2 → Hotel schedule**. Drag a green bar to change when somewhere opens, choose how many staff to have on duty and add events. Shifts, guests and the brochure follow. **Behind the scenes** shows everybody's shifts, mealtimes, arrivals and departures and the weather forecast. It also sets how many guests there is room for and how busy to be, and taxis then come by themselves. The starting timetable is [schedule.json](schedule.json). Test with `--check --schedule`. [How it works](../../assets_3d/guides/guests.md#the-hotel-schedule).
 
+## Put something on
+
+Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea dance, a juggling lesson or bagpipes in any named room at any time. Stand nearby and press **E** to join in. Teachers from outside arrive by taxi, or by car or bike once parking is painted on the map. Test with `--check --events` and `--check --commute`. [How it works](../../assets_3d/guides/events.md).
+
 ## Read the brochure
 
 Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).

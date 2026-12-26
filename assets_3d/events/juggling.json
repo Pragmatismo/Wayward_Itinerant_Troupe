@@ -1,0 +1,234 @@
+{
+  "name": "Juggling lesson",
+  "icon": "juggling",
+  "about": "One ball, then two, then three, then a search under the furniture.",
+  "activity": "juggling",
+  "leader": {
+    "title": "juggler",
+    "from": "outside"
+  },
+  "rooms": [
+    "dance",
+    "dancefloor",
+    "lawn",
+    "garden",
+    "bar",
+    "lobby"
+  ],
+  "minutes": 60,
+  "people": [
+    1,
+    14
+  ],
+  "spots": {
+    "floor": [
+      1.4,
+      1.7
+    ]
+  },
+  "draw": 1.4,
+  "skill": {
+    "patience": 0.45,
+    "energy": 0.25,
+    "fun": 0.3
+  },
+  "start": [
+    {
+      "say": "welcome"
+    },
+    {
+      "show": "juggle_three",
+      "for": [
+        8,
+        11
+      ],
+      "say": "show off"
+    },
+    {
+      "show": "juggle_one",
+      "for": [
+        5,
+        7
+      ],
+      "say": "watch me"
+    },
+    {
+      "try": "juggle_one",
+      "wrong": "juggle_drop",
+      "for": [
+        9,
+        13
+      ],
+      "say": "one",
+      "hard": 0.25
+    }
+  ],
+  "during": [
+    {
+      "one of": [
+        {
+          "try": "juggle_one",
+          "wrong": "juggle_drop",
+          "for": [
+            9,
+            13
+          ],
+          "say": "one",
+          "hard": 0.25,
+          "often": 0.8
+        },
+        {
+          "in order": [
+            {
+              "show": "juggle_two",
+              "for": [
+                5,
+                7
+              ],
+              "say": "watch two"
+            },
+            {
+              "try": "juggle_two",
+              "wrong": "juggle_drop",
+              "for": [
+                10,
+                15
+              ],
+              "say": "two",
+              "hard": 0.48,
+              "lead": false
+            }
+          ],
+          "often": 1.6
+        },
+        {
+          "in order": [
+            {
+              "say": "three warning"
+            },
+            {
+              "try": "juggle_three",
+              "wrong": "juggle_drop",
+              "for": [
+                9,
+                14
+              ],
+              "say": "three",
+              "hard": 0.72
+            }
+          ],
+          "often": 1.0
+        },
+        {
+          "walk": 2,
+          "often": 0.6
+        },
+        {
+          "say": "philosophy",
+          "often": 0.6
+        }
+      ]
+    }
+  ],
+  "finish": [
+    {
+      "say": "last"
+    },
+    {
+      "try": "juggle_three",
+      "wrong": "juggle_drop",
+      "for": [
+        9,
+        12
+      ],
+      "say": "three",
+      "hard": 0.6
+    },
+    {
+      "say": "goodbye"
+    },
+    {
+      "clap": true
+    }
+  ],
+  "lines": {
+    "setup": [
+      "Balls are here. Everybody gets three. Nobody gets four."
+    ],
+    "greet": [
+      "Hello, {B}. Show me your hands. Oh dear. No, they'll do.",
+      "Welcome, {B}. Have you ever dropped anything?",
+      "Stand anywhere, {B}. Not under anything."
+    ],
+    "welcome": [
+      "Juggling is just dropping things, slowly, upwards.",
+      "I've been doing this for nineteen years. My wife's left.",
+      "Today you will learn to let go."
+    ],
+    "show off": [
+      "This is what it looks like. Don't be discouraged. Be a bit discouraged."
+    ],
+    "watch me": [
+      "One ball. Eye height. Don't look at your hands, they know."
+    ],
+    "one": [
+      "One ball. Hand to hand. Pretend it's an egg. Pretend you like the egg.",
+      "Up and across. Up. ACROSS.",
+      "Throw it as if it's nothing to you."
+    ],
+    "watch two": [
+      "Two. Throw, throw, catch, catch. It's not maths."
+    ],
+    "two": [
+      "Two balls! Throw the second when the first gets lonely.",
+      "Throw, throw. Catch. Or don't."
+    ],
+    "three warning": [
+      "Right. Three. Say goodbye to your loved ones.",
+      "Now add the third. It's the one that ruins it."
+    ],
+    "three": [
+      "And go! Don't walk after them. DON'T walk after them.",
+      "All three. Trust the middle one."
+    ],
+    "philosophy": [
+      "The ball doesn't know it's being juggled.",
+      "If you drop it, that's gravity's fault. Write to them.",
+      "Look THROUGH the balls. What do you see? It should be me."
+    ],
+    "last": [
+      "Last go. For your families."
+    ],
+    "goodbye": [
+      "Count your balls before you leave.",
+      "Take it home. Practise over a bed."
+    ],
+    "help": [
+      "Lower, {B}. They're not birds.",
+      "You're throwing it AT me, {B}.",
+      "Elbows in, {B}. More. That's your ribs.",
+      "Relax the wrist. That's not your wrist."
+    ],
+    "wobble": [
+      "It's gone under something.",
+      "Heads!",
+      "Sorry. Was that you?",
+      "One's rolled off. I'll get it later.",
+      "I only looked at it."
+    ],
+    "proud": [
+      "Three! That was THREE!",
+      "Did you see? It went round!",
+      "I can't stop. How do I stop?"
+    ],
+    "comment": [
+      "It's harder with an audience.",
+      "Mine are heavier than theirs.",
+      "I've gone cross-eyed."
+    ],
+    "refuse": [
+      "Two's plenty.",
+      "I'll just hold them."
+    ]
+  }
+}

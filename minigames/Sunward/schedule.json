@@ -15,9 +15,10 @@
     "bellhop": { "name": "Bellhops", "icon": "briefcase" }
   },
   "events": [
-    { "name": "Tea dance", "activity": "dancing", "starts": "15:00", "ends": "16:30", "days": [0, 3, 6] },
+    { "name": "Yoga class", "event": "yoga", "place": "gym", "starts": "10:00", "ends": "11:00", "days": [1, 2, 4, 5, 6] },
+    { "name": "Tea dance", "event": "tea_dance", "starts": "15:00", "ends": "16:30", "days": [0, 3, 6] },
     { "name": "Happy hour", "activity": "bar", "starts": "17:30", "ends": "18:30" },
-    { "name": "Quiz night", "activity": "bar_tables", "starts": "20:00", "ends": "22:00", "days": [2, 5] },
+    { "name": "Quiz night", "event": "quiz", "place": "Bar", "starts": "20:00", "ends": "22:00", "days": [2, 5] },
     { "name": "Tennis knockout", "activity": "tennis", "starts": "14:00", "ends": "16:00", "days": [6] }
   ],
   "weather": { "forecast": true }

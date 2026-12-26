@@ -42,8 +42,9 @@ func tasks(p,rule):
 func provider(p,rule):
 	return not tasks(p,rule).is_empty()
 
+# Somebody running the quiz cannot also be fetching the crisps.
 func has_shift(p):
-	return p.mind.has("shift")
+	return p.mind.has("shift") and not p.mind.has("leads") and not p.mind.has("wanted")
 
 func working(p,rule):
 	return p.floor_id==g.map_id and provider(p,rule) and (p==g.player or p.orders=="Explore")

@@ -599,6 +599,7 @@ func dry_off(p):
 	return false
 
 func decide(p):
+	if g.events.holds(p) or g.commute.holds(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return
@@ -668,7 +669,7 @@ func decide(p):
 	if not m.has("shift") and not m.needs and g.talk.outings.busy(p):
 		if dry_off(p):return
 		if g.talk.outings.lead(p):return
-	if not reason and (g.talk.outings.drawn(p) or g.talk.seek(p)):return
+	if not reason and (g.events.drawn(p) or g.talk.outings.drawn(p) or g.talk.seek(p)):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure

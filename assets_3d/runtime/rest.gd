@@ -62,6 +62,8 @@ func tick(dt:float):
 func check(p):
 	var m:Dictionary=p.mind
 	if p.asleep:return doze(p)
+	# They will see it through to the end of the class.
+	if g.events.has(p) or g.commute.riding.has(p):return
 	if m.energy<=GONE and drop_off(p):return
 	if p==g.player:
 		m.erase("bedtime")
@@ -71,6 +73,8 @@ func check(p):
 		elif m.energy>TIRED:m.erase("warned")
 		return
 	if m.has("bedtime"):return walk(p)
+	# People with a bed of their own at home go home to it.
+	if g.commute.goes_home(g.register.of(p)) and not m.has("shift"):return
 	if p.orders!="Explore" or p in g.delivery.guests or p==g.delivery.worker or m.has("shift"):return
 	if m.energy>RESTED:m.erase("tired")
 	elif m.energy<TIRED and not m.has("tired"):

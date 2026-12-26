@@ -22,6 +22,13 @@ func enter(g):
 		if not p:continue
 		p.rotation_degrees.y=f.get("rotation",0)
 		g.behaviour.assign(p,r.job if r.staff else "",r.team,f.id,null,r)
+		# How they get to work and what they run, from the People tab.
+		var own=g.register.of(p)
+		for key2 in ["vehicle","room","event"]:
+			if own and r.get(key2):own[key2]=r[key2]
+		if own and r.job=="run_event" and g.events.stage.zone_of(r.team):own.zone=g.events.stage.zone_of(r.team)
+		# Not needed yet, so not here yet.
+		if own and own.job=="run_event" and not g.commute.needed(own,30.):g.register.send_away(p)
 	g.chosen=previous
 
 func resolve(g,items):

@@ -1,0 +1,15 @@
+{
+  "name": "Quiz",
+  "icon": "quiz",
+  "sell": "You knew that. You did.",
+  "also": {
+    "excitement": 0.5
+  },
+  "event": true,
+  "ready": false,
+  "waiting": "a quizmaster",
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Bagpipes",
+  "icon": "bagpipes",
+  "sell": "Beginners welcome. Neighbours warned.",
+  "also": {
+    "excitement": 0.4
+  },
+  "event": true,
+  "ready": false,
+  "waiting": "a piper",
+  "feels": {
+    "energy": "tiring",
+    "mood": "positive"
+  }
+}

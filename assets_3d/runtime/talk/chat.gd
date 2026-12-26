@@ -54,6 +54,9 @@ var lead=null
 var dismissed:=false
 var serial:=0
 
+# Somebody whose colour went to somebody else is written in grey.
+func colour(p)->String:return colours.get(p,"6b7280")
+
 func setup(owner,cast:Array,how:Dictionary):
 	talk=owner
 	g=talk.g

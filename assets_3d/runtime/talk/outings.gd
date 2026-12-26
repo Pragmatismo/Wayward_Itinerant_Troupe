@@ -51,7 +51,8 @@ func of(p)->Dictionary:
 	return p.mind.get("outing",{})
 
 func has(p)->bool:return not of(p).is_empty()
-func busy(p)->bool:return has(p) or watching.has(p)
+func busy(p)->bool:return has(p) or watching.has(p) or g.events.has(p)
+func busy_elsewhere(p)->bool:return has(p) or g.events.has(p)
 func first(p)->String:return g.register.of(p).first
 static func usable(p)->bool:return is_instance_valid(p) and not p.is_queued_for_deletion() and p.visible and not p.asleep and p.mind and not p.mind.has("bedtime")
 
@@ -59,7 +60,7 @@ static func usable(p)->bool:return is_instance_valid(p) and not p.is_queued_for_
 
 # Everybody in the team goes to do this. faces is how keen they each were, 0 to 5.
 func begin(team:Array,id:String,who,faces:={},item=null)->Dictionary:
-	team=team.filter(func(p):return usable(p) and p!=g.player and not has(p))
+	team=team.filter(func(p):return usable(p) and p!=g.player and not busy_elsewhere(p))
 	if team.size()<2:return {}
 	if item==null:item=venue(id,team)
 	if item==null:return {}
@@ -555,7 +556,7 @@ func upcoming(team:Array)->Dictionary:
 	var now:=fposmod(g.minutes,1440.)
 	var plans:=[]
 	for e in g.schedule.events:
-		if g.schedule.on_day(e,g.schedule.today()) and talk.spots.has(e.activity):plans.append({"id":e.activity,"at":g.minutes-now+e.starts})
+		if g.schedule.on_day(e,g.schedule.today()) and (e.has("event") or talk.spots.has(e.activity)):plans.append({"id":e.activity,"at":g.minutes-now+e.starts})
 	for p in team:
 		for e in g.planner.on(g.register.of(p),g.schedule.today()):
 			if e.state=="" and e.why!="meal":plans.append({"id":e.id,"at":e.at,"from":p})
@@ -569,6 +570,16 @@ func upcoming(team:Array)->Dictionary:
 	return out
 
 func keep_date(d:Dictionary):
+	if g.events.about(d.id,d.at) and g.minutes>d.at-16.:
+		# It is a class or a quiz. Everybody goes along to it and sits together there.
+		dates.erase(d)
+		for id in d.ids:
+			var r:Dictionary=g.register.records.get(id,{})
+			for e in g.planner.diary(r):
+				if is_same(e.date,d):
+					e.went=g.planner.others(r,e)
+					e.date=null
+		return
 	if g.minutes<d.at-8.:return
 	if g.minutes>d.at+35. or d.ids.is_empty():
 		dates.erase(d)
@@ -631,6 +642,9 @@ func shows()->Array:
 		var draw:float=SHOW.get(id,1. if Lib.activities.get(id,{}).get("need","")=="excitement" else 0.)
 		if id=="sunbathing" or draw<=0.:continue
 		out.append({"session":s,"id":id,"draw":draw,"cast":s.actors.values(),"outing":of(s.leader),"at":focus(s.actors.values())})
+	# A class is worth a look too, bagpipes more than most.
+	for ev in g.events.live:
+		if ev.running() and is_instance_valid(ev.leader):out.append({"session":null,"event":ev,"id":ev.activity(),"draw":ev.def.get("draw",.9),"cast":[ev.leader],"outing":{},"at":ev.leader.here})
 	return out
 
 func crowd(show:Dictionary)->int:
@@ -683,8 +697,10 @@ func drawn(p)->bool:
 	return false
 
 func stop_by(p,show:Dictionary)->bool:
-	var spot:=viewpoint(p,show.session.obj if fixed(show.session.obj) else {},watching.values().map(func(w):return w.spot)+(show.outing.spot.values() if show.outing else []),show.cast)
+	var prop:Dictionary=show.session.obj if show.session else {}
+	var spot:=viewpoint(p,prop if fixed(prop) else {},watching.values().map(func(w):return w.spot)+(show.outing.spot.values() if show.outing else []),show.cast)
 	if spot==Vector2.INF:return false
+	if show.has("event") and show.event.people.any(func(q):return q.here.distance_to(spot)<1.1):return false
 	if p.job:
 		var o=p.job.obj
 		p.job.finish()
@@ -693,7 +709,7 @@ func stop_by(p,show:Dictionary)->bool:
 	elif p.moving():p.mind.resume=p.path[-1]
 	if not p.go(spot,.5):return false
 	var t:Dictionary=p.mind.get("traits",{})
-	watching[p]={"session":show.session,"id":show.id,"cast":show.cast,"outing":show.outing,"spot":spot,"at":show.at,"item":show.session.obj,"since":g.minutes,
+	watching[p]={"session":show.session,"id":show.id,"cast":show.cast,"outing":show.outing,"spot":spot,"at":show.at,"item":prop,"event":show.get("event"),"since":g.minutes,
 		"until":g.minutes+randf_range(4.,12.)+interest(p,show.id)*14.+t.get("patience",50)*.08}
 	p.mind.looked=g.minutes
 	p.cooldown=.5
@@ -708,7 +724,8 @@ func first_names(cast:Array)->String:
 func look_on(p)->bool:
 	var w:Dictionary=watching[p]
 	p.cooldown=1.
-	var live:bool=is_instance_valid(w.session) and w.session in g.sessions and not w.session.leaving
+	var ev=w.get("event")
+	var live:bool=ev!=null and ev.running() if ev!=null else is_instance_valid(w.session) and w.session in g.sessions and not w.session.leaving
 	var o:Dictionary=w.outing if w.outing else {}
 	if o and o in all and o.stage=="play":
 		# Between goes there is always the next one.
@@ -724,6 +741,9 @@ func look_on(p)->bool:
 	var like:=interest(p,w.id)
 	if g.minutes-w.since>4. and like>.7:g.feelings.moment(p,"positive","watched "+first_names(w.cast),w.id)
 	# Ask to join in, or have a go once they have gone.
+	if ev!=null and live and randf()<like*.5 and g.events.join(p,ev):
+		count.joined+=1
+		return true
 	if o and o in all and randf()<like*.7 and ask_in(p,o):return true
 	if fixed(w.item) and g.world.objects.has(w.item.f.id) and p.mind.energy>.25 and randf()<like*.5:
 		p.mind.plan=[{"kind":"object","id":w.item.f.id,"at":w.item.at,"label":w.item.f.name,"beach":g.behaviour.preferred.has(w.item.f.model)}]
