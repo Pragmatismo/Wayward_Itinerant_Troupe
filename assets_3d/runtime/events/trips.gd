@@ -253,7 +253,7 @@ func let_go(r:Dictionary,o:Dictionary,why:String):
 	if p.mind.has("trip"):
 		p.mind.erase("trip")
 		if p!=g.player:p.direct("Explore")
-	if why in ["late","storm"]:g.feelings.moment(p,"negative","missed the "+o.by if why=="late" else "too rough to sail","excursions")
+	if why in ["late","storm"]:g.feelings.moment(p,"negative","missed the "+o.by if why=="late" else "too rough to sail","excursions",{"topic":"boat"})
 
 # --- Every moment -----------------------------------------------------------
 
@@ -746,7 +746,7 @@ func home(r:Dictionary,o:Dictionary,p):
 	var feel:Array=FEELS[tale.how]
 	if p:
 		p.mind.energy=clampf(p.mind.energy+feel[1],.16,1.)
-		g.feelings.moment(p,feel[0],title(o).to_lower(),"excursions")
+		g.feelings.moment(p,feel[0],title(o).to_lower(),"excursions",{"topic":"trip"})
 	elif r.has("saved"):r.saved.mind.energy=clampf(r.saved.mind.get("energy",.7)+feel[1],.16,1.)
 	var e:=page(r,o)
 	if e:

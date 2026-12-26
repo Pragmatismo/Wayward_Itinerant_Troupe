@@ -66,7 +66,7 @@ func sample():
 		if selected==event.team and event.time>=start:
 			add_count(today,event)
 			add_count(hours[int((event.time-start)/60)],event)
-	position=Vector2(16,72 if selected else 232)
+	position=Vector2(16,72 if selected else 274)
 	size=Vector2(674,416) if selected else Vector2(248,89+49*mini(5,rows.size()))
 	queue_redraw()
 

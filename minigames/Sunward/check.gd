@@ -901,6 +901,10 @@ func run(game):
 		await events_check()
 		get_tree().quit(int(failed>0))
 		return
+	if "--reviews" in OS.get_cmdline_user_args():
+		await reviews_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--trips" in OS.get_cmdline_user_args():
 		await trips_check()
 		get_tree().quit(int(failed>0))
@@ -3167,6 +3171,108 @@ func commute_check():
 	await wait_until(func():return false,60)
 	expect(C.trips.is_empty() and C.riding.is_empty(),"Nobody is left on the drive")
 	g.clock_rate=0.
+
+# How everybody feels on the guest watch, and what they write when they leave.
+func reviews_check():
+	seed(3)
+	var V=g.reviews
+	var R=g.register
+	var Lib=V.Lib
+	g.bookings.busy=0
+	g.clock_rate=0.
+	g.weather=0
+	g.behaviour.enqueue(g.behaviour.default_group(),12)
+	await wait_until(func():return g.behaviour.queue.is_empty(),2000)
+	# Every line can be written down.
+	var known=["hotel","room","nights","first","name","other","rel","who","place","activity","event","trip","tale","what","1","2"]
+	var bad=[]
+	for id in V.voice.lists:
+		var topic=id.get_slice("/",1)
+		if id.begins_with("up/") or id.begins_with("down/"):
+			if not Lib.activities.has(topic) and not V.TITLES.has(topic) and topic!="any":bad.append("nobody writes about "+id)
+		for line in V.voice.lists[id]:
+			var found=RegEx.create_from_string("[{\\[]([^}\\]]*)[}\\]]").search_all(line.text).map(func(m):return m.get_string(1))
+			if found.any(func(w):return w not in known):bad.append(line.text)
+	expect(bad.is_empty(),"Every line can be used %s"%[bad])
+	for list in ["short","open","close","again","plain"]:
+		for band in ["high","mid","low"]:expect(V.voice.has(list+"/"+band),"Something to say, %s/%s"%[list,band])
+	for topic in V.TITLES:expect(V.voice.has("up/"+topic) or V.voice.has("down/"+topic),"Words for "+topic)
+	# Good stays and bad ones.
+	var guests=R.records.values().filter(func(r):return r.kind=="guest" and R.actor(r) and R.actor(r)!=g.player)
+	expect(guests.size()>=8,"Guests to ask")
+	var glad=guests[0]
+	var cross=guests[1]
+	var them=[R.actor(glad),R.actor(cross)]
+	for r in [glad,cross]:
+		r.traits.pleasant=50
+		r.traits.temper=50
+		r.erase("stay_so_far")
+	them[0].mind.mood=88.
+	them[1].mind.mood=34.
+	for i in 40:
+		for p in them:V.live(p,10.,0.)
+	for i in 4:
+		g.minutes+=130.
+		g.feelings.moment(them[0],"positive","slept like a log","",{"topic":"sleep"})
+		g.feelings.mark(them[0],{"at":g.minutes,"id":"arcade","mood":"strong positive","why":""})
+		g.feelings.moment(them[1],"negative","waited too long at the bar","",{"topic":"wait","place":"bar counter"})
+		g.feelings.moment(them[1],"negative","woke up on the floor","",{"topic":"floor"})
+	print("Glad ",V.opinion(glad)," cross ",V.opinion(cross))
+	expect(V.opinion(glad)>4. and V.opinion(cross)<2.2,"Stars follow the stay")
+	expect(V.stay(glad).up.has("sleep/") and V.stay(cross).down.has("wait/"),"The things that stuck")
+	var before=V.stay(cross).down.size()
+	V.noted(g.people.filter(func(p):return R.of(p).get("kind")=="staff")[0],-1,"mess")
+	expect(V.stay(cross).down.size()==before,"Staff do not review the place")
+	# Written, posted and added up.
+	var good=V.write(glad,true)
+	expect(good.stars>=4 and good.how=="card" and V.list[0]==good and good.bits,"A card half way through")
+	var post=0
+	for i in 60:
+		var v=V.write(cross)
+		expect(v.stars<=3 and v.bits.size()>0,"A cross review")
+		expect(not v.bits.any(func(b):return b is String and (b.contains("{") or b.contains("["))),"Nothing left blank")
+		post+=int(v.how=="letter")
+	expect(V.post.size()==post and post>10,"Letters take a day or two")
+	expect(V.list.size()==61-post,"Cards go straight up")
+	g.minutes=(floorf(g.minutes/1440.)+5.)*1440.+600.
+	V.tick(0.)
+	expect(V.post.is_empty() and V.list.size()>=61,"The post comes")
+	expect(V.rating()<3. and g.bookings.demand<.95,"Bad word gets round")
+	V.spread=false
+	expect(V.word_of_mouth()==1.,"Unless it does not")
+	V.spread=true
+	expect(V.themes(-1).size()>0 and V.themes(-1)[0].name in ["Waiting to be served","Sleeping on the floor"],"What keeps coming up")
+	# Leaving is when most people do it, and only the once.
+	var gone=guests[2]
+	V.stay(gone).minutes=600.
+	V.stay(gone).mood=600.*70.
+	R.goodbye(R.actor(gone),gone)
+	expect(gone.get("wrote_last",false) and gone.where=="left","Asked on the way out")
+	g.ui.open_reviews()
+	await get_tree().process_frame
+	expect(g.ui.desk.pinned.list.get_child_count()>=60,"Pinned up")
+	g.ui.desk.pinned.close()
+	# Guest watch.
+	var M=g.ui.monitor
+	M.sample()
+	var feel=M.latest.feel
+	var all=M.moods.everyone
+	expect(all.size()==M.latest.staying,"Everybody has a dot")
+	expect(absf(feel.mood[0]-all.reduce(func(a,e):return a+e.mood,0.)/all.size())<.01 and feel.mood[1]<=feel.mood[0] and feel.mood[2]>=feel.mood[0],"The average is the average")
+	for e in all:
+		var p=R.actor(e.r)
+		if p:p.mind.mood=70.+hash(e.r.id)%7
+	them[1].mind.mood=8.
+	M.sample()
+	var odd=M.moods.dots.filter(func(d):return d.odd)
+	expect(odd.size()==1 and odd[0].e.r==cross,"The odd one out is named")
+	M.expand(3)
+	M.moods.click(odd[0].at)
+	expect(g.ui.desk.cards.any(func(c):return c.r==cross),"Click a dot for their card")
+	M.moods.click(Vector2(520,170))
+	expect(M.moods.showing=="energy","See their energy instead")
+	await get_tree().process_frame
+	M.expand(-1)
 
 # Days out by boat and by minibus, and the long road that everything on wheels comes down.
 func trips_check():

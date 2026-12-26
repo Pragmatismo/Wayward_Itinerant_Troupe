@@ -570,7 +570,7 @@ func score(l:Dictionary):
 		t.won+=1 if entry[3]>=2.5 else 0
 		t.score+=entry[3]-2.5
 		var m:Dictionary=entry[0].mind
-		if m.has("mood"):m.mood=clampf(m.mood+clampf(entry[3]-2.4,-2.,2.6)*.45,0.,100.)
+		if m.has("mood"):g.feelings.shift(m,clampf(entry[3]-2.4,-2.,2.6)*.45)
 		var tie:Dictionary=talk.tie(entry[1],entry[2].id)
 		if tie:tie.bond=clampf(tie.bond+(entry[3]-2.3)*(.35 if tie.bond<80 else .12),1.,99.)
 	# What they agreed on, and what they will never agree on.

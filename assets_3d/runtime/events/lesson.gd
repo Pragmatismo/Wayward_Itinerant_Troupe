@@ -566,7 +566,7 @@ func go_round()->bool:
 			if leader.here.distance_to(v.who.here)<2.6:
 				speak("help",v.who)
 				var like:float=.5+g.talk.warmth(g.register.of(v.who),record)*.5
-				if like>.35:v.who.mind.mood=clampf(v.who.mind.mood+2.,0.,100.)
+				if like>.35:g.feelings.shift(v.who.mind,2.)
 				states[v.who].helped=true
 				if like<.1 or randf()<.12:remark(v.who,"hands off")
 				elif randf()<.45:remark(v.who,"thanks")
@@ -652,7 +652,7 @@ func afterwards():
 		var s:Dictionary=states[p]
 		match s.result:
 			"wobble":
-				p.mind.mood=clampf(p.mind.mood-.8,0.,100.)
+				g.feelings.shift(p.mind,-.8)
 				if g.register.of(p).get("traits",{}).get("temper",50)>58:s.grumble+=1
 				if told<2 and randf()<.55:
 					told+=1
@@ -668,13 +668,13 @@ func afterwards():
 					remark(p,"refuse")
 					if randf()<.4:speak("never mind",p,{},false)
 			"good":
-				p.mind.mood=clampf(p.mind.mood+1.4,0.,100.)
+				g.feelings.shift(p.mind,1.4)
 				if told<2 and randf()<.6:
 					told+=1
 					if randf()<.6:speak("praise",p,{},false)
 					else:remark(p,"proud")
 			"fine":
-				p.mind.mood=clampf(p.mind.mood+.4,0.,100.)
+				g.feelings.shift(p.mind,.4)
 				if told<1 and randf()<.12:
 					told+=1
 					remark(p,"comment")
@@ -700,7 +700,7 @@ func weigh_up(p,s:Dictionary):
 	if s.grumble>=2 and randf()<.08+s.grumble*.06+(temper-50.)*.003:
 		remark(p,"storm off")
 		if randf()<.6:speak("somebody left",p,{},false)
-		g.feelings.moment(p,"negative","walked out of "+title().to_lower(),def.activity)
+		g.feelings.moment(p,"negative","walked out of "+title().to_lower(),def.activity,{"topic":"event","event":title().to_lower(),"who":record.get("first",""),"id":record.get("id","")})
 		var l:Dictionary=g.talk.tie(g.register.of(p),record.get("id",""))
 		if l:l.bond=maxf(1.,l.bond-12.)
 		count.left+=1
@@ -787,7 +787,7 @@ func give_scores():
 		speak("so far" if step.scores!="final" and id==order[-1] else "winner" if id==order[-1] else "score",null,{"team":teams[id].name,"points":teams[id].score})
 	if order.is_empty() or step.scores!="final":return
 	for p in all[order[-1]]:
-		g.feelings.moment(p,"strong positive","won "+title().to_lower()+" with "+teams[order[-1]].name,def.activity)
+		g.feelings.moment(p,"strong positive","won "+title().to_lower()+" with "+teams[order[-1]].name,def.activity,{"topic":"won"})
 		g.talk.jot(g.register.of(p),"plan","write won",{"B":teams[order[0]].name if order.size()>1 else "everybody"},{"plan":[def.icon]})
 	if order.size()>1:
 		var sore:Array=all[order[0]].filter(func(p):return g.register.of(p).get("traits",{}).get("temper",50)>55)
@@ -824,7 +824,7 @@ func reward(p,s:Dictionary):
 	r.practice[def.id]=r.practice.get(def.id,0)+1
 	g.planner.did(p,def.activity)
 	var liked:float=g.feelings.taste(p,def.activity)+(p.mind.mood-58.)*.02-s.grumble*.5+g.talk.warmth(r,record)*.4
-	g.feelings.moment(p,"positive" if liked>-.35 else "negative",title().to_lower()+" with "+record.get("first","somebody"),def.activity)
+	g.feelings.moment(p,"positive" if liked>-.35 else "negative",title().to_lower()+" with "+record.get("first","somebody"),def.activity,{"topic":"event","event":title().to_lower(),"who":record.get("first",""),"id":record.get("id","")})
 	var l:Dictionary=g.talk.tie(r,record.get("id",""))
 	if l:
 		l.bond=clampf(l.bond+(9. if liked>0. else -4.),1.,99.)
@@ -864,7 +864,7 @@ func finish(reason:String):
 	over=true
 	why=reason
 	for p in people.duplicate():
-		if is_instance_valid(p) and reason and states[p].at=="ready" and reason!="":g.feelings.moment(p,"negative",title().to_lower()+" never happened" if not started() else title().to_lower()+" stopped early",def.activity)
+		if is_instance_valid(p) and reason and states[p].at=="ready" and reason!="":g.feelings.moment(p,"negative",title().to_lower()+" never happened" if not started() else title().to_lower()+" stopped early",def.activity,{"topic":"missed"})
 		drop(p,"over")
 	for o in items:M.take_away(o)
 	items.clear()

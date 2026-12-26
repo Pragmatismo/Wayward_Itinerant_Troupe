@@ -111,6 +111,7 @@ func live(p,dt:float,now:float,bell:int):
 		m.familiar.clear()
 		return remember(p,"",dt,now)
 	q.length+=dt
+	g.reviews.live(p,dt,now)
 	var id:=doing(p)
 	for key in m.familiar.keys():
 		if key!=id:
@@ -125,14 +126,20 @@ func live(p,dt:float,now:float,bell:int):
 			m.familiar[id]=m.familiar.get(id,0.)+dt
 			q.energy+=COST[Lib.feels(id).x+2]*dt
 			q.mood+=mood_step(p,id)*dt
+	enjoy(m,mood_step(p,id) if id and id!="waiting" else -1. if id else around(p),dt)
 	remember(p,id,dt,now)
 	var glide:Dictionary=m.get("glide",{})
 	if glide:
 		var part:=minf(dt,glide.left)
 		m.energy=clampf(m.energy+glide.energy*part/QUARTER,0.,1.)
-		m.mood=clampf(m.mood+glide.mood*part/QUARTER,0.,100.)
+		shift(m,glide.mood*part/QUARTER)
 		glide.left-=part
 		if glide.left<=0.:m.erase("glide")
+
+# How much they like what they are doing right now, evened out over ten minutes or so.
+# Half is take it or leave it.
+static func enjoy(m:Dictionary,step:float,dt:float):
+	m.enjoying=lerpf(m.get("enjoying",.5),clampf(.5+step*.25,0.,1.),1.-exp(-dt/6.))
 
 # The quarter is over. Work out what it was like, then let the bars drift there.
 func close(p):
@@ -151,7 +158,7 @@ func close(p):
 	var left:Dictionary=m.get("glide",{})
 	if left:
 		m.energy=clampf(m.energy+left.energy*left.left/QUARTER,0.,1.)
-		m.mood=clampf(m.mood+left.mood*left.left/QUARTER,0.,100.)
+		shift(m,left.mood*left.left/QUARTER)
 	m.glide={"energy":energy*ran,"mood":(feeling*MOOD_STEP+(normal(m.get("traits",{}))-m.mood)*SETTLE)*ran,"left":QUARTER}
 
 # With nothing much on, it comes down to where you are standing and the weather.
@@ -159,6 +166,11 @@ func around(p)->float:
 	var here:float=clampf(g.behaviour.influence(p,p.here,"walk")*.2,-1.,1.)
 	if g.weather>=2 and g.behaviour.exposed(p.here):here-=1.
 	return clampf(here,-2.,1.)
+
+# The happier somebody is, the less one more nice thing adds, and the same going down.
+# Otherwise everybody ends up at a hundred by tea time and nobody stands out.
+static func shift(m:Dictionary,by:float):
+	m.mood=clampf(m.mood+by*clampf((100.-m.mood if by>0. else m.mood)/45.,.12,1.),0.,100.)
 
 func rested(p,minutes:float,rate:=COST[3]):
 	var quarters:=clampf(minutes/QUARTER,0.,60.)
@@ -198,7 +210,8 @@ func file(p):
 	elif fade(p,s.id)<.6:why="had enough of it for one day"
 	mark(p,{"at":s.at,"id":s.id,"mood":word(mood_step(p,s.id)),"why":why})
 
-func mark(p,entry:Dictionary):
+func mark(p,entry:Dictionary,about:={}):
+	g.reviews.recalled(p,entry,about)
 	var marks:Array=p.mind.marks
 	if marks and entry.id and marks[0].id==entry.id and entry.at-marks[0].at<60.:
 		marks[0].mood=entry.mood
@@ -211,12 +224,13 @@ static func word(step:float)->String:return Lib.MOOD[clampi(roundi(step)+2,0,4)]
 
 # Something that happens all at once: a win, a soaking, a terrible haircut.
 # The same thing cannot count twice in two hours.
-func moment(p,feeling:String,why:String,id:=""):
+# about says what a review would call it: {"topic":"wait","place":"bar counter"}.
+func moment(p,feeling:String,why:String,id:="",about:={}):
 	if not is_instance_valid(p) or not p.mind or not p.mind.has("mood"):return
 	for entry in p.mind.marks:
 		if entry.why==why and g.minutes-entry.at<120.:return
-	p.mind.mood=clampf(p.mind.mood+MOMENT[maxi(0,Lib.MOOD.find(feeling))],0.,100.)
-	mark(p,{"at":g.minutes,"id":id,"mood":feeling,"why":why,"moment":true})
+	shift(p.mind,MOMENT[maxi(0,Lib.MOOD.find(feeling))])
+	mark(p,{"at":g.minutes,"id":id,"mood":feeling,"why":why,"moment":true},about)
 
 # --- Choosing ---------------------------------------------------------------
 

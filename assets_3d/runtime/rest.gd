@@ -170,7 +170,7 @@ func wake(r:Dictionary):
 		if g.register.party(r).get("leaves",INF)<=g.minutes:return g.register.goodbye(null,r)
 		g.register.come_down(r)
 	var p=g.register.actor(r)
-	if p and not r.get("nap",false):g.feelings.moment(p,"positive","slept like a log")
+	if p and not r.get("nap",false):g.feelings.moment(p,"positive","slept like a log","",{"topic":"sleep"})
 
 # --- Nodding off ------------------------------------------------------------
 
@@ -240,13 +240,13 @@ func rouse(p):
 		p.asleep={}
 		p.show()
 		p.collision_layer=2
-		if g.minutes-s.since>240.:g.feelings.moment(p,"positive","slept like a log")
+		if g.minutes-s.since>240.:g.feelings.moment(p,"positive","slept like a log","",{"topic":"sleep"})
 		g.changed()
 		return
 	p.asleep={}
 	if not s.comfy:
 		p.action={}
-		g.feelings.moment(p,"negative","woke up on the floor"+(", "+s.place if s.place else ""))
+		g.feelings.moment(p,"negative","woke up on the floor"+(", "+s.place if s.place else ""),"",{"topic":"floor"})
 	elif p.job and p!=g.player:p.job.cancel()
 	p.mind.why="Where am I?"
 	g.changed()

@@ -717,6 +717,13 @@ func feeling(p)->String:
 	var mood:String=g.feelings.word(g.feelings.mood_step(p,id))
 	return "%s.  [color=#a35a10]%s[/color], [color=#%s]%s[/color]"%[Lib.activities[id].name,Lib.ENERGY[Lib.feels(id).x+2],MOODS[mood],mood]
 
+# How the holiday is going for them, out of five.
+func verdict()->String:
+	if r.kind!="guest":return ""
+	if r.get("reviews"):return "\nGave the hotel [color=#a35a10]%d out of 5[/color]."%r.reviews[0].stars
+	if g.reviews.stay(r).minutes<30.:return ""
+	return "\nWould give the hotel [color=#a35a10]%d out of 5[/color] so far."%roundi(g.reviews.opinion(r))
+
 func memory(entry:Dictionary)->String:
 	var name:String=Lib.activities[entry.id].name if entry.id else ""
 	var why:String=entry.why
@@ -741,7 +748,7 @@ func update():
 		live.energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
 	else:lines.append("[b]%s[/b]"%{"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","out":g.trips.whereabouts(r)[0],"left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,""))
 	put(live.doing,"\n".join(lines))
-	put(live.feel,feeling(p) if p else "")
+	put(live.feel,(feeling(p) if p else "")+verdict())
 	var past:PackedStringArray=[]
 	var mind:Dictionary=p.mind if p else r.get("saved",{}).get("mind",{})
 	for entry in mind.get("marks",[]).slice(0,14):past.append(memory(entry))

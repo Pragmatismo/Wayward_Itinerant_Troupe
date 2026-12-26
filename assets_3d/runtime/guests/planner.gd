@@ -474,7 +474,7 @@ func miss(r:Dictionary,e:Dictionary,why:String):
 	var p=g.register.actor(r)
 	if p==null or p==g.player:return
 	if e.ink and why in ["rain","shut","busy","asleep"] and (e.id in r.get("loves",[]) or order(r)>.66):
-		g.feelings.moment(p,"negative","missed "+Lib.activities[e.id].name.to_lower()+(", rained off" if why=="rain" else ""),e.id)
+		g.feelings.moment(p,"negative","missed "+Lib.activities[e.id].name.to_lower()+(", rained off" if why=="rain" else ""),e.id,{"topic":"missed"})
 	if why in ["rain","shut","busy"] and e.why!="instead" and randf()<.5:instead(r,why=="rain")
 
 func instead(r:Dictionary,dry:bool):

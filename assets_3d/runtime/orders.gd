@@ -276,7 +276,7 @@ func cancel(t,timeout=false):
 		p.mind.avoid[t.counter.f.id]=g.behaviour.elapsed+45.
 		if timeout:
 			p.mind.service_mood=-3
-			g.feelings.moment(p,"negative","waited too long at the "+t.counter.f.name)
+			g.feelings.moment(p,"negative","waited too long at the "+t.counter.f.name,"",{"topic":"wait","place":t.counter.f.name.to_lower()})
 			p.mind.service_until=g.behaviour.elapsed+90.
 			for other in g.behaviour.services[t.rule.need]:
 				if other.f.model==t.counter.f.model:p.mind.avoid[other.f.id]=g.behaviour.elapsed+45.
@@ -320,6 +320,7 @@ func complete(s):
 		g.shifts.record(g,s.leader,"Reactive",title)
 		if buyer.mind:
 			buyer.mind.service_mood=3
+			g.reviews.served(buyer,s.leader)
 			buyer.mind.service_until=g.behaviour.elapsed+90.
 	buyer.receive(rule.prop,rule.get("variant",""))
 	if buyer.mind:

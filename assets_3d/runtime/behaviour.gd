@@ -301,11 +301,11 @@ func assign(p,job="",team="",id="",rules=null,record={}):
 	var traits=body.get("personality",{})
 	if traits.has("rules"):rules=traits.rules
 	if rules==null:rules=clampf(p.mind.get("rules",randf_range(40.,100.)),0.,100.)
-	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":g.feelings.morning(traits),"mood":g.feelings.normal(traits)+8.,"marks":[],"familiar":{},
+	p.mind={"traits":traits,"rules":rules,"id":id,"spec":spec,"zone":district,"energy":g.feelings.morning(traits),"mood":g.feelings.normal(traits)+8.,"enjoying":.5,"marks":[],"familiar":{},
 		"needs":{},"drinks":0,"drink":"","meal":"","history":[],"plan":[],"avoid":{},"why":"Settling in",
 		"visit":{},"day":-1,"events":[],"dry":0.,"service_mood":0,"service_until":0.,"look":""}
 	if previous:
-		for key in ["needs","day","events","history","drinks","energy","mood","marks","familiar","rules","id"]:
+		for key in ["needs","day","events","history","drinks","energy","mood","enjoying","marks","familiar","rules","id"]:
 			p.mind[key]=previous[key]
 	if not p.identity.has("personal_items"):
 		p.identity.personal_items=record.get("personal",g.outfits.Rules.choose(g.outfits.catalogue,body.get("wardrobe",{}),p.identity.model))
@@ -412,7 +412,7 @@ func completed(p,s,key):
 	var m=p.mind
 	var model=s.doc.asset
 	log_event(p,s.beat.get("label",key.capitalize()))
-	if key=="victory":g.feelings.moment(p,"strong positive","won on "+s.obj.f.name)
+	if key=="victory":g.feelings.moment(p,"strong positive","won on "+s.obj.f.name,"",{"topic":"won"})
 	elif key=="defeat":g.feelings.moment(p,"negative","lost on "+s.obj.f.name)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
 	if key=="dine" or (key=="eat" and model in ["restaurant_chair","bar_table"]):
@@ -583,7 +583,7 @@ func service(p,need,targets):
 	if need=="eat":
 		m.visit={"at":p.here,"left":4.,"timeout":12.,"need":"eat"}
 		m.why="No available seat · eating here"
-		g.feelings.moment(p,"negative","nowhere to sit, so ate standing up")
+		g.feelings.moment(p,"negative","nowhere to sit, so ate standing up","",{"topic":"standing"})
 		return true
 	return false
 
