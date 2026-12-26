@@ -804,6 +804,7 @@ func pack_up():
 			reward(p,s)
 			s.at="roll up"
 			s.go=clock+randf_range(.5,7.)
+		if record.get("job","")=="run_event" and g.commute.maybe_stay(record,leader,count.most):speak("staying")
 	if people and clock-step_at<30.:return
 	for p in people.duplicate():drop(p,"over")
 	if leader.job:

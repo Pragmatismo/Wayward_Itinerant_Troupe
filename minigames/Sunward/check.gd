@@ -3004,7 +3004,9 @@ func events_check():
 	expect(met.size()>=2,"People say hello first %d"%met.size())
 	expect(ev.leader and ev.leader.here.distance_to(ev.stand.at)<1.6,"The teacher is at the front %s"%[[ev.why,ev.stage,ev.lead.get("at"),ev.leader.here if ev.leader else null,ev.stand.at]])
 	expect(await wait_until(func():return ev.over or ev.ready().size()>=4,3000),"They find their places")
-	var mats=ev.ready().filter(func(p):return p.job and p.job.obj.f.model=="yoga_mat")
+	var on_mats=func():return ev.ready().filter(func(p):return p.job and p.job.obj.f.model=="yoga_mat")
+	await wait_until(func():return ev.over or on_mats.call().size()>=3,1500)
+	var mats=on_mats.call()
 	expect(mats.size()>=3,"On mats of their own %d"%mats.size())
 	expect(mats.all(func(p):return p.job.obj.get("borrowed",false)),"The mats were brought in")
 	expect(await wait_until(func():return ev.over,14000),"The class ends")
@@ -3105,6 +3107,33 @@ func commute_check():
 	if C.parked.has(cast[0].id):
 		var spot=C.parked[cast[0].id]
 		expect(not spot.cells.is_empty() and spot.cells.all(func(c):return g.world.routes.grid.is_point_solid(c)),"People walk round the car")
+	# Some stop on for a while. How likely depends on them and on the day.
+	var host=cast[0]
+	var body=g.register.actor(host)
+	if expect(body!=null,"Somebody to ask"):
+		var clock=g.minutes
+		host.traits.sociability=50
+		host.traits.fun=50
+		host.met=[]
+		body.mind.mood=60.
+		body.mind.energy=.8
+		expect(is_equal_approx(C.fancy(host,body,3),.2),"One in five %s"%C.fancy(host,body,3))
+		var usual=C.fancy(host,body,3)
+		body.mind.mood=90.
+		expect(C.fancy(host,body,8)>usual+.1,"Likelier after a good one")
+		body.mind.energy=.1
+		expect(C.fancy(host,body,8)==0.,"Not when worn out")
+		body.mind.energy=.8
+		g.minutes=1440.+23*60.
+		expect(C.fancy(host,body,8)==0.,"Not at bedtime")
+		g.minutes=clock
+		var yes=0
+		for i in 1000:
+			body.mind.mood=60.
+			if C.maybe_stay(host,body,3):yes+=1
+		expect(yes>140 and yes<260,"Rolls about one in five %d"%yes)
+		host.stay=g.minutes+90.
+		expect(C.stopping(host,body),"Stops on")
 	# Time to go. Nothing is on any more, so nobody is needed.
 	for e in g.schedule.events.duplicate():E.cancel(e)
 	for r in cast:
@@ -3112,11 +3141,18 @@ func commute_check():
 		if p:
 			p.mind.needs.clear()
 			p.mind.energy=.9
+	var left=host.get("stay",0.)
+	var early=[false]
 	expect(await wait_until(func():
+		if g.minutes<left-1. and not C.trip_of(host).is_empty():early[0]=true
 		for r in cast:
 			var p=g.register.actor(r)
-			if p:p.mind.needs.clear()
+			if p:
+				p.mind.needs.clear()
+				p.mind.energy=.9
+				p.mind.mood=70.
 		return cast.all(func(r):return r.where=="away" and C.trip_of(r).is_empty()) and C.trips.is_empty(),16000),"Everybody goes home %s"%[cast.map(func(r):return r.first+" "+r.where+" "+(g.register.actor(r).mind.why if g.register.actor(r) else ""))])
+	expect(not early[0] and g.minutes>=left,"The one who stopped on did not leave early")
 	expect(C.parked.is_empty() and C.riding.is_empty() and C.roads.bays.car.all(func(b):return b.who==""),"Every space is free again")
 	# Halfway up the drive when the floor changes.
 	E.book("juggling","Lobby",fposmod(g.minutes,1440.)+60.,cast[1].id)

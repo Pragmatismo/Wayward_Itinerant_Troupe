@@ -15,7 +15,7 @@ Rooms are the named regions from the map editor. A zone painted for somebody who
 3. Guests who like the sound of it come over in the last quarter of an hour. They greet the leader, fetch a mat if there are mats, and settle near their friends.
 4. The leader works through the file. They may walk round and help somebody, and always come back to the same spot.
 5. At each go, everybody is checked twice. **Are they willing?** Mood, tiredness, taste and how they feel about the leader. **Are they able?** The event's `skill` traits, practice, tiredness and luck. Most people manage. Some make a remark, wobble, sit one out, or leave in a huff.
-6. They clap, put things away, and the leader packs up and goes.
+6. They clap, put things away, and the leader packs up and goes. About one visiting leader in five stops on for an hour or three and uses the hotel like a guest. A good mood, a sociable nature, a full class, friends about or a wet ride home make it likelier. Tired people and late finishes go straight home. `fancy` in `runtime/events/commute.gd` has the numbers.
 
 Rain stops an outdoor event unless its file says `"stubborn": true`. Noise bothers people within reach, most of all couples having a quiet moment. A few like it.
 
