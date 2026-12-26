@@ -1,13 +1,13 @@
 extends Control
 ## Floor-local guest counts. Needs overlap, primary activities do not.
 const TITLES=["Needs","Fun","Pace"]
-const HEADINGS=["Outstanding needs","Enjoying themselves","Waiting, walking & idle"]
+const HEADINGS=["Outstanding needs","Enjoying themselves","Waiting & walking","Mood & energy"]
 const GROUPS=[["Hunger","Thirst","Toilet","Hygiene","Rest"],["Entertainment","Relaxation","Socialising","Exercise"],["Waiting","Walking","Idle"]]
 const PALETTE=[["ff914d","49d4ff","ffdc59","ff81a8","b9a5ff"],["bb98ff","47e1ae","ff80ba","9de754"],["ffbf46","64cfff","acb8d1"]]
 const INK=Color("11253a")
 const MILK=Color("fff5da")
 const SOFT=Color("b8d3de")
-const SMALL=Vector2(248,154)
+const SMALL=Vector2(248,196)
 const LARGE=Vector2(674,398)
 const PLOT=Rect2(54,111,414,203)
 const REST=["activity_sunbathe","massage_couch","mud_bath","salon_chair","backwash_basin","hood_dryer","makeup_station","beauty_couch","waxing_couch","garden_bench","court_bench","sitting_shed","sun_lounger","armchair_club","armchair_reader","garden_chair","outdoor_chair","picnic_table","sofa_modular","sofa_scallop","sofa_slatted","staff_chair","bar_stool","bar_chair","restaurant_chair","bar_table"]
@@ -24,9 +24,11 @@ var delay=0.
 var cursor=Vector2(-1,-1)
 var font
 var boxes={}
+var moods=preload("res://runtime/mood_chart.gd").new()
 
 func setup(g):
 	game=g
+	moods.m=self
 	position=Vector2(16,72)
 	size=SMALL
 	font=FontVariation.new()
@@ -88,6 +90,7 @@ func sample():
 	for r in game.register.records.values():
 		var p=game.register.actor(r)
 		if r.kind=="guest" and p!=game.player and (r.where in ["upstairs","asleep","out"] or p and p.floor_id!=game.map_id):s.staying+=1
+	s.feel=moods.gather(game)
 	if latest and s.time<latest.time:history.clear()
 	latest=s
 	# A manual clock jump is not simulated history.
@@ -107,9 +110,14 @@ func expand(index):
 	expanded=index>=0
 	if game.ui.staff.game:game.ui.staff.visible=not expanded and not game.ui.staff.rows.is_empty()
 	tab=maxi(index,0)
-	size=LARGE if expanded else SMALL
+	fit()
+	# The speed keys would sit on top of it.
+	if game.ui.pace:game.ui.pace.position.x=702 if expanded else 282
 	cursor=Vector2(-1,-1)
 	queue_redraw()
+
+func fit():
+	size=(Vector2(LARGE.x,moods.HEIGHT) if tab==3 else LARGE) if expanded else SMALL
 
 func _gui_input(e):
 	if e is InputEventMouseMotion:
@@ -120,11 +128,15 @@ func _gui_input(e):
 	if e.button_index!=MOUSE_BUTTON_LEFT:return
 	var pt=e.position
 	if not expanded:
-		if e.double_click:
+		if pt.y>148 and pt.x>188:game.ui.open_reviews()
+		elif e.double_click:
 			game.ui.close()
-			expand(clampi(int((pt.y-35)/36),0,2))
+			expand(clampi(int((pt.y-35)/36),0,3))
 	elif pt.y<48 and pt.x>616:expand(-1)
-	elif pt.y>=52 and pt.y<90:tab=clampi(int((pt.x-18)/210),0,2)
+	elif pt.y>=52 and pt.y<90:
+		tab=clampi(int((pt.x-18)/160),0,3)
+		fit()
+	elif tab==3:moods.click(pt)
 	elif pt.x>=480 and pt.y>=110:
 		var i=int((pt.y-110)/44)
 		if i<GROUPS[tab].size():
@@ -134,7 +146,10 @@ func _gui_input(e):
 
 func _get_tooltip(pt):
 	if expanded:return ""
-	var i=clampi(int((pt.y-35)/36),0,2)
+	var i=clampi(int((pt.y-35)/36),0,3)
+	if i==3:
+		if pt.x>188:return "What guests have said about the hotel.\nClick to read the reviews"
+		return "Averages for everybody staying, out of 100.\nEnjoyment is how much they like what they are doing now.\nDouble-click to see everybody"
 	var lines=PackedStringArray([HEADINGS[i]])
 	for k in GROUPS[i]:
 		var age="   ·   oldest %ds"%latest.ages[k] if latest.ages.has(k) else ""
@@ -197,20 +212,41 @@ func _draw():
 				draw_circle(Vector2(x+w*.5,y),2,MILK)
 			x+=w
 		word(204,y+6,amount,16)
+	draw_line(Vector2(14,149),Vector2(234,149),Color("365169"),1)
+	if cursor.y>148:pill(Rect2(188,152,54,36) if cursor.x>188 else Rect2(6,152,180,36),Color("29516b"))
+	var x_at=14
+	for id in moods.NAMES:
+		draw_circle(Vector2(x_at+4,176),4,moods.COLOURS[id],true,-1,true)
+		word(x_at,165,moods.NAMES[id],11,SOFT)
+		word(x_at+12,181,roundi(latest.feel[id][0]) if latest.feel else "–",15)
+		x_at+=[54,58,0][moods.NAMES.keys().find(id)]
+	var stars=game.reviews.rating()
+	word(196,165,"Reviews",11,SOFT)
+	star(Vector2(202,176),6)
+	word(212,181,"%.1f"%stars if stars else "–",15)
 	var points=PackedVector2Array([Vector2(194,24),Vector2(204,15),Vector2(215,20),Vector2(230,10)])
 	draw_polyline(points,SOFT,2,true)
 	for pt in points:draw_circle(pt,2.5,MILK)
 
+func star(at,r,c=Color("ffbf46")):
+	var shape=PackedVector2Array()
+	for i in 10:shape.append(at+Vector2.UP.rotated(i*TAU/10)*(r if i%2==0 else r*.45))
+	draw_colored_polygon(shape,c)
+
 func chart():
 	word(20,33,"Guest watch",22)
-	word(195,31,"%d guests   ·   %s"%[latest.total,game.clock_text()],15,SOFT)
+	word(195,31,"%d guests   ·   %s"%[latest.staying if tab==3 else latest.total,game.clock_text()],15,SOFT)
 	pill(Rect2(623,10,35,34),Color("df6363"))
 	word(632,35,"×",24)
-	for i in 3:
-		pill(Rect2(18+i*210,52,202,37),Color("82ebce") if tab==i else INK)
-		word(29+i*210,76,HEADINGS[i],14,INK if tab==i else MILK)
+	for i in 4:
+		pill(Rect2(18+i*160,52,154,37),Color("82ebce") if tab==i else INK)
+		word(27+i*160,75,HEADINGS[i],13,INK if tab==i else MILK)
 	var end=latest.time
 	var span=clampf(end-history[0].time,60,1440)
+	if tab==3:
+		moods.draw(end,span)
+		word(20,522,"Hollow dots are upstairs, asleep or out.   ·   Click a dot for their card, or a name above to switch",12,SOFT)
+		return
 	var peak=4
 	for s in history:
 		for k in GROUPS[tab]:peak=maxi(peak,s[k])

@@ -367,6 +367,7 @@ func tools():
 	button("Appeal overlays",show_page.bind("appeal"))
 	button("Hotel register",open_register)
 	button("Hotel schedule",open_schedule)
+	button("Reviews",open_reviews)
 	button("Holiday brochure",brochure)
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
@@ -398,6 +399,10 @@ func tools():
 func open_register():
 	close()
 	desk.open_book()
+
+func open_reviews():
+	close()
+	desk.open_reviews()
 
 func open_schedule():
 	close()

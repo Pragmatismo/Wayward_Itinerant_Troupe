@@ -706,8 +706,8 @@ func look_back(c,p,q):
 	if c.liked and t.score>0.:l.common=best(c.liked,1.)
 	if c.loathed and randf()<.6:l.gripe=best(c.loathed,-1.)
 	if not c.strangers:
-		if t.rounds>=4 and fun and t.score/t.rounds>.7:g.feelings.moment(p,"positive","good natter with "+them.first)
-		elif t.rounds>=2 and t.score/t.rounds<-.9:g.feelings.moment(p,"negative","words with "+them.first)
+		if t.rounds>=4 and fun and t.score/t.rounds>.7:g.feelings.moment(p,"positive","good natter with "+them.first,"",{"topic":"friend","who":them.first,"id":them.id} if l.has("at") and l.bond>=48 else {})
+		elif t.rounds>=2 and t.score/t.rounds<-.9:g.feelings.moment(p,"negative","words with "+them.first,"",{"topic":"people","who":them.first,"id":them.id} if l.has("at") else {})
 		title(l)
 		return
 	# New people. Each makes up their own mind, so it can go one way only.
@@ -717,8 +717,8 @@ func look_back(c,p,q):
 	title(l)
 	var kind:="write met good" if fun else "write met bad" if t.score<-1. else "write met"
 	if fun or t.score<-1. or randf()<.4:jot(r,"met",kind,{"B":them.first,"place":place},{"common":l.get("common",""),"gripe":l.get("gripe","")})
-	if fun and t.rounds>=3:g.feelings.moment(p,"positive","met "+them.first)
-	elif t.score<-1.:g.feelings.moment(p,"negative","stuck talking to "+them.first)
+	if fun and t.rounds>=3:g.feelings.moment(p,"positive","met "+them.first,"",{"topic":"people","who":them.first,"id":them.id})
+	elif t.score<-1.:g.feelings.moment(p,"negative","stuck talking to "+them.first,"",{"topic":"people","who":them.first,"id":them.id})
 	g.behaviour.log_event(p,("Got on with " if fun else "Met ")+them.first)
 
 static func best(found:Dictionary,way:float)->String:
@@ -748,7 +748,7 @@ func new_joke(c,a,b,stickers:Array):
 		if not r.has("jokes"):r.jokes=[]
 		r.jokes.push_front(joke)
 		if r.jokes.size()>JOKES:r.jokes.pop_back()
-		g.feelings.moment(p,"positive","in stitches with "+(c.recs[b].first if p==a else ra.first))
+		g.feelings.moment(p,"positive","in stitches with "+(c.recs[b].first if p==a else ra.first),"",{"topic":"people","who":c.recs[b].first if p==a else ra.first} if c.get("strangers") else {})
 		for q in c.people:
 			var l:=tie(r,c.recs[q].id)
 			if q!=p and l:l.bond=minf(99.,l.bond+3.)

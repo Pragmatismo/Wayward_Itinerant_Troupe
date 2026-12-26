@@ -299,7 +299,7 @@ func settle_in(o:Dictionary,here:Array):
 				if q in here:continue
 				var l:Dictionary=talk.tie(g.register.of(here[0]),g.register.of(q).id)
 				if l:l.bond=maxf(1.,l.bond-6.)
-				g.feelings.moment(here[0],"negative","stood up by "+first(q))
+				g.feelings.moment(here[0],"negative","stood up by "+first(q),"",{"topic":"stoodup","who":first(q)})
 				talk.jot(g.register.of(here[0]),"met","write stood up",{"B":first(q)},{"plan":[Words.icon(o.id)]})
 		return end(o,"alone")
 	o.sat=g.minutes
@@ -340,7 +340,7 @@ func play(o:Dictionary,spent:float):
 				# Watching something you like is nearly as good as doing it.
 				var like:=interest(p,o.id)
 				o.keen[p]+=spent*(like*.7-.55)
-				p.mind.mood=clampf(p.mind.mood+spent*(like-.15)*.12,0.,100.)
+				g.feelings.shift(p.mind,spent*(like-.15)*.12)
 			return
 		return finish_go(o,here)
 	if g.behaviour.elapsed<o.next:return
@@ -444,7 +444,7 @@ func finish_go(o:Dictionary,here:Array):
 			if c:c.extra.score="%d–%d"%[tie.get("wins",0),back.get("wins",0)]
 			shout(o,"beat you",w,l)
 			var temper:float=l.mind.get("traits",{}).get("temper",50)
-			if temper>70 and randf()<.4:g.feelings.moment(l,"negative","losing to "+first(w),o.id)
+			if temper>70 and randf()<.4:g.feelings.moment(l,"negative","losing to "+first(w),o.id,{"topic":"lost","who":first(w)})
 			if randf()<.4:talk.jot(g.register.of(w),"plan","write won",{"B":first(l)},{"plan":[Words.icon(o.id)]})
 			if randf()<.3:talk.jot(g.register.of(l),"plan","write lost",{"B":first(w)},{"plan":[Words.icon(o.id)]})
 	elif rest:
@@ -487,7 +487,7 @@ func audience(cast:Array,size:int,id:String):
 		var t:Dictionary=p.mind.get("traits",{})
 		var bold:float=t.get("sociability",50)*.6+t.get("fun",50)*.4
 		if bold>58.:g.feelings.moment(p,"positive","had an audience",id)
-		elif bold<34.:g.feelings.moment(p,"negative","everybody was watching",id)
+		elif bold<34.:g.feelings.moment(p,"negative","everybody was watching",id,{"topic":"awkward"})
 
 func react(p,good:bool,wild:bool):
 	if not usable(p) or p.job or p.moving() or p.action:return
@@ -735,11 +735,11 @@ func look_on(p)->bool:
 		live=true
 	if live and g.minutes<w.until:
 		if p.chat==null and not p.gesture and randf()<.05:react(p,randf()<.8,false)
-		if g.minutes-w.since>2. and randf()<.5:p.mind.mood=clampf(p.mind.mood+interest(p,w.id)*.12,0.,100.)
+		if g.minutes-w.since>2. and randf()<.5:g.feelings.shift(p.mind,interest(p,w.id)*.12)
 		return true
 	watching.erase(p)
 	var like:=interest(p,w.id)
-	if g.minutes-w.since>4. and like>.7:g.feelings.moment(p,"positive","watched "+first_names(w.cast),w.id)
+	if g.minutes-w.since>4. and like>.7:g.feelings.moment(p,"positive","watched "+first_names(w.cast),w.id,{"topic":"watched","who":first_names(w.cast)})
 	# Ask to join in, or have a go once they have gone.
 	if ev!=null and live and randf()<like*.5 and g.events.join(p,ev):
 		count.joined+=1

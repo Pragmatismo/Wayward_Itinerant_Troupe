@@ -224,6 +224,8 @@ Off-duty staff do as they please, and can still use staff areas. Test with `--ch
 
 Some guests go out for the day. See [Day trips](trips.md). An event run by a person, such as a class or a quiz, has a file of its own. See [Events and the people who run them](events.md).
 
+What they thought of it all turns up in their [reviews](reviews.md).
+
 ## Getting together
 
 Deciding, promises and splitting up are part of [Talking](#talking). Once people agree on something they have an **outing**, and it goes like this.

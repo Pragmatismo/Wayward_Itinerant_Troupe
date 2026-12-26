@@ -377,13 +377,13 @@ func racket(ev):
 		var other=near.filter(func(q):return q!=p and q.here.distance_to(p.here)<3.4 and g.talk.tie(r,g.register.of(q).id).get("says","") in g.talk.PAIRS)
 		var sunny:float=t.get("fun",50)*.6+t.get("adventure",50)*.4-t.get("temper",50)*.4
 		if other:
-			g.feelings.moment(p,"negative","%s, just when it was getting romantic"%n.get("what","the noise"),ev.activity())
+			g.feelings.moment(p,"negative","%s, just when it was getting romantic"%n.get("what","the noise"),ev.activity(),{"topic":"noise","what":n.get("what","a noise")})
 			if aloud:ev.remark(p,"lovebirds",{"B":g.register.of(other[0]).first})
 		elif sunny>42. and randf()<.6:
-			g.feelings.moment(p,"positive",n.get("what","the noise")+", of all things",ev.activity())
+			g.feelings.moment(p,"positive",n.get("what","the noise")+", of all things",ev.activity(),{"topic":"noise","what":n.get("what","a noise")})
 			if aloud:ev.remark(p,"rather like it")
 		else:
-			g.feelings.moment(p,"negative",n.get("what","the noise"),ev.activity())
+			g.feelings.moment(p,"negative",n.get("what","the noise"),ev.activity(),{"topic":"noise","what":n.get("what","a noise")})
 			if aloud:ev.remark(p,"bystander")
 			# Some of them have had enough of this bench.
 			if p.job and p.job.automatic and not p.job.leaving and p.job.leader==p and p.job.phase=="nodes" and not p.job.ticket and not p.chat and randf()<.4:p.job.cancel()

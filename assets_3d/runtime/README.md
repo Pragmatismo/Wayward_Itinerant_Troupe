@@ -14,6 +14,7 @@ The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its 
 - **guests/planner.gd** is what everybody means to do: diaries, to-do lists and what becomes of them.
 - **talk/** is conversations and outings: who talks, what they say, what they remember, the bubbles, going places together, taking turns and watching. [Talking](../guides/guests.md#talking).
 - **events/** runs classes, quizzes and the rest from their files, and brings people to work by car, bike, taxi or lift. [Events](../guides/events.md). **trips.gd** in the same folder runs [day trips](../guides/trips.md).
+- **guests/reviews.gd** keeps what stuck in each guest's mind and writes their review. **mood_chart.gd** draws everybody's mood in guest watch. [Reviews](../guides/reviews.md).
 - **rest.gd** sends people to bed and wakes them. **guests/bookings.gd** keeps the hotel as full as you asked for. [Sleep](../guides/guests.md#sleep).
 - **schedule.gd** holds opening hours, shifts, events and the forecast. **feelings.gd** turns activity words into energy and mood. [How both work](../guides/guests.md#energy-and-mood).
 - **guests/register.gd** keeps one record per person, their party, room and stay. Spawning asks it who is next. People who take the lift come back with their needs and history. [How people are made](../guides/guests.md#who-the-guests-are).

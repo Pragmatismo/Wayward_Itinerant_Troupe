@@ -209,7 +209,7 @@ func pack(p)->Dictionary:
 	if r:
 		if p.before_swim:g.behaviour.change_back(p)
 		r.saved={"identity":p.identity,"mind":{}}
-		for key in ["needs","day","events","history","drinks","energy","mood","marks","familiar","rules"]:r.saved.mind[key]=p.mind[key]
+		for key in ["needs","day","events","history","drinks","energy","mood","enjoying","marks","familiar","rules"]:r.saved.mind[key]=p.mind[key]
 		r.saved.since=g.behaviour.elapsed
 		r.saved.at=g.minutes
 		if p.mind.has("employment"):
@@ -264,6 +264,7 @@ func come_down(r:Dictionary):
 	g.behaviour.log_event(p,"Came down from room %d"%room(r))
 
 func goodbye(p,r:Dictionary):
+	g.reviews.leaving(r)
 	if is_instance_valid(p):take_out(p)
 	actors.erase(r.id)
 	r.where="left"

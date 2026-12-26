@@ -38,9 +38,9 @@ static func tags(r:Dictionary)->Array:
 
 # The least heard line that fits, so a full hotel does not repeat itself.
 const ECHO=["mum","dad","conservatory","sister","uncle","dog","my ex","wedding","van","sofa","shoes","towel","telephone","brother","coach","married","divorced","biscuit","fruit machine","caravan","dancing","dance floor","jukebox","yoga","telly","garden"]
-func pick(id:String,r:Dictionary,fresh:=[])->Dictionary:
+func pick(id:String,r:Dictionary,fresh:=[],extra:=[])->Dictionary:
 	var said:=" ".join(fresh).to_lower()
-	var able:=tags(r)
+	var able:=tags(r)+extra
 	var best:=[]
 	var least:=INF
 	for i in lists.get(id,[]).size():

@@ -1,0 +1,745 @@
+; What guests write about the hotel. A card on the front desk, the visitors' book, or a letter
+; a few days later once they have had time to think about it.
+;
+; A # line starts a list and each line under it is one thing somebody might write.
+; Just add lines. The least used one that fits is picked first.
+;
+;   A review is an opening, a few things that really happened, sometimes something odd, and an end.
+;
+;   short/<band>       the whole review, from people who don't go on. band is high, mid or low.
+;   open/<band>        how they begin                close/<band>    how they finish
+;   again/<band>       "Would you stay with us again?"
+;   up/<thing>         something they liked          down/<thing>    something they didn't
+;                      <thing> is an activity from the activities folder, or one of:
+;                      any (no lines of its own, use {activity}) event trip service sleep people friend
+;                      won lost wait standing floor hungry thirsty toilet mess clean rain sun noise
+;                      missed stoodup boat watched awkward
+;   plain/<band>       when nothing much happened
+;   odd                true, but nobody asked
+;   differ             when whoever they came with has already written something quite different
+;
+; Words before a bar say who can use the line: old young grown single married divorced widowed
+; woman man, how it was sent (card book letter), gone (they have left), who they came with (solo couple friends family plus)
+; and why (honeymoon anniversary divorce won usual dare work novel doctor hen_stag and the rest of reasons.json).
+; Slots: {hotel} {room} {nights} {who} {place} {activity} {event} {trip} {tale} {other} {rel}. A line is
+; skipped if there is nothing to put in its slot. [1] and [2] are random stickers.
+; Everybody means every word of it. They are trying to be fair.
+
+# short/high
+Lovely.
+Very good indeed. No notes.
+Five stars if I'd been asked for five stars. I was.
+Can't fault it, and I've tried.
+Yes.
+Better than home. Don't tell home.
+Marvellous. That's all.
+I cried at the taxi.
+Would marry it.
+[1] [2] !!!
+book | Wonderful time. {name}, room {room}. (We know what we did.)
+old | Very nice. Level floors.
+
+# short/mid
+Fine.
+It was a hotel.
+All right.
+We've stayed in worse. We've stayed in better. We've stayed.
+Three stars, one for each night I remember.
+Pleasant enough. Towels.
+Neither here nor there, though mostly there.
+Good in parts. I was in one of the other parts.
+Clean. Ish. Friendly. Ish.
+It did what it said on the leaflet, roughly.
+[1] was all right.
+
+# short/low
+No.
+Disappointed. You know why.
+I have nothing to say and I'll be saying it to everyone.
+Never again. (Unless it's cheaper.)
+I'd rather not go into it.
+Speechless. Please see attached.
+One star, because the form wouldn't take none.
+I've written to somebody.
+Ask {who}. {who} knows.
+[1]. That's all I'm prepared to say.
+
+# open/high
+I've stayed in a lot of hotels, and I remember this one.
+I wasn't going to write anything, and then I saw there was a pen.
+If you're reading this and wondering whether to come: come.
+I'd like to say something nice, and for once I don't have to make it up.
+What a place.
+We didn't want to go home, and we've got a nice home.
+I came for {nights} nights and I've left a part of myself behind. Possibly also a hat.
+I don't usually fill these in.
+First of all, thank you.
+I'll keep this short, because there's a taxi waiting.
+I had my doubts about {hotel} and I'm big enough to say so.
+Well! I came home a different shape and a different person.
+I've told everybody at work, and they've asked me to stop.
+Where do I start.
+I'm a hard person to please. Ask anyone. I was pleased.
+letter | Dear all at {hotel}, I have been home for a while now and I can't say I care for it.
+letter | Dear Sir or Madam, I said I would write, and people always say that, but here we are.
+letter | To whom it may concern, and it should concern everyone.
+letter | Dear {hotel}, I've never written to a building before.
+book | What a treat.
+book | Our turn with the pen at last.
+solo | I came on my own and I'd do it again, on my own or otherwise.
+couple | We came as a couple and, I'm pleased to say, left as one.
+family | We brought the whole family and took nearly all of it home.
+friends | None of us can agree on much, but we agree on this.
+honeymoon | It was our honeymoon, so we may not have seen all the facilities.
+anniversary | It was our anniversary. I'm told I remembered.
+divorce | I'd booked this as a fresh start and it was certainly fresh.
+won | We won this holiday. I'd have paid for some of it.
+usual | We come every year, and this was one of the years.
+dare | I'm only here because I lost a bet. I'd like to thank the winner.
+work | I was here strictly on business and I'd like that on record.
+novel | I came to finish my book. I've finished somebody else's.
+doctor | My doctor said I needed a change. He'd be appalled.
+hen_stag | On behalf of the whole party, thank you, and on behalf of two of us, sorry.
+love | I came looking for somebody. I found the buffet, but still.
+cancelled | We only came because the other place was full. The other place can stay full.
+retired | Forty-one years I've worked and nobody ever told me about this.
+widow | It's the first time I've been anywhere on my own. I'd like to do it again.
+scattering | We came to say goodbye to somebody, and they'd have enjoyed themselves enormously.
+reunion | We hadn't all been in one place for years, and now we remember why, and also why not.
+save_marriage | We came to work on our marriage. It's coming along. It has a tan.
+meet_parents | It was the first time both families had met. No charges were brought.
+birthday | It was my birthday. I won't say which. It's on the banner.
+
+# open/mid
+Mixed feelings.
+I want to be fair about this.
+On balance, yes. On other days, no.
+I've thought hard about what to put here.
+It was fine. I'd like to explain what I mean by fine.
+There's a very good hotel in there somewhere.
+I'd call it a holiday of two halves, and I've seen both of them.
+Some of this is praise, so please read to the end.
+Nothing to frighten the horses. I didn't see any horses.
+letter | Dear Sir or Madam, please don't be alarmed by the length of this letter.
+letter | Dear {hotel}, I've put this off three times.
+book | I read what everybody else had put and I'm not sure we were in the same building.
+couple | One of us had a lovely time.
+family | With a family you never really get a holiday, just the same argument somewhere warmer.
+friends | We took a vote. It was close.
+honeymoon | It was our honeymoon, so I was expecting a bit more, and that's before we get to the hotel.
+usual | We come every year. I sometimes wonder who started it.
+work | I put this through as a conference. It had that feel.
+cancelled | You weren't our first choice, and I felt that you knew.
+won | It was free, so I'll only complain a normal amount.
+save_marriage | We came to work on our marriage. We've both agreed on the lighting.
+novel | I came to finish a novel. I've got a title.
+
+# open/low
+Oh dear.
+I'm not angry.
+I've waited until I was calm to write this, and I'm still waiting.
+I'll start with the positives. Right.
+I'm not one to complain, so I've made a list.
+I've seen the brochure and I've seen the hotel, and I'd like to go and stay in the brochure.
+We were warned, in fairness, by a man at the airport.
+I had a lovely time planning this holiday.
+Before anybody says anything, I hadn't had a drink.
+letter | Dear Sir. Or Madam. Whoever is left.
+letter | Dear {hotel}, please find enclosed one slipper.
+letter | I am writing with regard to my stay in room {room}, which I will be carrying with me.
+letter | To the manager, if there is one, because I asked and got two different answers.
+book | I notice the last page has been torn out. I think I know what it said.
+couple | We're still speaking, but not about this.
+family | The children thought it was wonderful, which tells you something.
+friends | We'd been friends for twenty years.
+honeymoon | They say start as you mean to go on. I do hope not.
+anniversary | We'll always remember this anniversary. We've tried not to.
+divorce | I've been through a divorce, so I do have something to compare it with.
+usual | We've been coming for years, and I think that's on us.
+doctor | I came on doctor's orders and I'll be taking it up with him.
+won | Second prize was a hamper. I think about that hamper.
+
+# close/high
+I've put my watch forward so it comes round quicker.
+I waved at the building. I think it waved back.
+It's back to the ironing now, but I'll be thinking of you.
+That's all, except thank you, and sorry about the lamp.
+We'll be back. That's not a threat.
+See you next year, if spared.
+Don't change a thing. Maybe the carpet.
+I've kept the pen. It seemed right.
+I'd recommend it to anybody, but I'm not going to, because they'd all come.
+If you've got any jobs going, I'm serious.
+Please say hello to everybody. They'll know who I am.
+Thank you for having us, and for not mentioning it.
+I'm wearing the slippers now.
+Ten out of ten. I realise it's out of five.
+letter | Yours, with a slight tan, {first}.
+letter | Yours faithfully, and I mean it, {name}.
+letter | P.S. I've got a towel of yours. I'm not sending it back, I just thought you'd want to know.
+letter | P.S. If anybody finds a bathing costume, it isn't mine, but I'd like it.
+old | We hope to come again, all being well, which at our age is a plan.
+single | If anyone was asking about me, my number's on the back.
+couple | {other} says the same, only louder.
+family | Everyone sends their love, except one of us, who sends his apologies.
+
+# close/mid
+I've said what I came to say, and a bit more.
+That's my opinion. There are others. My wallet has one.
+Three stars, and I nearly didn't.
+Would I come back? Ask me when it's raining.
+I'd say more, but I've run out of card.
+I hope that's helpful. It wasn't easy to write.
+Room for improvement. It's quite a big room.
+No hard feelings. A few medium ones.
+Anyway. Best of luck with it.
+Keep at it. You'll get there. I won't, but you will.
+letter | Yours, on the whole, {name}.
+letter | Yours sincerely, more or less, {first}.
+couple | {other} would have given it four, but I've got the pen.
+
+# close/low
+I'll say no more. I've said it all to the taxi driver.
+I'd like something back. It needn't be money.
+I've kept the receipts. I've kept all of them.
+I won't be back, and I've told my mother, so neither will she.
+You had such potential.
+I expect you'll put this straight in the bin, if you can find one that isn't full.
+I wish you well. That's a figure of speech.
+Good luck to whoever's in room {room} now.
+letter | I look forward to hearing from you, but not much. {name}.
+letter | Yours, for the last time, {name}.
+letter | cc. My solicitor. (He's my brother-in-law, but he's got letterheads.)
+old | At my age you only get so many holidays, and that was one.
+
+# again/high
+I've left a jumper, to be on the safe side
+Yes, and I'm bringing Maureen
+Try the week after next
+I'd move in if you'd let me paint
+Yes, once I've paid for this one
+Yes. I've told the cat
+Absolutely, knees permitting
+Try and stop me
+Already booked
+Yes. Is Thursday any good?
+Yes, but not with the same people
+I haven't left yet, technically
+Yes!!
+In a heartbeat, doctor permitting
+Yes. Same room, new trousers
+
+# again/mid
+Go on, then
+I'd have to see who else was going
+If the wind's right
+Possibly
+If I was in the area, and I won't be
+Yes, for a shorter time
+Depends who's asking
+When the feeling comes back
+I'd come back for the breakfast
+Ask me in the spring
+Maybe under another name
+
+# again/low
+Ha
+Only to collect my things
+Not without a witness
+I'd have to be carried
+No, thank you
+If I'd done something terrible
+I thought about it on the way home and laughed
+Is this a trick question
+
+# up/any
+I'd recommend the {activity}, and I don't say that about everything.
+The {activity} was the best part, and nobody was more surprised than me.
+Somebody has clearly put some thought into the {activity}.
+More {activity}, please. That's all I ask.
+I keep telling people about the {activity} and watching their faces.
+
+# down/any
+I'll say one word: {activity}.
+The {activity} wasn't for me. I don't know who it was for.
+I tried the {activity} with an open mind and it got in.
+Whoever is in charge of the {activity} should have a sit down and think.
+I've been put off {activity} for life, and I'd only just started.
+
+# up/bar
+The bar is exactly how a bar should be, which is close.
+I had a drink with a fruit in it that I still think about.
+They pour a proper measure. I went back several times to make sure.
+The bar staff learnt my name, then my drink, then my problems.
+I've left my heart in that bar, and one shoe.
+
+# down/bar
+The bar was nice until I saw myself in the mirror behind it.
+I asked for something refreshing and it put me to bed.
+The bar needs somebody to tell it when to stop. So do I.
+
+# up/bar_tables
+We only sat down at the bar for one, and I've still got the beer mat with everybody's names on.
+There's a wobbly table by the bar. I've grown very fond of it.
+A drink, a table and somebody to look at. That's a holiday.
+I put the world to rights at a table by the bar. Somebody ought to have written it down.
+We had the good table by the bar and defended it.
+I could sit at that bar table for a week. I gave it a good try.
+
+# up/bar_meals
+Have the thing in the basket. Don't ask, just have it.
+Best meal I've ever eaten off my own knee.
+
+# up/dining
+I had seconds, and then I had somebody else's.
+I used the right fork, or at any rate I used it with confidence.
+Whoever's in that kitchen, I'd like to shake their hand, once they've washed it.
+I had to undo something under the table. That's how good it was.
+We ate in the restaurant with a proper tablecloth and everybody behaved, up to a point.
+The food was hot and it kept coming. I don't need more from life than that.
+I ate something in the restaurant that I couldn't identify and I'd have it again.
+couple | A lovely meal, just the two of us, nearly talking.
+
+# down/dining
+My dinner and I had a difference of opinion.
+The portions were generous. I'd have liked them to be generous with something else.
+I've had better gravy in hospital, and I was unconscious.
+
+# up/buffet
+The buffet. My word. I've brought some of it home in a sock.
+I had two breakfasts a day and I regret none of them.
+You can go back to the buffet as many times as you like. I checked, and then I checked again.
+
+# down/buffet
+I saw what happened to the trifle. Somebody should answer for it.
+By the time I got to the buffet it was mostly garnish.
+
+# up/coffee
+A decent cup of coffee, which is where most hotels fall down.
+The coffee put hairs on places I'd forgotten.
+
+# up/hot_tub
+I got in the hot tub with strangers and got out with a book club.
+The hot tub is the right temperature for making poor decisions slowly.
+I went in the hot tub for ten minutes and I've still got the wrinkles.
+Everybody's equal in a hot tub. Some people more so.
+
+# down/hot_tub
+There were too many knees in that hot tub, and I only recognised two.
+I don't think the hot tub was as warm as the man in it.
+
+# up/sunbathing
+I turned over every twenty minutes like something in an oven window.
+I did absolutely nothing on a lounger, and I'd like it known that I did it well.
+My front's done. I'll have to come back for the other side.
+I read the same page of the same book on the same lounger every day. It's a good page.
+I lay down on a lounger on the first day and that's more or less the review.
+I've got a tan line I'm really proud of, and only one person's going to see it.
+I've never been so thoroughly horizontal.
+
+# down/sunbathing
+Nobody told me I'd fallen asleep in the sun. I'm two colours now.
+Someone had put a towel on every lounger by dawn. I know who it was. So does he.
+
+# up/swimming
+The pool is just the right size. You can get across it before you've thought better of it.
+I did a handstand in the pool at my age. I came up facing the other way, but I came up.
+I wore the new costume. It held.
+I learnt to float. There's nothing to it. You just stop arguing.
+I did lengths every morning. Then widths. Then I just stood in it.
+The pool was gorgeous, and I say that as somebody who mostly floats.
+I dived in off the side in front of people, and it went well.
+
+# down/swimming
+I got out of the pool and my trunks took a moment to follow.
+The pool was wetter than I'd have liked, but I've been told that's normal.
+
+# up/sea_swimming
+I went in the sea up to my neck and thought about my life, and most of it was fine.
+The sea's free, and I got my money's worth.
+I swam out a bit further than I should have, waved, and everybody waved back.
+I hadn't been in the sea since I was nine. It remembered me.
+I went in the sea every day. I'm mostly salt now.
+I swam in the sea and nothing touched me, and I'm in two minds about that.
+The sea was perfect. Please pass it on to whoever does the sea.
+
+# down/sea_swimming
+Something brushed past me in the sea. I've not been the same with fish.
+
+# up/shore
+I walked along the beach with my trousers rolled up like a man in an advert.
+I found a very good stone on the beach. It's on the mantelpiece. I've named it.
+
+# up/massage
+I went in for a massage with a bad shoulder and came out with no bones at all.
+The massage was very thorough. I felt I ought to have bought dinner.
+I made a noise during the massage that I've apologised for.
+
+# down/massage
+I asked for firm, and I'd like to withdraw that.
+letter | I was told I'd feel the massage tomorrow. I'm still feeling it.
+
+# up/mud_bath
+I lay in warm mud for half an hour and nobody asked me for anything.
+I'd never had a mud bath. I've now looked at our garden quite differently.
+They found bits of mud on me I didn't know I had bits.
+
+# down/mud_bath
+It's mud. I want people to go in knowing that it's mud.
+I'm still finding it.
+
+# up/beauty
+I went in for a facial and my own mother walked past me.
+I've got cheekbones. They were there all along, apparently.
+
+# down/beauty
+They did something to my eyebrows and now I look interested in everything.
+
+# up/hair
+Best haircut I've had in years, and I'd only sat down for a rest.
+I came home with a new hairdo and I've been told I'm insufferable.
+
+# down/hair
+I showed them a photograph. I think they were looking at my thumb.
+My hair will grow back. I've been saying it out loud.
+
+# up/yoga
+I touched my toes. I'd been told they were still there.
+I did the yoga. I found a muscle, lost it, and found it again in the night.
+
+# down/yoga
+I got into a position at yoga that I had to be talked out of.
+Yoga is lovely if you're made of something else.
+
+# up/gym
+I went to the gym twice, once on purpose.
+There's a proper gym. I lifted something heavy and I looked round, and people had seen.
+
+# down/gym
+The gym has a mirror on every side and I don't think that's kind.
+
+# up/tennis
+I played tennis for the first time since school and only lost my temper and the ball.
+The court is very good. My serve is a matter for me and the hedge.
+
+# down/tennis
+I'd like it noted that the ball was in.
+
+# up/mini_golf
+We don't talk about the scores, but I've had them framed.
+I got a hole in one at the mini golf, and I've had cards printed.
+We played mini golf like adults for two holes.
+
+# down/mini_golf
+The windmill's rigged.
+I was going round in par until I met that windmill.
+
+# up/archery
+They let me have a bow and arrow after lunch. I admired that.
+I hit the target. I'd rather not say whose.
+
+# down/archery
+I was asked to stand further back at the archery, and then further back, and then in reception.
+
+# up/axe_throwing
+I threw an axe and I've never felt so well.
+I'd recommend the axe throwing to anybody who has ever sat on a committee.
+
+# down/axe_throwing
+You can't just hand people an axe. Well, you can. They did.
+
+# up/arcade
+I drove a racing car into a wall for an hour and came out a calmer woman. Or man. I'm a man.
+I'm on the high score table under a rude word, and I couldn't be prouder.
+I spent an hour in the arcade and most of the children's pocket money. I don't have children.
+
+# down/arcade
+A boy of about nine beat me at everything in that arcade and shook my hand afterwards.
+
+# up/bar_games
+I potted the black off two cushions, and I wasn't even aiming at it, but nobody needs to know that.
+I was unbeatable at pool until about nine o'clock.
+We played pool until they put the lights out, and then a bit more.
+
+# down/bar_games
+The pool table leans. Or I did. One of us.
+
+# up/slots
+I won on the fruit machine! I've put it all back, but I did win.
+That fruit machine and I came to an understanding.
+
+# down/slots
+woman,divorced | The fruit machine has had more off me than my ex-husband.
+I put a good amount into that fruit machine and I feel it should come and visit me.
+
+# up/dancing
+I danced. I want that written down somewhere official.
+I haven't moved like that since the operation. It drew quite a crowd.
+The dance floor is very forgiving, though my knee isn't.
+married | We had a slow dance and nobody mentioned the boiler.
+
+# down/dancing
+I was asked to dance by a man who turned out to be asking me to move.
+I've seen the photographs of the dancing and I've asked for the negatives.
+
+# up/jukebox
+There's a jukebox with my song on it. I played it eleven times. People were very good about it.
+
+# down/jukebox
+Somebody kept putting the same song on the jukebox. If you're reading this, I hope you're happy.
+
+# up/shows
+The show had everything: sequins, danger and an interval.
+
+# up/quiz
+We nearly won the quiz. I'll be raising the question about the capital of Australia separately.
+
+# up/gifts
+I bought a donkey in a hat from the shop, and I regret nothing.
+
+# up/armchairs
+I found a good chair on the first day and I more or less lived in it. Please forward my post.
+There's an armchair there that understands me.
+I sat in a comfy chair with a book for a whole afternoon and turned one page.
+
+# up/garden_seats
+I sat on a bench and looked at a bush until I felt better. It was a very good bush.
+There's a bench in the garden where nobody can find you. I'm not saying which.
+
+# up/gardens
+The gardens are beautiful. I may have a cutting. I may have several.
+
+# up/butterflies
+A butterfly landed on me and stayed. I've had shorter relationships.
+
+# up/picnics
+There's a lot to be said for a sandwich on a lawn, and I said most of it.
+We ate outside with the wasps, and I think the wasps enjoyed it.
+I had a picnic, a lie down and another picnic.
+We had a picnic, and a stranger joined us, and we've no idea who she was, but she'd brought a flan.
+We had a picnic on the grass and I only sat in one thing.
+
+# up/juggling
+I can juggle now. Two. But I can do two.
+
+# up/bagpipes
+I've learnt one tune on the bagpipes. The neighbours have been round.
+
+# up/event
+I went to {event} twice. {who} pretended not to notice, which is class.
+{event}, with {who}. I can't explain it. You had to be there, and I was.
+Go to {event} if {who} is running it. Just go.
+I only went to {event} to get out of the sun, and I ended up at the front.
+{who} did {event} beautifully. I'd have followed that voice into a wall.
+{event} was the highlight. I've written to {who} separately.
+
+# down/event
+I'd avoid {event}. {who} means well.
+We went to {event}. I've blamed {who}, but really I think it was all of us.
+{event} wasn't quite what I'd pictured. I'd pictured chairs.
+
+# up/trip
+We went on the day trip: {trip}. {tale}
+Do go on the {trip} trip if it's running. {tale}
+The day out was the best bit ({trip}). {tale}
+
+# down/trip
+We were talked into a day trip. {trip}. {tale}
+A word about the {trip} trip. {tale}
+
+# down/boat
+We missed the day trip by a minute, and I waved at it, and they waved back.
+Our day out never happened. I'd made sandwiches.
+
+# up/service
+{who} remembered how I like it without being told a second time.
+{who} brought me a drink and a kind word, and I only paid for one of them.
+{who} couldn't do enough for us. We did try to find the limit.
+Whatever you're paying {who}, it isn't enough, and I think {who} knows.
+A special mention for {who}, who carried on as if nothing had happened.
+{who} deserves a medal, or at the very least a chair.
+Please thank {who}. I'd have done it myself but I got emotional.
+I've never been looked after like it. {who}, you've ruined me for my own kitchen.
+
+# up/sleep
+I went to bed and the next thing I knew it was breakfast. That's how it's meant to work.
+Whatever's in those pillows, I'd like the name of it.
+I slept like a log. I woke up like one as well.
+The bed was so comfortable I had words with my own when I got home.
+Best night's sleep I've had since the nineteen-eighties.
+old | I slept right through, and I haven't done that since before the children. The children are thirty.
+couple | We both slept beautifully, at the same time, which is unheard of.
+
+# down/floor
+I fell asleep on the floor and woke up with a very good view of the skirting.
+I spent part of the night on the floor, and it was firm but fair.
+I woke up on the floor and people had just gone round me, like a bollard.
+Nobody tells you how tired a holiday makes you. I found out near the lift.
+
+# up/people
+I'd like to be put in touch with {who}. It's nothing to worry about.
+{who} showed me a photograph of a caravan and I was honestly moved.
+I spent an evening with {who} putting the world right. It needs another evening.
+We met such nice people. {who}, if you're reading this, it was in my other bag.
+I got talking to {who} and before I knew it, it was dark.
+You get a lovely class of person at {hotel}. And {who}.
+{who} made me laugh so much I had to go and change.
+
+# down/people
+{who} has opinions about caravans. I've heard them all. There are nine.
+I met somebody called {who}. That's all I'll put.
+I was trapped by {who} for most of an afternoon. I know a great deal about drainage now.
+{who} and I had words. I had the better ones.
+I'd have enjoyed it more if {who} had gone somewhere else, and so would {who}'s family.
+
+# up/friend
+I made a friend for life in {who}, or at any rate until Christmas.
+{who} and I have exchanged addresses. Real ones.
+I arrived not knowing a soul and I left owing {who} money.
+single | I met {who}. That's all I'm saying, and I'm saying it slowly.
+
+# down/stoodup
+{who} said they'd meet me. I'm not saying it's the hotel's fault, but it was your clock.
+I got dressed up and {who} never came. The chips were nice.
+
+# up/won
+I beat a machine. You can't take that away from me. I did ask to take the machine away.
+I came first. I don't remember what in, but I've kept the feeling.
+I've always said I was a winner, and now there are witnesses.
+I won! I don't win things. I've told the milkman.
+I won something, fair and square, and I've been unbearable since.
+
+# down/lost
+I lost at everything I tried, in front of people, in a hat.
+I was beaten by {who}, and I've thought about it every day.
+
+# down/wait
+The {place} is self-service, as far as I could tell, by the third day.
+I'd like to thank everybody I met in the queue at the {place}. We've stayed in touch.
+I waited so long at the {place} that I made plans with the person behind me.
+There was nobody at the {place}. I stood there like a lemon. Other people joined in.
+You can't get served at the {place} unless you do a sort of cough.
+I've queued for things in my life, but I've usually known what for. The {place} needs somebody on it.
+I aged at the {place}.
+
+# down/standing
+I ate a whole dinner standing up, like a horse.
+There was nowhere to sit and eat, so I leant on a plant.
+More chairs. I can't put it more simply than that. Chairs.
+
+# down/hungry
+My stomach was making a noise people turned round for.
+I was hungry for longer than I'd like on a holiday. I looked at a candle.
+It's a lovely building, but finding anything to eat in it is a sport.
+
+# down/thirsty
+I couldn't get a drink for love nor money, and I offered both.
+
+# down/toilet
+I'll say this about the toilets: they're worth the walk, which is lucky.
+There aren't enough toilets, or they're hiding. I've become very good at walking normally.
+I'd have liked a toilet nearer to where I was. I'd have liked it a good deal.
+Please put up more signs for the toilet. I've seen parts of that hotel nobody should.
+
+# down/mess
+I made friends with a dirty glass. It was there on the first day and it was there on the last.
+Somebody should pick things up. I started to, and then I thought, no, I'm on holiday.
+I trod in something. I don't know what it was and I'd like to keep it that way.
+There were plates about that I'd got to know quite well by the end.
+It could do with a going over. I ran my finger along something and it came off. The something.
+
+# up/clean
+Somebody had folded the end of the toilet roll into a point. That's love, that is.
+Spotless. I looked under things. I always look under things.
+You could eat your dinner off the floors, and I saw a man do it.
+It's so clean that I felt I was letting it down.
+
+# down/rain
+It rained. I know that isn't you.
+We had weather. I've got a photograph of me next to the pool in a cagoule.
+I'd have liked more sun and I was told it was on order.
+
+# up/sun
+I've been sunny side up since I got here.
+The weather was glorious, and I'll be giving you the credit.
+Sun every day. My ankles have never been so popular.
+
+# down/noise
+There was {what} at all hours, or at any rate at my hours.
+I came for some peace and quiet, and I got {what}.
+
+# up/noise
+You could hear {what} from where I was sitting, and I tell you what, I'd miss it now.
+
+# down/missed
+I'd been looking forward to the {activity} for weeks and it never happened.
+I never got my {activity}. I'm trying to be grown up about it.
+
+# up/watched
+You don't even have to join in. I watched {who} for an hour and I felt I'd had a workout.
+
+# down/awkward
+People watched me. I don't like to be watched. I'm watching my handwriting now.
+
+# plain/high
+I couldn't tell you one thing I did, and that's how I know it was good.
+Nothing went wrong, and I kept waiting for it to.
+It's hard to put your finger on it, and I'd been told not to put my finger on anything.
+It was the little things. There were a lot of them.
+
+# plain/mid
+I walked about. I sat down. I had a biscuit.
+There was plenty to do, I'm told.
+We mostly stayed out of the way, and so did the hotel.
+
+# plain/low
+There was an atmosphere. I don't know who brought it.
+I couldn't settle. It might have been the wallpaper.
+Something about the place didn't agree with me, and I didn't agree with it back.
+
+# odd
+The room was a room, and I've nothing against that.
+There's a stain in room {room} that looks like a man I used to work with.
+I counted the stairs. You're one short.
+The lift said something to me. I expect it says it to everybody.
+I've enclosed a drawing of [1].
+We asked for [1] and were brought [2]. No complaints.
+Whose is the [1]?
+Someone had left [1] in the wardrobe, and we've decided to keep it.
+The kettle in room {room} is a good kettle.
+gone | I didn't see one [1] the whole time, and I'd packed for it.
+There's a painting in the corridor that knows.
+I'd lose the [1], personally. That's just me.
+I never found out what the little switch does.
+I'll say this for the pillows: there were two.
+You want to get somebody to look at that [1].
+The biscuits by the kettle are a lovely touch. I had room {room}'s and the one opposite's.
+I asked for a sea view and they gave me directions.
+My ears popped in the lift, and we were only going to the first floor.
+The curtains don't quite meet. We've waved at a lot of people.
+grown | I had a dream in that room about [1]. I'm not saying it's the hotel.
+letter | I enclose [1]. You'll know what it's about.
+book | (Whoever drew the [1] on page nine, please stop.)
+
+# never
+I never give five. Five is for hospitals.
+I'd have given it five, but then what would you aim for?
+grown | Nobody gets full marks from me. Ask my family.
+I took one off so you don't get ideas.
+
+# moan
+Now, I've put a lot of complaints here, but I'd like it understood that I had a wonderful time.
+I've never enjoyed being disappointed so much.
+I do go on, but honestly, I'd move in.
+
+# differ
+Please ignore whatever my {rel} has written.
+You'll have heard from my {rel} already. We've agreed to differ. I'm right.
+My {rel} filled in a card as well. I've seen it, and I've had a word.
+I'd like to distance myself from my {rel}'s remarks.
+
+# mid stay
+I'm only halfway through, but I had a pen.
+I'm writing this from a lounger, so excuse the oil.
+Still here. So far, then:
+I haven't gone yet, but I didn't want to forget.
