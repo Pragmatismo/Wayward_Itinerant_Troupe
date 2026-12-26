@@ -143,6 +143,88 @@ def camper(v='Rust',s='Default'):
     tube([(.24,1.90,-1.06),(.24,1.80,-1.10)],.022,'8d3f34')
     car_wheels(.795,1.34,-1.32,.31,top,.89)
 
+# --- For day trips --------------------------------------------------------------
+
+BUS={'Sunrise':('c8842c','e2d6b4','7c3324'),'Harbour':('2a5660','e2d6b4','b5832b'),'Fig':('553049','ddcfae','b5832b')}
+def minibus(v='Harbour',s='Default'):
+    """Seats eleven. Has been to all of the places on the leaflet, several times."""
+    turns.clear();c,top,trim=BUS[v]
+    skin=[[.26,0,0,.80,2.72,DARK],[.34,0,0,.93,2.86,DARK],[.345,0,0,.935,2.87,c],[.72,0,0,.975,2.92,c],[1.02,0,0,.97,2.91,c],[1.03,0,0,.974,2.915,trim],[1.10,0,0,.970,2.91,trim],[1.105,0,0,.962,2.90,top],[1.17,0,0,.955,2.88,top],
+        [1.175,0,0,.945,2.865,GLASS],[1.86,0,-.05,.895,2.72,GLASS],[1.865,0,-.05,.908,2.735,top],[2.03,0,-.07,.885,2.67,top],[2.14,0,-.08,.79,2.53,top],[2.18,0,-.08,.60,2.30,top]]
+    loft(skin,corner=8,n=52,shine=.34);pillar(skin,8,1.17,1.862,'front','',.055,top);pillar(skin,8,1.17,1.862,'back','',.050,top)
+    for z in(1.86,.98,.08,-.82,-1.72):pillar(skin,8,1.17,1.862,z,z,.040,top)
+    for s in(-1,1):
+        # A curtain gathered at each window, and heads of seats behind the glass.
+        for i,z in enumerate((.86,.20,-.04,-.70,-.94,-1.60)):block(s*.918,1.56,z,.016,.50,.075,trim,tilt=s*4.2)
+        block(s*.982,.62,-.42,.012,.030,3.6,CHROME)
+        for z in(1.86,.98):block(s*.979,.78,z,.008,.80,.010,DARK)
+        block(s*.99,.95,1.74,.018,.024,.14,CHROME,True)
+        tube([(s*.90,1.22,2.52),(s*1.06,1.30,2.62)],.014,CHROME);block(s*1.09,1.44,2.62,.10,.30,.05,DARK,True)
+        lamp(s*.68,.70,2.86,.13,.08,CHROME);lamp(s*.68,.70,2.89,.11,.05,LAMP);lamp(s*.68,.48,2.86,.05,.05,AMBER)
+        block(s*.80,.72,-2.90,.10,.34,.05,TAIL,True);block(s*.80,.50,-2.90,.10,.08,.05,AMBER)
+        block(s*.34,1.23,2.86,.52,.012,.020,DARK,tilt=s*10,pitch=-12)
+        for z in(1.62,-1.70):block(s*.972,.42,z,.02,.03,.70,DARK)
+    # Sliding door on the left, with a step.
+    block(.984,.80,.56,.010,.92,.82,c);block(.990,.95,.24,.018,.030,.16,CHROME,True);block(.93,.27,.56,.26,.045,.76,DARK)
+    block(.990,1.07,.56,.008,.07,.83,trim)
+    # Name board, grille, bumpers, a ladder and other people's luggage.
+    block(0,1.97,2.66,1.10,.20,.10,DARK,True);block(0,1.97,2.715,.98,.13,.012,LAMP)
+    for i in range(6):block(0,.58+i*.045,2.905,.78,.018,.03,DARK)
+    for z in(2.94,-2.95):block(0,.42,z,1.80,.14,.11,CHROME,True)
+    block(0,.425,3.002,.44,.10,.012,PLATE);block(0,.62,-2.915,.44,.10,.02,PLATE)
+    for s in(-1,1):
+        tube([(s*.62,2.29,1.50),(s*.62,2.29,-2.30)],.016,CHROME)
+        for z in(1.44,.18,-1.08,-2.24):tube([(s*.62,2.12,z),(s*.62,2.29,z)],.013,CHROME)
+        tube([(-.44+s*.15,.62,-2.97),(-.44+s*.15,2.16,-2.90),(-.44+s*.15,2.29,-2.52)],.014,CHROME)
+    for z in(1.42,.66,-.10,-.86,-1.62,-2.24):tube([(-.62,2.27,z),(.62,2.27,z)],.012,CHROME)
+    for i in range(6):y=.76+i*.26;tube([(-.59,y,-2.965+i*.012),(-.29,y,-2.965+i*.012)],.011,CHROME)
+    block(-.26,2.41,-1.30,.56,.22,.42,LEATHER,True);block(.28,2.39,-1.36,.50,.18,.60,'2f4a55',True);block(-.05,2.40,-.62,.86,.20,.40,trim,True)
+    parts.append(['round','c98a3a',.30,2.36,.30,.13,1.15,.13,0,.9,0,90]);parts.append(['ball','a3272c',-.26,2.42,.24,.30,.30,.30,0,.5,0,0])
+    car_wheels(.925,1.72,-1.78,.35,top,.985)
+
+LAUNCH={'Gannet':('27344f','d9cda9','a3272c'),'Kelp':('2c4636','d9cda9','c98a3a'),'Rosehip':('6b2730','d9cda9','2a5660')}
+def launch(v='Gannet',s='Default'):
+    """A small wooden boat with a wheelhouse, a bench down each side and an opinion of the weather.
+    The waterline is y=0."""
+    turns.clear();c,cream,trim=LAUNCH[v];deck='9a7446'
+    # Outside from the keel up, over the rail and down again to the floor. The bow is +Z.
+    skin='7d5c35'
+    rows=[[-.52,0,.05,.28,2.2,DARK],[-.34,0,.10,.68,2.65,DARK],[-.10,0,.14,.92,2.95,trim],[-.02,0,.15,.96,3.02,trim],[-.015,0,.15,.965,3.03,cream],[.05,0,.16,.99,3.06,cream],[.055,0,.16,.995,3.07,c],[.34,0,.20,1.09,3.18,c],[.56,0,.22,1.16,3.26,c],
+        [.57,0,.22,1.20,3.31,deck],[.64,0,.22,1.20,3.31,deck],[.645,0,.22,1.09,3.18,deck],[.63,0,.22,1.08,3.17,skin],[.115,0,.16,.95,3.0,skin],[.11,0,.16,.94,2.99,deck],[.108,0,.16,.001,.001,deck]]
+    parts.append(['loft',c,0,0,0,1,1,1,0,.45,0,0,dict(rows=rows,corner=4.5,bow=1,n=56,exact=True)])
+    for i in range(-5,6):block(i*.165,.105,-.55,.010,.006,3.9,'6e5130')
+    for s in(-1,1):
+        # Benches, cushions and the rail.
+        block(s*.74,.40,-1.05,.44,.055,2.85,deck,True);block(s*.74,.455,-1.05,.40,.075,2.75,trim,True,.75)
+        for z in(-2.25,-1.05,.15):block(s*.62,.24,z,.05,.28,.05,'7d5c35')
+        tube([(s*1.10,.66,.70),(s*1.10,1.02,.62),(s*1.13,1.02,-1.40),(s*1.02,1.02,-2.55),(s*1.00,.66,-2.58)],.016,CHROME)
+        for z in(-.10,-.80,-1.50):stem((s*1.13,.64,z),(s*1.13,1.02,z),.011,CHROME)
+        # Old tyres down the side.
+        for z in(.62,-.62,-1.80):disc(s*1.235,.36,z,.17,.10,RUBBER,.95);disc(s*1.29,.36,z,.085,.012,c,.9)
+        # Awning posts.
+        for z in(.55,-2.35):stem((s*.98,.62,z),(s*.96,1.98,z),.020,cream)
+    tube([(-1.00,1.02,-2.56),(1.00,1.02,-2.56)],.016,CHROME)
+    # A striped awning.
+    for i in range(12):
+        z=.62-(i+.5)*.262;block(0,2.02,z,2.12,.035,.262,cream if i%2 else trim)
+        for s in(-1,1):block(s*1.07,1.945,z,.030,.15,.262,cream if i%2 else trim)
+    # Wheelhouse, forward.
+    house=[[.60,0,1.55,.62,.68,cream],[1.18,0,1.52,.62,.66,cream],[1.185,0,1.52,.605,.645,GLASS],[1.80,0,1.46,.575,.60,GLASS],[1.805,0,1.46,.60,.625,cream],[1.86,0,1.45,.70,.76,trim],[1.92,0,1.45,.70,.76,trim],[1.96,0,1.45,.55,.62,trim]]
+    loft(house,corner=6,n=36,shine=.4)
+    for z in('front','back'):pillar(house,6,1.18,1.802,z,'',.040,cream)
+    pillar(house,6,1.18,1.802,1.50,1.46,.030,cream)
+    block(0,.88,.845,.52,.62,.03,deck);block(.18,.90,.825,.03,.10,.03,CHROME)
+    # Funnel, mast, lamp, life ring, anchor and rope.
+    stem((.30,1.94,1.20),(.30,2.42,1.12),.085,trim);stem((.30,2.34,1.135),(.30,2.44,1.115),.092,DARK)
+    stem((-.10,1.94,1.45),(-.10,3.05,1.38),.024,deck);lamp(-.10,2.86,1.42,.045,.07,LAMP);tube([(-.10,3.0,1.38),(0,.70,3.18)],.005,DARK);tube([(-.10,3.0,1.38),(0,2.04,-2.46)],.005,DARK)
+    for i,k in enumerate(('8d3f34','d9cda9','2a5660','c98a3a','8d3f34','d9cda9')):
+        t=(i+1)/7;block(-.10+.10*t,3.0-2.3*t-.10,1.38+1.8*t,.012,.17,.13,k)
+    first=[(.63*1.02,1.0+.17*math.cos(a),1.50+.17*math.sin(a)) for a in(math.tau*i/20 for i in range(21))]
+    for s in(-1,1):tube([(s*x,y,z) for x,y,z in first],.040,'c05a2a')
+    tube([(.0,.70,2.60),(.0,.70,3.05)],.03,DARK);tube([(-.16,.70,2.72),(.0,.68,2.60),(.16,.70,2.72)],.024,DARK)
+    for i in range(3):tube([(-.32+.13*math.cos(a),.67+i*.035,2.45+.13*math.sin(a)) for a in(math.tau*k/14 for k in range(15))],.018,'b98a4d')
+    block(0,.44,-2.86,.34,.26,.22,DARK,True);block(0,.30,-3.02,.46,.10,.03,cream)
+    stem((-.55,.64,-2.62),(-.55,1.72,-2.78),.014,deck);block(-.55,1.52,-2.98,.012,.28,.42,trim)
 # --- Push bikes ----------------------------------------------------------------
 
 def bike_wheel(z,r,tyre,rim,spokes=14,x=0,wide=1.,hub=.028):
@@ -414,12 +496,16 @@ def vehicle(key,title,tags,make,variants,**about):
     asset(key,title,'vehicles/'+about.pop('folder'),tags,make,variants=tuple(variants))
     parts.clear();make(next(iter(variants)));path=root/('vehicles/'+FOLDER[key]+'/'+key+'.kit');data=json.loads(path.read_text())
     data['vehicle']=dict(about,turns=[dict(t) for t in turns]);path.write_text(json.dumps(data,separators=(',',':'))+'\n')
-FOLDER=dict(small_hatchback='cars',estate_car='cars',camper_van='cars',town_bicycle='bicycles',racing_bicycle='bicycles',mountain_bicycle='bicycles',motorbike='motorbikes',motor_scooter='motorbikes')
+FOLDER=dict(small_hatchback='cars',estate_car='cars',camper_van='cars',minibus='trips',launch='trips',town_bicycle='bicycles',racing_bicycle='bicycles',mountain_bicycle='bicycles',motorbike='motorbikes',motor_scooter='motorbikes')
 
 if __name__=='__main__':
     vehicle('small_hatchback','Small hatchback','car small parked road transport',hatchback,HATCH,folder='cars',kind='car',speed=7.0,suits={'fun':.6,'spending':-.4,'patience':.3})
     vehicle('estate_car','Estate car','car estate wood parked road transport',estate,ESTATE,folder='cars',kind='car',speed=6.4,suits={'tidiness':.6,'rules':.5,'adventure':-.3})
     vehicle('camper_van','Camper van','car van camper parked road transport',camper,VAN,folder='cars',kind='car',speed=5.4,suits={'adventure':.7,'patience':.5,'tidiness':-.5})
+    # `kind` keeps these two out of the staff car park. `seats` is where each passenger's hips go: x, y, z, facing.
+    vehicle('minibus','Minibus','bus van coach day trip parked road transport',minibus,BUS,folder='trips',kind='bus',speed=6.0,places=11,door=[1.6,.56])
+    vehicle('launch','Pleasure launch','boat ferry launch day trip sea transport',launch,LAUNCH,folder='trips',kind='boat',speed=5.0,places=8,pose='ride_launch',
+        seats=[[s*.70,.60,z,-s*90] for z in(-2.10,-1.40,-.70,0.) for s in(1,-1)],door=[-1.2,-.55])
     seats=dict(town=[0,.955,-.225],race=[0,.975,-.205],mountain=[0,.965,-.215],motor=[0,.865,-.30],scoot=[0,.815,-.33])
     vehicle('town_bicycle','Town bicycle','bicycle bike push cycle basket transport',town,TOWN,folder='bicycles',kind='bike',speed=3.6,seat=seats['town'],pose='ride_town',suits={'patience':.6,'sociability':.4,'tidiness':.3})
     vehicle('racing_bicycle','Racing bicycle','bicycle bike push cycle racing transport',racer,RACE,folder='bicycles',kind='bike',speed=5.0,seat=seats['race'],pose='ride_racer',suits={'energy':.8,'temper':.2,'spending':.3})
@@ -432,4 +518,5 @@ if __name__=='__main__':
     ride('ride_racer','Ride a racing bicycle',seats['race'],(.205,.83,.485),30,20,pedals=((.275,-.03),.165),out=8,hat=('cycle_helmet','White',-.135,.0))
     ride('ride_mountain','Ride a mountain bike',seats['mountain'],(.265,.945,.355),16,14,pedals=((.30,-.04),.165),out=24,hat=('cycle_helmet','Purple',-.135,.0))
     ride('ride_motorbike','Ride a motorbike',seats['motor'],(.30,.955,.325),8,8,pegs=(.185,.312,-.06,4),splay=16,out=24,hat=('crash_helmet','Black',-.145,.0))
+    ride('ride_launch','Sit on a bench in a boat',[0,.60,0],(.13,.66,.36),4,4,pegs=(.10,.10,.42,2),splay=5,out=12)
     ride('ride_scooter','Ride a scooter',seats['scoot'],(.27,.975,.345),2,4,pegs=(.095,.285,.02,0),splay=6,out=14,hat=('crash_helmet','Cream',-.145,.0))

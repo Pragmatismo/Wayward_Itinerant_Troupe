@@ -85,7 +85,7 @@ static func make(doc: Dictionary, map_name: String) -> String:
 		out+="<h2>World</h2><p>Base ground · "+doc.world.ground.xml_escape()+"</p><ul>"
 		for i in 4:
 			var e:Dictionary=doc.world.edges[i]
-			out+="<li>%s · %s · %s</li>"%[Plan.WorldData.SIDES[i],e.landscape,e.barrier]
+			out+="<li>%s · %s · %s%s</li>"%[Plan.WorldData.SIDES[i],e.landscape,e.barrier," · Jetty" if e.get("jetty",false) else ""]
 		for gate in doc.world.gates:
 			out+="<li>%s · %s · %.1f m · %s · %s · %s → %s / %s</li>"%[gate.name.xml_escape(),Plan.WorldData.SIDES[int(gate.edge)],gate.offset,gate.get("kind","Arch"),gate.get("closure","Open"),gate.get("route","Off"),gate.target_map.xml_escape(),gate.target_point.xml_escape()]
 		out+="</ul>"

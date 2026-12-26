@@ -146,6 +146,7 @@ func choose(cast:Array,at:float,dry:=false)->String:
 # --- Finding time -----------------------------------------------------------
 
 func free_at(r:Dictionary,at:float,gap:=GAP)->bool:
+	if g.trips.booked(r,at):return false
 	if diary(r).any(func(e):return e.state in OPEN and absf(e.at-at)<(45. if e.why=="meal" else gap)):return false
 	if r.kind=="staff":
 		for span in g.schedule.shift_of(r,floori(at/DAY)):
@@ -356,7 +357,7 @@ func reluctant(r:Dictionary,p,e:Dictionary)->String:
 
 func due(r:Dictionary,p,e:Dictionary):
 	var late:float=g.minutes-e.at
-	if late<-7.:return
+	if late<-7. or e.why=="trip":return
 	if e.why=="meal":
 		if late>170.:e.state="blank"
 		return

@@ -1,6 +1,7 @@
 extends RefCounted
 const Auto=preload("res://runtime/taxi_model.gd")
 const Plan=preload("res://plan.gd")
+const Roads=preload("res://runtime/events/roads.gd")
 var g
 var car
 var route
@@ -26,9 +27,35 @@ var strollers=[]
 
 func has_stop(game):
 	g=game
-	route=Plan.taxi_points(g.world.plan)
-	stop=int(g.world.plan.get("taxi",{}).get("stop",-1)) if route else -1
+	# Leave the directions alone while a taxi is following them.
+	if not is_instance_valid(car):
+		route=Plan.taxi_points(g.world.plan)
+		stop=int(g.world.plan.get("taxi",{}).get("stop",-1)) if route else -1
 	return stop>0 and stop<route.size()-1
+
+# The same route with the open road at both ends, for anything that uses the taxi stop.
+func long_way()->Dictionary:
+	var before:=Roads.approach(g.world.plan,route[0],Roads.FAR.car)
+	var after:=Roads.departure(g.world.plan,route[-1],Roads.FAR.car)
+	var length:=func(points):
+		var far:=0.
+		for i in range(1,points.size()):far+=points[i].distance_to(points[i-1])
+		return far
+	return {"path":before+route+after,"stop":stop+before.size(),"enter":length.call(before+PackedVector2Array([route[0]])),"leave":length.call(PackedVector2Array([route[-1]])+after)}
+
+# How far down the road the taxi starts. Points before this one and after `last` are outside.
+var first=0
+var last=0
+func hit_the_road():
+	var run:=long_way()
+	first=run.stop-stop
+	last=first+route.size()-1
+	route=run.path
+	stop=run.stop
+	car=Auto.build(g.world)
+	car.position=g.world.ground(route[0])
+	next=1
+	parked=false
 
 func staffed(game):
 	g=game
@@ -36,12 +63,9 @@ func staffed(game):
 
 func drop(game,booked):
 	g=game
-	if is_instance_valid(car) or not has_stop(g):return false
+	if is_instance_valid(car) or not has_stop(g) or g.trips.at_stop():return false
 	own={"party":booked,"left":4.5,"out":false}
-	car=Auto.build(g.world)
-	car.position=g.world.ground(route[0])
-	next=1
-	parked=false
+	hit_the_road()
 	return true
 
 func self_service(dt):
@@ -94,7 +118,7 @@ func leave_floor():
 
 func dispatch(game,booked={}):
 	g=game
-	if ticket or is_instance_valid(car):
+	if ticket or is_instance_valid(car) or g.trips.at_stop():
 		if not booked:g.note("An arrival is already in progress")
 		return false
 	route=Plan.taxi_points(g.world.plan)
@@ -108,10 +132,7 @@ func dispatch(game,booked={}):
 		return false
 	party=booked if booked else g.register.book(g.behaviour.sources.get(g.behaviour.default_group(),{}),randi_range(1,4))
 	ticket=g.orders.issue("luggage","Taxi party",route[stop],dest.at,party.members.size())
-	car=Auto.build(g.world)
-	car.position=g.world.ground(route[0])
-	next=1
-	parked=false
+	hit_the_road()
 	waiting=true
 	set_phase("Taxi approaching")
 	assign_porter()
@@ -164,7 +185,14 @@ func drive(dt):
 	if delta.length()>.001:
 		var angle=atan2(delta.x,delta.z)
 		car.rotation.y=angle if next==1 else lerp_angle(car.rotation.y,angle,minf(1.,dt*7.))
-	car.position=car.position.move_toward(goal,dt*clampf(delta.length()*2.,1.6,6.))
+	var pace:=clampf(delta.length()*2.,1.6,6.)
+	if next<=first:
+		# Slows down for the gate, wherever it is up to.
+		var left_:float=delta.length()
+		for i in range(next,first):left_+=route[i].distance_to(route[i+1])
+		pace=minf(11.,sqrt(36.+6.*maxf(0.,left_-6.)))
+	elif next>last:pace=minf(11.,6.+car.position.distance_to(g.world.ground(route[last]))*.25)
+	car.position=car.position.move_toward(goal,dt*pace)
 	if car.position.distance_to(goal)>.01:return
 	if next==stop:
 		parked=true

@@ -1,0 +1,714 @@
+{
+  "about": "Day trips. One is drawn at random when a boat or a minibus is running. by is boat, bus or both. likes are the traits that make somebody want to go. did finishes the sentence 'We ...'. Everybody comes back with one line from stories, or from bad if they had a rotten time. {n} is a number that gets bigger every time they tell it. [1] is a random sticker, or one of stickers. guides/trips.md explains the rest.",
+  "trips": {
+    "seal_watching": {
+      "name": "Seal watching",
+      "did": "went seal watching",
+      "by": [
+        "boat"
+      ],
+      "icon": "seal",
+      "about": "Bring a coat. The seals won't.",
+      "likes": {
+        "patience": 0.5,
+        "adventure": 0.3
+      },
+      "stickers": [
+        "seagull",
+        "sardines"
+      ],
+      "stories": [
+        "There were {n} of them. One looked at me for ages.",
+        "A seal did [1]. I swear.",
+        "{n} seals. One was the captain's favourite. You could tell.",
+        "They bark, you know. Like my uncle.",
+        "One of them winked. Not at everyone."
+      ],
+      "bad": [
+        "It was mostly rocks. {n} rocks.",
+        "We saw a tyre. Everybody clapped.",
+        "I was looking the other way. {n} times."
+      ]
+    },
+    "monkey_safari": {
+      "name": "Monkey safari",
+      "did": "did the monkey safari",
+      "by": [
+        "bus"
+      ],
+      "icon": "monkey",
+      "about": "Hold on to your glasses.",
+      "likes": {
+        "adventure": 0.6,
+        "fun": 0.4
+      },
+      "stickers": [
+        "banana",
+        "shades"
+      ],
+      "stories": [
+        "One took my [1]. It suits him.",
+        "{n} of them, on the roof. WITH us.",
+        "It held my hand. I haven't washed it.",
+        "They've got a leader. He's got a [1]. Nobody argues.",
+        "One of them drove. For a bit."
+      ],
+      "bad": [
+        "They threw things. {n} things. I'm not saying what.",
+        "It's got my glasses. It can see me.",
+        "They'd gone on their holidays."
+      ]
+    },
+    "cheese_tasting": {
+      "name": "Local cheese tasting",
+      "did": "tasted the local cheese",
+      "by": [
+        "bus"
+      ],
+      "icon": "cheese",
+      "about": "Eleven cheeses. One of them is a dare.",
+      "likes": {
+        "spending": 0.3,
+        "patience": 0.3,
+        "sociability": 0.3
+      },
+      "stickers": [
+        "wine",
+        "biscuit"
+      ],
+      "stories": [
+        "{n} cheeses. I could name you two.",
+        "One of them was older than the driver.",
+        "You don't chew it. You let it happen.",
+        "I bought {n}. Don't open the wardrobe.",
+        "A man cried. It was that sort of cheese."
+      ],
+      "bad": [
+        "It moved.",
+        "I can still taste number {n}.",
+        "There's one we're not allowed to talk about."
+      ]
+    },
+    "bar_hopping": {
+      "name": "Bar hopping",
+      "did": "went bar hopping",
+      "by": [
+        "bus"
+      ],
+      "icon": "cocktail",
+      "about": "Six bars. Back by four. That's the difficult part.",
+      "likes": {
+        "fun": 0.6,
+        "sociability": 0.6,
+        "patience": -0.3
+      },
+      "stickers": [
+        "pint",
+        "microphone"
+      ],
+      "stories": [
+        "{n} bars. Or the same one, {n} times.",
+        "I've got a tattoo of a [1]. It might wash off.",
+        "I sang. They let me finish.",
+        "I'm best friends with a man called [1].",
+        "We did it in order. Then we did it backwards."
+      ],
+      "bad": [
+        "I've lost a shoe and gained a [1].",
+        "I'm never drinking blue again.",
+        "Is it still today?"
+      ]
+    },
+    "dolphin_cruise": {
+      "name": "Dolphin cruise",
+      "did": "went looking for dolphins",
+      "by": [
+        "boat"
+      ],
+      "icon": "flyingfish",
+      "about": "Sightings guaranteed. Dolphins not guaranteed.",
+      "likes": {
+        "adventure": 0.4,
+        "fun": 0.3
+      },
+      "stickers": [
+        "shark",
+        "sailor"
+      ],
+      "stories": [
+        "{n} dolphins. They did it on purpose.",
+        "One jumped RIGHT over the [1].",
+        "They smile, but it isn't a smile. I looked it up.",
+        "The captain talks to them. They ignore him.",
+        "I made a noise and one answered."
+      ],
+      "bad": [
+        "We saw a fin. It wasn't a dolphin.",
+        "Lovely view of the horizon. {n} hours of it.",
+        "I was sick on somebody's [1]."
+      ]
+    },
+    "glass_bottom": {
+      "name": "Glass-bottomed boat",
+      "did": "went on the glass-bottomed boat",
+      "by": [
+        "boat"
+      ],
+      "icon": "fish",
+      "about": "See the sea. From above. Through a window.",
+      "likes": {
+        "patience": 0.4,
+        "adventure": 0.2
+      },
+      "stickers": [
+        "crab",
+        "trolley"
+      ],
+      "stories": [
+        "There's a whole [1] down there.",
+        "{n} fish looked up. I felt judged.",
+        "You could see right to the bottom. There's a trolley.",
+        "I dropped my ring and watched it go. All the way.",
+        "A crab waved. I waved back."
+      ],
+      "bad": [
+        "It's a dirty window with a boat round it.",
+        "Somebody had stood on it for {n} years.",
+        "I don't like knowing now."
+      ]
+    },
+    "desert_island": {
+      "name": "Desert island picnic",
+      "did": "had a picnic on a desert island",
+      "by": [
+        "boat"
+      ],
+      "icon": "island",
+      "about": "Real sand. Real flies. Back by teatime.",
+      "likes": {
+        "adventure": 0.5,
+        "patience": 0.2,
+        "sociability": 0.2
+      },
+      "stickers": [
+        "picnic",
+        "palm"
+      ],
+      "stories": [
+        "We were marooned. For lunch.",
+        "{n} hours and somebody had already made a [1].",
+        "I could live there. Not with that lot.",
+        "We voted. I was in charge of the [1].",
+        "I wrote HELP in crisps."
+      ],
+      "bad": [
+        "A gull had everything. EVERYTHING.",
+        "There's a hotel on it. It's not even deserted.",
+        "{n} ants. No, more."
+      ]
+    },
+    "cave_boat": {
+      "name": "Smugglers' caves",
+      "did": "went round the smugglers' caves",
+      "by": [
+        "boat"
+      ],
+      "icon": "cave",
+      "about": "Mind your head. Mind everybody's head.",
+      "likes": {
+        "adventure": 0.7,
+        "rules": -0.2
+      },
+      "stickers": [
+        "pirate",
+        "chilli"
+      ],
+      "stories": [
+        "There's treasure. They won't say where. I've got a theory.",
+        "It echoes. I said something and it said it back {n} times.",
+        "A smuggler lived in there with a [1].",
+        "It goes on for miles. I went first.",
+        "Somebody's still in there, I think."
+      ],
+      "bad": [
+        "I banged my head {n} times. Same place.",
+        "It was dark. That was the attraction.",
+        "It smelt of [1]."
+      ]
+    },
+    "night_fishing": {
+      "name": "Deep-sea fishing",
+      "did": "went deep-sea fishing",
+      "by": [
+        "boat"
+      ],
+      "icon": "fishingrod",
+      "about": "You catch it, you look at it, you say sorry to it.",
+      "likes": {
+        "patience": 0.8,
+        "energy": 0.1
+      },
+      "stickers": [
+        "fish",
+        "sandwich"
+      ],
+      "stories": [
+        "It was THIS big. No. Wider.",
+        "{n} pounds it weighed. It gets heavier every time I say it.",
+        "I caught a [1]. They've kept it.",
+        "I looked it in the eye and we both let go.",
+        "It took {n} of us."
+      ],
+      "bad": [
+        "I caught a boot. Then the other one.",
+        "I caught Keith.",
+        "{n} hours. Not a nibble. Lovely sandwiches."
+      ]
+    },
+    "wreck": {
+      "name": "Snorkelling the wreck",
+      "did": "snorkelled round the wreck",
+      "by": [
+        "boat"
+      ],
+      "icon": "diver",
+      "about": "A tragedy in 1911. A lovely day out now.",
+      "likes": {
+        "adventure": 0.8,
+        "energy": 0.4
+      },
+      "stickers": [
+        "octopus",
+        "anchor"
+      ],
+      "stories": [
+        "There's a piano down there. Something's playing it.",
+        "I touched the [1]. You're not supposed to.",
+        "{n} foot down. I went TWO.",
+        "An octopus had my flipper. We shared.",
+        "You don't hear anything. It's bliss."
+      ],
+      "bad": [
+        "I breathed in at the wrong time. {n} times.",
+        "I followed the wrong flippers.",
+        "My mask filled up. I just pretended."
+      ]
+    },
+    "castle": {
+      "name": "Ruined castle",
+      "did": "went to the ruined castle",
+      "by": [
+        "bus"
+      ],
+      "icon": "castle",
+      "about": "Nine hundred years old. The café is newer.",
+      "likes": {
+        "patience": 0.5,
+        "tidiness": 0.2,
+        "adventure": 0.2
+      },
+      "stickers": [
+        "ghost",
+        "knight"
+      ],
+      "stories": [
+        "They poured oil on people. From where we had our lunch.",
+        "{n} steps. I counted. Out loud.",
+        "There's a ghost. She doesn't care for men.",
+        "I sat on the throne. There's a rope, but I sat on it.",
+        "It's not even finished."
+      ],
+      "bad": [
+        "It's a wall. We walked round it {n} times.",
+        "Shut. For repairs. Since 1642.",
+        "I got stuck in the [1]."
+      ]
+    },
+    "volcano": {
+      "name": "Up the volcano",
+      "did": "went up the volcano",
+      "by": [
+        "bus"
+      ],
+      "icon": "volcano",
+      "about": "Asleep since 1908. Please don't shout.",
+      "likes": {
+        "adventure": 0.8,
+        "energy": 0.4
+      },
+      "stickers": [
+        "egg",
+        "fire"
+      ],
+      "stories": [
+        "It rumbled. That may have been the coach.",
+        "You can cook a [1] on it.",
+        "The guide's lost {n} hats.",
+        "I looked in. It looked back.",
+        "I threw something in. For luck. It was his."
+      ],
+      "bad": [
+        "My shoes have melted.",
+        "It's a hill with a smell.",
+        "{n} hours up. There was a lift."
+      ]
+    },
+    "market": {
+      "name": "Market town",
+      "did": "went to the market",
+      "by": [
+        "bus"
+      ],
+      "icon": "shopping",
+      "about": "Haggling is expected. So is regret.",
+      "likes": {
+        "spending": 0.8,
+        "sociability": 0.2
+      },
+      "stickers": [
+        "money",
+        "slippers"
+      ],
+      "stories": [
+        "He wanted twenty. I gave him {n}. Then his number.",
+        "I've bought a [1]. I don't know why.",
+        "It's handmade. By a machine, but he pressed the button.",
+        "{n} of them, for my sister. She's got no idea.",
+        "I haggled so hard he gave me a chair."
+      ],
+      "bad": [
+        "I've bought it back off him twice.",
+        "It says 'Made in Hull'.",
+        "I came home with {n} left feet."
+      ]
+    },
+    "donkeys": {
+      "name": "Donkey trek",
+      "did": "went on a donkey trek",
+      "by": [
+        "bus"
+      ],
+      "icon": "donkey",
+      "about": "They know the way. They don't always take it.",
+      "likes": {
+        "patience": 0.4,
+        "adventure": 0.4,
+        "energy": 0.2
+      },
+      "stickers": [
+        "carrot",
+        "sunflower"
+      ],
+      "stories": [
+        "Mine was called [1]. We understood each other.",
+        "He stopped {n} times. To think.",
+        "He looked at me at the end. You don't forget that.",
+        "We went round again. Not my decision.",
+        "He's got better knees than me."
+      ],
+      "bad": [
+        "He sat down. For {n} minutes. On purpose.",
+        "I can't close my legs.",
+        "I walked. He watched."
+      ]
+    },
+    "winery": {
+      "name": "Vineyard tour",
+      "did": "did the vineyard tour",
+      "by": [
+        "bus"
+      ],
+      "icon": "wine",
+      "about": "Swill. Sniff. Spit. Nobody spits.",
+      "likes": {
+        "spending": 0.5,
+        "sociability": 0.4,
+        "patience": 0.2
+      },
+      "stickers": [
+        "melons",
+        "foot"
+      ],
+      "stories": [
+        "You're meant to spit it out. NOBODY said.",
+        "I could taste [1]. The man wrote it down.",
+        "{n} glasses. That's a small tour.",
+        "I trod the grapes. With permission. Eventually.",
+        "He said I had a nose."
+      ],
+      "bad": [
+        "I told him it was corked. It was the water.",
+        "Red goes on everything. {n} things so far.",
+        "I asked for a pint."
+      ]
+    },
+    "lighthouse": {
+      "name": "The lighthouse",
+      "did": "went up the lighthouse",
+      "by": [
+        "boat",
+        "bus"
+      ],
+      "icon": "lighthouse",
+      "about": "One light. One keeper. One story.",
+      "likes": {
+        "patience": 0.5,
+        "adventure": 0.2
+      },
+      "stickers": [
+        "lamp",
+        "telephone"
+      ],
+      "stories": [
+        "He's been up there {n} years. He asked what's on television.",
+        "I turned it off and on again. Don't tell anyone.",
+        "You can see the hotel. You can see INTO the hotel.",
+        "It goes round. So did I.",
+        "He showed me his [1]. He doesn't get many visitors."
+      ],
+      "bad": [
+        "{n} steps. And I'd left my camera at the bottom.",
+        "It was on. You couldn't tell.",
+        "He wouldn't stop talking about [1]."
+      ]
+    },
+    "waterfall": {
+      "name": "Hidden waterfall",
+      "did": "went to the hidden waterfall",
+      "by": [
+        "bus"
+      ],
+      "icon": "waterfall",
+      "about": "Hidden behind the gift shop.",
+      "likes": {
+        "adventure": 0.5,
+        "energy": 0.3
+      },
+      "stickers": [
+        "rainbow",
+        "ring"
+      ],
+      "stories": [
+        "I stood under it. I'm a different person.",
+        "You can go behind it. There's a [1].",
+        "{n} feet high. I'd have gone off it when I was young.",
+        "It's so loud you can say anything. So I did.",
+        "Somebody proposed. Not to me."
+      ],
+      "bad": [
+        "Somebody had turned it down.",
+        "I slipped. {n} people saw. One of them clapped.",
+        "It's not hidden enough."
+      ]
+    },
+    "goats": {
+      "name": "Goat farm",
+      "did": "visited the goat farm",
+      "by": [
+        "bus"
+      ],
+      "icon": "goat",
+      "about": "Feed a goat. Be a goat's friend. Buy the soap.",
+      "likes": {
+        "patience": 0.3,
+        "fun": 0.3,
+        "tidiness": -0.2
+      },
+      "stickers": [
+        "soap",
+        "cheese"
+      ],
+      "stories": [
+        "One ate my map. That's why we were late.",
+        "{n} kids. Proper ones. With hooves.",
+        "He climbed on the coach. He'd paid.",
+        "I milked one. We've exchanged names.",
+        "They faint, you know. If you say [1]."
+      ],
+      "bad": [
+        "It ate my [1]. I'd not finished with it.",
+        "I smell of it. Do I smell of it?",
+        "It butted me into {n} other goats."
+      ]
+    },
+    "train": {
+      "name": "Little steam train",
+      "did": "went on the little steam train",
+      "by": [
+        "bus"
+      ],
+      "icon": "train",
+      "about": "It goes nowhere and comes back. Slowly.",
+      "likes": {
+        "patience": 0.6,
+        "rules": 0.2
+      },
+      "stickers": [
+        "hourglass",
+        "sheep"
+      ],
+      "stories": [
+        "I blew the whistle. {n} times. Then they took it off me.",
+        "It's narrow gauge. So was the driver.",
+        "A cow overtook us.",
+        "They let me shovel. I was magnificent.",
+        "We went through a tunnel and somebody held my hand. I don't know who."
+      ],
+      "bad": [
+        "I've got a bit in my eye.",
+        "It broke down. We pushed it {n} miles.",
+        "It's a bus dressed up."
+      ]
+    },
+    "museum": {
+      "name": "Museum of Spoons",
+      "did": "went to the spoon museum",
+      "by": [
+        "bus"
+      ],
+      "icon": "ladle",
+      "about": "Four floors.",
+      "likes": {
+        "tidiness": 0.6,
+        "patience": 0.5,
+        "adventure": -0.4
+      },
+      "stickers": [
+        "soup",
+        "wizard"
+      ],
+      "stories": [
+        "{n} thousand spoons. You start to have favourites.",
+        "There's one that belonged to a [1].",
+        "The curator bent one. With his MIND. He was mortified.",
+        "I've never been so moved by cutlery.",
+        "There's a fork. In a cupboard. You have to ask."
+      ],
+      "bad": [
+        "I asked where the forks were. You could hear a pin drop.",
+        "{n} floors. We were only halfway up.",
+        "They're just spoons."
+      ]
+    },
+    "ghost_walk": {
+      "name": "Haunted village",
+      "did": "went to the haunted village",
+      "by": [
+        "bus"
+      ],
+      "icon": "ghost",
+      "about": "Population: none. Officially.",
+      "likes": {
+        "adventure": 0.5,
+        "fun": 0.3,
+        "rules": -0.1
+      },
+      "stickers": [
+        "candle",
+        "skull"
+      ],
+      "stories": [
+        "Something touched my [1].",
+        "We counted {n} on the way in. {n} and a bit on the way out.",
+        "A curtain moved. There wasn't a window.",
+        "I said 'Is anybody there?' and somebody said 'No.'",
+        "My watch stopped. It's started again, but it's not the same."
+      ],
+      "bad": [
+        "It was a man in a sheet. I've got his sheet.",
+        "The most frightening thing was the toilet.",
+        "It was {n} people selling candles."
+      ]
+    },
+    "island_games": {
+      "name": "Coconut Olympics",
+      "did": "took part in the Coconut Olympics",
+      "by": [
+        "boat",
+        "bus"
+      ],
+      "icon": "medallion",
+      "about": "Local rules. Nobody knows what they are.",
+      "likes": {
+        "energy": 0.6,
+        "fun": 0.5,
+        "sociability": 0.2
+      },
+      "stickers": [
+        "trophy",
+        "strongman"
+      ],
+      "stories": [
+        "Silver. In a race I didn't know I was in.",
+        "I threw it {n} metres. It came BACK.",
+        "They carried me. Shoulder high. Then into the sea.",
+        "I represent [1] now. There's an anthem.",
+        "I beat a man of eighty. It was close."
+      ],
+      "bad": [
+        "Disqualified. For [1].",
+        "It landed on a priest.",
+        "I came {n}th. Out of four."
+      ]
+    },
+    "mud_volcano": {
+      "name": "Hot springs",
+      "did": "went to the hot springs",
+      "by": [
+        "bus"
+      ],
+      "icon": "hottub",
+      "about": "Clothing optional. Signs unclear.",
+      "likes": {
+        "patience": 0.4,
+        "fun": 0.2,
+        "energy": -0.2
+      },
+      "stickers": [
+        "lobster",
+        "egg"
+      ],
+      "stories": [
+        "Forty degrees. You could do a [1] in it.",
+        "I've got the skin of a man half my age. He wants it back.",
+        "{n} hours. I had to be lifted out.",
+        "Everybody was very friendly. VERY.",
+        "I saw our bank manager. All of him."
+      ],
+      "bad": [
+        "I misread the sign.",
+        "It smells of eggs. {n} thousand years of eggs.",
+        "I'm the colour of a [1]."
+      ]
+    },
+    "puffins": {
+      "name": "Puffin rock",
+      "did": "went out to Puffin Rock",
+      "by": [
+        "boat"
+      ],
+      "icon": "penguin",
+      "about": "They look surprised because they are.",
+      "likes": {
+        "patience": 0.6,
+        "adventure": 0.2
+      },
+      "stickers": [
+        "fish",
+        "camera"
+      ],
+      "stories": [
+        "{n} puffins. All of them look like my dad.",
+        "One had a [1] in its beak. Very proud.",
+        "They don't care about you at all. It's refreshing.",
+        "One got on the boat. We had to have a word.",
+        "I've got a photo. That's a rock. THAT'S a rock. That's him."
+      ],
+      "bad": [
+        "They were out.",
+        "I've been done by a gull {n} times.",
+        "It was a painting of a puffin. On a rock."
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const Cut=preload("res://floor_cut.gd")
 const Surf=preload("res://surf.gd")
+const Jetty=preload("res://jetty.gd")
 var surf:Surf
 var heights:Dictionary
 var water:Dictionary
@@ -21,10 +22,12 @@ static func band(depth:float)->int:
 	return 1 if depth<=.75+0.000001 else 2
 
 func water_level(p:Vector2):
+	if jetties and jetty_at(p):return null
 	if surf and surf.shore_at(p):return surf.level(p)
 	return water.get(Plan.cell_key(Vector2i(p.floor())))
 
 func depth(p:Vector2)->float:
+	if jetties and jetty_at(p):return 0.
 	if surf:
 		var sea:=surf.depth(p)
 		if sea>0.:return sea
@@ -36,6 +39,14 @@ func zone(p:Vector2)->int:
 	return band(depth(p))
 
 var pools:Array=[]
+var jetties:Array=[]
+
+# The jetty somebody is standing on, if they are.
+func jetty_at(p:Vector2)->Dictionary:
+	for j in jetties:
+		if Jetty.under(j,p):return j
+	return {}
+
 var cells:={}
 var surface:=SurfaceTool.new()
 var levels:={}
@@ -62,6 +73,7 @@ static func overlaps(doc:Dictionary,p:PackedVector2Array,ignore:="")->bool:
 func _init(doc:Dictionary):
 	heights=doc.get("heights",{})
 	water=doc.get("natural_water",{})
+	jetties=Jetty.all(doc)
 	for key in heights:
 		var c:=Plan.cell_at(key)
 		for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:

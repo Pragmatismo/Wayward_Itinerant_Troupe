@@ -4,6 +4,7 @@ extends RefCounted
 const W=preload("res://world_data.gd")
 const Cat=preload("res://catalog.gd")
 const Fence=preload("res://wall_kit/boundaries.gd")
+const Jetty=preload("res://jetty.gd")
 const OUT=[Vector2.LEFT,Vector2.UP,Vector2.RIGHT,Vector2.DOWN]
 var rng:=RandomNumberGenerator.new()
 var surface:SurfaceTool
@@ -246,8 +247,19 @@ func build(view,w:Dictionary):
 		root.position=Vector3(start.x,0,start.y)
 		root.basis=Basis(Vector3(along.x,0,along.y),Vector3.UP,Vector3(-out.x,0,-out.y))
 		view.add_child(root)
-		if e.landscape=="Beach" and e.barrier=="Invisible":mid+=out*preload("res://surf.gd").LIMIT
-		view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
+		var open:bool=e.landscape=="Beach" and e.barrier=="Invisible"
+		if open:mid+=out*preload("res://surf.gd").LIMIT
+		var jetty:={}
+		for j in view.terrain.jetties:
+			if j.side==i:jetty=j
+		if jetty and not open:
+			# Leave a way through to it.
+			var x:float=(jetty.foot-start).dot(along)
+			for part in [[-.1,x-Jetty.HALF],[x+Jetty.HALF,span+.1]]:
+				var centre:Vector2=start+along*(part[0]+part[1])*.5
+				view.collision(Vector3(part[1]-part[0],20020,.12),Vector3(centre.x,0,centre.y),root.rotation.y)
+			Jetty.fences(view,jetty,root.rotation.y)
+		else:view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
 		rng.seed=int(e.seed)*11+i
 		surface=SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -259,13 +271,18 @@ func build(view,w:Dictionary):
 			var x:float=span-gate.offset if i in [0,3] else gate.offset
 			gates.append({"x":x,"gate":gate})
 			if gate.get("route","Off")!="Off":corridors.append(Vector2(x,W.half(gate)))
+		if jetty:
+			var x:float=(jetty.foot-start).dot(along)
+			gates.append({"x":x,"jetty":true})
+			corridors.append(Vector2(x,Jetty.HEAD.x))
+			Jetty.build(view,jetty)
 		landscape(view,e,i)
 		gates.sort_custom(func(a,b):return a.x<b.x)
 		var last:=0.
 		for entry in gates:
-			var half:=W.half(entry.gate)
+			var half:float=Jetty.HALF+.1 if entry.has("jetty") else W.half(entry.gate)
 			rail(last,entry.x-half,e.barrier)
-			entrance(entry.gate,entry.x,e.barrier)
+			if entry.has("gate"):entrance(entry.gate,entry.x,e.barrier)
 			last=entry.x+half
 		rail(last,span,e.barrier)
 		if e.landscape!="Empty" or e.barrier!="Invisible" or gates:

@@ -121,6 +121,7 @@ func fill():
 	list.add_child(more)
 	more.add_child(key("+ Put something on",open_pad.bind({}),Color("ef3b4b"),Color.WHITE,15))
 	more.add_child(adder())
+	outings()
 
 func open_pad(e:Dictionary):
 	for c in get_children():
@@ -258,6 +259,41 @@ func event(e:Dictionary):
 		side.add_child(b)
 	side.add_child(small("×",func():
 		g.events.cancel(e),"Cancel this event"))
+
+# Boats and minibuses. How often, and what is on the day being looked at.
+func outings():
+	var T=g.trips
+	heading("Day trips")
+	var ways:Array=T.ways()
+	if ways.is_empty():
+		list.add_child(text("Nothing can collect them yet. In the map editor, add a jetty to a beach or ocean edge, or draw a taxi stop.",13,SOFT))
+		return
+	var today:bool=day==S.today()
+	var past:bool=day<S.today()
+	var lined:Array=[] if past else T.on(day)
+	for o in lined:
+		var made:=line(T.trip(o).get("icon","compass"),T.title(o),36.,{"boat":"Boat from the jetty","bus":"Minibus from the taxi stop"}[o.by])
+		var lane=made[0]
+		lane.get_parent().get_child(0).tooltip_text=T.trip(o).get("about","")
+		lane.get_parent().get_child(0).mouse_filter=Control.MOUSE_FILTER_STOP
+		var words:String=T.words_for(o)
+		var off:bool=o.stage=="called off"
+		var bar:={"from":o.starts,"to":o.ends,"colour":Color("b9b3a4") if off else Color("2a7f9e"),"words":"%s to %s%s"%[Lib.clock(o.starts),Lib.clock(o.ends),"   ·   "+words if words else ""],"ink":Color.WHITE}
+		if o.stage=="":bar.merge({"row":o,"keys":["starts","ends"]})
+		lane.bars=[bar]
+		if o.stage=="":made[1].add_child(small("Somewhere else",func():T.swap(o),"Draw another trip from the list"))
+		if o.stage in ["","gather"]:made[1].add_child(small("×",func():T.cancel(o),"Call it off"))
+	if lined.is_empty():list.add_child(text("Nobody is being taken anywhere.",13,SOFT))
+	var h:=across(8)
+	list.add_child(h)
+	var late:bool=past or today and fposmod(g.minutes,1440.)>590.
+	for by in ways:
+		if late or lined.any(func(o):return o.by==by and o.stage!="called off"):continue
+		h.add_child(key("+ By boat" if by=="boat" else "+ By minibus",func():T.put_on(day,by),Color("2a7f9e"),Color.WHITE,14))
+	var how:=text("How often",13,SOFT)
+	how.size_flags_vertical=SIZE_SHRINK_CENTER
+	h.add_child(how)
+	for word in T.OFTEN:h.add_child(small(word,func():T.set_often(word),"From tomorrow",word==T.often))
 
 func adder()->Control:
 	var h:=across(8)

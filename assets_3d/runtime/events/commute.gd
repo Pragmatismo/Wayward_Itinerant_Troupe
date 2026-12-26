@@ -6,8 +6,8 @@ const Roads=preload("res://runtime/events/roads.gd")
 const Taxi=preload("res://runtime/taxi_model.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const KitMesh=preload("res://kit_mesh.gd")
-const HEAD_START=46.
-const LAST_CALL=1350.   # nobody visiting stops on past half ten  # Minutes before an event that its leader sets off.
+const HEAD_START=50.     # minutes before an event that its leader sets off
+const LAST_CALL=1350.    # nobody visiting stops on past half ten
 var g
 var roads=Roads.new()
 var trips:=[]
@@ -26,7 +26,7 @@ func setup(game):g=game
 static func types(entries:Dictionary)->Dictionary:
 	var out:={}
 	for id in entries:
-		if entries[id].has("vehicle"):out[id]=entries[id]
+		if entries[id].get("vehicle",{}).get("kind","") in ["car","bike","motorbike"]:out[id]=entries[id]
 	return out
 
 func ride(r:Dictionary)->Dictionary:
@@ -108,7 +108,7 @@ func tick(dt:float):
 			if fresh and kind(r) and not parked.has(r.id) and needed(r,60.):put_away(r)
 			if needed(r,50.):r.erase("stay")
 			elif not stopping(r,p):go_home(r,p)
-		elif r.where=="away" and p==null and not g.schedule.away(r,g.schedule.today()) and needed(r,18.+hash(r.id)%14 if r.job!="run_event" else 10.):fetch(r)
+		elif r.where=="away" and p==null and not g.schedule.away(r,g.schedule.today()) and needed(r,22.+hash(r.id)%14 if r.job!="run_event" else 14.):fetch(r)
 	fresh=false
 
 # At work now, or due before long.
@@ -128,7 +128,9 @@ func fetch(r:Dictionary):
 		var path:=roads.way_in(bay,what) if bay else PackedVector2Array()
 		if path.size()>2:
 			bay.who=r.id
-			var t:=begin(r,build(r),path,false)
+			var road:PackedVector2Array=roads.approach(g.world.plan,roads.gate,roads.FAR.get(what,150.))
+			var t:=begin(r,build(r),road+path,false)
+			t.enter=length(road+PackedVector2Array([path[0]])) if road else 0.
 			t.bay=bay
 			if what!="car":
 				var p=arrive(r,roads.gate)
@@ -136,20 +138,30 @@ func fetch(r:Dictionary):
 			count["in"]+=1
 			return
 	if not r.get("room","") and g.delivery.has_stop(g):
-		if is_instance_valid(g.delivery.car) or trips.any(func(t):return t.taxi):return
-		var route:PackedVector2Array=g.delivery.route
-		var t:=begin(r,Taxi.build(g.world),route,false)
-		t.taxi=true
-		t.stop=g.delivery.stop
+		if rank_busy():return
+		hire(r,false)
 		count.taxi+=1
 		return
 	count.lift+=1
 	var p=arrive(r,g.world.portals.get(g.config.get("lift",""),Vector2(g.spawn_point.x,g.spawn_point.z)))
 	if p:welcome(p)
 
+# Is there something at the taxi stop, or on its way there?
+func rank_busy()->bool:return is_instance_valid(g.delivery.car) or trips.any(func(t):return t.taxi) or g.trips.at_stop()
+
+func hire(r:Dictionary,out:bool)->Dictionary:
+	var run:Dictionary=g.delivery.long_way()
+	var t:=begin(r,Taxi.build(g.world),run.path,out)
+	t.taxi=true
+	t.top=6.
+	t.stop=run.stop
+	t.enter=run.enter
+	t.leave=t.long-run.leave
+	return t
+
 func begin(r:Dictionary,node:Node3D,path:PackedVector2Array,out:bool)->Dictionary:
 	var kit:=ride(r)
-	var t:={"r":r,"node":node,"path":path,"at":0.,"out":out,"taxi":false,"stop":-1,"held":0.,"speed":0.,"pause":0.,"top":kit.get("vehicle",{}).get("speed",6.),"long":length(path)}
+	var t:={"r":r,"node":node,"path":path,"at":0.,"out":out,"taxi":false,"stop":-1,"held":0.,"speed":0.,"pause":0.,"top":kit.get("vehicle",{}).get("speed",6.),"long":length(path),"enter":0.,"leave":INF}
 	node.position=g.world.ground(path[0])
 	trips.append(t)
 	face(t,1.)
@@ -220,16 +232,27 @@ func move(t:Dictionary,dt:float):
 		t.pause-=dt
 		if t.pause<=0.:step_out(t)
 		return
+	if not drive(t,dt,stop_point(t)):return
+	if t.taxi and not t.get("dropped",false):
+		t.dropped=true
+		t.pause=2.4
+	elif t.out or t.taxi:gone(t)
+	else:park(t)
+
+# Rolls along for a moment. Says when it has got as far as `end`.
+func drive(t:Dictionary,dt:float,end:float)->bool:
 	# How sharp the next bit is, and how much is left.
 	var now:=along(t.path,t.at)
 	var near:=along(t.path,minf(t.long,t.at+1.6))-now
 	var next:=along(t.path,minf(t.long,t.at+4.6))-along(t.path,minf(t.long,t.at+3.))
 	var bend:=absf(near.angle_to(next)) if near and next else 0.
 	var limit:float=lerpf(t.top,1.9,clampf(bend/.8,0.,1.))
-	var end:=stop_point(t)
+	# They put their foot down outside, and slow down again in good time for the gate.
+	if t.at<t.enter:limit=minf(t.top*1.9,sqrt(t.top*t.top+6.*maxf(0.,t.enter-6.-t.at)))
+	elif t.at>t.leave:limit=t.top*1.9
 	limit=minf(limit,.5+sqrt(maxf(0.,end-t.at)*3.2))
 	if t.get("reverse",0.)>t.at:limit=1.3
-	if blocked(t):
+	if not t.has("water") and blocked(t):
 		t.held+=dt
 		if t.held<9.:limit=0.
 	else:t.held=0.
@@ -241,12 +264,7 @@ func move(t:Dictionary,dt:float):
 	t.node.position=g.world.ground(at)
 	face(t,minf(1.,dt*(9. if t.top<5. else 6.)))
 	if t.has("p") and riding.has(t.p):sit(t,dt)
-	if t.at<end-.02:return
-	if t.taxi and not t.get("dropped",false):
-		t.dropped=true
-		t.pause=2.4
-	elif t.out or t.taxi:gone(t)
-	else:park(t)
+	return t.at>=end-.02
 
 func stop_point(t:Dictionary)->float:
 	if t.taxi and not t.get("dropped",false):
@@ -261,11 +279,12 @@ func blocked(t:Dictionary)->bool:
 	var way:=Vector2(t.node.basis.z.x,t.node.basis.z.z).normalized()*(-1. if t.get("reverse",0.)>t.at else 1.)
 	var nose:=2.3 if t.top>=5. else 1.
 	for p in g.local_cast():
-		if riding.has(p) or not p.visible:continue
+		if riding.has(p) or not p.visible or g.trips.carried.has(p):continue
 		var gap:Vector2=p.here-at
 		if way.dot(gap)>0. and way.dot(gap)<nose+2.2 and absf(way.cross(gap))<(1.15 if nose>2. else .6):return true
 	var others:=trips.filter(func(o):return o!=t and is_instance_valid(o.node) and not o.get("walking",false)).map(func(o):return o.node)
 	if is_instance_valid(g.delivery.car):others.append(g.delivery.car)
+	others.append_array(g.trips.vehicles().filter(func(n):return n!=t.node))
 	for node in others:
 		var gap:=Vector2(node.position.x,node.position.z)-at
 		if way.dot(gap)>.5 and way.dot(gap)<nose+4.4 and absf(way.cross(gap))<1.9:return true
@@ -513,12 +532,10 @@ func to_the_car(t:Dictionary):
 	var r:Dictionary=t.r
 	if t.get("hail",false):
 		if not t.has("cab"):
-			if is_instance_valid(g.delivery.car) or trips.any(func(o):return o.taxi):return
+			if rank_busy():return
 			p.halt()
 			p.mind.why="Waiting for a taxi"
-			t.cab=begin(r,Taxi.build(g.world),g.delivery.route,true)
-			t.cab.taxi=true
-			t.cab.stop=g.delivery.stop
+			t.cab=hire(r,true)
 			return
 		if not t.cab.get("dropped",false):return
 		trips.erase(t)
@@ -530,9 +547,10 @@ func to_the_car(t:Dictionary):
 	if spot.is_empty():
 		g.register.send_away(p)
 		return
-	var path:=roads.way_in(spot.bay,kind(r))
-	path.reverse()
+	var path:=roads.way_out(spot.bay,kind(r))
 	var out:=begin(r,spot.node,path,true)
+	var road:PackedVector2Array=roads.departure(g.world.plan,roads.gate,roads.FAR.get(kind(r),150.))
+	if road:out.leave=out.long-length(road)
 	spot.node.rotation.y=atan2(spot.bay.way.x,spot.bay.way.y)
 	out.reverse=spot.bay.at.distance_to(spot.bay.mouth)
 	spot.bay.who=""

@@ -69,6 +69,25 @@ func run():
 			break
 	var g=b.doc.world.gates[0]
 	check(g.kind=="Double road" and g.route=="Weathered" and g.closure=="Barrier" and g.mark=="Solid","Edit gate in panel")
+	# A jetty on the coast, kept in place when the map grows.
+	t.select_side(b,1)
+	await process_frame
+	var north:Dictionary=b.doc.world.edges[1]
+	for box in t.panel.find_children("*","CheckButton",false,false):
+		if box.text=="Jetty":box.button_pressed=true
+	await process_frame
+	check(north.get("jetty",false) and t.panel.find_children("*","HSlider",false,false).size()==1,"Jetty toggle")
+	t.panel.find_children("*","HSlider",false,false)[0].value=12.
+	check(north.jetty_at==12. and W.valid(b.doc.world),"Jetty slides along")
+	var spot:Vector2=t.Jetty.all(b.doc)[0].foot
+	check(spot==W.point(W.box(b.doc.world),1,12.),"Jetty is where it says")
+	var box_:Array=b.doc.world.bounds.duplicate()
+	box_[0]-=5
+	check(t.Jetty.all({"world":t.resize(b.doc.world,box_)})[0].foot==spot,"Jetty stays put")
+	check(W.plain(north)==W.presets["Island coast"],"Still an island coast")
+	north.jetty="yes"
+	check(not W.valid(b.doc.world),"Reject a jetty that makes no sense")
+	north.jetty=true
 	b.doc.floor_tiles["0,0"]="lawn_spring"
 	b.edited.emit()
 	t.commit(b,t.resize(b.doc.world,[-23,-17,-1,15]))

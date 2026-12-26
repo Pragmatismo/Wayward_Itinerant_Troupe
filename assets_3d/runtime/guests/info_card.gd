@@ -155,8 +155,8 @@ func update():
 		mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
 	else:
-		now.text={"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
-		why.text="Back down shortly" if r.where=="upstairs" else ""
+		now.text={"upstairs":"Upstairs in the room","asleep":"Asleep upstairs","out":g.trips.whereabouts(r)[0],"left":"Gone home","expected":"On the way","away":r.get("absent",{}).get("why","Away")}.get(r.where,"")
+		why.text="Back down shortly" if r.where=="upstairs" else g.trips.whereabouts(r)[1] if r.where=="out" else ""
 	var want:Array=p.mind.needs.keys() if p else []
 	var next:Dictionary=g.planner.next(r) if p else {}
 	if p and (p.mind.has("tired") or p.asleep):want.append("rest")

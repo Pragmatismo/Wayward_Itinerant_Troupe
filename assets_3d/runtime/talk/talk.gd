@@ -264,6 +264,8 @@ func urge(p)->float:
 	v*=1.+clampf(g.feelings.around(p),-1.,1.)*.25
 	if m.energy<.2:v*=.55
 	if m.mood<46.:v*=1.3
+	# It is no fun having been somewhere if nobody knows.
+	if g.trips.bursting(r):v*=2.2
 	return v
 
 func mingle(spent:float):
@@ -328,7 +330,7 @@ func seek(p)->bool:
 	tries.asked+=1
 	var r:Dictionary=g.register.of(p)
 	var alone:=clampf((g.minutes-m.get("chatted",g.minutes-60.))/70.,0.,1.7)
-	if randf()>(.16+gab(r)*.55+(.18 if r.links else 0.))*alone*minf(2.,settings.values.chatty):return false
+	if randf()>(.16+gab(r)*.55+(.18 if r.links else 0.)+(.35 if g.trips.bursting(r) else 0.))*alone*minf(2.,settings.values.chatty):return false
 	var table:={}
 	for q in g.local_cast():
 		if q==p or q==g.player or q.asleep or not q.visible or absf(q.position.y-p.position.y)>1.5:continue

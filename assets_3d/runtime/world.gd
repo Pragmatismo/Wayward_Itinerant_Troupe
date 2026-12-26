@@ -98,6 +98,9 @@ func load_plan(doc,delta,focus):
 	routes.build(doc,obstacles)
 
 func ground(p):
+	if terrain.jetties:
+		var j=terrain.jetty_at(p)
+		if j:return Vector3(p.x,terrain.Jetty.height(j,(p-j.foot).dot(j.out)),p.y)
 	return Vector3(p.x,terrain.height(terrain.heights,p),p.y)
 
 func place(f):

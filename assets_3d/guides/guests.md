@@ -222,7 +222,7 @@ If the bellhop is busy, off sick or asleep, guests carry their own bags to the l
 
 Off-duty staff do as they please, and can still use staff areas. Test with `--check --schedule`.
 
-An event run by a person, such as a class or a quiz, has a file of its own. See [Events and the people who run them](events.md).
+Some guests go out for the day. See [Day trips](trips.md). An event run by a person, such as a class or a quiz, has a file of its own. See [Events and the people who run them](events.md).
 
 ## Getting together
 
@@ -568,7 +568,7 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 
 ## Still to decide
 
-- What a day trip costs in time, and later in money.
+- What a day trip costs in money.
 - How guests notice that a place is too crowded and leave.
 
 ## Order of work

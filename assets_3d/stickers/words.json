@@ -136,6 +136,7 @@
   "quiz": {"word": "quiz", "kind": "place", "likes": {"patience": 5}},
   "juggling": {"word": "bit of juggling", "kind": "place", "likes": {"fun": 7}},
   "car": {"word": "car", "kind": "travel", "likes": {"spending": 4}},
+  "seal": {"word": "seal", "kind": "animal", "likes": {"patience": 5}},
   "bicycle": {"word": "bicycle", "kind": "travel", "likes": {"energy": 9}, "also": ["sport"]},
   "caravan": {"word": "caravan", "kind": "travel", "likes": {"adventure": -4, "spending": -5}},
   "tractor": {"word": "tractor", "kind": "travel", "likes": {"patience": 4}},

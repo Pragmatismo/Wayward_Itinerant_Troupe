@@ -901,6 +901,10 @@ func run(game):
 		await events_check()
 		get_tree().quit(int(failed>0))
 		return
+	if "--trips" in OS.get_cmdline_user_args():
+		await trips_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--commute" in OS.get_cmdline_user_args():
 		await commute_check()
 		get_tree().quit(int(failed>0))
@@ -2371,7 +2375,8 @@ func sleep_check():
 		if a.mind:a.mind.night={"day":1,"out":false}
 	g.minutes=1440.+26*60.+35.
 	expect(await wait_until(func():return r.where=="asleep" and w.where=="asleep",9000),"Everybody in bed")
-	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff"),9000),"Staff too "+str(g.people.filter(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff").map(func(a):return [a.identity.name,g.ui.activity(a),a.mind.why,a.mind.energy,a.here,a.mind.keys().filter(func(k):return k in ["flow","shift","bedtime","night","pending_duty"]),a.mind.visit,a.mind.night if a.mind.has("night") else {}])))
+	# Visitors have beds of their own to go home to.
+	expect(await wait_until(func():return not g.people.any(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff" and not g.commute.goes_home(R.of(a))),9000),"Staff too "+str(g.people.filter(func(a):return a!=g.player and not a.asleep and R.of(a).get("kind")=="staff").map(func(a):return [a.identity.name,g.ui.activity(a),a.mind.why,a.mind.energy,a.here,a.mind.keys().filter(func(k):return k in ["flow","shift","bedtime","night","pending_duty"]),a.mind.visit,a.mind.night if a.mind.has("night") else {}])))
 	var up=w.wakes
 	expect(up<1440.*2+6*60+30.,"Staff are up before work")
 	expect(r.wakes>=1440.*2+6*60. and r.wakes<=1440.*2+11*60+40.,"Guests surface in the morning")
@@ -3161,4 +3166,150 @@ func commute_check():
 	g.travel("basement")
 	await wait_until(func():return false,60)
 	expect(C.trips.is_empty() and C.riding.is_empty(),"Nobody is left on the drive")
+	g.clock_rate=0.
+
+# Days out by boat and by minibus, and the long road that everything on wheels comes down.
+func trips_check():
+	seed(7)
+	var T=g.trips
+	var Jetty=g.world.terrain.Jetty
+	var Roads=load("res://runtime/events/roads.gd")
+	g.weather=0
+	g.schedule.forecast_on=false
+	g.schedule.events.clear()
+	g.clock_rate=.4
+	g.speed=6.
+	expect(T.problems.is_empty() and T.all.size()>=20,"The list of trips reads %s"%[T.problems])
+	expect(T.check({"name":"Nowhere","did":"went nowhere","icon":"tree","about":"No.","by":["rocket"],"stories":["No."]})!="","A bad trip is noticed")
+	for by in T.WAYS:expect(T.all.values().filter(func(t):return by in t.by).size()>=6,"Plenty to do by "+by)
+	var bad=0
+	for id in T.all:
+		for text in T.all[id].stories+T.all[id].get("bad",[]):
+			var words="".join(g.talk.scribble(text.replace("{n}","3"),{},{"1":["teapot"]}).filter(func(b):return b is String))
+			if words.contains("{") or words.contains("[") or text.length()>76:
+				bad+=1
+				print("Cannot say ",id,": ",text)
+	expect(bad==0,"Every story can be told")
+	# The road.
+	if g.delivery.has_stop(g):
+		var short=g.delivery.route.duplicate()
+		var run=g.delivery.long_way()
+		expect(run.path[0].distance_to(short[0])>120. and run.path[-1].distance_to(short[-1])>120.,"Taxis come from a long way off")
+		expect(run.path[run.stop]==short[g.delivery.stop],"And still stop in the same place")
+		var out=Roads.beyond(g.world.plan,short[0]).out
+		var left_in=(run.path[1]-short[0]).dot((-out).orthogonal())
+		var left_out=(run.path[-2]-short[-1]).dot(out.orthogonal())
+		expect(left_in>=0. and left_out>=0.,"Everybody keeps left")
+	# A jetty. Only here, never in the map itself.
+	var edges=g.world.plan.world.edges
+	var side=-1
+	for i in 4:
+		if Jetty.able(edges[i]):side=i
+	if not expect(side>=0,"There is a coast"):return
+	edges[side].jetty=true
+	g.world.terrain.jetties=Jetty.all(g.world.plan)
+	var j=T.jetty()
+	expect(j and Jetty.under(j,j.foot+j.out*6.) and not Jetty.under(j,j.foot+j.out*6.+j.along*2.),"Boards to stand on")
+	expect(g.world.terrain.zone(j.foot+j.out*8.)==0 and g.world.terrain.zone(j.foot+j.out*8.+j.along*4.)>0,"Dry on the jetty, wet beside it")
+	expect(g.world.ground(j.foot+j.out*8.).y>.3,"Above the water")
+	expect(T.ways()==["boat","bus"],"Two ways to go")
+	# Not too often.
+	var days=0
+	var some=0
+	for d in range(100,400):
+		days+=T.on(d).size()
+		some+=int(T.on(d).size()>0)
+	expect(some>105 and some<200,"Something on about half the days %d of 300"%some)
+	T.plans.clear()
+	for by in T.WAYS:
+		var day=T.today()+1
+		g.minutes=day*1440.+500.
+		T.plans.clear()
+		T.plans[day]=[]
+		var team=idle_guests(5)
+		for p in team:
+			var r=g.register.of(p)
+			g.register.party(r).leaves=(day+4)*1440.
+			r.trips=[]
+			p.mind.energy=.9
+		var limit=T.most({"day":day})
+		var o=T.put_on(day,by)
+		expect(o and T.put_on(day,by).is_empty(),"One %s a day"%by)
+		o.asked=true
+		for p in team.slice(0,3):
+			var r=g.register.of(p)
+			o.going.append(r.id)
+			T.write_in(r,o)
+		expect(limit<=T.MOST and T.booked(g.register.of(team[0]),T.start_of(o)+60.) and not g.planner.free_at(g.register.of(team[0]),T.start_of(o)+60.),"It is in the diary")
+		g.minutes=T.start_of(o)-70.
+		var three=T.goers(o)
+		expect(await wait_until(func():return o.stage=="board" or o.stage=="called off",9000) and o.stage=="board","The %s comes"%by)
+		expect(is_instance_valid(o.get("node")),"It can be seen")
+		if by=="bus":expect(T.at_stop() and g.commute.rank_busy(),"Taxis wait their turn")
+		expect(await wait_until(func():return o.stage=="out",9000),"It goes %s"%o.stage)
+		expect(o.on.size()>=2 and three.filter(func(r):return r.id in o.on).all(func(r):return r.where=="out" and g.register.actor(r)==null),"With people on it %d"%o.on.size())
+		expect(not is_instance_valid(o.get("node")) and T.carried.is_empty(),"Over the horizon")
+		var free=three.filter(func(r):return r.id in o.on)
+		expect(g.bookings.heads(g.register.parties.values().filter(func(p):return p.status=="Here"))>=free.size(),"Their rooms are kept")
+		g.minutes=T.end_of(o)-14.
+		expect(await wait_until(func():return o.stage=="landed",16000),"And back %s"%o.stage)
+		expect(free.all(func(r):return r.where in ["here","upstairs","asleep"] and r.trips.size()==1),"Everybody comes home")
+		expect(T.carried.is_empty() and T.vehicles().is_empty(),"Nobody is stuck on board")
+		expect(free.all(func(r):return T.page(r,o).get("state","")=="done"),"Ticked off")
+		for r in free:
+			var p=g.register.actor(r)
+			if p:expect(not p.mind.has("trip") and p.collision_layer==2,"%s is their own person again"%r.first)
+		var teller=free[0]
+		var first=T.tale(teller).n
+		for i in 6:T.tell(teller)
+		expect(T.tale(teller).n>first,"The story grows")
+		expect(T.shared(free[0],free[1]),"They were there too")
+	# They tell people.
+	var pair=idle_guests(2)
+	var ra=g.register.of(pair[0])
+	var rb=g.register.of(pair[1])
+	ra.trips=[{"day":T.today(),"at":g.minutes,"id":"donkeys","name":"Donkey trek","did":"went on a donkey trek","icon":"donkey","how":"good","line":"He stopped {n} times. To think.","thing":"carrot","n":3,"told":0,"with":[]}]
+	rb.trips=[]
+	g.talk.settings.values.on=true
+	var c=g.talk.begin(pair)
+	expect(c.tags_for(pair[0],pair[1]).has("trip") and not c.tags_for(pair[1],pair[0]).has("trip"),"One of them has been out")
+	c.play("day trip",pair[0],pair[1])
+	expect(c.line_up.any(func(l):return l.has("bits") and "".join(l.bits.filter(func(b):return b is String)).contains("donkey trek")) or ra.trips[0].told>0,"It comes up")
+	c.leave(pair[0])
+	g.talk.settings.values.on=false
+	# Rough weather and people who are late.
+	var day=T.today()+1
+	T.plans.clear()
+	T.plans[day]=[]
+	g.minutes=day*1440.+530.
+	var o=T.put_on(day,"boat")
+	o.asked=true
+	var slow=idle_guests(2)
+	for p in slow:
+		o.going.append(g.register.of(p).id)
+		T.write_in(g.register.of(p),o)
+	g.weather=5
+	g.minutes=T.start_of(o)-26.
+	expect(await wait_until(func():return o.stage=="called off",1500) and o.why=="storm","No boats in a storm")
+	expect(slow.all(func(p):return not p.mind.has("trip")),"They go and do something else")
+	g.weather=0
+	# Nobody looking.
+	day+=1
+	T.plans.clear()
+	T.plans[day]=[]
+	g.minutes=day*1440.+530.
+	o=T.put_on(day,"boat")
+	o.asked=true
+	for p in slow:
+		var r=g.register.of(p)
+		r.trips=[]
+		o.going.append(r.id)
+		T.write_in(r,o)
+	g.minutes=T.start_of(o)-40.
+	await wait_until(func():return o.stage=="gather",300)
+	g.travel("basement")
+	g.minutes=T.start_of(o)+5.
+	expect(await wait_until(func():return o.stage=="out",400),"It goes without you watching")
+	g.minutes=T.end_of(o)+2.
+	expect(await wait_until(func():return o.stage=="landed",400) and T.goers(o).all(func(r):return r.where=="upstairs" and r.trips.size()==1),"And they come home by themselves")
 	g.clock_rate=0.

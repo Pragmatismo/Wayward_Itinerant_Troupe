@@ -1,6 +1,7 @@
 extends RefCounted
 const Plan=preload("res://plan.gd")
 const W=Plan.WorldData
+const Jetty=preload("res://jetty.gd")
 var panel:=VBoxContainer.new()
 var side:=1
 var handles:=[]
@@ -43,6 +44,9 @@ func resize(w:Dictionary,a:Array)->Dictionary:
 		var axis:=1-int(gate.edge)%2
 		gate.offset+=w.bounds[axis]-a[axis]
 	next.bounds=a
+	for i in 4:
+		var e:Dictionary=next.edges[i]
+		if e.has("jetty_at"):e.jetty_at=clampf(e.jetty_at+w.bounds[1-i%2]-a[1-i%2],0.,W.length(W.box(next),i))
 	return next
 
 func commit(board,next:Dictionary):
@@ -128,6 +132,20 @@ func overlay(board,node:Control,project:Callable):
 			node.draw_circle(p,4,ink)
 		var text:="%s  %d m"%[W.SIDES[i],length]
 		tag(node,font,(a+b)*.5+Vector2(9,-6),text,ink)
+	for i in 4:
+		var e:Dictionary=w.edges[i]
+		if not Jetty.on(e):continue
+		var foot:=W.point(r,i,Jetty.place(e,W.length(r,i)))
+		var out:Vector2=Jetty.OUT[i]
+		var long:=Jetty.reach(e)
+		var a:Vector2=project.call(foot-out*Jetty.LAND,0.)
+		var end:Vector2=project.call(foot+out*long,0.)
+		var wide:float=maxf(3.,a.distance_to(end)/(long+Jetty.LAND)*Jetty.HALF*2.)
+		node.draw_line(a,end,Color("8a6840"),wide,true)
+		var across:=Vector2(-out.y,out.x)*Jetty.HEAD.x
+		var head:Vector2=foot+out*(long-Jetty.HEAD.y*.5)
+		node.draw_line(project.call(head-across,0.),project.call(head+across,0.),Color("8a6840"),wide*Jetty.HEAD.y/Jetty.HALF*.5,true)
+		tag(node,font,end+Vector2(10,16),"Jetty",Color("fff6cb"))
 	for gate in w.gates:
 		var p:Vector2=project.call(W.point(r,int(gate.edge),gate.offset),0.)
 		var a:Vector2=project.call(W.point(r,int(gate.edge),gate.offset-W.half(gate)),0.)
@@ -227,10 +245,13 @@ func refresh(app):
 	names.sort()
 	var current:="Custom"
 	for title in names:
-		if W.presets[title]==e:current=title
+		if W.presets[title]==W.plain(e):current=title
 	choose(app,W.SIDES[side]+" edge preset",["Custom"]+names,current,func(value):
 		if value!="Custom":
-			w.edges[side]=W.presets[value].duplicate(true)
+			var look:Dictionary=W.presets[value].duplicate(true)
+			for key in ["jetty","jetty_at"]:
+				if e.has(key):look[key]=e[key]
+			w.edges[side]=look
 			b.edited.emit()
 			b.selected.emit())
 	choose(app,"Scenery",W.LAND,e.landscape,func(value):
@@ -239,6 +260,7 @@ func refresh(app):
 		b.edited.emit()
 		b.selected.emit())
 	if e.landscape=="Beach":app.label(panel,"Invisible opens the beach. Fences block access.",12)
+	if Jetty.able(e):jetty_fields(app,b,r,e)
 	choose(app,"Barrier",W.FENCES,e.barrier,func(value):e.barrier=value;b.edited.emit();b.selected.emit())
 	app.label(panel,"Density (0–100)        Seed",12)
 	var settings:=HBoxContainer.new()
@@ -254,10 +276,11 @@ func refresh(app):
 		b.edited.emit()
 		b.selected.emit())
 	app.button(panel,"Copy edge to all sides",func():
-		for i in 4:w.edges[i]=e.duplicate()
+		for i in 4:
+			if i!=side:w.edges[i]=W.plain(e)
 		b.edited.emit())
 	var title:=field(panel,"","New preset name")
-	app.button(panel,"Save to world library",func():save_preset(b,title.text.strip_edges(),e))
+	app.button(panel,"Save to world library",func():save_preset(b,title.text.strip_edges(),W.plain(e)))
 	panel.add_child(HSeparator.new())
 	choose(app,"New entrance",["Foot","Small road","Double road"],new_kind,func(value):new_kind=value)
 	app.button(panel,"Click an edge…" if placing else "+ Place gate",func():
@@ -268,6 +291,38 @@ func refresh(app):
 		if gate.edge!=side:continue
 		app.button(panel,"%s · %s m"%[gate.name,str(gate.offset)],select_gate.bind(b,gate.name))
 		if selected_gate==gate.name:gate_fields(app,b,w,gate)
+
+# On or off, and how far along.
+func jetty_fields(app,b,r:Rect2,e:Dictionary):
+	var toggle:=CheckButton.new()
+	toggle.text="Jetty"
+	toggle.tooltip_text="Boats for day trips tie up at the end"
+	panel.add_child(toggle)
+	toggle.button_pressed=e.get("jetty",false)
+	var length:=W.length(r,side)
+	toggle.toggled.connect(func(on):
+		e.jetty=on
+		if on:e.jetty_at=snappedf(Jetty.place(e,length),.5)
+		b.edited.emit()
+		b.selected.emit())
+	if not e.get("jetty",false):return
+	var from:="north" if side%2==0 else "west"
+	var words:Label=app.label(panel,"",12)
+	var slide:=HSlider.new()
+	slide.min_value=minf(length*.5,3.5)
+	slide.max_value=maxf(length*.5,length-3.5)
+	slide.step=.5
+	slide.value=Jetty.place(e,length)
+	slide.tooltip_text="Slide it along the shore"
+	panel.add_child(slide)
+	var tell:=func():words.text="%.1f m from the %s end"%[e.jetty_at,from]
+	tell.call()
+	slide.value_changed.connect(func(v):
+		e.jetty_at=v
+		tell.call()
+		b.queue_redraw())
+	slide.drag_ended.connect(func(moved):
+		if moved:b.edited.emit())
 
 func select_side(board,index:int):
 	side=index

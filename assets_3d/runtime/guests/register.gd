@@ -297,7 +297,8 @@ func tick(dt:float):
 		if group.members.any(func(r):return actor(r)==g.player):
 			group.leaves+=1440.
 			continue
-		for r in group.members:leave(r,lift)
+		for r in group.members:
+			if r.where!="out":leave(r,lift)
 
 # Finish what you are doing, find the lift, go home.
 func leave(r:Dictionary,lift):
@@ -346,5 +347,5 @@ func situation(r:Dictionary)->String:
 		out="[b]%s[/b] %s [b]room %d[/b] at %s."%[r.first,{"expected":"has booked","left":"stayed in"}.get(r.where,"is a guest in"),room(r),hotel()]
 		out+=" %s [b]%s[/b], %s."%[{"left":"The stay was","expected":"That's"}.get(r.where,w[2].capitalize()+" here for"),nights(group.nights),maker.reasons[group.reason].why]
 		if r.links:out+=" %s came with %s."%[w[0].capitalize(),and_list(r.links.map(func(l):return "%s %s [b]%s[/b]"%[w[1],l.says,l.first]))]
-		if r.where in ["here","upstairs","asleep"]:out+=" %s home on [b]%s[/b]."%[w[0].capitalize()+" "+w[4],date(group.leaves)]
+		if r.where in ["here","upstairs","asleep","out"]:out+=" %s home on [b]%s[/b]."%[w[0].capitalize()+" "+w[4],date(group.leaves)]
 	return out
