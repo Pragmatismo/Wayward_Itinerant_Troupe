@@ -901,6 +901,10 @@ func run(game):
 		await events_check()
 		get_tree().quit(int(failed>0))
 		return
+	if "--mischief" in OS.get_cmdline_user_args():
+		await mischief_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--reviews" in OS.get_cmdline_user_args():
 		await reviews_check()
 		get_tree().quit(int(failed>0))
@@ -2224,13 +2228,27 @@ func schedule_check():
 		p.mind.familiar.clear()
 		p.mind.energy=.6
 		p.mind.mood=50.
-		p.mind.quarter={"busy":busy,"energy":F.COST[Lib.feels(id).x+2]*busy,"mood":F.mood_step(p,id)*busy,"length":15.}
+		p.mind.quarter={"busy":busy,"mood":F.mood_step(p,id)*busy,"length":15.}
 		F.close(p)
-		return [p.mind.glide.energy,p.mind.glide.mood]
+		return p.mind.glide.mood
 	var long_go=spend.call("arcade",1,15.)
 	var short_goes=spend.call("arcade",10,7.)
-	expect(is_equal_approx(long_go[0],short_goes[0]) and is_equal_approx(long_go[1],short_goes[1]),"Short goes add up")
-	expect(spend.call("sunbathing",1,15.)[0]>0. and spend.call("tennis",1,15.)[0]<spend.call("arcade",1,15.)[0],"Rest and exercise")
+	expect(is_equal_approx(long_go,short_goes),"Short goes add up")
+	# Energy comes and goes with what they are doing.
+	var after=func(id,minutes,from=.6,puff=0.):
+		p.mind.energy=from
+		p.mind.puff=puff
+		p.mind.erase("spell")
+		for i in minutes:F.spend(p,id,1.)
+		return p.mind.energy
+	expect(after.call("tennis",10)<after.call("swimming",10) and after.call("swimming",10)<after.call("arcade",10) and after.call("arcade",10)<.6,"Harder things cost more")
+	expect(after.call("garden_seats",10)>.6 and after.call("sunbathing",10)>after.call("garden_seats",10),"A sit down helps")
+	var swum=after.call("swimming",10)
+	var spent=p.mind.puff
+	expect(spent>0. and F.weary(p.mind)>F.weary({"energy":swum}),"Out of puff")
+	expect(after.call("garden_seats",15,swum,spent)-swum>after.call("garden_seats",15,swum,0.)-swum+.02 and p.mind.puff==0.,"Getting their breath back")
+	expect(after.call("garden_seats",15,swum,spent)<.6,"But not all of it")
+	p.mind.puff=0.
 	# Taste, tedium and moments
 	var r=g.register.of(p)
 	r.loves=["arcade"]
@@ -3172,6 +3190,143 @@ func commute_check():
 	expect(C.trips.is_empty() and C.riding.is_empty(),"Nobody is left on the drive")
 	g.clock_rate=0.
 
+# Doing things they should not, being seen, and being told.
+func mischief_check():
+	seed(12)
+	var M=g.mischief
+	var R=g.register
+	var K=g.talk
+	var S=g.schedule
+	S.forecast_on=false
+	g.set_weather(0)
+	K.settings.values=K.Settings.USUAL.duplicate()
+	K.settings.values.plans=0.
+	g.bookings.busy=0
+	g.minutes=15*60.
+	S.touch()
+	var cast=idle_guests(4)
+	var bad=cast[0]
+	var good=cast[1]
+	var shape=func(p,rules,wild):
+		p.mind.traits=p.mind.traits.duplicate()
+		p.mind.traits.merge({"rules":rules,"adventure":wild,"fun":wild,"temper":60},true)
+		p.mind.rules=rules
+		R.of(p).traits=p.mind.traits
+	shape.call(bad,3,95)
+	shape.call(good,97,10)
+	expect(M.nerve(bad)>.7 and M.nerve(good)<.15,"Nerve")
+	# What is off limits is worked out from the hotel, not from a list.
+	var plain=g.active_objects.filter(func(o):return M.PRIVATE[g.behaviour.levels(o.at).x]==0. and not g.events.aside(o.f.id))
+	var toy=plain.filter(func(o):return g.feelings.activity_of(o.f.model)=="arcade")[0]
+	expect(M.wrong(good,toy).how==0. and M.price(good,toy)==0.,"Open to everybody")
+	var kit=g.active_objects.filter(func(o):return M.staff_kit(o.f.model))
+	expect(kit.size()>0 and M.wrong(good,kit[0]).how>=M.STAFFS and M.price(good,kit[0])==null,"Staff things are for staff")
+	var worker=g.people.filter(func(p):return p.mind and p.mind.has("shift"))[0]
+	expect(M.wrong(worker,kit[0]).how==0.,"And staff may")
+	var lane=g.lanes.filter(func(l):return S.water(l)=="swimming")[0]
+	expect(M.wrong(bad,lane).how==0.,"The pool is open")
+	g.minutes=1440+60.
+	S.touch()
+	toy=plain.filter(func(o):return not S.usable(o))[0]
+	expect(M.wrong(bad,lane).how>.4 and M.wrong(bad,toy).why=="shut","And then it is shut")
+	bad.mind.itch={"until":g.minutes+500.,"on":true}
+	good.mind.itch=bad.mind.itch
+	expect(M.price(bad,lane)!=null and M.price(good,lane)==null,"Tempting for some")
+	K.settings.values.naughty=0.
+	expect(M.price(bad,toy)==null and not M.stays(bad,toy),"Best behaviour")
+	K.settings.values.naughty=1.
+	# In the water, with nobody about.
+	var others=g.local_cast().filter(func(p):return p!=bad and p!=g.player)
+	for p in others:p.hide()
+	bad.mind.energy=.9
+	M.off_to(bad,lane)
+	expect(await wait_until(func():return M.at_it.has(bad) and M.at_it[bad].has("counted"),4000),"Swimming after hours")
+	expect(await wait_until(func():return R.of(bad).get("deeds",[]).size()>0,6000),"Out again")
+	expect(R.of(bad).deeds[0].by=="" and bad.mind.marks.any(func(k):return k.why.contains("nobody saw")),"Nobody knows")
+	# And again, with somebody on duty.
+	for p in others:p.show()
+	bad.mind.energy=.9
+	worker.mind.traits=worker.mind.get("traits",{}).duplicate()
+	bad.direct("Explore")
+	var again=false
+	for i in 4:
+		if again:break
+		bad.mind.needs.clear()
+		bad.mind.events.clear()
+		bad.mind.erase("bedtime")
+		if bad.chat:K.drop(bad.chat)
+		M.off_to(bad,lane)
+		again=await wait_until(func():return M.at_it.has(bad) and M.at_it[bad].has("counted"),1500)
+	expect(again,"At it again")
+	if not again:return
+	var e=M.at_it[bad]
+	worker.position=g.world.ground(g.world.routes.safe(lane.deck+Vector2(1.5,.5)))
+	M.words_with.clear()
+	e.after=null
+	M.after(worker,e)
+	expect(await wait_until(func():return e.caught!=null,3000),"Caught")
+	expect(R.of(bad).deeds[0].by==R.of(worker).first and not M.bold(bad,M.key(lane)) and M.nerve(bad)<M.nerve(bad)+.1,"On the record")
+	expect(await wait_until(func():return not bad.swim.wet and not bad.swim.phase,4000),"Out of the water")
+	expect(await wait_until(func():return M.words_with.is_empty(),4000),"Had their say")
+	# Seeing to it themselves when nobody is serving.
+	for c in K.chats.duplicate():K.drop(c)
+	var bar=g.active_objects.filter(func(o):return g.orders.rules.has(o.f.model) and g.orders.mode(o)=="staffed" and g.orders.rules[o.f.model].need=="thirst")
+	for p in others:p.hide()
+	for p in others:p.direct("Stay")
+	bad.mind.itch={"until":g.minutes+500.,"on":true}
+	R.of(bad).daring=0.
+	bad.mind.avoid.clear()
+	expect(bar.any(func(o):return M.would_help(bad,o)) and not bar.any(func(o):return M.would_help(good,o)),"Nobody is looking")
+	g.minutes+=30.
+	bad.mind.cheek={}
+	var served=false
+	for o in bar:
+		if served:break
+		if not M.would_help(bad,o) or not g.available_for_activity(bad):continue
+		M.dare(bad,"help:"+o.f.id,60.)
+		if g.orders.approach(bad,o,"thirst"):
+			served=await wait_until(func():return M.at_it.has(bad) and M.at_it[bad].why in ["help","private"],5000)
+	expect(served,"Helped themselves")
+	expect(await wait_until(func():return bad.mind.drink!="" or bad.mind.history.any(func(h):return h.contains("Received")),4000),"And got a drink")
+	# Word gets about, and grows.
+	for p in others:p.show()
+	var a=R.of(cast[2])
+	var b=R.of(cast[3])
+	a.scandal=[]
+	b.scandal=[]
+	M.hear(a,R.of(bad),"helping {self} behind the counter",g.minutes,[])
+	expect(M.gossip(a,b) and not M.gossip(a,R.of(bad)) and M.seen_you(a,R.of(bad)),"Something to tell")
+	M.passed_on("scandal",a,b)
+	expect(b.scandal.size()==1 and b.scandal[0].extra.size()==1 and b.scandal[0].deed.contains("self"),"It has grown")
+	expect(M.gossip(a,b).is_empty(),"Old news")
+	# Every line can be said.
+	b.scandal=[]
+	for list in ["shut","water","help","staff","there","private"]:expect(M.voice.has("deed/"+list),"Words for "+list)
+	var pair=[cast[2],cast[3]]
+	R.of(pair[1]).deeds=[{"at":g.minutes,"deed":"misbehaving with himself","raw":"misbehaving with {self}","by":"Pat","told":0}]
+	R.of(pair[0]).deeds=R.of(pair[1]).deeds.duplicate(true)
+	M.hear(a,b,"misbehaving with {self}",g.minutes,[])
+	var c=K.Chat.new()
+	c.setup(K,pair,{pair[0]:"standing",pair[1]:"standing"})
+	c.extra.plan=["swim"]
+	for kind in ["scandal","own up","saw you","caught","telling","dare"]:
+		expect(K.book.has(kind,{"scandal":true,"guilty":true,"nicked":true,"sawyou":true}),"Lines for "+kind)
+		for beat in K.book.kinds[kind]:
+			for face in [1,5]:
+				for s in a.scandal:s.told=0
+				b.scandal=[]
+				if kind!="saw you" and a.scandal.size()<2:M.hear(a,R.of(bad),"misbehaving with {self}",g.minutes-60.,[])
+				c.line_up.clear()
+				c.perform(beat,pair[0],pair[1],{"face":face,"real":float(face),"dice":0})
+				var text=" ".join(c.line_up.filter(func(l):return l.has("bits")).map(func(l):return c.spell(l.bits)))
+				expect(text and not "{" in text,"Can be said "+beat.id)
+	for p in pair:c.leave(p)
+	# Friends putting each other up to it.
+	for p in pair:shape.call(p,3,95)
+	M.dared(pair,toy)
+	expect(M.bold(pair[0],toy.f.id) and pair[0].mind.plan.size()==1 and pair[1].mind.plan.size()<=1,"Dared")
+	print("Mischief ",M.tally," failures ",failed)
+
 # How everybody feels on the guest watch, and what they write when they leave.
 func reviews_check():
 	seed(3)
@@ -3184,7 +3339,7 @@ func reviews_check():
 	g.behaviour.enqueue(g.behaviour.default_group(),12)
 	await wait_until(func():return g.behaviour.queue.is_empty(),2000)
 	# Every line can be written down.
-	var known=["hotel","room","nights","first","name","other","rel","who","place","activity","event","trip","tale","what","1","2"]
+	var known=["hotel","room","nights","first","name","other","rel","who","place","activity","event","trip","tale","what","deed","1","2"]
 	var bad=[]
 	for id in V.voice.lists:
 		var topic=id.get_slice("/",1)

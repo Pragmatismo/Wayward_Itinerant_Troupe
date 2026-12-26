@@ -4,11 +4,12 @@ extends RefCounted
 ## actually say comes from the phrasebook, so no two turns need look alike.
 const Words=preload("res://runtime/talk/words.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
+const Mischief=preload("res://runtime/mischief.gd")
 const MOST=6
 const COLOURS=["c22f4e","1f6fc4","1b8a50","a5530a","7d49c9","0f7f86","b3268c","7a4a22"]
 # How likely each sort of thing is to come up. Anything without a suitable line is left out.
-const STRANGERS={"day trip":34,"same trip":16,"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14}
-const KNOWN={"day trip":46,"same trip":26,"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14}
+const STRANGERS={"day trip":34,"same trip":16,"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14,"scandal":30,"own up":12,"saw you":18}
+const KNOWN={"day trip":46,"same trip":26,"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14,"scandal":34,"own up":26,"saw you":24}
 var g
 var talk
 var people:=[]
@@ -120,6 +121,11 @@ func tags_for(a,b)->Dictionary:
 	if talk.shared(ra,rb):t.joke=true
 	if g.trips.shared(ra,rb):t.sametrip=true
 	elif g.trips.tale(ra):t.trip=true
+	if g.mischief.gossip(ra,rb):t.scandal=true
+	if g.mischief.own(ra):
+		t.guilty=true
+		if g.mischief.own(ra).by:t.nicked=true
+	if g.mischief.seen_you(ra,rb):t.sawyou=true
 	var m:Dictionary=a.mind
 	if m.energy<.3:t.tired=true
 	if m.needs.has("hunger"):t.hungry=true
@@ -231,7 +237,7 @@ func carry_on():
 		"end":
 			stage="off"
 			# A good chat often ends with somebody suggesting something.
-			if not decided and not strangers and randf()<.35 and decide():return
+			if not decided and not strangers and (g.mischief.dare_chat(self) or randf()<.35 and decide()):return
 			stage="off"
 			goodbye()
 		_:over=true
@@ -348,9 +354,9 @@ func perform(beat:Dictionary,a,b,known:={})->Dictionary:
 	for n in beat.slots:used[n]=choose(beat.slots[n],a,b,used.values())
 	weigh(beat.judge,a,b,beat.slots,used)
 	var went:=known if known else answer(beat.judge,a,b,used)
-	var context:={"used":used,"went":went,"who":someone(a),"cast":cast}
-	var agreed:bool=went.face>=3
 	var kind:String=beat.id.get_slice(":",0)
+	var context:={"used":used,"went":went,"who":someone(a),"cast":cast,"about":g.mischief.subject(kind,recs[a],recs[b])}
+	var agreed:bool=went.face>=3
 	var quiet=null
 	var maybe:=-1
 	var shown:=false
@@ -385,6 +391,7 @@ func perform(beat:Dictionary,a,b,known:={})->Dictionary:
 		line_up.append(line)
 		var here:=bits.filter(func(x):return x is Dictionary and Words.all.get(x.s,{}).get("kind","face") not in ["face","sign"]).map(func(x):return x.s)
 		if here.size()>1 or here and run.is_empty():run=here
+	g.mischief.passed_on(kind,recs[a],recs[b])
 	var apart:=[]
 	for id in run:
 		if id not in apart:apart.append(id)
@@ -474,6 +481,10 @@ func fill(text:String,p,context:Dictionary)->Array:
 		var t:Dictionary=g.trips.tale(teller)
 		if t.is_empty():return []
 		text=text.replace("{trip}",t.did).replace("{tale}",g.trips.tell(teller) if text.contains("{tale}") else "")
+	if text.contains("{deed}") or text.contains("{culprit}") or text.contains("{by}"):
+		var s:Dictionary=context.get("about",{})
+		if s.is_empty() or text.contains("{by}") and not s.get("by",""):return []
+		text=Mischief.start_big(text.replace("{deed}",s.deed).replace("{culprit}",s.first).replace("{by}",s.get("by","")))
 	for key in context.cast:text=text.replace("{%s}"%key,recs[context.cast[key]].first)
 	text=text.replace("{who}",context.who).replace("{town}",recs[p].get("home","home")).replace("{score}",str(extra.get("score","1–0"))).replace("{time}",str(extra.get("time","later"))).replace("{when}",when(recs[p])).replace("{job}",g.register.maker.card(recs[p].job).a)
 	if text.contains("{place}"):text=text.replace("{place}",g.behaviour.place(p.here) if g.behaviour.place(p.here) else "here")
@@ -513,6 +524,9 @@ func resolve(slot:String,p,context:Dictionary)->Array:
 			var e:Dictionary=g.planner.next(r)
 			return [Words.icon(e.id)] if e and e.why!="meal" else []
 		"ask":return [g.planner.errand(r)] if g.planner.errand(r) else []
+		"rumour":
+			var s:Dictionary=context.get("about",{})
+			return s.extra if s.get("extra") else [context.used[1] if context.used.has(1) else Words.kinds.odd.pick_random()] if s else []
 		"last":return extra.get("last",last)
 		"joke","plan","owed","meet":return extra.get(n,[])
 		"common","gripe":
@@ -706,6 +720,12 @@ func later(l:Dictionary):
 
 func go(l:Dictionary):
 	talk.agreed(self,l)
+	left=0.
+	stage="off"
+	over=true
+
+func dared(l:Dictionary):
+	g.mischief.dared(l.team,l.thing)
 	left=0.
 	stage="off"
 	over=true

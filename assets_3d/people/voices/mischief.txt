@@ -1,0 +1,77 @@
+; People up to no good. A # line starts a list. Just add lines.
+;
+;   deed/<why>   what they did, to go after "caught" or "I saw Keith". Start with an -ing word.
+;                shut     using something after closing time       {thing} is what it is called on the map
+;                water    swimming after closing time
+;                help     serving themselves
+;                staff    playing with something that is there for the staff
+;                there    using something in a staff area
+;                private  being in a staff area
+;                {place} is where. {self} is himself, herself or themselves. {their} is his, her or their.
+;   shout        what somebody calls out on the way over. Two or three words. shout/water is for the pool.
+; Words before a bar say who can use the line, the same as in reviews.txt.
+
+# deed/shut
+using the {thing} after hours
+having a go on the {thing} in the middle of the night
+making free with the {thing} when it was shut
+getting to know the {thing} after closing time
+carrying on with the {thing} as if it wasn't shut
+
+# deed/water
+swimming after hours
+having a dip in the dark
+treating the water as {their} own
+doing lengths when the sign says not to
+floating about after closing time
+
+# deed/help
+helping {self} behind the {thing}
+pouring {self} a large one
+running {their} own private bar
+serving {self}, and undercharging
+being {their} own barman
+
+# deed/staff
+playing with the {thing}
+having a go of the {thing}
+operating the {thing} without a certificate
+touching the {thing}, which is staff only
+pretending to know how the {thing} works
+
+# deed/there
+round the back with the {thing}
+helping {self} to the staff's {thing}
+getting comfortable with the staff's {thing}
+
+# deed/private
+wandering about where the staff go
+looking for the toilet in the staff area
+seeing what's behind the door marked private
+poking about round the back
+getting into places {their} key doesn't go
+
+# shout
+Oi oi oi.
+Excuse me?
+Can I help you?
+And what's this?
+Lost, are we?
+Put it down.
+I can see you.
+Is that yours?
+Right. No.
+Hello? Hello.
+We've talked about this.
+old | At your age!
+Don't get up. Actually, do.
+
+# shout/water
+Out, please.
+It's shut!
+Is it warm?
+I'm counting to three.
+We close at closing time.
+You're dripping on a rule.
+Out you get.
+I can see you. You're floating.

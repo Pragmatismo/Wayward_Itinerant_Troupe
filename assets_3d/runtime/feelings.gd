@@ -1,14 +1,29 @@
 extends RefCounted
-## Energy and mood. Activities say how they feel in words. Every quarter of an hour
-## the game averages what somebody actually did, so ten short sits and one long one
-## come to the same thing. The bars then glide there over the next quarter.
+## Energy and mood. Activities say how they feel in words.
+## Energy goes up and down as they do things. Some of what they spend is only being out
+## of puff, and a sit down gives that back. The rest needs a bed.
+## Mood is slower. Every quarter of an hour the game averages what somebody actually did,
+## so ten short goes and one long one come to the same thing, and the bar glides there
+## over the next quarter.
 const Lib=preload("res://brochure/activity_library.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const Rest=preload("res://runtime/rest.gd")
+const Places=preload("res://runtime/talk/places.gd")
 const QUARTER=15.
-# Share of a full tank per quarter hour, from very tiring to very restful.
-# "No effect" still costs a little. Being awake does. A day out ends near 20%.
-const COST=[-.040,-.025,-.0125,.010,.025]
+# Share of a full tank for each minute, from very tiring to very restful.
+const EFFORT=[-.0150,-.0090,-.0007,.0050,.0080]
+const WALK=-.0009
+const STAND=-.0004
+# On top of whatever else they are doing.
+const TALK=-.0006
+# People on a shift pace themselves, or they would never see the end of it.
+const STEADY=.2
+# How much of a hard go is just being out of puff.
+const PUFF=.65
+# A sit down when there is no puff to get back. It still beats standing.
+const EASE=.0011
+# Upstairs with their feet up, for each quarter of an hour.
+const IDLE=.010
 const MOOD_STEP=2.
 # How quickly a mood fades back to normal for that person.
 const SETTLE=.08
@@ -103,11 +118,12 @@ func live(p,dt:float,now:float,bell:int):
 	if m.get("bell",-1)!=bell:
 		if m.has("quarter"):close(p)
 		m.bell=bell
-		m.quarter={"busy":0.,"energy":0.,"mood":0.,"length":0.}
+		m.quarter={"busy":0.,"mood":0.,"length":0.}
 	var q:Dictionary=m.quarter
 	if p.asleep:
 		m.energy=clampf(m.energy+(Rest.RATE if p.asleep.get("bed",false) else Rest.ROUGH)*dt/QUARTER,0.,1.)
 		m.erase("glide")
+		m.puff=0.
 		m.familiar.clear()
 		return remember(p,"",dt,now)
 	q.length+=dt
@@ -120,21 +136,57 @@ func live(p,dt:float,now:float,bell:int):
 	if id:
 		q.busy+=dt
 		if id=="waiting":
-			q.energy+=COST[2]*dt
 			q.mood-=dt
 		else:
 			m.familiar[id]=m.familiar.get(id,0.)+dt
-			q.energy+=COST[Lib.feels(id).x+2]*dt
 			q.mood+=mood_step(p,id)*dt
+	spend(p,id,dt)
 	enjoy(m,mood_step(p,id) if id and id!="waiting" else -1. if id else around(p),dt)
 	remember(p,id,dt,now)
 	var glide:Dictionary=m.get("glide",{})
 	if glide:
 		var part:=minf(dt,glide.left)
-		m.energy=clampf(m.energy+glide.energy*part/QUARTER,0.,1.)
 		shift(m,glide.mood*part/QUARTER)
 		glide.left-=part
 		if glide.left<=0.:m.erase("glide")
+
+# Sitting at a table counts, whatever is on it.
+static func sitting(p)->bool:
+	if not p.job or p.job.phase!="nodes" or p.job.key==p.job.doc.start:return false
+	var model:String=p.job.doc.get("asset","")
+	return Places.SEATS.any(func(w):return model.contains(w))
+
+# What this minute is costing them, or giving back.
+func rate(p,id:String)->float:
+	var m:Dictionary=p.mind
+	var step:=0 if id=="" or id=="waiting" else int(Lib.feels(id).x)
+	var v:=0.
+	if step:
+		v=EFFORT[step+2]
+		if v<0.:
+			if m.has("shift"):v*=STEADY
+			# Nobody keeps up the first ten minutes for an hour.
+			elif m.get("spell",{}).get("id","")==id:v/=1.+m.spell.minutes/12.
+	elif sitting(p):v=EFFORT[3]*.7
+	elif id and id!="waiting":v=EFFORT[2]
+	else:v=(WALK if p.moving() else STAND)*(.6 if m.has("shift") else 1.)
+	if v<=0.:v*=drain(m.get("traits",{}))
+	return v
+
+func spend(p,id:String,dt:float):
+	var m:Dictionary=p.mind
+	var v:=rate(p,id)*dt
+	var puff:float=m.get("puff",0.)
+	if v>0.:
+		var back:=minf(v,puff)
+		puff-=back
+		# A chair is no substitute for a bed once it gets to ten at night.
+		v=back+(EASE*dt*(1.-back/v)*(1.5 if v>EFFORT[3]*dt*1.2 else 1.) if not g.rest.night() else STAND*.5*dt)
+	elif id and id!="waiting" and not m.has("shift"):puff=minf(.3,puff+maxf(0.,-v+EFFORT[2]*dt)*PUFF)
+	else:puff=maxf(0.,puff-.0008*dt)
+	if p.chat and not p.chat.over:v+=TALK*dt*drain(m.get("traits",{}))
+	m.puff=puff
+	m.energy=clampf(m.energy+v,0.,1.)
 
 # How much they like what they are doing right now, evened out over ten minutes or so.
 # Half is take it or leave it.
@@ -147,19 +199,13 @@ func close(p):
 	var q:Dictionary=m.quarter
 	if q.length<=0.:return
 	var share:=clampf(q.busy/ENOUGH,0.,1.)
-	var energy:float=lerpf(COST[2],q.energy/maxf(q.busy,.001),share)
 	var feeling:float=lerpf(around(p),q.mood/maxf(q.busy,.001),share)
-	# A chair is no substitute for a bed once it gets to ten at night.
-	if energy>0. and g.rest.night():energy=COST[2]*.6
-	if energy<0.:energy*=drain(m.get("traits",{}))
 	# Nothing is much fun when you can hardly stand.
 	if m.energy<.15:feeling-=1.
 	var ran:=minf(1.,q.length/QUARTER)
 	var left:Dictionary=m.get("glide",{})
-	if left:
-		m.energy=clampf(m.energy+left.energy*left.left/QUARTER,0.,1.)
-		shift(m,left.mood*left.left/QUARTER)
-	m.glide={"energy":energy*ran,"mood":(feeling*MOOD_STEP+(normal(m.get("traits",{}))-m.mood)*SETTLE)*ran,"left":QUARTER}
+	if left:shift(m,left.mood*left.left/QUARTER)
+	m.glide={"mood":(feeling*MOOD_STEP+(normal(m.get("traits",{}))-m.mood)*SETTLE)*ran,"left":QUARTER}
 
 # With nothing much on, it comes down to where you are standing and the weather.
 func around(p)->float:
@@ -172,7 +218,7 @@ func around(p)->float:
 static func shift(m:Dictionary,by:float):
 	m.mood=clampf(m.mood+by*clampf((100.-m.mood if by>0. else m.mood)/45.,.12,1.),0.,100.)
 
-func rested(p,minutes:float,rate:=COST[3]):
+func rested(p,minutes:float,rate:=IDLE):
 	var quarters:=clampf(minutes/QUARTER,0.,60.)
 	p.mind.energy=clampf(p.mind.energy+rate*quarters,0.,1.)
 	p.mind.mood+=(normal(p.mind.get("traits",{}))-p.mind.mood)*(1.-pow(1.-SETTLE,quarters))
@@ -235,8 +281,9 @@ func moment(p,feeling:String,why:String,id:="",about:={}):
 # --- Choosing ---------------------------------------------------------------
 
 # 0 while there is plenty left, creeping up to 1 when there is nothing left at all.
+# Somebody just out of the pool is weary too, until they get their breath back.
 static func weary(mind:Dictionary)->float:
-	return pow(clampf((.62-mind.get("energy",1.))/.57,0.,1.),1.35)
+	return minf(1.,pow(clampf((.62-mind.get("energy",1.))/.57,0.,1.),1.35)+mind.get("puff",0.)*6.)
 
 # What an easy option is worth to somebody, in the points used for choosing things.
 # step is -2 very tiring to 2 very restful, metres is how far they would have to walk.
@@ -245,7 +292,7 @@ static func weary(mind:Dictionary)->float:
 func effort(p,step:float,metres:=0.)->float:
 	var w:=weary(p.mind)
 	var fresh:=clampf((p.mind.energy-.62)/.38,0.,1.)
-	return step*(w*13.-fresh*1.1)-minf(40.,metres)*w*.55
+	return step*(w*13.-fresh*(1.-minf(1.,w*2.))*2.2)-minf(40.,metres)*w*.55
 
 # Tired people drift towards sofas. Everybody drifts a little towards what they love.
 func pull(p,model:String)->float:

@@ -167,9 +167,15 @@ Activities say how they feel in words. There are no scores to balance.
 | `energy` | very tiring | tiring | no effect | restful | very restful |
 | `mood` | strong negative | negative | no effect | positive | strong positive |
 
-Every quarter of an hour the game averages what somebody did and nudges both bars over the next quarter. Ten short sits and one long one come to the same thing. Five busy minutes are enough to colour the whole quarter, so walking between two games costs nothing.
+**Energy** goes up and down as they do things.
 
-- **Awake costs a little.** "No effect" still drains energy slowly. A full day out ends near 20%. After ten at night a chair stops topping people up. Only bed or nodding off does.
+- **Hard things cost most**, and most of all in the first ten minutes. Ten minutes of tennis takes about a tenth of a tank and a swim a bit less. Walking costs a little and standing about hardly anything. So does talking, on top of whatever else they are doing.
+- **About two thirds of a hard go is only being out of puff.** A sit down gives that back quickly. While they are out of puff, somewhere to sit goes to the front of their plans, so people swim, rest, then swim again.
+- **Sitting always helps a little**, even with nothing to recover from, and any seat will do. Loungers and hot tubs are best. After ten at night only bed or nodding off does any good.
+- **A full day out** ends somewhere near 20% to 30%, with a lot of difference between people.
+
+**Mood** is slower. Every quarter of an hour the game averages what somebody did and nudges the bar over the next quarter. Ten short goes and one long one come to the same thing. Five busy minutes are enough to colour the whole quarter.
+
 - **Taste shifts the word.** One step up for something they love or secretly want to try, two down for something they hate. Everyone else leans up to half a step with their traits.
 - **It wears off.** After an hour or three of the same thing the good feeling fades, more slowly for patient people and slower still for lying about. It comes back with a break.
 - **Mood settles.** It drifts back to what is normal for that person, a little lower with a quick temper.
@@ -192,7 +198,7 @@ Bedrooms are not built yet, so going to bed means taking the lift and staying ou
 
 **Bedtime** starts at 10pm. The lower their energy, the sooner. The clock never sends anybody to bed, so somebody with plenty left stays up.
 
-At **half past two** everyone still up rolls once for **naughtiness**. Breaking rules, wanting fun and adventure, a good mood, a few drinks and good company all help. A rule follower has about a 1% chance and a proper rebel up to 75%. Most give in and go to bed. The rest stay up until they are nearly out of energy, and write about it.
+At **half past two** everyone still up rolls once for **naughtiness**. Breaking rules, wanting fun and adventure, a good mood, a few drinks and good company all help. A rule follower has about a 1% chance and a proper rebel up to 75%. Most give in and go to bed. The rest stay up until they are nearly out of energy, and write about it. What else people get up to is in [Being naughty](mischief.md).
 
  Couples mostly go up together. Guests come down between about half six and half nine, and an hour's nap is worth about a quarter of a tank.
 

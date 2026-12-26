@@ -53,7 +53,7 @@ func busy(o):
 	return tickets.has(o.f.id) or g.sessions.any(func(s):return s.obj.node==o.node)
 
 func wants_staff(p,o,need=""):
-	if mode(o)=="self":return false
+	if mode(o)=="self" or g.mischief.bold(p,"help:"+o.f.id):return false
 	if mode(o)=="staffed":return true
 	return g.people.any(func(a):return a!=p and working(a,menu(o,need)) and g.shifts.strength(g,a,o)>0)
 

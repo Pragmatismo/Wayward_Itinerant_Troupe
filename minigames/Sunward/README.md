@@ -58,6 +58,10 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 **F2 → Reviews** shows what guests wrote and what keeps coming up. Double-click the averages in the guest box for a graph of everybody's mood, energy and enjoyment. Test with `--check --reviews`. [How it works](../../assets_3d/guides/reviews.md).
 
+## Being naughty
+
+Some guests use things after closing time, help themselves at the bar or wander off behind the scenes, and may be caught. Set how much under **F2 → Sandbox → Conversations → Naughtiness**. Test with `--check --mischief`. [How it works](../../assets_3d/guides/mischief.md).
+
 ## Read the brochure
 
 Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../../assets_3d/guides/guests.md#the-brochure).

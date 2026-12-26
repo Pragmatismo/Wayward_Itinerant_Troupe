@@ -259,7 +259,7 @@ func come_down(r:Dictionary):
 	p.mind.merge(r.saved.mind,true)
 	# Time spent upstairs does not make anybody hungrier. They have biscuits.
 	for key in p.mind.needs:p.mind.needs[key]+=g.behaviour.elapsed-r.saved.since
-	g.feelings.rested(p,g.minutes-r.saved.at,(g.rest.NAP if r.get("nap",false) else g.rest.RATE) if r.erase("wakes") else g.feelings.COST[3])
+	g.feelings.rested(p,g.minutes-r.saved.at,(g.rest.NAP if r.get("nap",false) else g.rest.RATE) if r.erase("wakes") else g.feelings.IDLE)
 	r.erase("saved")
 	g.behaviour.log_event(p,"Came down from room %d"%room(r))
 

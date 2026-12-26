@@ -120,6 +120,10 @@ func pool_choice(p,continuing=false,last_pool=null,requested=false):
 	var best={}
 	var score=-INF
 	var open_lanes=g.lanes if requested else g.lanes.filter(g.schedule.pool_open)
+	# It is shut, but it is only water.
+	if not requested and g.lanes:
+		var way=g.lanes.pick_random()
+		if not g.schedule.pool_open(way) and g.mischief.fancies(p,way):return way if randf()<.4 else {}
 	if not open_lanes:return best
 	for i in mini(8,open_lanes.size()):
 		var lane=open_lanes.pick_random()
@@ -198,6 +202,7 @@ func zone(spec):
 	return zones[key]
 
 func floor_changed():
+	g.mischief.floor_changed()
 	painted.clear()
 	nearby.clear()
 	census_until=-1.
@@ -463,6 +468,7 @@ func plan_fun(p):
 	for i in (18 if not mates else 24):
 		var o={}
 		var at
+		var cheek=0.
 		if wander or not g.active_objects:
 			at=m.zone.sample(tiles,true) if prefer and i<14 else origin+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.,7.)
 			if not g.world.world_box.has_point(at) and not g.world.plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):continue
@@ -470,7 +476,10 @@ func plan_fun(p):
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
 			if i>=18:o=mates.close.pick_random()
-			if not g.schedule.welcome(p,o) or m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
+			if m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
+			var temptation=g.mischief.price(p,o) if holiday else 0. if g.schedule.welcome(p,o) else null
+			if temptation==null:continue
+			cheek=temptation
 			if g.orders.rules.has(o.f.model):
 				var rule=g.orders.rules[o.f.model]
 				if g.orders.provider(p,rule) or rule.need!="thirst" or g.orders.busy(o):continue
@@ -479,7 +488,7 @@ func plan_fun(p):
 		if not o and not g.available_ground(at):continue
 		var value=randf()*12.-minf(30.,origin.distance_to(at))*(.1 if holiday else .22)+g.feelings.effort(p,0.,origin.distance_to(at))
 		if o:
-			value+=appeal(o)
+			value+=appeal(o)+cheek
 			if remain and compatible.has(o.f.model):value+=7.
 			if g.orders.busy(o):value-=8.
 			if o.f.id==m.get("last_item"):value-=7.
@@ -498,6 +507,18 @@ func plan_fun(p):
 			score=value
 			best={"kind":"object","id":o.f.id,"at":at,"label":o.f.name,"beach":preferred.has(o.f.model) or (continuing and compatible.has(o.f.model))} if o else {"kind":"walk","at":at,"label":"Go for a walk"}
 	return best
+
+# How a plan would feel, from -2 very tiring to 2 very restful.
+func strain(step):
+	match step.kind:
+		"swim":return -1
+		"activity":return 2 if step.id=="activity_sunbathe" else -2
+		"object":
+			var o=g.world.objects.get(step.id)
+			var id=g.feelings.activity_of(o.f.model) if o else ""
+			var v=int(g.feelings.Lib.feels(id).x) if id else 0
+			return 1 if v==0 and o and g.talk.SEATS.any(func(w):return o.f.model.contains(w)) else v
+	return 0
 
 func sequence_for(p,o,need):
 	if need=="eat":return ["sit","eat","stand"]
@@ -522,7 +543,9 @@ func candidates(p,need):
 	var mates=g.talk.whereabouts(p) if need=="eat" and not m.has("shift") else {}
 	for o in services[need]:
 		if need=="eat" and o.f.model=="bar_table" and not m.get("bar_meal"):continue
-		if m.avoid.get(o.f.id,0.)>elapsed or not g.schedule.welcome(p,o):continue
+		if m.avoid.get(o.f.id,0.)>elapsed:continue
+		var shut=not g.schedule.welcome(p,o)
+		var help=false
 		var occupied=g.orders.busy(o)
 		if occupied and o.f.model!="bar_table" and need not in ["hunger","thirst"]:continue
 		var workers=[]
@@ -530,7 +553,12 @@ func candidates(p,need):
 			var offer=g.orders.menu(o,need)
 			if not offer:continue
 			workers=g.people.filter(func(a):return a!=p and g.orders.working(a,offer) and g.shifts.strength(g,a,o)>0)
-			if g.orders.mode(o)=="staffed" and (not workers or g.orders.provider(p,offer)):continue
+			if g.orders.mode(o)=="staffed" and (not workers or g.orders.provider(p,offer) or shut):
+				# Nobody about. There is nothing to stop them, apart from everything.
+				if offer.has("extra") or not g.mischief.would_help(p,o):continue
+				help=true
+		elif shut and need in ["hunger","thirst"] and g.mischief.would_help(p,o):help=true
+		if shut and not help:continue
 		if need=="toilet" and g.people.any(func(a):return a.floor_id==g.map_id and a.mind and a.mind.visit.get("id")==o.f.id):continue
 		var steps=sequence_for(p,o,need)
 		if need!="toilet" and not steps:continue
@@ -546,7 +574,8 @@ func candidates(p,need):
 			cost+=1.55*g.orders.service_delay(p,o,need,workers,occupied,steps)
 			cost+=randf_range(0.,5.)
 		elif occupied:cost+=5.
-		targets.append({"o":o,"distance":cost,"steps":steps})
+		if help:cost+=9.
+		targets.append({"o":o,"distance":cost,"steps":steps,"help":help})
 	if need=="eat" and m.get("bar_meal"):
 		targets.sort_custom(func(a,b):return table_cost(p,a)<table_cost(p,b))
 	else:targets.sort_custom(func(a,b):return a.distance<b.distance)
@@ -563,6 +592,7 @@ func service(p,need,targets):
 		var best=g.orders.best_route(p,targets,need)
 		if not best:return false
 		m.why=need.capitalize()+" · "+best.o.f.name
+		if targets.any(func(item):return item.help and item.o==best.o):g.mischief.dare(p,"help:"+best.o.f.id,20.)
 		return g.orders.approach(p,best.o,need,best.path)
 	for item in targets:
 		var o=item.o
@@ -599,7 +629,7 @@ func dry_off(p):
 	return false
 
 func decide(p):
-	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p):return
+	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return
@@ -639,6 +669,19 @@ func decide(p):
 	for i in range(0 if m.has("shift") or g.talk.outings.busy(p) else 3-m.plan.size()):
 		var step=plan_fun(p)
 		if step:m.plan.append(step)
+	# Out of breath. Something with a seat goes to the front of the queue.
+	if m.plan and not m.has("shift") and g.feelings.weary(m)>.2 and strain(m.plan[0])<=0:
+		var easy=m.plan.filter(func(step):return strain(step)>0)
+		if not easy:
+			for i in 3:
+				var step=plan_fun(p)
+				if step and strain(step)>0:
+					easy=[step]
+					break
+		if easy:
+			m.plan.erase(easy[0])
+			m.plan.push_front(easy[0])
+			if m.plan.size()>3:m.plan.pop_back()
 	var reason=""
 	var needs=m.needs.keys()
 	needs.sort_custom(func(a,b):return m.needs[a]<m.needs[b])
@@ -685,7 +728,8 @@ func decide(p):
 		"object":
 			m.last_item=step.id
 			var o=g.world.objects.get(step.id)
-			if o and not g.schedule.welcome(p,o):m.why=step.label+" is closed"
+			if o and not g.mischief.go_ahead(p,o):m.avoid[step.id]=elapsed+30.
+			elif o and not g.schedule.welcome(p,o):m.why=step.label+" is closed"
 			elif o and g.orders.rules.has(o.f.model):
 				if not g.orders.request(p,o):m.avoid[step.id]=elapsed+12.
 			elif o and data.services.has(o.f.model) and not data.services[o.f.model].has("toilet"):
@@ -700,7 +744,8 @@ func decide(p):
 				var keys=doc.actions.keys().filter(func(k):return doc.actions[k].from==doc.start)
 				if keys:g.activity(p,step.id,keys.pick_random(),true)
 		"swim":
-			if p.swim.start(p,step.lane):
+			if not g.mischief.go_ahead(p,step.lane):m.pool_retry=elapsed+60.
+			elif p.swim.start(p,step.lane):
 				change_for_pool(p)
 				m.last_pool=step.lane.pool
 				m.just_swam=true

@@ -103,7 +103,7 @@ func usable(o)->bool:
 
 # People at work can use their own equipment at any hour.
 func welcome(p,o)->bool:
-	return p.mind.has("shift") or usable(o)
+	return p.mind.has("shift") or usable(o) or g.mischief.bold(p,o.f.id) and not g.events.aside(o.f.id)
 
 static func water(lane)->String:return "sea_swimming" if lane.pool.get("natural",false) else "swimming"
 func pool_open(lane)->bool:return is_open(Lib.place_name(water(lane)))
@@ -285,7 +285,8 @@ func clock_in(r:Dictionary):
 # Last orders. Finish properly, then find somewhere else to be.
 func turn_out(p):
 	if p.mind.has("shift") or p.asleep or g.events.has(p):return
-	if p.job and p.job.leader==p and p.job.phase!="approach" and not p.job.leaving and p.job.obj.f.has("id") and not usable(p.job.obj):
+	if p.job and p.job.leader==p and p.job.phase!="approach" and not p.job.leaving and p.job.obj.f.has("id") and not welcome(p,p.job.obj):
+		if not g.events.aside(p.job.obj.f.id) and g.mischief.stays(p,p.job.obj):return
 		g.behaviour.log_event(p,p.job.obj.f.name+" closed")
 		p.job.cancel()
-	elif p.swim.phase=="play" and p.swim.lane and not pool_open(p.swim.lane):p.swim.leave(p)
+	elif p.swim.phase=="play" and p.swim.lane and not pool_open(p.swim.lane) and not g.mischief.stays(p,p.swim.lane):p.swim.leave(p)

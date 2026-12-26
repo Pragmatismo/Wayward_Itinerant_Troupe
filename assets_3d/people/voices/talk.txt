@@ -12,6 +12,7 @@
 ;           diary    plans (something written in for later) due (it is time) curious (something to ask about)
 ;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
 ;                    toilet work drunk old young watching trip (just been on a day trip) sametrip (they both went)
+;                    scandal (has something on somebody) guilty (has been up to no good) nicked (and got caught) sawyou (knows what the other one did)
 ;           Words from the same row are either-or. Words from different rows must all be true.
 ;           On the last row they must all be true as well. Put ! in front to rule something out.
 ;   judge:  what decides whether they agree. Leave it out and it is down to how they get on.
@@ -36,6 +37,7 @@
 ;   meaning to ask somebody about.
 ; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
 ;   {trip} what they did on their day trip, after "We". {tale} one thing that happened on it. [trip] its sticker.
+;   {deed} what somebody was up to, such as "swimming after hours". {culprit} who it was. {by} who caught them. [rumour] what has been added since.
 ;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
 ;
 ; The best ones could be about almost anything. Leave gaps and let whoever is watching fill them in.
@@ -2599,6 +2601,318 @@ A: Coming.
 judge: none
 A: Wait. I want to see your face when I tell you this.
 
+# scandal
+; A has seen {culprit} up to something, or heard about it. B has not.
+; [rumour] is whatever has been added since. Everybody who passes it on adds a bit.
+when: scandal
+A: I saw {culprit} {deed}.
++B: (No!|Never.|Our {culprit}?)
++A: With a [rumour].
+-B: I didn't hear that. And neither did you.
+
+when: scandal
+A: You didn't get this from me.
+B: What?
+A: {culprit}. {deed}.
++B: And the [rumour]?
++A: Nobody knows whose it was.
+-B: I got it from {who} already.
+
+when: scandal
+A: Guess who's been caught {deed}.
+B: {who}?
+A: {culprit}!
++B: It's always the ones with nice shoes.
+-B: I was hoping it'd be {who}.
+
+when: scandal
+A: {culprit}. {deed}. I'm just saying what I (saw|heard).
++B: How long for?
++A: Long enough.
+-B: Good for {culprit}.
+-A: That's what I thought, but I didn't like to say.
+
+when: scandal
+A: I'm not one to tell tales.
+B: No.
+A: But {culprit} was {deed}.
++B: At that age.
+~+A: With that hip.
+-B: You are one, though.
+
+when: scandal seated
+A: Don't look round. {culprit}'s in trouble.
+B: What for?
+A: For {deed}.
++B: I heard there was a [rumour] involved.
++A: There is now.
+-B: I looked round.
+
+when: scandal
+judge: none
+A: There's a rumour going about.
+B: The [rumour]?
+A: The other one. {culprit}, {deed}.
+B: Oh, THAT one.
+
+when: scandal
+A: They want to do something about {culprit}.
+B: Why, what now?
+A: {deed}. Bold as brass.
++B: I admire it, in a way.
+-B: I've done worse this week.
+
+when: scandal late
+A: I couldn't sleep, so I looked out.
+A: And there's {culprit}. {deed}.
++B: What did you do?
++A: I got a chair.
+-B: You want better curtains.
+
+when: scandal friends
+A: What would you do if you saw {culprit} {deed}?
++B: I'd (wave|hold the coat).
+-B: I'd tell somebody.
+-A: ...Right. I'll not mention it, then.
+
+when: scandal family
+A: {culprit} was {deed}, I'll have you know.
++B: And you want us to sit with them at dinner?
+-B: You did that in (Rhyl|1974).
+
+when: scandal three
+A: {culprit}. {deed}.
+C: With the [rumour]?
++B: I KNEW there was a [rumour].
+-B: Why does nobody ever tell me anything?
+
+when: scandal bar
+A: See {culprit}? Butter wouldn't melt.
+A: {deed}. I've got a witness.
++B: Who?
++A: Me.
+-B: Is that not allowed?
+
+# own up
+; A has done something and wants somebody to know.
+when: guilty
+A: Can you keep a secret?
++B: (Better than most|I've forgotten bigger ones).
++A: I've been {deed}.
++B: [shock] I'm so proud.
+-B: No.
+-A: ...Good job I asked.
+
+when: guilty
+A: I've been {deed}.
++B: What was it like?
++A: Exactly the same, but I felt (taller|nineteen).
+-B: I don't want to be an accessory.
+
+when: guilty nicked
+A: {by} caught me {deed}.
++B: What did you say?
++A: I said I was sleepwalking. I had a drink in each hand.
+-B: I'd have caught you as well.
+
+when: guilty nicked
+A: I've never been in trouble in my life.
+B: And?
+A: And {by} caught me {deed}. I've not stopped smiling.
++B: You've got a criminal's glow.
+-B: Your poor mother.
+
+when: guilty friends couple
+A: Don't be cross.
+B: What've you done.
+A: I might have been {deed}.
++B: Without ME?
+-B: I'm not cross. I'm looking at you.
+
+when: guilty known
+A: If anybody asks, I was with you.
++B: What were we doing?
++A: Not {deed}.
+-B: I've already told them you weren't.
+
+when: guilty
+A: Theoretically.
+A: What happens to somebody {deed}?
++B: Theoretically, nothing, if they're quick.
+-B: You've still got (the towel|the key) in your hand.
+
+when: guilty strangers
+A: You've got a kind face, so I'll tell you. I've been {deed}.
++B: I thought I recognised the back of you.
+-B: I only sat down for (the shade|a rest).
+
+when: guilty drunk
+A: Everybody should do it once.
+B: Do what?
+A: {deed}.
++B: Once? I'm on my third.
+-B: Keep your voice down.
+
+# saw you
+; A has seen B at it, or heard. B may not know that.
+when: sawyou
+A: I hear somebody was {deed}.
++B: Who told you?
++A: You did. Just now, with your ears.
+-B: It wasn't me. And it was only the once.
+
+when: sawyou
+A: I saw you, you know.
+B: Saw me what?
+A: {deed}.
++B: Did I look all right?
++A: You looked wonderful.
+-B: That was somebody with my hat on.
+
+when: sawyou
+A: {deed}. Really?
++B: You should try it.
+-B: I thought it was the way out.
+
+when: sawyou friends couple family
+A: You might have asked me along.
+B: Along where?
+A: When you were {deed}.
++B: I knocked. You were snoring.
+-B: You'd have wanted a sit down.
+
+when: sawyou staff
+A: I haven't written it down.
+B: Written what down?
+A: {deed}.
++B: You're a saint.
+-B: You can't prove it was my towel.
+
+when: sawyou
+A: I didn't tell anybody about you {deed}.
++B: Thank you.
++A: I told one person. But she's very quiet.
+-B: Everybody at breakfast clapped.
+
+# caught
+; A has come over to have a word with B, who was {deed}.
+A: And what do you call this?
+B: (Initiative|A misunderstanding|Tuesday).
++A: Go on. Off you pop.
+-A: I call it {deed}.
+
+A: Is there a reason you're {deed}?
++B: There was when I started.
++A: Well, don't let me see it again. And I mean SEE it.
+-B: I was told it was all inclusive.
+-A: Not that inclusive.
+
+A: You can't be doing that.
+B: (I wasn't doing it|I can, as it turns out|I'd nearly finished).
++A: I'm going to look over there, and when I look back...
++B: You're very good.
+-A: You were {deed}. I've got eyes.
+
+A: Did you see the sign?
++B: I saw it. It was very well done.
+-B: What sign?
+-A: You're holding it.
+
+A: Name?
++B: {who}.
++A: (Funny. That's my name|You were {who} last night).
+-B: {B}. ...Oh, that was a trap.
+
+A: I'm not angry.
+B: You look angry.
+A: This is how my face goes when people are {deed}.
++B: It suits you.
+-B: I'll get my shoes.
+
+A: Would you do that at home?
++B: I would if I had one.
+-B: How do you think I learnt?
+
+A: I'll have to write this down.
++B: Put that I was dignified.
+-B: Two Ls.
+-A: ...I haven't asked you anything yet.
+
+when: late
+A: It's the middle of the night.
+B: That's why I thought it'd be quiet.
++A: Bed. Go on.
+-A: You were {deed}. They can hear you in the car park.
+
+when: drunk
+A: Have you had a drink?
++B: I've had several. Would you like one?
++A: I'm on till six.
+-B: I've had a [1].
+
+when: old
+A: I'd have expected this from a younger person.
+B: So would I. They've no stamina.
+~A: Mind the step.
+
+when: known
+A: {B}. Again?
++B: I missed you.
+-B: You said last time was the last time. So this is a new one.
+
+A: That's for staff only.
++B: I've always felt like staff.
+-B: It wants a better lock.
+
+# telling
+; A has gone to find a member of staff, who is B.
+A: I don't like to make a fuss.
+B: No.
+A: {culprit} is {deed}.
++B: Is that so. Leave it with me.
+-B: ...And how's your room?
+
+A: You'll want to come and see this.
+B: Will I?
+A: It's {culprit}. {deed}.
++B: I'll get my serious face.
+-B: I'm on my break in a minute.
+
+A: I pay the same as everybody else.
+B: You do.
+A: So why's {culprit} {deed}?
++B: Which way did they go?
+-B: Did it look fun?
+
+A: I'm only telling you because I'd want to be told.
+A: {culprit}. {deed}.
++B: You did the right thing.
+-B: You'd be surprised how often I'm told that.
+
+# dare
+; Late, and somebody has had an idea. [plan] is the thing they should be leaving alone.
+A: [plan].
+B: It's not allowed.
+A: That's what I mean.
+
+A: Nobody's looking at the [plan].
+B: ...No. They're not, are they.
+
+A: I'll do [plan] if you do.
+
+A: We could just go and LOOK at the [plan].
+B: Just look.
+
+A: Have you ever wanted to [plan] when you weren't supposed to?
+
+A: I dare you. [plan].
+B: What are we, twelve?
+A: Double dare.
+
+A: What's the worst that could happen? [plan].
+
+A: They can't throw ALL of us out. [plan].
+
 # suggest
 ; Deciding what to do together. [plan] is the thing being suggested.
 A: [plan]?
@@ -2790,6 +3104,18 @@ Cashed in my [plan]. Worth it
 Past half two and still up. No regrets
 02:30! Can't remember the last time
 Told myself one more. That was at midnight
+
+# write caught
+{B} caught me {deed}. Worth it
+Told off by {B} for {deed}. I went red. I liked it
+{deed}. {B} saw. Must find another way in
+Said sorry to {B}. Didn't mean it
+
+# write away
+{deed}. Nobody knows. Nobody must ever know
+{deed}!!! Me!
+Got away with it. ({deed}.)
+Never felt so alive. {deed}
 
 # write later
 {time} [plan] with {B}. DON'T be late

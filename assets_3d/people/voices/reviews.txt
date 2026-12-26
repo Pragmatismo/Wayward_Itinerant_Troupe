@@ -13,7 +13,7 @@
 ;                      <thing> is an activity from the activities folder, or one of:
 ;                      any (no lines of its own, use {activity}) event trip service sleep people friend
 ;                      won lost wait standing floor hungry thirsty toilet mess clean rain sun noise
-;                      missed stoodup boat watched awkward
+;                      missed stoodup boat watched awkward mischief caught ({deed} is what they did)
 ;   plain/<band>       when nothing much happened
 ;   odd                true, but nobody asked
 ;   differ             when whoever they came with has already written something quite different
@@ -680,6 +680,25 @@ You don't even have to join in. I watched {who} for an hour and I felt I'd had a
 
 # down/awkward
 People watched me. I don't like to be watched. I'm watching my handwriting now.
+
+# up/mischief
+I'll say this for the hotel: nobody stopped me {deed}.
+I'm told {deed} isn't allowed. I'd put up a bigger sign, or a smaller one.
+I spent some of the holiday {deed}. I'm not sorry. I've tried to be.
+The best bit isn't in the brochure. ({deed}.)
+You might want to look at your locks. I say that with love.
+grown | I've not done anything like it since school. {deed}! Me!
+
+# up/caught
+{who} caught me {deed} and couldn't have been nicer about it, and also couldn't have been crosser.
+I was told off by {who}, and I'd pay extra for that.
+Thank you to {who}, who found me {deed} and only sighed.
+
+# down/caught
+I was spoken to by {who} about {deed}. I'm a grown adult. I've got a mortgage.
+You can't do anything there. I was {deed}, minding my own business, and {who} came over.
+If {deed} isn't allowed, it shouldn't look like that much fun.
+{who} shouted at me in front of people. I'd dropped my towel as well.
 
 # plain/high
 I couldn't tell you one thing I did, and that's how I know it was good.

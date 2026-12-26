@@ -27,6 +27,8 @@ func drowsy(mind:Dictionary,only_asking:=false)->bool:
 	if t<720.:t+=1440.
 	if t<1320.:return false
 	if mind.has("called"):return true
+	# Bed can wait. They have had an idea.
+	if t<HALF_TWO and mind.get("itch",{}).get("on",false) and mind.itch.until>g.minutes and mind.energy>.2:return false
 	var traits:Dictionary=mind.get("traits",{})
 	var night:=floori((g.minutes-720.)/1440.)
 	if t>=HALF_TWO:

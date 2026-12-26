@@ -17,7 +17,9 @@ const SLIDERS=[
 		["plans","Planning ahead in the filofax",0.,2.,.1,"%d%%",100.],
 		["length","Length of conversations",.3,3.,.1,"%d%%",100.],
 		["most","Most conversations at once",1.,24.,1.,"%d",1.],
-		["spice","Sauciness",0.,2.5,.1,"%d%%",100.]]]]
+		["spice","Sauciness",0.,2.5,.1,"%d%%",100.]]],
+	["BEHAVING THEMSELVES",[
+		["naughty","Naughtiness",0.,2.,.1,"%d%%",100.]]]]
 var ui
 var g
 
