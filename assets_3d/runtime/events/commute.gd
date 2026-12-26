@@ -6,7 +6,8 @@ const Roads=preload("res://runtime/events/roads.gd")
 const Taxi=preload("res://runtime/taxi_model.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const KitMesh=preload("res://kit_mesh.gd")
-const HEAD_START=46.  # Minutes before an event that its leader sets off.
+const HEAD_START=46.
+const LAST_CALL=1350.   # nobody visiting stops on past half ten  # Minutes before an event that its leader sets off.
 var g
 var roads=Roads.new()
 var trips:=[]
@@ -105,7 +106,8 @@ func tick(dt:float):
 		if p and p.floor_id==g.map_id and p!=g.player:
 			# Already here when the day began, so the car must be outside.
 			if fresh and kind(r) and not parked.has(r.id) and needed(r,60.):put_away(r)
-			if not needed(r,50.):go_home(r,p)
+			if needed(r,50.):r.erase("stay")
+			elif not stopping(r,p):go_home(r,p)
 		elif r.where=="away" and p==null and not g.schedule.away(r,g.schedule.today()) and needed(r,18.+hash(r.id)%14 if r.job!="run_event" else 10.):fetch(r)
 	fresh=false
 
@@ -445,6 +447,31 @@ func greet(p):
 	if h.tries>8 or not p.go(q.here+(p.here-q.here).normalized()*1.3,1.2):hellos.erase(p)
 
 # --- Going home -------------------------------------------------------------
+
+# Usually one in five stops on afterwards. A good class, good company or a wet ride home helps.
+func fancy(r:Dictionary,p,came:int)->float:
+	var now:=fposmod(g.minutes,1440.)
+	if not goes_home(r) or p.mind.energy<.3 or now>=LAST_CALL-45. or now<300.:return 0.
+	var t:Dictionary=r.get("traits",{})
+	var v:float=.2+(p.mind.mood-60.)*.005+(t.get("sociability",50)-50.)*.002+(t.get("fun",50)-50.)*.0015
+	v+=.06 if came>=5 else -.08 if came<=1 else 0.
+	var friends:int=(r.get("links",[])+r.get("met",[])).filter(func(l):return l.bond>50. and g.register.records.get(l.id,{}).get("where","")=="here").size()
+	v+=minf(.15,friends*.05)
+	if g.weather and kind(r) in ["bike","motorbike"]:v+=.12
+	return clampf(v,.02,.75)
+
+func maybe_stay(r:Dictionary,p,came:int)->bool:
+	if randf()>=fancy(r,p,came):return false
+	r.stay=minf(g.minutes+randf_range(60.,180.),floorf(g.minutes/1440.)*1440.+LAST_CALL)
+	g.register.log_event(r,"Stopped on for a while afterwards")
+	return true
+
+# Still enjoying themselves? Worn out or fed up, they go early.
+func stopping(r:Dictionary,p)->bool:
+	if not r.has("stay"):return false
+	if g.minutes<r.stay and p.mind.energy>.2 and p.mind.mood>30.:return true
+	r.erase("stay")
+	return false
 
 func go_home(r:Dictionary,p):
 	if g.events.has(p) or hellos.has(p) or p.chat or p.job or p.order or p.action or p.asleep or p.swim.phase or p.mind.visit or p.mind.has("flow") or p.orders!="Explore" or p.mind.has("bedtime") or p.mind.has("pending_duty"):return

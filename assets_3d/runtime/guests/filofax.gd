@@ -625,6 +625,7 @@ func work():
 	var how:=text(g.commute.way_words(r),15)
 	how.size_flags_vertical=SIZE_SHRINK_CENTER
 	ride.add_child(how)
+	if r.has("stay") and r.where=="here":col.add_child(text("Stopping on until about "+S.Lib.clock(int(fposmod(r.stay,1440.)/15.)*15),14,INK,"body",true))
 	if ev:
 		for e in S.events.filter(func(e):return e.has("event") and (e.leader==r.id or not e.leader and e.event==r.get("event",""))):
 			col.add_child(text("%s · %s, %s"%[g.events.where(e),S.Lib.clock(e.starts),"once" if e.has("date") else ", ".join(e.days.map(func(d):return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]))],14,INK,"body",true))
