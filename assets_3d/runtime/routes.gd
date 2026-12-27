@@ -5,6 +5,13 @@ const N=5
 const R=.20
 const INVALID=Vector2i(2147483647,2147483647)
 var grid:=AStarGrid2D.new()
+# The same ground for somebody breathing in. Only asked when the ordinary grid has
+# no way through. Walls, deep water and tall furniture are as solid as ever, but
+# people may brush along a wall, step over a chair and cut the corner of a table.
+var squeeze:=AStarGrid2D.new()
+const BRUSH=.05
+const CUT=.3
+var walls:=[]
 var cells:=Rect2i()
 var playable:=Rect2()
 var swim_cells:={}
@@ -58,15 +65,23 @@ func build(doc,obstacles):
 	grid.diagonal_mode=AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 	grid.update()
+	walls.clear()
+	squeeze.region=grid.region
+	squeeze.cell_size=grid.cell_size
+	squeeze.offset=grid.offset
+	squeeze.diagonal_mode=grid.diagonal_mode
+	squeeze.default_estimate_heuristic=grid.default_estimate_heuristic
+	squeeze.update()
 	if playable.has_area():
 		# Keep the outermost path cells clear of the physical boundary.
 		for x in [grid.region.position.x,grid.region.end.x-1]:
-			grid.fill_solid_region(Rect2i(x,grid.region.position.y,1,grid.region.size.y),true)
+			for a in [grid,squeeze]:a.fill_solid_region(Rect2i(x,grid.region.position.y,1,grid.region.size.y),true)
 		for y in [grid.region.position.y,grid.region.end.y-1]:
-			grid.fill_solid_region(Rect2i(grid.region.position.x,y,grid.region.size.x,1),true)
+			for a in [grid,squeeze]:a.fill_solid_region(Rect2i(grid.region.position.x,y,grid.region.size.x,1),true)
 	else:
-		grid.fill_solid_region(grid.region,true)
-		for cell in tiles:grid.fill_solid_region(Rect2i(cell*N,Vector2i(N,N)),false)
+		for a in [grid,squeeze]:
+			a.fill_solid_region(grid.region,true)
+			for cell in tiles:a.fill_solid_region(Rect2i(cell*N,Vector2i(N,N)),false)
 	for f in doc.features:
 		if f.kind=="Wall":
 			var p=Plan.points(f)
@@ -80,21 +95,25 @@ func build(doc,obstacles):
 			gaps.sort()
 			for gap in gaps:
 				segment(p[0]+start*dir,p[0]+gap.x*dir,f.width)
+				walls.append([p[0]+start*dir,p[0]+gap.x*dir])
 				start=gap.y
 			segment(p[0]+start*dir,p[1],f.width)
+			walls.append([p[0]+start*dir,p[1]])
 		elif f.kind=="Pool":
 			var p=Plan.points(f)
 			var bounds=Rect2(p[0],Vector2.ZERO)
 			for i in p.size():
 				bounds=bounds.expand(p[i])
 				segment(p[i-1],p[i],.1)
-			block(bounds,func(q):return Geometry2D.is_point_in_polygon(q,p))
+			block(bounds,func(q):return 2 if Geometry2D.is_point_in_polygon(q,p) else 0)
 	for o in obstacles:
 		var half=o.size*.5
 		var r=Vector2.ONE*(half.length()+R)
 		block(Rect2(o.center-r,2*r),func(q):
 			var edge=(q-o.center).rotated(o.yaw).abs()-half
-			return edge.max(Vector2.ZERO).length_squared()<R*R,o.has("swing"))
+			if edge.max(Vector2.ZERO).length_squared()>=R*R:return 0
+			# 1 can be squeezed past at a price. 2 cannot.
+			return 1 if maxf(edge.x,edge.y)>(0. if o.get("tall",false) else -CUT) else 2,o.has("swing"))
 
 	# Reuse the existing walking grid. Preserve obstacles in the water too.
 	var heights=doc.get("heights",{})
@@ -109,12 +128,15 @@ func build(doc,obstacles):
 					1:grid.set_point_weight_scale(cell,maxf(2.,grid.get_point_weight_scale(cell)))
 					2:
 						grid.set_point_solid(cell)
+						squeeze.set_point_solid(cell)
 						swim_cells[cell]=water[key]
 
 func segment(a,b,width):
 	var r=width*.5+R
+	var hard=width*.5+BRUSH
 	block(Rect2(a,b-a).abs().grow(r),func(q):
-		return Geometry2D.get_closest_point_to_segment(q,a,b).distance_squared_to(q)<r*r)
+		var d=Geometry2D.get_closest_point_to_segment(q,a,b).distance_squared_to(q)
+		return 2 if d<hard*hard else 1 if d<r*r else 0)
 
 func block(box,test,swing:=false):
 	var a=Vector2i((box.position*N).floor()).max(grid.region.position)
@@ -122,9 +144,15 @@ func block(box,test,swing:=false):
 	for y in range(a.y,b.y):
 		for x in range(a.x,b.x):
 			var c=Vector2i(x,y)
-			if test.call(grid.get_point_position(c)):
-				if swing:grid.set_point_weight_scale(c,25.)
-				else:grid.set_point_solid(c)
+			var level=test.call(grid.get_point_position(c))
+			if level:
+				if swing:
+					grid.set_point_weight_scale(c,25.)
+					squeeze.set_point_weight_scale(c,25.)
+					continue
+				grid.set_point_solid(c)
+				if level==2:squeeze.set_point_solid(c)
+				else:squeeze.set_point_weight_scale(c,9.)
 
 func nearest(p,radius:=2.0):
 	var c=Vector2i((p*N).floor())
@@ -174,8 +202,9 @@ func compile_staff():
 func route(a,b,radius:=1.25,avoidance:=0.0)->PackedVector2Array:
 	if playable.has_area() and not playable.has_point(b):return []
 	var start=nearest(a)
+	if start==INVALID:return []
 	var end=nearest(b,radius)
-	if start==INVALID or end==INVALID:return []
+	if end==INVALID:return tight(start,b,radius)
 	# Tight furniture can leave an isolated cell at the exact slot.
 	# Accept a reachable neighbour only within the requested tolerance.
 	var points=grid.get_point_path(start,end,true)
@@ -187,8 +216,54 @@ func route(a,b,radius:=1.25,avoidance:=0.0)->PackedVector2Array:
 			points=grid.get_point_path(start,end,true)
 			for run in staff_runs:grid.fill_weight_scale_region(run[0],run[2])
 			break
+	if points.is_empty() or points[-1].distance_to(b)>radius:return tight(start,b,radius)
+	return points
+
+# Breathe in. Pay as little as possible for it, and only go as near as asked.
+func tight(start,b,radius)->PackedVector2Array:
+	var c=Vector2i((b*N).floor())
+	var best=INVALID
+	var near=radius*radius
+	var reach=ceili(radius*N)
+	for y in range(-reach,reach+1):
+		for x in range(-reach,reach+1):
+			var at=c+Vector2i(x,y)
+			if not squeeze.is_in_boundsv(at) or squeeze.is_point_solid(at):continue
+			var d=squeeze.get_point_position(at).distance_squared_to(b)
+			if d<near:
+				near=d
+				best=at
+	if best==INVALID:return []
+	var points=squeeze.get_point_path(start,best,true)
 	if points.is_empty() or points[-1].distance_to(b)>radius:return []
 	return points
+
+# Is there a wall between two places? Doorways do not count.
+func walled(a,b)->bool:
+	return walls.any(func(w):return Geometry2D.segment_intersects_segment(a,b,w[0],w[1])!=null)
+
+# How to reach something that is used from one particular spot. When that spot is
+# in a wall or on the far side of one, stand at the nearest free edge of the thing
+# instead, in the same room as it. The animation makes up the difference.
+func approach(from,spot,center,avoidance:=0.0)->PackedVector2Array:
+	var cut=walled(center,spot)
+	if not cut:
+		var path=route(from,spot,.85,avoidance)
+		if path and not walled(path[-1],center):return path
+	var out:=[]
+	var far=center.distance_to(spot)
+	for ring in [far,far-.3,far+.35]:
+		if ring<.3:continue
+		for i in 24:
+			var q=center+Vector2.from_angle(TAU*i/24)*ring
+			if q.distance_to(spot)<2.4 and not walled(center,q):out.append(q)
+	out.sort_custom(func(p,q):return p.distance_squared_to(spot)<q.distance_squared_to(spot))
+	for easy in [true,false]:
+		for q in out:
+			if (nearest(q,.22)!=INVALID)!=easy:continue
+			var path=route(from,q,.3,avoidance)
+			if path:return path
+	return route(from,spot,.85,avoidance)
 
 func safe(p):
 	if playable.has_area():p=p.clamp(playable.position+Vector2.ONE*.4,playable.end-Vector2.ONE*.4)

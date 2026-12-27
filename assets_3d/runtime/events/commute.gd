@@ -358,6 +358,7 @@ func settle(r:Dictionary,node:Node3D,bay:Dictionary):
 			var gap:Vector2=a.get_point_position(c)-bay.at
 			if absf(gap.dot(bay.way.orthogonal()))<half.x and absf(gap.dot(bay.way))<half.y:
 				a.set_point_solid(c)
+				g.world.routes.squeeze.set_point_solid(c)
 				cells.append(c)
 	parked[r.id]={"node":node,"body":body,"bay":bay,"cells":cells}
 
@@ -365,7 +366,9 @@ func lift_out(id:String)->Dictionary:
 	var spot:Dictionary=parked.get(id,{})
 	if spot.is_empty():return {}
 	parked.erase(id)
-	for c in spot.cells:g.world.routes.grid.set_point_solid(c,false)
+	for c in spot.cells:
+		g.world.routes.grid.set_point_solid(c,false)
+		g.world.routes.squeeze.set_point_solid(c,false)
 	spot.body.queue_free()
 	return spot
 

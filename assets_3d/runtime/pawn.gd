@@ -40,6 +40,7 @@ var bare_meshes={}
 var game
 var identity
 var floor_id
+var squeezing:=false
 var order={}
 var mind={}
 var role=""
@@ -313,6 +314,36 @@ func go(p,radius:=1.25,exact:=false):
 		else:path=game.world.routes.route(here,alternative,.18,staff_avoidance())
 	return moving()
 
+func approach(spot,center):
+	halt()
+	path=game.world.routes.approach(here,spot,center,staff_avoidance())
+	return moving()
+
+# Edge past whatever is in the way. The route has already kept clear of walls.
+func edge_through(dt):
+	if not moving() or swim.phase or action:
+		squeezing=false
+		return false
+	while moving() and here.distance_to(path[step])<.06:step+=1
+	if not moving():
+		squeezing=false
+		return true
+	var routes=game.world.routes
+	if not game.spacing.walkable(routes,path[step]):squeezing=true
+	elif squeezing and game.spacing.walkable(routes,here):squeezing=false
+	if not squeezing:return false
+	var q=here.move_toward(path[step],.85*dt)
+	var way=q-here
+	if way:rotation.y=lerp_angle(rotation.y,atan2(way.x,way.y),minf(1.,dt*9))
+	position=game.world.ground(q)+Vector3.UP*.01
+	velocity=Vector3.ZERO
+	settled_at=Vector3.INF
+	stuck=0.
+	progress_step=step
+	best_distance=q.distance_to(path[step])
+	animate(dt,.85)
+	return true
+
 func direct(mode,who=null):
 	if mode!="Explore":work_gear=""
 	halt()
@@ -342,6 +373,7 @@ func advance(dt,input,run,look):
 		leaf_time-=dt
 		if leaf_time<=0 or self==game.player or not moving():release_leaf()
 	if job and job.phase!="approach":return
+	if not input and edge_through(dt):return
 	if swim.phase and not input:
 		input=swim.steer(self,dt)
 		run=false

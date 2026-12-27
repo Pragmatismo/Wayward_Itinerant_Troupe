@@ -81,13 +81,14 @@ static func seat_path(routes,start,item,data,point,avoidance=0.):
 	var tr=anchor(item,data,point,role)
 	var goal=Vector2(tr.origin.x,tr.origin.z)
 	var path=routes.route(start,goal,.85,avoidance)
-	if path:return path
+	if path and not routes.walled(path[-1],Vector2(item.node.position.x,item.node.position.z)):return path
 	var seat=Graph.beat(data,"nodes","seated",item.f.variant)
 	var root=seat.roles.get(role,{}).get("root",[])
 	if not root or root[0].size()!=7:return path
 	root=root[0]
 	var center=tr*Vector3(root[4],0,root[6])
-	return routes.route(start,Vector2(center.x,center.z),.9,avoidance)
+	var round=routes.route(start,Vector2(center.x,center.z),.9,avoidance)
+	return round if round else path
 
 func setup(runtime,item,data,point,cast,approach):
 	game=runtime
@@ -124,7 +125,7 @@ func setup(runtime,item,data,point,cast,approach):
 		elif approach and pawn==leader:
 			pawn.halt()
 			pawn.path=approach
-		elif not pawn.go(goal,.85,true):
+		elif not pawn.approach(goal,Vector2(obj.node.position.x,obj.node.position.z)):
 			if not automatic:game.note("No route to "+role+" at "+item.f.name)
 			finish()
 			return false
@@ -282,6 +283,9 @@ func tick(dt):
 				if pawn.path.is_empty() or pawn.here.distance_to(pawn.path[-1])>.18:
 					finish()
 					return
+				entry_offsets[role]=anchors[role].affine_inverse()*pawn.position
+			elif pawn.path and pawn.here.distance_to(pawn.path[-1])<.2 and pawn.position.distance_to(anchors[role].origin)>.95 and pawn.position.distance_to(anchors[role].origin)<2.8:
+				# No room at the usual spot, so step in from here.
 				entry_offsets[role]=anchors[role].affine_inverse()*pawn.position
 			elif pawn.position.distance_to(anchors[role].origin)>1.05:
 				if not automatic:game.note("Approach blocked")

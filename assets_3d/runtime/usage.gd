@@ -282,7 +282,7 @@ func reason(it:Dictionary)->String:
 		if data.get("seat_entry",false):open=not g.Session.seat_path(g.world.routes,from,o,data,slot).is_empty()
 		else:
 			var to:Vector3=g.Session.anchor(o,data,slot,data.roles[0]).origin
-			open=not g.world.routes.route(from,Vector2(to.x,to.z),.85).is_empty()
+			open=not g.world.routes.approach(from,Vector2(to.x,to.z),o.at).is_empty()
 		if open:break
 	if not open:return "Nobody can walk to it. Something is in the way."
 	if it.staff:return "Only staff have used it."

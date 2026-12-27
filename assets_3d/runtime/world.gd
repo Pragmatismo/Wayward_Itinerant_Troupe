@@ -137,7 +137,7 @@ func place(f):
 	objects[f.id]=obj
 	if f.get("model")=="hotel_stairs":
 		# The navigation grid cannot represent the steps or their side walls.
-		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw})
+		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw,"tall":true})
 		stair_collision(node.position,yaw)
 		return
 	# Open-sided structures use only their occupied ground areas for routes and picking.
@@ -177,7 +177,8 @@ func add_block(obj,size,center,yaw,solid):
 	var body=get_child(-1)
 	body.set_meta("item",obj.f.id)
 	if solid:
-		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw})
+		# Nobody walks through anything they cannot see over.
+		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw,"tall":center.y+size.y*.5>ground(Vector2(center.x,center.z)).y+1.25})
 	else:body.collision_layer=8
 	obj.body=body
 

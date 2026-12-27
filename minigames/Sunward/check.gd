@@ -905,6 +905,10 @@ func run(game):
 		await mischief_check()
 		get_tree().quit(int(failed>0))
 		return
+	if "--tight" in OS.get_cmdline_user_args():
+		await tight_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--usage" in OS.get_cmdline_user_args():
 		await usage_check()
 		get_tree().quit(int(failed>0))
@@ -3732,3 +3736,130 @@ func usage_check():
 	expect(U.total(U.here())==by_day or U.total(U.here())>=by_day,"Counts are still there upstairs")
 	for n in [[1,[1,2,3,4]],[256,[4,16,64,256]]]:expect(U.bands(n[0])==n[1],"Bands for %d"%n[0])
 	print("Usage failures ",failed)
+
+# Small rooms and crowded furniture. People may squeeze, but walls are walls.
+func tight_check():
+	var W=g.World
+	var P=W.Plan
+	var Rt=preload("res://runtime/routes.gd")
+	var doc=P.blank()
+	for x in range(-2,12):for z in range(-2,10):doc.floor_tiles["%d,%d"%[x,z]]="staff_carpet_weave"
+	var wall=func(a,b):
+		var f=P.feature("Wall",[a,b])
+		f.height=2.65
+		doc.features.append(f)
+	# Two rooms with nothing but a wall between them, open to the south.
+	wall.call(Vector2(0,0),Vector2(8,0))
+	wall.call(Vector2(0,0),Vector2(0,5))
+	wall.call(Vector2(4,0),Vector2(4,5))
+	wall.call(Vector2(8,0),Vector2(8,5))
+	var low={"center":Vector2(2,3),"size":Vector2(3.9,.5),"yaw":0.}
+	var r=Rt.new()
+	r.build(doc,[low])
+	var path=r.route(Vector2(2,4.4),Vector2(2,1))
+	expect(path.size()>5,"Over a row of low chairs")
+	expect(r.grid.get_point_path(r.nearest(Vector2(2,4.4)),r.nearest(Vector2(2,1))).is_empty(),"though the ordinary way is shut")
+	low.tall=true
+	r.build(doc,[low])
+	expect(r.route(Vector2(2,4.4),Vector2(2,1)).is_empty(),"Not through a row of wardrobes")
+	low.size.x=3.
+	r.build(doc,[low])
+	expect(r.route(Vector2(2,4.4),Vector2(2,1)).size()>5,"but past the end of one")
+	r.build(doc,[])
+	for i in 200:
+		var a=Vector2(randf_range(.3,3.7),randf_range(.3,4.5))
+		var b=Vector2(randf_range(4.3,7.7),randf_range(.3,4.5))
+		path=r.route(a,b)
+		var through=false
+		for k in range(1,path.size()):through=through or r.walled(path[k-1],path[k])
+		if path.is_empty() or through:
+			expect(false,"Never through the wall")
+			break
+	# The place to stand is the other side of the wall.
+	path=r.approach(Vector2(2,4),Vector2(4.5,2),Vector2(3.4,2))
+	expect(path and path[-1].x<4. and path[-1].distance_to(Vector2(3.4,2))<1.8,"Stay in the same room as the thing")
+	# The real thing: put every big fixture hard against a wall, facing it, and use it.
+	g.set_crowd(false)
+	await wait_until(func():return g.sessions.is_empty(),3000)
+	g.bookings.busy=0
+	var from=Vector2(g.spawn_point.x,g.spawn_point.z)
+	var shut=[]
+	for o in g.active_objects:
+		var data=g.graph_for(g.player,o)
+		if data.is_empty():continue
+		for slot in data.slots:
+			for role in data.roles:
+				var to=g.Session.anchor(o,data,slot,role).origin
+				if data.get("seat_entry",false):path=g.Session.seat_path(g.world.routes,from,o,data,slot)
+				else:path=g.world.routes.approach(from,Vector2(to.x,to.z),o.at)
+				if path.is_empty():shut.append([o.f.name,g.behaviour.place(o.at),slot,role])
+	print("STILL SHUT ",shut)
+	expect(shut.size()<4,"Nearly everything on the map can be reached %d"%shut.size())
+	var tried=0
+	var done=0
+	var sound=true
+	for asset in ["mud_bath","massage_couch","bathtub","jacuzzi","treadmill","barber_chair","sun_lounger"]:
+		if not W.Cat.entries.has(asset):continue
+		var spec=W.Cat.entries[asset]
+		for turn in [0,90,180,270]:
+			var map=W.new()
+			doc.features=doc.features.slice(0,4)
+			var f=P.feature("Object",[Vector2(2,2)])
+			f.model=asset
+			f.name=spec.title
+			f.variant=spec.variants.keys()[0]
+			f.state=spec.variants[f.variant].keys()[0]
+			f.rotation=turn
+			f.elevation=0.
+			var box:AABB=Transform3D(Basis(Vector3.UP,deg_to_rad(turn)),Vector3.ZERO)*W.Cat.mesh(W.Cat.appearance(f)).get_aabb()
+			# In the corner with a hand's width to spare.
+			f.points=[[.16-box.position.x,.16-box.position.z]]
+			doc.features.append(f)
+			map.position.y=-60.
+			add_child(map)
+			map.load_plan(doc,{"states":{},"removed":{},"drops":{},"doors":{}},Vector2(2,4))
+			var o=map.objects[f.id]
+			var data=g.graph_for(g.player,o)
+			if data.is_empty() or data.roles.size()>1 and not data.has("service_request"):
+				map.free()
+				continue
+			tried+=1
+			var ok=false
+			for slot in data.slots:
+				var good=true
+				for role in data.roles:
+					var to=g.Session.anchor(o,data,slot,role).origin
+					path=g.Session.seat_path(map.routes,Vector2(2,4.4),o,data,slot) if data.get("seat_entry",false) else map.routes.approach(Vector2(2,4.4),Vector2(to.x,to.z),o.at)
+					good=good and not path.is_empty()
+					if path and (path[-1].x>4. or path[-1].x<0. or path[-1].y<0.):sound=false
+				ok=ok or good
+			done+=int(ok)
+			if not ok:print("  no way to ",asset," turned ",turn)
+			map.free()
+	expect(done==tried and tried>10,"Usable in a corner, whichever way round %d of %d"%[done,tried])
+	expect(sound,"and always from inside the room")
+	# On foot: over the row of chairs without getting stuck, and back on ordinary ground.
+	var p=g.player
+	var hit=null
+	for o in g.active_objects:
+		if o.f.get("model","")!="restaurant_chair":continue
+		var q=o.at
+		var c=Vector2i((q*5.).floor())
+		if not g.world.routes.grid.is_point_solid(c) or g.world.routes.squeeze.is_point_solid(c):continue
+		var way=null
+		for i in 8:
+			var d=Vector2.from_angle(TAU*i/8)
+			if g.spacing.walkable(g.world.routes,q+d) and g.spacing.walkable(g.world.routes,q-d) and not g.world.routes.walled(q+d,q-d):way=d
+		if way==null:continue
+		p.halt()
+		p.position=g.world.ground(q+way)+Vector3.UP*.05
+		p.path=PackedVector2Array([q+way*.5,q,q-way*.5,q-way])
+		p.step=0
+		hit=q
+		break
+	expect(hit!=null,"A chair to climb over")
+	if hit!=null:
+		var end=p.path[-1]
+		await wait_until(func():return not p.moving(),900)
+		expect(p.here.distance_to(end)<.4,"Edged past on foot %.2f"%p.here.distance_to(end))
+	print("Tight failures ",failed)
