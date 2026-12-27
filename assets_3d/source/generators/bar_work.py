@@ -126,7 +126,7 @@ counter = {
 fixture('bar_counter',[0,0,-.668,0],counter)
 fixture('bar_corner',[.43,0,.43,225],{k:counter[k] for k in ['wipe','lean','chat','watch']})
 fixture('bar_optics',[0,-1.3,.6,180],{'pour':reuse('bar_optics','pour'),'restock':action('Change spirit bottle','stock',1.45,'wine_bottle')},True)
-fixture('back_bar',[0,-1.2,.54,180],{'fetch':action('Fetch a bottle','collect',1.4,'wine_bottle'),'shelve':action('Rack clean glasses','stock',1.32,'bar_glass:Pint:Empty'),'audit':action('Check par levels','scan',tool='stock_board')},True)
+fixture('back_bar',[0,-1.2,.66,180],{'fetch':action('Fetch a bottle','collect',1.4,'wine_bottle'),'shelve':action('Rack clean glasses','stock',1.32,'bar_glass:Pint:Empty'),'audit':action('Check par levels','scan',tool='stock_board')},True)
 fixture('bar_till',[0,-1.07,.56,180],{'cash':action('Ring up order','tap')},True)
 fixture('drinks_cooler',[0,0,.65,180],{'fetch':action('Get chilled bottle','collect',.82,'beer_bottle'),'restock':action('Load bottles','stock',.76,'bar_crate:Beer'),'audit':action('Count cold drinks','scan',tool='stock_board')})
 fixture('small_fridge',[.057,0,.716,180],{'fetch':reuse('small_fridge','take'),'restock':action('Restock minibar','stock',.67,'drink_can')})

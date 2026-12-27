@@ -58,16 +58,17 @@ def bottle(x,y,z,i):
     disc(x,y+.058,z,.071,.007,gold)
 
 def rack(v,s):
-    for x in [-.44,.44]:part(x,0,0,.034,.76,.2,oak)
+    z=.118  # the back sits on the wall
+    for x in [-.44,.44]:part(x,0,z,.034,.76,.2,oak)
     for j in range(2):
         y=.36*j
-        part(0,y,0,.89,.031,.23,oak)
-        part(0,y+.091,.104,.89,.009,.01,gold)
+        part(0,y,z,.89,.031,.23,oak)
+        part(0,y+.091,z+.104,.89,.009,.01,gold)
         for i in range(9):
             x=i*.092-.366
-            if v=='Spirits':bottle(x,y+.032,0,i+j)
-            else:vessel(x,y+.031,0,[(.073,.008,glass),(.014,.078,glass),(.059,.02,glass),(.071,.067,glass),(.073,.005,rim)])
-    part(0,.72,0,.93,.039,.236,oak)
+            if v=='Spirits':bottle(x,y+.032,z,i+j)
+            else:vessel(x,y+.031,z,[(.073,.008,glass),(.014,.078,glass),(.059,.02,glass),(.071,.067,glass),(.073,.005,rim)])
+    part(0,.72,z,.93,.039,.236,oak)
 
 def cooler(v,s):
     part(0,0,-.185,.64,.88,.23,dark)

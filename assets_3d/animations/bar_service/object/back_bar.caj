@@ -4,7 +4,7 @@
   "roles": ["guest"],
   "slots": {
     "front": {
-      "guest": [0, -1.2, 0.54, 180]
+      "guest": [0, -1.2, 0.66, 180]
     }
   },
   "occupancy": "exclusive",
