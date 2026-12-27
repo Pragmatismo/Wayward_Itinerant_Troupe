@@ -58,6 +58,10 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 **F2 → Reviews** shows what guests wrote and what keeps coming up. Double-click the averages in the guest box for a graph of everybody's mood, energy and enjoyment. Test with `--check --reviews`. [How it works](../../assets_3d/guides/reviews.md).
 
+## What gets used
+
+**F2 → What gets used** shows how often guests use everything, by the hour or by the day, above how many guests there were. **F2 → Usage on the map** colours the hotel in, with blue for anything nobody has touched. Test with `--check --usage`. [How it works](../../assets_3d/guides/usage.md).
+
 ## Being naughty
 
 Some guests use things after closing time, help themselves at the bar or wander off behind the scenes, and may be caught. Set how much under **F2 → Sandbox → Conversations → Naughtiness**. Test with `--check --mischief`. [How it works](../../assets_3d/guides/mischief.md).

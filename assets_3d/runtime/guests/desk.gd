@@ -6,6 +6,7 @@ const Book=preload("res://runtime/guests/register_book.gd")
 const Art=preload("res://brochure/art.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 const Board=preload("res://runtime/guests/schedule_board.gd")
+const Usage=preload("res://runtime/usage_page.gd")
 const Reviews=preload("res://runtime/guests/reviews_page.gd")
 const TABS=["ef3b4b","2f7fe0","2fb56a","ff8a1f","7d49c9","18b0a8","ff6fb5","9a5b34"]
 var g
@@ -13,6 +14,7 @@ var cards:=[]
 var book
 var board
 var pinned
+var log_book
 # Filofaxes stay open to changes while everything is still being tested.
 var locked:=false
 var portraits=preload("res://runtime/guests/portrait.gd").new()
@@ -93,6 +95,11 @@ func open_reviews():
 		pinned.move_to_front()
 		return
 	pinned=own(Reviews.new())
+
+func open_usage(key:=""):
+	if is_instance_valid(log_book) and not log_book.is_queued_for_deletion():log_book.move_to_front()
+	else:log_book=own(Usage.new())
+	if key:log_book.show_item(key)
 
 func _unhandled_input(e):
 	if not (e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE):return

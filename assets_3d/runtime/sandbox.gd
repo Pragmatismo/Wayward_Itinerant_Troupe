@@ -20,6 +20,7 @@ var behaviour=preload("res://runtime/behaviour.gd").new()
 var feelings=preload("res://runtime/feelings.gd").new()
 var bookings=preload("res://runtime/guests/bookings.gd").new()
 var reviews=preload("res://runtime/guests/reviews.gd").new()
+var usage=preload("res://runtime/usage.gd").new()
 var mischief=preload("res://runtime/mischief.gd").new()
 var rest=preload("res://runtime/rest.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
@@ -58,6 +59,7 @@ func start(folder,cfg):
 	planner.setup(self)
 	reviews.setup(self)
 	mischief.setup(self)
+	usage.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
 	delivery.g=self
@@ -376,6 +378,7 @@ func travel(id,lift:=false):
 	chosen=null
 	schedule.floor_changed()
 	behaviour.floor_changed()
+	usage.floor_changed()
 	commute.floor_changed()
 	if player:shifts.enter(self)
 	free_at=spawn_point
@@ -715,6 +718,7 @@ func _physics_process(dt):
 		rest.tick(dt*speed)
 		bookings.tick(dt*speed)
 		reviews.tick(dt*speed)
+		usage.tick(dt*speed)
 		mischief.tick(dt*speed)
 		talk.tick(dt*speed)
 		talk.outings.tick(dt*speed)
@@ -836,6 +840,12 @@ func click(request):
 		if unique:end_place()
 		return
 	var hit=pick_surface(request.pos,request.right)
+	# With the usage map up, a click on something opens its graph. People still come first.
+	if usage.overlay.on and not request.right and not request.ctrl and not (hit and hit.collider in people):
+		var key=usage.overlay.pointed(request.pos)
+		if key:
+			ui.open_usage(key)
+			return
 	if not hit:return
 	var obj=hit.collider
 	var to=Vector2(hit.position.x,hit.position.z)

@@ -905,6 +905,10 @@ func run(game):
 		await mischief_check()
 		get_tree().quit(int(failed>0))
 		return
+	if "--usage" in OS.get_cmdline_user_args():
+		await usage_check()
+		get_tree().quit(int(failed>0))
+		return
 	if "--reviews" in OS.get_cmdline_user_args():
 		await reviews_check()
 		get_tree().quit(int(failed>0))
@@ -3589,3 +3593,142 @@ func trips_check():
 	g.minutes=T.end_of(o)+2.
 	expect(await wait_until(func():return o.stage=="landed",400) and T.goers(o).all(func(r):return r.where=="upstairs" and r.trips.size()==1),"And they come home by themselves")
 	g.clock_rate=0.
+
+# What gets used: every way of using something is counted once, for the right person,
+# hour and day, and the pages add up to the same numbers.
+func usage_check():
+	seed(5)
+	var U=g.usage
+	var R=g.register
+	g.bookings.busy=0
+	g.weather=0
+	g.behaviour.enqueue(g.behaviour.default_group(),14)
+	await wait_until(func():return g.behaviour.queue.is_empty(),2000)
+	var here=U.here()
+	expect(here.size()>=g.active_objects.size()*.95 and here.any(func(i):return i.type=="swimming"),"Everything usable is listed %d"%here.size())
+	expect(g.behaviour.services.toilet.all(func(o):return U.items.has(o.f.id)),"Toilets too")
+	expect(U.rows(true).size()==here.size() and U.rows(false).size()<here.size(),"Kinds and single things")
+	var guests=g.local_cast().filter(func(p):return R.of(p).get("kind","")=="guest" and p!=g.player)
+	expect(guests.size()>3,"Guests about")
+	# The clock jumps to day four below, so nobody may check out halfway.
+	for p in guests:R.party(R.of(p)).leaves=9.*1440.
+	g.set_crowd(false)
+	await wait_until(func():return g.sessions.is_empty(),4000)
+	var a=guests[0]
+	var clear=func(p):
+		g.behaviour.cancel(p)
+		if p.job:p.job.finish()
+		if p.order:g.orders.cancel(p.order)
+		p.swim.clear()
+		p.halt()
+		p.action={}
+		p.direct("Stay")
+	for p in guests:clear.call(p)
+	# Sitting down, once.
+	g.minutes=3.*1440.+10.*60.+5.
+	g.clock_rate=0.
+	var seat=null
+	for o in g.active_objects:
+		if o.f.model in ["sun_lounger","armchair_club","garden_bench"] and U.total([U.items[o.f.id]])==0:
+			g.jump_to(o.at,a)
+			if g.interact(a,o,"",true):
+				seat=o
+				break
+	expect(seat,"Somebody can sit down")
+	if seat:
+		var it=U.items[seat.f.id]
+		expect(it.guest==0,"Walking over does not count")
+		await wait_until(func():return not a.job or a.job.used_from>=0.,3000)
+		expect(it.guest==1 and U.hours([it],3)[10]==1 and it.who.has(R.of(a).id),"Sitting counts once, at ten on day four")
+		expect(U.using([it])==1,"In use now")
+		g.minutes+=20.
+		if a.job:a.job.finish()
+		expect(is_equal_approx(it.minutes,20.) and U.using([it])==0,"Time spent on it %s"%it.minutes)
+		expect(U.latest([it]).by==R.of(a).name and U.total([it],2)==0,"Who was last, and not on other days")
+	# You do not count, or you could never tell whether the guests found it.
+	var before=U.total(here)
+	for o in g.active_objects:
+		if o.f.model=="sun_lounger" and o!=seat:
+			g.jump_to(o.at)
+			if g.interact(g.player,o):break
+	await wait_until(func():return not g.player.job or g.player.job.used_from>=0.,2000)
+	expect(U.total(here)==before,"The player is left out")
+	if g.player.job:g.player.job.finish()
+	# A toilet.
+	clear.call(a)
+	var toilets=g.behaviour.services.toilet.map(func(o):return U.items[o.f.id])
+	before=U.total(toilets)
+	g.behaviour.flag(a,"toilet")
+	a.direct("Explore")
+	await wait_until(func():return U.total(toilets)>before,9000)
+	expect(U.total(toilets)==before+1,"A toilet break")
+	clear.call(a)
+	# A swim.
+	var b=guests[1]
+	var wet=here.filter(func(i):return i.type=="swimming")
+	before=U.total(wet)
+	for lane in g.lanes:
+		g.jump_to(lane.deck,b)
+		if b.swim.start(b,lane):break
+	await wait_until(func():return b.swim.phase in ["","play","back"],3000)
+	expect(U.total(wet)==before+1,"A swim")
+	await wait_until(func():return not b.swim.phase,6000)
+	expect(U.using(wet)==0,"Out again")
+	# Ordinary days, with everybody doing as they like.
+	g.clock_rate=1.
+	g.set_crowd(true)
+	g.speed=8.
+	for i in 60*120:await get_tree().physics_frame
+	g.speed=1.
+	here=U.here()
+	var by_kind=0
+	for row in U.rows(false):by_kind+=U.total(row.items,-1,true)
+	expect(by_kind==U.total(here,-1,true) and by_kind>30,"Kinds add up to the whole %d"%by_kind)
+	var by_day=0
+	for d in range(0,U.today()+1):for h in U.hours(here,d):by_day+=h
+	expect(by_day==U.total(here),"Hours add up to the whole %d"%by_day)
+	expect(here.any(func(i):return i.need!="work" and i.staff>0),"Staff are kept apart")
+	expect(U.guests(U.today(),int(fposmod(g.minutes,1440.)/60.))>3.,"Guests counted alongside")
+	for i in here:expect(i.guest>=i.who.size() and (i.guest==0)==(i.last<0.),"Sensible totals for "+i.name)
+	for i in here:
+		if U.using([i])<0 or U.using([i])>12:expect(false,"Too many on "+i.name)
+	var top=U.rows(false)
+	top.sort_custom(func(x,y):return U.total(x.items)>U.total(y.items))
+	print("USED   ",top.slice(0,12).map(func(r):return "%s %d"%[r.name,U.total(r.items)]))
+	print("NEVER  ",top.filter(func(r):return U.total(r.items,-1,true)==0).map(func(r):return r.name))
+	for r in top.filter(func(r):return U.total(r.items)==0 and r.items[0].thing).slice(0,14):print("  WHY  ",r.name," · ",U.reason(r.items[0]))
+	# The page.
+	g.ui.open_usage()
+	var page=g.ui.desk.log_book
+	await get_tree().process_frame
+	expect(page.shown.size()==U.rows(false).size() and page.shown[0].n>=page.shown[-1].n,"Listed, most used first")
+	page.pick(page.shown[0].id,false)
+	page.pick(page.shown[1].id,true)
+	expect(page.plot.sets.size()==2 and page.plot.sets[0].colour!=page.plot.sets[1].colour,"Two together")
+	page.pick(page.shown[0].id,true)
+	expect(page.plot.sets.size()==1 and page.plot.sets[0].colour==page.LINES[1],"Colours stay put")
+	page.spread(true)
+	expect(page.plot.marks.size()>=7 and page.shown[0].n==U.total(page.shown[0].items),"Every day")
+	page.switch(true)
+	page.find.text="toilet"
+	page.fill()
+	expect(page.shown.size()>0 and page.shown.all(func(r):return "toilet" in (r.name+r.place).to_lower()),"Find")
+	page.show_item(here[0].key)
+	expect(page.picked==[here[0].key] and page.heading.text.begins_with(here[0].name),"Straight to one thing")
+	page.close()
+	# The map.
+	U.overlay.show_map(true)
+	await get_tree().process_frame
+	var painted=U.overlay.chips.filter(func(c):return c.it.thing.has("node"))
+	expect(painted.size()>50 and painted.all(func(c):return c.it.thing.node.material_overlay!=null),"Things are coloured in")
+	expect(painted.all(func(c):return (c.colour==U.NEVER)==(c.n==0)),"Blue only for never")
+	U.overlay.show_map(false)
+	expect(painted.all(func(c):return c.it.thing.node.material_overlay==null),"and back to normal")
+	U.overlay.show_map(true)
+	g.travel("basement")
+	await get_tree().process_frame
+	expect(U.here().all(func(i):return i.map=="basement") and U.overlay.chips.size()>0,"The basement has its own list")
+	g.travel("hotel" if g.config.maps.has("hotel") else g.config.start)
+	expect(U.total(U.here())==by_day or U.total(U.here())>=by_day,"Counts are still there upstairs")
+	for n in [[1,[1,2,3,4]],[256,[4,16,64,256]]]:expect(U.bands(n[0])==n[1],"Bands for %d"%n[0])
+	print("Usage failures ",failed)

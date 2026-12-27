@@ -318,6 +318,7 @@ func complete(s):
 		record(s.leader,"Served "+buyer.identity.name)
 		var title=g.behaviour.paths.library.get(t.get("task",""),{}).get("name","Serve "+rule.item)
 		g.shifts.record(g,s.leader,"Reactive",title)
+		if buyer!=s.leader:g.usage.served(buyer,t.counter)
 		if buyer.mind:
 			buyer.mind.service_mood=3
 			g.reviews.served(buyer,s.leader)

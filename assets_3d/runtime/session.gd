@@ -46,6 +46,8 @@ var leader
 var saved_look={}
 var staff_idle
 var rate=1.
+# When everybody got into position, for the usage log.
+var used_from=-1.
 
 # Wardrobe changes are scoped to the customer, after every actor arrives.
 func enter_wardrobe():
@@ -295,6 +297,7 @@ func tick(dt):
 		enter_wardrobe()
 		if animate_fixture:obj.node.hide()
 		begin("nodes",doc.start)
+		game.usage.started(self)
 		if requested:
 			decisions=1
 			var duration=0.
@@ -355,6 +358,7 @@ func tick(dt):
 
 func finish():
 	if is_queued_for_deletion():return
+	game.usage.ended(self)
 	if saved_look:
 		game.outfits.dress(leader,saved_look)
 		saved_look={}

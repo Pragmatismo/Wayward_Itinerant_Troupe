@@ -110,6 +110,9 @@ func setup(game):
 	title.add_theme_color_override("font_color",MINT)
 	head.add_child(title)
 	button("×",close,head).size_flags_horizontal=Control.SIZE_SHRINK_END
+	add_child(game.usage.overlay)
+	# Under the panels, so its numbers never cover them.
+	move_child(game.usage.overlay,0)
 	add_child(desk)
 	desk.setup(game)
 	speed_keys()
@@ -368,6 +371,10 @@ func tools():
 	button("Hotel register",open_register)
 	button("Hotel schedule",open_schedule)
 	button("Reviews",open_reviews)
+	button("What gets used",open_usage)
+	button("Hide the usage map" if g.usage.overlay.on else "Usage on the map",func():
+		g.usage.overlay.show_map(not g.usage.overlay.on)
+		close())
 	button("Holiday brochure",brochure)
 	button("Traffic diagnostics",show_page.bind("traffic"))
 	title.text="Sandbox"
@@ -403,6 +410,15 @@ func open_register():
 func open_reviews():
 	close()
 	desk.open_reviews()
+
+func open_usage(key:=""):
+	close()
+	desk.open_usage(key)
+
+# Short enough for a label. Today is only the time.
+func when(at:float)->String:
+	var d:=floori(at/1440.)
+	return ("" if d==floori(g.minutes/1440.) else "Day %d, "%(d+1))+"%02d:%02d"%[int(fposmod(at,1440.))/60,int(fposmod(at,1440.))%60]
 
 func open_schedule():
 	close()

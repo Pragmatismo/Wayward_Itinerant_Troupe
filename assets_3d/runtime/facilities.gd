@@ -129,6 +129,7 @@ func update(p,dt):
 			m.visit={}
 			return
 		v.phase="use"
+		g.usage.count(p,g.usage.items[v.id] if g.usage.items.has(v.id) else g.usage.add_object(o))
 		m.why="Using "+o.f.name
 		var dir=o.at-p.here
 		p.rotation.y=atan2(dir.x,dir.y)

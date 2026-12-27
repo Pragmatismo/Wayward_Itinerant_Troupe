@@ -13,6 +13,8 @@ var wet=false
 var wading=false
 var stomp=0.
 var next_stomp=0.
+var used_from=-1.
+var swimmer
 
 var spray:MultiMeshInstance3D
 
@@ -90,6 +92,8 @@ static func natural_pool(level):
 	return {"natural":true,"rim":level,"name":"Natural water","id":"water@"+str(level)}
 
 func clear():
+	if used_from>=0. and lane:swimmer.game.usage.dried(swimmer,lane.pool,used_from)
+	used_from=-1.
 	if spray:spray.hide()
 	phase=""
 	waiting=false
@@ -195,6 +199,9 @@ func steer(p,dt):
 			clear()
 			return Vector2.ZERO
 		phase="out"
+		used_from=p.game.minutes
+		p.game.usage.swam(p,lane.pool)
+		swimmer=p
 	if phase=="out" and p.here.distance_to(lane.end)<.18:
 		phase="play"
 		pause=randf_range(3.,6.)
