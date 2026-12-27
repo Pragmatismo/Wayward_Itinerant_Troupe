@@ -2,6 +2,7 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 static var faces:={}
+static var trees:={}
 static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)->float:
 	var highest:=preload("res://landscape.gd").support(doc,at)
 	for f in doc.features:
@@ -37,6 +38,11 @@ static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3,furnishing:
 	# Aim through the canopy while furnishing, but keep the roof selectable.
 	var under_roof:bool=furnishing and Cat.entries.get(f.get("model",""),{}).has("walk_boxes")
 	var distance:=INF
+	if not under_roof:
+		if not trees.has(model_id):trees[model_id]=Cat.mesh(model_id).generate_triangle_mesh()
+		if trees[model_id]:
+			var near:Dictionary=trees[model_id].intersect_ray(local,ray)
+			return null if near.is_empty() else start+direction*local.distance_to(near.position)
 	for i in range(0,vertices.size(),3):
 		var hit=Geometry3D.ray_intersects_triangle(local,ray,vertices[i],vertices[i+1],vertices[i+2])
 		if hit!=null and (not under_roof or hit.y<=1.85):distance=minf(distance,local.distance_to(hit))

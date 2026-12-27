@@ -10,6 +10,8 @@ var yaw:=35.0
 var pitch:=38.0
 var queued:=false
 var aim_distance:=INF
+# How high the pointer was when a group was picked up, so it stays under the pointer.
+var drag_level:=0.
 
 func _ready():
 	clip_contents=true
@@ -25,39 +27,134 @@ func _ready():
 	container.show_behind_parent=true
 	resized.connect(update_camera)
 
+# The picture is only drawn again when something in it changed. Rain keeps it going.
+var awake:=0
+func wake():
+	awake=4
+	stage.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+
+func _process(_delta):
+	if awake<=0 or board.preview_weather>0:return
+	awake-=1
+	if awake==0:stage.render_target_update_mode=SubViewport.UPDATE_DISABLED
+
 func invalidate():
 	if visible and not queued:
 		queued=true
 		rebuild.call_deferred()
 
+# Everything drawn for one feature, with a key that says what it was drawn from.
+var parts:={}
+var base:=0
+
+# Only what changed is drawn again. The ground, sky and scenery go together,
+# and each wall, object, person or region stands alone.
 func rebuild():
 	queued=false
 	if not visible:return
-	if scene:
-		stage.remove_child(scene)
-		scene.free()
-	scene=Preview.new()
-	scene.roster=board.roster
-	scene.photos=board.photos
-	scene.ghost_id=board.active if board.relocating else ""
-	scene.process_mode=Node.PROCESS_MODE_DISABLED
-	stage.add_child(scene)
 	var doc=board.doc.duplicate(false)
 	doc.features=board.doc.features.filter(func(f):return board.shown(f.kind))
 	if board.visibility_level==0:
 		doc.floor_tiles={}
 		doc.erase("natural_water")
 		doc.erase("ceilings")
-	scene.show_wall_items=board.visibility_level==2
-	scene.detail=board.detail
-	scene.footprints_only=board.detail<2
-	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	var ground:=ground_key(doc)
+	if not scene or base!=ground:
+		base=ground
+		new_ground(doc)
+	var keys:=feature_keys(doc)
+	for id in parts.keys():
+		if parts[id].key!=keys.get(id):
+			for node in parts[id].nodes:node.free()
+			parts.erase(id)
+	scene.ghost_id=board.active if board.relocating else ""
+	for f in doc.features:
+		if f.kind in ["Region","Floor","Wall","Object","Person","Portal"] and not parts.has(f.id):
+			var before:int=scene.get_child_count()
+			var edges:int=scene.boundaries.get_child_count()
+			scene.add_feature(f,doc.features)
+			var nodes:=[]
+			for i in range(before,scene.get_child_count()):nodes.append(scene.get_child(i))
+			for i in range(edges,scene.boundaries.get_child_count()):nodes.append(scene.boundaries.get_child(i))
+			parts[f.id]={"key":keys[f.id],"nodes":nodes}
+	scene.doors.clear()
+	sync_scene()
+
+# Weather, time of day and the depth overlay change without drawing anything again.
+func sync_scene():
+	if not scene:return
 	scene.daylight.set_weather(board.preview_weather,board.preview_flashes)
-	scene.daylight.set_time(board.preview_hour,doc.get("lighting","Daylight"))
+	scene.daylight.set_time(board.preview_hour,board.doc.get("lighting","Daylight"))
 	if scene.terrain.water_material:
 		scene.terrain.water_material.set_shader_parameter("show_depth",board.land.show_depth and board.tool=="Landscaping")
 	scene.visible=board.detail!=0
 	update_camera()
+
+func ground_key(doc:Dictionary)->int:
+	var from:=[board.detail,board.visibility_level,doc.id,hash(doc.get("world",{}))]
+	for field in ["floor_tiles","floor_turns","floor_parts","heights","natural_water","ceilings","ceiling_parts"]:from.append(hash(doc.get(field,{})))
+	for f in doc.features:
+		if f.kind=="Pool" or f.get("model","") in ["tiki_bar","sitting_shed"]:from.append(hash(f))
+	if not Plan.WorldData.active(doc):
+		# The plain ground reaches a little past whatever is on it, in steps.
+		var box:=Plan.bounds(doc,board.centre).grow(maxf(40,maxf(2,size.y/board.zoom)))
+		for v in [box.position,box.end]:from.append(Vector2i((v/40.).round()))
+	return hash(from)
+
+func new_ground(doc:Dictionary):
+	var old=scene
+	scene=Preview.new()
+	scene.editing=true
+	scene.roster=board.roster
+	scene.photos=board.photos
+	scene.process_mode=Node.PROCESS_MODE_DISABLED
+	stage.add_child(scene)
+	scene.show_wall_items=board.visibility_level==2
+	scene.detail=board.detail
+	scene.footprints_only=board.detail<2
+	scene.build(doc,board.centre,maxf(2,size.y/board.zoom))
+	if not old:return
+	# Carry everything standing on it across. The keys decide what still fits.
+	for id in parts:
+		for node in parts[id].nodes:
+			var from:Node=node.get_parent()
+			var to:Node=scene.boundaries if from==old.boundaries else scene
+			from.remove_child(node)
+			to.add_child(node)
+	stage.remove_child(old)
+	old.free()
+
+func feature_keys(doc:Dictionary)->Dictionary:
+	var keys:={}
+	var look:=[board.detail,board.visibility_level]
+	var ghost:String=board.active if board.relocating else ""
+	var walls:=[]
+	for f in doc.features:
+		var own:=hash(f)
+		if f.kind=="Wall":
+			var p:=Plan.points(f)
+			walls.append([f.id,own,Rect2(p[0],Vector2.ZERO).expand(p[1]).grow(.05)])
+			continue
+		var from:=[own,look,f.id==ghost]
+		if f.kind in ["Person","Portal"]:from.append(scene.terrain.height(scene.terrain.heights,Plan.points(f)[0]))
+		if f.kind=="Person":from.append(hash(board.doc.get("people",{}).get(f.id,{})))
+		keys[f.id]=hash(from)
+	# A wall is cut to fit whatever it meets, so its neighbours count too.
+	for w in walls:
+		var from:=[look]
+		for other in walls:
+			if w[2].intersects(other[2],true):from.append(other[1])
+		keys[w[0]]=hash([w[1],from])
+	return keys
+
+# A different map. Nothing from the last one is worth keeping.
+func forget():
+	if scene:
+		stage.remove_child(scene)
+		scene.free()
+		scene=null
+	parts.clear()
+	base=0
 
 func update_camera():
 	if not scene:return
@@ -66,6 +163,7 @@ func update_camera():
 	scene.spin=yaw if angled else 0.0
 	scene.tilt=pitch if angled else 90.0
 	scene.refresh()
+	wake()
 	queue_redraw()
 
 func project(p:Vector2,h:=0.0)->Vector2:
@@ -89,7 +187,11 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 				if at.y>ground.y and Geometry2D.is_point_in_polygon(Vector2(at.x,at.z),pool.polygon):
 					ground=at
 	var distance:=start.distance_to(ground)
+	if board.group.mode=="Drag":ground=start+dir*((drag_level-start.y)/dir.y)
 	var target:=Vector2(ground.x,ground.z)
+	if board.group.mode!="":return target
+	# Anything not ticked lets the click through to what is behind it.
+	var picking:bool=board.tool=="Select" and not board.dragging and not board.relocating
 	if not surfaces or board.person_id!="" or board.tool=="Overlays":return target
 	if board.tool=="Ceilings":
 		var hit:Vector3=start+dir*((board.ceilings.height-start.y)/dir.y)
@@ -98,7 +200,7 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 	board.pointer_wall=""
 	board.pointer_height=-1.0
 	for f in board.doc.features:
-		if not board.shown(f.kind):continue
+		if not board.shown(f.kind) or (picking and not board.group.pickable(f.kind)):continue
 		var pts:=Plan.points(f)
 		if f.kind=="Wall" and board.visibility_level==2 and (board.tool in ["Object","Object library"] or board.dragging or board.relocating):
 			var shelf=board.Placement.shelf_hit(f,start,dir)
@@ -136,10 +238,15 @@ func aim(pixel:Vector2, surfaces:bool)->Vector2:
 				board.support_ceiling=INF
 				target=Vector2(hit.x,hit.z)
 	aim_distance=distance
+	drag_level=start.y+dir.y*distance
 	return target
 
 var right_down:=false
 var orbit_distance:=0.0
+
+func follow(pixel:Vector2):
+	if board.carrying():preview_at(pixel)
+	elif board.group.carrying():board.group.hover(aim(pixel,true))
 
 func preview_at(pixel:Vector2):
 	var raw:=aim(pixel,true)
@@ -170,12 +277,12 @@ func _gui_input(e):
 			yaw-=e.relative.x*.3
 			pitch=clampf(pitch+e.relative.y*.25,12,88)
 			update_camera()
-			if board.carrying():preview_at(e.position)
+			follow(e.position)
 			return
 		if e.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 			board.centre+=aim(e.position-e.relative,false)-aim(e.position,false)
 			update_camera()
-			if board.carrying():preview_at(e.position)
+			follow(e.position)
 			return
 	if e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		if e.pressed:
@@ -184,15 +291,18 @@ func _gui_input(e):
 			update_camera()
 			board.centre+=anchor-aim(e.position,false)
 			update_camera()
-			if board.carrying():preview_at(e.position)
+			follow(e.position)
 		accept_event()
 		return
 	var projected=e.duplicate()
 	var target:=aim(e.position,board.tool!="World")
-	if board.tool=="Select" and not board.carrying() and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+	board.group.pixel=e.position
+	board.group.project=project
+	if board.tool=="Select" and not board.carrying() and board.group.mode=="" and not (e.shift_pressed or e.ctrl_pressed or e.meta_pressed) and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 		var start:Vector3=scene.camera.project_ray_origin(e.position)
 		var ray:Vector3=scene.camera.project_ray_normal(e.position)
 		if board.pick_fitting(start,ray,aim_distance+.02 if angled else INF):
+			board.group.pixel=null
 			accept_event()
 			return
 	projected.position=board.screen(target)
@@ -203,6 +313,7 @@ func _gui_input(e):
 		board.cursor=board.snap_point(target)
 		board.start_turn(target,e.position,basis)
 	else:board._gui_input(projected)
+	board.group.pixel=null
 	board.support_ceiling=INF
 	board.pointer_wall=""
 	board.pointer_height=-1.0
@@ -309,6 +420,7 @@ func _draw():
 		at+=Vector2(-font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x/2,4)
 		draw_string_outline(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,3,Color("#20323a"))
 		draw_string(font,at,f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color("#ffe4ad") if region else Color("#aab9c1"))
+	board.group.draw(self,project,angled)
 	if board.tool=="Portal":board.taxi_draw(self,project)
 	if board.tool=="World":board.edges.overlay(board,self,project)
 	if board.tool=="Overlays":board.overlays.paint_preview(board,self,project)

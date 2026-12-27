@@ -14,6 +14,8 @@ var sun:=DirectionalLight3D.new()
 var env:=Environment.new()
 var roster
 var ghost_id:=""
+# The map editor picks things by sum, so it needs no collision except the ground.
+var editing:=false
 var camera := Camera3D.new()
 var walker := CharacterBody3D.new()
 var eye := Camera3D.new()
@@ -84,45 +86,10 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	draw_floor(doc.floor_tiles,doc.get("floor_turns",{}),doc.get("floor_parts",{}),doc,bounds)
 	terrain.basins(self)
 	if world_box.has_area():preload("res://scenery.gd").new().build(self,doc.world)
-	for kind in ["Region","Floor","Wall","Object","Person","Portal"]:
+	# The map editor adds these itself, so it can change one without the rest.
+	for kind in ["Region","Floor","Wall","Object","Person","Portal"] if not editing else []:
 		for f in doc.features:
-			if f.kind!=kind: continue
-			var p := Plan.points(f)
-			var at := Vector3(p[0].x,0,p[0].y)
-			var ink := Color(Plan.COLORS[kind])
-			match kind:
-				"Wall":
-					Plan.Walls.render(self,f,doc.features)
-				"Object":
-					if footprints_only:continue
-					var model:Mesh=Cat.mesh(Cat.appearance(f))
-					at.y=f.get("elevation",0)
-					if model and detail==2:
-						at.y=f.get("elevation",0)
-						var visual=instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
-						if f.id==ghost_id:fade_origin(visual)
-						if f.model=="hotel_stairs":
-							stair_collision(at,deg_to_rad(f.get("rotation",0)))
-						elif Cat.entries.get(f.model,{}).has("variants"):
-							var body:=StaticBody3D.new()
-							var collider:=CollisionShape3D.new()
-							var shape:=model.create_trimesh_shape()
-							if f.model=="tennis_net":shape.backface_collision=true
-							collider.shape=shape
-							body.add_child(collider)
-							body.position=at
-							body.rotation.y=deg_to_rad(f.get("rotation",0))
-							add_child(body)
-						else:
-							var extent:=model.get_aabb()
-							var yaw:=deg_to_rad(f.get("rotation",0))
-							collision(extent.size,at+extent.get_center().rotated(Vector3.UP,yaw),yaw)
-					else:
-						var visual=block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
-						if f.id==ghost_id:fade_origin(visual)
-				"Person": person(f,at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
-				"Portal": block(Vector3(.3,.04,.3),at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
-				"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
+			if f.kind==kind:add_feature(f,doc.features)
 	add_child(sun)
 	daylight.setup(self,doc)
 	camera.environment=env
@@ -145,6 +112,52 @@ func build(doc: Dictionary, focus: Vector2, view_span: float):
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	refresh()
 	camera.current=true
+
+# Twenty of the same shrub can share one shape.
+static var shapes:={}
+static func shape_of(f:Dictionary)->ConcavePolygonShape3D:
+	var id:=Cat.appearance(f)
+	if not shapes.has(id):shapes[id]=Cat.mesh(id).create_trimesh_shape()
+	return shapes[id]
+
+func add_feature(f:Dictionary,features:Array):
+	var p := Plan.points(f)
+	var at := Vector3(p[0].x,0,p[0].y)
+	var ink := Color(Plan.COLORS[f.kind])
+	match f.kind:
+		"Wall":
+			Plan.Walls.render(self,f,features)
+		"Object":
+			if footprints_only:return
+			var model:Mesh=Cat.mesh(Cat.appearance(f))
+			at.y=f.get("elevation",0)
+			if model and detail==2:
+				at.y=f.get("elevation",0)
+				var visual=instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
+				if f.id==ghost_id:fade_origin(visual)
+				if editing:pass
+				elif f.model=="hotel_stairs":
+					stair_collision(at,deg_to_rad(f.get("rotation",0)))
+				elif Cat.entries.get(f.model,{}).has("variants"):
+					var body:=StaticBody3D.new()
+					var collider:=CollisionShape3D.new()
+					var shape:=shape_of(f)
+					if f.model=="tennis_net":shape.backface_collision=true
+					collider.shape=shape
+					body.add_child(collider)
+					body.position=at
+					body.rotation.y=deg_to_rad(f.get("rotation",0))
+					add_child(body)
+				else:
+					var extent:=model.get_aabb()
+					var yaw:=deg_to_rad(f.get("rotation",0))
+					collision(extent.size,at+extent.get_center().rotated(Vector3.UP,yaw),yaw)
+			else:
+				var visual=block(Vector3(f.width,f.height,f.depth),at+Vector3.UP*f.height/2,Color("#559dc5") if model else Color("#8796c4"))
+				if f.id==ghost_id:fade_origin(visual)
+		"Person": person(f,at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
+		"Portal": block(Vector3(.3,.04,.3),at+Vector3.UP*terrain.height(terrain.heights,p[0]),ink)
+		"Region": boundary(p,Color(f.get("colour",Plan.REGION_PALETTE[0])))
 
 # The two sloped walk surfaces meet the transfer landing at the object's origin.
 # A capsule can climb these continuously without catching on each 17 cm riser.
@@ -334,6 +347,7 @@ func fade_origin(node:MeshInstance3D):
 	node.material_override=mat
 
 func collision(dims: Vector3,at: Vector3,yaw:=0.0):
+	if editing:return
 	var body:=StaticBody3D.new()
 	var col:=CollisionShape3D.new()
 	var shape:=BoxShape3D.new()

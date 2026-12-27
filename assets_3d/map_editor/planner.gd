@@ -6,11 +6,12 @@ const Preview = preload("res://preview.gd")
 const Cat=preload("res://catalog.gd")
 var roof_panel:=VBoxContainer.new()
 var land_panel:=VBoxContainer.new()
+var select_panel:=VBoxContainer.new()
 const HELP = {
 	"World":"Drag an edge or corner in whole metres. Click an edge to style it.",
 	"Ceilings":"Paint coverage above rooms. Walk inside to see the actual ceiling.",
 	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
-	"Select":"Drag a feature to move it. Drag a selected corner to reshape.",
+	"Select":"Drag a feature to move it, or drag from bare floor to box several. Shift adds.",
 	"Overlays":"Paint one layer. None erases. Right-click cancels a stroke.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
@@ -215,6 +216,8 @@ func _ready():
 	side.add_child(list_title)
 	side.add_child(roster)
 	roster.setup(self)
+	side.add_child(select_panel)
+	select_controls()
 	side.add_child(board.overlays.panel)
 	side.add_child(board.edges.panel)
 	side.add_child(roof_panel)
@@ -420,6 +423,7 @@ func sync_lighting():
 		if is_instance_valid(view):
 			view.daylight.set_weather(board.preview_weather,board.preview_flashes)
 			view.daylight.set_time(board.preview_hour,preset)
+	edit_view.wake()
 
 func update_view_mode():
 	edit_view.visible=edit_view.angled or (board.detail>0 and board.visibility_level>0)
@@ -473,7 +477,12 @@ func cancel_action():
 		refresh()
 		return
 	var was_moving:=board.relocating
+	var was_group:String=board.group.mode
 	board.cancel()
+	if was_group!="":
+		edit_view.queue_redraw()
+		notice("Paste cancelled." if was_group=="Paste" else "Move cancelled.")
+		return
 	if was_moving:
 		edit_view.invalidate()
 		notice("Move cancelled.")
@@ -490,7 +499,30 @@ func cancel_action():
 		board.choose("")
 		notice("Click to select or choose a tool to resume drawing.")
 
+func pointer_group():
+	# Show the ghost straight away if the pointer is already over the map.
+	var pixel:=board.get_local_mouse_position()
+	if Rect2(Vector2.ZERO,board.size).has_point(pixel):
+		if edit_view.visible and edit_view.scene:edit_view.follow(pixel)
+		else:board.group.hover(board.world(pixel))
+	board.queue_redraw()
+	edit_view.queue_redraw()
+
+func start_paste():
+	board.cancel()
+	if not board.group.begin_paste():return
+	inspect_selection()
+	board.tool="Select"
+	notice("Click to place the copy or right-click to cancel.")
+	pointer_group()
+
 func start_move():
+	if board.group.members and not board.group.carrying():
+		board.cancel()
+		board.group.pick_up()
+		notice("Move the group · Click to place or right-click to cancel.")
+		pointer_group()
+		return
 	var f:=board.item()
 	if f.is_empty() or board.relocating or board.person_id!="":return
 	if f.kind=="Wall":
@@ -607,6 +639,7 @@ func update_palette(returning:=false):
 	if model_card.visible:model_card.display(Cat.appearance(browser.current))
 	roof_panel.visible=tab=="Ceilings"
 	land_panel.visible=tab=="Landscaping"
+	select_panel.visible=tab=="Select"
 	board.edges.panel.visible=tab=="World"
 	taxi_tools.visible=tab=="Portal"
 	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays","Person"]
@@ -672,6 +705,7 @@ func start_doc(doc: Dictionary, new_path: String):
 	board.pointer_wall=""
 	board.pointer_height=-1.0
 	board.site_cache.clear()
+	edit_view.forget()
 	board.active=""
 	board.fitting_id=""
 	path=new_path
@@ -708,7 +742,12 @@ func restore(state: String):
 	board.cancel()
 	board.doc=JSON.parse_string(state)
 	last=state
+	var kept:Array=board.group.members.keys()
 	if board.item().is_empty(): board.active=""
+	if kept:
+		var here:={}
+		for f in board.doc.features:here[f.id]=true
+		for id in kept:if here.has(id):board.group.members[id]=true
 	refresh()
 	board.queue_redraw()
 
@@ -752,6 +791,15 @@ func refresh():
 		if f.id==board.active:
 			feature_list.select(i)
 			feature_list.ensure_current_is_visible()
+	if board.group.members:
+		var note:=label(property_box,board.group.summary()+" selected")
+		note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var row:=HBoxContainer.new()
+		property_box.add_child(row)
+		button(row,"Move",start_move)
+		button(row,"Copy",board.group.copy)
+		button(row,"Delete",remove_selected)
+		return
 	var f := board.item()
 	if f.is_empty():
 		if tab=="Floor":label(property_box,"%d painted tiles"%board.doc.floor_tiles.size())
@@ -1139,6 +1187,14 @@ func guard_remove_person(id):
 	prompt.popup_centered()
 
 func remove_selected():
+	if board.group.members:
+		var gone:Dictionary=board.group.members.duplicate()
+		board.cancel()
+		board.doc.features=board.doc.features.filter(func(f):return not gone.has(f.id))
+		board.choose("")
+		changed()
+		notice("%d things deleted. Undo brings them back."%gone.size())
+		return
 	var f := board.item()
 	if f.is_empty(): return
 	board.cancel()
@@ -1304,6 +1360,8 @@ func _input(e):
 		if e.shift_pressed: redo()
 		else: undo()
 	elif ctrl and e.keycode==KEY_Y: redo()
+	elif ctrl and e.keycode==KEY_C: board.group.copy()
+	elif ctrl and e.keycode==KEY_V: start_paste()
 	elif e.keycode==KEY_DELETE: remove_selected()
 	elif e.keycode==KEY_ESCAPE: cancel_action()
 	elif not ctrl and e.keycode==KEY_M:start_move()
@@ -1320,6 +1378,28 @@ func _notification(what):
 		var focus := get_viewport().gui_get_focus_owner()
 		if focus: focus.release_focus()
 		guard(func(): get_tree().quit())
+
+func select_controls():
+	label(select_panel,"What can be selected",12)
+	var ticks:=GridContainer.new()
+	ticks.columns=2
+	select_panel.add_child(ticks)
+	var boxes:=[]
+	for pair in board.group.KINDS:
+		var tick:=CheckBox.new()
+		tick.text=pair[1]
+		tick.button_pressed=true
+		tick.add_theme_font_size_override("font_size",12)
+		tick.toggled.connect(func(on):
+			board.group.allowed[pair[0]]=on
+			board.group.drop_unticked())
+		ticks.add_child(tick)
+		boxes.append(tick)
+	var row:=HBoxContainer.new()
+	select_panel.add_child(row)
+	button(row,"All",func():for t in boxes:t.button_pressed=true)
+	button(row,"None",func():for t in boxes:t.button_pressed=false)
+	button(row,"Paste",start_paste)
 
 func ceiling_controls():
 	var tool=board.ceilings

@@ -276,6 +276,7 @@ static func render(view,f:Dictionary,features:Array):
 	for builder in batches.values():builder.commit(mesh)
 	if mesh.get_surface_count()>0:
 		view.instance_mesh(mesh,Vector3.ZERO,Vector3.ONE)
+		if view.editing:return
 		var body:=StaticBody3D.new()
 		var col:=CollisionShape3D.new()
 		var shape:=mesh.create_trimesh_shape()

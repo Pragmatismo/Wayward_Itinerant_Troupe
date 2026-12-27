@@ -26,7 +26,11 @@ signal position_changed(at: Vector2)
 var land:=preload("res://land_tools.gd").new()
 var doc := Plan.blank()
 var photos:=preload("res://photos.gd").new()
-var active := ""
+var group:=preload("res://selection.gd").new()
+var active := "":
+	set(id):
+		active=id
+		group.members.clear()
 var fitting_id:=""
 var fitting_preview:Dictionary={}
 var tool := "Select"
@@ -164,6 +168,8 @@ func drop_object():
 	edited.emit()
 	selected.emit()
 
+func _init():group.board=self
+
 func _ready():
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
@@ -207,6 +213,7 @@ func cancel():
 		wall_painting=false
 		wall_snapshot=[]
 	dragging=false
+	group.cancel()
 	queue_redraw()
 
 func choose(id: String, fitting:=""):
@@ -281,7 +288,7 @@ func pick_fitting(origin:Vector3,ray:Vector3,limit:=INF)->bool:
 	var chosen_wall:=""
 	var chosen_id:=""
 	for wall in doc.features:
-		if wall.kind!="Wall" or not shown("Wall"):continue
+		if wall.kind!="Wall" or not shown("Wall") or group.members.has(wall.id) or not group.pickable("Fitting"):continue
 		for it in wall.inserts:
 			if visibility_level<2 and it.asset in Walls.GROUPS["Wall items"]:continue
 			var local:=Walls.fitting_transform(wall,it).affine_inverse()
@@ -302,6 +309,10 @@ func _gui_input(e):
 		if e.pressed:
 			if e.button_index==MOUSE_BUTTON_RIGHT:cancel()
 			else:taxi_click(world(e.position))
+		return
+	if group.pixel==null:group.project=func(p,_h):return screen(p)
+	if (e is InputEventMouseButton or e is InputEventMouseMotion) and group.input(e,world(e.position)):
+		queue_redraw()
 		return
 	if turn_input(e):return
 	if tool=="World" and edges.mouse(self,e):return
@@ -413,9 +424,10 @@ func _gui_input(e):
 				return
 			match tool:
 				"Select":
-					if visible and pick_fitting(Vector3(raw.x,10001,raw.y),Vector3.DOWN):return
+					var more:bool=e.shift_pressed or e.ctrl_pressed or e.meta_pressed
+					if visible and not more and pick_fitting(Vector3(raw.x,10001,raw.y),Vector3.DOWN):return
 					if (e.double_click or e.shift_pressed) and edit_corner(raw,e.shift_pressed): return
-					begin_move(raw)
+					begin_move(raw,more,e.position)
 				"Floor":
 					floor_start=Vector2i(raw.floor())
 					last_cell=floor_start
@@ -495,11 +507,12 @@ func edit_corner(raw: Vector2, remove: bool) -> bool:
 		queue_redraw()
 	return true
 
-func begin_move(raw: Vector2):
-	if begin_resize(raw): return
+func begin_move(raw: Vector2,more:=false,at:=Vector2.ZERO):
+	if not more and begin_resize(raw): return
 	handle=-1
+	var passed:=""
 	var f := item()
-	if not f.is_empty():
+	if not f.is_empty() and not more:
 		var pts := Plan.points(f)
 		if pts.size()>1:
 			for i in pts.size():
@@ -511,12 +524,25 @@ func begin_move(raw: Vector2):
 		var layers := ordered()
 		layers.reverse()
 		for candidate in layers:
-			if filter_kind!="" and candidate.kind!=filter_kind: continue
-			if hit(candidate,raw):
+			if not hit(candidate,raw):continue
+			if group.pickable(candidate.kind):
 				f=candidate
 				break
+			elif filter_kind=="" and passed=="":passed=group.title(candidate.kind)
+	if group.pixel!=null:at=group.pixel
+	if more:
+		group.begin_box(at,true,f.get("id",""))
+		return
+	if not f.is_empty() and group.members.has(f.id):
+		group.begin_drag(raw)
+		return
+	var held:=active
 	choose(f.get("id",""))
-	if f.is_empty(): return
+	if f.is_empty() or (f.kind in ["Region","Floor","Pool"] and held!=f.id):
+		# Bare floor, or an area not selected yet: a drag from here draws a box.
+		if f.is_empty() and passed!="":message.emit(passed+" are not ticked under Select.")
+		group.begin_box(at,false)
+		return
 	original=Plan.points(f)
 	proposal=original.duplicate()
 	dragging=true
@@ -551,6 +577,7 @@ func _draw():
 			var rect:=Plan.footprint(f)
 			draw_rect(Rect2(screen(rect.position),rect.size*zoom),Color("#8bd4ff44"))
 		else:draw_feature(f)
+	group.draw(self,func(p,_h):return screen(p),false)
 	if tool=="Portal":taxi_draw(self,func(p,_h):return screen(p))
 	if tool=="World":edges.overlay(self,self,func(p,_h):return screen(p))
 	if tool=="Overlays":overlays.paint_preview(self,self,func(p,_h):return screen(p))

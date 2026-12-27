@@ -31,7 +31,7 @@ Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot 
 | Object library | Choose a model to carry a transparent preview. Click to place copies. Hold the left button and drag to aim the front in 10° steps, then release to place. The same gesture works during **M** moves. Right-click or Esc ends placement and keeps the browser open. Select a placed item to enter a rotation angle or rotate by 90° or set its base elevation. Use the complete media desk for a furnished setup, or put separate electronics on the bare desk with an elevation of **0.747 m**. |
 | People | Add a Studio character or generate a group member, assign a job and paint their team zone. |
 | Portal | Add a named destination marker with a destination map and point. |
-| Select | Click to select and drag any feature. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
+| Select | Click to select and drag any feature. Drag from bare floor to box several at once. A region or pool moves once it is selected, so a first drag inside a room draws a box. Drag a corner or wall endpoint to reshape. Double-click a selected polygon edge to insert a corner, or Shift-click a corner to remove it. Floor tiles are edited on the Floor tab. |
 
 **Floor** and **Wall → Finishes** each have a list/grid switch. Click a category heading to fold or expand its choices. All groups start open. Hover over a grid icon for its name. Wall previews show the full wall height.
 
@@ -64,6 +64,19 @@ Ctrl+S saves, Ctrl+Shift+S opens Save as, Ctrl+O opens a map and Ctrl+N creates 
 **Export brief** creates a self-contained HTML plan, dimensions, material coverage, placement notes, counts of outstanding assets by object name, and the JSON map. Replaced objects and library placements appear in the plan as finished models.
 
 **Brochure** shows the map as a holiday leaflet, for the whole hotel or one floor. **Designer notes** lists what to put right and what is missing. **Save brochure** writes the page beside the map without changing it. [More about brochures](../guides/guests.md#the-brochure).
+
+### Selecting, moving and copying several things
+
+* **Box** · In **Select**, drag from bare floor. Objects, people and portals are picked by their middle. Walls, regions and pools have to be completely inside. Hold **Shift** (or Ctrl) to start a box on top of something, to add a box to what is already selected, or to click single things in and out.
+* **What can be selected** · Untick a kind in the Select panel and clicks, drags and boxes ignore it. Untick **Walls** to rearrange a room without pulling its walls about. The ticks last until the editor closes and are not saved in the map.
+* **Move** · Drag any one of the selected things and the rest follow. **M** picks the group up instead, for a click to place. Snapping applies to the distance moved, so spacing is kept. A joined wall that is not selected stretches to follow.
+* **Copy and paste** · **Ctrl+C**, then **Ctrl+V**, or the Copy and Paste buttons. A blue outline follows the pointer. Left-click places it once, right-click or Esc cancels. The copy is left selected. It turns red, and stays on the pointer, if it does not fit.
+* Doors and fittings travel with their walls. Things on tables stay on them. A copied region or person takes the next free number. A copied wall that lands exactly on one already there is shared, so its own doors are left out. Floor tiles and ceilings are not copied. The copy can be pasted into another map opened in the same session.
+* **Delete** removes the whole group. Each move, paste or delete is one Undo step.
+
+### How the edit view redraws
+
+`edit_view.gd` keeps the drawn parts of each feature with a key made from everything they depend on, and only replaces parts whose key changed. A wall's key includes the walls it touches. Tiles, terrain, pools, ceilings and shelters share one key for the ground. A new field that changes how a feature looks needs nothing extra. A feature that depends on *another* feature has to add it in `feature_keys`. `tests/selection.gd` compares the result with a full redraw. The picture is still while nothing changes, so water only moves in **3D view**.
 
 ### Editing views and placement
 
