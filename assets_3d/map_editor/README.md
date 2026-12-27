@@ -160,14 +160,24 @@ Search for **Picture frame** under **Object library**. Choose a frame and print,
 
 - Choose **Wooden bar table → Rectangle for six** for three chairs down each long side. The **Picnic table with benches** has two finishes and three parasol states, **None**, **Up** and **Down**.
 - Choose the floor tiles marked **Patio** to paint staggered brick, sandstone or turquoise-inlay paving. In **Wall → Build**, choose **Picket fence · low** and select ivory or cedar. The 80 cm fence follows the drawn line, including diagonal runs.
-- **Resort tree** has 11 choices and **Flowering bush** has 10. **Wild flowers** adds five unpotted clusters. **Courtyard water fountain** has a 2 m diameter and static Running and Off states. **Wooden office shelves** in furniture/storage can be Cluttered or Empty. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
+- **Resort tree** has 33 choices and **Flowering bush** has 23. People walk underneath any tree whose leaves start above head height. Bushy trees and conifers still take up all their space. **Wild flowers** adds five unpotted clusters. **Courtyard water fountain** has a 2 m diameter and static Running and Off states. **Wooden office shelves** in furniture/storage can be Cluttered or Empty. Place **Roses · 1 m square** directly on soil. Turn on 1 m grid snapping for repeated beds.
 - Search **#golf** for the hire booth, sign, five hole layouts, putter and balls. Each lane is 6 m long and 1.9 m wide, with a 3.08 m overall width for the dogleg. Leave access around the edges. The striped flag identifies the far end. These models are scenic pieces. Gameplay, scoring and ball movement belong to the game.
+
+### Outdoor bar and beach food
+
+- **Wall → Build → Timber screen** comes at bar height (1.1 m, with a ledge for a drink), shoulder and tall, in four finishes. Screens take no doors, so leave a gap to walk through. For a wooden wall with doors, windows and signs, build an ordinary wall and paint it with a **Timber · … planks** finish.
+- **Bar counter** and **Bar corner** have a **Rustic timber** version, with or without beer pumps. **Wooden bar table** has teak versions for two, four (with or without a parasol) and six.
+- **Beach kitchen counter** cooks pizza, fries, veggie burgers, and corn with halloumi. Customers stand under the front of the awning and the cook stands behind.
+- **Hammock between two trees** is one object, trees included. **Outdoor bin** fills up and is emptied by the cleaner like any other.
+- **Wall → Wall items** has a **Spa sign** and **Toilets this way**. Choose left, right or straight on under its variant.
 
 ### Landscaping
 
 Use **Set height** to drag a level terrace across one-metre grid corners. **Raise** and **Lower** apply one step per stroke. **Ramp** starts at the first corner’s current elevation and reaches the chosen end height where you release. The width controls how many corners are painted across the stroke. **Reset** returns them to zero. Undo reverses the entire stroke. Ground and painted tiles share the same straight slopes. Ordinary wall runs still use the original zero-level plane.
 
 Choose **Pool**, click around the perimeter and close on the first point or press Enter. Select a pool from the list to move it or drag corners as for regions. Set the absolute rim elevation and depth in metres. The initial rim matches the ground at the first point. Raise it for an above-ground pool. Depth is measured from the rim to the bottom. The water lies 10 cm below the rim. Switch **Water** off to see the empty tiled basin. Painting beneath a pool is preserved when it moves or is deleted.
+
+The **Steps**, **Ladder**, **Board** and **High board** buttons under Landscaping pick something for getting in and out. Point at the edge of a pool and it turns to face the water and sits on the rim. Hold Alt to place it freely. They need water at least 1.4 m deep and clear deck behind, about 4 m for a board, which also wants 6 m of water in front.
 
 Drag **Flow arrow** from inside the pool to set a single gentle current. Click without dragging to clear it. In Walk mode move with WASD. Deep water supports the walker automatically. Face a nearby edge and press Space while moving forward to climb across. For a raised rim the same control works from outside.
 
@@ -215,7 +225,7 @@ Run `godot --headless --script res://tests/regions.gd` in the editor project to 
 
 ## Customer service
 
-Select a placed **Bar counter** or **Bain-marie** and choose **Customer service** in Properties. Each section can use the game default, self-service, staffed service or optional staff. The choice travels with that section in the map. Existing maps use the game default.
+Select a placed **Bar counter**, **Bain-marie** or **Beach kitchen counter** and choose **Customer service** in Properties. Each section can use the game default, self-service, staffed service or optional staff. The choice travels with that section in the map. Existing maps use the game default.
 
 Leave walking space on both sides of a staffed section. The server uses the original preparation animation and customers wait on the opposite side. For a counter at zero rotation, the bartender stands on the negative Z side and the customer on positive Z. For a bain-marie these sides are reversed. Rotate the whole unit to change this. Keep the customer approach public when marking out a staff-only area.
 
@@ -223,7 +233,7 @@ Leave walking space on both sides of a staffed section. The server uses the orig
 
 In Floor → Roads, use Brush and pick a 3 m or 7 m asphalt or weathered section to match the World gate width. The pattern checkbox starts on for these sections. Move the preview, press R to rotate and click to paint. Choose an 8 m straight, quarter turn, through road with a 3 m side turning, or a 10 m pull-off with a 6 × 2 m parallel bay. Empty corners leave the existing ground alone. The resulting metre tiles can be repainted individually.
 
-Place the golf buggy from Vehicles → Resort on open, level ground with space at its sides to get out. Driving is available in the Sunward sandbox.
+Place the golf buggy or **Ride-on lawn mower** from Vehicles → Resort on open, level ground with space at its sides to get out. Driving is available in the Sunward sandbox.
 
 The original Wayward road patterns and shuttle model are generated by source/generators/roads.py and buggy.py. They reuse the library road and spring lawn textures and can be modified and redistributed with forks under the project terms.
 

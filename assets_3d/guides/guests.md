@@ -556,7 +556,7 @@ Code is in [runtime/guests](../runtime/guests): `maker.gd` invents people, `voic
 
 | Basic | Objects |
 |---|---|
-| Eat | `buffet_table` `bain_marie` `bar_counter` `vending_snacks` `microwave` with `restaurant_chair` `bar_table` `picnic_table` |
+| Eat | `beach_kitchen` `buffet_table` `bain_marie` `bar_counter` `vending_snacks` `microwave` with `restaurant_chair` `bar_table` `picnic_table` |
 | Drink | `bar_counter` `vending_drinks` `water_cooler` `coffee_machine` `small_fridge` |
 | Toilet | `toilet` `public_wc` `wall_urinal` with `sink` `hand_dryer` |
 | Wash and dress | `shower_single` `shower_double` `shower_head` `bathtub` `sink` `wardrobe` |
@@ -568,7 +568,7 @@ Until bedrooms are built, guests take the lift and use an unseen room for these.
 
 | Kind | Objects |
 |---|---|
-| Kitchen and bar | `four_hob_range` `washup_sink` `bar_optics` and the staff side of `bar_counter` |
+| Kitchen and bar | `four_hob_range` `washup_sink` `bar_optics` and the staff side of `bar_counter` `beach_kitchen` |
 | Housekeeping | `washing_machine` `ironing_board` `laundry_bag` `clothes_pile` `hotel_bed` making |
 | Care | the giving side of `massage_couch` `salon_chair` `beauty_couch` `waxing_couch` |
 | Maintenance and desk | `tool_case` `staff_chair` |

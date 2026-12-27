@@ -245,6 +245,22 @@ void fragment(){
 		if(abs(p.y-.30)<.010)col=accent.rgb;
 		if(p.y<.085)col=accent.rgb;
 	}
+	// Broad weatherboards, each with its own tone, grain and board ends.
+	if(face && pattern==30){
+		float row=floor(p.y/.165);
+		float v=fract(p.y/.165);
+		float shift=fract(sin(row*57.3)*91.7)*2.4;
+		float board=floor((p.x+shift)/2.4);
+		float tone=fract(sin(row*37.7+board*11.3)*219.3);
+		float near_=1.-smoothstep(.008,.045,length(fwidth(p)));
+		float grain=sin((p.y*210.+sin(p.x*2.7+tone*30.)*2.6+tone*50.))*.5+.5;
+		col=base.rgb*(.84+.24*tone)*(1.-.10*grain*near_);
+		col=mix(col,accent.rgb,.10*tone);
+		float seam=min(v,1.-v)*.165;
+		float end_=abs(fract((p.x+shift)/2.4+.5)-.5)*2.4;
+		col=mix(accent.rgb*.62,col,smoothstep(.003,.009+length(fwidth(p))*.6,seam)*.75+.25);
+		col*=1.-.42*near_*(1.-smoothstep(.002,.005,end_));
+	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));
 	ROUGHNESS=pattern==26||pattern==27?.24:pattern==24?.26:pattern==11?.39:pattern==8?.58:(pattern>=6 && pattern<=7?.32:.84);

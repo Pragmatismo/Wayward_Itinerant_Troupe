@@ -102,6 +102,108 @@ def table(v,s):
             r[8]+=math.degrees(a)
 
 
+# Outdoor finishes keep the same seats and worktop heights, so everything that
+# happens at the indoor furniture happens at these as well.
+SLAT,SLAT_DARK,SLAT_PALE='b98352','8f6038','d2a06c'
+CUSHION={'Claret':'e8694a','Peacock':'2f8f98'}
+
+
+def teak_chair(s):
+    for x in (-.212,.212):
+        pad(x,0,.203,.045,.62,.045,SLAT_DARK)
+        stem((x,0,-.215),(x,.90,-.29),.023,SLAT_DARK)
+        pad(x,.61,-.03,.055,.028,.50,SLAT)
+    for i in range(5):pad(0,.405,-.18+i*.092,.44,.026,.080,(SLAT,SLAT_PALE)[i%2])
+    pad(0,.432,.01,.43,.060,.42,CUSHION[s])
+    for i in range(4):
+        pad(0,.56+i*.088,-.247-.008*i*2,.40,.066,.022,(SLAT,SLAT_PALE)[i%2])
+
+
+def teak_table(v,s):
+    six=v.startswith('Teak table for six')
+    two=v.startswith('Teak table for two')
+    if six:
+        for x in (-.80,.80):
+            for z in (-.33,.33):stem((x*1.04,0,z*1.1),(x,.70,z),.036,SLAT_DARK)
+            pad(x,.62,0,.05,.07,.74,SLAT_DARK)
+        pad(0,.665,0,1.70,.045,.10,SLAT_DARK)
+        for i in range(8):pad(0,.735,-.407+i*.1163,1.98,.040,.108,(SLAT,SLAT_PALE,SLAT)[i%3])
+        spots=[(x,side*.704,0 if side>0 else 180) for side in SIDES for x in (-.636,0,.636)]
+        for x,z,yaw in spots if s!='Bare' else []:
+            first=len(parts);teak_chair(s)
+            for q in parts[first:]:
+                k=1 if yaw==0 else -1
+                q[2]=x+k*q[2];q[4]=k*(q[4]-.704)
+                if k<0:q[8]+=180
+        return
+    w=.84 if two else .947
+    for a in range(4):
+        t=math.tau*(a+.5)/4
+        stem((.34*math.cos(t),0,.34*math.sin(t)),(.20*math.cos(t),.70,.20*math.sin(t)),.030,SLAT_DARK)
+    disc(0,.30,0,.36,.028,SLAT_DARK)
+    if two:
+        disc(0,.70,0,.70,.035,SLAT_DARK)
+        for i in range(7):
+            z=-.36+i*.12
+            pad(0,.735,z,2*math.sqrt(max(.01,.42**2-z*z)),.040,.112,(SLAT,SLAT_PALE,SLAT)[i%3])
+    else:
+        pad(0,.70,0,.80,.035,.80,SLAT_DARK)
+        for i in range(8):pad(0,.735,-.414+i*.1183,.947,.040,.110,(SLAT,SLAT_PALE,SLAT)[i%3])
+    if 'parasol' in v:
+        stem((0,.0,0),(0,2.52,0),.024,SLAT_PALE);disc(0,0,0,.46,.055,DARK)
+        for i in range(12):
+            a=math.tau*(i+.5)/12
+            c=('e8694a','fbf1da')[i%2]
+            # Twelve sloping panels, widening in steps, and a frill.
+            for k in range(6):
+                m=(k+.5)*.192
+                part(m*math.cos(a),2.44-m*.306,m*math.sin(a),.204,.014,2*(m+.075)*math.sin(math.pi/12)*1.02,c,'box',-math.degrees(a));parts[-1].extend([.95,-17])
+            part(1.14*math.cos(a),1.99,1.14*math.sin(a),.012,.12,.605,c,'box',-math.degrees(a))
+        part(0,2.45,0,.42,.10,.42,'fbf1da','cone');part(0,2.52,0,.06,.07,.06,SLAT,'ball')
+    if s=='Bare':return
+    seats=2 if two else 4
+    for i in range(seats):
+        a=i*math.tau/seats;first=len(parts);teak_chair(s)
+        for q in parts[first:]:
+            x,z=q[2],q[4]-(.645 if two else .71)
+            q[2]=round(x*math.cos(a)+z*math.sin(a),5);q[4]=round(z*math.cos(a)-x*math.sin(a),5);q[8]+=math.degrees(a)
+
+
+TEAK_TABLES=('Teak table for two','Teak table for four','Teak table for four · parasol','Teak table for six')
+
+
+def any_table(v,s):
+    (teak_table if v in TEAK_TABLES else table)(v,s)
+
+
+def timber_counter():
+    """Planks nailed to a frame, with a rope rail and a worn top."""
+    part(0,0,-.02,2,.07,.50,SLAT_DARK)
+    part(0,.07,.05,1.96,.90,.34,SLAT_DARK)
+    for i in range(12):
+        pad(-1+(i+.5)/6,.03,.245,.160,.935,.030,(SLAT,SLAT_PALE,'a9744a',SLAT,'c48f5e')[i%5])
+    for sign in SIDES:pad(.985*sign,.03,-.04,.030,.93,.56,SLAT)
+    for y in (.32,.665):part(0,y,-.215,1.9,.03,.161,SLAT)
+    for y in (.16,.80):pad(0,y,.266,2,.07,.020,SLAT_DARK)
+    for i in range(4):pad(0,1.012,-.287+i*.1913,2,.063,.182,(SLAT_PALE,SLAT,SLAT_PALE,'c48f5e')[i])
+    for i in range(5):
+        x=-1+i*.5
+        if abs(x)<.99:stem((x,.172,.27),(x,.172,.44),.018,SLAT_DARK)
+    stem((-1,.172,.44),(1,.172,.44),.026,'e2cfa0')
+
+
+TIMBER=('Rustic timber · beer pumps','Rustic timber')
+
+
+def any_counter(v,s):
+    if v not in TIMBER:return counter(v,s)
+    if v=='Rustic timber':return timber_counter()
+    # Borrow the pumps from the indoor bar.
+    counter('Plain',s);n=len(parts);parts.clear()
+    counter('Beer pumps',s);pumps=parts[n:];parts.clear()
+    timber_counter();parts.extend(pumps)
+
+
 def counter(v,s):
     part(0,0,0,2,.113,.592,DARK)
     part(0,.113,.073,2,.867,.415,WOOD)
@@ -193,9 +295,9 @@ def cue(v,s):
 
 asset('bar_stool','Bar stool','furniture/seating',TAGS+'seat padded brass',stool,variants=tuple(FABRICS))
 asset('bar_chair','Cushioned bar chair','furniture/seating',TAGS+'wood comfortable upholstery seat',chair,variants=tuple(FABRICS))
-asset('bar_table','Wooden bar table','furniture/tables',TAGS+'wood chairs seating',table,
-      variants=('Round for two','Square for four','Rectangle for six'),states=('Claret','Peacock','Bare'))
-asset('bar_counter','Bar counter','furniture/desks',TAGS+'beer pumps draft draught taps',counter,variants=('Beer pumps','Plain'))
+asset('bar_table','Wooden bar table','furniture/tables',TAGS+'wood chairs seating outdoor teak patio garden parasol',any_table,
+      variants=('Round for two','Square for four','Rectangle for six')+TEAK_TABLES,states=('Claret','Peacock','Bare'))
+asset('bar_counter','Bar counter','furniture/desks',TAGS+'beer pumps draft draught taps outdoor beach timber wooden',any_counter,variants=('Beer pumps','Plain')+TIMBER)
 asset('bar_optics','Bar optics','equipment/bar',TAGS+'wall bottles spirits measures dispenser',optics,placement='wall',
       moving_parts={'lever':{'pivot':[.097,.059,.169],'indices':[54]}})
 asset('pool_table','Pool table, small','equipment/games',TAGS+'billiards snooker balls',pool,states=('Ready','Clear'))
@@ -233,7 +335,21 @@ def corner(v,s):
         stem(point(i,.662),point(i,.8295),.017,BRASS)
 
 
-asset('bar_corner','Bar counter · curved corner','furniture/desks',TAGS+'join curved corner quadrant',corner)
+def timber_corner(v,s):
+    if v!='Rustic timber':return corner(v,s)
+    pivot=-.3825
+    for y,h,r_,c in [(0,.07,.60,SLAT_DARK),(.07,.90,.60,SLAT_DARK),(1.012,.063,.765,SLAT_PALE)]:part(pivot,y,pivot,r_,h,r_,c,'quarter')
+    for i in range(7):
+        a=(i+.5)*math.pi/14
+        pad(pivot+math.cos(a)*.627,.03,pivot+math.sin(a)*.627,.140,.935,.030,(SLAT,SLAT_PALE,'a9744a')[i%3])
+        parts[-1][8]=90-math.degrees(a)
+    def point(i):
+        a=i*math.pi/24
+        return (pivot+math.cos(a)*.8225,.172,pivot+math.sin(a)*.8225)
+    for i in range(12):stem(point(i),point(i+1),.026,'e2cfa0')
+
+
+asset('bar_corner','Bar counter · curved corner','furniture/desks',TAGS+'join curved corner quadrant outdoor timber',timber_corner,variants=('Default','Rustic timber'))
 asset('pool_table_large','Pool table','equipment/games',TAGS+'large billiards snooker balls',large_pool,states=('Ready','Clear'))
 
 

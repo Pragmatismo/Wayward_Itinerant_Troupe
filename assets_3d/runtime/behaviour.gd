@@ -98,7 +98,7 @@ func exposed(at,model=""):
 	var plan=g.world.plan
 	if plan.get("ceilings",{}) or plan.get("ceiling_parts",{}):return true
 	# Unroofed prototype maps often include both indoor and outdoor floors.
-	if model in ["pool","sun_lounger","garden_bench","garden_chair","court_bench","outdoor_chair","picnic_table","tennis_net","golf_hole","golf_kiosk","sitting_shed"]:return true
+	if model in ["pool","sun_lounger","garden_bench","garden_chair","court_bench","outdoor_chair","picnic_table","tennis_net","golf_hole","golf_kiosk","sitting_shed","tree_hammock","beach_kitchen","diving_board"]:return true
 	if g.world.world_box.has_point(at) and not plan.floor_tiles.has(g.World.Plan.cell_key(Vector2i(at.floor()))):return true
 	var tile=plan.floor_tiles.get(g.World.Plan.cell_key(Vector2i(at.floor())),"")
 	return tile.get_slice("_",0) in ["lawn","grass","tennis","patio","road","path","garden","beach","sand","paving"]
@@ -495,7 +495,7 @@ func plan_fun(p):
 		elif g.weather and exposed(at):value-=1.6*g.weather
 		var reason="walk"
 		if o:
-			reason="seat" if o.f.model.contains("bench") or o.f.model.contains("chair") or o.f.model.contains("sofa") or o.f.model.begins_with("sun_lounger") else "fun"
+			reason="seat" if o.f.model.contains("bench") or o.f.model.contains("chair") or o.f.model.contains("sofa") or o.f.model in ["tree_hammock"] or o.f.model.begins_with("sun_lounger") else "fun"
 		var site=g.orders.customer_site(o) if o else at
 		if facilities.clearance(site)>=2:continue
 		value+=influence(p,site,reason,o)
@@ -603,6 +603,7 @@ func service(p,need,targets):
 			job.sequence=item.steps
 			if need=="eat" and o.f.model=="bar_table":
 				job.sequence=["sit","dine","stand"]
+				if p.held.get("asset")==m.meal and p.held.get("variant"):job.doc=g.orders.dish(job.doc,m.meal,p.held.variant)
 			elif need=="eat" and m.meal!="snack":
 				# Reuse the seated bite, consuming the actual meal on success.
 				job.doc=job.doc.duplicate(true)

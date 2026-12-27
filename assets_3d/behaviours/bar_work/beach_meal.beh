@@ -1,0 +1,25 @@
+{
+  "id": "beach_meal",
+  "name": "Serve at the beach kitchen",
+  "need": "bar_request",
+  "start": "s1",
+  "nodes": {
+    "s1": {
+      "op": "Use",
+      "title": "Cook and hand over",
+      "arg": "take_order,bake,serve",
+      "models": "beach_kitchen",
+      "x": 40,
+      "y": 50,
+      "yes": "s2",
+      "no": "s2"
+    },
+    "s2": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 50
+    }
+  },
+  "style": "bar_service"
+}

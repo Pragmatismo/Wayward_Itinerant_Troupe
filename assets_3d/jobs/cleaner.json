@@ -74,6 +74,7 @@
     "floor_mop": true,
     "leftovers": true,
     "wastebasket": true,
-    "pedal_bin": true
+    "pedal_bin": true,
+    "outdoor_bin": true
   }
 }

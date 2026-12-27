@@ -16,7 +16,7 @@ Open **F2 → Customer service** to see live orders, workers, customers walking 
 |---|---|
 | Self-service | Customers collect their own items. Vending machines always work this way. |
 | Staffed | Bar default. Customers wait up to 35 simulation seconds for a worker to arrive. A missed order leaves the need active. NPCs try other sources for the next 45 seconds. |
-| Optional staff | Bain-marie default. Customers serve themselves immediately if nobody is on duty, or after 10 simulation seconds if a worker cannot reach them. |
+| Optional staff | Bain-marie and beach kitchen default. Customers serve themselves immediately if nobody is on duty, or after 10 simulation seconds if a worker cannot reach them. |
 
 An animated handoff that has already started can finish after the deadline. Staff service gives a temporary +3 mood bonus. Missing a staffed order gives −3 instead. These effects last 90 simulation seconds. Each section handles one customer at a time. Multiple sections can accept orders together.
 
@@ -217,6 +217,8 @@ Use **E** at a basin to wash your hands or rinse your face. The dishwashing sink
 
 Try **F2 → Places → Pool 1 · Poolside**, then **E → Go for a swim**. The automatic trip swims out, splashes, treads water and returns. In views 1–3, WASD takes over steering. Stop to tread water. Press **E** while swimming to splash or head for the edge. Swim straight towards the edge to climb out manually. Taking control of a swimmer also gives you manual steering.
 
+Pool steps, ladders and diving boards join in by themselves. About half the swimmers use the steps if there are some, a third fancy the board, and anybody leaving the water prefers steps to hauling themselves over the edge. One person at a time. Stand nearby and press **E**, or click one, to use it. `runtime/pool_gear.gd` does the climbing and diving and `--check --pool` tests it.
+
 Run the leisure tests from the repository root with
 
 ```sh
@@ -252,9 +254,9 @@ godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --hotel-acti
 
 The checks use both maps and place temporary examples for missing fixtures in memory only.
 
-### Drive a golf buggy
+### Drive a golf buggy or lawn mower
 
-Place a golf buggy in the map editor and load that map. Stand beside it with the controlled character and press F to drive. W accelerates, S slows and reverses, A/D steer and Space brakes. Press F again to park and step out. If the exit is blocked, move to an open area and retry. Parking lasts until the map reloads. The three passenger seats are decorative for now. NPCs do not drive or board.
+Place either in the map editor and load that map. Stand beside it with the controlled character and press F to drive. W accelerates, S slows and reverses, A/D steer and Space brakes. Press F again to park and step out. If the exit is blocked, move to an open area and retry. Parking lasts until the map reloads. The three passenger seats are decorative for now. NPCs do not drive or board. The mower is slower and turns tighter. Its driver climbs on and off, and their hands follow the wheel. It does not cut the grass yet. A new vehicle needs an entry in `KINDS` in `runtime/buggy.gd`. Run `--check --buggy` and `--check --mower`.
 
 ### Beach swimming
 

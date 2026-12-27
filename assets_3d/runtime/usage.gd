@@ -141,6 +141,10 @@ func swam(p,pool):
 	count(p,it)
 	busy[it.key]=busy.get(it.key,0)+1
 
+# Steps and diving boards are over in a moment and have no session of their own.
+func touched(p,o):
+	if key_of(o):count(p,items[o.f.id] if items.has(o.f.id) else add_object(o))
+
 func dried(p,pool,from:float):leave(items.get(pool.id,{}),from,[p])
 
 func leave(it:Dictionary,from:float,cast:Array):

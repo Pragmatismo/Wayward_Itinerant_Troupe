@@ -866,7 +866,7 @@ func refresh():
 				if options.size()>1:
 					var picker:=option(property_box,options,options.find(appearance[2]))
 					picker.item_selected.connect(func(i):Cat.set_state(f,options[i]);changed();refresh())
-			if f.model in ["bar_counter","bain_marie"]:
+			if f.model in ["bar_counter","bain_marie","beach_kitchen"]:
 				label(property_box,"Customer service",12)
 				var modes:=Plan.SERVICE_MODES
 				var service:=option(property_box,modes.values(),modes.keys().find(f.get("service_mode","")))
@@ -1527,6 +1527,15 @@ func land_controls():
 	picker.item_selected.connect(choose)
 	choose.call(0)
 	label(land_panel,"Gold · Walk below 10 cm\nTurquoise · Wade 10–75 cm\nBlue · Swim above 75 cm",12)
+	label(land_panel,"Getting in and out of a pool",12)
+	var gear:=HBoxContainer.new()
+	land_panel.add_child(gear)
+	for it in [["Steps","pool_steps","Tiled steps"],["Ladder","pool_steps","Steel ladder"],["Board","diving_board","Low springboard"],["High board","diving_board","High springboard"]]:
+		var add:=button(gear,it[0],func():
+			set_tool("Object library")
+			browser.choose([it[1],it[2]])
+			notice("Point at the edge of a pool. It turns to face the water. Hold Alt to place it freely."))
+		add.tooltip_text="Place against the edge of a pool"
 	label(land_panel,"Pools",14)
 
 func pool_controls(f:Dictionary):

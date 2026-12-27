@@ -242,3 +242,18 @@ Run these with Pillow.
 - Bowls, trolleys and the steamer nozzle are repeated as prop positions in the matching `.caj`. Move both together.
 
 The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
+
+## Outdoor bar, pool gear, garden and mower
+
+| Source | Makes |
+|---|---|
+| `source/generators/resort_garden.py` | Trees and flowering bushes. It also rewrites `library/landscaping/flowerbeds` |
+| `source/generators/signs.py` | Spa and toilet wall signs (needs Pillow and brotli) |
+| `source/generators/pool_gear.py` | Pool steps, ladder and diving boards |
+| `source/generators/ride_on_mower.py` `hammock.py` `outdoor_bar.py` | The mower, the hammocks, and the beach kitchen, bin and four meat-free meals |
+| `source/generators/bar.py` | Bar tables, counters and corners, timber ones included |
+| `source/generators/outdoor_motion.py` | Every motion for the above |
+
+`pose_kit.py` lets a motion be written as where the hips, feet and hands go in the object's own metres. It works out the knees and elbows. `outdoor_motion.py` shows how.
+
+A pool object becomes a way in and out of the water when its interaction has `standing` and `in_water` nodes and it is listed in `WAYS` in `runtime/pool_gear.gd`. A counter with `dishes` in `services.json` makes each customer one of them.

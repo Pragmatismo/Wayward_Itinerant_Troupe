@@ -10,6 +10,7 @@ var hidden=[]
 var changes
 var obstacles=[]
 # Frames are fixed for the life of a plan. Only the panels move.
+const DRIVEN=preload("res://runtime/buggy.gd").KINDS
 const DOOR_CELL=4.
 const OPEN_RANGE=1.8
 var door_cells={}
@@ -130,9 +131,10 @@ func place(f):
 	if f.get("model")=="picnic_table":
 		center=node.transform*Vector3(0,.39,0)
 		size=Vector3(1.94,.78,1.67)
-	elif f.get("model")=="resort_tree" and f.variant=="Date palm":
-		center=node.transform*Vector3(0,1.46,0)
-		size=Vector3(.31,2.92,.31)
+	elif f.get("model")=="resort_tree" and trunk(f).has_volume():
+		var stem=trunk(f)
+		size=Vector3(stem.size.x,2.92,stem.size.z)
+		center=node.transform*Vector3(stem.get_center().x,1.46,stem.get_center().z)
 	var obj={"f":f,"node":node,"prop":prop,"at":at}
 	objects[f.id]=obj
 	if f.get("model")=="hotel_stairs":
@@ -142,6 +144,7 @@ func place(f):
 		return
 	# Open-sided structures use only their occupied ground areas for routes and picking.
 	var boxes=Cat.entries.get(f.get("model",""),{}).get("walk_boxes",[])
+	if boxes is Dictionary:boxes=boxes.get(f.get("variant",""),[])
 	if boxes:
 		for box in boxes:
 			var offset=Vector3(box[0],box[4]*.5,box[1])
@@ -149,8 +152,8 @@ func place(f):
 		return
 	if f.get("model")=="bar_table":
 		# The gaps between the chairs matter for entry from the side.
-		var wide=f.variant=="Rectangle for six"
-		var pair=f.variant=="Round for two"
+		var wide=f.variant.contains("for six")
+		var pair=f.variant.contains("for two")
 		var span=.84 if pair else .95
 		add_block(obj,Vector3(1.98 if wide else span,.77,.93 if wide else span),node.transform*Vector3(0,.385,0),yaw,true)
 		if f.state!="Bare":
@@ -168,9 +171,29 @@ func place(f):
 	var base=ground(at).y
 	var solid=not prop and center.y+size.y*.5>base+.115 and center.y-size.y*.5<base+1.7
 	add_block(obj,size,center,node.rotation.y,solid)
-	if f.get("model")=="golf_buggy" and solid:
+	if DRIVEN.has(f.get("model","")) and solid:
 		obj.parking=obstacles.back()
 		obj.collider_offset=node.transform.affine_inverse()*obj.body.transform
+
+# Under a tree whose leaves start above head height only the stem is in the way.
+# Bushier trees, and conifers that sweep the ground, still take up all their space.
+var stems={}
+func trunk(f)->AABB:
+	var key=Cat.appearance(f)
+	if stems.has(key):return stems[key]
+	var box=AABB()
+	var id=key.split("|")
+	for part in Cat.entries[id[0]].variants[id[1]][id[2]]:
+		var at=Vector3(part[2],part[3],part[4])
+		var size=Vector3(part[5],part[6],part[7])
+		if maxf(size.x,size.z)>.5 and at.y>.6 and at.y-size.y*.5<1.55:
+			box=AABB()
+			break
+		if at.y-size.y*.5>.9:continue
+		var piece=AABB(at-size*.5,size)
+		box=box.merge(piece) if box.has_volume() else piece
+	stems[key]=box
+	return box
 
 func add_block(obj,size,center,yaw,solid):
 	collision(size.max(Vector3.ONE*.035),center,yaw)

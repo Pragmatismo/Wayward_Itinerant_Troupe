@@ -2,10 +2,13 @@ extends RefCounted
 
 const HEIGHTS={"Full":2.65,"Half":1.2,"Low":0.6,"Cubicle divider":2.10,
 	"Hedge · short":.5,"Hedge · medium":1.1,"Hedge · tall":2.2,
-	"Chain-link · low":1.2,"Chain-link · standard":2.1,"Chain-link · court":3.0,"Picket fence · low":.8}
+	"Chain-link · low":1.2,"Chain-link · standard":2.1,"Chain-link · court":3.0,"Picket fence · low":.8,
+	"Timber screen · bar height":1.1,"Timber screen · shoulder":1.5,"Timber screen · tall":2.2}
 const FINISHES={"Hedge":["Box hedge","Fresh green","Tropical","Flowering"],
-	"Chain-link":["Clean","Dirty","Black plastic coated"],"Picket fence":["Ivory pickets","Cedar pickets"]}
-const COLOURS={"Ivory pickets":"eee1bf","Cedar pickets":"af744d","Box hedge":"376037","Fresh green":"7ca748","Tropical":"236448","Flowering":"488249",
+	"Chain-link":["Clean","Dirty","Black plastic coated"],"Picket fence":["Ivory pickets","Cedar pickets"],
+	"Timber screen":["Cedar slats","Driftwood slats","Whitewashed slats","Sea blue slats"]}
+const COLOURS={"Cedar slats":"a8693f","Driftwood slats":"a39783","Whitewashed slats":"e6ddcb","Sea blue slats":"5f9ba4",
+	"Ivory pickets":"eee1bf","Cedar pickets":"af744d","Box hedge":"376037","Fresh green":"7ca748","Tropical":"236448","Flowering":"488249",
 	"Clean":"939fa4","Dirty":"977657","Black plastic coated":"262e32"}
 const STYLES={
 	"Disco · Midnight brass fans":["17152d","be924e",15],
@@ -20,6 +23,10 @@ const STYLES={
 	"Spa · Shell pink scallop tiles":["e3b9ab","f8f0e2",27],
 	"Spa · Bamboo slats":["c79f68","5b4128",28],
 	"Spa · Sand ripple plaster":["ddcdb2","a98d6c",29],
+	"Timber · Cedar planks":["b0734a","6d4128",30],
+	"Timber · Driftwood planks":["a99d89","6f6556",30],
+	"Timber · Whitewashed planks":["e4dccb","a89d88",30],
+	"Timber · Sea blue planks":["6aa3aa","35646c",30],
 	"Cubicle laminate":["9dcac1","517f7a",0],
 	"Mint and white wainscot":["bfdac9","f1eadb",17],
 	"Powder blue wainscot":["b4d1e2","eeece2",18],
@@ -45,6 +52,8 @@ const STYLES={
 const CURTAINS=["Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"]
 const SHUTTERS=["Shop roller shutter","Garage roller shutter"]
 const ITEMS={
+	"Spa sign":["spa_sign",1.2,.42,1.8],
+	"Toilets this way":["toilet_sign",.78,.225,1.72],
 	"Sunward Stores":["sunward_stores",2.4,.48,2.13],
 	"Shop opening hours":["shop_hours",.48,.60,1.2],
 	"Shop roller shutter":["shop_shutter",3.,2.38,0.],
@@ -120,4 +129,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door","Walk-in freezer door","Chain-link gate","Cubicle door","Toilets · Men","Toilets · Women","Shop roller shutter","Garage roller shutter"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window","Wide window · Oak","Wide window · Metal","Panoramic window","Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning","Pots and pans rack","Hand washing sign","Wet floor sign","Oven gloves sign","Room key rack","Sunward Hotel lettering","Cork noticeboard","Excursion leaflet rack","Gym sign","Gym poster","Large gym poster","Urinal","Hand dryer","Paper towel dispenser","Toilet paper holder","Bar optics","Back bar rack","Glove and mask dispenser","X-ray viewer","Picture frame","Wall television","Wall speaker","Coloured light bar","Salon mirror","Sunward Stores","Shop opening hours"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door","Walk-in freezer door","Chain-link gate","Cubicle door","Toilets · Men","Toilets · Women","Shop roller shutter","Garage roller shutter"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window","Wide window · Oak","Wide window · Metal","Panoramic window","Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning","Pots and pans rack","Hand washing sign","Wet floor sign","Oven gloves sign","Room key rack","Sunward Hotel lettering","Cork noticeboard","Excursion leaflet rack","Gym sign","Gym poster","Large gym poster","Urinal","Hand dryer","Paper towel dispenser","Toilet paper holder","Bar optics","Back bar rack","Glove and mask dispenser","X-ray viewer","Picture frame","Wall television","Wall speaker","Coloured light bar","Salon mirror","Sunward Stores","Shop opening hours","Spa sign","Toilets this way"]}

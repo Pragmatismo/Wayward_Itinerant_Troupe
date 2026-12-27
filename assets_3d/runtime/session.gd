@@ -39,6 +39,8 @@ var steady=false
 var ticket={}
 var appointment={}
 var purchase=false
+# What a self-service customer decided on.
+var menu={}
 var decisions=0
 var replay=""
 var animate_fixture=false

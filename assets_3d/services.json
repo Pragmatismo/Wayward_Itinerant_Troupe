@@ -27,6 +27,22 @@
       "prop": "plated_meal",
       "side": -1,
       "request": "hot_meal"
+    },
+    "beach_kitchen": {
+      "label": "Beach kitchens",
+      "mode": "optional",
+      "need": "hunger",
+      "request": "beach_meal",
+      "service_seconds": 12,
+      "item": "something hot",
+      "prop": "plated_meal",
+      "side": 1,
+      "dishes": {
+        "Pizza slices": "two slices of pizza",
+        "Cone of fries": "a cone of fries",
+        "Veggie burger and fries": "a veggie burger and fries",
+        "Corn and halloumi": "corn and halloumi"
+      }
     }
   },
   "services": {
@@ -53,6 +69,11 @@
       "hunger": [
         "breakfast",
         "dinner"
+      ]
+    },
+    "beach_kitchen": {
+      "hunger": [
+        "serve"
       ]
     },
     "buffet_table": {

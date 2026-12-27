@@ -173,6 +173,48 @@ static func cubicle_door()->Node3D:
 	bar(leaf,laminate("e7bd61"),w-.078,.91,.016,.032,.081)
 	return frame
 
+# Posts and horizontal slats, with a flat rail along the top. At bar height the
+# rail widens into a ledge for a drink.
+static func screen(view,f:Dictionary,p:PackedVector2Array):
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash(f.id)
+	var length:=p[0].distance_to(p[1])
+	var h:float=f.height
+	var tint:=Color(Kit.COLOURS[f.finish])
+	var boxes:=[]
+	var bays:=maxi(1,ceili(length/2.))
+	for i in bays+1:
+		boxes.append([Vector3(clampf(length*i/bays,.045,maxf(.045,length-.045)),(h-.03)*.5,0),Vector3(.09,h-.03,.09),tint.darkened(.22)])
+	var rows:=maxi(1,floori((h-.16)/.15))
+	var tall:=(h-.12)/rows
+	for i in bays:
+		# Boards run from post to post, on alternate faces of neighbouring rows.
+		for j in rows:
+			var shade:=tint.darkened(rng.randf_range(0.,.13)) if rng.randf()<.6 else tint.lightened(rng.randf_range(0.,.09))
+			boxes.append([Vector3(length*(i+.5)/bays,.08+tall*(j+.5),.018 if j%2 else -.018),Vector3(length/bays-.02,tall-.022,.024),shade])
+	var ledge:=.27 if h<=1.2 else .13
+	boxes.append([Vector3(length*.5,h-.015,0),Vector3(length+.02,.03,ledge),tint.darkened(.10)])
+	var mesh:=BoxMesh.new()
+	var mat:=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.vertex_color_is_srgb=true
+	mat.roughness=.86
+	mesh.material=mat
+	var batch:=MultiMesh.new()
+	batch.transform_format=MultiMesh.TRANSFORM_3D
+	batch.use_colors=true
+	batch.mesh=mesh
+	batch.instance_count=boxes.size()
+	for i in boxes.size():
+		batch.set_instance_transform(i,Transform3D(Basis.from_scale(boxes[i][1]),boxes[i][0]))
+		batch.set_instance_color(i,boxes[i][2])
+	var node:=MultiMeshInstance3D.new()
+	node.multimesh=batch
+	node.position=Vector3(p[0].x,0,p[0].y)
+	node.rotation.y=-p[0].direction_to(p[1]).angle()
+	view.add_child(node)
+	view.collision(Vector3(length,h,f.width),node.to_global(Vector3(length/2,h/2,0)),node.rotation.y)
+
 # Reuse the one-metre modules, distributing any remainder evenly along the run.
 static func pickets(view,f:Dictionary,p:PackedVector2Array):
 	var length:=p[0].distance_to(p[1])

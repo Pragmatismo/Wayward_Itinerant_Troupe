@@ -1007,6 +1007,15 @@ func run(game):
 	if "--buggy" in OS.get_cmdline_user_args():
 		await buggy_checks()
 		return
+	if "--mower" in OS.get_cmdline_user_args():
+		await mower_checks()
+		return
+	if "--beachbar" in OS.get_cmdline_user_args():
+		await beachbar_checks()
+		return
+	if "--pool" in OS.get_cmdline_user_args():
+		await pool_checks()
+		return
 	if "--world" in OS.get_cmdline_user_args():
 		await world_checks()
 		return
@@ -1691,6 +1700,163 @@ func buggy_checks():
 	expect(g.world.routes.nearest(o.at,.25)==g.world.routes.INVALID,"Parked cart blocks routes")
 	expect(g.world.routes.nearest(Vector2.ZERO,.25)!=g.world.routes.INVALID,"Original space clear")
 	print("Buggy failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# An empty lawn with whatever is asked for on it.
+func lawn(features,half=10):
+	var W=g.World.Plan.WorldData
+	var doc=g.World.Plan.blank()
+	doc.world={"enabled":true,"bounds":[-half,-half,half,half],"ground":"Lawn","edges":[],"gates":[]}
+	for i in 4:doc.world.edges.append(W.DEFAULT.duplicate())
+	doc.features=features
+	expect(g.World.Plan.valid(JSON.parse_string(JSON.stringify(doc))),"Plan is valid")
+	g.world.free()
+	g.world=g.World.new()
+	g.add_child(g.world)
+	g.world.animated=g.animation_ids
+	g.world.load_plan(doc,{"states":{},"removed":{},"drops":{},"doors":{}},Vector2.ZERO)
+	g.active_objects=g.world.objects.values().filter(func(o):return g.animation_ids.has(o.f.model))
+	g.lanes=g.player.swim.lanes(g.world)
+	g.behaviour.floor_changed()
+	for a in g.people:
+		a.halt()
+		if a!=g.player:a.floor_id="away"
+
+func thing(model,variant,at,yaw=0.):
+	var f=g.World.Plan.feature("Object",PackedVector2Array([at]))
+	f.merge({"model":model,"variant":variant,"state":g.World.Cat.entries[model].variants[variant].keys()[0],"rotation":yaw},true)
+	return f
+
+func mower_checks():
+	g.speed=0
+	var p=g.player
+	var f=thing("ride_on_mower","Sunward red",Vector2.ZERO)
+	lawn([f])
+	p.position=Vector3(1.2,0,.3)
+	await get_tree().physics_frame
+	var o=g.world.objects[f.id]
+	var car=g.buggy
+	expect(g.close_by().any(func(entry):return entry[1]=="drive" and entry[0].contains("lawn mower")),"Drive appears near the mower")
+	expect(car.enter(g,o),"Climb on")
+	expect(not car.leave(g),"No getting off half way on")
+	var highest=0.
+	for i in 300:
+		car.drive(g,1./60,0,0,false)
+		highest=maxf(highest,p.body.rig.to_global(p.body.rig.get_bone_global_pose(p.body.rig.find_bone("hips")).origin).y)
+		if car.ride.key=="drive":break
+	expect(car.ride.key=="drive" and highest>1.05,"Steps up and sits down %.2f"%highest)
+	var hips=p.body.rig.to_global(p.body.rig.get_bone_global_pose(p.body.rig.find_bone("hips")).origin)
+	expect(absf(hips.y-.755)<.08 and absf(hips.x)<.05,"In the seat "+str(hips))
+	for i in 120:car.drive(g,1./60,1,0,false)
+	expect(o.at.y>3.,"Drive forward %.1f"%o.at.y)
+	for i in 60:car.drive(g,1./60,1,1,false)
+	expect(o.at.x<-.2 and car.ride.frame>55,"Steer, hands and all")
+	for i in 60:car.drive(g,1./60,0,0,true)
+	expect(car.speed==0 and car.leave(g) and car.ride.key=="get_off","Climb off")
+	for i in 300:
+		if car.vehicle:car.drive(g,1./60,1,0,false)
+	expect(not car.vehicle and o.node.mesh and p.collision_layer==2 and p.here.distance_to(o.at)<1.5,"Parked, back on foot")
+	expect(car.enter(g,o),"On again")
+	expect(g.travel(g.map_id) and not car.vehicle,"Leaving the map gets off at once")
+	print("Mower failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func beachbar_checks():
+	g.clock_rate=0
+	var W=g.World.Plan
+	var wall=W.feature("Wall",[Vector2(-8,-8),Vector2(2,-8)])
+	wall.boundary="Timber screen"
+	wall.finish="Cedar slats"
+	wall.height=1.1
+	wall.width=.12
+	var kitchen=thing("beach_kitchen","Coral stripe",Vector2(0,-3))
+	var table=thing("bar_table","Teak table for four",Vector2(4,1))
+	var bar=thing("bar_counter","Rustic timber",Vector2(-6,-3))
+	var hammock=thing("tree_hammock","Palms · striped cotton",Vector2(-4,5))
+	var bin=thing("outdoor_bin","Timber slats",Vector2(7,-3))
+	var tree=thing("resort_tree","Jacaranda · white",Vector2(6,6))
+	lawn([wall,kitchen,table,bar,hammock,bin,tree],12)
+	await get_tree().physics_frame
+	var b=g.behaviour
+	expect(g.world.routes.walled(Vector2(-3,-7.5),Vector2(-3,-8.5)),"The screen is a wall")
+	expect(g.world.routes.nearest(Vector2(6.8,6),.2)!=g.world.routes.INVALID,"Room under the tree")
+	g.mess.enter(g)
+	expect(g.mess.bins.any(func(o):return o.f.id==bin.id),"Somewhere for rubbish")
+	var p=b.spawn()
+	g.jump_to(Vector2(2,3),p)
+	var o=g.world.objects[kitchen.id]
+	expect(g.orders.mode(o)=="optional" and b.services.hunger.any(func(x):return x.f.id==kitchen.id),"Known as somewhere to eat")
+	b.flag(p,"hunger")
+	p.mind.needs.hunger-=60.
+	b.decide(p)
+	expect(await wait_until(func():return p.stock().has("plated_meal"),1600),"Helps themselves when nobody is on · "+p.mind.why)
+	var dish=p.held.get("variant","")
+	expect(dish in g.orders.rules.beach_kitchen.dishes,"Meat-free · "+dish)
+	expect(await wait_until(func():return p.job and p.job.obj.f.id==table.id,1600),"Takes it to the teak table · "+p.mind.why)
+	expect(await wait_until(func():return not p.mind.meal and not p.job,2400),"Eaten")
+	var cook=b.spawn("","bartender")
+	g.jump_to(Vector2(0,-5),cook)
+	g.jump_to(Vector2(2,0),p)
+	p.mind.avoid.clear()
+	expect(g.orders.wants_staff(p,o),"The bartender runs the kitchen too")
+	b.flag(p,"hunger")
+	p.mind.needs.hunger-=60.
+	b.decide(p)
+	expect(await wait_until(func():return p.stock().has("plated_meal"),2600),"Served over the counter · "+p.mind.why)
+	print(cook.mind.history," / ",p.held)
+	p.direct("Stay")
+	cook.direct("Stay")
+	if p.job:p.job.finish()
+	p.mind.meal=""
+	p.remove_held()
+	var h=g.world.objects[hammock.id]
+	expect(g.interact(p,h,"",true),"To the hammock")
+	expect(await wait_until(func():return p.job and p.job.phase=="nodes" and p.job.key=="lying",1600),"In the hammock")
+	if p.job:
+		p.job.sequence=["swing","doze"]
+		p.job.scripted=true
+		expect(await wait_until(func():return p.job and p.job.key=="dozing",1500),"Swings, then nods off")
+		p.job.cancel()
+		expect(await wait_until(func():return not p.job,900),"Gets out again")
+	print("Beach bar failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func pool_checks():
+	var p=g.player
+	var Plan=g.World.Plan
+	var pool=Plan.feature("Pool",PackedVector2Array([Vector2(-5,-4),Vector2(5,-4),Vector2(5,4),Vector2(-5,4)]))
+	pool.rim=0.
+	var things=[]
+	for it in [["pool_steps","Tiled steps",Vector2(-2,-4),0],["pool_steps","Steel ladder",Vector2(-5,1),90],["diving_board","Low springboard",Vector2(2,-4),0],["diving_board","High springboard",Vector2(5,0),270]]:
+		things.append(thing(it[0],it[1],it[2],it[3]))
+	lawn([pool]+things)
+	await get_tree().physics_frame
+	var ways=g.lanes.filter(func(l):return l.has("gear"))
+	expect(ways.size()==4,"Four ways in, found %d"%ways.size())
+	for way in ways:
+		var name=way.gear.f.variant
+		p.halt()
+		p.position=g.world.ground(way.deck)
+		await get_tree().physics_frame
+		expect(g.close_by().any(func(e):return e[1]=="swim" and e[0].begins_with("Use the")),name+" · offered")
+		expect(p.swim.start(p,way),name+" · start")
+		expect(await wait_until(func():return p.swim.phase=="in",200),name+" · getting in")
+		expect(await wait_until(func():return p.swim.phase=="out" or p.swim.phase=="play",900),name+" · in the water")
+		expect(p.here.distance_to(way.enter)<.3 and absf(p.position.y+1.32)<.1 and p.collision_layer==2,name+" · floating at "+str(p.position))
+		expect(await wait_until(func():return p.swim.phase=="climb",2400),name+" · swims back")
+		expect(await wait_until(func():return not p.swim.phase,900),name+" · climbs out")
+		expect(not p.swim.immersed(p) and p.here.distance_to(way.deck)<.3 and way.gear.node.visible and not way.has("user"),name+" · dry again "+str(p.position))
+	# Interrupted on the way in, nobody is left hanging in the air.
+	var dive=ways.filter(func(w):return w.gear.f.model=="diving_board")[0]
+	p.position=g.world.ground(dive.deck)
+	expect(p.swim.start(p,dive) and await wait_until(func():return p.swim.gear!=null and p.swim.gear.frame>60,600),"On the board")
+	p.halt()
+	expect(not p.swim.gear and not dive.has("user") and p.here.distance_to(dive.deck)<.3,"Back on the deck")
+	# Somebody already in the water makes for the steps rather than the wall.
+	p.position=Vector3(-1,-1.32,-1)
+	await get_tree().physics_frame
+	expect(p.swim.exit_lane(p).get("gear",{}).get("f",{}).get("model","")=="pool_steps","Prefers the steps")
+	print("Pool failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func beach_checks():

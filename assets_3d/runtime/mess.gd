@@ -4,7 +4,8 @@ extends RefCounted
 const Cat=preload("res://catalog.gd")
 const DISHES=["Pint","Wine","Dirty plate"]
 const WET=["Spill","Footprints","Food"]
-const BINS={"wastebasket":8,"pedal_bin":16}
+const BINS={"wastebasket":8,"pedal_bin":16,"outdoor_bin":30}
+const HEAP={"wastebasket":.33,"pedal_bin":.66,"outdoor_bin":.80}
 const WASH=["washup_sink","hood_dishwasher","sink"]
 # Height and clear half extents in local metres. Large objects can opt in
 # with a discard_surface triple in their kit.
@@ -114,9 +115,9 @@ func fill(o,amount):
 	if o.get("heap"):o.heap.queue_free()
 	o.erase("heap")
 	if not level:return
-	var h=.66 if o.f.model=="pedal_bin" else .33
+	var h=HEAP[o.f.model]
 	var factor={1:.31,50:.53,90:.81,101:1.1,150:1.55,200:2.25,500:4.,1000:6.}[level]
-	o.heap=mesh(o.node,"waste_heap",Vector3.UP*(h if o.f.model=="pedal_bin" else h*minf(1.,factor)))
+	o.heap=mesh(o.node,"waste_heap",Vector3.UP*(h*minf(1.,factor) if o.f.model=="wastebasket" else h))
 	o.heap.scale=Vector3.ONE*factor
 
 func clear_bin(o):

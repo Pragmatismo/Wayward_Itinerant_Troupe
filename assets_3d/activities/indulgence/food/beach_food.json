@@ -1,0 +1,12 @@
+{
+  "name": "Beach food",
+  "icon": "chips",
+  "sell": "Hot chips, cold sand, no cutlery.",
+  "also": {
+    "relaxation": 0.3
+  },
+  "place": "Beach kitchen",
+  "staff": "bartender",
+  "feels": { "energy": "restful", "mood": "positive" },
+  "when": "midday afternoon evening"
+}

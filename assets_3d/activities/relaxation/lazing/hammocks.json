@@ -1,0 +1,12 @@
+{
+  "name": "Hammocks",
+  "icon": "palm",
+  "sell": "Two trees, one plan, and no way of getting out gracefully.",
+  "also": {
+    "quiet": 0.5
+  },
+  "place": "The hammocks",
+  "feels": { "energy": "very restful", "mood": "positive" },
+  "open": "always",
+  "when": "midday afternoon"
+}

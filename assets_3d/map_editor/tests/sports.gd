@@ -38,7 +38,7 @@ func run():
 	var i:=0
 	for family in W.Catalog.FINISHES:
 		for style in W.Catalog.FINISHES[family]:
-			var title:String={"Hedge":"Hedge · medium","Chain-link":"Chain-link · court","Picket fence":"Picket fence · low"}[family]
+			var title:String={"Hedge":"Hedge · medium","Chain-link":"Chain-link · court","Picket fence":"Picket fence · low","Timber screen":"Timber screen · tall"}[family]
 			for idx in app.palette.item_count:
 				if app.palette.get_item_metadata(idx)==title:app.pick_style(idx)
 			app.boundary_style.item_selected.emit(W.Catalog.FINISHES[family].find(style))

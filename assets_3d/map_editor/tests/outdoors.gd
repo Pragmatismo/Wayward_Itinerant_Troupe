@@ -34,11 +34,11 @@ func run():
 	browser.tree.get_root().get_child(0).collapsed=true
 	for pixels in [38,57,80,38]:
 		browser.layout.pressed.emit()
-		check(browser.grid_scroll.visible and browser.grid.get_child_count()==11,"All tree variants in grid")
+		check(browser.grid_scroll.visible and browser.grid.get_child_count()==app.Cat.entries.resort_tree.variants.size(),"All tree variants in grid")
 		check(browser.grid.get_child(0).custom_minimum_size.x==pixels,"Grid size "+str(pixels))
 	browser.search.text="Italian cypress"
 	browser.populate()
-	check(browser.grid.get_child_count()==1,"Only matching variant")
+	check(browser.grid.get_child_count()==2,"Only matching variants")
 	browser.grid.get_child(0).pressed.emit()
 	check(b.library_variant=="Italian cypress","Pick tree from grid")
 	var click:=InputEventMouseButton.new()
@@ -48,13 +48,13 @@ func run():
 	check(browser.tree.visible and not browser.grid_scroll.visible,"Return to list")
 	browser.search.text=""
 	browser.populate()
-	var totals:={"resort_tree":11,"flowering_shrub":10,"wildflowers":5,"golf_hole":5}
+	var totals:={"resort_tree":33,"flowering_shrub":23,"wildflowers":5,"golf_hole":5}
 	var count:=1
-	for id in ["garden_arch","pergola","garden_table","garden_chair","garden_bench","sitting_shed","butterfly_border","privacy_bush","tiki_bar","wildflowers","courtyard_fountain","office_shelves","bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball"]:
+	for id in ["garden_arch","pergola","garden_table","garden_chair","garden_bench","sitting_shed","butterfly_border","privacy_bush","tiki_bar","wildflowers","courtyard_fountain","office_shelves","bar_table","picnic_table","resort_tree","flowering_shrub","garden_roses","golf_hole","golf_kiosk","golf_sign","golf_putter","golf_ball","tree_hammock","outdoor_bin","beach_kitchen","ride_on_mower","diving_board"]:
 		var entry:Dictionary=app.Cat.entries[id]
 		if totals.has(id):check(entry.variants.size()==totals[id],id+" choices")
 		for v in entry.variants:
-			if id=="bar_table" and v!="Rectangle for six":continue
+			if id=="bar_table" and v not in ["Rectangle for six","Teak table for four · parasol"]:continue
 			app.browser.choose([id,v])
 			b.add_feature("Object",[Vector2(count%5*6,10+floori(count/5.0)*8)])
 			count+=1
@@ -73,11 +73,23 @@ func run():
 			for state in entry.variants[v]:
 				fits=fits and app.Cat.set_state(f,state)
 				var bounds:AABB=app.Cat.mesh(app.Cat.appearance(f)).get_aabb()
-				fits=fits and absf(bounds.position.y)<.003
+				if bounds.position.y>.003 or bounds.position.y<-.003:print("base ",id," ",v," ",bounds.position.y)
+				# Leaning stems may run a little way into the soil.
+				fits=fits and bounds.position.y<.003 and bounds.position.y>-.11
 				for turn in 4:
 					app.Cat.set_rotation(f,90*turn)
 					fits=fits and f.width>0 and f.depth>0
 			check(fits,id+" "+v+" all states and turns")
+	# Steps, ladders and boards turn to face the water, on the rim, clear of the corners.
+	var pool:=Plan.feature("Pool",[Vector2(-40,-40),Vector2(-30,-40),Vector2(-30,-34),Vector2(-40,-34)])
+	pool.rim=.2
+	b.doc.features.append(pool)
+	for it in [["pool_steps","Tiled steps",Vector2(-35,-40.6),Vector2(-35,-40),0],["pool_steps","Steel ladder",Vector2(-40.5,-37),Vector2(-40,-37),90],["diving_board","Low springboard",Vector2(-29.6,-37),Vector2(-30,-37),270],["pool_steps","Tiled steps",Vector2(-39.9,-33.8),Vector2(-39.05,-34),180]]:
+		app.browser.choose([it[0],it[1]])
+		b.add_feature("Object",[it[2]],it[2])
+		var f:Dictionary=b.item()
+		check(Plan.points(f)[0].distance_to(it[3])<.01 and is_equal_approx(fposmod(f.rotation,360),it[4]) and is_equal_approx(f.elevation,.2),it[1]+" snaps to the water's edge")
+	count+=5
 	var path:="user://outdoors-"+Plan.uid()+".map"
 	app.write_map(path)
 	app.start_doc(Plan.blank(),"")

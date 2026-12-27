@@ -11,7 +11,7 @@
       "x": 45,
       "y": 65,
       "yes": "s2",
-      "models": "bain_marie,buffet_table"
+      "models": "bain_marie,buffet_table,beach_kitchen"
     },
     "s2": {
       "op": "Service",
@@ -39,7 +39,7 @@
       "x": 665,
       "y": 285,
       "yes": "s5",
-      "models": "pedal_bin,waste_bin",
+      "models": "pedal_bin,waste_bin,outdoor_bin",
       "no": "s6"
     },
     "s5": {

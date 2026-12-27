@@ -3,6 +3,7 @@ const World=preload("res://runtime/world.gd")
 const Graph=preload("res://interactions.gd")
 const Props=preload("res://prop_library.gd")
 const Motion=preload("res://motion.gd")
+const Gear=preload("res://runtime/pool_gear.gd")
 var base
 var config
 var world
@@ -246,7 +247,7 @@ func reset_npcs(only=null):
 
 func begin_place(spec):
 	if buggy.vehicle:
-		note("Leave the buggy first")
+		note("Get out first")
 		return
 	watching=null
 	if mode==3:set_view(1)
@@ -300,7 +301,7 @@ func local_cast():
 	return people.filter(func(p):return p.floor_id==map_id)
 
 func travel(id,lift:=false):
-	if buggy.vehicle and not buggy.leave(self):return false
+	if buggy.vehicle and not buggy.leave(self,true):return false
 	var info=config.maps[id]
 	var doc=World.read_map("res://"+info.file)
 	if not doc:
@@ -409,7 +410,7 @@ func spawn_actor(person,at):
 func possess(p):
 	if p in delivery.guests or p==delivery.worker:return
 	watching=null
-	if buggy.vehicle and not buggy.leave(self):return
+	if buggy.vehicle and not buggy.leave(self,true):return
 	if not p or p.floor_id!=map_id:return
 	var old=player
 	if old:
@@ -588,7 +589,7 @@ func close_by():
 	if buggy.vehicle:return [["Park and get out · F","park",null]]
 	var out=[]
 	var cart=buggy.nearby(self)
-	if cart:out.append(["Drive golf buggy · F","drive",cart])
+	if cart:out.append(["Drive the "+buggy.KINDS[cart.f.model].name+" · F","drive",cart])
 	if player.order:return [["Cancel order · "+player.order.rule.item,"cancel_order",player.order]]
 	for t in orders.tickets.values():
 		if orders.can_serve(player,t):
@@ -607,6 +608,7 @@ func close_by():
 	var door=world.nearest_opening(player.here)
 	if door:out.append([("Close " if door.open else "Open ")+("curtains" if door.has("curtain") else "door"),"door",door])
 	for o in active_objects:
+		if Gear.at(self,o) or buggy.KINDS.has(o.f.model):continue
 		# On long fixtures the usable point can be well away from the pivot.
 		var near=o.at.distance_to(player.here)<2.65
 		if not near and maxf(o.f.width,o.f.depth)<4.:continue
@@ -637,7 +639,7 @@ func close_by():
 	var nearby=null
 	for lane in lanes:
 		if player.here.distance_to(lane.deck)<2.5 and (not nearby or player.here.distance_to(lane.deck)<player.here.distance_to(nearby.deck)):nearby=lane
-	if nearby:out.append(["Go for a swim","swim",nearby])
+	if nearby:out.append(["Go for a swim" if not nearby.has("gear") else "Use the "+nearby.gear.f.name.to_lower(),"swim",nearby])
 	if available_for_activity(player):
 		for id in Graph.ACTIVITIES:
 			var doc=clip(player.styles,"object",id)
@@ -870,11 +872,13 @@ func click(request):
 	if actor.mind and actor.mind.visit:behaviour.cancel(actor)
 	if obj.has_meta("item"):
 		var o=world.objects[obj.get_meta("item")]
-		if o.f.get("model")=="golf_buggy" and actor==player:
-			if not buggy.enter(self,o):note("Stand beside the buggy and press F")
+		if buggy.KINDS.has(o.f.get("model","")) and actor==player:
+			if not buggy.enter(self,o):note("Stand beside it and press F")
 			return
 		if o in active_objects and graph_for(actor,o):
-			use_object(actor,o)
+			var way=Gear.at(self,o)
+			if not way:use_object(actor,o)
+			elif not actor.swim.start(actor,way):note("Someone is using that")
 			return
 		if o.prop and actor==player and player.here.distance_to(o.at)<1.85:
 			pickup(o)
@@ -927,7 +931,7 @@ func _unhandled_input(e):
 		if e.keycode==KEY_F:
 			ui.close()
 			if buggy.vehicle:buggy.leave(self)
-			elif not buggy.enter(self,buggy.nearby(self)):note("Stand beside an available golf buggy")
+			elif not buggy.enter(self,buggy.nearby(self)):note("Stand beside something you can drive")
 			return
 		if buggy.vehicle and e.keycode in [KEY_SPACE,KEY_U,KEY_G,KEY_I,KEY_5]:return
 		match e.keycode:

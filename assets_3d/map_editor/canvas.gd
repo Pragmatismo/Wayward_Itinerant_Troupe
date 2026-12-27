@@ -59,7 +59,7 @@ var brush_size := 1
 var hook_occupied:=false
 var curtain_style:="Opulent blue"
 var curtains_open:=true
-var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean","Picket fence":"Ivory pickets"}
+var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean","Picket fence":"Ivory pickets","Timber screen":"Cedar slats"}
 var wall_mode := "Build"
 var wall_id := "Full"
 var whole_wall := false
@@ -243,7 +243,9 @@ func add_feature(kind: String, p: PackedVector2Array, pointer:Variant=null):
 	selected.emit()
 
 func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
-	if edge_snap and pointer!=null and not Input.is_key_pressed(KEY_ALT) and Placement.bar_joint(doc,f,pointer):return
+	if pointer!=null and not Input.is_key_pressed(KEY_ALT):
+		# There is only one sensible place for a ladder, whatever the grid says.
+		if Placement.pool_edge(doc,f,pointer) or edge_snap and Placement.bar_joint(doc,f,pointer):return
 	var location:=snapped
 	var elevation:=Placement.support(doc,f,snapped,support_ceiling)
 	if step<=0 and pointer!=null and not pointer.is_equal_approx(snapped):
@@ -792,7 +794,7 @@ func draw_wall(a:Vector2,b:Vector2):
 	if family!="":
 		f.boundary=family
 		f.name=wall_id
-		f.width={"Hedge":.68,"Chain-link":.08,"Picket fence":.2}[family]
+		f.width={"Hedge":.68,"Chain-link":.08,"Picket fence":.2,"Timber screen":.12}[family]
 		f.finish=boundary_styles[family]
 	var reason:=Walls.layout_conflict(doc.features+[f],[f.id])
 	if reason!="":

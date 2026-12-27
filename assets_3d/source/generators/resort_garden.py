@@ -228,10 +228,167 @@ def wildflowers(v,s):
         blossom(*tip,wild[v],.064 if v=='Buttercup' else .096,a)
 
 
-asset('wildflowers','Wild flowers','landscaping/flowerbeds',TAGS+'wildflower wildflowers flowers cluster unpotted soil',
+
+# --- Variations. Lighter than the first set, because people plant these by the dozen.
+def petals(x,y,z,d,c,n=5,face=0):
+    """A flower as one flat star and an eye. Reads from the isometric camera."""
+    dark,light=c
+    part(x,y,z,d,d*.34,d,dark,'crown',face)
+    part(x,y+d*.24,z,d*.46,d*.24,d*.46,light,'crown')
+
+
+def palm(h,lean,leaves,spread,at=(0,0),turn=0,seed=1,nuts=None):
+    """A trunk that curves towards `turn` degrees and a head of arching fronds."""
+    rng=random.Random(seed)
+    a=math.radians(turn)
+    def spine(t):
+        out=lean*t*t
+        return at[0]+out*math.cos(a),h*t,at[1]+out*math.sin(a)
+    n=max(6,round(h/.42))
+    for i in range(n):
+        p,q=spine(i/n),spine((i+1)/n)
+        stem(p,q,.135-.045*i/n,('8d6443','9c7350')[i%2])
+    x,y,z=spine(1)
+    for i in range(leaves):
+        leaf((x,y-.04,z),i*137.5+turn,104-i*70/leaves,spread*(1-.25*i/leaves),.50,GREEN[(i+rng.randrange(2))%4])
+    if nuts:
+        for i in range(4):
+            b=i*math.tau/4+.4
+            part(x+.16*math.cos(b),y-.24,z+.16*math.sin(b),.19,.20,.19,nuts,'crown')
+
+
+def canopy(trunk,spread,depth,clumps,leaves,bloom=None,seed=1,width=.13,flat=.62,each=3,twist=0.,bark=BARK,puff=.30):
+    """Trunk, boughs and rounded clumps. `bloom` scatters colour over the crown."""
+    rng=random.Random(seed)
+    if twist:
+        # An old trunk that has changed its mind a few times.
+        last=(0,0,0)
+        for i in range(1,5):
+            t=i/4
+            q=(twist*math.sin(t*5.2),trunk*t,twist*.8*math.sin(t*3.7+1)-twist*.8*math.sin(1))
+            stem(last,q,width*(1.35-.45*t),bark)
+            last=q
+        top=last
+    else:
+        stem((0,0,0),(0,trunk,0),width,bark)
+        top=(0,trunk,0)
+    for i in range(clumps):
+        a=i*2.4+seed
+        reach=spread*math.sqrt((i+.2)/clumps)
+        x,z=top[0]+reach*math.cos(a),top[2]+reach*math.sin(a)
+        y=trunk+depth*(.35+.75*(1-(reach/spread)**2))+rng.uniform(-.06,.06)*depth
+        if i%2==0:stem((top[0],trunk*.9,top[2]),(x*.8+top[0]*.2,y-.1*depth,z*.8+top[2]*.2),width*.42,bark)
+        w=spread*rng.uniform(.78,.96)
+        blob(x,y,z,w,w*flat,w*.94,leaves[i%2])
+        blob(x+.05*w,y+w*flat*.2,z-.04*w,w*.78,w*flat*.78,w*.76,leaves[1+i%2])
+        for j in range(each if bloom else 0):
+            b=j*math.tau/each+i
+            r=w*.37
+            blob(x+r*math.cos(b),y+w*flat*rng.uniform(.24,.42),z+r*math.sin(b),spread*puff*1.2,spread*puff*.74,spread*puff*1.2,bloom[(i+j)%len(bloom)])
+
+
+PINK=('e87ba6','f7b3cd','ffd3e2')
+variations={
+    # The same trees at other ages, heights and shapes.
+    'Date palm · tall':lambda:palm(5.2,.25,15,2.05,seed=3,nuts='b96e28'),
+    'Date palm · young':lambda:palm(1.15,0,13,1.35,seed=4),
+    'Date palm · pair':lambda:(palm(3.7,.95,13,1.75,(-.22,0),180,5,'b96e28'),palm(2.6,.8,12,1.6,(.22,.05),12,6)),
+    'Coconut palm · leaning':lambda:palm(4.4,1.75,14,2.1,(-.7,0),0,7,'6f7c35'),
+    'Olive · old and twisted':lambda:canopy(1.5,1.25,.8,8,('5b6f50','7c9163','9fb179'),seed=2,width=.21,twist=.16,bark='84705c'),
+    'Olive · young':lambda:canopy(.85,.62,.5,6,('5b6f50','7c9163','9fb179'),seed=3,width=.055),
+    'Umbrella pine · young':lambda:canopy(1.5,1.0,.4,7,('28573a','3a6b3f','527a45'),seed=5,width=.09,flat=.42),
+    'Umbrella pine · windswept':lambda:canopy(2.5,1.7,.45,9,('214c35','305e39','48713a'),seed=6,width=.16,flat=.36,twist=.22),
+    'Norfolk pine · young':lambda:[(part(0,.0,0,.10,2.0,.10,BARK,'round') if i==0 else None,part(0,.30+i*.42,0,1.25-i*.24,.82,1.25-i*.24,('1e5047','276252','447a51')[i%3],'cone')) for i in range(5)],
+    'Italian cypress · slim pair':lambda:[(part(x,0,0,.12,.9,.12,BARK,'round'),blob(x,1.35*h,0,.52,2.3*h,.52,'193f33'),blob(x+.03,2.0*h,.02,.40,2.2*h,.40,'2b5a3f'),part(x,2.5*h,0,.26,.85*h,.26,'346446','cone')) for x,h in ((-.32,1.05),(.34,.82))],
+    'Jacaranda · young':lambda:canopy(1.35,.95,.6,7,('466b49','5d8050','77955c'),('71519a','9369be','b692da'),seed=8,width=.07,puff=.42),
+    'Jacaranda · white':lambda:canopy(1.8,1.55,.85,9,('3f6a48','557a4d','729259'),('e9e4f4','fbf8ff','d9cfee'),seed=9,width=.14,puff=.40),
+    'Royal poinciana · golden':lambda:canopy(2.3,1.85,.5,10,('3f6d3a','59853f','7aa04a'),('f2a81d','ffc93c','ffe07a'),seed=10,width=.16,flat=.36,puff=.32),
+    'Orange tree':lambda:canopy(1.15,.80,.65,7,('2f5f37','44763c','63914a'),('f07f1f','ff9a33'),seed=11,width=.08,puff=.135,each=4),
+    'Weeping willow · young':lambda:(canopy(1.5,.72,.5,5,('4c7a3c','6d9448','94ad55'),seed=12,width=.08),[leaf((.62*math.cos(i*.52),1.95-.1*(i%3),.62*math.sin(i*.52)),-math.degrees(i*.52),172,1.35+.2*(i%3),.26,('4c7a3c','86aa53','a3b758')[i%3]) for i in range(12)]),
+    # Trees grown for their flowers.
+    'Cherry blossom':lambda:canopy(1.45,1.35,.85,9,('d98fb0','efb0c8','f8cddb'),PINK,seed=13,width=.13,bark='5b4038',puff=.36),
+    'Cherry blossom · weeping':lambda:(canopy(1.75,.85,.55,6,('d98fb0','efb0c8','f8cddb'),PINK,seed=14,width=.10,bark='5b4038',puff=.42),[leaf((.78*math.cos(i*.449),2.15-.09*(i%3),.78*math.sin(i*.449)),-math.degrees(i*.449),170,1.25+.22*(i%3),.24,PINK[i%3]) for i in range(14)]),
+    'Magnolia':lambda:canopy(1.25,1.2,1.05,9,('2f5a3c','436f40','658a4d'),('fff3ec','ffd9e0','f3a9bd'),seed=15,width=.12,puff=.20,each=4),
+    'Frangipani':lambda:canopy(1.0,1.05,.55,8,('39693d','518344','74a152'),('fffdf2','ffe08a','ffc4cf'),seed=16,width=.10,puff=.19,each=4,bark='a08d78'),
+    'Golden shower':lambda:(canopy(1.75,1.2,.75,8,('437236','5f8b40','84a94e'),('ffd52e','ffe46b'),seed=17,width=.10,puff=.30),[leaf((.95*math.cos(i*.63),2.0,.95*math.sin(i*.63)),-math.degrees(i*.63),176,.72,.24,('ffd52e','f5bd1c')[i%2]) for i in range(10)]),
+    'Crepe myrtle · coral':lambda:canopy(1.35,.95,.95,8,('3c6a41','55804a','759a58'),('e8526b','f77f86','ffa8a3'),seed=18,width=.075,twist=.07,bark='b69a80',puff=.34),
+    'Bottlebrush':lambda:canopy(1.2,.88,.75,8,('466f45','5e8650','7f9f62'),('c81f35','e23c46'),seed=19,width=.08,puff=.17,each=5),
+}
+
+
+def tree_family(v,s):
+    variations[v]() if v in variations else resort_tree(v,s)
+
+
+# Height, half width, leaf greens, flower colours, flower size, flowers per clump.
+more_blooms={
+    'Azalea white':(.55,.46,('2c5a3a','3f7340','66904a'),('f4efe6','ffffff'),.12,5),
+    'Azalea coral':(.55,.46,('2c5a3a','3f7340','66904a'),('f0674f','ffb39a'),.12,5),
+    'Hydrangea white':(.88,.60,('2f6040','467a45','6d984f'),('dfe8d2','ffffff'),.24,2),
+    'Hydrangea violet':(.88,.60,('2f6040','467a45','6d984f'),('7a5cc0','b9a2ea'),.24,2),
+    'Bougainvillea magenta':(1.35,.80,('2b5b35','41763a','638f45'),('c81e7e','f04fa6'),.20,5),
+    'Bougainvillea orange':(1.35,.80,('2b5b35','41763a','638f45'),('e8692a','ffa256'),.20,5),
+    'Camellia red':(1.15,.58,('1f4d36','2f6340','4a7c48'),('b81f33','ffd66b'),.15,3),
+    'Gardenia':(.80,.52,('1f4d36','2f6340','4a7c48'),('fbf6e6','f6e29a'),.14,3),
+    'Fuchsia':(.95,.52,('38693f','4f8347','739f54'),('c4245f','6b3fa8'),.10,6),
+    'Yellow broom':(1.05,.58,('5f8a3c','7ba046','9cb857'),('f7c81a','ffe45e'),.11,7),
+    'Rose of Sharon':(1.45,.55,('386a3e','4d8046','6f9b52'),('8d6fc4','e8d9ff'),.17,3),
+    'Lavender':(.55,.42,('6f8a72','87a084','a3b697'),('7359b0','a58bd6'),.07,0),
+    'Bird of paradise':(1.15,.45,('2f6b45','43814c','639a55'),('ff8a1f','3b5bd0'),.15,0),
+}
+
+
+def bush(v,s):
+    if v not in more_blooms:
+        return flowering(v,s)
+    h,r,green,colour,size,each=more_blooms[v]
+    rng=random.Random(v)
+    if v=='Lavender':
+        for i in range(3):
+            a=i*math.tau/3
+            blob(.16*math.cos(a),h*.29,.16*math.sin(a),r*1.05,h*.58,r*1.05,green[i])
+        for i in range(34):
+            a=i*2.4
+            q=r*.92*math.sqrt(i/34)
+            x,z=q*math.cos(a),q*math.sin(a)
+            y=h*(1.0-.32*(q/r)**2)*rng.uniform(.9,1.08)
+            stem((x*.55,h*.35,z*.55),(x,y,z),.006,green[1])
+            part(x,y-.05,z,.040,.15,.040,colour[i%2],'crown')
+        return
+    if v=='Bird of paradise':
+        for i in range(16):
+            a=i*137.5
+            leaf((0,0,0),a,14+2.1*i,h*(.98-.022*i),.24,green[i%3])
+        for i in range(7):
+            a=i*2.4+.5
+            tip=radial(a,.11+.045*i,h*(1.02-.055*i))
+            stem((0,.05,0),tip,.011,green[1])
+            deg=-math.degrees(a)
+            leaf(tip,deg,74,.27,.075,'5f7a3a')
+            for k in range(3):leaf((tip[0],tip[1]+.01,tip[2]),deg+(k-1)*16,24+k*13,.25,.085,colour[0])
+            leaf((tip[0],tip[1]+.01,tip[2]),deg,58,.20,.045,colour[1])
+        return
+    part(0,0,0,.09,h*.4,.09,BARK,'round')
+    blob(0,h*.44,0,r*1.6,h*.84,r*1.55,green[0])
+    for i in range(9):
+        a=i*2.4+rng.random()*.3
+        q=r*.72*math.sqrt((i+.15)/9)
+        x,z=q*math.cos(a),q*math.sin(a)
+        y=h*(.80-.40*(q/r)**2)
+        w=r*rng.uniform(.70,.88)
+        blob(x,y,z,w,w*.76,w,green[1+i%2])
+        for j in range(each):
+            b=j*math.tau/each+i*.7
+            up=rng.uniform(.10,.36)
+            k=w*.50*math.sqrt(max(.1,1-(up/.42)**2))
+            petals(x+k*math.cos(b),y+w*.76*up,z+k*math.sin(b),size*rng.uniform(1.08,1.36),colour,face=i*40)
+
+
+if __name__=='__main__':
+  asset('wildflowers','Wild flowers','landscaping/flowerbeds',TAGS+'wildflower wildflowers flowers cluster unpotted soil',
       wildflowers,variants=tuple(wild))
-asset('resort_tree','Resort tree','landscaping/trees',TAGS+'tree tropical evergreen',
-      resort_tree,variants=('Date palm','Olive','Jacaranda','Umbrella pine','Norfolk pine')+extra_trees)
-asset('flowering_shrub','Flowering bush','landscaping/shrubs',TAGS+'bush shrub flowers flowering',
-      flowering,variants=tuple(flowers)+tuple(blooms))
-asset('garden_roses','Roses · 1 m square','landscaping/flowerbeds',TAGS+'flower rose soil borderless red',roses)
+  asset('resort_tree','Resort tree','landscaping/trees',TAGS+'tree tropical evergreen palm blossom flowering young pine',
+      tree_family,variants=('Date palm','Olive','Jacaranda','Umbrella pine','Norfolk pine')+extra_trees+tuple(variations))
+  asset('flowering_shrub','Flowering bush','landscaping/shrubs',TAGS+'bush shrub flowers flowering',
+      bush,variants=tuple(flowers)+tuple(blooms)+tuple(more_blooms))
+  asset('garden_roses','Roses · 1 m square','landscaping/flowerbeds',TAGS+'flower rose soil borderless red',roses)

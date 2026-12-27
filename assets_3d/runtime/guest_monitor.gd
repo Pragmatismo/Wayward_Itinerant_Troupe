@@ -10,9 +10,9 @@ const SOFT=Color("b8d3de")
 const SMALL=Vector2(248,196)
 const LARGE=Vector2(674,398)
 const PLOT=Rect2(54,111,414,203)
-const REST=["activity_sunbathe","massage_couch","mud_bath","salon_chair","backwash_basin","hood_dryer","makeup_station","beauty_couch","waxing_couch","garden_bench","court_bench","sitting_shed","sun_lounger","armchair_club","armchair_reader","garden_chair","outdoor_chair","picnic_table","sofa_modular","sofa_scallop","sofa_slatted","staff_chair","bar_stool","bar_chair","restaurant_chair","bar_table"]
+const REST=["activity_sunbathe","massage_couch","mud_bath","salon_chair","backwash_basin","hood_dryer","makeup_station","beauty_couch","waxing_couch","garden_bench","court_bench","sitting_shed","sun_lounger","tree_hammock","armchair_club","armchair_reader","garden_chair","outdoor_chair","picnic_table","sofa_modular","sofa_scallop","sofa_slatted","staff_chair","bar_stool","bar_chair","restaurant_chair","bar_table"]
 const SPORT=["golf_hole","golf_kiosk","tennis_net","mini_trampoline","weight_bench","treadmill","dumbbell_rack","yoga_mat"]
-const CARE=["sink","hand_dryer","shower_single","shower_double","shower_head","hygiene_station","towel_trolley","wardrobe","bar_counter","cutlery_station","washup_sink","washing_machine","four_hob_range"]
+const CARE=["sink","hand_dryer","shower_single","shower_double","shower_head","hygiene_station","towel_trolley","wardrobe","bar_counter","beach_kitchen","cutlery_station","washup_sink","washing_machine","four_hob_range"]
 var game
 var expanded=false
 var tab=0
@@ -42,7 +42,7 @@ func setup(g):
 func activity(p):
 	if p.swim.waiting or p.order.get("phase","") in ["Waiting","Queued"]:return "Waiting"
 	if p.moving() or p.velocity.length_squared()>.025 and not p.swim.phase:return "Walking"
-	if p.swim.phase in ["out","back","play"] or p.swim.wet and not p.swim.wading:return "Exercise"
+	if p.swim.phase in ["in","out","back","climb","play"] or p.swim.wet and not p.swim.wading:return "Exercise"
 	if p.asleep:return "Relaxation"
 	if p.job:
 		if p.job.phase=="approach":return "Waiting"

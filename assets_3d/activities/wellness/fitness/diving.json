@@ -1,0 +1,11 @@
+{
+  "name": "Diving board",
+  "icon": "diver",
+  "sell": "Point your toes. People are watching.",
+  "also": {
+    "thrills": 0.6
+  },
+  "place": "Swimming pool",
+  "feels": { "energy": "tiring", "mood": "positive" },
+  "when": "morning midday afternoon"
+}

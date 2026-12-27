@@ -38,7 +38,7 @@ func run():
 			verify(w.slot.item_count==slots.size(),file+" point count")
 			w.scene.slot=slots.keys()[-1]
 			if d.asset=="bar_table":
-				verify(slots.size()=={"Round for two":2,"Square for four":4,"Rectangle for six":6}[v],"bar seats")
+				verify(slots.size()==(2 if v.contains("for two") else 6 if v.contains("for six") else 4),"bar seats")
 				verify(Graph.blocked(d.actions.sit,"Bare",{},false)!="","bare table")
 			for model in [0,1]:
 				w.scene.models[w.scene.role]=model

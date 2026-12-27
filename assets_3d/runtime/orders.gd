@@ -72,6 +72,23 @@ func menu(o,need):
 	rule.need=need
 	return rule
 
+# A kitchen with several dishes makes a fresh one up for each customer.
+func plate(rule):
+	var dishes=rule.get("dishes",{})
+	if not dishes or rule.has("variant"):return rule
+	rule=rule.duplicate()
+	rule.variant=dishes.keys().pick_random()
+	rule.item=dishes[rule.variant]
+	return rule
+
+# Show the meal somebody actually chose, whichever one the clip was made with.
+static func dish(doc,asset,variant):
+	doc=doc.duplicate(true)
+	for action in doc.actions.values():
+		for prop in action.get("props",{}).get("guest",[]):
+			if prop.asset==asset:prop.variant=variant
+	return doc
+
 func request(p,o,need=""):
 	var rule=menu(o,need)
 	if not rule:return false
@@ -105,6 +122,7 @@ func start_counter(p,o,local_only=false,need=""):
 		if not rule.has("extra") and mode(o)=="optional":return self_serve(p,o)
 		if p==g.player:g.note("No clear route to the customer side")
 		return false
+	rule=plate(rule)
 	var t={"buyer":p,"counter":o,"rule":rule,"goal":goal,"phase":"Approaching",
 		"left":8. if local_only else 90.,"retry":0.,"server":null,"failed_servers":{}}
 	p.order=t
@@ -121,7 +139,9 @@ func self_serve(p,o):
 	p.job.sequence=steps
 	p.job.scripted=true
 	p.job.purchase=true
-	record(p,"Self-service · "+rules[o.f.model].item)
+	p.job.menu=plate(rules[o.f.model])
+	if p.job.menu.has("dishes"):p.job.doc=dish(p.job.doc,p.job.menu.prop,p.job.menu.variant)
+	record(p,"Self-service · "+p.job.menu.item)
 	return true
 
 func record(p,text):
@@ -191,11 +211,7 @@ func launch(t,n):
 		t.delivery=o==t.counter and p.job.sequence.back() in g.behaviour.data.services[t.rule.model][t.rule.need]
 		if t.delivery and t.rule.need=="thirst":
 			for i in t.buyer.mind.get("round",0):p.job.sequence.append(p.job.sequence.back())
-		if o!=t.counter and t.rule.has("variant"):
-			p.job.doc=p.job.doc.duplicate(true)
-			for action in p.job.doc.actions.values():
-				for prop in action.get("props",{}).get("guest",[]):
-					if prop.asset==t.rule.prop:prop.variant=t.rule.variant
+		if (o!=t.counter or t.rule.has("dishes")) and t.rule.has("variant"):p.job.doc=dish(p.job.doc,t.rule.prop,t.rule.variant)
 		p.styles=old
 		t.left=120.
 		t.phase=n.title
@@ -297,7 +313,7 @@ func interrupted(t):
 func complete(s):
 	var t=s.ticket
 	var buyer=s.leader
-	var rule=t.rule if t else rules[s.obj.f.model]
+	var rule=t.rule if t else s.menu if s.menu else rules[s.obj.f.model]
 	if t:
 		if not is_same(tickets.get(t.counter.f.id),t):return
 		if not t.delivery:
@@ -328,7 +344,7 @@ func complete(s):
 		if rule.need=="thirst":buyer.mind.drink=rule.prop
 		else:
 			buyer.mind.meal=rule.prop
-			if rule.has("extra"):buyer.mind.bar_meal=true
+			if rule.has("extra") or rule.has("dishes"):buyer.mind.bar_meal=true
 	var help=" · U to drink" if rule.need=="thirst" else " · I to eat"
 	record(buyer,"Received "+rule.item+(help if buyer==g.player else ""))
 

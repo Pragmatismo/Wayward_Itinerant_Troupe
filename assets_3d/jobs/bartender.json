@@ -48,6 +48,14 @@
       "interrupt": "step",
       "request": "cocktail"
     },
+    "beach_meal": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "beach_meal"
+    },
     "bar_clear": {
       "enabled": true,
       "lane": "Routine",

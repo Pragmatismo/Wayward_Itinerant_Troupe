@@ -2,6 +2,7 @@ extends RefCounted
 ## Walking routes stop at the deck. Only a deliberate swim uses the last
 ## stretch across the rim, with an unobstructed return along the same line.
 const Plan=preload("res://plan.gd")
+const Gear=preload("res://runtime/pool_gear.gd")
 var lane={}
 var phase=""
 var waiting=false
@@ -15,6 +16,8 @@ var stomp=0.
 var next_stomp=0.
 var used_from=-1.
 var swimmer
+# Playing the clip of a ladder, steps or a diving board.
+var gear
 
 var spray:MultiMeshInstance3D
 
@@ -22,7 +25,7 @@ static func deep(pool):
 	return pool and (pool.get("natural",false) or (pool.filled and pool.basin_depth>1.38))
 
 static func lanes(world):
-	var result=[]
+	var result=Gear.lanes(world,deep)
 	for basin in world.terrain.pools:
 		var f=basin.feature
 		if not deep(f):continue
@@ -92,6 +95,10 @@ static func natural_pool(level):
 	return {"natural":true,"rim":level,"name":"Natural water","id":"water@"+str(level)}
 
 func clear():
+	if gear:
+		var g=gear
+		gear=null
+		g.abandon()
 	if used_from>=0. and lane:swimmer.game.usage.dried(swimmer,lane.pool,used_from)
 	used_from=-1.
 	if spray:spray.hide()
@@ -120,6 +127,8 @@ func play(p):
 
 func start(p,route):
 	if phase or p.job or p.action or not deep(route.pool) or immersed(p):return false
+	route=Gear.fancy(p.game,p,route)
+	if route.has("gear") and not Gear.vacant(p.game,route,p):return false
 	if p.game.avoidance and not p.game.spacing.vacant(p.game,route.deck,[p]):
 		if route.pool.get("natural",false):return false
 		route=exit_lane(p,route.pool)
@@ -165,10 +174,13 @@ func exit_lane(p,pool=null,skip=null):
 	if not pool:pool=terrain.pool_at(p.here)
 	var best=null
 	for candidate in p.game.lanes:
-		if candidate.pool!=pool or is_same(candidate,skip):continue
+		if candidate.pool!=pool or is_same(candidate,skip) or Gear.board(candidate):continue
 		if p.game.avoidance and not p.game.spacing.vacant(p.game,candidate.deck,[p]):continue
-		if not best or candidate.deck.distance_to(p.here)<best.deck.distance_to(p.here):best=candidate
+		if not best or out_cost(candidate,p.here)<out_cost(best,p.here):best=candidate
 	return best
+
+# Steps are worth a few strokes more than hauling yourself over the edge.
+static func out_cost(way,at):return way.get("enter",way.deck).distance_to(at)-(3. if way.has("gear") else 0.)
 
 func reroute(p,blocked=false):
 	var best=exit_lane(p,null,lane if blocked else null)
@@ -198,10 +210,21 @@ func steer(p,dt):
 		if p.here.distance_to(lane.deck)>.25:
 			clear()
 			return Vector2.ZERO
-		phase="out"
+		if lane.has("gear"):
+			if not Gear.vacant(p.game,lane,p) or lane.get("user")!=null:
+				waiting=elapsed<90.
+				if not waiting:clear()
+				return Vector2.ZERO
+			waiting=false
+			phase="in"
+			elapsed=0.
+			gear=Gear.new()
+			gear.begin(p,lane,true)
+		else:phase="out"
 		used_from=p.game.minutes
 		p.game.usage.swam(p,lane.pool)
 		swimmer=p
+	if phase=="in":return Vector2.ZERO
 	if phase=="out" and p.here.distance_to(lane.end)<.18:
 		phase="play"
 		pause=randf_range(3.,6.)
@@ -218,12 +241,33 @@ func steer(p,dt):
 			retry=.45
 			if waiting or not p.game.spacing.vacant(p.game,lane.deck,[p]):reroute(p)
 		if waiting:return Vector2.ZERO
+	if phase=="back" and lane.has("gear"):
+		if p.here.distance_to(lane.enter)>.16:return p.here.direction_to(lane.enter)
+		if lane.get("user")!=null:
+			waiting=true
+			return Vector2.ZERO
+		phase="climb"
+		gear=Gear.new()
+		gear.begin(p,lane,false)
+		return Vector2.ZERO
 	if phase=="back" and p.here.distance_to(lane.deck)<.14 and (not lane.pool.get("natural",false) or p.game.world.terrain.zone(p.here)!=2):
 		p.halt()
 		p.cooldown=randf_range(2.,6.)
 		return Vector2.ZERO
 	var target=lane.end if phase=="out" else lane.deck
 	return p.here.direction_to(target)
+
+# The clip has them while they climb or dive. Walking and floating wait.
+func carried(p,dt):
+	if not gear:return false
+	if gear.tick(dt):
+		gear=null
+		elapsed=0.
+		if phase=="in":phase="out"
+		else:
+			p.halt()
+			p.cooldown=randf_range(2.,6.)
+	return true
 
 func gait(p,dt,speed):
 	var zone=p.game.world.terrain.zone(p.here)

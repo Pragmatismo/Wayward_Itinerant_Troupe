@@ -103,3 +103,33 @@ static func bar_joint(doc:Dictionary,f:Dictionary,aim:Vector2)->bool:
 	f.elevation=joint.base
 	Cat.set_rotation(f,joint.yaw)
 	return true
+
+# Steps, ladders and boards belong to the edge of a pool: turn them to face the
+# water and stand them on the rim. Hold Alt to place one anywhere.
+const POOL_GEAR=["pool_steps","diving_board"]
+static func pool_edge(doc:Dictionary,f:Dictionary,aim:Vector2)->bool:
+	if f.get("model","") not in POOL_GEAR:return false
+	var nearest:=1.6
+	var found:={}
+	for pool in doc.features:
+		if pool.kind!="Pool":continue
+		var poly:=PackedVector2Array(Plan.points(pool))
+		for i in poly.size():
+			var a:=poly[i-1]
+			var b:=poly[i]
+			var length:=a.distance_to(b)
+			if length<.8:continue
+			var axis:=a.direction_to(b)
+			# Keep the rails and treads clear of the corners.
+			var half:=minf(length*.5,.95 if f.get("variant")=="Tiled steps" else .45)
+			var q:=a+axis*clampf((aim-a).dot(axis),half,length-half)
+			if aim.distance_to(q)>=nearest:continue
+			var n:=axis.orthogonal()
+			if not Geometry2D.is_point_in_polygon(q+n*.1,poly):n=-n
+			nearest=aim.distance_to(q)
+			found={"point":q,"yaw":rad_to_deg(atan2(n.x,n.y)),"rim":pool.rim}
+	if found.is_empty():return false
+	f.points=Plan.point_array([found.point])
+	f.elevation=found.rim
+	Cat.set_rotation(f,found.yaw)
+	return true
