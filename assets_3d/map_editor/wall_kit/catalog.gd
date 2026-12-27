@@ -42,12 +42,21 @@ const STYLES={
 	"Running-bond brick":["a85c45","d6b59a",1], "Trellis wallpaper":["dfd3b0","798c76",2],
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
+const CURTAINS=["Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"]
 const SHUTTERS=["Shop roller shutter","Garage roller shutter"]
 const ITEMS={
 	"Sunward Stores":["sunward_stores",2.4,.48,2.13],
 	"Shop opening hours":["shop_hours",.48,.60,1.2],
 	"Shop roller shutter":["shop_shutter",3.,2.38,0.],
 	"Garage roller shutter":["garage_shutter",3.,2.6,0.],
+	# Curtains hang inside. A tall window keeps its height while it is being placed.
+	"Tall window with curtains · 1 m":["curtain_tall_1",1.0,2.2,.08],
+	"Tall window with curtains · 2 m":["curtain_tall_2",2.0,2.2,.08],
+	"Tall window with curtains · 3 m":["curtain_tall_3",3.0,2.2,.08],
+	"Tall window with curtains · 4 m":["curtain_tall_4",4.0,2.2,.08],
+	"Window with curtains · 1 m":["curtain_short_1",1.0,1.2,.95],
+	"Window with curtains · 1.5 m":["curtain_short_1h",1.5,1.2,.95],
+	"Window with curtains · 2 m":["curtain_short_2",2.0,1.2,.95],
 	"Wide window · Oak":["wide_oak",2.7,1.86,.61],
 	"Wide window · Metal":["wide_metal",3.,1.94,.53],
 	"Panoramic window":["panoramic",3.6,1.94,.53],
@@ -111,4 +120,4 @@ const ITEMS={
 	"Oak passage":["oak_passage",1.0,2.17,0.0], "Painted service door":["service_door",1.08,2.2,0.0],
 	"Timber casement":["timber_casement",1.24,1.04,.90], "High ribbon window":["clerestory",1.5,.52,1.68],
 	"Empty bookshelf":["empty_bookshelf",.92,.70,1.15], "Framed seaside print":["seaside_print",.46,.64,1.28]}
-const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door","Walk-in freezer door","Chain-link gate","Cubicle door","Toilets · Men","Toilets · Women","Shop roller shutter","Garage roller shutter"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window","Wide window · Oak","Wide window · Metal","Panoramic window"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning","Pots and pans rack","Hand washing sign","Wet floor sign","Oven gloves sign","Room key rack","Sunward Hotel lettering","Cork noticeboard","Excursion leaflet rack","Gym sign","Gym poster","Large gym poster","Urinal","Hand dryer","Paper towel dispenser","Toilet paper holder","Bar optics","Back bar rack","Glove and mask dispenser","X-ray viewer","Picture frame","Wall television","Wall speaker","Coloured light bar","Salon mirror","Sunward Stores","Shop opening hours"]}
+const GROUPS={"Doors":["Oak passage","Painted service door","Louvred bedroom door","Workshop double doors","Elevator doors","Fire exit","Fire exit double doors","Glass hotel door","Glass hotel double doors","Restaurant double doors","Hotel staff door","Backroom staff door","Stairwell door","Walk-in freezer door","Chain-link gate","Cubicle door","Toilets · Men","Toilets · Women","Shop roller shutter","Garage roller shutter"],"Windows":["Timber casement","High ribbon window","Sash window","Hotel entrance pane","Hotel entrance bay","Garden casement","Lounge window","Wide window · Oak","Wide window · Metal","Panoramic window","Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"],"Wall items":["Empty bookshelf","Framed seaside print","Mountain print","Jazz print","Coat hooks","Pipe run · 1 m","Pipe run · half metre","Pipe return elbow","Pipe riser · 1 m","Pipe elbow","Shower head","Elevator call buttons","Pipe tee","Pipe with handwheel valve","Branch breaker box","Distribution breaker cabinet","Hot surface warning","High voltage warning","Pots and pans rack","Hand washing sign","Wet floor sign","Oven gloves sign","Room key rack","Sunward Hotel lettering","Cork noticeboard","Excursion leaflet rack","Gym sign","Gym poster","Large gym poster","Urinal","Hand dryer","Paper towel dispenser","Toilet paper holder","Bar optics","Back bar rack","Glove and mask dispenser","X-ray viewer","Picture frame","Wall television","Wall speaker","Coloured light bar","Salon mirror","Sunward Stores","Shop opening hours"]}

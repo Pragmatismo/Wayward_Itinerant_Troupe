@@ -601,8 +601,8 @@ func close_by():
 	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
 		out.append(["Take lift","lift",null])
 		if player.mind:out.append(["Go to bed","bed",null])
-	var door=world.nearest_door(player.here)
-	if door:out.append(["Close door" if door.open else "Open door","door",door])
+	var door=world.nearest_opening(player.here)
+	if door:out.append([("Close " if door.open else "Open ")+("curtains" if door.has("curtain") else "door"),"door",door])
 	for o in active_objects:
 		# On long fixtures the usable point can be well away from the pivot.
 		var near=o.at.distance_to(player.here)<2.65
@@ -870,7 +870,7 @@ func click(request):
 			pickup(o)
 			return
 	if obj.has_meta("door_frame"):
-		for d in world.doors:
+		for d in world.doors+world.curtains:
 			if d.frame==obj.get_meta("door_frame") and actor.here.distance_to(to)<2:
 				world.toggle(d,not d.open)
 				return
@@ -932,7 +932,7 @@ func _unhandled_input(e):
 			KEY_T:
 				if chosen:possess(chosen)
 			KEY_SPACE:
-				var d=world.nearest_door(player.here)
+				var d=world.nearest_opening(player.here)
 				if d:world.toggle(d,not d.open)
 			KEY_E when player.asleep:rest.shake(player)
 			KEY_I,KEY_U,KEY_G,KEY_ESCAPE when player.asleep:pass

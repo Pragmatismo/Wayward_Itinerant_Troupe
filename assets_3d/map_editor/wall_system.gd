@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog=preload("res://wall_kit/catalog.gd")
+const Curtains=preload("res://wall_kit/curtains.gd")
 const Shutter=preload("res://wall_kit/shutter.gd")
 const Boundaries=preload("res://wall_kit/boundaries.gd")
 const HEIGHTS=Catalog.HEIGHTS
@@ -323,6 +324,7 @@ static func fitting_model(view,f:Dictionary,it:Dictionary)->Node3D:
 	var node:Node3D
 	var library=preload("res://catalog.gd")
 	if it.asset in Catalog.SHUTTERS:node=Shutter.build(dim)
+	elif it.asset in Catalog.CURTAINS:node=Curtains.build(f,it,dim)
 	elif scene=="cubicle_door":node=Boundaries.cubicle_door()
 	elif library.entries.get(scene,{}).has("variants"):
 		var fixture:=MeshInstance3D.new()
@@ -356,6 +358,8 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	view.add_child(node)
 	if it.asset in GROUPS.Doors:
 		view.register_door(node,it,dim)
+	if it.asset in Catalog.CURTAINS and not view.editing:
+		view.curtains.append(Curtains.register(node,it,dim))
 	if mounted:
 		var depth:=.27 if it.asset=="Empty bookshelf" else (.13 if it.asset=="Coat hooks" else .035)
 		if node is MeshInstance3D:

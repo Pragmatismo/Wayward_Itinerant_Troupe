@@ -199,3 +199,23 @@ for shop in [True,False]:
         for x in (14,33,52,71):
             svg.append(f'<rect x="{x}" y="33" width="12" height="7" fill="#96cfd7" stroke="#374554" stroke-width="2"/>')
     (icons/(name+'.svg')).write_text(''.join(svg)+'</svg>\n')
+
+# Windows with curtains are built in curtains.gd. These are only their pictures.
+for name,w,h in [('curtain_tall_1',1,2.2),('curtain_tall_2',2,2.2),('curtain_tall_3',3,2.2),('curtain_tall_4',4,2.2),
+                 ('curtain_short_1',1,1.2),('curtain_short_1h',1.5,1.2),('curtain_short_2',2,1.2)]:
+    s=80/max(w+.2,h+.5)
+    left,right,top=48-w*s/2,48+w*s/2,48-h*s/2
+    drop=(h+.12)*s
+    fold=max(.2,w*.17)*s
+    svg=['<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">',
+         f'<rect x="{left:.1f}" y="{top:.1f}" width="{w*s:.1f}" height="{h*s:.1f}" fill="#99cbd1" stroke="#efe6d0" stroke-width="2.5"/>']
+    for i in range(1,round(w)):
+        x=left+w*s*i/round(w)
+        svg.append(f'<path d="M{x:.1f} {top:.1f}v{h*s:.1f}" stroke="#efe6d0" stroke-width="1.6"/>')
+    for x in (left-.06*s,right+.06*s-fold):
+        svg.append(f'<rect x="{x:.1f}" y="{top-.1*s:.1f}" width="{fold:.1f}" height="{drop:.1f}" fill="#22439a"/>')
+        for j in (1,2):
+            svg.append(f'<path d="M{x+fold*j/3:.1f} {top-.1*s:.1f}v{drop:.1f}" stroke="#152d6e" stroke-width="1.2"/>')
+        svg.append(f'<path d="M{x:.1f} {top+h*s*.6:.1f}h{fold:.1f}" stroke="#e0b254" stroke-width="2"/>')
+    svg.append(f'<path d="M{left-.1*s:.1f} {top-.12*s:.1f}h{(w+.2)*s:.1f}" stroke="#e0b254" stroke-width="3.5"/>')
+    (icons/(name+'.svg')).write_text(''.join(svg)+'</svg>\n')

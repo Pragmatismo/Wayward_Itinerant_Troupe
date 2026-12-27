@@ -130,6 +130,10 @@ Run `python3 source/generators/salon.py` from assets_3d for the salon and cleani
 
 These are original Wayward designs for reuse, modification and redistribution in the project and forks.
 
+### Windows with curtains
+
+The joinery, pleated cloth, pelmet and opening movement are built by `library/architecture/wall_kit/curtains.gd`, and the prints are in `curtain.gdshader` beside it. Add a fabric as one line in `STYLES`. Add a size to `ITEMS`, `CURTAINS` and the Windows group in `catalog.gd`, with its picture at the end of `source/generators/wall_kit.py`, then sync and import. A name starting with "Tall" gets curtains to the floor. Test with `godot --headless --path map_editor --script res://tests/curtains.gd`. Original work for reuse, modification and redistribution in Wayward and forks.
+
 ### Arcade floor
 
 Run `python3 assets_3d/source/generators/arcade_floor.py` with Pillow and DejaVu Sans for the cabinets, prints, air hockey table and thumbnails. The matching default object CAJs are editable animation sources. Keep named part indices aligned with the kit recipes. The optional recipe effects at index 12 are `chase` for marquee lamps and `slide` for the coin shelf and its contents. Keep the cabinet shader in both independent kit renderers in sync.

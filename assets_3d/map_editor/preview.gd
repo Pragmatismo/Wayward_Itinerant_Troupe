@@ -194,6 +194,8 @@ func refresh():
 	camera.position=centre+camera.basis.z*maxf(35,span*2)
 
 var doors:Array=[]
+# Kept apart from the doors, because nobody walks through these.
+var curtains:Array=[]
 var use_requested:=false
 
 func register_door(frame:Node3D,it:Dictionary,dim:Array):
@@ -229,6 +231,9 @@ func register_door(frame:Node3D,it:Dictionary,dim:Array):
 
 func pose_door(door:Dictionary,amount:float):
 	door.amount=amount
+	if door.has("curtain"):
+		Plan.Walls.Curtains.pose(door.curtain,amount)
+		return
 	if door.has("shutter"):
 		Plan.Walls.Shutter.pose(door,amount)
 		return
@@ -249,7 +254,7 @@ func use_door():
 	var nearest:=origin.distance_to(end)
 	var choice:Dictionary={}
 	if not hit.is_empty():nearest=origin.distance_to(hit.position)+.01
-	for door in doors:
+	for door in doors+curtains:
 		var frame:Node3D=door.frame
 		if not hit.is_empty() and hit.collider.has_meta("door_frame") and hit.collider.get_meta("door_frame")==frame:
 			choice=door
@@ -264,7 +269,7 @@ func use_door():
 	if choice.has("motion"):choice.motion.kill()
 	var motion:=create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	choice.motion=motion
-	motion.tween_method(func(t):pose_door(choice,t),float(choice.amount),1.0 if choice.open else 0.0,.95 if choice.has("shutter") else .28)
+	motion.tween_method(func(t):pose_door(choice,t),float(choice.amount),1.0 if choice.open else 0.0,.95 if choice.has("shutter") or choice.has("curtain") else .28)
 
 func walk(on: bool):
 	walking=on

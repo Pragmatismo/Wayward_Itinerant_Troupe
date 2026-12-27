@@ -57,6 +57,8 @@ var floor_id := "staff_carpet_weave"
 var brush := "Brush"
 var brush_size := 1
 var hook_occupied:=false
+var curtain_style:="Opulent blue"
+var curtains_open:=true
 var boundary_styles:={"Hedge":"Box hedge","Chain-link":"Clean","Picket fence":"Ivory pickets"}
 var wall_mode := "Build"
 var wall_id := "Full"
@@ -856,6 +858,9 @@ func place_insert(raw:Vector2,interactive:=false):
 	if wall_mode=="Wall items" and pointer_height>=0:y=maxf(0,pointer_height-float(dim[2])/2)
 	it.y=Plan.metres(y)
 	if wall_id=="Coat hooks":it.occupied=hook_occupied
+	if wall_id in Walls.Catalog.CURTAINS:
+		it.variant=curtain_style
+		it.open=curtains_open
 	if interactive:
 		fitting_started.emit(target.wall,it)
 		return

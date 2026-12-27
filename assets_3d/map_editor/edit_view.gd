@@ -78,6 +78,7 @@ func rebuild():
 			for i in range(edges,scene.boundaries.get_child_count()):nodes.append(scene.boundaries.get_child(i))
 			parts[f.id]={"key":keys[f.id],"nodes":nodes}
 	scene.doors.clear()
+	scene.curtains.clear()
 	sync_scene()
 
 # Weather, time of day and the depth overlay change without drawing anything again.

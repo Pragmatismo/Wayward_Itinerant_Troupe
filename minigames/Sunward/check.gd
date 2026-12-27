@@ -1607,10 +1607,15 @@ func world_checks():
 		"gates":[{"edge":3,"offset":6,"name":"Pier","target_map":"Beach","target_point":"Jetty"}]}
 	for id in ["Tropical forest","Mountain pass","Wildlife reserve","Island coast"]:
 		doc.world.edges.append(W.presets[id].duplicate())
+	var wall=g.World.Plan.feature("Wall",[Vector2(2,-5),Vector2(10,-5)])
+	wall.height=2.65
+	wall.inserts.append({"id":"drapes","asset":"Tall window with curtains · 3 m","u":4.,"y":.08,"side":"A","open":false,"flip":false,"variant":"Hotel oatmeal"})
+	doc.features.append(wall)
+	var delta={"states":{},"removed":{},"drops":{},"doors":{}}
 	var map=g.World.new()
 	map.position.y=100
 	add_child(map)
-	map.load_plan(doc,{"states":{},"removed":{},"drops":{},"doors":{}},Vector2.ZERO)
+	map.load_plan(doc,delta,Vector2.ZERO)
 	await get_tree().physics_frame
 	var r=map.routes
 	expect(r.route(Vector2.ZERO,Vector2(10,7)).size()>0,"routes on unpainted ground")
@@ -1622,6 +1627,16 @@ func world_checks():
 		var query=PhysicsRayQueryParameters3D.create(origin,origin+dir*30,1)
 		var hit=map.get_world_3d().direct_space_state.intersect_ray(query)
 		expect(hit and absf(origin.distance_to(hit.position)-(12. if dir.x else 9.))<.15,"boundary collision "+str(dir))
+	expect(map.curtains.size()==1 and map.doors.is_empty(),"curtains kept apart from doors")
+	var drapes=map.nearest_opening(Vector2(7.2,-4))
+	expect(drapes and drapes.has("curtain") and not map.nearest_opening(Vector2(7.2,-6)),"curtains reached from inside only")
+	map.toggle(drapes,true)
+	for i in 80:map.tick(1./60)
+	expect(drapes.amount==1. and delta.doors.drapes,"curtains draw back and are remembered")
+	var look=PhysicsRayQueryParameters3D.create(map.position+Vector3(6,1.5,0),map.position+Vector3(6,1.5,-7))
+	var seen=map.get_world_3d().direct_space_state.intersect_ray(look)
+	expect(seen and seen.collider.has_meta("door_frame"),"curtains can be clicked")
+	expect(r.route(Vector2(6,-3),Vector2(6,-7)).size()>12,"nobody walks through the window")
 	map.queue_free()
 	g.travel("basement")
 	expect(not g.world.world_box.has_area() and not g.world.has_node("BoundaryEast"),"unmodified basement")

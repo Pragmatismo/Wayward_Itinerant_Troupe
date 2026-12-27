@@ -84,6 +84,10 @@ func load_plan(doc,delta,focus):
 				var tr=panel.body.global_transform
 				obstacles.append({"swing":true,"center":Vector2(tr.origin.x,tr.origin.z),"size":Vector2(panel.width,.05),"yaw":tr.basis.get_euler().y})
 		pose_door(d,float(d.open))
+	for d in curtains:
+		d.id=d.frame.get_meta("fitting_id")
+		d.open=changes.doors.get(d.id,d.open)
+		pose_door(d,float(d.open))
 	for f in doc.features:
 		if f.kind=="Portal":
 			portals[f.name]=Plan.points(f)[0]
@@ -212,6 +216,19 @@ func nearest_door(p,limit:=1.7):
 			limit=dist
 	return found
 
+# What a person at p could open or close by hand: a door or a pair of curtains.
+func nearest_opening(p,limit:=1.7):
+	var found=nearest_door(p,limit)
+	if found:limit=p.distance_to(Vector2(found.frame.global_position.x,found.frame.global_position.z))
+	for d in curtains:
+		# A wide window can be reached anywhere along it.
+		var at=d.frame.to_local(Vector3(p.x,d.frame.global_position.y,p.y))
+		var dist=Vector2(maxf(0.,absf(at.x)-d.width*.5),at.z).length()
+		if at.z>0. and dist<limit:
+			found=d
+			limit=dist
+	return found
+
 static func door_cell(p:Vector2)->Vector2i:
 	return Vector2i((p/DOOR_CELL).floor())
 
@@ -240,6 +257,8 @@ func tick(dt):
 		if d.amount!=float(d.open):
 			door_revision+=1
 			pose_door(d,move_toward(d.amount,float(d.open),dt*(1.28 if d.has("shutter") else 3.5)))
+	for d in curtains:
+		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*1.1))
 
 func cutaway(from,to,enabled):
 	for mesh in hidden:mesh.show()

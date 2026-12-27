@@ -39,6 +39,8 @@ var model_card:=preload("res://model_card.gd").new()
 const Walls=Plan.Walls
 var wall_tabs:=VBoxContainer.new()
 var hook_state:=CheckButton.new()
+# Not an HBoxContainer: update_palette treats those in this panel as rows of tabs.
+var curtain_row:=VBoxContainer.new()
 var boundary_style:=OptionButton.new()
 var wall_brush:=VBoxContainer.new()
 var stamp_button:=CheckBox.new()
@@ -235,6 +237,14 @@ func _ready():
 	wall_tabs.add_child(hook_state)
 	hook_state.text="Start with clothes"
 	hook_state.toggled.connect(func(on):board.hook_occupied=on)
+	wall_tabs.add_child(curtain_row)
+	var fabrics:=option(curtain_row,Walls.Curtains.STYLES.keys(),0)
+	fabrics.item_selected.connect(func(i):board.curtain_style=fabrics.get_item_text(i))
+	var drawn:=CheckButton.new()
+	drawn.text="Open"
+	drawn.button_pressed=board.curtains_open
+	drawn.toggled.connect(func(on):board.curtains_open=on)
+	curtain_row.add_child(drawn)
 	wall_tabs.add_child(boundary_style)
 	boundary_style.item_selected.connect(func(i):
 		board.boundary_styles[Walls.Boundaries.family(board.wall_id)]=boundary_style.get_item_text(i))
@@ -597,6 +607,7 @@ func update_floor_button():
 		turn_button.icon=ImageTexture.create_from_image(image)
 
 func update_boundary_style():
+	curtain_row.visible=board.wall_mode=="Windows" and board.wall_id in Walls.Catalog.CURTAINS
 	var family:=Walls.Boundaries.family(board.wall_id)
 	boundary_style.visible=board.wall_mode=="Build" and family!=""
 	if not boundary_style.visible:return
@@ -991,6 +1002,16 @@ func wall_fittings(f:Dictionary):
 					refresh())
 		if it.asset=="Coat hooks":
 			button(property_box,"Clear hooks" if it.get("occupied",false) else "Hang clothes",func():it.occupied=not it.get("occupied",false);changed();refresh())
+		if it.asset in Walls.Catalog.CURTAINS:
+			var fabrics:Array=Walls.Curtains.STYLES.keys()
+			var fabric:=option(property_box,fabrics,fabrics.find(Walls.Curtains.style_of(it)))
+			fabric.item_selected.connect(func(i):
+				it.variant=fabrics[i]
+				board.fitting_id=it.id
+				changed()
+				refresh())
+			button(property_box,"Close curtains" if it.open else "Open curtains",func():it.open=not it.open;changed();refresh())
+			button(property_box,"Hang on the other side",func():it.side="B" if it.side=="A" else "A";changed();refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
 			if it.asset not in Walls.Catalog.SHUTTERS and it.asset!="Elevator doors" and not it.asset.ends_with("double doors"):button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())
@@ -1121,7 +1142,7 @@ func position_input(event):
 		move_offset+=Vector2(event.relative.x*(-1 if screen_axis.x<0 else 1),-event.relative.y)/board.zoom
 		var it:Dictionary=moving.it
 		board.fitting_preview.u=Plan.metres(it.u+move_offset.x)
-		if it.asset not in Walls.GROUPS.Doors:board.fitting_preview.y=Plan.metres(it.y+move_offset.y)
+		if it.asset not in Walls.GROUPS.Doors and not (it.asset in Walls.Catalog.CURTAINS and Walls.Curtains.tall(it.asset)):board.fitting_preview.y=Plan.metres(it.y+move_offset.y)
 		update_fitting()
 		edit_view.queue_redraw()
 		board.queue_redraw()
