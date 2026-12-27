@@ -2062,9 +2062,9 @@
       "width": 0.272
     },
     {
-      "depth": 0.13,
+      "depth": 0.377,
       "elevation": 0.0,
-      "height": 0.12,
+      "height": 0.127,
       "id": "9bc84b382c32a3521258",
       "kind": "Object",
       "model": "clothes_pile",
@@ -2079,7 +2079,7 @@
       "rotation": 0.0,
       "state": "Default",
       "variant": "Womens underwear",
-      "width": 0.176
+      "width": 0.409
     },
     {
       "depth": 0.13,
@@ -6351,7 +6351,7 @@
           -8.555
         ]
       ],
-      "rotation": 0,
+      "rotation": 0.0,
       "state": "Default",
       "variant": "Classic white",
       "width": 0.49
@@ -6389,6 +6389,304 @@
       ],
       "target_map": "Hotel_sunward",
       "target_point": "mainlift"
+    },
+    {
+      "depth": 0.262,
+      "elevation": 0.747,
+      "height": 0.048,
+      "id": "b0b6f8ab09d8eeec208d",
+      "kind": "Object",
+      "model": "belt",
+      "name": "Belt",
+      "notes": "",
+      "points": [
+        [
+          4.452,
+          -16.407
+        ]
+      ],
+      "rotation": 0,
+      "state": "Tidy",
+      "variant": "Studded",
+      "width": 0.238
+    },
+    {
+      "depth": 0.653,
+      "elevation": 0.0,
+      "height": 0.206,
+      "id": "7d25f1ce4dea882f93e7",
+      "kind": "Object",
+      "model": "garment",
+      "name": "Item of clothing",
+      "notes": "",
+      "points": [
+        [
+          5.101,
+          -16.652
+        ]
+      ],
+      "rotation": 0,
+      "state": "Discarded",
+      "variant": "Summer dress",
+      "width": 0.723
+    },
+    {
+      "depth": 0.621,
+      "elevation": 0.0,
+      "height": 0.181,
+      "id": "05ed9c6d6454ae8cf8ba",
+      "kind": "Object",
+      "model": "garment",
+      "name": "Item of clothing",
+      "notes": "",
+      "points": [
+        [
+          3.077,
+          -15.88
+        ]
+      ],
+      "rotation": 0,
+      "state": "Discarded",
+      "variant": "Jeans",
+      "width": 0.516
+    },
+    {
+      "depth": 0.177,
+      "elevation": 0.0,
+      "height": 0.078,
+      "id": "11d02aa1c301caafc014",
+      "kind": "Object",
+      "model": "garment",
+      "name": "Item of clothing",
+      "notes": "",
+      "points": [
+        [
+          3.392,
+          -16.091
+        ]
+      ],
+      "rotation": 0,
+      "state": "Discarded",
+      "variant": "Knickers",
+      "width": 0.198
+    },
+    {
+      "depth": 0.292,
+      "elevation": 0.0,
+      "height": 0.053,
+      "id": "57c8be465ed049121766",
+      "kind": "Object",
+      "model": "shoes",
+      "name": "Pair of shoes",
+      "notes": "",
+      "points": [
+        [
+          2.377,
+          -13.513
+        ]
+      ],
+      "rotation": 280.0,
+      "state": "Tidy",
+      "variant": "Flip-flops",
+      "width": 0.334
+    },
+    {
+      "depth": 0.281,
+      "elevation": 0.0,
+      "height": 0.088,
+      "id": "500bad0aa8f07c061675",
+      "kind": "Object",
+      "model": "socks",
+      "name": "Pair of socks",
+      "notes": "",
+      "points": [
+        [
+          6.619,
+          -15.528
+        ]
+      ],
+      "rotation": 0,
+      "state": "Discarded",
+      "variant": "Argyle",
+      "width": 0.373
+    },
+    {
+      "depth": 0.658,
+      "elevation": 0.0,
+      "height": 0.204,
+      "id": "227e5f17f437ef539025",
+      "kind": "Object",
+      "model": "garment",
+      "name": "Item of clothing",
+      "notes": "",
+      "points": [
+        [
+          5.151,
+          -16.177
+        ]
+      ],
+      "rotation": 0,
+      "state": "Discarded",
+      "variant": "White shirt",
+      "width": 0.617
+    },
+    {
+      "depth": 0.285,
+      "elevation": 0.0,
+      "height": 0.084,
+      "id": "e70435e724cd06f46c52",
+      "kind": "Object",
+      "model": "garment",
+      "name": "Item of clothing",
+      "notes": "",
+      "points": [
+        [
+          -7.215,
+          -12.266
+        ]
+      ],
+      "rotation": 220.0,
+      "state": "Discarded",
+      "variant": "Bra",
+      "width": 0.292
+    },
+    {
+      "depth": 0.303,
+      "elevation": 0.746,
+      "height": 0.02,
+      "id": "3806928d08f2f7566073",
+      "kind": "Object",
+      "model": "pliers",
+      "name": "Combination pliers",
+      "notes": "",
+      "points": [
+        [
+          -6.564,
+          -9.712
+        ]
+      ],
+      "rotation": 30.0,
+      "state": "Closed",
+      "variant": "Default",
+      "width": 0.204
+    },
+    {
+      "depth": 0.295,
+      "elevation": 0.746,
+      "height": 0.034,
+      "id": "ec600274bd243df64f68",
+      "kind": "Object",
+      "model": "screwdriver",
+      "name": "Screwdriver",
+      "notes": "",
+      "points": [
+        [
+          -6.842,
+          -9.786
+        ]
+      ],
+      "rotation": 310.0,
+      "state": "Default",
+      "variant": "Cross head",
+      "width": 0.343
+    },
+    {
+      "depth": 0.067,
+      "elevation": 0.746,
+      "height": 0.114,
+      "id": "ec170a3e6c1a24e9264a",
+      "kind": "Object",
+      "model": "leftovers",
+      "name": "Discarded items",
+      "notes": "",
+      "points": [
+        [
+          -6.909,
+          -9.303
+        ]
+      ],
+      "rotation": 0,
+      "state": "Default",
+      "variant": "Can",
+      "width": 0.067
+    },
+    {
+      "depth": 0.208,
+      "elevation": 0.625,
+      "height": 0.028,
+      "id": "9ed2e1c33cc71e3828c9",
+      "kind": "Object",
+      "model": "service_cloth",
+      "name": "Service cloth",
+      "notes": "",
+      "points": [
+        [
+          -6.111,
+          -9.538
+        ]
+      ],
+      "rotation": 160.0,
+      "state": "Default",
+      "variant": "Cleaning cloth",
+      "width": 0.248
+    },
+    {
+      "depth": 0.338,
+      "elevation": 0.746,
+      "height": 0.032,
+      "id": "9133fe44ba66c8cd3918",
+      "kind": "Object",
+      "model": "stock_board",
+      "name": "Stock clipboard",
+      "notes": "",
+      "points": [
+        [
+          -7.537,
+          -9.434
+        ]
+      ],
+      "rotation": 60.0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.371
+    },
+    {
+      "depth": 0.41,
+      "elevation": 0.0,
+      "height": 0.017,
+      "id": "cc01c7b72233df602f4c",
+      "kind": "Object",
+      "model": "plant_drain",
+      "name": "Cast floor drain",
+      "notes": "",
+      "points": [
+        [
+          -5.398,
+          -9.509
+        ]
+      ],
+      "rotation": 0,
+      "state": "Default",
+      "variant": "Default",
+      "width": 0.41
+    },
+    {
+      "depth": 0.104,
+      "elevation": 0.824,
+      "height": 0.028,
+      "id": "c57d8d90f2c95ea13d50",
+      "kind": "Object",
+      "model": "staff_vhs",
+      "name": "VHS cassette · handwritten label",
+      "notes": "",
+      "points": [
+        [
+          -6.812,
+          -9.536
+        ]
+      ],
+      "rotation": 0,
+      "width": 0.187
     }
   ],
   "floor_tiles": {
