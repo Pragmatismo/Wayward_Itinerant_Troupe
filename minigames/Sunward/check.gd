@@ -1010,6 +1010,9 @@ func run(game):
 	if "--mower" in OS.get_cmdline_user_args():
 		await mower_checks()
 		return
+	if "--love" in OS.get_cmdline_user_args():
+		await love_checks()
+		return
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
 		return
@@ -1759,6 +1762,205 @@ func mower_checks():
 	expect(car.enter(g,o),"On again")
 	expect(g.travel(g.map_id) and not car.vehicle,"Leaving the map gets off at once")
 	print("Mower failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# Two guests who came together, on a lawn with somewhere to go.
+func sweethearts(at:Vector2,age=40)->Array:
+	var out=[]
+	var p:Dictionary=g.register.maker.party(g.behaviour.sources.get(g.behaviour.default_group(),{}),2,"couple")
+	g.register.file(p)
+	g.register.arrive(p)
+	for r in p.members:
+		var q=g.behaviour.spawn("","","",at+Vector2(out.size()*1.2,0),r)
+		if q:out.append(q)
+	for r in p.members:
+		r.links[0].love=90.
+		r.links[0].sweet=true
+		r.links[0].bond=88.
+		for key in ["sociability","fun","adventure"]:r.traits[key]=90
+		r.traits.rules=10
+	return out
+
+func love_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	g.talk.settings.values.on=true
+	var L=g.romance
+	var features=[thing("garden_bench","Default" if g.World.Cat.entries.garden_bench.variants.has("Default") else g.World.Cat.entries.garden_bench.variants.keys()[0],Vector2(-5,5),180.),
+		thing("sun_lounger",g.World.Cat.entries.sun_lounger.variants.keys()[0],Vector2(6,5)),thing("sun_lounger",g.World.Cat.entries.sun_lounger.variants.keys()[0],Vector2(7.3,5)),
+		thing("yoga_mat",g.World.Cat.entries.yoga_mat.variants.keys()[0],Vector2(6,-6)),thing("yoga_mat",g.World.Cat.entries.yoga_mat.variants.keys()[0],Vector2(8,-6)),
+		thing("jukebox",g.World.Cat.entries.jukebox.variants.keys()[0],Vector2(-8,-8))]
+	for i in 9:
+		features.append(thing("flowering_shrub",["Hibiscus","Azalea","Hydrangea blue"][i%3],Vector2(-9+i*.9,7.4)))
+		features.append(thing("flowering_shrub",["Hibiscus","Azalea","Hydrangea blue"][i%3],Vector2(11,-7+i*1.7)))
+		features.append(thing("flowering_shrub",["Gardenia","Azalea","Fuchsia"][i%3],Vector2(-5+i*1.6,11)))
+	features.append(thing("courtyard_fountain",g.World.Cat.entries.courtyard_fountain.variants.keys()[0],Vector2(1,7)))
+	features.append(thing("courtyard_fountain",g.World.Cat.entries.courtyard_fountain.variants.keys()[0],Vector2(8,-1)))
+	lawn(features,12)
+	await get_tree().physics_frame
+	g.talk.look_about()
+	L.floor_changed()
+	expect(L.setting.lovely(Vector2(-5,6))>L.setting.lovely(Vector2(-8,-7))+.2,"The flowers are lovelier than the jukebox %.2f %.2f"%[L.setting.lovely(Vector2(-5,6)),L.setting.lovely(Vector2(-8,-7))])
+	var two=sweethearts(Vector2(0,0))
+	if not expect(two.size()==2,"A couple"):
+		get_tree().quit(1)
+		return
+	for p in two:
+		p.mind.energy=1.
+		p.mind.needs.clear()
+		p.mind.events.clear()
+	L.look_about()
+	expect(L.pairs.size()==1 and L.pairs[0].sweet,"They are a couple")
+	var w=L.pairs[0]
+	for p in two:g.register.of(p).loves=["yoga"]
+	for p in two:g.register.of(p).hates=[]
+	for kind in ["seat","view","dance","towels","loungers","share","side","stroll"]:
+		var was=L.count.duplicate(true)
+		for p in two:
+			if p.job:p.job.finish()
+			p.halt()
+			p.cooldown=99.
+			g.jump_to(Vector2(0,0) if p==two[0] else Vector2(1.1,0),p)
+			p.mind.needs.clear()
+			p.mind.events.clear()
+			p.mind.energy=1.
+		if not expect(L.together.begin(w,two[0],kind),kind+" · somewhere to go"):continue
+		var o=L.of(two[0])
+		w.la.love=90.
+		w.lb.love=90.
+		var held=[0.]
+		var steps={}
+		var gap=[9.]
+		var done=await wait_until(func():
+			for l in L.hands.links:held[0]=maxf(held[0],l.w)
+			for s in o.sessions:
+				if is_instance_valid(s) and s in g.sessions and s.key:steps[s.key]=true
+				if is_instance_valid(s) and s in g.sessions and s.phase=="actions" and s.beat.get("meet","")=="lips" and L.Touch.amount(s.beat.get("kiss",[]),s.frame)>.99:gap[0]=minf(gap[0],L.Touch.mouth(two[0]).distance_to(L.Touch.mouth(two[1])))
+			for p in two:
+				p.mind.needs.clear()
+				p.mind.energy=1.
+			return not L.has(two[0]),16000)
+		print(kind," ",steps.keys()," hands ",held[0]," lips ",gap[0]," said ",o.said.keys())
+		expect(done and L.count.finished==was.finished+1,kind+" · ends well "+o.get("ended",""))
+		if gap[0]<9.:expect(gap[0]<.05,kind+" · lips meet %.3f"%gap[0])
+		if kind in ["seat","view"]:expect(held[0]>.9,kind+" · hand in hand on the way")
+		expect(await wait_until(func():return two.all(func(p):return not p.job),900),kind+" · both free again")
+		expect(two.all(func(p):return p.collision_layer==2 and not p.mind.has("together") and p.here.distance_to(two[0].here)<6.),kind+" · nobody left behind")
+	expect(L.count.kisses>0,"Somebody got kissed")
+	# Company. Shy people stop and bold people do not.
+	var far=Vector2(-5,6)
+	var crowd=[]
+	for i in 3:
+		var q=g.behaviour.spawn("","","",Vector2(9,9-i))
+		if q:
+			q.direct("Stay")
+			crowd.append(q)
+	for p in two:g.jump_to(Vector2(-4.5,2.6) if p==two[0] else Vector2(-5.5,2.6),p)
+	expect(L.allowed(L.KISS,two[0],two[1]) or L.setting.peace(two[0].here)<.4,"Alone in the garden")
+	var calm=L.setting.onlookers(two[0].here,two)
+	for i in crowd.size():g.jump_to(Vector2(-6.5+i*2,.2),crowd[i])
+	expect(L.setting.onlookers(two[0].here,two)>calm+1.,"Company is noticed")
+	for r in [g.register.of(two[0]),g.register.of(two[1])]:
+		for key in ["sociability","fun","adventure"]:r.traits[key]=12
+		r.traits.rules=90
+	expect(L.setting.onlookers(two[0].here,two)>L.limit(two[0],two[1],L.KISS) and L.allowed(L.HOLD,two[0],two[1]),"Shy people only hold hands")
+	# Family and people who are spoken for are out of the question. So is asking twice.
+	var fam:Dictionary=g.register.maker.party({},4,"family")
+	var clean=true
+	for a in fam.members:
+		for b in fam.members:
+			if a!=b and L.may(a,b):clean=false
+	expect(clean,"Never family")
+	var x=g.register.of(crowd[0])
+	var y=g.register.of(crowd[1])
+	x.status="single"
+	y.status="single"
+	x.age=40
+	y.age=43
+	x.links=[]
+	y.links=[]
+	x.met=[]
+	y.met=[]
+	g.talk.introduce(x,y)
+	g.talk.introduce(y,x)
+	expect(L.may(x,y),"Two single people of any sort")
+	for l in [g.talk.tie(x,y.id),g.talk.tie(y,x.id)]:l.merge({"heart":90.,"dates":3,"bond":70.},true)
+	for p in crowd:p.direct("Explore")
+	L.look_about()
+	var new=L.pairs.filter(func(v):return not v.sweet)
+	if expect(new.size()==1,"Getting closer"):
+		var v=new[0]
+		for p in [v.a,v.b]:
+			if p.job:p.job.finish()
+			p.mind.needs.clear()
+			p.mind.events.clear()
+			p.mind.energy=1.
+			p.cooldown=99.
+		var asked=[false]
+		for i in 5:
+			for l in [v.la,v.lb]:l.erase("no")
+			for l in [v.la,v.lb]:l.heart=95.
+			for p in [v.a,v.b]:
+				if p.job:p.job.finish()
+			if not L.together.begin(v,v.a,"seat" if i%2 else "view"):
+				print("nowhere ",L.together.can(v.a))
+				continue
+			var oo=L.of(v.a)
+			await wait_until(func():return not L.has(v.a),9000)
+			print("asked ",oo.kind," ",oo.get("tell")," ",oo.get("told")," ",oo.get("ended")," beats ",oo.beats," ",L.setting.lovely(oo.plan.at))
+			if L.count.told>0:asked[0]=true
+			if v.sweet:break
+		expect(asked[0] and v.sweet and v.la.says=="sweetheart" and x.status=="seeing","Said so, and it was mutual")
+	# Somebody wins, and the person who loves them saw it.
+	for p in two:
+		if p.job:p.job.finish()
+		p.halt()
+		p.mind.needs.clear()
+		p.mind.energy=1.
+		p.cooldown=99.
+	L.drop(two[0])
+	g.jump_to(Vector2(0,0),two[0])
+	g.jump_to(Vector2(2.5,.5),two[1])
+	L.look_about()
+	var before=L.count.cheered
+	L.watched(two[0],true)
+	expect(await wait_until(func():return L.count.cheered>before,900),"Goes over with a kiss")
+	expect(await wait_until(func():return two.all(func(p):return not p.job),900),"Over in a moment")
+	expect(two[0].mind.marks.any(func(m):return m.why.contains("proud")),"Remembers it")
+	# A massage each, side by side, once there are two people to give them.
+	var couches=[thing("massage_couch",g.World.Cat.entries.massage_couch.variants.keys()[0],Vector2(-2,0)),thing("massage_couch",g.World.Cat.entries.massage_couch.variants.keys()[0],Vector2(1.2,0))]
+	lawn(couches,12)
+	for p in two:
+		p.floor_id=g.map_id
+		p.direct("Explore")
+	await get_tree().physics_frame
+	var spa={"floor_tiles":{},"job":"massage_therapist","team_id":"spa_love"}
+	for along in range(-5,5):
+		for across in range(-3,3):spa.floor_tiles[g.World.Plan.cell_key(Vector2i(along,across))]="3"
+	g.world.plan.overlays={"Love spa":spa}
+	var hands=[]
+	for i in 2:
+		hands.append(g.behaviour.spawn("","massage_therapist","spa_love",Vector2(-2+i*3.2,-1.5)))
+		var ok=hands[i]!=null and hands[i].mind.has("shift")
+		expect(ok,"Therapist %d"%i)
+		g.jump_to(Vector2(-3 if i==0 else 3,3),two[i])
+		two[i].mind.needs.clear()
+	g.talk.look_about()
+	L.floor_changed()
+	L.look_about()
+	expect(L.together.side_by_side(two[0],two[1],Vector2.ZERO,true).get("id","")=="massage","A couch each and somebody for both")
+	hands[1].direct("Stay")
+	expect(L.together.side_by_side(two[0],two[1],Vector2.ZERO,true).is_empty(),"Not with only one therapist")
+	hands[1].direct("Explore")
+	if expect(L.pairs.any(func(v):return v.sweet) and L.together.begin(L.pair_of(two[0]),two[0],"side"),"Off for a massage"):
+		var both=await wait_until(func():
+			for p in two:p.mind.needs.clear()
+			return two.all(func(p):return p.job and p.job.doc.asset=="massage_couch" and p.job.key!="standing" and p.job.phase!="approach"),6000)
+		expect(both,"On the couches at the same time")
+		expect(await wait_until(func():return not L.has(two[0]),16000),"And finished together")
+	print(L.count)
+	for c in g.talk.recent.slice(0,14):print("   ","  |  ".join(c.lines))
+	print("Love failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func beachbar_checks():
@@ -3443,6 +3645,9 @@ func mischief_check():
 		bad.mind.needs.clear()
 		bad.mind.events.clear()
 		bad.mind.erase("bedtime")
+		# Got their breath back, or they would sensibly have a sit down first.
+		bad.mind.energy=.9
+		bad.mind.puff=0.
 		if bad.chat:K.drop(bad.chat)
 		M.off_to(bad,lane)
 		again=await wait_until(func():return M.at_it.has(bad) and M.at_it[bad].has("counted"),1500)

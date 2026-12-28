@@ -114,6 +114,7 @@ func tags_for(a,b)->Dictionary:
 	if ra.kind=="staff" and a.mind.has("shift") and rb.kind=="staff":t.staff=true
 	elif rb.kind=="staff" and b.mind.has("shift") and strangers:t.staff=true
 	if not t.has("family") and talk.fancies(ra,rb) and not (ra.kind=="staff" and a.mind.has("shift")):t.flirt=true
+	if tie:t.merge(g.romance.tags(ra,tie,a.here))
 	if tie.get("bond",0)>62 and back.get("bond",0)<48:t.smitten=true
 	if tie.get("common",""):t.common=true
 	if tie.get("gripe",""):t.gripe=true
@@ -741,6 +742,10 @@ func commentary():
 	if outing==null:
 		stage="end"
 		return
+	if outing.get("love",false):
+		if outing.get("brief",false):over=true
+		else:g.romance.together.say(self)
+		return
 	extra.plan=[Words.icon(outing.id)]
 	var players:Array=outing.turn.get("people",[])
 	var idle:=people.filter(func(p):return p not in players)
@@ -767,6 +772,9 @@ func wander(l:Dictionary):
 
 # Asked to wrap up: a need, a bedtime, a shift. False if there is nothing to wait for.
 func excuse(why:String,who=null)->bool:
+	if outing!=null and outing.get("love",false):
+		if who!=null:g.romance.drop(who)
+		return false
 	if outing!=null:
 		# The others carry on without them.
 		if who!=null:talk.outings.drop(who,outing)

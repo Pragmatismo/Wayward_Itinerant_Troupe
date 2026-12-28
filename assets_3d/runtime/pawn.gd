@@ -374,6 +374,11 @@ func advance(dt,input,run,look):
 		if leaf_time<=0 or self==game.player or not moving():release_leaf()
 	if job and job.phase!="approach":return
 	if swim.gear and swim.carried(self,dt):return
+	if game.romance.hands.led(self):
+		if not moving():
+			game.romance.hands.walk(self,dt)
+			return
+		game.romance.hands.part(self)
 	if not input and edge_through(dt):return
 	if swim.phase and not input:
 		input=swim.steer(self,dt)

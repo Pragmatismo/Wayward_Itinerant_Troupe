@@ -389,6 +389,7 @@ func loose(p,late:bool)->bool:
 		if late and g.events.of(p):g.events.of(p).drop(p,"")
 		return false
 	if g.talk.outings.has(p):g.talk.outings.drop(p,g.talk.outings.of(p))
+	if g.romance.has(p):g.romance.drop(p)
 	if p.chat:
 		p.chat.excuse("due",p)
 		if late and p.chat:p.chat.leave(p)

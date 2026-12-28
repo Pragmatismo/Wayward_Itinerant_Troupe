@@ -58,6 +58,7 @@
     "sun_lounger",
     "tree_hammock",
     "activity_sunbathe",
+    "activity_towels",
     "garden_bench",
     "garden_chair",
     "outdoor_chair",
@@ -74,6 +75,7 @@
   "swim_preferred": [
     "sun_lounger",
     "activity_sunbathe",
+    "activity_towels",
     "jacuzzi_inflatable",
     "jacuzzi_grand",
     "mud_bath"

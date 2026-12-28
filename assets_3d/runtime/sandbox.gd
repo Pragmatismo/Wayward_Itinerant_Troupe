@@ -23,6 +23,7 @@ var bookings=preload("res://runtime/guests/bookings.gd").new()
 var reviews=preload("res://runtime/guests/reviews.gd").new()
 var usage=preload("res://runtime/usage.gd").new()
 var mischief=preload("res://runtime/mischief.gd").new()
+var romance=preload("res://runtime/romance/romance.gd").new()
 var rest=preload("res://runtime/rest.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
 var planner=preload("res://runtime/guests/planner.gd").new()
@@ -60,6 +61,7 @@ func start(folder,cfg):
 	planner.setup(self)
 	reviews.setup(self)
 	mischief.setup(self)
+	romance.setup(self)
 	usage.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
@@ -312,6 +314,8 @@ func travel(id,lift:=false):
 		events.reset()
 		trips.leave_floor()
 		commute.leave_floor()
+	romance.together.reset()
+	romance.hands.reset()
 	talk.floor_changed()
 	orders.reset()
 	for session in sessions.duplicate():session.finish()
@@ -379,6 +383,7 @@ func travel(id,lift:=false):
 	chosen=null
 	schedule.floor_changed()
 	behaviour.floor_changed()
+	romance.floor_changed()
 	usage.floor_changed()
 	commute.floor_changed()
 	if player:shifts.enter(self)
@@ -724,6 +729,7 @@ func _physics_process(dt):
 		mischief.tick(dt*speed)
 		talk.tick(dt*speed)
 		talk.outings.tick(dt*speed)
+		romance.tick(dt*speed)
 		planner.tick(dt*speed)
 		events.tick(dt*speed)
 		commute.tick(dt*speed)
@@ -768,6 +774,7 @@ func _physics_process(dt):
 		if p.label.visible!=show_label:p.label.visible=show_label
 		var color=Color("ffd78c") if p==chosen else Color.WHITE
 		if p.label.modulate!=color:p.label.modulate=color
+	romance.finish()
 	timer-=dt
 	debug_timer-=dt
 	if debug_paths and debug_timer<=0:

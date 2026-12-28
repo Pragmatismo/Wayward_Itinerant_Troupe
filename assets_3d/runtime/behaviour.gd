@@ -103,6 +103,8 @@ func exposed(at,model=""):
 	var tile=plan.floor_tiles.get(g.World.Plan.cell_key(Vector2i(at.floor())),"")
 	return tile.get_slice("_",0) in ["lawn","grass","tennis","patio","road","path","garden","beach","sand","paving"]
 
+func weather_bad():return g.weather>=2
+
 func sunshine():
 	var t=fposmod(g.minutes,1440.)
 	return not g.weather and t>=420 and t<1080
@@ -417,6 +419,7 @@ func completed(p,s,key):
 	var m=p.mind
 	var model=s.doc.asset
 	log_event(p,s.beat.get("label",key.capitalize()))
+	if key in ["victory","defeat","admire"] and not g.talk.outings.has(p):g.romance.watched(p,key!="defeat")
 	if key=="victory":g.feelings.moment(p,"strong positive","won on "+s.obj.f.name,"",{"topic":"won"})
 	elif key=="defeat":g.feelings.moment(p,"negative","lost on "+s.obj.f.name)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
@@ -630,7 +633,7 @@ func dry_off(p):
 	return false
 
 func decide(p):
-	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p):return
+	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p) or g.romance.holds(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return
@@ -713,7 +716,7 @@ func decide(p):
 	if not m.has("shift") and not m.needs and g.talk.outings.busy(p):
 		if dry_off(p):return
 		if g.talk.outings.lead(p):return
-	if not reason and (g.events.drawn(p) or g.talk.outings.drawn(p) or g.talk.seek(p)):return
+	if not reason and (g.romance.seek(p) or g.events.drawn(p) or g.talk.outings.drawn(p) or g.talk.seek(p)):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure

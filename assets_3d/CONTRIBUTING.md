@@ -257,3 +257,7 @@ The `.caj` files are the editable source of the motions. All of this is original
 `pose_kit.py` lets a motion be written as where the hips, feet and hands go in the object's own metres. It works out the knees and elbows. `outdoor_motion.py` shows how.
 
 A pool object becomes a way in and out of the water when its interaction has `standing` and `in_water` nodes and it is listed in `WAYS` in `runtime/pool_gear.gd`. A counter with `dishes` in `services.json` makes each customer one of them.
+
+## Couples
+
+Run `python3 assets_3d/source/generators/romance_motion.py` to rebuild the dancing, kissing, cuddling and towel motions. A beat can have `meet`, which brings two hands or faces together whatever people's heights, and `kiss`, the frames when they touch and how firmly. Couple motions are listed under `TOGETHER` in `character_editor/interactions.gd`, so nobody picks one at random. See [People in love](guides/romance.md). All of it is original work for reuse, modification and distribution in Wayward and forks.

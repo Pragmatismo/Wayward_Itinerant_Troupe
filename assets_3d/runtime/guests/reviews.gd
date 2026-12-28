@@ -11,9 +11,9 @@ const RECENT=40       # how many reviews the rating looks at
 const BANDS=["low","low","mid","high","high"]
 const FACE=["dreadful","poor","fair","good","wonderful"]
 # How much each kind of thing sticks. Anything not here counts 1.
-const WEIGHT={"activity":.55,"trip":2.6,"event":1.3,"service":.8,"sleep":.45,"wait":.9,"standing":1.,"floor":1.6,"won":.8,"people":.8,"friend":1.4,"missed":.8,"mess":1.,"clean":.7,"rain":.7,"sun":.6,"toilet":1.2,"watched":.5,"awkward":.7,"mischief":1.3,"caught":1.3,"noise":.8}
+const WEIGHT={"activity":.55,"trip":2.6,"event":1.3,"service":.8,"sleep":.45,"wait":.9,"standing":1.,"floor":1.6,"won":.8,"people":.8,"friend":1.4,"love":1.6,"parting":1.2,"missed":.8,"mess":1.,"clean":.7,"rain":.7,"sun":.6,"toilet":1.2,"watched":.5,"awkward":.7,"mischief":1.3,"caught":1.3,"noise":.8}
 # What the owner sees on the front page. Activities use their own names.
-const TITLES={"trip":"Day trips","event":"Events","service":"Friendly staff","sleep":"A good night's sleep","people":"The company","friend":"Making friends","won":"Winning things","lost":"Losing at things","wait":"Waiting to be served","standing":"Nowhere to sit and eat","floor":"Sleeping on the floor","hungry":"Finding something to eat","thirsty":"Finding a drink","toilet":"Finding a toilet","mess":"Mess lying about","clean":"How clean it is","rain":"The weather","sun":"The weather","noise":"The noise","missed":"Things not happening","stoodup":"Being stood up","boat":"Missing the day trip","watched":"Things to watch","awkward":"Being stared at","mischief":"Getting away with it","caught":"Getting caught"}
+const TITLES={"trip":"Day trips","event":"Events","service":"Friendly staff","sleep":"A good night's sleep","people":"The company","friend":"Making friends","love":"Romance","parting":"Saying goodbye","won":"Winning things","lost":"Losing at things","wait":"Waiting to be served","standing":"Nowhere to sit and eat","floor":"Sleeping on the floor","hungry":"Finding something to eat","thirsty":"Finding a drink","toilet":"Finding a toilet","mess":"Mess lying about","clean":"How clean it is","rain":"The weather","sun":"The weather","noise":"The noise","missed":"Things not happening","stoodup":"Being stood up","boat":"Missing the day trip","watched":"Things to watch","awkward":"Being stared at","mischief":"Getting away with it","caught":"Getting caught"}
 var g
 var voice=preload("res://runtime/guests/voice.gd").new()
 var list:=[]          # newest first
@@ -50,7 +50,7 @@ func noted(p,way:int,topic:String,id:="",words:={},strong:=false):
 	var r:Dictionary=g.register.of(p)
 	if r.get("kind")!="guest" or way==0:return
 	var side:Dictionary=stay(r)["up" if way>0 else "down"]
-	var name:=topic+"/"+(id if topic=="activity" else str(words.get("who","")) if topic in ["friend","people","event","service"] else "")
+	var name:=topic+"/"+(id if topic=="activity" else str(words.get("who","")) if topic in ["friend","people","event","service","love","parting"] else "")
 	if not side.has(name):side[name]={"topic":topic,"id":id,"words":words,"n":0,"weight":0.}
 	var t:Dictionary=side[name]
 	t.n+=1

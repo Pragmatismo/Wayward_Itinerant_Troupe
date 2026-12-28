@@ -12,7 +12,7 @@
 ;   up/<thing>         something they liked          down/<thing>    something they didn't
 ;                      <thing> is an activity from the activities folder, or one of:
 ;                      any (no lines of its own, use {activity}) event trip service sleep people friend
-;                      won lost wait standing floor hungry thirsty toilet mess clean rain sun noise
+;                      love parting won lost wait standing floor hungry thirsty toilet mess clean rain sun noise
 ;                      missed stoodup boat watched awkward mischief caught ({deed} is what they did)
 ;   plain/<band>       when nothing much happened
 ;   odd                true, but nobody asked
@@ -597,6 +597,21 @@ I made a friend for life in {who}, or at any rate until Christmas.
 {who} and I have exchanged addresses. Real ones.
 I arrived not knowing a soul and I left owing {who} money.
 single | I met {who}. That's all I'm saying, and I'm saying it slowly.
+
+# up/love
+married | We held hands all week. We'd forgotten we did that.
+married | My {rel} and I sat on a bench until it got dark. Best evening in years.
+single | I met {who}. I'm not going to say any more than that, except that I'm very happy.
+{who} and I would like it known that the garden is exactly right for its purpose.
+I fell in love here. I don't know if that's the hotel's doing, but thank you.
+There's a seat by the flowers. If you're with somebody you love, find it.
+We danced. There wasn't always music.
+{who}. That's my review.
+
+# down/parting
+{who} went home before I did. The whole place got quieter.
+Nothing wrong with the hotel. I just miss {who}.
+Your lovely view is a good deal sadder with one person looking at it.
 
 # down/stoodup
 {who} said they'd meet me. I'm not saying it's the hotel's fault, but it was your clock.

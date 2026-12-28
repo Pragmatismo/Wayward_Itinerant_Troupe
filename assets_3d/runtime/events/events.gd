@@ -328,6 +328,7 @@ func loose(p)->bool:
 func join(p,ev)->bool:
 	if not ev.open() or has(p) or p==ev.leader:return false
 	if g.talk.outings.has(p):g.talk.outings.drop(p,g.talk.outings.of(p))
+	if g.romance.has(p):g.romance.drop(p)
 	g.talk.outings.watching.erase(p)
 	ev.join(p)
 	return true

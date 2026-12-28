@@ -9,7 +9,7 @@ const Settings=preload("res://runtime/talk/settings.gd")
 const Gestures=preload("res://runtime/talk/gestures.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const Lib=preload("res://brochure/activity_library.gd")
-const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner"]
+const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner","sweetheart"]
 const KIN=["mum","dad","parent","daughter","son","child","sister","brother","sibling"]
 const Places=preload("res://runtime/talk/places.gd")
 const SEATS=Places.SEATS
@@ -43,12 +43,15 @@ func setup(game):
 	outings.g=g
 	outings.talk=self
 	Words.read(g.base)
-	book=Book.new(g.base.path_join("people/voices/talk.txt"))
-	for line in book.problems:push_warning("talk.txt "+line)
+	open_book()
 
 func reload():
 	Words.read(g.base,true)
+	open_book()
+
+func open_book():
 	book=Book.new(g.base.path_join("people/voices/talk.txt"))
+	book.read(g.base.path_join("people/voices/love.txt"))
 	for line in book.problems:push_warning("talk.txt "+line)
 
 func floor_changed():
@@ -92,14 +95,10 @@ func warmth(a:Dictionary,b:Dictionary)->float:
 
 func lately(a:Dictionary,b:Dictionary,minutes:float)->bool:return g.minutes-tie(a,b.id).get("seen",-INF)<minutes
 
-# Free, near enough in age, and each the other's type.
+# Free, near enough in age, and likely to get on.
 func fancies(a:Dictionary,b:Dictionary)->bool:
 	if tie(a,b.id).get("says","") in PAIRS:return true
-	for pack in [[a,b],[b,a]]:
-		var r:Dictionary=pack[0]
-		if r.get("status","") not in ["single","divorced","widowed"]:return false
-		if {"wife":"she","husband":"he"}.get(r.get("exrel",""),"")!=pack[1].says:return false
-	return absi(a.age-b.age)<=16 and click(a,b)>=44
+	return g.romance.may(a,b) and not tie(a,b.id).has("no") and click(a,b)>=44
 
 func introduce(a:Dictionary,b:Dictionary):
 	if knows(a,b):return
@@ -172,7 +171,7 @@ func ready(p)->String:
 	if p.swim.phase or p.swim.wet or p in g.delivery.guests or p==g.delivery.worker or p.mind.has("bedtime"):return ""
 	if p!=g.player and p.orders!="Explore":return ""
 	# People on an outing already have somebody to talk to.
-	if outings.has(p) or g.events.has(p):return ""
+	if outings.has(p) or g.events.has(p) or g.romance.has(p):return ""
 	var m:Dictionary=p.mind
 	# Nobody starts a story with their legs crossed, or on the way to bed.
 	if p!=g.player and (m.needs.has("toilet") or g.rest.drowsy(m,true)):return ""
@@ -200,6 +199,7 @@ func fit(p,c)->bool:
 	if p.is_queued_for_deletion() or p.floor_id!=g.map_id or p.asleep or not p.visible or not p.mind:return false
 	var how:String=c.mode[p]
 	if how=="outing":
+		if c.outing!=null and c.outing.get("love",false):return (c.outing.get("brief",false) or is_same(g.romance.of(p),c.outing)) and c.people.any(func(q):return q!=p and is_instance_valid(q) and q.here.distance_to(p.here)<7.)
 		return c.outing!=null and is_same(outings.of(p),c.outing) and not outings.away(p) and c.people.any(func(q):return q!=p and is_instance_valid(q) and q.here.distance_to(p.here)<13.)
 	if c.moves.has(p):return p==g.player or p.orders=="Explore"
 	if p.swim.wet and how!="water":return false
@@ -344,7 +344,7 @@ func seek(p)->bool:
 		if p.here.distance_to(q.here)>(75. if close else 30.):continue
 		if how not in ["seated","standing"] and not (how=="staff" and randf()<.3) and not close:continue
 		var weight:float=(gab(r)-.2)*.5 if l.is_empty() else l.bond/18.-1.
-		if l.is_empty() and fancies(r,them):weight*=2.
+		if l.is_empty() and fancies(r,them):weight*=2.6
 		if how=="standing" and not close:weight*=.35
 		elif not how:weight*=.5
 		weight*=clampf(1.15-p.here.distance_to(q.here)*((.011 if close else .026)+g.feelings.weary(m)*.05),.05,1.)
@@ -703,6 +703,7 @@ func look_back(c,p,q):
 	if l.is_empty():return
 	l.seen=g.minutes
 	g.planner.talked(r,them,fun,c.strangers)
+	g.romance.after_talk(r,them,l,fun,t.score)
 	if c.liked and t.score>0.:l.common=best(c.liked,1.)
 	if c.loathed and randf()<.6:l.gripe=best(c.loathed,-1.)
 	if not c.strangers:
@@ -729,7 +730,7 @@ static func best(found:Dictionary,way:float)->String:
 
 # Only people met here change what they are called. Family is family.
 static func title(l:Dictionary):
-	if not l.has("at"):return
+	if not l.has("at") or l.get("sweet",false):return
 	l.says="friend" if l.bond>=48 else "met here" if l.bond>=22 else "keeping clear of"
 
 # --- In-jokes ---------------------------------------------------------------
@@ -792,7 +793,7 @@ func scribble(line:String,words:Dictionary,stickers:Dictionary)->Array:
 
 func can_plan(p)->bool:
 	var m:Dictionary=p.mind
-	return p!=g.player and not outings.has(p) and not g.events.has(p) and g.register.of(p).kind=="guest" and not g.planner.soon(g.register.of(p),22.) and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
+	return p!=g.player and not outings.has(p) and not g.romance.has(p) and not g.events.has(p) and g.register.of(p).kind=="guest" and not g.planner.soon(g.register.of(p),22.) and p.orders=="Explore" and not m.has("shift") and not m.needs and not m.meal and not m.drink and not m.has("flow") and m.energy>.22 and not m.has("tired") and not g.rest.drowsy(m,true)
 
 # Everything open that all of them could do now.
 func options(team:Array)->Array:

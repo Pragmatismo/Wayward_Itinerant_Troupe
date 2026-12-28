@@ -33,12 +33,13 @@ def bend(dx,dy,dz,a,b):
     return math.atan2(dz,-dy),lead,fold,math.asin(max(-.8,min(.8,dx/max(d,.05))))
 
 
-def pose(hip,yaw=0,pitch=0,roll=0,feet=None,hands=None,spine=0,twist=0,chest=0,head=(0,0,0),lean=0,legs=None,arms=None,toes=None):
+def pose(hip,yaw=0,pitch=0,roll=0,feet=None,hands=None,spine=0,twist=0,chest=0,head=(0,0,0),lean=0,legs=None,arms=None,toes=None,tilt=0,lift=0):
     """hip: where the hips are. feet/hands: {'L':(x,y,z)} of sole or wrist, or None to hang.
+    tilt rolls the upper body, positive towards the right side. lift adds to the elbows' angle outwards.
     lean tips the hips themselves; legs/arms give angles instead: {'L':(thigh,roll,shin,foot)}."""
     m=matrix(pitch,yaw,roll)
     root=minus(hip,mul(m,[0,HIP,0]))
-    out={'root':[pitch,yaw,roll,*root],'hips':[lean,0,0],'spine':[spine*.6,twist*.6,0],'chest':[spine*.4+chest,twist*.4,0],'head':list(head)}
+    out={'root':[pitch,yaw,roll,*root],'hips':[lean,0,0],'spine':[spine*.6,twist*.6,tilt*.6 if tilt else 0],'chest':[spine*.4+chest,twist*.4,tilt*.4 if tilt else 0],'head':list(head)}
     for side,s in (('L',1),('R',-1)):
         if legs and side in legs:
             t,r,k,f=legs[side];out['thigh_'+side]=[t,0,r*s];out['shin_'+side]=[k,0,0];out['foot_'+side]=[f,0,0]
@@ -56,7 +57,7 @@ def pose(hip,yaw=0,pitch=0,roll=0,feet=None,hands=None,spine=0,twist=0,chest=0,h
             p=(hands or {}).get(side)
             if p is None:out['upper_arm_'+side]=[4,0,4*s];out['forearm_'+side]=[-14,0,0]
             else:
-                t=matrix(lean+spine+chest,twist)
+                t=matrix(lean+spine+chest,twist,tilt)
                 q=minus(back(t,back(m,minus(p,hip))),[WIDE*s,SHOULDER,0])
                 a,l,k,r=bend(*q,UPPER,FORE)
                 # The arm hangs a little away from the body at rest.
@@ -85,7 +86,7 @@ def tracks(slot,keys,only=None):
                     while v[i]-last[joint][i]<-180:v[i]+=360
                 elif i==1 or joint!='root':v[i]=(v[i]+180)%360-180
             last[joint]=v
-            out.setdefault(joint,[]).append([frame,*[round(n,2 if i<3 else 4) for i,n in enumerate(v)]])
+            out.setdefault(joint,[]).append([frame,*[round((n+180)%360-180 if i<3 and abs(n)>180 else n,2 if i<3 else 4) for i,n in enumerate(v)]])
     return {j:r for j,r in out.items() if not only or j in only}
 
 
@@ -111,3 +112,27 @@ def write(path,data):
     text=json.dumps(data,indent=1,ensure_ascii=False)
     text=re.sub(r'\[\s*[^\[\]{}]+?\]',lambda m:json.dumps(json.loads(m.group())),text)
     (ROOT/path).write_text(text+'\n')
+
+
+def pair(slots,keys,**extra):
+    """[(frame, guest pose, partner pose)] as a node or, with from/to, an action."""
+    return {'roles':{'guest':tracks(slots[0],[(f,a) for f,a,_ in keys]),'partner':tracks(slots[1],[(f,b) for f,_,b in keys])},**extra}
+
+
+def pair_edge(slots,label,a,b,frames,keys,start,**extra):
+    """Interior keys only. start is the pair of poses it leaves from, so turns go the right way."""
+    out=pair(slots,[(0,*start)]+keys)
+    for t in out['roles'].values():
+        for j in list(t):
+            t[j]=[r for r in t[j] if r[0]>0]
+            if not t[j]:del t[j]
+    return {'label':label,'from':a,'to':b,'frames':frames,**out,**extra}
+
+
+def mirror(rows):
+    """The same movement on the other side."""
+    out={}
+    for j,keys in rows.items():
+        name=j[:-1]+{'L':'R','R':'L'}[j[-1]] if j[-2:] in ('_L','_R') else j
+        out[name]=[[r[0],r[1],-r[2],-r[3],*([-r[4],r[5],r[6]] if len(r)==7 else [])] for r in keys]
+    return out

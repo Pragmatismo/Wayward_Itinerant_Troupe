@@ -2,6 +2,7 @@ extends Node3D
 ## One reservation and one animation clock for the whole cast.
 const Graph=preload("res://interactions.gd")
 const Ensemble=preload("res://ensemble.gd")
+const Touch=preload("res://runtime/romance/touch.gd")
 var ensemble=Ensemble.new()
 var game
 var obj
@@ -36,6 +37,10 @@ var lasting=[]
 var scripted=false
 # Stays put between steps, waiting to be told what is next.
 var steady=false
+# Coming back to where they started is not the end of it.
+var gentle=false
+# Posed since anybody last looked.
+var fresh=0
 var ticket={}
 var appointment={}
 var purchase=false
@@ -216,6 +221,7 @@ func exit_step():
 	else:begin("actions",queue[0])
 
 func sample():
+	fresh+=1
 	if ensemble.screen:ensemble.display(beat,frame)
 	if beat.has("spray") or is_instance_valid(ensemble.spray):ensemble.shower(beat,frame)
 	for role in actors:
@@ -236,6 +242,7 @@ func sample():
 		ensemble.smear(body,role,beat,frame)
 		if beat.has("desk_prop") or is_instance_valid(ensemble.desk_item):
 			ensemble.desk_pose(body,beat,frame)
+	if beat.has("kiss") and actors.size()==2:Touch.meet(actors.values()[0],actors.values()[1],beat.get("meet","lips"),Touch.amount(beat.kiss,frame))
 	if ensemble.duvet:ensemble.cover(leader.body,beat,frame)
 	for id in ensemble.parts:
 		var v=Ensemble.part_sample(beat.get("parts",{}).get(id,[]),frame)
@@ -354,7 +361,7 @@ func tick(dt):
 			if automatic and not scripted and not leaving and decisions<3 and beat.has("replay_chance") and randf()<beat.replay_chance:
 				replay=key
 			begin("nodes",beat.to)
-			if requested and key==doc.start:
+			if requested and key==doc.start and (not gentle or leaving):
 				finish()
 				return
 			if requested and key in ["resting","face_down"]:pause=randf_range(14.,38.)

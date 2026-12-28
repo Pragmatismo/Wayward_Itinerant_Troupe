@@ -10,7 +10,7 @@ const RESTED=.42 # No longer needs the nap.
 const RATE=.035  # Share of a full tank for each quarter hour in bed.
 const NAP=.06    # An hour or so upstairs does wonders.
 const ROUGH=.026 # The same on a floor or in a chair.
-const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner"]
+const PAIRS=["wife","husband","spouse","girlfriend","boyfriend","partner","sweetheart"]
 const HALF_TWO=1590. # Half past two. After this it takes a bit of nerve.
 var g
 var wait:=0.
@@ -103,6 +103,7 @@ func check(p):
 
 func turn_in(p,kind:String):
 	if not g.config.has("lift") or not g.world.portals.has(g.config.lift):return
+	if g.romance.has(p):g.romance.drop(p)
 	# Finish the drink, get out of the pool, then go.
 	if p.job:
 		if p.job.leader==p and p.job.automatic and p.job.phase=="nodes" and not p.job.leaving and not p.job.ticket:p.job.cancel()
@@ -121,7 +122,7 @@ func turn_in(p,kind:String):
 # Couples mostly go up together.
 func call_others(p):
 	var r:Dictionary=g.register.of(p)
-	for l in r.get("links",[]):
+	for l in r.get("links",[])+r.get("met",[]):
 		if l.says not in PAIRS or randf()>.7:continue
 		var other=g.register.actor(g.register.records.get(l.id,{}))
 		if other and other!=g.player and other.mind.energy<.75:other.mind.called=true

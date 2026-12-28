@@ -51,8 +51,8 @@ func of(p)->Dictionary:
 	return p.mind.get("outing",{})
 
 func has(p)->bool:return not of(p).is_empty()
-func busy(p)->bool:return has(p) or watching.has(p) or g.events.has(p) or g.trips.has(p)
-func busy_elsewhere(p)->bool:return has(p) or g.events.has(p) or g.trips.has(p)
+func busy(p)->bool:return has(p) or g.romance.has(p) or watching.has(p) or g.events.has(p) or g.trips.has(p)
+func busy_elsewhere(p)->bool:return has(p) or g.romance.has(p) or g.events.has(p) or g.trips.has(p)
 func first(p)->String:return g.register.of(p).first
 static func usable(p)->bool:return is_instance_valid(p) and not p.is_queued_for_deletion() and p.visible and not p.asleep and p.mind and not p.mind.has("bedtime")
 
@@ -430,6 +430,7 @@ func finish_go(o:Dictionary,here:Array):
 	for p in rest+fans:
 		if randf()<.75:react(p,good,t.result.wild)
 	audience(t.people,rest.size()+fans.size(),o.id)
+	for p in t.people:g.romance.watched(p,p==t.result.winner if t.result.winner!=null else t.result.good)
 	if t.result.winner!=null:
 		var w=t.result.winner
 		var l=t.people[0] if t.people[0]!=w else t.people[1]
@@ -662,7 +663,7 @@ func notice(spent:float):
 			for show in on:
 				if p not in show.cast and p.here.distance_to(show.at)<8.:p.mind.gaze={"at":show.at,"until":g.minutes+randf_range(1.5,4.)}
 	for p in g.local_cast():
-		if p==g.player or watching.has(p) or not usable(p) or not p.mind.has("mood") or has(p):continue
+		if p==g.player or watching.has(p) or not usable(p) or not p.mind.has("mood") or has(p) or g.romance.has(p):continue
 		if not strolling(p) or p.chat or away(p) or p.mind.has("shift") or p.mind.has("hunt") or p.mind.has("awaited") or p.orders!="Explore" or p.mind.get("looked",-INF)>g.minutes-20.:continue
 		for show in on:
 			var gap:float=p.here.distance_to(show.at)

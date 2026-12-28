@@ -7,6 +7,8 @@ const EVENTS = ["sound","music","set_state","location","spawn_prop","remove_prop
 const EXAMPLES = ["basic/walk","prop/beer_bottle","prop/golf_putter","prop/towel"]
 # Empty scene anchors keep free activities editable alongside fixture graphs.
 const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner activities","activity_sunbathe":"Sunbathing"}
+# Things two particular people do together. Nobody is ever picked for these at random.
+const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels"}
 static var objects := {}
 static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
 
@@ -18,9 +20,9 @@ static func scan() -> void:
 		for id in Props.assets:
 			if Props.assets[id].get("interactive",false):objects[id]=Props.assets[id]
 
-	for id in ACTIVITIES:
+	for id in ACTIVITIES.keys()+TOGETHER.keys():
 		if not objects.has(id):
-			objects[id]={"id":id,"title":ACTIVITIES[id],"variants":{"Default":{"Default":[]}}}
+			objects[id]={"id":id,"title":ACTIVITIES.get(id,TOGETHER.get(id)),"variants":{"Default":{"Default":[]}}}
 
 static func _scan(dir:String) -> void:
 	for sub in DirAccess.get_directories_at(dir):

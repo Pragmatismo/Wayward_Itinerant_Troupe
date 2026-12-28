@@ -18,6 +18,8 @@ const SLIDERS=[
 		["length","Length of conversations",.3,3.,.1,"%d%%",100.],
 		["most","Most conversations at once",1.,24.,1.,"%d",1.],
 		["spice","Sauciness",0.,2.5,.1,"%d%%",100.]]],
+	["LOVE",[
+		["romance","Romance",0.,2.,.1,"%d%%",100.]]],
 	["BEHAVING THEMSELVES",[
 		["naughty","Naughtiness",0.,2.,.1,"%d%%",100.]]]]
 var ui
@@ -55,6 +57,7 @@ func open(hud):
 		g.talk.reload()
 		g.planner.reload()
 		g.note("Read talk.txt again. %d problems"%g.talk.book.problems.size() if g.talk.book.problems else "Read talk.txt again"))
+	couples()
 	ui.button("Put everything back to normal",func():
 		s.usual()
 		ui.dirty=true)
@@ -64,6 +67,28 @@ func open(hud):
 		for c in g.talk.recent.slice(0,6):
 			var b=ui.button(g.register.and_list(c.names)+"   ·   "+g.schedule.Lib.clock(c.at),func():pass)
 			b.pressed.connect(reveal.bind(b,c))
+
+# Who is in love, and a nudge if you would like to watch.
+func couples():
+	var pairs:Array=g.romance.pairs.filter(func(w):return is_instance_valid(w.a) and is_instance_valid(w.b))
+	ui.label("IN LOVE HERE",ui.MINT)
+	if pairs.is_empty():
+		ui.label("Nobody downstairs just now.",ui.CREAM)
+		return
+	pairs.sort_custom(func(x,y):return g.romance.heart(x)>g.romance.heart(y))
+	for w in pairs.slice(0,12):
+		var o:Dictionary=g.romance.of(w.a)
+		ui.label(g.romance.describe(w)+(" · "+w.a.mind.why.to_lower() if o else ""),ui.CREAM)
+		var bar=ui.row()
+		ui.button("Find",func():
+			if is_instance_valid(w.a):g.ui.locate(w.a),bar)
+		var b=ui.button("Time together",func():
+			for p in [w.a,w.b]:
+				if is_instance_valid(p) and p.job and p.job.automatic and not g.romance.has(p):p.job.cancel()
+			if g.romance.together.begin(w,w.a):g.watch(w.a)
+			else:g.note("Nowhere for them to go just now")
+			ui.dirty=true,bar)
+		b.disabled=not o.is_empty() or not g.romance.together.can(w.a) or not g.romance.together.can(w.b)
 
 func reveal(b,c:Dictionary):
 	var next=b.get_index()+1

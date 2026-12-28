@@ -264,6 +264,8 @@ What was agreed, for reference:
 
 - **Classes and quiz nights** need a group of groups with a leader: yoga, a tour, a tea dance. A conversation can already have a `lead`, who opens every exchange, and up to six people in it.
 
+**Couples** also want time on their own together. [People in love](romance.md).
+
 ## The planner
 
 Everybody has a diary and a to-do list. **Filofax → Planner** shows one day to a page.

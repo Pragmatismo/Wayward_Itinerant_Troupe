@@ -62,6 +62,10 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 **F2 → What gets used** shows how often guests use everything, by the hour or by the day, above how many guests there were. **F2 → Usage on the map** colours the hotel in, with blue for anything nobody has touched. Test with `--check --usage`. [How it works](../../assets_3d/guides/usage.md).
 
+## People in love
+
+Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, and some guests who meet here fall for each other. **F2 → Sandbox → Conversations → Romance** sets how much, and **Time together** beside a couple's names sends them off at once. Test with `--check --love`. [How it works](../../assets_3d/guides/romance.md).
+
 ## Being naughty
 
 Some guests use things after closing time, help themselves at the bar or wander off behind the scenes, and may be caught. Set how much under **F2 → Sandbox → Conversations → Naughtiness**. Test with `--check --mischief`. [How it works](../../assets_3d/guides/mischief.md).

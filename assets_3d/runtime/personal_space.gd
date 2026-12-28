@@ -143,7 +143,7 @@ func tick(cast,dt):
 				var cell=key+Vector2i(x,y)
 				if not buckets.has(cell):continue
 				for a in buckets[cell]:
-					if a==p or (p.job and p.job==a.job):continue
+					if a==p or (p.job and p.job==a.job) or p.game.romance.hands.linked(p,a):continue
 					if p.job and a.job and a.job.obj.node==p.job.obj.node and p.job.doc.get("seat_entry",false):continue
 					if a.space.center.distance_squared_to(p.here)<CELL*CELL:p.space.near.append(a)
 

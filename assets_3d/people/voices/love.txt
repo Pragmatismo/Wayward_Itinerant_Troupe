@@ -1,0 +1,574 @@
+; What people in love say to each other when nobody else matters. Same rules as talk.txt.
+;
+; Extra words for "when:" here:  newlove (together a few days, or not married yet)  oldlove (married, or years in)
+;           peace (somewhere quiet and lovely)
+;
+; Everybody in here means it. No teasing, no baby talk, no jokes at the other one's expense.
+; Ordinary grown-up people being kind and noticing things. If in doubt, say it plainly.
+;
+; Couples still have all of their usual conversations in talk.txt the rest of the time.
+
+# love ask
+judge: none
+A: Come and sit with me a while?
+B: I was hoping you'd say that.
+
+judge: none
+A: Walk with me?
+B: Always.
+
+judge: none
+A: Have you got half an hour for me?
+B: I've got all afternoon for you.
+
+when: evening
+judge: none
+A: It's a lovely evening. Shall we?
+B: Give me your hand.
+
+judge: none
+A: I've hardly seen you today.
+B: Then let's put that right.
+
+judge: none
+A: I'd like to be somewhere quiet with you.
+B: Lead on.
+
+# love hello
+judge: none
+A: There you are.
+B: Here I am. I missed you.
+
+judge: none
+A: I was just thinking about you.
+B: I could tell. I was thinking about you too.
+
+judge: none
+A: You look wonderful.
+B: I feel it, now.
+
+judge: none
+A: Everything's better when you turn up.
+B: Come here.
+
+# love walk
+judge: none
+A: I like walking next to you.
+B: We've always gone at the same speed.
+
+judge: none
+A: Your hand's warm.
+B: Keep hold of it.
+
+judge: none
+A: I don't mind where we go.
+B: No. Nor do I.
+
+when: garden
+judge: none
+A: You always stop to look at things.
+A: I love that about you. I'd walk straight past them.
+B: I like showing you.
+
+when: oldlove
+judge: none
+A: I still get a little thrill, you know. Holding your hand.
+B: After all this time?
+A: Every time.
+
+when: newlove
+judge: none
+A: I keep wanting to tell people.
+B: Tell them what?
+A: That it's you.
+
+judge: none
+A: I was happy on my own today, and then I saw you, and I was happier.
+B: That's the nicest thing anybody's told me all week.
+
+when: rain
+judge: none
+A: I don't even mind the rain.
+B: Not with you.
+
+judge: none
+A: What are you thinking?
+B: Nothing. It's very peaceful, being with you.
+
+when: evening
+judge: none
+A: I could do this every evening.
+B: Then let's.
+
+# love view
+judge: none
+A: Look at that.
+B: It's beautiful.
+~A: It is. I'm so glad I'm seeing it with you.
+
+judge: none
+A: I want to remember this exactly.
+B: The light?
+A: The light, and you standing in it.
+
+when: garden
+judge: none
+A: Somebody's looked after all this for years.
+B: You can tell when a thing's been loved.
+A: Yes. You can.
+
+when: sunny
+judge: none
+A: The sun's on your face.
+B: Is it in my eyes?
+A: It's in mine. I don't want to move.
+
+when: evening
+judge: none
+A: Everything's gone gold.
+B: Stay here with me until it goes.
+
+when: late
+judge: none
+A: Listen to how quiet it is.
+B: Just us.
+
+judge: none
+A: I used to think I wasn't one for views.
+B: And now?
+A: I think I'd just been looking at them on my own.
+
+when: oldlove
+judge: none
+A: If you'd told me at twenty that I'd be stood here with you.
+B: Would you have believed it?
+A: No. I'd have been too happy to sleep.
+
+when: newlove
+judge: none
+A: I haven't felt like this in a long time.
+B: I don't think I ever have.
+
+judge: none
+A: Thank you for bringing me here.
+B: I'd bring you anywhere.
+
+# love you
+judge: none
+A: I love you.
+B: I love you too. So much.
+
+judge: none
+A: I love you, {B}.
+.B: And I love you.
+B: I love you. I hope you know that. I hope I tell you enough.
+
+judge: none
+A: I love you. I don't say it to hear it back. I just wanted you to know.
+B: I know. I love you too.
+
+when: oldlove
+judge: none
+A: I love you more than the day we met.
+B: I didn't think there was room.
+B: But I do too.
+
+when: oldlove
+judge: none
+A: You've made my life so good.
+B: You've made mine.
+
+when: newlove
+judge: none
+A: Is it too soon to say it?
+B: Say it.
+A: I love you.
+B: Oh, {A}. I love you.
+
+judge: none
+A: There's nobody else I'd rather be with. Not anywhere.
+B: I feel exactly the same.
+
+when: peace
+judge: none
+A: This is all I ever wanted, really. A quiet place and you.
+B: I love you.
+
+# love seat
+judge: none
+A: Is there room for me there?
+B: There's always room for you.
+
+judge: none
+A: Lean on me.
+B: I am. It's lovely.
+
+judge: none
+A: You fit just there.
+B: I always have.
+
+judge: none
+A: I admire you, you know. How you are with people.
+B: I learned a lot of it from you.
+
+judge: none
+A: You were kind to that person earlier. I noticed.
+B: It was nothing.
+A: It wasn't nothing to them.
+
+judge: none
+A: Tell me something about your day. Anything.
+B: I saw a [1:animal] and I wanted to show you.
+A: I wish I'd been there.
+
+judge: none
+A: You make me feel calm.
+B: Good. You deserve some peace.
+
+when: seated oldlove
+judge: none
+A: I hope we do this when we're ninety.
+B: Same bench. Bigger coats.
+A: I'd like that very much.
+
+when: newlove
+judge: none
+A: I like finding things out about you.
+B: What have you found out today?
+A: That you hum when you're happy.
+B: I didn't know I did that.
+
+when: rain
+judge: none
+A: I like the sound of the rain.
+B: I like being in the dry with you.
+
+judge: none
+A: Are you comfortable?
+B: I couldn't be more so.
+
+judge: none
+A: I feel lucky.
+B: So do I. Every day.
+
+judge: none
+A: When you laugh, the whole of my day improves.
+B: Then stay close.
+
+when: garden
+judge: none
+A: There's a butterfly on the hedge.
+B: Where?
+A: There. By your shoulder.
+B: Oh, how lovely.
+
+# love close
+judge: none
+A: Stay like this a minute.
+B: Stay as long as you like.
+
+judge: none
+A: I can feel your heart.
+B: It does that when you're near.
+
+judge: none
+.A: Mm.
+.B: Mm.
+A: I don't want to be anywhere else.
+B: Me neither.
+
+judge: none
+A: You smell of the sea.
+B: You're warm.
+
+judge: none
+A: Everything's gone quiet.
+B: It does, when you hold me.
+
+# love kiss
+judge: none
+A: [heart]
+B: [heart]
+
+judge: none
+A: Oh, I've been wanting to do that.
+B: Do it again.
+
+judge: none
+A: You take my breath away.
+B: Come here.
+
+judge: none
+A: My love.
+B: My love.
+
+when: oldlove
+judge: none
+A: It still feels like the first time.
+B: It feels better than the first time. We know each other.
+
+when: newlove
+judge: none
+A: My knees have gone.
+B: I've got you.
+
+judge: none
+A: I adore you.
+B: I adore you too.
+
+# love shy
+judge: none
+A: Somebody's coming.
+B: It's all right. I'll just hold your hand.
+
+judge: none
+A: Not with people about.
+B: Of course. It'll keep.
+
+judge: none
+A: We've got company.
+B: Then sit close, and I'll tell you later.
+
+# love dance
+judge: none
+A: Dance with me?
+B: I'd love to.
+
+judge: none
+A: I'm not much of a dancer.
+B: You're the only one I want to dance with.
+
+judge: none
+A: Just follow me.
+B: Anywhere.
+
+judge: none
+A: I could stay like this for hours.
+B: Then let's not stop yet.
+
+when: evening
+judge: none
+A: We've got the whole evening.
+B: And I've got you.
+
+when: oldlove
+judge: none
+A: We danced to this once.
+B: I remember. You held me just like this.
+
+# love towel
+when: sunny
+judge: none
+A: Are you warm enough?
+B: I'm perfect.
+
+judge: none
+A: What a lovely day.
+B: It is. I'm so glad we came.
+
+judge: none
+A: Give me your hand.
+B: Here.
+
+judge: none
+A: I could fall asleep.
+B: You can. I'll be here when you wake up.
+
+# love lotion
+judge: none
+A: Let me do your shoulders. You'll burn.
+B: You always look after me.
+
+judge: none
+A: Tell me if that's cold.
+B: It's lovely.
+
+judge: none
+A: You're holding a lot just here.
+B: I didn't know, until you found it. Thank you.
+
+judge: none
+A: Is that better?
+B: So much better. You've got wonderful hands.
+
+judge: none
+A: Lie still. There's no hurry.
+B: Then it's your turn.
+
+# love share
+judge: none
+A: I saved you some.
+B: You have the biggest half.
+A: No, I want you to have it.
+
+judge: none
+A: I brought your favourite.
+B: You remembered.
+A: Of course I did.
+
+judge: none
+A: Here. Before it gets warm.
+B: You think of everything.
+
+judge: none
+A: Are you hungry? I packed something.
+B: That's so thoughtful.
+
+# love side
+judge: none
+A: I'm glad we did that together.
+B: So am I. It's not the same without you.
+
+judge: none
+A: I kept looking over at you.
+B: I know. I was looking at you.
+
+judge: none
+A: How was yours?
+B: Wonderful. I feel like a new person.
+A: I like the one I've got.
+
+# love win
+judge: none
+A: You were brilliant!
+B: I looked up and you were there.
+
+judge: none
+A: That was incredible. I'm so proud of you.
+B: You bring me luck. [heart]
+
+judge: none
+A: I knew you could do it.
+B: I could hear you cheering.
+
+judge: none
+A: You're amazing, do you know that?
+B: I do when you say it.
+
+judge: none
+A: Look at you! Well done, my love.
+B: Come here, you.
+
+# love lose
+judge: none
+A: That was so close. I loved watching you.
+B: Thank you. That helps.
+
+judge: none
+A: You gave it everything. I think you're wonderful.
+B: I feel better already.
+
+judge: none
+A: Come here.
+B: I needed that.
+
+# love home
+judge: none
+A: I don't want to say goodbye.
+B: Then say you'll write.
+A: Every week.
+
+judge: none
+A: These were the best days I've had in years.
+B: Mine too. This isn't the end of it.
+
+judge: none
+A: I'll think of you every time I see the sea.
+B: Come and see it with me.
+
+# getting closer
+judge: none
+A: I was hoping I'd see you today.
+B: I was hoping you would.
+
+judge: none
+A: I feel as if I've known you for years.
+B: It's very easy, talking to you.
+
+judge: none
+A: I like the way you listen.
+B: I like the things you say.
+
+judge: none
+A: I told my (sister|brother|neighbour) about you. On the telephone.
+B: What did you say?
+A: That I'd met somebody very kind.
+
+judge: none
+A: I don't usually talk about this sort of thing.
+B: I'm glad you're telling me.
+
+judge: none
+A: You've got a lovely smile.
+B: Thank you. You've been the cause of most of it.
+
+judge: like 1
+A: I've always loved [1:here].
++B: Really? So have I!
+-B: I've never tried it. I'd like to, with you.
+
+judge: none
+A: Do you have to be anywhere?
+B: No. I'd much rather be here.
+
+when: evening
+judge: none
+A: I don't want today to finish.
+B: There's tomorrow. If you'd like that.
+A: I'd like that very much.
+
+# love tell
+A: I've got to tell you something, and I'd rather say it badly than not at all.
+A: I think I'm falling in love with you.
++B: Oh, {A}. I've been hoping you'd say it.
++B: I am too.
+-B: That's a beautiful thing to be told.
+-B: But I don't feel the same, and I won't pretend to.
+-A: Thank you for being honest with me.
+
+A: {B}, I think about you all the time.
+A: I'd like to be with you. Properly.
++B: Yes. I'd like that more than anything.
+-B: I care about you a great deal. But as a friend.
+-A: I understand. I'm still glad I met you.
+
+A: I came here to be on my own. And then there was you.
+A: I love being with you, {B}. I don't want it to stop when we go home.
++B: Nor do I. I've been lying awake thinking it.
+-B: You're a lovely person. I'm not ready for anybody. I'm sorry.
+-A: Don't be sorry. I'm all right.
+
+A: May I kiss you?
++B: I wish you would.
+-B: I'd rather you didn't. I do like you, very much.
+-A: Then I won't. Thank you for telling me.
+
+# love told
+judge: none
+A: I can't stop smiling.
+B: Nor can I.
+
+judge: none
+A: I'm so happy.
+B: So am I. I'm so, so happy.
+
+# write love day
+Sat with {B} at {place}. Didn't say much. Didn't need to
+{B} held my hand all the way round. I must remember to be grateful
+A whole hour with {B} and nobody wanting anything. Heaven
+{B} looked so lovely in that light. I told them, too
+I am very much in love with {B}. For the record
+{place} with {B}. Keep this one
+
+# write love told
+{B} loves me. {B} LOVES me
+I told {B}. {B} said yes. Everything looks different
+{place}. {B}. I shall never forget it
+
+# write love no
+Told {B} how I feel. They were very kind about it. Still friends
+{B} doesn't feel the same. Glad I asked. Early night
+
+# write love parted
+{B} has gone home. It's very quiet. We're going to write
+Waved {B} off. Already counting the days

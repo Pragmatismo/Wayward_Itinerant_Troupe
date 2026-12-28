@@ -264,6 +264,7 @@ func come_down(r:Dictionary):
 	g.behaviour.log_event(p,"Came down from room %d"%room(r))
 
 func goodbye(p,r:Dictionary):
+	g.romance.parted(r)
 	g.reviews.leaving(r)
 	if is_instance_valid(p):take_out(p)
 	actors.erase(r.id)

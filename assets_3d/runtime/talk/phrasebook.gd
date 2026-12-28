@@ -12,7 +12,10 @@ var slots:=RegEx.create_from_string("\\[([^\\]]+)\\]")
 var speech:=RegEx.create_from_string("^([+\\-~.?]*)([A-F]):\\s*(.*)$")
 var notes:=RegEx.create_from_string("^([+\\-~.?]*)note(?: ([A-F]))?:\\s*(.*)$")
 
-func _init(path:String):
+func _init(path:String):read(path)
+
+# More can be read on top, such as love.txt.
+func read(path:String):
 	var kind:=""
 	var beat:={}
 	var number:=0

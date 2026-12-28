@@ -30,7 +30,7 @@ const SETTLE=.08
 # Five busy minutes colour a whole quarter. Less than that counts in part.
 const ENOUGH=5.
 const MOMENT=[-10.,-5.,0.,5.,10.]
-const PARTNER_ACTS={"activity_dance":"dancing","activity_social":"dancing","activity_sunbathe":"sunbathing"}
+const PARTNER_ACTS={"activity_dance":"dancing","activity_social":"dancing","activity_sunbathe":"sunbathing","activity_towels":"sunbathing"}
 var g
 var last:=-1.
 
@@ -90,6 +90,7 @@ func doing(p)->String:
 	if p.job:
 		if p.job.phase=="approach":return ""
 		var model:String=p.job.doc.get("asset","")
+		if model=="activity_romance":return "dancing" if p.job.key in ["slow_dance","twirl"] else ""
 		if PARTNER_ACTS.has(model):return PARTNER_ACTS[model]
 		if p.mind.has("shift"):
 			var task:=activity_of(model,true)
