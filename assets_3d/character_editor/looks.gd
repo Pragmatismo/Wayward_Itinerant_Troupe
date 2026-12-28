@@ -1,5 +1,6 @@
 extends RefCounted
 ## Small portable recipes. Art and fitted meshes stay in their own catalogues.
+const Layers=preload("res://layers.gd")
 const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather"]
 const DEFAULTS={
 	"swimming":["swimsuit","bikini_top","bikini_bottom","briefs"],
@@ -16,7 +17,7 @@ var local={}
 
 func read(base,folder):
 	file=folder.path_join("outfits.json")
-	presets=JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/outfits.json"))
+	presets=JSON.parse_string(Layers.text(base+"/clothing/outfits.json"))
 	local={}
 	tags={}
 	if FileAccess.file_exists(file):

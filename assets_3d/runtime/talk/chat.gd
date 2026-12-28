@@ -341,7 +341,8 @@ func play(kind:String,a=null,b=null,more:={})->Dictionary:
 	if not racy(a,b):
 		for beat in talk.book.kinds.get(kind,[]):
 			if "spicy" in beat.slots.values():skip.append(beat.id)
-	var beat:Dictionary=talk.book.pick(kind,t,skip,closing)
+	var beat:Dictionary=g.characters.line(recs[a],kind,t,skip,closing)
+	if not beat:beat=talk.book.pick(kind,t,skip,closing)
 	if beat.is_empty() or not racy(a,b) and "spicy" in beat.slots.values():return {}
 	heard.append(beat.id)
 	if heard.size()>26:heard.pop_front()

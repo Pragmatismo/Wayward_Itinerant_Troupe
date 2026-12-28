@@ -1,6 +1,7 @@
 extends RefCounted
 ## Studio templates supply people. Games supply schedules and activity effects. The sandbox
 ## keeps one short queue per actor. Only the current step reserves a fixture.
+const Layers=preload("res://layers.gd")
 const People=preload("res://people_library.gd")
 var sources={}
 var paths=preload("res://runtime/pathways.gd").new()
@@ -17,7 +18,9 @@ func reload_sources():
 			spec.regions=People.Regions.new()
 			spec.regions.configure(spec.tattoo_rules)
 		sources["Group · "+spec.body.name]=spec
-	for body in People.A.collection(g.base):
+	g.characters.reload()
+	for id in g.characters.docs:
+		var body=g.characters.body(id)
 		sources["Unique · "+body.name]={"kind":"Unique","body":body}
 
 const Appearance=preload("res://appearance.gd")
@@ -172,9 +175,8 @@ func change_back(p):
 func setup(game):
 	g=game
 	facilities.g=g
-	if not g.config.has("behaviour"):return
-	data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.behaviour))
-	data.merge(JSON.parse_string(FileAccess.get_file_as_string(g.base+"/services.json")),true)
+	data=JSON.parse_string(Layers.text(g.base+"/"+g.config.get("behaviour","behaviour.json")))
+	data.merge(JSON.parse_string(Layers.text(g.base+"/services.json")),true)
 	g.outfits.reload_looks(g.base)
 	reload_sources()
 	for id in data.get("fun",[]):fun[id]=true

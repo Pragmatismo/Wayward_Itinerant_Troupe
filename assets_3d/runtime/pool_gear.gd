@@ -2,6 +2,7 @@ extends RefCounted
 ## Steps, ladders and diving boards at the edge of a pool. Each becomes an
 ## ordinary swimming lane with its own way in and out: the object's own clips
 ## carry the person between the deck and the water, and swimming.gd does the rest.
+const Layers=preload("res://layers.gd")
 const Graph=preload("res://interactions.gd")
 const Ensemble=preload("res://ensemble.gd")
 const Motion=preload("res://motion.gd")
@@ -29,7 +30,7 @@ static var docs={}
 static func doc_for(world,o):
 	if not WAYS.has(o.f.get("model","")) or not world.animated.has(o.f.model):return {}
 	if not docs.has(o.f.model):
-		var data=JSON.parse_string(FileAccess.get_file_as_string(Graph.root.path_join("default/object/%s.caj"%o.f.model)))
+		var data=JSON.parse_string(Layers.text(Graph.root.path_join("default/object/%s.caj"%o.f.model)))
 		docs[o.f.model]=data if data is Dictionary and not Graph.validate(data) else {}
 	return docs[o.f.model]
 

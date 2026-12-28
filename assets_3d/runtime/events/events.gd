@@ -2,6 +2,7 @@ extends RefCounted
 ## Everything that is put on: classes, quizzes, dances and the bagpipes. The hotel
 ## schedule says what, when and in which room. A file in assets_3d/events says how it
 ## goes. Somebody from the hotel can run one, or somebody can come in to do it.
+const Layers=preload("res://layers.gd")
 const Lesson=preload("res://runtime/events/lesson.gd")
 const Stage=preload("res://runtime/events/stage.gd")
 const Lib=preload("res://brochure/activity_library.gd")
@@ -36,9 +37,9 @@ func reload():
 	defs.clear()
 	problems.clear()
 	var folder:String=g.base.path_join("events")
-	for file in DirAccess.get_files_at(folder):
+	for file in Layers.files(folder):
 		if file.get_extension()!="json":continue
-		var d=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+		var d=JSON.parse_string(Layers.text(folder.path_join(file)))
 		if not d is Dictionary:
 			problems.append(file+" is not valid JSON")
 			continue

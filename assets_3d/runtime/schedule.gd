@@ -23,7 +23,8 @@ func setup(game):
 	g=game
 	Lib.read(g.base)
 	var data={}
-	if g.config.has("schedule"):data=JSON.parse_string(FileAccess.get_file_as_string("res://"+g.config.schedule))
+	var file:String=g.project.path_join(g.config.get("schedule","schedule.json"))
+	if FileAccess.file_exists(file):data=JSON.parse_string(FileAccess.get_file_as_string(file))
 	if not data is Dictionary:data={}
 	Lib.hours=data.get("places",{}).duplicate(true)
 	Lib.live=true

@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Layers=preload("res://layers.gd")
 const Builder=preload("res://outerwear_mesh.gd")
 const SLOTS={"head":"Head","body":"Body","legs":"Legs","feet":"Feet"}
 const ICONS={
@@ -37,7 +38,7 @@ func build(parent):
 	var ui=parent.ui
 	size_flags_horizontal=SIZE_EXPAND_FILL
 	add_theme_constant_override("separation",8)
-	catalogue=JSON.parse_string(FileAccess.get_file_as_string(ui.library+"/clothing/attached.json"))
+	catalogue=JSON.parse_string(Layers.text(ui.library+"/clothing/attached.json"))
 	ui._label(self,"3D clothing   ·   One optional item per slot",ui.MUTED,14)
 	var grid=GridContainer.new()
 	grid.columns=2
@@ -166,7 +167,7 @@ func distance():
 	return {"head":.79,"body":1.48,"legs":1.1,"feet":.87}[selected]*wardrobe.preview.spec.scale
 
 func load_local():
-	catalogue=JSON.parse_string(FileAccess.get_file_as_string(wardrobe.ui.library+"/clothing/attached.json"))
+	catalogue=JSON.parse_string(Layers.text(wardrobe.ui.library+"/clothing/attached.json"))
 	for item in catalogue:
 		var file=folder.path_join(item.id+".json")
 		if FileAccess.file_exists(file):

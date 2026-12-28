@@ -1,4 +1,5 @@
 extends Window
+const Layers=preload("res://layers.gd")
 const Graph=preload("res://interactions.gd")
 const Props=preload("res://prop_library.gd")
 var ui
@@ -41,7 +42,7 @@ func build(studio):
 	folders.about_to_popup.connect(func():
 		var popup=folders.get_popup()
 		popup.clear()
-		for folder in DirAccess.get_directories_at(Graph.root):
+		for folder in Layers.dirs(Graph.root):
 			if Graph.valid_id(folder):
 				popup.add_item(folder))
 	folders.get_popup().index_pressed.connect(func(i):
@@ -105,8 +106,8 @@ func refresh():
 	if section=="basic":
 		for style in chain+["default"]:
 			var dir=Graph.root.path_join(style+"/basic")
-			if DirAccess.dir_exists_absolute(dir):
-				for file in DirAccess.get_files_at(dir):
+			if Layers.has_dir(dir):
+				for file in Layers.files(dir):
 					if file.ends_with(".caj"):
 						items[file.get_basename()]={"title":file.get_basename().capitalize()}
 	else:

@@ -4,6 +4,7 @@ extends RefCounted
 ## when there is an order, and guests help themselves. Every plate is a real one, on a real spot.
 ##
 ## What can be cooked, with what, and where plates go are in kitchen.json.
+const Layers=preload("res://layers.gd")
 const Plan=preload("res://plan.gd")
 const Attach=preload("res://attachments.gd")
 const Props=preload("res://prop_library.gd")
@@ -22,7 +23,7 @@ var count:={"cooked":0,"dishes":{},"carried":0,"bar":0,"served":0,"eaten":0,"thr
 
 func setup(game):
 	g=game
-	var data=JSON.parse_string(FileAccess.get_file_as_string(g.base+"/kitchen.json"))
+	var data=JSON.parse_string(Layers.text(g.base+"/kitchen.json"))
 	rules=data if data is Dictionary else {}
 
 func say(p,kind:String,dish:=""):

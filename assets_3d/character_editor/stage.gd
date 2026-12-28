@@ -1,5 +1,6 @@
 extends Control
 ## Local preview only. All model transforms are in metres.
+const Layers=preload("res://layers.gd")
 const Attach = preload("res://attachments.gd")
 const Flex = preload("res://flex.gd")
 const Library = preload("res://prop_library.gd")
@@ -118,7 +119,7 @@ func _same_binding(reference: MeshInstance3D, other: MeshInstance3D) -> bool:
 	return true
 
 func load_body(path: String,design: Dictionary={}) -> String:
-	var info = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var info = JSON.parse_string(Layers.text(path))
 	if not info is Dictionary or info.get("rig") != Motion.RIG:
 		return "Invalid character definition."
 	var folder := path.get_base_dir()

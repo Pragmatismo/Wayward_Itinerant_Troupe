@@ -1,5 +1,6 @@
 extends RefCounted
 ## Invents people and the parties they travel in. Pure data, no scene needed.
+const Layers=preload("res://layers.gd")
 const People=preload("res://people_library.gd")
 const A=preload("res://appearance.gd")
 const T=preload("res://temperament.gd")
@@ -21,7 +22,7 @@ var count:=0
 
 func setup(folder:String):
 	base=folder
-	var read:=func(file):return JSON.parse_string(FileAccess.get_file_as_string(base.path_join("people/"+file+".json")))
+	var read:=func(file):return JSON.parse_string(Layers.text(base.path_join("people/"+file+".json")))
 	names=read.call("names").families
 	towns=read.call("towns").towns
 	var work:Dictionary=read.call("jobs")
@@ -472,6 +473,12 @@ func finish(r:Dictionary):
 	var star:String=STARS[r.born]
 	r.job_lines=card(r.job).get("lines",r.job)
 	if not voice.has("job/"+r.job_lines):r.job_lines="hotel"
+	if r.get("own_story",""):
+		# Somebody has written this one.
+		r.story=[]
+		for part in str(r.own_story).split("\n",false):
+			if part.strip_edges():r.story.append({"raw":part,"text":part.strip_edges(),"about":"","list":"own"})
+		return
 	r.story=voice.tell(r,{"job":card(r.job).a,"other":other.get("first",r.ex),"rel":other.get("says","friend"),"ex":r.ex,"exrel":r.exrel,"star":star,"stars":star.get_slice(" ",1)+("es" if star.ends_with("s") else "s")})
 
 # --- One at a time ----------------------------------------------------------
@@ -481,7 +488,27 @@ func enrol(body:Dictionary,called:String,job:="")->Dictionary:
 	var o:={"body":body,"called":called,"kind":"staff" if job else "guest"}
 	if job:o.job=job
 	if T.TRAITS.keys().all(func(k):return body.get("personality",{}).has(k)):o.keep=body.personality
-	return person(o)
+	var about:Dictionary=body.get("about",{})
+	if about.get("age"):
+		o.age=[int(about.age),int(about.age)]
+		if not body.has("age"):body.age=snappedf(clampf((about.age-20)/62.,0.,1.),.001)
+	for key in ["home","status"]:if about.get(key):o[key]=about[key]
+	if not job and about.get("job"):o.job=about.job
+	return own(person(o),body)
+
+# The parts somebody has written down for them. Everything else was made up.
+func own(r:Dictionary,body:Dictionary)->Dictionary:
+	var about:Dictionary=body.get("about",{})
+	r.appearance=body
+	if about.get("says"):r.says=about.says
+	if about.get("job") and r.kind=="staff":r.trade=about.job
+	for key in ["loves","hates"]:
+		if not about.get(key):continue
+		r[key]=about[key].filter(func(id):return voice.has(("love/" if key=="loves" else "hate/")+id))
+		if key=="loves" and r[key].is_empty():r.loves=["yoga"] if voice.has("love/yoga") else []
+	if r.secret in r.loves+r.hates:r.secret=""
+	r.own_story=str(body.get("story","")).strip_edges()
+	return r
 
 func employ(template:Dictionary,job:String)->Dictionary:
 	return person({"template":template,"kind":"staff","job":job,"age":[21,66]})

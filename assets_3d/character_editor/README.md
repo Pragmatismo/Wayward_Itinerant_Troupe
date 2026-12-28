@@ -277,7 +277,7 @@ Choose **People** from the home screen. Roll an adult, or choose a frame and adj
 - **Use once** selects the picture for a single placement. You can still move, resize or remove it later.
 - **Add to collection** also saves a reduced copy under Character Studio's Godot user data folder (`user://tattoos`). It appears in the chooser on future launches. Your personal collection stays outside the repository.
 
-Use **Open** to choose a Unique person or Group. **New** creates a fresh design. **Save** updates the open file and **Save copy** creates another. Unique people stay in `characters/collection`. Group templates live in `characters/groups`. The Open dialog also allows confirmed deletion of a unique character.
+Use **Open** to choose a Unique person or Group. **New** creates a fresh design. **Save** updates the open file and **Save copy** creates another. Unique people are saved in the chosen [project](../guides/projects.md), or in `characters/collection` without one. Their story, relationships, dialogue and states are in the same file. [Characters](../guides/characters.md). Group templates live in `characters/groups`. The Open dialog also allows confirmed deletion of a unique character.
 
 Groups use ranges for appearance. Drag either end of a highlighted bar to set the limits, or double-click a number and press Enter. Toggle the padlock to fix a value. Click the coloured button beside Test roll to cycle through **Both**, **Female** and **Male**. Pink and blue show the individual intervals, with teal where they overlap. **Both** displays the outer limits. Editing a control in Both applies that control to both frames. Test roll in Both follows Shuffle model. Older templates start with their existing settings on both frames.
 
@@ -297,7 +297,7 @@ Older people without wardrobe data use the previous home screen recipes until sa
 
 Run `godot --headless -s tests/people.gd` to check template generation, item exceptions, fitting and saving.
 
-Sunward opts in with `"use_collection": true` in game.json. The two starting roles take designs matching their underlying frames. F2 → People → +5 roaming cycles through the collection. Add selected and Place selected use a specific saved design. Refresh base characters picks up new files while the game is running. It leaves current actors alone. The original Mara and Leo controls remain available.
+F2 → People → +5 roaming cycles through the collection. Add selected and Place selected use a specific saved design. Refresh base characters picks up new files while the game is running. It leaves current actors alone. The original Mara and Leo controls remain available.
 
 ### How appearance works
 
@@ -309,7 +309,7 @@ The recipes, designs and code are original Wayward contributions for reuse, modi
 
 ```sh
 godot --headless --path assets_3d/character_editor --script res://tests/designer.gd
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --collection
+godot --headless --path sandbox --fixed-fps 60 -- --check --collection
 ```
 
 ## Suitability and saved recipes
@@ -326,4 +326,4 @@ Open **Behaviour** beside Animation. Pick a chain on the left. Select a node to 
 - **Step**, **Run** and **×1,000** simulate decisions with the Studio demo character and selected weather. The simulation assumes external steps succeed unless unavailable targets are enabled. It does not simulate a map, travel, animation or queues. Runs report completion and visits per step. Test in Sunward for actual interactions.
 - In **Sunward → F2 → Spawn & inspect**, choose **Reload library** after saving. Pick a free role NPC, select a chain and click Run. Inspect history for decisions. Stop after step lets the current interaction finish. Try chains automatically is off by default. It samples eligible chains for needs, occasional entertainment and bartender shifts with a cooldown, retaining ordinary planning as fallback. Map changes clear active chains.
 
-Checks are `godot --headless -s tests/chains.gd` in this folder and `godot --headless -- --check --chains` in minigames/Sunward.
+Checks are `godot --headless -s tests/chains.gd` in this folder and `godot --headless -- --check --chains` in sandbox.

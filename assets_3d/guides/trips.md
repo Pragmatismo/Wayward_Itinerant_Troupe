@@ -54,6 +54,6 @@ The minibus and the launch are in `library/vehicles/trips`, made by `source/gene
 ## Checking
 
 ```
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --trips
+godot --headless --path sandbox --fixed-fps 60 -- --check --trips
 godot --headless --path assets_3d/map_editor -s tests/world.gd
 ```

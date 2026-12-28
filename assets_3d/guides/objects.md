@@ -9,7 +9,7 @@ Search filenames first. Kit JSON may contain large embedded images. Print the me
 ```sh
 id=bathtub
 find assets_3d/library -name "$id.kit"
-grep -rlF "$id" assets_3d/source/generators assets_3d/animations assets_3d/behaviours minigames/Sunward/behaviour.json
+grep -rlF "$id" assets_3d/source/generators assets_3d/animations assets_3d/behaviours assets_3d/behaviour.json
 python3 - "$id" <<'PY'
 import json, pathlib, sys
 for p in pathlib.Path("assets_3d/library").rglob("*.kit"):
@@ -66,7 +66,7 @@ The helper clears the parts before each call to build. Keep it deterministic. Th
 
 For an object the character approaches, follow [the interaction contract](../character_editor/interactions.md). Use animations/default/object/&lt;id&gt;.caj with the same asset ID. Studio discovers fixed interactions for object and wall placements outside props directories. Keep the asset ID and filename identical. Styles search in preference order and fall back to default by whole file. For a carried prop see [prop tracks](../character_editor/README.md#prop-json-contract). Inspect comparable assets such as [sink](../animations/default/object/sink.caj), [shower](../animations/default/object/shower_single.caj) or [sun lounger](../animations/default/object/sun_lounger.caj).
 
-A valid motion alone does not guarantee guest selection or need satisfaction. When requested, trace a working neighbour through [behaviour chains](../behaviours), [area appeal](../appeal.json) and [Sunward preferences](../../minigames/Sunward/behaviour.json). Check wardrobe rules such as undress separately. Include only relevant data changes. Avoid adding special cases to the engine or assigning a need reward just to make an object selectable.
+A valid motion alone does not guarantee guest selection or need satisfaction. When requested, trace a working neighbour through [behaviour chains](../behaviours), [area appeal](../appeal.json) and [Sunward preferences](../../assets_3d/behaviour.json). Check wardrobe rules such as undress separately. Include only relevant data changes. Avoid adding special cases to the engine or assigning a need reward just to make an object selectable.
 
 ## Checking a contribution
 

@@ -1,5 +1,6 @@
 extends VBoxContainer
 ## Roster records outlive the optional Person feature with the same ID.
+const Layers=preload("res://layers.gd")
 const Plan=preload("res://plan.gd")
 const Catalog=preload("res://catalog.gd")
 var app
@@ -64,7 +65,7 @@ func prepare():
 	people=load("res://people_library.gd")
 	roles=load("res://job_library.gd")
 	stage_script=load("res://stage.gd")
-	idle=JSON.parse_string(FileAccess.get_file_as_string(root+"/animations/default/basic/idle.caj"))
+	idle=JSON.parse_string(Layers.text(root+"/animations/default/basic/idle.caj"))
 	outfits=load("res://outfits.gd").new()
 	outfits.reload_looks(root)
 	reload_sources()
@@ -75,14 +76,14 @@ func reload_sources():
 	var paths=[]
 	var unique=people.A.collection(root,paths)
 	for i in paths.size():
-		sources["unique/"+paths[i].get_file().get_basename()]=["Unique · "+unique[i].name,unique[i]]
+		sources["unique/"+paths[i].get_file().get_basename()]=[("This project · " if Layers.project and paths[i].begins_with(Layers.project+"/") else "Library · ")+unique[i].name,unique[i]]
 	for pair in people.templates(root):
 		sources["group/"+pair[0].get_file().get_basename()]=["Group · "+pair[1].body.name,pair[1]]
 	jobs=roles.scan(root+"/jobs")
 	events.clear()
-	for file in DirAccess.get_files_at(root+"/events"):
+	for file in Layers.files(root+"/events"):
 		if file.get_extension()!="json" or file=="common.json":continue
-		var e=JSON.parse_string(FileAccess.get_file_as_string(root+"/events/"+file))
+		var e=JSON.parse_string(Layers.text(root+"/events/"+file))
 		if e is Dictionary and e.get("name") is String:events[file.get_basename()]=e.name
 	rides=[["","Lives in"],["taxi","Comes by taxi"]]
 	Catalog.read_library()
@@ -109,13 +110,98 @@ func create(key):
 				select_person(id)
 				app.notice("Already on this roster. Use Clone for another copy.")
 				return
-		design=data.duplicate(true)
+		var body=people.as_state(data,data.get("state",""))
+		var wear=people.clothes(roles.Rules,outfits.catalogue,body,key.trim_prefix("unique/"))
+		# The map only remembers where they are and what they do. The copy of their looks is a spare.
+		add_record({"name":data.name,"source":key,"linked":true,"look":people.look(body),"appearance":people.looks_only(body),"personal":wear,"wear":wear.duplicate(),"staff":false,"job":"","team":""})
+		app.changed()
+		refresh()
+		return
 	else:design=people.sample(data,root)
 	var personal=roles.Rules.choose(outfits.catalogue,design.wardrobe,design.model) if design.has("wardrobe") else {"tops":"tee_plain","bottoms":"shorts_plain"}
 	design.erase("wardrobe")
 	add_record({"name":design.name,"source":key,"appearance":design,"personal":personal,"wear":personal.duplicate(),"staff":false,"job":"","team":""})
 	app.changed()
 	refresh()
+
+# A linked person is whoever their file says they are today.
+func shown(record):
+	if not record.get("linked",false) or not sources.has(record.source):return record
+	var doc=sources[record.source][1]
+	var start=record.get("state","") if record.get("state","") else doc.get("state","")
+	var body=people.as_state(doc,start if doc.get("states",{}).has(start) else "")
+	var out=record.duplicate()
+	out.appearance=people.looks_only(body)
+	if not record.get("renamed",false):out.name=doc.name
+	if body.get("wardrobe",{}) and people.look(body)!=record.get("look",""):
+		body.as=start
+		out.personal=people.clothes(roles.Rules,outfits.catalogue,body,record.source.trim_prefix("unique/"))
+		out.wear=out.personal
+		var job=roles.resolve(jobs,jobs[record.job]) if jobs.has(record.job) else null
+		if job:out.wear=roles.outfit(out.personal,job.uniform,roles.Rules.choose(outfits.catalogue,job.uniform,body.model))
+	return out
+
+# Give somebody on the map a file of their own in this project.
+func keep(record):
+	var stem=record.name.to_snake_case().validate_filename()
+	if not stem or stem.begins_with("."):return app.notice("Give them a name first.")
+	var id=stem
+	var n=2
+	while id in people.A.RESERVED or FileAccess.file_exists(Layers.project.path_join("people/"+id+".json")):
+		id=stem+"_"+str(n)
+		n+=1
+	var doc=record.appearance.duplicate(true)
+	doc.name=record.name.left(32)
+	doc.wardrobe=people.only(record.personal)
+	doc.merge({"about":{},"story":"","notes":"","lines":"","links":{},"states":{}},false)
+	if not write_person(id,doc):return
+	record.source="unique/"+id
+	record.linked=true
+	record.look=people.look(doc)
+	app.changed()
+	refresh()
+	app.notice("%s now lives in %s/people/%s.json. Open them in Character Studio."%[doc.name,Layers.project.get_file(),id])
+
+func write_person(id,doc)->bool:
+	DirAccess.make_dir_recursive_absolute(Layers.project.path_join("people"))
+	if not app.write_file(Layers.project.path_join("people/"+id+".json"),JSON.stringify(doc,"  ")+"\n"):return false
+	Layers.use(Layers.project)
+	reload_sources()
+	return true
+
+func copy_here(record):
+	var id=record.source.trim_prefix("unique/")
+	if write_person(id,sources[record.source][1]):
+		refresh()
+		app.notice("Copied to %s. The one in the library stays as it is."%Layers.project.get_file())
+
+# Where somebody comes from and which version of them turns up.
+func character(record):
+	var linked:bool=record.get("linked",false) and sources.has(record.source)
+	if record.get("linked",false) and not linked:app.label(self,"Their file is missing. Showing the last copy.",12)
+	if linked:
+		var doc=sources[record.source][1]
+		var states=[""]+doc.get("states",{}).keys()
+		if states.size()>1:
+			var usual=doc.get("state","")
+			var pick=app.option(self,states.map(func(s):return "Starts as · "+(s if s else (usual+" (from their file)" if usual else "their usual self"))),maxi(0,states.find(record.get("state",""))))
+			pick.fit_to_longest_item=false
+			pick.item_selected.connect(func(i):
+				if states[i]:record.state=states[i]
+				else:record.erase("state")
+				app.changed())
+		if Layers.project and sources[record.source][0].begins_with("Library"):
+			app.button(self,"Copy to this project",copy_here.bind(record)).tooltip_text="Changes to the copy only affect this project"
+		return
+	if sources.has(record.source) and record.source.begins_with("unique/"):
+		app.button(self,"Use their character file",func():
+			record.linked=true
+			record.look=""
+			app.changed()
+			refresh()).tooltip_text="This map has its own old copy of them. Follow the file instead."
+	var b=app.button(self,"Save as a character",keep.bind(record))
+	b.disabled=not Layers.project
+	b.tooltip_text="Makes a file in this project's people folder, with room for a story, notes and dialogue" if Layers.project else "Choose a project at the top first"
 
 func add_record(record):
 	if not board.doc.has("people"):board.doc.people={}
@@ -325,13 +411,18 @@ func refresh():
 	select.fit_to_longest_item=false
 	select.item_selected.connect(func(i):source=sources.keys()[i])
 	app.button(self,"+ Add person",func():create(source)).disabled=not source
+	app.button(self,"Read people again",func():
+		Layers.use(Layers.project)
+		reload_sources()
+		clear_models()
+		refresh()).tooltip_text="After changing somebody in Character Studio"
 	var list=ItemList.new()
 	list.custom_minimum_size.y=145
 	add_child(list)
 	if not roster().has(current):current=roster().keys().front() if roster() else ""
 	for id in roster():
 		var p=roster()[id]
-		var index=list.add_item(("●  " if find_person(id) else "○  ")+p.name)
+		var index=list.add_item(("●  " if find_person(id) else "○  ")+shown(p).name)
 		list.set_item_tooltip(index,id)
 		if id==current:list.select(index)
 	list.ensure_current_is_visible()
@@ -346,13 +437,15 @@ func refresh():
 	add_child(identifier)
 	var caption=app.label(self,sources.get(record.source,[record.source])[0],12)
 	caption.clip_text=true
+	character(record)
 	var title=LineEdit.new()
-	title.text=record.name
+	title.text=shown(record).name
 	title.max_length=48
 	add_child(title)
 	title.text_changed.connect(func(v):
 		if not v.strip_edges():return
 		record.name=v.strip_edges()
+		if record.get("linked",false):record.renamed=true
 		list.set_item_text(roster().keys().find(current),("●  " if find_person(current) else "○  ")+record.name)
 		var f=find_person(current)
 		if f:f.name=record.name
@@ -399,7 +492,7 @@ func refresh():
 
 func figure(id):
 	if not roster().has(id) or not prepare():return null
-	var p=roster()[id]
+	var p=shown(roster()[id])
 	var key=JSON.stringify([p.appearance,p.wear])
 	if models.has(id) and models[id].key==key:return models[id].node.duplicate()
 	var design=p.appearance.duplicate(true)

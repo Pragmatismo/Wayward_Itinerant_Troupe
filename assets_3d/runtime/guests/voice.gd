@@ -1,6 +1,7 @@
 extends RefCounted
 ## Turns facts about somebody into a page about them. The words live in
 ## people/voices/<name>.txt. A new voice is one new text file.
+const Layers=preload("res://layers.gd")
 var lists:={}
 var used:={}
 var recent:=[]
@@ -10,7 +11,7 @@ func _init(path:=""):
 
 func read(path:String):
 	var into:Array=[]
-	for raw in FileAccess.get_file_as_string(path).split("\n"):
+	for raw in Layers.text(path).split("\n"):
 		var line:=raw.strip_edges()
 		if line.is_empty() or line.begins_with(";"):continue
 		if line.begins_with("# "):

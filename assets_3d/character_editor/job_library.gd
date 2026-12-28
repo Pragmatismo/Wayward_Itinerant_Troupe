@@ -1,5 +1,6 @@
 extends RefCounted
 ## A job owns work rules. People keep their appearance, personality and personal clothes.
+const Layers=preload("res://layers.gd")
 const Graph=preload("res://interactions.gd")
 const Rules=preload("res://wardrobe_rules.gd")
 const LANES=["Reactive","Routine","Idle"]
@@ -9,10 +10,10 @@ const FLAGS=["dirty","empty_glasses","low_stock","empty","broken","occupied","un
 
 static func scan(root):
 	var jobs={}
-	if not DirAccess.dir_exists_absolute(root):return jobs
-	for file in DirAccess.get_files_at(root):
+	if not Layers.has_dir(root):return jobs
+	for file in Layers.files(root):
 		if file.get_extension()!="json":continue
-		var d=JSON.parse_string(FileAccess.get_file_as_string(root.path_join(file)))
+		var d=JSON.parse_string(Layers.text(root.path_join(file)))
 		if d is Dictionary and d.get("id")==file.get_basename() and Graph.valid_id(d.id) and d.get("name") is String:
 			jobs[d.id]=d
 	return jobs
@@ -123,7 +124,7 @@ static func inspect(job,chains,items):
 					if node.op!="Use":continue
 					var path=Graph.resolve(styles_for(job,id)+[chain.get("style","")],"object",model)
 					if path:result.paths[model]=path
-					var graph=JSON.parse_string(FileAccess.get_file_as_string(path)) if path else {}
+					var graph=JSON.parse_string(Layers.text(path)) if path else {}
 					if not graph:
 						result.warnings.append("Missing animation · "+model)
 						continue

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Reads people/voices/talk.txt and hands out exchanges that suit the moment.
 ## The file explains itself at the top.
+const Layers=preload("res://layers.gd")
 const ROWS=[["strangers","known","friends","couple","family","staff"],["seated","standing"],
 	["view","garden","bar","pool","hottub","fair","games","queue"],["sunny","rain","hot"],["morning","evening","late"]]
 var kinds:={}
@@ -12,14 +13,18 @@ var slots:=RegEx.create_from_string("\\[([^\\]]+)\\]")
 var speech:=RegEx.create_from_string("^([+\\-~.?]*)([A-F]):\\s*(.*)$")
 var notes:=RegEx.create_from_string("^([+\\-~.?]*)note(?: ([A-F]))?:\\s*(.*)$")
 
-func _init(path:String):read(path)
+func _init(path:=""):
+	if path:read(path)
 
 # More can be read on top, such as love.txt.
-func read(path:String):
+func read(path:String):parse(Layers.text(path))
+
+# whose is for lines that belong to one person.
+func parse(script:String,whose:=""):
 	var kind:=""
 	var beat:={}
 	var number:=0
-	for raw in FileAccess.get_file_as_string(path).split("\n"):
+	for raw in script.split("\n"):
 		number+=1
 		var line:=raw.strip_edges()
 		if line.begins_with(";"):continue
@@ -33,7 +38,7 @@ func read(path:String):
 			continue
 		if not kind:continue
 		if beat.is_empty() and not kind.begins_with("write "):
-			beat={"id":"%s:%d"%[kind,number],"when":[],"judge":["vibe"],"lines":[],"notes":[],"slots":{}}
+			beat={"id":"%s:%s%d"%[kind,whose+":" if whose else "",number],"when":[],"judge":["vibe"],"lines":[],"notes":[],"slots":{}}
 			kinds[kind].append(beat)
 		if kind=="so" or kind.begins_with("write "):
 			if not loose.has(kind):loose[kind]=[]

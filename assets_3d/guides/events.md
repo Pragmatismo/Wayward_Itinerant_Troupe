@@ -79,7 +79,7 @@ Lines may use `{B}` for the person spoken to, `{leader}`, `{name}`, `{place}`, `
 ## Checking
 
 ```
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --events
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --commute
+godot --headless --path sandbox --fixed-fps 60 -- --check --events
+godot --headless --path sandbox --fixed-fps 60 -- --check --commute
 godot --headless --path assets_3d/map_editor -s tests/map_people.gd
 ```

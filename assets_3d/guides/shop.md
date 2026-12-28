@@ -33,5 +33,5 @@ Without an assistant people still browse, but they leave everything on the shelf
 ```sh
 python3 assets_3d/source/generators/shop_drinks.py
 python3 assets_3d/source/generators/shop_motion.py
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --shop
+godot --headless --path sandbox --fixed-fps 60 -- --check --shop
 ```

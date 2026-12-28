@@ -1,5 +1,6 @@
 extends Control
 
+const Layers = preload("res://layers.gd")
 const Motion = preload("res://motion.gd")
 const Stage = preload("res://stage.gd")
 const TEAL = Color("79e3c6")
@@ -61,7 +62,29 @@ var edit_pose=Button.new()
 var source_button=Button.new()
 var source_path=""
 
+# Another project may have its own people, animations, jobs and models.
+func use_project(folder:String):
+	if folder==Layers.project:return
+	var own:=Layers.holds.has("library")
+	Layers.use(folder)
+	Layers.remember(folder)
+	if own or Layers.holds.has("library"):
+		props_reset()
+	for page in [jobs,pathways]:if is_instance_valid(page):page.queue_free()
+	jobs=null
+	pathways=null
+	reload_people()
+
+func props_reset():
+	for cache in [Graph.Props.assets,Graph.Props.choices,Graph.Props.pictures]:cache.clear()
+	Graph.objects.clear()
+	Graph.scan()
+
 func _ready() -> void:
+	# Tests bring their own library.
+	if library==Layers.root():
+		var kept:=Layers.remembered()
+		Layers.use("" if kept=="-" else kept)
 	get_tree().auto_accept_quit = false
 	var bg := ColorRect.new()
 	bg.color = Color("172129")
@@ -664,6 +687,7 @@ func save_motion(path: String) -> bool:
 	return true
 
 func write_data(path:String,data:String) -> bool:
+	path=Layers.place(path)
 	if DirAccess.make_dir_recursive_absolute(path.get_base_dir())!=OK:
 		_message("Could not create folder")
 		return false
@@ -680,6 +704,7 @@ func write_data(path:String,data:String) -> bool:
 		DirAccess.remove_absolute(temp)
 		_message("Write failed: " + path)
 		return false
+	Layers.use(Layers.project)
 	return true
 
 func _browse(writing: bool) -> void:

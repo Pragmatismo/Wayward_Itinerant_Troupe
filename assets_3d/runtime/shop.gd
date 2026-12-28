@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## A shop is a zone painted for a job with a "checkout" task. What it sells, where the boxes
 ## are and what gets said are in shop.json. Nothing here knows about any one map.
+const Layers=preload("res://layers.gd")
 const Lib=preload("res://job_library.gd")
 const Plan=preload("res://plan.gd")
 const Pawn=preload("res://runtime/pawn.gd")
@@ -24,7 +25,7 @@ var count:={"looked":0,"taken":0,"sold":0,"put_back":0,"restocked":0,"shut":0,"o
 
 func setup(game):
 	g=game
-	var data=JSON.parse_string(FileAccess.get_file_as_string(g.base+"/shop.json"))
+	var data=JSON.parse_string(Layers.text(g.base+"/shop.json"))
 	rules=data if data is Dictionary else {}
 
 func line(kind:String)->String:

@@ -1016,6 +1016,9 @@ func run(game):
 	if "--couple" in OS.get_cmdline_user_args():
 		await pair_checks()
 		return
+	if "--characters" in OS.get_cmdline_user_args():
+		await character_checks()
+		return
 	if "--kitchen" in OS.get_cmdline_user_args():
 		await kitchen_checks()
 		return
@@ -2177,6 +2180,135 @@ func pair_checks():
 	get_tree().quit(int(failed>0))
 
 # Staff do not leave their plates lying about.
+# A project's own people: one file each, their own words, who they know and how they change.
+func character_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	var C=g.characters
+	var L=g.Layers
+	var home=ProjectSettings.globalize_path("user://people-test-%d"%Time.get_ticks_usec())
+	DirAccess.make_dir_recursive_absolute(home+"/people")
+	var write=func(file,data):
+		var f=FileAccess.open(home+"/"+file,FileAccess.WRITE)
+		f.store_string(JSON.stringify(data))
+		f.close()
+	var look=JSON.parse_string(FileAccess.get_file_as_string(g.base+"/characters/collection/alba.json"))
+	var polo={"tops":{"chance":100,"groups":{},"items":{"tee_polo":true}},"bottoms":{"chance":100,"groups":{},"items":{"yoga_tailored":true}}}
+	var plain={"tops":{"chance":100,"groups":{},"items":{"tee_plain":true}},"bottoms":{"chance":100,"groups":{},"items":{"shorts_plain":true}}}
+	var pur=look.duplicate(true)
+	pur.merge({"name":"Purpala Finch","hair":"543123","wardrobe":polo,"about":{"age":44,"home":"Whitby","loves":["yoga"],"status":"single"},"story":"She came for a weekend in 1994.\nNobody has asked her to leave.","notes":"Secretly the owner.",
+		"lines":"# hello\nA: Darling, you look exhausted.\n+B: I am.\n-B: This is my face.\n\n# musing\nA: I once owned a boat.\n\n# anything\nA: Darling.\n","links":{"jin":{"says":"sister","bond":91}},
+		"states":{"Pink hair":{"what":"After the wedding","hair":"e05fa0","wardrobe":plain,"story":"She has been to a wedding.","lines":"# musing\nA: It was the cake that did it."}}},true)
+	var jin=look.duplicate(true)
+	jin.merge({"name":"Jin","hair":"241c1a"},true)
+	write.call("game.json",{"title":"People"})
+	write.call("people/purpala.json",pur)
+	write.call("people/jin.json",jin)
+	var was=L.project
+	L.use(home)
+	g.behaviour.reload_sources()
+	expect(C.has("purpala") and C.docs.purpala.local and C.has("alba") and not C.docs.alba.local,"The project's people and the library's")
+	for q in g.people.duplicate():if q!=g.player:g.register.upstairs(q)
+	var b=g.behaviour
+	var p=b.spawn("Unique · Purpala Finch","","",Vector2(2,4))
+	if not expect(p!=null,"Purpala arrives"):
+		get_tree().quit(1)
+		return
+	var r=g.register.of(p)
+	expect(r.person=="purpala" and r.age==44 and r.home=="Whitby" and r.first=="Purpala" and r.surname=="Finch" and r.loves==["yoga"],"Who she is · %s %s %s"%[r.age,r.home,r.loves])
+	expect(r.story.size()==2 and r.story[0].text.begins_with("She came"),"Her own story")
+	expect(not JSON.stringify(r.story).contains("Secretly"),"Notes stay private")
+	expect(p.identity.personal_items.get("tops")=="tee_polo","Dressed from her own wardrobe")
+	var q=b.spawn("Unique · Jin","","",Vector2(3.5,4))
+	var rj=g.register.of(q)
+	expect(g.talk.tie(r,rj.id).get("says")=="sister" and g.talk.tie(r,rj.id).bond==91 and g.talk.tie(rj,r.id).get("says")=="sibling","Sisters, though only one of them said so · "+str(g.talk.tie(rj,r.id)))
+	# Whatever was left blank is made up the same way each time.
+	var facts=func(x):return str([x.age,x.home,x.job,x.loves,x.hates,x.past,x.status,x.story.map(func(s):return s.raw)])
+	var first=facts.call(rj)
+	for i in 3:
+		g.register.goodbye(q,rj)
+		randomize()
+		b.spawn("","","",Vector2(0,5))
+		await get_tree().physics_frame
+		q=b.spawn("Unique · Jin","","",Vector2(3.5,4))
+		rj=g.register.of(q)
+		expect(facts.call(rj)==first,"Jin is still Jin")
+	# Their own lines.
+	var hers=0
+	for i in 60:
+		var beat=C.line(r,"musing",{},[],"")
+		if beat:
+			expect(beat.lines[0].text in ["I once owned a boat.","Darling."],"Her words")
+			hers+=1
+	expect(hers>25 and hers<60,"Often but not always · %d of 60"%hers)
+	expect(C.line(rj,"musing",{},[],"").is_empty(),"Jin has nothing to add")
+	var chat=load("res://runtime/talk/chat.gd").new()
+	chat.setup(g.talk,[p,q],{p:"standing",q:"standing"})
+	g.talk.chats.append(chat)
+	var said=false
+	for i in 30:
+		chat.line_up.clear()
+		chat.heard.clear()
+		chat.play("hello",p,q)
+		if JSON.stringify(chat.line_up.map(func(l):return l.get("text",l.get("say","")))).contains("exhausted") or str(chat.line_up).contains("exhausted"):said=true
+	expect(said,"Said in a real conversation")
+	chat.over=true
+	g.talk.chats.erase(chat)
+	p.chat=null
+	q.chat=null
+	# Changing.
+	expect(not C.change("purpala","Blue hair") and C.change("purpala","Pink hair"),"Only into something she has")
+	expect(await wait_until(func():
+		var now=g.register.actor(r)
+		if now:now.mind.needs.clear()
+		return now and now.identity.appearance.hair=="e05fa0",9000),"Changes when there is a moment · "+str(C.waiting.size()))
+	p=g.register.actor(r)
+	expect(p.identity.personal_items.get("tops")=="tee_plain" and r.story[0].text=="She has been to a wedding." and p.identity.appearance.skin==look.skin,"New clothes and a new chapter, same person")
+	expect(g.register.of(p)==r and g.people.count(p)==1 and not C.waiting,"Only one of her")
+	expect(r.age==44 and g.talk.tie(r,rj.id).get("says")=="sister" or r.links.size()>0,"Remembers who she knows")
+	var pink=false
+	for i in 40:
+		var beat=C.line(r,"musing",{},[],"")
+		if beat:pink=beat.lines[0].text.contains("cake")
+	expect(pink,"And has something new to say")
+	# Upstairs at the time.
+	g.register.upstairs(p)
+	C.change("purpala","")
+	expect(await wait_until(func():return C.waiting.is_empty(),400),"Changes upstairs too")
+	g.register.come_down(r,Vector2(2,4))
+	p=g.register.actor(r)
+	expect(p.identity.appearance.hair=="543123" and r.story.size()==2,"Back to her usual self")
+	# On a map, at work, following her file.
+	g.register.goodbye(p,r)
+	var id="test-person"
+	var rec={"name":"Old name","source":"unique/purpala","linked":true,"look":"","appearance":look,"personal":{},"wear":{},"staff":true,"job":"bartender","team":""}
+	g.world.plan.people={id:rec}
+	g.world.plan.features.append({"id":id,"kind":"Person","name":"x","points":[[3.,5.]],"rotation":0.,"height":1.7,"width":.5,"depth":.3,"notes":""})
+	g.shifts.enter(g)
+	var worker=g.people.filter(func(x):return x.identity.get("resident","").ends_with(id))
+	expect(worker.size()==1 and worker[0].identity.name=="Purpala Finch" and worker[0].identity.appearance.hair=="543123","The map points at her file")
+	if worker:
+		var rw=g.register.of(worker[0])
+		expect(rw.kind=="staff" and rw.story.size()==2 and worker[0].mind.has("shift"),"On shift, with her story")
+		g.minutes=1440.+9*60.
+		C.plans=[{"at":1440.+9*60.+5.,"id":"purpala","state":"Pink hair"}]
+		C.tick(1.)
+		expect(C.state("purpala")=="","Not yet")
+		g.minutes+=6.
+		expect(await wait_until(func():
+			var now=g.register.actor(rw)
+			if now and not now.job:now.mind.needs.clear()
+			return now and now.identity.appearance.hair=="e05fa0",12000),"Changes on the day it was planned")
+		var now=g.register.actor(rw)
+		expect(now and now.mind.has("shift") and now.mind.shift.job.id=="bartender" and rw.kind=="staff","Still at work")
+	# Projects.
+	expect(L.config(home).title=="People" and L.config(home).maps.is_empty(),"A project with no maps yet")
+	expect(L.find("sunward")!="" and L.owner(L.find("Sunward")+"/maps/x.map")==L.find("Sunward"),"Found by name")
+	L.use(was)
+	for file in ["purpala","jin"]:DirAccess.remove_absolute(home+"/people/"+file+".json")
+	print("Character failures ",failed)
+	get_tree().quit(int(failed>0))
+
 # The kitchen: a cook, a waiter, the buffet and the bar, all sharing the same plates.
 func kitchen_checks():
 	g.clock_rate=0

@@ -176,6 +176,7 @@ func badge(id:String)->Control:
 # Starred phrases light up. Hover one to see the number behind it.
 func bio()->String:
 	var out:PackedStringArray=[]
+	if r.get("own_story",""):return "\n".join(r.story.map(func(s):return s.text.replace("[","[lb]").replace("*","")))
 	for part in r.story:
 		var tint:String=SHADES.get(part.about,"23305c")
 		var tip:=""

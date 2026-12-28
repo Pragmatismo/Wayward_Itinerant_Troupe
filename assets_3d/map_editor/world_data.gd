@@ -1,5 +1,6 @@
 extends RefCounted
 ## Optional version-3 map field. Edge indices also index the coordinate array.
+const Layers=preload("res://layers.gd")
 const SIDES=["West","North","East","South"]
 const LAND=["Empty","Ocean","Beach","Forest","Mountains","Grassland","Savanna"]
 const FENCES=["Invisible","Wooden","Chain-link"]
@@ -56,7 +57,7 @@ static func plain(e:Dictionary)->Dictionary:
 	return out
 
 static func read(path:String):
-	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data=JSON.parse_string(Layers.text(path))
 	if data is Dictionary:
 		for title in data:
 			if recipe(data[title]):presets[title]=data[title]

@@ -1,4 +1,5 @@
 extends RefCounted
+const Layers=preload("res://layers.gd")
 const A=preload("res://appearance.gd")
 const T=preload("res://temperament.gd")
 const Regions=preload("res://tattoo_regions.gd")
@@ -14,14 +15,92 @@ static func templates(root):
 	var result=[]
 	for kind in ["Group"]:
 		var dir=root.path_join("characters/"+kind.to_lower()+"s")
-		if not DirAccess.dir_exists_absolute(dir):continue
-		for filename in DirAccess.get_files_at(dir):
+		if not Layers.has_dir(dir):continue
+		for filename in Layers.files(dir):
 			if filename.get_extension()!="json":continue
 			var path=dir.path_join(filename)
-			var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+			var data=JSON.parse_string(Layers.text(path))
 			if valid_template(data,kind):
-				result.append([path,data])
+				result.append([Layers.at(path),data])
 	return result
+
+# --- One person, one file ---------------------------------------------------
+# A unique character is their looks with everything else about them alongside. None of it
+# has to be there. The game makes up whatever is missing, the same way each time.
+#   about    {age, says, home, job, status, loves, hates}
+#   story    what guests read in the filofax    notes   for you, never shown
+#   lines    things only they say, written like people/voices/talk.txt, where A is them
+#   links    {"jin": {"says": "sister", "bond": 80}}
+#   states   {"Pink hair": {"hair": "e05fa0", ...}}, only what is different
+#   state    the one to start in, if not their usual self
+const DEEP=["about","personality","links"]
+
+static func uniques(root)->Dictionary:
+	var paths=[]
+	var out={}
+	var list=A.collection(root,paths)
+	for i in list.size():out[paths[i].get_file().get_basename()]={"doc":list[i],"path":paths[i],"local":Layers.project!="" and paths[i].begins_with(Layers.project+"/")}
+	return out
+
+# Which file somebody lives in, by id. The project's own version hides the library's.
+static func home(root,id)->String:return A.person_path(root,id)
+
+static func as_state(doc:Dictionary,state:="")->Dictionary:
+	var out=doc.duplicate(true)
+	var changes=doc.get("states",{}).get(state,{}) if state else {}
+	out.erase("states")
+	out.erase("state")
+	for key in changes:
+		if key=="what":continue
+		if key in DEEP and changes[key] is Dictionary:
+			if not out.get(key) is Dictionary:out[key]={}
+			for k in changes[key]:
+				if changes[key][k]==null:out[key].erase(k)
+				else:out[key][k]=changes[key][k]
+		elif changes[key]==null:out.erase(key)
+		else:out[key]=changes[key].duplicate(true) if changes[key] is Dictionary or changes[key] is Array else changes[key]
+	return out
+
+# What has to be written down to get from one to the other.
+static func changes(from:Dictionary,to:Dictionary)->Dictionary:
+	var out={}
+	for key in to:
+		if key in ["states","state","person","as","name","version"] or same(from.get(key),to[key]):continue
+		if key in DEEP and to[key] is Dictionary:
+			var was=from.get(key,{})
+			var part={}
+			for k in to[key]:if not same(was.get(k,50 if key=="personality" else null),to[key][k]):part[k]=to[key][k]
+			for k in was:if not to[key].has(k):part[k]=null
+			if part:out[key]=part
+		else:out[key]=to[key].duplicate(true) if to[key] is Dictionary or to[key] is Array else to[key]
+	for key in from:if key not in ["states","state","person","as","name","version"] and not to.has(key):out[key]=null
+	return out
+
+# 1 and 1.0 are the same once they have been through a file.
+static func same(a,b)->bool:return JSON.stringify(JSON.parse_string(JSON.stringify(a)),"",true)==JSON.stringify(JSON.parse_string(JSON.stringify(b)),"",true)
+
+# What has nothing to do with how they look.
+static func looks_only(doc:Dictionary)->Dictionary:
+	var out=as_state(doc)
+	for key in ["about","story","notes","lines","links","wardrobe","person","as"]:out.erase(key)
+	return out
+
+# Changes when their wardrobe does.
+static func look(b:Dictionary)->String:return JSON.stringify(JSON.parse_string(JSON.stringify(b.get("wardrobe",{}))),"",true).md5_text()
+
+# Always these clothes, in place of a wardrobe to choose from.
+static func only(clothes_on:Dictionary)->Dictionary:
+	var out={}
+	for slot in clothes_on:out[slot]={"chance":100,"groups":{},"items":{clothes_on[slot]:true}}
+	return out
+
+# Clothes for a person who is picked by name. The same ones every time, until their wardrobe changes.
+static func clothes(rules,catalogue,body:Dictionary,id:String)->Dictionary:
+	var keep=randi()
+	seed(hash(id+body.get("as","")+JSON.stringify(body.get("wardrobe",{}),"",true)))
+	var out=rules.choose(catalogue,body.wardrobe,body.model) if body.get("wardrobe",{}) else {"tops":"tee_plain","bottoms":"shorts_plain"}
+	seed(keep)
+	return out
 
 static func valid_template(spec,kind):
 	if not spec is Dictionary or spec.get("kind")!=kind or not A.valid(spec.get("body")):return false

@@ -1,6 +1,7 @@
 extends RefCounted
 ## The needs tree, every activity and the part each object plays in them.
 ## Files live in assets_3d/activities. See guides/guests.md.
+const Layers=preload("res://layers.gd")
 const ORDER=["excitement","relaxation","wellness","connection","discovery","indulgence"]
 static var root:=""
 static var tree:={}
@@ -31,21 +32,21 @@ static func read(base:String,again:=false):
 			parts[id]={"part":words[0],"strength":float(words[1]) if words.size()>1 else 3.}
 		objects[model]=parts
 	jobs={}
-	for file in DirAccess.get_files_at(base.path_join("jobs")):
+	for file in Layers.files(base.path_join("jobs")):
 		if file.get_extension()=="json":
 			var job:=load_json(base.path_join("jobs").path_join(file))
 			jobs[job.get("id","")]=job.get("parent","")
 
 static func load_json(path:String)->Dictionary:
-	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data=JSON.parse_string(Layers.text(path))
 	if data is Dictionary:return data
 	push_warning("Could not read "+path)
 	return {}
 
 static func scan(need:String,branch:String):
 	var folder:=root.path_join(need).path_join(branch)
-	for sub in DirAccess.get_directories_at(folder):scan(need,branch.path_join(sub))
-	for file in DirAccess.get_files_at(folder):
+	for sub in Layers.dirs(folder):scan(need,branch.path_join(sub))
+	for file in Layers.files(folder):
 		if file.get_extension()!="json":continue
 		var a:=load_json(folder.path_join(file))
 		a.id=file.get_basename()

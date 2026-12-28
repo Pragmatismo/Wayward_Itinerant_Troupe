@@ -1,0 +1,65 @@
+# Projects
+
+A project is a folder with a `game.json` in it, such as [minigames/Sunward](../../minigames/Sunward). It holds what belongs to that game and nothing else. The [sandbox](../../sandbox/README.md) runs any of them, and everything they do not have themselves comes from `assets_3d`.
+
+```
+minigames/Sunward/
+  game.json        where to start, starting conditions, notes
+  maps/            its maps
+  people/          its own characters, one file each
+  schedule.json    opening hours, staff numbers, events (optional)
+```
+
+## Running one
+
+Open `sandbox/project.godot` and press F5. With one project it starts straight away. With several it asks the first time and remembers. **F2 → Project** lists the others. From a terminal use `godot --path sandbox -- --project=Sunward`, a full path in place of the name, or `--projects` for the list.
+
+## Making one
+
+In the map editor open the project menu at the top and choose **New project…**. Save a map in its `maps` folder and it is ready to play. By hand, make a folder in `minigames` with a `maps` folder and a `game.json`. `{}` is enough: every map in the folder is used and the first one is the start.
+
+| game.json | |
+|---|---|
+| `title`, `notes` | What it is called. Notes show under F2 → Project. |
+| `start` | The first map, by its file name or its id below. |
+| `maps` | Optional. `{"hotel": {"name": "Ground floor", "file": "Hotel_Sunward.map", "spawn": [0, 5], "staff_only": false}}`. List them when you want names, starting points or an order. Once there is a list, maps that are not on it are left out. |
+| `lift` | The named portal that joins the maps. |
+| `player_group` | Who you are, from the character groups. |
+| `states` | `{"purpala": "Pink hair"}`. How somebody starts, whatever their file or the map says. |
+| `changes` | `[{"person": "purpala", "state": "Pink hair", "day": 2, "time": "9:00"}]`. Day 1 is the first. |
+
+## The project first, then the library
+
+Put a file in the same place in the project as it has in `assets_3d` and the project uses its own. The library's copy is not touched and other projects never see the change.
+
+For a tree that behaves differently in one game, copy `assets_3d/library/landscaping/trees/resort_tree.kit` to `minigames/Sunward/library/landscaping/trees/resort_tree.kit` and edit the copy. It works for:
+
+- `library/`, `animations/`, `clothing/`, `activities/`, `stickers/`
+- `jobs/`, `behaviours/`, `events/`, `trips/`, `characters/groups/`
+- `people/names.json`, `people/voices/talk.txt` and the other word lists
+- `behaviour.json`, `services.json`, `shop.json`, `kitchen.json`, `appeal.json`
+- scripts in `runtime/`, `runtime/…/`, `map_editor/` and `character_editor/`, for the running game only
+
+Whole files are swapped, not merged. New files simply join the library's. A copied file no longer picks up improvements made to the library's, so copy only what has to be different.
+
+A project can contain scripts, and they run when it does. Only open projects you trust.
+
+## The editors
+
+Both have a project menu, on the Studio home screen and at the top of the map editor. Opening a map that is in a project's folder chooses it for you.
+
+With a project chosen, anything new from Studio is saved in the project: people, jobs, behaviours and animations. Something that already exists is saved where it is, so editing a library job still changes it for everybody. Groups are always shared. **Copy to project** in People gives the project its own copy of a library character.
+
+## People
+
+See [characters](characters.md).
+
+## In code
+
+`layers.gd` does the looking up. Write paths as if they were in `assets_3d` and read them with `Layers.text(path)`, `Layers.json(path)`, `Layers.files(folder)` or `Layers.at(path)`. `Layers.place(path)` is where to save. There is one copy in `character_editor` and one in `map_editor`. Change both.
+
+```sh
+godot --headless --path sandbox --fixed-fps 60 -- --check --characters
+godot --headless --path assets_3d/character_editor -s tests/project.gd
+godot --headless --path assets_3d/map_editor -s tests/project.gd
+```

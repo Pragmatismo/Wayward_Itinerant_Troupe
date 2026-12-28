@@ -1,4 +1,5 @@
 extends RefCounted
+const Layers=preload("res://layers.gd")
 ## Shared by Studio and the runtime. Recipes have no model paths or executable fields.
 const PNG=preload("res://tattoo_png.gd")
 const SKIN=preload("res://skin.gdshader")
@@ -146,17 +147,32 @@ static func valid(d):
 		if t.size<.02 or t.size>.25 or abs(t.angle)>180 or t.opacity<0 or t.opacity>1:return false
 	return true
 
+# Files in people/ that are the hotel's word lists and not people.
+const RESERVED=["names","towns","jobs","reasons","travel","pasts"]
+
+static func person_path(base,id)->String:
+	if Layers.project and id not in RESERVED:
+		var own=Layers.project.path_join("people/"+id+".json")
+		if FileAccess.file_exists(own):return own
+	return Layers.at(base.path_join("characters/collection/"+id+".json"))
+
+# Everybody unique. The project's own people come first, and one with the same file name as
+# somebody in the library is used instead of them.
 static func collection(base,paths=null):
 	var out=[]
-	var folder=base.path_join("characters/collection")
-	if DirAccess.dir_exists_absolute(folder):
-		for file in DirAccess.get_files_at(folder):
-			if not file.ends_with(".json"):continue
-			var d=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+	var seen=[]
+	for folder in ([Layers.project.path_join("people")] if Layers.project else [])+[base.path_join("characters/collection")]:
+		for file in Layers.files(folder):
+			if not file.ends_with(".json") or file in seen:continue
+			var local=Layers.project!="" and folder.begins_with(Layers.project+"/")
+			if local and file.get_basename() in RESERVED:continue
+			var path=Layers.at(folder.path_join(file))
+			var d=JSON.parse_string(FileAccess.get_file_as_string(path))
 			if valid(d):
+				seen.append(file)
 				out.append(d)
-				if paths!=null:paths.append(folder.path_join(file))
-			else:push_warning("Skipping invalid base character "+file)
+				if paths!=null:paths.append(path)
+			else:push_warning("Skipping invalid character "+path)
 	return out
 
 static func vec(a):

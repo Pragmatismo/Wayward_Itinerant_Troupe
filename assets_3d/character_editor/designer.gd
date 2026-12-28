@@ -1,9 +1,16 @@
 extends PanelContainer
+const Layers=preload("res://layers.gd")
 const Stage=preload("res://stage.gd")
 const A=preload("res://appearance.gd")
 const ACCENT=Color("79e3c6")
 const People=preload("res://people_library.gd")
 const Access=preload("res://personal_wardrobe.gd")
+var tale=preload("res://story_panel.gd").new()
+# The whole file, and which state of them d is showing.
+var base={}
+var state=""
+var what=""
+var project_label=Label.new()
 var access=Access.new()
 var kind="Unique"
 var ranges={}
@@ -22,6 +29,7 @@ var chooser_tabs=TabContainer.new()
 var collections=[]
 var kind_label:Label
 var reroll:Button
+var to_project:Button
 var current_path=""
 var ui
 var preview=Stage.new()
@@ -182,6 +190,10 @@ func build(studio):
 	for k in People.KINDS:create.get_popup().add_item(k)
 	create.get_popup().index_pressed.connect(func(i):guard(new_person.bind(People.KINDS[i])))
 	kind_label=label(top,"Unique")
+	top.add_child(project_label)
+	project_label.modulate=ui.MUTED
+	to_project=button(top,"Copy to project",func():save(true))
+	to_project.tooltip_text="Makes this project its own copy. The one in the library stays as it is."
 	title.placeholder_text="Character name"
 	title.max_length=32
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -256,6 +268,7 @@ func build(studio):
 	right.size_flags_horizontal=SIZE_EXPAND_FILL
 	layout.add_child(right)
 	middle.add_child(height_info)
+	tale.bar_for(self,right)
 	right.add_child(tabs)
 	tabs.size_flags_vertical=SIZE_EXPAND_FILL
 	var body=page("Body")
@@ -363,6 +376,7 @@ func build(studio):
 	access.size_flags_vertical=SIZE_EXPAND_FILL
 	access.build(self)
 	traits.build(self,skin)
+	tale.build()
 	tabs.tab_changed.connect(func(i):
 		cancel_move()
 		access.clear()
@@ -391,7 +405,7 @@ func build(studio):
 	confirm.ok_button_text="Save"
 	confirm.confirmed.connect(func():
 		if save(false):next_action.call())
-	walk=JSON.parse_string(FileAccess.get_file_as_string(ui.library+"/animations/default/basic/walk.caj"))
+	walk=JSON.parse_string(Layers.text(ui.library+"/animations/default/basic/walk.caj"))
 
 func dice():
 	var img=Image.create(42,20,false,Image.FORMAT_RGBA8)
@@ -587,7 +601,66 @@ func set_unique(data,path=""):
 	current_path=path
 	ranges={}
 	shuffle=[]
-	load_design(data.duplicate(true))
+	base=data.duplicate(true)
+	A.defaults(base)
+	state=""
+	what=""
+	load_design(People.as_state(base))
+
+# --- States -----------------------------------------------------------------
+
+# The file as it would be saved now.
+func whole()->Dictionary:
+	d.name=title.text.strip_edges()
+	d.wardrobe=access.rules.duplicate(true)
+	var out
+	if not state:
+		out=d.duplicate(true)
+		for key in ["states","state"]:if base.has(key):out[key]=base[key].duplicate(true) if base[key] is Dictionary else base[key]
+	else:
+		out=base.duplicate(true)
+		out.name=d.name
+		var part=People.changes(People.as_state(base),d)
+		if what:part.what=what
+		out.states[state]=part
+	return out
+
+func switch_state(to:String):
+	var edited:bool=dirty
+	if moving>=0:cancel_move()
+	base=whole()
+	state=to
+	what=base.get("states",{}).get(to,{}).get("what","") if to else ""
+	load_design(People.as_state(base,to))
+	dirty=edited
+
+func add_state(to:String):
+	if not to:return
+	if base.get("states",{}).has(to):
+		status.text="They already have a state called "+to
+		return
+	base=whole()
+	if not base.get("states") is Dictionary:base.states={}
+	# Starts out the same as whatever is on screen.
+	var now=People.changes(People.as_state(base),d) if state else {}
+	base.states[to]=now
+	state=to
+	what=""
+	load_design(People.as_state(base,to))
+	dirty=true
+	status.text="Change anything on any page. Only the differences are kept."
+
+func drop_state():
+	if not state:return
+	var gone=state
+	base.states.erase(gone)
+	if base.get("state","")==gone:base.erase("state")
+	base.name=title.text.strip_edges()
+	state=""
+	what=""
+	load_design(People.as_state(base))
+	dirty=true
+	status.text="Removed "+gone+". Save to keep it that way."
 
 func load_template(entry):
 	current_path=entry[0]
@@ -669,7 +742,7 @@ func request_delete():
 	if not collection.is_anything_selected():return
 	var i=collection.get_selected_items()[0]
 	delete_path=ui.saved_paths[i]
-	delete_dialog.dialog_text="Permanently delete “%s” from the base characters?\n%s"%[ui.saved_people[i].name,delete_path.get_file()]
+	delete_dialog.dialog_text="Permanently delete “%s” for good?\n%s"%[ui.saved_people[i].name,delete_path.trim_prefix(Layers.root().get_base_dir()+"/")]
 	delete_dialog.popup_centered()
 
 func delete_selected():
@@ -698,7 +771,7 @@ func relist():
 		var index=items.add_item(entry[1].body.name)
 		items.set_item_metadata(index,entry)
 		if index==0 or entry[0]==current_path:items.select(index)
-	for person in ui.saved_people:collection.add_item(person.name)
+	for i in ui.saved_people.size():collection.add_item(ui.saved_people[i].name+("" if not Layers.project else "   ·   "+(Layers.project.get_file() if ui.saved_paths[i].begins_with(Layers.project+"/") else "library")))
 	delete_button.disabled=collection.item_count==0
 	if collection.item_count:collection.select(maxi(0,ui.saved_paths.find(current_path)))
 
@@ -723,6 +796,9 @@ func roll():
 func load_design(data):
 	A.defaults(data)
 	kind_label.text=kind
+	var local=Layers.project!="" and current_path.begins_with(Layers.project+"/")
+	project_label.text=(Layers.project.get_file() if local or not current_path else "Library") if Layers.project else ""
+	to_project.visible=Layers.project!="" and kind=="Unique" and current_path!="" and not local
 	cut_name.get_parent().visible=kind=="Unique"
 	manual_ink.visible=kind=="Unique"
 	random_ink.visible=kind!="Unique"
@@ -744,6 +820,7 @@ func load_design(data):
 	if selected_stamp<0:select_stamp(0)
 	refresh_model()
 	list_marks()
+	tale.show(kind=="Unique")
 	preview.view(.45)
 	status.text=""
 
@@ -760,14 +837,16 @@ func save(as_copy=true):
 		status.text="Choose another name."
 		return false
 	d.wardrobe=access.rules.duplicate(true)
-	var folder=ui.library+"/characters/"+("collection" if kind=="Unique" else kind.to_lower()+"s")+"/"
+	# New people belong to the project if there is one. Groups and the library are shared.
+	var folder=Layers.project.path_join("people/") if Layers.project and kind=="Unique" else ui.library+"/characters/"+("collection" if kind=="Unique" else kind.to_lower()+"s")+"/"
+	if Layers.project and kind=="Unique" and stem in A.RESERVED:stem+="_"
 	var path=folder+stem+".json"
 	var n=2
 	if not as_copy and current_path:path=current_path
 	while (as_copy or not current_path) and FileAccess.file_exists(path):
 		path=folder+stem+"_"+str(n)+".json"
 		n+=1
-	var copy=d.duplicate(true)
+	var copy=whole() if kind=="Unique" else d.duplicate(true)
 	if n>2:copy.name=copy.name.left(26)+" "+str(n-1)
 	if kind!="Unique":
 		copy.tattoos=[]
@@ -781,13 +860,19 @@ func save(as_copy=true):
 	current_path=path
 	d.name=copy.name if kind=="Unique" else copy.body.name
 	title.text=d.name
+	if kind=="Unique":base=copy.duplicate(true)
 	dirty=false
 	ui.reload_people()
+	if kind=="Unique":
+		var local=Layers.project!="" and path.begins_with(Layers.project+"/")
+		project_label.text=(Layers.project.get_file() if local else "Library") if Layers.project else ""
+		to_project.visible=Layers.project!="" and not local
+		tale.relate()
 	relist()
 	var index=ui.saved_paths.find(path)
 	if index>=0:collection.select(index)
 	if index>=0:collection.ensure_current_is_visible()
-	status.text="Saved "+kind+"   ·   "+d.name
+	status.text="Saved "+kind+"   ·   "+d.name+("   ·   "+path.trim_prefix(Layers.root().get_base_dir()+"/") if kind=="Unique" else "")
 
 	return true
 

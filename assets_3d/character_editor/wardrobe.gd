@@ -1,5 +1,6 @@
 extends PanelContainer
 ## Individual items and outfit recipes are independent of the preview character.
+const Layers=preload("res://layers.gd")
 const Stage=preload("res://stage.gd")
 const J=preload("res://jewellery.gd")
 const Motion=preload("res://motion.gd")
@@ -171,7 +172,7 @@ func read_catalogue():
 	originals.clear()
 	catalogue.clear()
 	var path=ui.library+"/clothing/jewellery.json"
-	var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data=JSON.parse_string(Layers.text(path))
 	if not data is Array:return
 	for piece in data:
 		originals[piece.id]=piece

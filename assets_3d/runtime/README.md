@@ -1,6 +1,6 @@
 # Shared Wayward runtime
 
-The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its launcher, project settings and main scene in a sibling game folder. Replace game.json and supply your own map files and game-specific tests. This development layout expects a trusted full checkout. The launcher mounts repository scripts and shaders in a temporary, process-specific Godot resource pack under user storage. It keeps the scripts' original resource paths. Library data stays on disk. A standalone exported build would need to package those dependencies separately.
+The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md), and Sunward is the working example. This development layout expects a trusted full checkout. The launcher mounts repository scripts and shaders in a temporary, process-specific Godot resource pack under user storage. It keeps the scripts' original resource paths. Library data stays on disk. A standalone exported build would need to package those dependencies separately.
 
 ## Responsibilities
 
@@ -17,6 +17,7 @@ The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its 
 - **romance/** is couples: time together, how far they go in company, and strangers falling in love. [People in love](../guides/romance.md).
 - **pawn.gd** also closes people's eyes for sleep, sunbathing, a massage or a kiss. Guests get a face to match the age in the register.
 - **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up.
+- **characters.gd** is the unique people: their files, states, own lines and relationships. [Characters](../guides/characters.md).
 - **kitchen.gd** is cooked food: what the chef makes, the plates on benches and buffets, and who takes them. [The kitchen and the dining room](../guides/kitchen.md).
 - **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters. [The hotel shop](../guides/shop.md).
 - **mischief.gd** works out what is off limits, who fancies it and who notices. [Being naughty](../guides/mischief.md).
@@ -68,7 +69,7 @@ Disabling Personal space clears the neighbourhoods, reactions and timers and ski
 
 Optional map field `natural_water` maps metre cell keys to absolute surface heights in metres. Bed heights still live in `heights`. The same terrain triangles drive shore rendering, depth and collisions. On load, walking routes weight shallow cells at twice the usual cost and exclude deep cells. Natural swimming lanes use the unobstructed part of the existing route grid. A small pond may allow manual swimming without enough room for an automatic trip. Swimmers use direct lines to shore, so avoid sheer banks and enclosed underwater obstacles.
 
-In the sandbox press **E** in 10–75 cm of water to stomp. Exploring guests sometimes do this themselves. Above 75 cm, use WASD or a swimming trip. Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --shore` from the repository root for the temporary beach test.
+In the sandbox press **E** in 10–75 cm of water to stomp. Exploring guests sometimes do this themselves. Above 75 cm, use WASD or a swimming trip. Run `godot --headless --path sandbox --fixed-fps 60 -- --check --shore` from the repository root for the temporary beach test.
 
 ## Shelter, time and weather
 
@@ -86,4 +87,4 @@ Call `set_weather(index)` on the sandbox to select clear (0), light (1), steady 
 - Static door frames are indexed in four-metre cells. The exact range and route crossing checks still decide whether a door opens. A stationary NPC on a flat floor can reuse a settled contact until movement, a new position, a door animation or a reset. If adding moving platforms or other dynamic obstacles, invalidate these contacts when they move.
 - The animation graph caches permitted starting states per style and variant. Current occupancy and partner availability are checked at each decision.
 
-See [Sunward's benchmark](../../minigames/Sunward/README.md#repeatable-performance-check) for the repeatable crowd and playback checks.
+See [Sunward's benchmark](../../sandbox/README.md#repeatable-performance-check) for the repeatable crowd and playback checks.

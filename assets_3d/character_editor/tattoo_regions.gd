@@ -1,6 +1,7 @@
 extends RefCounted
 ## A 1 cm grid in neutral body coordinates, shared by both frames.
 ## Flatten Z into rows to match the preview shader.
+const Layers=preload("res://layers.gd")
 const A=preload("res://appearance.gd")
 const PRESETS=["Clear","Upper arms","Arms","Back","Legs","Arms and legs","Full body"]
 const ORIGIN=Vector3(48,0,24)
@@ -82,7 +83,7 @@ func export_settings():
 static func surface(root,model):
 	var file=root.path_join("characters/"+model+".json")
 	if surfaces.has(file):return surfaces[file]
-	var info=JSON.parse_string(FileAccess.get_file_as_string(file))
+	var info=JSON.parse_string(Layers.text(file))
 	var gltf=GLTFDocument.new()
 	var state=GLTFState.new()
 	if gltf.append_from_file(file.get_base_dir().path_join(info.model),state)!=OK:return []
@@ -108,7 +109,7 @@ static func surface(root,model):
 static func colours(root):
 	if not colour_art:
 		var folder=root.path_join("characters/tattoos")
-		for file in DirAccess.get_files_at(folder):
+		for file in Layers.files(folder):
 			if file.get_extension().to_lower()=="png":
 				var stamp=A.PNG.read(folder.path_join(file))
 				if stamp:colour_art.append(stamp)

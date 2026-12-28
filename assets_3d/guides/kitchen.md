@@ -34,5 +34,5 @@ There is no fixed kitchen. A chef with a bench and a microwave warms something f
 ```sh
 python3 assets_3d/source/generators/cooking.py
 python3 assets_3d/source/generators/kitchen_motion.py
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --kitchen
+godot --headless --path sandbox --fixed-fps 60 -- --check --kitchen
 ```

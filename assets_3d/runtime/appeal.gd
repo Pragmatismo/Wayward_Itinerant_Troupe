@@ -1,5 +1,6 @@
 extends RefCounted
 ## Diagnostic only. Cell centres sample the same shelter and painted layers as the sandbox.
+const Layers=preload("res://layers.gd")
 const Plan=preload("res://plan.gd")
 const LAYERS=["Overall appeal","Beauty","Fun","Relaxation","Cleanliness","Weather","Population","Crowd effect","Staff areas"]
 const WEATHER=[0,-10,-25,-45,-60,-80,0,0]
@@ -41,7 +42,7 @@ func index(q):
 
 func init(game):
 	g=game
-	config=JSON.parse_string(FileAccess.get_file_as_string(g.base+"/appeal.json"))
+	config=JSON.parse_string(Layers.text(g.base+"/appeal.json"))
 	bounds=g.world.routes.cells
 	if not bounds.has_area() or bounds.get_area()>150000:return false
 	image=Image.create_empty(bounds.size.x,bounds.size.y,false,Image.FORMAT_RGBA8)

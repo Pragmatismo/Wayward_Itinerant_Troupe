@@ -65,6 +65,10 @@ var region_overlay:=CheckButton.new()
 var tools_row := HBoxContainer.new()
 var status := Label.new()
 var coords := Label.new()
+const Layers=preload("res://layers.gd")
+var project_pick:=OptionButton.new()
+var project_list:=[]
+var project_name:=ConfirmationDialog.new()
 var filename := Label.new()
 var snap := OptionButton.new()
 var undo_btn: Button
@@ -140,6 +144,8 @@ func _ready():
 	var header := strip(sheet)
 	label(header,"Wayward   /   Planning",19)
 	spacer(header)
+	header.add_child(project_pick)
+	project_pick.item_selected.connect(pick_project)
 	header.add_child(filename)
 	for part in [["New",request_new],["Open",request_open],["Save",save],["Save as",save_as],["Export brief",export_as]]:
 		button(header,part[0],part[1])
@@ -375,9 +381,68 @@ func _ready():
 	region_overlay.toggled.connect(func(on):if is_instance_valid(preview): preview.boundaries.visible=on)
 	label(preview_ui,"  WASD · RMB orbit · Wheel zoom · Space use · Esc")
 	preview_ui.hide()
+	add_child(project_name)
+	project_name.title="New project"
+	project_name.ok_button_text="Create"
+	var field:=LineEdit.new()
+	field.placeholder_text="Name"
+	field.custom_minimum_size.x=320
+	field.max_length=40
+	project_name.add_child(field)
+	project_name.register_text_enter(field)
+	project_name.confirmed.connect(func():new_project(field.text))
+	project_name.canceled.connect(list_projects)
+	var kept:=Layers.remembered()
+	use_project("" if kept=="-" else kept)
 	start_doc(Plan.blank(),"")
 	set_tool("Region")
 	update_view_mode()
+
+# --- Projects ---------------------------------------------------------------
+
+func list_projects():
+	project_list=[""]+Layers.projects()
+	if Layers.project and Layers.project not in project_list:project_list.append(Layers.project)
+	project_pick.clear()
+	for folder in project_list:project_pick.add_item("Project · "+folder.get_file() if folder else "No project")
+	project_pick.add_item("New project…")
+	project_pick.select(project_list.find(Layers.project))
+	var home:=Layers.owner(path)
+	project_pick.disabled=home!=""
+	project_pick.tooltip_text="This map is in "+home if home else "Whose people and special versions of things to use. Save the map in the project's maps folder to keep it there."
+
+func pick_project(i:int):
+	if i<project_list.size():
+		use_project(project_list[i])
+		roster.refresh()
+	else:project_name.popup_centered()
+
+func use_project(folder:String):
+	var own:=Layers.holds.has("library") or Layers.holds.has("activities")
+	if folder!=Layers.project:
+		Layers.use(folder)
+		Layers.remember(folder)
+		if own or Layers.holds.has("library") or Layers.holds.has("activities"):
+			Cat.reset()
+			browser.reread()
+		if roster.people:
+			roster.reload_sources()
+			roster.clear_models()
+	list_projects()
+
+func new_project(title:String)->bool:
+	var id:=title.strip_edges().validate_filename()
+	var folder:=Layers.root().path_join("../minigames").simplify_path().path_join(id)
+	if not id or id.begins_with(".") or DirAccess.dir_exists_absolute(folder):
+		notice("Choose another name for the project.")
+		list_projects()
+		return false
+	for sub in ["maps","people"]:DirAccess.make_dir_recursive_absolute(folder.path_join(sub))
+	if not write_file(folder.path_join("game.json"),JSON.stringify({"title":title.strip_edges(),"notes":"","start":"","player_group":"Guest","states":{},"changes":[]},"  ",false)+"\n"):return false
+	use_project(folder)
+	roster.refresh()
+	notice("Made %s. Save a map in its maps folder and it is ready to play."%id)
+	return true
 
 func option(row:Control,items:Array,index:int)->OptionButton:
 	var box:=OptionButton.new()
@@ -726,6 +791,8 @@ func start_doc(doc: Dictionary, new_path: String):
 	board.active=""
 	board.fitting_id=""
 	path=new_path
+	if Layers.owner(path):use_project(Layers.owner(path))
+	else:list_projects()
 	last=JSON.stringify(board.doc)
 	saved=last
 	previous.clear()
@@ -1252,6 +1319,7 @@ func show_file(which: String):
 	dialog.filters=PackedStringArray(["*.html ; Design brief"]) if which=="export" else PackedStringArray(["*.map ; Wayward map"])
 	dialog.title={"open":"Open map","save":"Save map","export":"Export design brief"}[which]
 	if not path.is_empty(): dialog.current_dir=path.get_base_dir()
+	elif Layers.project: dialog.current_dir=Layers.project.path_join("maps") if DirAccess.dir_exists_absolute(Layers.project.path_join("maps")) else Layers.project
 	elif dialog.current_dir.begins_with("res:"): dialog.current_dir=OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 	if which!="open":
 		var stem := "untitled" if path.is_empty() else path.get_file().get_basename()
@@ -1304,6 +1372,7 @@ func write_map(target: String):
 	if not images.is_empty():data.photos=images
 	if write_file(target,JSON.stringify(data,"  ")+"\n"):
 		path=target
+		if Layers.owner(path):use_project(Layers.owner(path))
 		saved=last
 		update_title()
 		notice("Saved "+target.get_file())

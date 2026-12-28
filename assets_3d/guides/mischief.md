@@ -48,5 +48,5 @@ The code is in `runtime/mischief.gd`. `wrong(person, thing)` says how far off li
 ## Checking
 
 ```
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --mischief
+godot --headless --path sandbox --fixed-fps 60 -- --check --mischief
 ```

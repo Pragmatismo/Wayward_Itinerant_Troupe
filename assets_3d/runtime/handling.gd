@@ -8,6 +8,7 @@ extends RefCounted
 ##         after {"keep": [names]} puts something just taken off in the hand
 ##         after {"drop": [names], "at": [x, z]} leaves it on the ground
 ## The first name that the item has is used.
+const Layers=preload("res://layers.gd")
 const Props=preload("res://prop_library.gd")
 const HIGH=.38
 const REACH=1.15
@@ -114,7 +115,7 @@ static func settle(p,clip:Dictionary)->void:
 		if o:o.node.rotation.y=p.rotation.y
 
 static func rules(base:String)->Dictionary:
-	if not worn_rules:worn_rules=JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/undressing.json"))
+	if not worn_rules:worn_rules=JSON.parse_string(Layers.text(base+"/clothing/undressing.json"))
 	return worn_rules
 
 # What this person could take off now, as [key, label].

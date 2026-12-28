@@ -72,6 +72,6 @@ Staff and your own character are left out for now.
 - **Code** is in [runtime/romance](../runtime/romance): `romance.gd` decides who and how far, `together.gd` runs their time together, `setting.gd` judges the place, `seats.gd` fits a cuddle to any seat, `hands.gd` keeps them together on the move, `supper.gd` feeds them and `touch.gd` makes hands and faces meet whatever their heights.
 
 ```
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --love
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --couple
+godot --headless --path sandbox --fixed-fps 60 -- --check --love
+godot --headless --path sandbox --fixed-fps 60 -- --check --couple
 ```

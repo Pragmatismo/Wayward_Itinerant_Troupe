@@ -1,4 +1,5 @@
 extends RefCounted
+const Layers=preload("res://layers.gd")
 const T=preload("res://temperament.gd")
 var editor
 var fields={}
@@ -53,7 +54,7 @@ func refresh_styles():
 		child.queue_free()
 	var chosen=editor.d.get("animation_styles",[])
 	var options=chosen.duplicate()
-	for id in DirAccess.get_directories_at(editor.ui.library+"/animations"):
+	for id in Layers.dirs(editor.ui.library+"/animations"):
 		if id!="default" and id not in options and not id.begins_with("."):options.append(id)
 	for id in options:
 		var line=editor.row(styles)

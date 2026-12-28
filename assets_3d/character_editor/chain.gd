@@ -1,4 +1,5 @@
 extends RefCounted
+const Layers=preload("res://layers.gd")
 const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash","escort","solitaire","magazine","loiter","check_in","nails","telephone","conversation","stretch","watch","notes","checkout","restock","lean","polish","cook","carry_out","clear_old"]
 const OPS=["Service","Maintain","Use","Find","Move","Activity","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
 var book={}
@@ -16,13 +17,13 @@ var goal=""
 var done=false
 
 static func scan(folder,files={}):
-	if not DirAccess.dir_exists_absolute(folder):return files
-	for sub in DirAccess.get_directories_at(folder):
+	if not Layers.has_dir(folder):return files
+	for sub in Layers.dirs(folder):
 		if not sub.begins_with("."):scan(folder.path_join(sub),files)
-	for name in DirAccess.get_files_at(folder):
+	for name in Layers.files(folder):
 		if name.get_extension()!="beh":continue
 		var path=folder.path_join(name)
-		var d=JSON.parse_string(FileAccess.get_file_as_string(path))
+		var d=JSON.parse_string(Layers.text(path))
 		if d is Dictionary and not error(d):
 			d._path=path
 			files[d.id]=d

@@ -1,27 +1,13 @@
 {
   "title": "SUNWARD",
-  "behaviour": "behaviour.json",
-  "schedule": "schedule.json",
+  "notes": "",
   "start": "hotel",
   "maps": {
-    "hotel": {
-      "name": "Ground floor",
-      "file": "Hotel_Sunward.map",
-      "spawn": [
-        0,
-        5
-      ]
-    },
-    "basement": {
-      "name": "Staff basement",
-      "file": "hotel_basement.map",
-      "staff_only": true,
-      "spawn": [
-        4.127,
-        -1.804
-      ]
-    }
+    "hotel": { "name": "Ground floor", "file": "Hotel_Sunward.map", "spawn": [0, 5] },
+    "basement": { "name": "Staff basement", "file": "hotel_basement.map", "staff_only": true, "spawn": [4.127, -1.804] }
   },
   "lift": "mainlift",
-  "player_group": "Guest"
+  "player_group": "Guest",
+  "states": {},
+  "changes": []
 }

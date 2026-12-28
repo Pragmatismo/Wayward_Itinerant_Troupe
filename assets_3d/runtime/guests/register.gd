@@ -155,11 +155,27 @@ func adopt(p,job:=""):
 	if not body:return
 	var r:=of(p)
 	if r.is_empty():
+		# Somebody in particular is the same person every time the game starts.
+		var key:String=str(body.get("person","")) if body.get("person","") else str(p.identity.get("resident",""))
+		var luck:=randi()
+		var used:=[maker.voice.used,maker.voice.recent]
+		if key:
+			seed(hash(key))
+			maker.voice.used={}
+			maker.voice.recent=[]
 		r=maker.enrol(body,p.identity.name,job)
 		if job:
 			maker.brief(r)
 			records[r.id]=r
-		else:arrive(file(maker.alone(r)))
+		else:
+			var alone:=maker.alone(r)
+			if key:seed(luck)
+			arrive(file(alone))
+		if key:
+			maker.voice.used=used[0]
+			maker.voice.recent=used[1]
+			seed(luck)
+		g.characters.know(r,body)
 	elif (r.job if r.kind=="staff" else "")!=job:
 		if job:
 			if r.kind=="guest":r.trade=r.job
@@ -173,6 +189,16 @@ func adopt(p,job:=""):
 			if party(r):maker.finish(r)
 			else:arrive(file(maker.alone(r)))
 	meet(r,p)
+
+# The same person, not quite as they were.
+func renew(r:Dictionary,body:Dictionary,what:String):
+	if r.kind=="guest" and body.get("about",{}).get("job"):r.job=body.about.job
+	for key in ["age","home","status"]:if body.get("about",{}).get(key):r[key]=body.about[key]
+	for key in body.get("personality",{}):r.traits[key]=body.personality[key]
+	maker.own(r,body)
+	maker.finish(r)
+	log_event(r,what)
+	touch()
 
 # --- Up and down ------------------------------------------------------------
 
@@ -240,7 +266,7 @@ func return_to_work(r:Dictionary,why:="Back at work",at=null):
 	var p=g.spawn_actor(r.saved.identity,at)
 	g.chosen=chosen
 	if not p:return
-	g.behaviour.assign(p,work.job,work.team,work.id,null,g.world.plan.get("people",{}).get(work.id,{}))
+	g.behaviour.assign(p,work.job,work.team,work.id,null,g.characters.record(g.world.plan.get("people",{}).get(work.id,{})))
 	p.mind.merge(r.saved.mind,true)
 	p.mind.needs.clear()
 	g.feelings.rested(p,g.minutes-r.saved.at,g.rest.RATE)
@@ -249,12 +275,12 @@ func return_to_work(r:Dictionary,why:="Back at work",at=null):
 	if r.erase("wakes"):g.behaviour.log_event(p,why)
 	else:log_event(r,why)
 
-func come_down(r:Dictionary):
+func come_down(r:Dictionary,at=null):
 	if not r.has("saved"):
 		g.behaviour.spawn("","","",g.world.portals[g.config.lift],r)
 		return
 	var chosen=g.chosen
-	var p=g.spawn_actor(r.saved.identity,g.world.portals[g.config.lift])
+	var p=g.spawn_actor(r.saved.identity,at if at!=null else g.world.portals[g.config.lift])
 	g.chosen=chosen
 	if not p:return
 	g.behaviour.assign(p)
@@ -263,7 +289,7 @@ func come_down(r:Dictionary):
 	for key in p.mind.needs:p.mind.needs[key]+=g.behaviour.elapsed-r.saved.since
 	g.feelings.rested(p,g.minutes-r.saved.at,(g.rest.NAP if r.get("nap",false) else g.rest.RATE) if r.erase("wakes") else g.feelings.IDLE)
 	r.erase("saved")
-	g.behaviour.log_event(p,"Came down from room %d"%room(r))
+	if at==null:g.behaviour.log_event(p,"Came down from room %d"%room(r))
 
 func goodbye(p,r:Dictionary):
 	g.romance.parted(r)

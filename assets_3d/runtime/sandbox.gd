@@ -1,4 +1,5 @@
 extends Node3D
+const Layers=preload("res://layers.gd")
 const World=preload("res://runtime/world.gd")
 const Graph=preload("res://interactions.gd")
 const Props=preload("res://prop_library.gd")
@@ -27,6 +28,8 @@ var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
 var shop=preload("res://runtime/shop.gd").new()
 var kitchen=preload("res://runtime/kitchen.gd").new()
+var characters=preload("res://runtime/characters.gd").new()
+var project:=""   # the folder with game.json in it
 var rest=preload("res://runtime/rest.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
 var planner=preload("res://runtime/guests/planner.gd").new()
@@ -42,6 +45,7 @@ var graphs={}
 func start(folder,cfg):
 	base=folder
 	config=cfg
+	project=Layers.project
 	World.Cat.scan(base+"/library")
 	for id in World.Cat.entries:
 		var kit=World.Cat.entries[id]
@@ -68,6 +72,7 @@ func start(folder,cfg):
 	tidy.g=self
 	shop.setup(self)
 	kitchen.setup(self)
+	characters.setup(self)
 	usage.setup(self)
 	behaviour.setup(self)
 	orders.setup(self)
@@ -92,7 +97,7 @@ func clip(styles,section,id):
 	var path=Graph.resolve(styles,section,id)
 	if not path:return {}
 	if not clips.has(path):
-		var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+		var data=JSON.parse_string(Layers.text(path))
 		var error=Graph.validate(data) if section=="object" else Motion.validate(data)
 		if error:push_warning(path+" "+error)
 		clips[path]=data if not error else {}
@@ -311,7 +316,7 @@ func local_cast():
 func travel(id,lift:=false):
 	if buggy.vehicle and not buggy.leave(self,true):return false
 	var info=config.maps[id]
-	var doc=World.read_map("res://"+info.file)
+	var doc=World.read_map(info.path)
 	if not doc:
 		note("Invalid map · "+info.file)
 		return false
@@ -343,10 +348,10 @@ func travel(id,lift:=false):
 	if not memory.has(id):memory[id]={"states":{},"removed":{},"drops":{},"doors":{}}
 	var at=Vector2(info.spawn[0],info.spawn[1])
 	animation_ids.clear()
-	for style in DirAccess.get_directories_at(Graph.root):
+	for style in Layers.dirs(Graph.root):
 		var path=Graph.root.path_join(style+"/object")
-		if not DirAccess.dir_exists_absolute(path):continue
-		for file in DirAccess.get_files_at(path):
+		if not Layers.has_dir(path):continue
+		for file in Layers.files(path):
 			if file.ends_with(".caj"):animation_ids[file.get_basename()]=true
 	world.animated=animation_ids
 	world.load_plan(doc,memory[id],at)
@@ -736,6 +741,7 @@ func _physics_process(dt):
 		usage.tick(dt*speed)
 		shop.tick(dt*speed)
 		kitchen.tick(dt*speed)
+		characters.tick(dt*speed)
 		mischief.tick(dt*speed)
 		talk.tick(dt*speed)
 		talk.outings.tick(dt*speed)

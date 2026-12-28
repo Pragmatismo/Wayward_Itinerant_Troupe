@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## An outing: {day, id, by, starts, ends, going, stage, ...}
 ## Stages: "" -> gather -> board -> off -> out -> back -> landed, or "called off".
+const Layers=preload("res://layers.gd")
 const Roads=preload("res://runtime/events/roads.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const Words=preload("res://runtime/talk/words.gd")
@@ -40,7 +41,7 @@ func setup(game):
 func reload():
 	all.clear()
 	problems.clear()
-	var doc=JSON.parse_string(FileAccess.get_file_as_string(g.base.path_join("trips/day_trips.json")))
+	var doc=JSON.parse_string(Layers.text(g.base.path_join("trips/day_trips.json")))
 	if not doc is Dictionary or not doc.get("trips") is Dictionary:
 		problems.append("trips/day_trips.json could not be read")
 	else:

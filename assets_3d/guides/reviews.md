@@ -48,6 +48,6 @@ Then add `# down/lift` to the text file, and a name for it in `TITLES` in `runti
 ## Checking
 
 ```
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --reviews
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --guest-monitor
+godot --headless --path sandbox --fixed-fps 60 -- --check --reviews
+godot --headless --path sandbox --fixed-fps 60 -- --check --guest-monitor
 ```

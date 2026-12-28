@@ -1,5 +1,6 @@
 extends RefCounted
 ## Object-local motion graphs. No file paths, game scripts or engine nodes in a graph.
+const Layers=preload("res://layers.gd")
 const Motion = preload("res://motion.gd")
 const Props = preload("res://prop_library.gd")
 const FORMAT = "wayward-interaction-1"
@@ -25,14 +26,14 @@ static func scan() -> void:
 			objects[id]={"id":id,"title":ACTIVITIES.get(id,TOGETHER.get(id)),"variants":{"Default":{"Default":[]}}}
 
 static func _scan(dir:String) -> void:
-	for sub in DirAccess.get_directories_at(dir):
+	for sub in Layers.dirs(dir):
 		if sub!="props" and not sub.begins_with("."):
 			_scan(dir.path_join(sub))
-	for file in DirAccess.get_files_at(dir):
+	for file in Layers.files(dir):
 		if file.get_extension() not in ["kit","json"]:
 			continue
 		var path := dir.path_join(file)
-		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var d = JSON.parse_string(Layers.text(path))
 		if not d is Dictionary or d.get("placement") not in ["object","wall"]:
 			continue
 		if file.ends_with(".json"):
@@ -48,8 +49,8 @@ static func resolve(styles:Array, section:String, id:String) -> String:
 	for style in styles+["default"]:
 		if valid_id(style):
 			var path := root.path_join(style+"/"+section+"/"+id+".caj")
-			if FileAccess.file_exists(path):
-				return path
+			if Layers.has(path):
+				return Layers.at(path)
 	return ""
 
 # Compact numeric rows keep long tracks readable and localise diffs.

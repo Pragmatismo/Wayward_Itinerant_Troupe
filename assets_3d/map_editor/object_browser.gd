@@ -72,6 +72,12 @@ func _ready():
 		if item:choose.call_deferred(item.get_metadata(0)))
 	populate()
 
+# After changing project.
+func reread():
+	Lib.read(ProjectSettings.globalize_path("res://").path_join("..").simplify_path(),true)
+	list_categories()
+	populate()
+
 func list_categories():
 	grouping.text="By need" if by_need else "By type"
 	category.clear()

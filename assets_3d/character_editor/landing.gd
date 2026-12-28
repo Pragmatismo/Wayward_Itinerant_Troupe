@@ -5,6 +5,7 @@ var ui
 var left=Stage.new()
 var outfit=preload("res://wardrobe.gd").new()
 var picker=OptionButton.new()
+var project:OptionButton
 var cycle=Button.new()
 var info=Label.new()
 var entries=[]
@@ -50,6 +51,12 @@ func build(owner_ui):
 		var hover=bg.duplicate()
 		hover.bg_color=bg.bg_color.lightened(.15)
 		button.add_theme_stylebox_override("hover",hover)
+	ui._label(col,"PROJECT",ui.TEAL,14)
+	project=OptionButton.new()
+	project.fit_to_longest_item=false
+	project.tooltip_text="Whose own people and special versions of things to use. New ones are saved there."
+	col.add_child(project)
+	project.item_selected.connect(func(i):ui.use_project(project.get_item_metadata(i)))
 	ui._label(col,"DEMO CHARACTER",ui.TEAL,14)
 	var row=ui._row(col)
 	row.add_child(cycle)
@@ -99,7 +106,17 @@ func icon_for(i):
 			if mark:image.set_pixel(x,y,ink)
 	return ImageTexture.create_from_image(image)
 
+func list_projects():
+	var all=[""]+ui.Layers.projects()
+	if ui.Layers.project and ui.Layers.project not in all:all.append(ui.Layers.project)
+	project.clear()
+	for folder in all:
+		project.add_item(folder.get_file() if folder else "None · library only")
+		project.set_item_metadata(project.item_count-1,folder)
+	project.select(all.find(ui.Layers.project))
+
 func rebuild():
+	list_projects()
 	var previous=cycle.text
 	entries=[]
 	picker.clear()

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Editable pattern sources. The front and back each use 512 columns.
+const Layers=preload("res://layers.gd")
 const FABRIC=preload("res://fabric.gdshader")
 const SLOTS={"tops":"Tops","bottoms":"Bottoms","full":"One-piece","feet":"Feet"}
 # Global first and last row for each cut, excluding unused parts of the atlas.
@@ -20,7 +21,7 @@ func read_catalogue(library):
 	items.clear()
 	families.clear()
 	textures.clear()
-	var definitions=JSON.parse_string(FileAccess.get_file_as_string(library+"/clothing/painted.json"))
+	var definitions=JSON.parse_string(Layers.text(library+"/clothing/painted.json"))
 	for family in definitions:
 		families[family.id]=family
 		for i in family.variants.size():

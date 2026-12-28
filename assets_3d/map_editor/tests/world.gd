@@ -127,7 +127,7 @@ func run():
 	var malformed=b.doc.duplicate(true)
 	malformed.world.bounds[0]=malformed.world.bounds[2]
 	check(not Plan.valid(malformed),"Reject collapsed bounds")
-	var hotel:=ProjectSettings.globalize_path("res://").path_join("../../minigames/Sunward/Hotel_Sunward.map").simplify_path()
+	var hotel:=ProjectSettings.globalize_path("res://").path_join("../../minigames/Sunward/maps/Hotel_Sunward.map").simplify_path()
 	if FileAccess.file_exists(hotel):
 		app.load_map(hotel)
 		var original=JSON.parse_string(FileAccess.get_file_as_string(hotel))

@@ -1,5 +1,6 @@
 extends RefCounted
 ## The editor runs beside the canonical asset library. Models are loaded once per ID.
+const Layers=preload("res://layers.gd")
 const WallKit=preload("res://wall_kit/catalog.gd")
 static var entries := {}
 static var meshes := {}
@@ -15,6 +16,11 @@ static func read_library():
 		var category:="decor/artwork" if "print" in id else "furniture/storage"
 		entries[id]={"id":id,"title":title,"category":category,"placement":"wall","tags":["indoor","wall", "poster" if "print" in id else "storage"]}
 
+# A different project may have its own versions of things.
+static func reset():
+	for cache in [entries,meshes,swatches,kit_textures]:cache.clear()
+	read_library()
+
 static func scan(folder: String):
 	var dir := DirAccess.open(folder)
 	if dir==null: return
@@ -22,7 +28,7 @@ static func scan(folder: String):
 	for file in dir.get_files():
 		if file.get_extension()=="world":preload("res://world_data.gd").read(folder.path_join(file))
 		if file.get_extension()=="kit":
-			var kit:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+			var kit:Dictionary=JSON.parse_string(Layers.text(folder.path_join(file)))
 			kit.tint=kit.variants.values()[0].values()[0][0][1]
 			# The hidden cells share the stamp tile geometry and differ only in print.
 			for id in kit.get("stamp_textures",{}):
@@ -35,10 +41,10 @@ static func scan(folder: String):
 			entries[kit.id]=kit
 			continue
 		if file.get_extension()!="json": continue
-		var spec: Variant=JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+		var spec: Variant=JSON.parse_string(Layers.text(folder.path_join(file)))
 		if not spec is Dictionary or not spec.has("model") or not spec.has("placement"): continue
 		spec.category=folder.split("/library/")[-1]
-		spec.path=folder.path_join(spec.model)
+		spec.path=Layers.at(folder.path_join(spec.model))
 		spec.title=spec.get("display_name",str(spec.id).capitalize())
 		spec.tint=spec.get("colour",legacy_tint(spec))
 		entries[spec.id]=spec

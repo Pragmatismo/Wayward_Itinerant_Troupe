@@ -1,5 +1,6 @@
 extends RefCounted
 ## Only resolve IDs found in the local catalogue. Animation files never supply paths.
+const Layers=preload("res://layers.gd")
 static var assets := {}
 static var choices := []
 
@@ -7,12 +8,12 @@ static func scan() -> void:
 	if not assets.is_empty():
 		return
 	var root := ProjectSettings.globalize_path("res://../library/props").simplify_path()
-	for folder in DirAccess.get_directories_at(root):
+	for folder in Layers.dirs(root):
 		var dir := root.path_join(folder)
-		for file in DirAccess.get_files_at(dir):
+		for file in Layers.files(dir):
 			if file.get_extension() != "kit":
 				continue
-			var data = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(file)))
+			var data = JSON.parse_string(Layers.text(dir.path_join(file)))
 			if not data is Dictionary or not data.has("variants"):
 				continue
 			assets[data.id] = data

@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Layers=preload("res://layers.gd")
 const Chain=preload("res://chain.gd")
 var ui
 var associated=[]
@@ -281,7 +282,7 @@ func inspect(id):
 				ids=preload("res://temperament.gd").TRAITS.keys()
 				if n.op=="Check":ids+=["rain","hunger","thirst","toilet"]
 			"Activity":
-				for file in DirAccess.get_files_at(ui.library+"/animations/default/object"):
+				for file in Layers.files(ui.library+"/animations/default/object"):
 					if file.begins_with("activity_") and file.ends_with(".caj"):ids.append(file.get_basename())
 			"Use":
 				var targets=n.get("models","")
@@ -294,7 +295,7 @@ func inspect(id):
 					if not model.is_valid_identifier():continue
 					var path=preload("res://interactions.gd").resolve(job_styles+[doc.get("style","")],"object",model)
 					if not FileAccess.file_exists(path):continue
-					var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+					var data=JSON.parse_string(Layers.text(path))
 					for action in data.actions:
 						if action not in ids:ids.append(action)
 		if ids:
@@ -370,10 +371,10 @@ func inspect(id):
 	ui._button(panel,"Delete step",remove_step)
 
 func scan_objects(path):
-	for sub in DirAccess.get_directories_at(path):scan_objects(path.path_join(sub))
-	for file in DirAccess.get_files_at(path):
+	for sub in Layers.dirs(path):scan_objects(path.path_join(sub))
+	for file in Layers.files(path):
 		if not file.ends_with(".kit"):continue
-		var kit=JSON.parse_string(FileAccess.get_file_as_string(path.path_join(file)))
+		var kit=JSON.parse_string(Layers.text(path.path_join(file)))
 		if kit is Dictionary:objects[kit.id]=kit.get("category","")+" / "+kit.title
 
 func pick_objects(edit):

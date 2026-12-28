@@ -1,5 +1,6 @@
 extends RefCounted
 ## Wardrobe previews never replace the clothes saved for an interaction.
+const Layers=preload("res://layers.gd")
 const Garment=preload("res://garment.gd")
 const Outer=preload("res://outerwear_mesh.gd")
 const Jewellery=preload("res://jewellery.gd")
@@ -26,11 +27,11 @@ func load_items(base):
 		if item.frequency<=0:continue
 		if not garments.has(item.family):garments[item.family]=[]
 		garments[item.family].append(item)
-	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/attached.json")):
+	for item in JSON.parse_string(Layers.text(base+"/clothing/attached.json")):
 		if not outer_pool.has(item.slot):outer_pool[item.slot]=[]
 		outer_pool[item.slot].append(item)
 		attached_ids[item.id]=item
-	for item in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
+	for item in JSON.parse_string(Layers.text(base+"/clothing/jewellery.json")):
 		if not jewels.has(item.slot):jewels[item.slot]=[]
 		jewels[item.slot].append(item)
 		jewel_ids[item.id]=item
@@ -218,7 +219,7 @@ func reload_looks(base):
 	load_items(base)
 	var folder=library.folder.get_base_dir()
 	book.read(base,folder)
-	for piece in JSON.parse_string(FileAccess.get_file_as_string(base+"/clothing/jewellery.json")):
+	for piece in JSON.parse_string(Layers.text(base+"/clothing/jewellery.json")):
 		jewel_ids[piece.id]=book.jewellery(piece,folder.path_join("jewellery"))
 
 	catalogue=Rules.catalogue(library,attached_ids.values(),jewel_ids)

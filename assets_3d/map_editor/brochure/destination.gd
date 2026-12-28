@@ -1,6 +1,7 @@
 extends RefCounted
 ## One hotel and its floors. brochure.json beside the maps keeps the wording and
 ## picture angle people chose. Maps themselves are never changed.
+const Layers=preload("res://layers.gd")
 const Plan=preload("res://plan.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 var folder:=""
@@ -17,18 +18,19 @@ static func read_map(path:String)->Dictionary:
 
 # game.json already lists which maps belong together.
 static func from_game(path:String):
-	var config=JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not config is Dictionary or not config.get("maps") is Dictionary:return null
+	var config:=Layers.config(path.get_base_dir())
+	if config.is_empty() or config.maps.is_empty():return null
 	var d=new()
 	d.folder=path.get_base_dir()
 	d.title=str(config.get("title","Hotel")).capitalize()
 	for id in config.maps:
 		var info:Dictionary=config.maps[id]
 		if id==config.get("start",""):d.start=d.floors.size()
-		d.floors.append({"id":id,"name":info.name,"file":info.file,"doc":read_map(d.folder.path_join(info.file)),"staff_only":info.get("staff_only",false)})
+		d.floors.append({"id":id,"name":info.name,"file":info.path,"doc":read_map(info.path),"staff_only":info.get("staff_only",false)})
 	d.floors=d.floors.filter(func(f):return not f.doc.is_empty())
 	if not Lib.live:
-		var plan=JSON.parse_string(FileAccess.get_file_as_string(d.folder.path_join(config.schedule))) if config.has("schedule") else {}
+		var times:String=d.folder.path_join(config.get("schedule","schedule.json"))
+		var plan=JSON.parse_string(FileAccess.get_file_as_string(times)) if FileAccess.file_exists(times) else {}
 		Lib.hours=plan.get("places",{}) if plan is Dictionary else {}
 	d.load_words()
 	return d
@@ -37,11 +39,11 @@ static func from_game(path:String):
 static func from_map(path:String,doc:Dictionary):
 	var d=null
 	if path:
-		var game:=path.get_base_dir().path_join("game.json")
-		if FileAccess.file_exists(game):d=from_game(game)
+		var home:=Layers.owner(path)
+		if home:d=from_game(home.path_join("game.json"))
 		if d:
 			for f in d.floors:
-				if f.file==path.get_file():
+				if f.file==ProjectSettings.globalize_path(path).simplify_path():
 					f.doc=doc
 					return d
 	if not Lib.live:Lib.hours={}

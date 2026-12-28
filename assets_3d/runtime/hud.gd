@@ -253,6 +253,7 @@ func refresh():
 		"environment":environment()
 		"outfits":outfits()
 		"tools":tools()
+		"project":project_page()
 		"traffic":traffic()
 		"talk":talk_page.open(self)
 		"people":people()
@@ -365,9 +366,33 @@ func clock_flag(on,id):
 func set_clock_rate(rate):
 	g.clock_rate=rate
 
+# What is being played, and what else there is.
+func project_page():
+	button("‹ Sandbox",show_page.bind("tools"))
+	title.text=str(g.config.title)
+	label("PROJECT · "+g.project.get_file(),MINT)
+	if g.config.get("notes",""):label(str(g.config.notes)).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label("Its own people · "+(", ".join(g.characters.docs.values().filter(func(d):return d.local).map(func(d):return d.doc.name)) if g.characters.docs.values().any(func(d):return d.local) else "none yet")).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label("SWITCH TO",MINT)
+	for folder in g.Layers.projects():
+		if folder!=g.project:button(folder.get_file(),g.get_parent().switch.bind(folder))
+
+# Different versions of the same person.
+func states_of(p):
+	var id:String=g.register.of(p).get("person","")
+	if not id or g.characters.states(id).size()<2:return
+	label("STATE",MINT)
+	for s in g.characters.states(id):
+		var b=button(s if s else "Usual self",func():
+			g.characters.change(id,s)
+			g.note("Changing as soon as there is a moment")
+			refresh())
+		b.disabled=s==g.characters.state(id)
+
 func tools():
 	button("Spawn Taxi",g.delivery.dispatch.bind(g))
 	button("Appeal overlays",show_page.bind("appeal"))
+	button("Project · "+str(g.config.title),show_page.bind("project"))
 	button("Hotel register",open_register)
 	button("Hotel schedule",open_schedule)
 	button("Reviews",open_reviews)
@@ -707,6 +732,7 @@ func roles():
 			button("Control",g.possess.bind(inspecting),bar2)
 			button("Resume" if inspecting.orders!="Explore" else "Stay",toggle_role.bind(inspecting),bar2)
 		if inspecting.mind:
+			states_of(inspecting)
 			var actor=inspecting
 			var caption=label("Rule following   %d%%"%roundi(actor.mind.rules))
 			var slider=HSlider.new()

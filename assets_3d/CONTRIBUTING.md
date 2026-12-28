@@ -138,7 +138,7 @@ The joinery, pleated cloth, pelmet and opening movement are built by `library/ar
 
 Run `python3 assets_3d/source/generators/arcade_floor.py` with Pillow and DejaVu Sans for the cabinets, prints, air hockey table and thumbnails. The matching default object CAJs are editable animation sources. Keep named part indices aligned with the kit recipes. The optional recipe effects at index 12 are `chase` for marquee lamps and `slide` for the coin shelf and its contents. Keep the cabinet shader in both independent kit renderers in sync.
 
-Run `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --arcade` and `godot --headless --path assets_3d/character_editor --script res://tests/library_actions.gd`. These are original Wayward designs and motions for reuse, modification and redistribution in Wayward and its forks.
+Run `godot --headless --path sandbox --fixed-fps 60 -- --check --arcade` and `godot --headless --path assets_3d/character_editor --script res://tests/library_actions.gd`. These are original Wayward designs and motions for reuse, modification and redistribution in Wayward and its forks.
 
 The Sunward Stores fixtures and sign artwork are original procedural assets for reuse and modification in Wayward and forks. Run `python3 assets_3d/source/generators/sunward_stores.py` with Pillow and DejaVu Sans Condensed Bold installed, then `python3 assets_3d/tools/build.py --sync`. Check with `godot --headless --path assets_3d/map_editor --script res://tests/store.gd` and repeat with `res://tests/placement.gd`.
 
@@ -150,7 +150,7 @@ The new trees, shrubs, wildflowers, courtyard fountain and wooden office shelves
 
 Run `python3 assets_3d/source/generators/butterfly_garden.py` with Pillow to rebuild these original procedural kits and icons. The garden seat interactions adapt the existing court bench and outdoor chair poses. These contributions can be reused, modified and redistributed in Wayward and forks.
 
-Open structures can supply optional `walk_boxes` shared across their variants. Each row stores local X and Z centre, width, depth and height in metres from ground level. The sandbox rotates these blocks with the structure for movement and picking. Keep entrances clear, roof geometry above 1.85 m and usable support surfaces below that height. Check the routes and seating with `godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --garden`.
+Open structures can supply optional `walk_boxes` shared across their variants. Each row stores local X and Z centre, width, depth and height in metres from ground level. The sandbox rotates these blocks with the structure for movement and picking. Keep entrances clear, roof geometry above 1.85 m and usable support surfaces below that height. Check the routes and seating with `godot --headless --path sandbox --fixed-fps 60 -- --check --garden`.
 
 ### Natural shores
 
@@ -162,7 +162,7 @@ The ceiling finishes, sky, coverage and clock are original procedural work for r
 
 ```sh
 godot --headless --path assets_3d/map_editor --script res://tests/ceilings.gd
-godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --environment
+godot --headless --path sandbox --fixed-fps 60 -- --check --environment
 ```
 
 ### Weather
