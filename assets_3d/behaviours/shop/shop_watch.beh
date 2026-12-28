@@ -1,0 +1,23 @@
+{
+  "id": "shop_watch",
+  "name": "Mind the shop",
+  "need": "shop_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Mind the shop",
+      "arg": "watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

@@ -52,7 +52,15 @@
     "jacuzzi_grand",
     "mud_bath",
     "archery_lane",
-    "axe_lane"
+    "axe_lane",
+    "shop_shelves",
+    "gift_display",
+    "holiday_shirts",
+    "assorted_clothes",
+    "shop_chiller",
+    "shop_snacks",
+    "spirits_display",
+    "beer_chiller"
   ],
   "swim_friendly": [
     "sun_lounger",

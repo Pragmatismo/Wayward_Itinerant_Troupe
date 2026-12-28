@@ -92,6 +92,8 @@ func repaint():
 func stamp()->String:return "%d %s %d"%[u.revision,ever,u.today()]
 
 func _process(dt):
+	# Hidden is not the same as switched off. Leave everybody's furniture alone.
+	if not on:return
 	wait-=dt
 	if wait<=0.:
 		wait=.5

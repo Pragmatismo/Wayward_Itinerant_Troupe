@@ -66,6 +66,10 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, and some guests who meet here fall for each other. **F2 → Sandbox → Conversations → Romance** sets how much, and **Time together** beside a couple's names sends them off at once. They walk side by side, wait for each other, and share lunch at one table. Test with `--check --love` and `--check --couple`. [How it works](../../assets_3d/guides/romance.md).
 
+## Open the shop
+
+Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job. They sit behind the till, serve, fill the shelves from the boxed racks, and pull the shutter down when they go for lunch. [How the shop works](../../assets_3d/guides/shop.md). Test with `--check --shop`.
+
 ## Being naughty
 
 Some guests use things after closing time, help themselves at the bar or wander off behind the scenes, and may be caught. Set how much under **F2 → Sandbox → Conversations → Naughtiness**. Test with `--check --mischief`. [How it works](../../assets_3d/guides/mischief.md).

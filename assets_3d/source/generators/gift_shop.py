@@ -195,7 +195,7 @@ def shelves(v,s):
             x=(i-1)*.367
             part(x,h-.033,.229,.083,.024,.003,WHITE)
             part(x,h-.026,.231,.04,.007,.002,NAVY)
-            if s=='Empty':continue
+            if s=='Empty' or s=='Low' and (i+j)%3:continue
             if v=='Beach balls':beach(x,h,.019)
             if v=='Sun care':
                 for k in range(4):lotion(x+(k-1.5)*.085,h,.128,PALETTE[(j+i)%3])
@@ -226,12 +226,14 @@ def display(v,s):
         part(0,y,.096,.555,.018,.135,OAK)
         for j in range(3):
             x=(j-1)*.175
+            gone=s=='Empty' or s=='Low' and (i+j)%3
             if cards:
+                if gone:continue
                 part(x,y+.018,.083,.156,.106,.046,WHITE)
                 part(x,y+.018,.107,.155,.105,.001,'ffffff','print')
             else:
                 part(x,y+.018,.081,.019,.054,.063,STEEL)
-                glasses(x,y+.03,.152,PALETTE[(j+i)%5])
+                if not gone:glasses(x,y+.03,.152,PALETTE[(j+i)%5])
         if cards:part(0,y+.035,.123,.542,.009,.009,STEEL)
 
 
@@ -250,6 +252,7 @@ def rail(v,s):
         for side in (-1,1):
             tip=(x+side*.128,1.36,-side*.205) if shirts else (x+side*.186,1.38,0)
             stem((x,1.47,0),tip,.013,OAK)
+        if s=='Empty' or s=='Low' and i%3!=1:continue
         if shirts:
             part(x,.735,0,.663,.756,.035,PALETTE[i%5],'jersey',a)
         else:
@@ -267,7 +270,26 @@ def counter(v,s):
     for i in range(20):part((i-9.5)*.085,.137,.321,.046,.762,.018,OAK)
     part(0,.935,0,1.85,.072,.72,WHITE,'padded')
     part(0,.926,0,1.829,.019,.711,GOLD)
-    if v=='With register':register(.478,1.007,0)
+    if v=='With register':
+        register(.478,1.007,0)
+        stool(*STOOL)
+
+
+# Whoever is on the till sits here, behind the counter.
+STOOL=(.12,-.84)
+def stool(x,z):
+    disc(x,0,z,.35,.022,INK)
+    disc(x,.022,z,.06,.62,STEEL)
+    disc(x,.64,z,.20,.03,INK)
+    disc(x,.67,z,.345,.022,GOLD)
+    disc(x,.688,z,.352,.05,TEAL)
+    disc(x,.735,z,.325,.012,TEAL)
+    for i in range(16):
+        a,b=(math.tau*(i+k)/16 for k in (0,1))
+        stem((x+.155*math.cos(a),.335,z+.155*math.sin(a)),(x+.155*math.cos(b),.335,z+.155*math.sin(b)),.011,STEEL)
+    for i in range(4):
+        a=math.tau*i/4+math.pi/4
+        stem((x,.335,z),(x+.155*math.cos(a),.335,z+.155*math.sin(a)),.009,STEEL)
 
 
 def register(x,y,z):
@@ -299,16 +321,17 @@ def bag(v,s):
 
 
 asset('shop_shelves','Gift shop shelves','furniture/storage',SHOP+'sunscreen lotion trinkets souvenirs beach balls swimsuits swimwear mugs',
-      shelves,variants=('Beach balls','Sun care','Trinkets','Swimwear'),states=('Stocked','Empty'),
-      texture={'Beach balls|Stocked':ball_print()},icon={'Beach balls':shelf_icon()})
+      shelves,variants=('Beach balls','Sun care','Trinkets','Swimwear'),states=('Stocked','Low','Empty'),
+      texture={'Beach balls':ball_print()},icon={'Beach balls':shelf_icon()})
 asset('gift_display','Shop display stand',RETAIL,SHOP+'rack stand postcards sunglasses shades',
-      display,variants=('Postcards','Sunglasses'),texture={'Postcards|Default':encode(card)})
+      display,variants=('Postcards','Sunglasses'),states=('Default','Low','Empty'),texture={'Postcards':encode(card)})
 rail_art={'Holiday shirts':textile('Shirt'),**art}
 asset('holiday_shirts','Holiday clothing rail',RETAIL,SHOP+'clothing rack shirts tropical swimwear swimsuits',
-      rail,variants=tuple(rail_art),texture={v+'|Default':encode(im) for v,im in rail_art.items()},
+      rail,variants=tuple(rail_art),states=('Default','Low','Empty'),texture={v:encode(im) for v,im in rail_art.items()},
       icon={v:swatch(im) for v,im in rail_art.items()})
 asset('shop_counter','Shop counter','furniture/desks',SHOP+'checkout till cash register',
-      counter,variants=('With register','Bare'))
+      counter,variants=('With register','Bare'),
+      walk_boxes={'With register':[[0,0,1.85,.72,1.1],[*STOOL,.35,.35,.75]]})
 asset('cash_register','Cash register',RETAIL,SHOP+'till checkout',lambda v,s:register(0,0,0))
 asset('gift_bag','Paper shopping bag',PERSONAL,SHOP+'bag paper',bag)
 asset('sun_lotion','Sun lotion',PERSONAL,SHOP+'sunblock sunscreen beach pool',lambda v,s:lotion(0,0,0,GOLD))
@@ -320,3 +343,6 @@ def loose_card(v,s):
     part(0,0,0,.156,.001,.106,WHITE)
     part(0,.001,0,.155,.001,.105,'ffffff','floor_print')
 asset('island_postcard','Island postcard',PERSONAL,SHOP+'post card stationery',loose_card,texture=encode(card),icon=swatch(card))
+# The ones on the rack, to pick up and try on. They stand on the nose pads, facing +Z.
+asset('beach_shades','Sunglasses',PERSONAL,SHOP+'outdoor beach glasses shades',lambda v,s:glasses(0,0,0,{'Red':RED,'Teal':TEAL,'Gold':GOLD,'Navy':NAVY,'Mint':MINT}[v]),
+      variants=('Red','Teal','Gold','Navy','Mint'),grip=[-.068,.03,-.03,0,0,0])

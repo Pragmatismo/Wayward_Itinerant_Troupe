@@ -264,7 +264,7 @@ func leader_for(ev):
 	if p==g.player or p.floor_id!=g.map_id or g.commute.busy(p):return null
 	if p.mind.has("leads") or p.asleep or p.orders!="Explore" or p.swim.phase or p in g.delivery.guests or p==g.delivery.worker:return null
 	# Hotel staff finish what they are doing and come over in good time.
-	if g.minutes<ev.starts-(g.commute.HEAD_START if r.job=="run_event" else 13.):return null
+	if g.minutes<ev.starts-(g.commute.HEAD_START if r.job=="run_event" else 13.+g.shop.notice(p)):return null
 	# No new orders from now on. If they still cannot get away, ask somebody else.
 	if p.mind.has("shift"):p.mind.wanted=true
 	if p.order or p.action or p.mind.visit or p.held or p.mind.get("tray_count",0) or p.job and p.job.ticket:
@@ -274,9 +274,11 @@ func leader_for(ev):
 			ev.record={}
 		return null
 	if p.job:
-		if p.job.ticket or p.job.purchase or p.job.appointment:return null
+		if p.job.ticket or p.job.purchase or p.job.appointment or g.shop.serving(p):return null
 		p.job.cancel()
 		return null
+	# The shop gets shut first, and nobody gets shut in it.
+	if g.shop.locking(p):return null
 	p.mind.erase("wanted")
 	return p
 

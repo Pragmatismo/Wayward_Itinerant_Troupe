@@ -92,7 +92,7 @@ func is_open(name:String)->bool:
 # machines and toilets never are.
 func usable(o)->bool:
 	var id:String=o.f.id
-	if g.events.aside(id):return false
+	if g.events.aside(id) or g.shop.shut(o):return false
 	if shut.get("until",-1.)<g.minutes or shut.get("from",INF)>g.minutes:
 		shut={"from":g.minutes,"until":g.minutes+1.}
 	if not shut.has(id):

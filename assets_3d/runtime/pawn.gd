@@ -163,14 +163,22 @@ func equip(p):
 	hand.mesh=Props.mesh(p)
 
 # Plates and glasses are held level in front, one in each hand if there are two.
-const CARRY={"plated_meal":"plated_meal","dining_plate":"plated_meal","beer_pint":"beer_pint","drink_can":"drink_can"}
+const CARRY={"plated_meal":"plated_meal","dining_plate":"plated_meal","beer_pint":"beer_pint","drink_can":"drink_can","gift_bag":"gift_bag",
+	"island_spirits":"shop_bottle","island_beer":"shop_bottle","wine_bottle":"shop_bottle","champagne_bottle":"shop_bottle","sun_lotion":"shop_small","palm_souvenir":"shop_small","snack":"shop_small",
+	"island_postcard":"shop_card","beach_shades":"shop_shades","beach_ball":"shop_ball"}
+# Clothes lie across both arms once somebody has folded them.
+static func carry_kind(item)->String:
+	if item.get("state","")=="Folded" and item.get("asset","") in ["garment","drying_swimwear"]:return "shop_fold"
+	return CARRY.get(item.get("asset",""),"")
+
 var carrying={}
 func load_up():
 	carrying={}
-	if not CARRY.has(held.get("asset","")):return
+	var kind=carry_kind(held)
+	if not kind:return
 	var others=bag.filter(func(p):return p.asset==held.asset and not is_same(p,held))
 	for key in ["walk","idle"]:
-		var clip=game.clip(styles,"prop",("carry_" if key=="walk" else "hold_")+CARRY[held.asset])
+		var clip=game.clip(styles,"prop",("carry_" if key=="walk" else "hold_")+kind)
 		if not clip:
 			carrying={}
 			return
@@ -573,6 +581,7 @@ func pass_open_leaf():
 		if not body or not body.has_meta("door_frame"):continue
 		for d in game.world.door_cells.get(game.world.door_cell(here),[]):
 			if d.frame!=body.get_meta("door_frame"):continue
+			if d.get("locked",false):return
 			if not d.open:
 				game.world.toggle(d,true)
 				d.auto_close=1.2

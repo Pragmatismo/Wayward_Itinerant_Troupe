@@ -1,7 +1,7 @@
 extends RefCounted
 ## A chair session holds a single seat through successive desk activities.
 ## All tasks use the chair's own entry, resting pose and exit.
-const VERBS=["solitaire","magazine","loiter","nails","telephone","conversation","stretch","watch","notes"]
+const VERBS=["solitaire","magazine","loiter","nails","telephone","conversation","stretch","watch","notes","lean","polish"]
 var first=""
 var until=0.
 var reception=false
@@ -11,6 +11,11 @@ var routine_due=INF
 var closing=false
 var previous=""
 var partner
+# The till they are sitting behind, if this is the shop.
+var till={}
+
+# A customer comes first.
+func engaged()->bool:return serving or not till.is_empty() and not till.queue.is_empty()
 
 static func request(g,p,kind,verb):
 	if not g.orders.has_shift(p) or p==g.player or p.orders!="Explore" or not p.mind.get("pending_duty",true):return ""
@@ -37,6 +42,12 @@ static func neighbour(g,p):
 func start(g,p,verb):
 	reception=request(g,p,"check_in","check_in")!=""
 	first=verb
+	till=g.shop.till_for(p)
+	if till and g.interact(p,till.o,"",true):
+		till.keeper=p
+		bind(g,p)
+		return true
+	till={}
 	var seats=[]
 	var area=p.mind.shift.area
 	for o in g.active_objects:
@@ -143,6 +154,13 @@ func decide(s):
 		return
 	var verb=first
 	first=""
+	if till:
+		var call:String=g.shop.ring_up(till,p)
+		if call:
+			s.choose(call)
+			p.mind.why="Serving"
+			return
+	if verb in ["lean","polish"] and not till:verb="watch"
 	if serving:
 		verb="check_in"
 	elif not verb:
@@ -169,6 +187,12 @@ func update(s):
 	if s.leaving:return false
 	var p=s.leader
 	var g=s.game
+	# Nobody walks off with a customer standing there, unless it really cannot wait.
+	if till and g.shop.busy(till,p) and g.orders.has_shift(p) and p!=g.player and p.orders=="Explore" and p.mind.has("flow"):
+		if s.phase=="actions" and s.beat.get("staff_idle",false):
+			s.repeat_left=0.
+			s.rate=4. if s.frame<s.beat.get("loop_end",s.beat.frames-1) else 1.
+		return false
 	if not g.orders.has_shift(p) or p.mind.has("pending_duty") or p==g.player or p.orders!="Explore" or not p.mind.has("flow"):
 		closing=true
 	elif not reception and (p.mind.needs or (g.delivery.waiting and request(g,p,"luggage","escort"))):

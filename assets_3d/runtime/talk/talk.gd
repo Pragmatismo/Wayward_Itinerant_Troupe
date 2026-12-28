@@ -179,16 +179,17 @@ func ready(p)->String:
 	if p.action:return ""
 	if p.order:return "queue" if p.order.get("phase","")=="Queued" else ""
 	if m.visit:return "queue" if m.visit.get("phase","")=="queue" else ""
+	if g.shop.holding_up(p):return "queue" if g.shop.waiting(p) else ""
 	if p==g.player:return "standing"
 	# Staff finish what they are in the middle of. A tray of glasses will not carry itself.
-	if m.has("shift"):return "" if p.moving() or m.has("flow") or m.get("tray_count",0) or p.held else "staff"
+	if m.has("shift"):return "" if p.moving() or m.has("flow") or m.get("tray_count",0) or p.held or g.shop.called(p) else "staff"
 	if m.meal or m.drink or m.has("flow"):return ""
 	return "walking" if p.moving() else "standing"
 
 func at_ease(p)->String:
 	var s=p.job
 	if s.phase=="approach" or s.leaving or s.leader!=p or s.ticket or s.purchase or s.appointment or s.actors.size()>1:return ""
-	if s.staff_idle:return "" if s.staff_idle.closing or s.staff_idle.serving else "staff"
+	if s.staff_idle:return "" if s.staff_idle.closing or s.staff_idle.engaged() else "staff"
 	if p.mind.has("shift") or not s.automatic and p!=g.player:return ""
 	if s.key==s.doc.start:return ""
 	var model:String=s.doc.get("asset","")
@@ -207,10 +208,10 @@ func fit(p,c)->bool:
 	if not c.people.any(func(q):return q!=p and is_instance_valid(q) and q.here.distance_to(p.here)<reach):return false
 	match how:
 		"seated":return p.job and p.job.phase!="approach" and not p.job.leaving
-		"queue":return p.order.get("phase","")=="Queued" or p.mind.visit.get("phase","")=="queue"
+		"queue":return p.order.get("phase","")=="Queued" or p.mind.visit.get("phase","")=="queue" or g.shop.waiting(p)
 		"walking":return true
 		"water":return p.swim.phase!=""
-		"staff":return p.mind.has("shift") and not p.order and not p.moving() and not (p.job and (not p.job.staff_idle or p.job.staff_idle.closing or p.job.staff_idle.serving))
+		"staff":return p.mind.has("shift") and not p.order and not p.moving() and not g.shop.called(p) and not (p.job and (not p.job.staff_idle or p.job.staff_idle.closing or p.job.staff_idle.engaged()))
 	return not p.job and not p.action and not p.order and not p.swim.phase and (p==g.player or p.orders=="Explore")
 
 # Keeps somebody where they are until the talking is done.

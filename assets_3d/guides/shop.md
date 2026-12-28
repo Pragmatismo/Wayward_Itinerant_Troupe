@@ -1,0 +1,37 @@
+# The hotel shop
+
+Guests look round, take something to the till, queue and pay. A shop assistant sits behind the till, serves, fills the shelves from the boxes in the store room and shuts up shop when they have to go. Nobody counts money yet.
+
+## Setting one up
+
+1. Put a **Shop counter · With register** where customers can reach the slatted side. It comes with its own stool. Leave about 90 cm behind it.
+2. Place shelves, rails, display stands and chillers. Put **metal racks with boxes** somewhere the assistant can get to.
+3. Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job in the People tab.
+4. For a shop that shuts, put a roller shutter in its doorway. Any shutter that opens on to the zone or the room the till is in belongs to the shop.
+
+Opening hours are under **The shop** in the schedule, and in [schedule.json](../../minigames/Sunward/schedule.json).
+
+Without an assistant people still browse, but they leave everything on the shelf.
+
+## What happens
+
+- **Customers** look along the shelves, crouch for the bottom one, read labels, hold shirts up, try on sunglasses and peer into the beer chiller. Some choose something, carry it to the till and wait their turn. They leave with a paper bag, or with the beach ball under both arms, and put it away a little later.
+- **If nobody comes** to the till for a minute or so they put it back, and remember it.
+- **Stock** goes down as things sell. Shelves show full, low and empty.
+- **The assistant** goes to a random boxed rack every so often, takes something out and puts it on whichever shelf is emptiest. A customer at the till comes first.
+- **Leaving** for a meal, the toilet, an event or the end of a shift, they ask everybody to go, pull the shutters down and lock them. The last one goes down from the outside. They never shut anybody in. If somebody will not leave they give up and leave it open. A colleague still on duty means it stays open.
+- **Coming back**, they send the shutters up and sit down again. You can always open one yourself with Space, which opens the shop.
+
+## Changing it
+
+- **What is on sale**, which racks hold spares, how much fits on a shelf and what gets said are in [shop.json](../shop.json). Goods can be any prop that has a way of being carried in `CARRY` in [pawn.gd](../runtime/pawn.gd). Folded clothes always do.
+- **The job** is [shop_assistant.json](../jobs/shop_assistant.json) and its tasks are in [behaviours/shop](../behaviours/shop). Any job with a `checkout` request can mind a shop. `interval` is how often they fill the shelves, in seconds.
+- **Models** come from `source/generators/gift_shop.py`, `sunward_stores.py` and `shop_drinks.py`. A new fixture needs `Low` and `Empty` states, a line in `shop.json` and a label in [objects.json](../activities/objects.json).
+- **Motions** come from `source/generators/shop_motion.py`. Guests use `animations/default/object`, the assistant uses `animations/shop_service/object`. Every fixture has `browse`, something to do with what is on it, `take`, and `restock` for the assistant. The `pay_` clips and `serve` keep the same time on both sides of the counter, so change them together.
+- **Code** is [shop.gd](../runtime/shop.gd). Locked shutters are taken off the walking map by `lock` in [routes.gd](../runtime/routes.gd).
+
+```sh
+python3 assets_3d/source/generators/shop_drinks.py
+python3 assets_3d/source/generators/shop_motion.py
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --shop
+```

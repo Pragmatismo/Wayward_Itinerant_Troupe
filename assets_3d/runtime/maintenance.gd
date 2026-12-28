@@ -20,6 +20,7 @@ func cancel(p,completed=false):
 	if is_instance_valid(r.cart):r.cart.queue_free()
 	rounds.erase(p)
 	if not is_instance_valid(p):return
+	if r.has("goods"):g.shop.put_down(p,r)
 	if not completed or p.work_gear!="cleaning_cart":p.work_gear=""
 	if p.action.get("maintenance",false):p.action={}
 	if p.mind.get("flow") and p.mind.flow.goal=="Maintain":p.mind.erase("flow")
@@ -67,7 +68,8 @@ func possible(p,verb):
 	if verb=="dishes":
 		return (p.mind.get("tray_count",0)>0 or not candidates(p,verb).is_empty()) and not candidates(p,"wash").is_empty()
 	if verb=="station":return not candidates(p,verb).is_empty()
-	if verb in ["escort","check_in"]:return false
+	if verb=="restock":return g.shop.can_restock(p)
+	if verb in ["escort","check_in","checkout"]:return false
 	if verb=="conversation":return Idle.neighbour(g,p)!=null
 	return true
 
@@ -87,6 +89,7 @@ func begin(p,node):
 				return true
 	r.verb=verb
 	r.phase=""
+	if verb=="restock":return g.shop.fetch(p,r)
 	if verb in Idle.VERBS:
 		if g.delivery.waiting and Idle.request(g,p,"luggage","escort"):return false
 		var seating=Idle.new()
@@ -229,6 +232,7 @@ func resume(p):
 	if not rounds.has(p):return false
 	var r=rounds[p]
 	var ok=false
+	if r.verb=="restock":return g.shop.fetching(p,r)
 	if r.target and (not is_instance_valid(r.target.node) or r.target.node.is_queued_for_deletion()):
 		release(r)
 		return false

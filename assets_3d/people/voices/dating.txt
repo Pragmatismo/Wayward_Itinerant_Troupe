@@ -1002,6 +1002,10 @@ I work in *the spa*. It's whale song, eight hours a day. I've started to follow 
 I *work the bar*. I remember what you drink. I've forgotten what you said, and you're welcome.
 I'm a *bartender*. I've heard your story. It was a different man telling it, but it was your story.
 I'm *behind the bar* most nights. I've never been the drunkest person in a room, and it's made me very patient.
+# job/shop_assistant
+I *work in the hotel shop*. I can sell you a hat, but I can't make you look right in it.
+I'm *on the till*. Everybody tells me it's a present. It's never a present.
+I look after *the gift shop*. I've dusted the same donkey for two years and we've got very close.
 # job/hospitality
 I *work in the hotel*. Bit of everything. If it's on fire or wants a towel, that's me.
 I'm in *hospitality*. It's mostly saying "of course" in different voices.

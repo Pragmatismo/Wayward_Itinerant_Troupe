@@ -131,6 +131,37 @@ func build(doc,obstacles):
 						squeeze.set_point_solid(cell)
 						swim_cells[cell]=water[key]
 
+# A shutter that has been pulled down and locked. Nobody plans a way through it until
+# it goes up again.
+var locks:={}
+func lock(id,a,b,on:bool):
+	if on==locks.has(id):return
+	if not on:
+		for row in locks[id]:
+			grid.set_point_solid(row[0],row[1])
+			squeeze.set_point_solid(row[0],row[2])
+		locks.erase(id)
+		return
+	var kept=[]
+	for c in cells_by(a,b,.24):
+		kept.append([c,grid.is_point_solid(c),squeeze.is_point_solid(c)])
+		grid.set_point_solid(c)
+		squeeze.set_point_solid(c)
+	locks[id]=kept
+
+# Every path cell within reach of a line.
+func cells_by(a,b,reach)->Array:
+	var out=[]
+	var box=Rect2(a,b-a).abs().grow(reach)
+	var from=Vector2i((box.position*N).floor()).max(grid.region.position)
+	var to=Vector2i((box.end*N).ceil()).min(grid.region.end)
+	for y in range(from.y,to.y):
+		for x in range(from.x,to.x):
+			var c=Vector2i(x,y)
+			var q=grid.get_point_position(c)
+			if Geometry2D.get_closest_point_to_segment(q,a,b).distance_to(q)<=reach:out.append(c)
+	return out
+
 func segment(a,b,width):
 	var r=width*.5+R
 	var hard=width*.5+BRUSH

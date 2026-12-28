@@ -1,0 +1,52 @@
+{
+  "about": "What the hotel shop sells, where the spares are kept and what gets said over the counter. goods: for each fixture, by variant, a list of [item, variant]. boxes: where the assistant finds more. holds is how many of a thing fit on one fixture.",
+  "till": { "shop_counter": ["With register"] },
+  "boxes": { "kitchen_rack": ["Wide with boxes", "Narrow with boxes"] },
+  "holds": 9,
+  "trip": 6,
+  "goods": {
+    "shop_shelves": {
+      "Beach balls": [["beach_ball", "Default"]],
+      "Sun care": [["sun_lotion", "Default"]],
+      "Trinkets": [["palm_souvenir", "Default"]],
+      "Swimwear": [["drying_swimwear", "Palm board shorts"], ["drying_swimwear", "Striped trunks"], ["drying_swimwear", "Lagoon bikini"], ["drying_swimwear", "Hibiscus one-piece"], ["drying_swimwear", "Retro one-piece"]]
+    },
+    "gift_display": {
+      "Postcards": [["island_postcard", "Default"]],
+      "Sunglasses": [["beach_shades", "Red"], ["beach_shades", "Teal"], ["beach_shades", "Gold"], ["beach_shades", "Navy"], ["beach_shades", "Mint"]]
+    },
+    "holiday_shirts": {
+      "Holiday shirts": [["garment", "Hawaiian shirt"]],
+      "Swim shorts": [["drying_swimwear", "Swim shorts"]],
+      "Bikini": [["drying_swimwear", "Bikini"]],
+      "One-piece": [["drying_swimwear", "One-piece"]]
+    },
+    "assorted_clothes": { "Default": [["garment", "Summer dress"], ["garment", "Chinos"], ["garment", "Check shirt"], ["garment", "Blouse"], ["garment", "Pleated skirt"]] },
+    "shop_chiller": { "Refrigerated": [["drink_can", "Default"]] },
+    "shop_snacks": { "Snacks": [["snack", "Chocolate bar"], ["snack", "Crisps"], ["snack", "Cookies"]] },
+    "spirits_display": { "Default": [["island_spirits", "Captain's Regret dark rum"], ["island_spirits", "Old Barnacle golden rum"], ["island_spirits", "Widow's Cove red wine"], ["island_spirits", "Low Tide white wine"], ["island_spirits", "Second Honeymoon rosé"], ["island_spirits", "Sunward Reserve champagne"], ["island_spirits", "Coconut Kiss liqueur"], ["island_spirits", "Mango Indiscretion liqueur"]] },
+    "beer_chiller": { "Default": [["island_beer", "Sandy Bottom lager"], ["island_beer", "Palm Reader pale ale"], ["island_beer", "Barnacle Bitter"], ["island_beer", "Moonlight Stout"]] }
+  },
+  "names": {
+    "beach_ball": "a beach ball", "sun_lotion": "sun lotion", "palm_souvenir": "a palm tree for the mantelpiece", "island_postcard": "a postcard", "beach_shades": "sunglasses", "drink_can": "a cold can",
+    "drying_swimwear": "swimwear", "garment": "something to wear"
+  },
+  "talk": {
+    "hello": ["Next, please.", "Found everything?", "Just the one?", "Shall I wrap it?", "Good choice.", "Any bags with that? There is a bag."],
+    "beach_ball": ["It does not go in the bag.", "Mind the archery."],
+    "sun_lotion": ["Do the backs of your knees.", "People forget the ears."],
+    "palm_souvenir": ["Hand painted. Not by hand.", "They go lovely on a television."],
+    "island_postcard": ["You'll be home before it is."],
+    "beach_shades": ["Very you.", "Very mysterious."],
+    "drying_swimwear": ["It does come up small.", "No returns once it's been in the pool."],
+    "garment": ["It'll look normal by Thursday.", "You can only wear it here."],
+    "snack": ["For later, is it?", "I never saw you."],
+    "drink_can": ["Straight out of the cold."],
+    "island_spirits": ["It's better if you don't smell it first.", "My uncle makes that one.", "It takes varnish off, that.", "Lovely with ice. And company."],
+    "island_beer": ["Brewed just up the hill.", "It bites back, that one.", "One a night, they say."],
+    "thanks": ["Thank you.", "Cheers.", "Lovely.", "Keep the change."],
+    "closing": ["Closing for a minute, everybody.", "I'm just shutting up for a bit.", "Back in five minutes. Hotel minutes."],
+    "open": ["We're open.", "Right. Where were we?"],
+    "nobody": ["Hello?", "Is anybody serving?"]
+  }
+}

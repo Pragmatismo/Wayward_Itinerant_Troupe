@@ -48,7 +48,7 @@ func run():
 		b.place_insert(Vector2(-2 if id=="shop_hours" else 1,.01))
 		check(Cat.kit_texture(id)!=null and Cat.entries[id].title in Walls.GROUPS["Wall items"],"Sign artwork and wall registration "+id)
 	check(b.doc.features[0].inserts.size()==2,"Both signs mount on a full wall")
-	for id in ["shop_chiller","shop_snacks","assorted_clothes"]:
+	for id in ["shop_chiller","shop_snacks","spirits_display","beer_chiller","assorted_clothes"]:
 		app.browser.choose([id,Cat.entries[id].variants.keys()[0]])
 		b.add_feature("Object",[Vector2(2*b.doc.features.size(),3)])
 		var obj=b.item()

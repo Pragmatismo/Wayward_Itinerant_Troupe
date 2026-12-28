@@ -17,6 +17,7 @@ The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its 
 - **romance/** is couples: time together, how far they go in company, and strangers falling in love. [People in love](../guides/romance.md).
 - **pawn.gd** also closes people's eyes for sleep, sunbathing, a massage or a kiss. Guests get a face to match the age in the register.
 - **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up.
+- **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters. [The hotel shop](../guides/shop.md).
 - **mischief.gd** works out what is off limits, who fancies it and who notices. [Being naughty](../guides/mischief.md).
 - **usage.gd** logs what guests and staff use, **usage_page.gd** draws the graphs and **usage_map.gd** colours the map. [What gets used](../guides/usage.md).
 - **guests/reviews.gd** keeps what stuck in each guest's mind and writes their review. **mood_chart.gd** draws everybody's mood in guest watch. [Reviews](../guides/reviews.md).

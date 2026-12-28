@@ -7,6 +7,7 @@
     "The bar": { "opens": "7:00", "closes": "23:00", "staff": "all" },
     "The spa": { "opens": "7:00", "closes": "23:00", "staff": "all" },
     "Housekeeping": { "opens": "7:00", "closes": "23:00", "staff": "all" },
+    "The shop": { "opens": "8:00", "closes": "21:00", "staff": "all" },
     "Bellhops": { "opens": "7:00", "closes": "23:00", "staff": "all" }
   },
   "teams": {

@@ -711,6 +711,15 @@
     "temper": -10
    }
   },
+  "shop_assistant": {
+   "a": "a shop assistant",
+   "wage": 2,
+   "lean": {
+    "patience": 10,
+    "sociability": 8,
+    "tidiness": 6
+   }
+  },
   "bartender": {
    "a": "a bartender",
    "wage": 2,

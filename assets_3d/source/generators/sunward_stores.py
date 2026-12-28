@@ -78,7 +78,7 @@ def shelves(v, state):
             x = (i-1.5)*.31
             part(x, y-.035, z+.008, .114, .026, .004, cream)
             part(x-.024, y-.03, z+.011, .042, .014, .003, red)
-            if state=='Empty':continue
+            if state=='Empty' or state=='Low' and (i+row)%4!=1:continue
             if cold:
                 for dx in (-.092, 0, .092):
                     a, b = x+dx, z-.105
@@ -126,6 +126,7 @@ def rail(v, s):
         stem((x,1.51,0),(x,1.65,0),.007,gold)
         for side in [-1,1]:
             stem((x,1.53,0),offset(.22*side,1.42),.011,oak)
+        if s=='Empty' or s=='Low' and i%3!=1:continue
         def cloth(dx,y,width,height,depth,colour,dz=0):
             part(*offset(dx,y,dz),width,height,depth,colour,'padded',angle)
         if i%3==0:
@@ -149,5 +150,5 @@ for hours in [False, True]:
 for key,title,look,keywords in [
     ('shop_chiller','Refrigerated shop shelves','Refrigerated','milk drinks juice cold fridge'),
     ('shop_snacks','Snack and chocolate shelves','Snacks','snacks crisps chocolate bars sweets')]:
-    asset(key,title,retail,tags+keywords+' shelf shelving',shelves,variants=(look,),states=('Stocked','Empty'))
-asset('assorted_clothes','Assorted clothes rail',retail,tags+'clothing rack dresses trousers shirts',rail)
+    asset(key,title,retail,tags+keywords+' shelf shelving',shelves,variants=(look,),states=('Stocked','Low','Empty'))
+asset('assorted_clothes','Assorted clothes rail',retail,tags+'clothing rack dresses trousers shirts',rail,states=('Default','Low','Empty'))

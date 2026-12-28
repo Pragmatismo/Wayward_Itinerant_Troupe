@@ -233,6 +233,7 @@ func floor_changed():
 		else:
 			cancel(p)
 			g.tidy.drop(p)
+			g.shop.drop(p)
 			p.mind.erase("flow")
 			p.mind.erase("table_order")
 			p.mind.erase("round")
@@ -418,6 +419,7 @@ func completed(p,s,key):
 			var lane="Routine"
 			if shift:lane=shift.job.tasks.get(shift.task,{}).get("lane",lane)
 			g.shifts.record(g,p,lane,step.get("title",key.capitalize()))
+	g.shop.completed(p,s,key)
 	# Effects happen at the end of the actual action, never on reservation.
 	var m=p.mind
 	var model=s.doc.asset
@@ -642,7 +644,7 @@ func dry_off(p):
 
 func decide(p):
 	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p) or g.romance.holds(p):return
-	if g.tidy.step(p):return
+	if g.tidy.step(p) or g.shop.step(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return
@@ -727,7 +729,7 @@ func decide(p):
 	if not m.has("shift") and not m.needs and g.talk.outings.busy(p):
 		if dry_off(p):return
 		if g.talk.outings.lead(p):return
-	if not reason and (g.romance.seek(p) or g.events.drawn(p) or g.talk.outings.drawn(p) or g.talk.seek(p)):return
+	if not reason and (g.romance.seek(p) or g.events.drawn(p) or g.talk.outings.drawn(p) or g.shop.drawn(p) or g.talk.seek(p)):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure
@@ -745,6 +747,8 @@ func decide(p):
 			var o=g.world.objects.get(step.id)
 			if o and not g.mischief.go_ahead(p,o):m.avoid[step.id]=elapsed+30.
 			elif o and not g.schedule.welcome(p,o):m.why=step.label+" is closed"
+			elif o and g.shop.sells(o):
+				if not g.shop.visit(p,o):m.avoid[step.id]=elapsed+12.
 			elif o and g.orders.rules.has(o.f.model):
 				if not g.orders.request(p,o):m.avoid[step.id]=elapsed+12.
 			elif o and data.services.has(o.f.model) and not data.services[o.f.model].has("toilet"):

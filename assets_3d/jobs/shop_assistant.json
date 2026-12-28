@@ -1,0 +1,29 @@
+{
+  "id": "shop_assistant",
+  "name": "Shop assistant",
+  "parent": "hospitality",
+  "description": "Sit behind the till and serve, fetch more from the boxes and fill the shelves. Paint the zone over the shop and its store room. They pull down any shutters round it when they have to go, and send them up again when they are back.",
+  "need": "shop_work",
+  "interval": [80, 200],
+  "styles": ["shop_service"],
+  "tasks": {
+    "shop_serve": { "enabled": true, "lane": "Reactive", "weight": 100, "priority": 90, "interrupt": "step", "request": "checkout" },
+    "shop_restock": { "enabled": true, "lane": "Routine", "weight": 100, "priority": 40, "interrupt": "step", "request": "" },
+    "shop_watch": { "enabled": true, "lane": "Idle", "weight": 80, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_lean": { "enabled": true, "lane": "Idle", "weight": 80, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_polish": { "enabled": true, "lane": "Idle", "weight": 50, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_magazine": { "enabled": true, "lane": "Idle", "weight": 70, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_nails": { "enabled": true, "lane": "Idle", "weight": 50, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_notes": { "enabled": true, "lane": "Idle", "weight": 40, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_conversation": { "enabled": true, "lane": "Idle", "weight": 60, "priority": 10, "interrupt": "step", "request": "" },
+    "shop_stretch": { "enabled": true, "lane": "Idle", "weight": 20, "priority": 10, "interrupt": "step", "request": "" }
+  },
+  "uniform": {
+    "tops": { "mode": "replace", "chance": 100, "groups": {}, "items": { "tee_polo": true } },
+    "bottoms": { "mode": "replace", "chance": 100, "groups": {}, "items": { "yoga_tailored": true } },
+    "full": { "mode": "remove", "chance": 100, "groups": {}, "items": {} },
+    "body": { "mode": "remove", "chance": 100, "groups": {}, "items": {} },
+    "legs": { "mode": "remove", "chance": 100, "groups": {}, "items": {} }
+  },
+  "equipment": { "shop_counter": true, "kitchen_rack": true }
+}

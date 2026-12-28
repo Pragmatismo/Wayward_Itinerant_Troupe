@@ -1,0 +1,23 @@
+{
+  "id": "shop_lean",
+  "name": "Lean on the counter",
+  "need": "shop_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Lean on the counter",
+      "arg": "lean",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

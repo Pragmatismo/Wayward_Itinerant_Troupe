@@ -426,7 +426,7 @@ func decide():
 		return
 	pause=randf_range(1.,4.)
 	var opts=options()
-	var ids=opts.keys().filter(func(id):return not opts[id][1] and not doc.actions[id].get("staff_idle",false))
+	var ids=opts.keys().filter(func(id):return not opts[id][1] and not doc.actions[id].get("staff_idle",false) and not doc.actions[id].get("asks",false))
 	if replay:
 		if replay in ids:
 			decisions+=1

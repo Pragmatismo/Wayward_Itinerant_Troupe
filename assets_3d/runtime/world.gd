@@ -262,6 +262,7 @@ func open_route(p,path,step):
 	var cell=door_cell(p)
 	if not door_cells.has(cell):return
 	for d in door_cells[cell]:
+		if d.get("locked",false):continue
 		var center=d.frame.global_position
 		if p.distance_squared_to(Vector2(center.x,center.z))>OPEN_RANGE*OPEN_RANGE:continue
 		var inv=d.frame.global_transform.affine_inverse()
@@ -280,7 +281,7 @@ func tick(dt):
 	for d in doors:
 		if d.amount!=float(d.open):
 			door_revision+=1
-			pose_door(d,move_toward(d.amount,float(d.open),dt*(1.28 if d.has("shutter") else 3.5)))
+			pose_door(d,move_toward(d.amount,float(d.open),dt*(d.get("pull",1.28) if d.has("shutter") else 3.5)))
 	for d in curtains:
 		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*1.1))
 

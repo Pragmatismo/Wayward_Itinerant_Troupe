@@ -1016,6 +1016,9 @@ func run(game):
 	if "--couple" in OS.get_cmdline_user_args():
 		await pair_checks()
 		return
+	if "--shop" in OS.get_cmdline_user_args():
+		await shop_checks()
+		return
 	if "--tidy" in OS.get_cmdline_user_args():
 		await tidy_checks()
 		return
@@ -2137,6 +2140,173 @@ func pair_checks():
 	get_tree().quit(int(failed>0))
 
 # Staff do not leave their plates lying about.
+# The shop: looking, choosing, queueing, paying, filling the shelves and shutting up for lunch.
+func shop_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	for p in g.people.duplicate():
+		if p!=g.player:g.register.send_away(p)
+	var S=g.shop
+	var E=g.World.Cat.entries
+	for id in ["spirits_display","beer_chiller"]:
+		var sizes=[]
+		for state in ["Stocked","Low","Empty"]:sizes.append(E[id].variants.Default[state].size())
+		expect(sizes[0]>sizes[1] and sizes[1]>sizes[2],"%s runs down %s"%[id,sizes])
+	for model in S.rules.goods:
+		for variant in E[model].variants:
+			var list=S.rules.goods[model].get(variant,[])
+			var o={"f":{"model":model,"variant":variant,"state":E[model].variants[variant].keys()[0]}}
+			var shop_side=g.clip(["shop_service"],"object",model)
+			var guest_side=g.clip([],"object",model)
+			expect(list and list.all(func(w):return S.item(w)),model+" · "+variant+" sells something")
+			expect(shop_side.get("actions",{}).has("restock") and guest_side.get("actions",{}).has("browse") and guest_side.actions.has("take"),model+" · looks, takes and refills")
+			for w in list:
+				expect(S.kind(w)!="" and g.clip([],"object","shop_counter").actions.has("pay_"+S.kind(w)) and g.clip([],"object","kitchen_rack").actions.has("take_"+S.kind(w)),"%s can be fetched, carried and paid for"%[w])
+	# A room with one way in, and that has a shutter.
+	var walls=[]
+	var corners=[Vector2(-6,-6),Vector2(6,-6),Vector2(6,4),Vector2(-6,4)]
+	for i in 4:
+		var w=g.World.Plan.feature("Wall",PackedVector2Array([corners[i],corners[(i+1)%4]]))
+		walls.append(w)
+	walls[2].inserts.append({"id":"front","asset":"Shop roller shutter","u":6.,"y":0.,"side":"B","open":true,"flip":false})
+	var counter=thing("shop_counter","With register",Vector2(-3,-1.5),90.)
+	var things=[counter,thing("shop_shelves","Sun care",Vector2(1,-2)),thing("shop_shelves","Beach balls",Vector2(3,-2)),thing("gift_display","Sunglasses",Vector2(4.6,1),270.),
+		thing("gift_display","Postcards",Vector2(4.6,2.3),270.),thing("holiday_shirts","Holiday shirts",Vector2(2,1.4)),thing("spirits_display","Default",Vector2(5.4,-1.5),270.),thing("beer_chiller","Default",Vector2(5.4,-.2),270.),
+		thing("kitchen_rack","Wide with boxes",Vector2(0,-5.4)),thing("kitchen_rack","Narrow with boxes",Vector2(2,-5.4))]
+	lawn(walls+things,14)
+	await get_tree().physics_frame
+	var zone={"floor_tiles":{},"job":"shop_assistant","team_id":"shop_test"}
+	for x in range(-6,6):
+		for y in range(-6,4):zone.floor_tiles[g.World.Plan.cell_key(Vector2i(x,y))]="3"
+	g.world.plan.overlays={"Shop zone":zone}
+	S.floor_changed()
+	if not expect(S.shops.size()==1,"One shop"):
+		get_tree().quit(1)
+		return
+	var shop=S.shops[0]
+	expect(shop.tills.size()==1 and shop.goods.size()==7 and shop.boxes.size()==2 and shop.shutters.size()==1,"Till %d, fixtures %d, racks %d, shutters %d"%[shop.tills.size(),shop.goods.size(),shop.boxes.size(),shop.shutters.size()])
+	expect(shop.room.size()>1500 and S.in_room(shop,Vector2(0,0)) and not S.in_room(shop,Vector2(0,7)),"The room stops at the shutter %d"%shop.room.size())
+	expect(shop.tills[0].line.size()>=4,"Room to queue %s"%[shop.tills[0].line])
+	g.jump_to(Vector2(10,10))
+	var clerk=g.behaviour.spawn("","shop_assistant","shop_test",Vector2(-2,2))
+	if not expect(clerk and S.on_duty(clerk) and is_same(S.shop_of(clerk),shop),"Somebody to mind it"):
+		get_tree().quit(1)
+		return
+	var guests=[]
+	var calm=func(p):
+		p.mind.needs.clear()
+		p.mind.events.clear()
+		p.mind.energy=1.
+		for q in g.people:
+			if q==clerk or q in guests or q==g.player:continue
+			if q.orders!="Stay":q.direct("Stay")
+			if S.in_room(shop,q.here):g.jump_to(Vector2(11,11),q)
+	expect(await wait_until(func():
+		calm.call(clerk)
+		return S.attended(shop.tills[0]) and clerk.job.key!="standing",3000),"Up on the stool · "+clerk.mind.why)
+	# Every fixture, there and back.
+	for i in 3:
+		var p=g.behaviour.spawn("","","",Vector2(-1+i,7))
+		guests.append(p)
+		p.cooldown=1e6
+	var one=guests[0]
+	for id in shop.goods:
+		var o=shop.goods[id]
+		var sold=S.count.sold
+		var before=S.left(o)
+		var shown=[false,false]
+		one.mind.shopped=0.
+		one.mind.erase("bag")
+		for k in ["gift_bag","beach_ball"]:one.take(k)
+		if not expect(S.visit(one,o,{"shop":shop,"looked":9,"more":0,"what":[],"from":null,"till":null,"ready":false,"since":0.}),o.f.model+" · go and look"):continue
+		if "take" not in one.job.sequence:
+			one.job.sequence.append("take")
+			one.job.lasting.append(0.)
+		var steps={}
+		var done=await wait_until(func():
+			calm.call(clerk)
+			calm.call(one)
+			for q in guests:if q!=one:q.cooldown=1e6
+			if one.job and one.job.phase=="actions":steps[one.job.key]=true
+			if one.job and str(one.job.key).begins_with("pay_") and clerk.job and str(clerk.job.key).begins_with("serve"):
+				shown[0]=true
+				if absf(one.job.frame-clerk.job.frame)>5.:shown[1]=true
+			if one.mind.has("shopping"):one.cooldown=minf(one.cooldown,.3)
+			return (S.count.sold>sold or not one.mind.has("shopping")) and not one.job,7200)
+		print(o.f.model," ",o.f.variant," ",steps.keys()," ",clerk.mind.why)
+		expect(done and S.count.sold==sold+1,o.f.model+" · paid for · "+one.mind.why)
+		expect(shown[0] and not shown[1],o.f.model+" · both sides of the counter together")
+		expect(S.left(o)==before-1,o.f.model+" · one fewer")
+		expect(one.held.get("asset","")==("beach_ball" if o.f.variant=="Beach balls" else "gift_bag") and one.carrying,o.f.model+" · carries it off "+str(one.held.get("asset","")))
+		one.cooldown=1e6
+	# A queue.
+	for p in guests:
+		p.mind.erase("bag")
+		for k in ["gift_bag","beach_ball"]:p.take(k)
+		p.mind.shopped=0.
+		p.mind.shopping={"shop":shop,"looked":1,"more":0,"what":["sun_lotion","Default"],"from":shop.goods.values()[0],"till":null,"ready":false,"since":0.,"until":g.behaviour.elapsed+400.}
+		p.receive("sun_lotion")
+		p.cooldown=0.
+	var longest=[0]
+	var sold=S.count.sold
+	expect(await wait_until(func():
+		calm.call(clerk)
+		for p in guests:calm.call(p)
+		longest[0]=maxi(longest[0],shop.tills[0].queue.size())
+		for p in guests:if not p.mind.has("shopping"):p.cooldown=1e6
+		return S.count.sold==sold+3,7200),"Three served in turn %d"%(S.count.sold-sold))
+	expect(longest[0]==3,"They queued %d"%longest[0])
+	# Running low, and a trip to the boxes.
+	var lotion=shop.goods.values().filter(func(o):return o.f.variant=="Sun care")[0]
+	for o in shop.goods.values():S.put(o,S.holds())
+	S.put(lotion,0)
+	expect(lotion.f.state=="Empty","Nothing left on the shelf")
+	var carried=[false]
+	var sort=S.count.restocked
+	expect(await wait_until(func():
+		calm.call(clerk)
+		clerk.mind.shift.next=minf(clerk.mind.shift.next,g.behaviour.elapsed)
+		if clerk.moving() and clerk.held.get("asset","")=="sun_lotion" and clerk.carrying:carried[0]=true
+		return S.count.restocked>sort,9000),"Fetched more · "+clerk.mind.why)
+	expect(carried[0] and S.left(lotion)==6 and lotion.f.state=="Stocked" and not clerk.held,"Out of a box and on to the shelf %s"%[[carried[0],S.left(lotion),lotion.f.state,clerk.held.get("asset")]])
+	# Lunch. Everybody out, the shutter down, nobody shut in and nobody let in.
+	g.jump_to(Vector2(3,0),guests[1])
+	S.visit(guests[1],lotion,{"shop":shop,"looked":0,"more":0,"what":[],"from":null,"till":null,"ready":false,"since":0.})
+	clerk.mind.needs.hunger=g.behaviour.elapsed
+	var door=shop.shutters[0].d
+	var shut=await wait_until(func():
+		clerk.mind.needs.hunger=minf(clerk.mind.needs.get("hunger",g.behaviour.elapsed),g.behaviour.elapsed)
+		calm.call(guests[1])
+		return shop.closed,9000)
+	expect(shut and not door.open and door.locked,"Shutter down · %s · %s"%[clerk.mind.why,shop.phase])
+	expect(not S.in_room(shop,clerk.here) and guests.all(func(p):return not S.in_room(shop,p.here)),"Everybody is outside")
+	await wait_until(func():return door.amount==0.,240)
+	expect(not g.world.routes.route(Vector2(0,8),Vector2(0,0)),"No way in")
+	expect(not g.schedule.usable(lotion) and not S.visit(guests[0],lotion),"Shut")
+	expect(clerk.mind.needs.has("hunger"),"Off to find lunch")
+	clerk.mind.needs.clear()
+	clerk.mind.flow=null
+	clerk.mind.erase("flow")
+	expect(await wait_until(func():
+		calm.call(clerk)
+		return not shop.closed and door.open,6000),"And up again · "+clerk.mind.why)
+	expect(not g.world.routes.route(Vector2(0,8),Vector2(0,0)).is_empty() and g.schedule.usable(lotion),"Open for business")
+	expect(await wait_until(func():
+		calm.call(clerk)
+		return S.attended(shop.tills[0]) and clerk.job.key!="standing",3000),"Back on the stool")
+	# The end of the day, and a call away to run something.
+	g.shifts.duty(g,clerk,false)
+	expect(await wait_until(func():
+		calm.call(clerk)
+		return shop.closed and not clerk.mind.has("shift"),6000),"Locks up before going home · "+clerk.mind.why)
+	g.shifts.duty(g,clerk,true)
+	expect(await wait_until(func():
+		calm.call(clerk)
+		return not shop.closed and S.attended(shop.tills[0]),6000),"Opens in the morning")
+	print(S.count)
+	print("Shop failures ",failed)
+	get_tree().quit(int(failed>0))
+
 func tidy_checks():
 	g.clock_rate=0
 	var T=g.World.Cat.entries

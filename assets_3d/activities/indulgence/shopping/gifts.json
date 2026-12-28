@@ -6,7 +6,6 @@
     "discovery": 0.4
   },
   "place": "The shop",
-  "ready": false,
-  "waiting": "browsing and buying",
+  "staff": "shop_assistant",
   "feels": { "energy": "no effect", "mood": "positive" }
 }

@@ -63,6 +63,9 @@ func duty(g,p,on):
 		m.pending_duty=on
 		g.note("Duty will change after this activity")
 		return
+	if not on and m.has("shift") and g.shop.locking(p):
+		m.pending_duty=on
+		return
 	g.maintenance.cancel(p)
 	m.erase("pending_duty")
 	m.erase("shift")
@@ -140,6 +143,8 @@ func work(g,p):
 			p.mind.why="Ready for "+t.buyer.identity.name
 			p.cooldown=.7
 			return
+	# Somebody is standing at the till.
+	if g.shop.called(p):s.next=maxf(s.next,b.elapsed+6.)
 	# Finish a turnover before spending time on optional preparation.
 	for id in s.job.tasks:
 		var node=reset_node(g,s.job,id)
