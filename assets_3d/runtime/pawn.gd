@@ -150,6 +150,7 @@ func receive(id,variant:="",state:=""):
 func equip(p):
 	held=p
 	hand.mesh=null
+	load_up()
 	if not p:return
 	var kit=Props.assets[p.asset]
 	if p.state=="Discarded" and not kit.get("interactive",false):
@@ -159,6 +160,28 @@ func equip(p):
 			hand.mesh=Cloth.bundle(part,Props.picture(kit,p.variant,p.state))
 			return
 	hand.mesh=Props.mesh(p)
+
+# Plates and glasses are held level in front, one in each hand if there are two.
+const CARRY={"plated_meal":"plated_meal","dining_plate":"plated_meal","beer_pint":"beer_pint","drink_can":"drink_can"}
+var carrying={}
+func load_up():
+	carrying={}
+	if not CARRY.has(held.get("asset","")):return
+	var others=bag.filter(func(p):return p.asset==held.asset and not is_same(p,held))
+	for key in ["walk","idle"]:
+		var clip=game.clip(styles,"prop",("carry_" if key=="walk" else "hold_")+CARRY[held.asset])
+		if not clip:
+			carrying={}
+			return
+		clip=clip.duplicate()
+		clip.props=clip.props.duplicate(true)
+		if others.is_empty():clip.props.resize(1)
+		for i in clip.props.size():
+			var what=held if i==0 else others[0]
+			clip.props[i].asset=what.asset
+			clip.props[i].variant=what.variant
+			clip.props[i].state=what.state
+		carrying[key]=clip
 
 func remove_held():
 	for i in bag.size():
@@ -173,6 +196,7 @@ func take(id):
 		if p.asset==id:
 			bag.erase(p)
 			if is_same(held,p):equip({})
+			else:load_up()
 			return true
 	return false
 
@@ -251,7 +275,7 @@ func animate(dt,speed):
 	if key!=gait:
 		gait=key
 		clock=0.
-	if gesture and gait=="idle" and not water:
+	if gesture and gait=="idle" and not water and not carrying:
 		gesture_clock+=dt*24.
 		if gesture_clock<gesture.frames or gesture.get("loop",false):
 			body.pose(gesture,fmod(gesture_clock,gesture.frames))
@@ -266,6 +290,7 @@ func animate(dt,speed):
 			body.pose(c,0.)
 			hand.hide()
 			return
+	elif carrying.has(gait):c=carrying[gait]
 	if not c:return
 	var rate=1. if water or key in ["idle","wade","stomp"] else clampf(speed/((3.8 if key=="run" else 1.55)*body.spec.scale),.45,1.6)
 	clock=fmod(clock+dt*c.fps*rate,c.frames)
@@ -274,7 +299,7 @@ func animate(dt,speed):
 	else:body.pose(c,clock)
 	if key=="stomp":swim.droplets(self,clock)
 	elif swim.spray or key=="splash":swim.droplets(self,clock if key=="splash" else -1.)
-	hand.visible=not water and not work_gear and not held.is_empty()
+	hand.visible=not water and not work_gear and not held.is_empty() and not carrying.has(gait)
 	if held and not defer_pose:hand.transform=Attach.base(body.rig,held,"hand_R",body.spec.scale)
 
 func reset_space():
@@ -389,16 +414,22 @@ func advance(dt,input,run,look):
 	elif not action and not job and self!=game.player and not swim.wet:
 		think(dt)
 	var v=input*(3.8 if run else 1.55)
+	var pace=1.
 	if moving():
 		if game.avoidance and space.detour>0:game.spacing.rejoin(self)
 		while moving() and here.distance_to(path[step])<.09:step+=1
 		if moving():
 			var dist=path[step]-here
-			v=dist.limit_length(1.55*stride*dt)/dt
+			# Somebody walking with them may have dropped behind.
+			pace=game.romance.hands.pace(self) if game.romance.hands.links else 1.
+			v=dist.limit_length(1.55*stride*pace*dt)/dt if pace>0. else Vector2.ZERO
 			game.world.open_route(here,path,step)
 	if game.avoidance and not action:
 		v=game.spacing.steer(self,v,dt)
 	if look!=null and not job and not action and not swim.phase:rotation.y=look
+	elif pace==0.:
+		var other=game.romance.hands.company(self)
+		if other:rotation.y=lerp_angle(rotation.y,atan2(other.here.x-here.x,other.here.y-here.y),minf(1.,dt*5))
 	elif v:rotation.y=lerp_angle(rotation.y,atan2(v.x,v.y),minf(1.,dt*14))
 	var pool=game.world.terrain.pool_at(here)
 	var vy=velocity.y-18*dt
@@ -440,7 +471,8 @@ func advance(dt,input,run,look):
 			settled_revision=game.world.door_revision
 	if position.y< -5 and velocity.y< -26:position=game.spawn_point
 	var speed=last.distance_to(here)/dt
-	if moving() and self!=game.player and not swim.phase:
+	if pace==0.:stuck=0.
+	elif moving() and self!=game.player and not swim.phase:
 		track_progress(dt)
 	elif moving() or swim.phase in ["out","back"]:
 		stuck=stuck+dt if speed<.1 and space.blocked==0 and not swim.waiting else 0.

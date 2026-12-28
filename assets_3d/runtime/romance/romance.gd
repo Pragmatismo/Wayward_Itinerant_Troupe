@@ -34,6 +34,9 @@ func setup(game):
 	hands.g=game
 	together.g=game
 	together.love=self
+	together.supper.g=game
+	together.supper.love=self
+	together.supper.team=together
 
 func amount()->float:return g.talk.settings.values.romance
 
@@ -47,8 +50,10 @@ func floor_changed():
 func of(p)->Dictionary:return p.mind.get("together",{}) if is_instance_valid(p) and p.mind else {}
 func has(p)->bool:return not of(p).is_empty()
 func drop(p):together.end(of(p),"") if has(p) else null
-# Nothing else gets to tell them what to do for the moment.
-func holds(p)->bool:return has(p)
+# Nothing else gets to tell them what to do for the moment, apart from nature.
+func holds(p)->bool:
+	var o:=of(p)
+	return not o.is_empty() and not (o.stage=="break" and is_same(o.gone,p) and p.mind.needs.has("toilet"))
 
 # --- Who and how much -------------------------------------------------------
 
@@ -177,7 +182,7 @@ func stroll():
 		if not w.sweet or heart(w)<34. or hands.linked(w.a,w.b):continue
 		var a=w.a
 		var b=w.b
-		if has(a) or not hands.loose(a) or not hands.loose(b) or a.here.distance_to(b.here)>1.9:continue
+		if has(a) or not hands.loose(a) or not hands.loose(b) or a.here.distance_to(b.here)>2.6:continue
 		if a.orders!="Explore" or b.orders!="Explore" or a.mind.has("flow") or b.mind.has("flow") or a.mind.needs.has("toilet") or b.mind.needs.has("toilet"):continue
 		if not a.moving() or not b.moving() or a.path[-1].distance_to(b.path[-1])>3.4:continue
 		# Whoever is further along leads.

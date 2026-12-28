@@ -9,18 +9,20 @@ const Seats=preload("res://runtime/romance/seats.gd")
 const Touch=preload("res://runtime/romance/touch.gd")
 const Maker=preload("res://runtime/guests/maker.gd")
 const Lib=preload("res://brochure/activity_library.gd")
+const Supper=preload("res://runtime/romance/supper.gd")
 enum {HOLD,PECK,CLOSE,KISS}
 # What each step asks of the place. Anything not here is fine anywhere.
 const NEEDS={"squeeze":PECK,"peck":PECK,"t_peck":PECK,"t_hand_kiss":PECK,"comfort":PECK,
 	"t_snuggle":CLOSE,"t_crown_kiss":CLOSE,"draw_close":CLOSE,"foreheads":CLOSE,"slow_dance":PECK,
 	"kiss":KISS,"beside_kiss":KISS,"t_kiss":KISS}
-const WHY={"seat":"Sitting with ","view":"Looking at the view with ","dance":"Dancing with ","towels":"On the towels with ","loungers":"Lying in the sun with ","share":"Lying in the sun with ","side":"Side by side with ","stroll":"Walking with "}
+const WHY={"seat":"Sitting with ","view":"Looking at the view with ","dance":"Dancing with ","towels":"On the towels with ","loungers":"Lying in the sun with ","share":"Lying in the sun with ","side":"Side by side with ","stroll":"Walking with ","meal":"Getting something with "}
 var g
 var love
 var all:=[]
 var wait:=0.
 var cheers:=[]
 var cuddle:={}
+var supper=Supper.new()
 
 func reset():
 	for o in all.duplicate():end(o,"")
@@ -48,8 +50,9 @@ func begin(w:Dictionary,asker,kind:="",where:={})->bool:
 		p.mind.plan=[]
 		for key in ["hunt","awaited","resume"]:p.mind.erase(key)
 		g.talk.outings.watching.erase(p)
-		if p.job:p.job.cancel()
+		if p.job and not p.job.leaving:p.job.cancel()
 		p.mind.why=WHY.get(o.kind,"With ")+name_of(other if p==asker else asker)
+	if o.kind=="meal":supper.start(o)
 	all.append(o)
 	love.count.started+=1
 	love.count.kinds[o.kind]=love.count.kinds.get(o.kind,0)+1
@@ -254,13 +257,19 @@ func trouble(o:Dictionary)->String:
 		if not is_instance_valid(p) or p.is_queued_for_deletion() or not p.visible or p.asleep or p.floor_id!=g.map_id or not is_same(love.of(p),o):return "gone"
 		if p==g.player or p.orders!="Explore" or p.mind.has("bedtime") or p.mind.has("shift") or g.events.has(p) or g.trips.has(p):return "called away"
 		if g.rest.drowsy(p.mind,true) and p.mind.energy<.12:return "tired"
+		if o.stage=="break":continue
 		for need in p.mind.needs:
-			if g.behaviour.elapsed-p.mind.needs[need]>(14. if need=="toilet" else 60.):return need
-	if g.minutes-o.since>170.:return "late"
+			var age:float=g.behaviour.elapsed-p.mind.needs[need]
+			# Nobody gets up in the middle of dinner unless they have to.
+			if need=="toilet":
+				if age>(75. if o.kind=="meal" and o.stage not in ["meet","greet"] else 14.):return need
+			elif o.kind!="meal" and age>12.:return need
+	if g.minutes-o.since>(260. if o.kind=="meal" else 170.):return "late"
 	return ""
 
 func run(o:Dictionary):
 	var why:=trouble(o)
+	if why=="toilet" and pop_off(o):return
 	if why and o.stage!="leave":return end(o,why)
 	var a=o.people[0]
 	var b=o.people[1]
@@ -284,8 +293,10 @@ func run(o:Dictionary):
 							o.stage="greet"
 							return
 				set_off(o)
-			elif not a.moving():
-				if not a.go(b.here,1.3) or g.minutes-o.mark>40.:end(o,"lost")
+			else:
+				# Towards each other, not one after the other.
+				if not a.moving() and not a.go(b.here,1.3) or g.minutes-o.mark>40.:return end(o,"lost")
+				if not b.moving() and gap>4.:b.go(a.here,1.3)
 		"greet":
 			if not busy(o):set_off(o)
 		"go":
@@ -298,7 +309,7 @@ func run(o:Dictionary):
 			if lead_.here.distance_to(o.at)>2.4:
 				o.tries+=1
 				if o.tries>3 or not lead_.go(o.at,1.4):return end(o,"lost")
-				if o.pair.sweet or o.pair.la.get("heart",0.)>52.:love.hands.take(lead_,other(o,lead_))
+				love.hands.take(lead_,other(o,lead_),false,close(o))
 				return
 			if o.kind=="stroll" and o.plan.legs:
 				o.at=o.plan.legs.pop_front()
@@ -315,6 +326,11 @@ func run(o:Dictionary):
 				if o.kind in ["seat","share"]:dress(o)
 			elif not busy(o) or g.minutes-o.mark>45.:end(o,"no room")
 		"be":be(o)
+		"fetch":supper.fetching(o)
+		"give":supper.giving(o)
+		"eat":supper.eating(o)
+		"stand":supper.standing(o)
+		"break":wait_for(o)
 		"side":
 			if o.people.all(func(p):return not p.job and not p.order and not p.moving()):
 				if not o.has("quiet"):o.quiet=g.behaviour.elapsed+1.
@@ -344,10 +360,52 @@ func set_off(o:Dictionary):
 	o.tries=0
 	var a=o.who
 	if a.here.distance_to(o.at)>1.4 and not a.go(o.at,1.4):return end(o,"lost")
-	# Not everybody is ready to hold hands on a first walk.
-	if a.moving() and (o.pair.sweet or o.pair.la.get("heart",0.)>52.):love.hands.take(a,other(o,a))
-	elif a.moving():other(o,a).go(o.at+Vector2(.7,0),1.4)
+	if a.moving():love.hands.take(a,other(o,a),false,close(o))
 	if o.pair.sweet:o.cue.append("love walk")
+
+# Not everybody is ready to hold hands on a first walk.
+static func close(o:Dictionary)->bool:return o.pair.sweet or o.pair.la.get("heart",0.)>52.
+
+# --- Back in a minute -------------------------------------------------------
+
+# One goes, the other stays put, and then they carry on. Not worth it for the last few seconds.
+func pop_off(o:Dictionary)->bool:
+	if o.stage in ["leave","side","after","break","fetch","give"] or o.get("popped",0)>=3:return false
+	for p in o.people:
+		if not p.mind.needs.has("toilet") or g.behaviour.elapsed-p.mind.needs.toilet<14.:continue
+		o.popped=o.get("popped",0)+1
+		o.gone=p
+		o.stage="break"
+		o.mark=g.minutes
+		o.clock=g.behaviour.elapsed
+		o.queue=[]
+		love.hands.part(p)
+		for q in o.people:
+			q.halt()
+			if q.job and not q.job.leaving:q.job.cancel()
+		p.cooldown=.2
+		o.cue.append(["love back",p])
+		return true
+	return false
+
+func wait_for(o:Dictionary):
+	var p=o.gone
+	var q=other(o,p)
+	var out:bool=p.mind.needs.has("toilet") or not p.mind.visit.is_empty()
+	# No dithering.
+	if p.mind.visit.is_empty():p.cooldown=minf(p.cooldown,.3)
+	if out and g.behaviour.elapsed-o.clock<140.:
+		if p.moving() and p.here.distance_to(q.here)<9.:o.face={q:yaw_of(p.here-q.here)}
+		return
+	if out:return end(o,"toilet")
+	if p.job or q.job:return
+	# Time spent in a queue does not count.
+	o.since+=g.minutes-o.mark
+	o.mark=g.minutes
+	o.most+=2
+	o.sessions=[]
+	o.erase("face")
+	o.stage="meet"
 
 # --- Getting into place -----------------------------------------------------
 
@@ -405,6 +463,7 @@ func arrive(o:Dictionary):
 			if not stand(o,"lay_towels","activity_towels",o.plan.tr):return retry(o)
 			for p in o.people:g.behaviour.change_for_pool(p)
 			o.stage="wait"
+		"meal":supper.arrive(o)
 		"dance":
 			if not stand(o,"take_hands"):return retry(o)
 			o.queue=["draw_close","slow_dance","part","twirl","draw_close","slow_dance","kiss","foreheads","slow_dance","part","let_go"]
@@ -444,19 +503,25 @@ func facing(a,look:Vector2)->Transform3D:
 
 # The two of them on their feet, or on their towels, as one session.
 # A squeeze is over in a moment. Anything else stays until told otherwise.
-func stand(o:Dictionary,first:String,id:="activity_romance",tr=null)->bool:
-	var a=o.people[0]
-	var b=o.people[1]
+# cast says who takes which part, and looks what each of them is holding.
+func stand(o:Dictionary,first:String,id:="activity_romance",tr=null,cast:=[],looks:={})->bool:
+	var a=cast[0] if cast else o.people[0]
+	var b=cast[1] if cast else o.people[1]
 	love.hands.part(a)
 	a.halt()
 	b.halt()
 	var doc:Dictionary=g.clip(a.styles,"object",id)
-	if doc.is_empty():return false
+	if doc.is_empty() or not doc.actions.has(first):return false
+	if looks:
+		doc=doc.duplicate(true)
+		for role in looks:
+			var props:Array=doc.actions[first].props.get(role,[])
+			for i in mini(props.size(),looks[role].size()):props[i].variant=looks[role][i]
 	if tr==null:
 		var way:Vector2=(b.here-a.here).normalized() if a.here.distance_to(b.here)>.1 else Vector2(sin(a.rotation.y),cos(a.rotation.y))
 		tr=Transform3D(Basis(Vector3.UP,yaw_of(way)),g.world.ground(a.here))
 	# Somewhere for the second one to stand.
-	if id=="activity_romance":
+	if id in ["activity_romance","activity_sharing"]:
 		var ok:=false
 		for angle in [0.,.6,-.6,1.2,-1.2,PI]:
 			var turned:Transform3D=tr.rotated_local(Vector3.UP,angle)
@@ -473,7 +538,7 @@ func stand(o:Dictionary,first:String,id:="activity_romance",tr=null)->bool:
 	s.transform=tr
 	s.automatic=true
 	s.scripted=true
-	s.steady=first not in ["squeeze","comfort"]
+	s.steady=first not in ["squeeze","comfort"] and not first.begins_with("pass_") and not first.begins_with("have_")
 	s.gentle=s.steady
 	s.requested=first
 	var item:={"node":s,"at":Vector2(tr.origin.x,tr.origin.z),"f":{"variant":"Default","state":"Default","name":Graph.TOGETHER[id]}}
@@ -800,6 +865,8 @@ func say(c):
 			"go":kind="love walk"
 			"be":kind={"seat":"love seat","share":"love towel","loungers":"love towel","towels":"love towel","dance":"love dance"}.get(o.kind,"love view")
 			"after":kind="love side"
+			"eat","stand":kind="love supper"
+			"fetch","give","break":kind=""
 	if kind=="love you":o.said.you=true
 	if kind and g.talk.book.has(kind,here):c.play(kind,a,b)
 	# Long, comfortable gaps.
@@ -821,10 +888,9 @@ func end(o:Dictionary,why:String):
 		if p.mind and is_same(p.mind.get("together"),o):
 			p.mind.erase("together")
 			p.cooldown=randf_range(.6,2.)
+	if o.kind=="meal":supper.drop(o)
 	for s in o.sessions:
 		if is_instance_valid(s) and s in g.sessions and not s.leaving:s.cancel()
-	if o.stage=="side" and not good:
-		pass
 	var c=o.chat
 	if c and c in g.talk.chats:
 		c.outing=null
@@ -834,6 +900,8 @@ func end(o:Dictionary,why:String):
 	m.seen=g.minutes
 	m.lately=([o.kind]+m.get("lately",[])).slice(0,3)
 	m.rest=g.minutes+(randf_range(10.,38.) if good else randf_range(5.,16.))/maxf(.15,love.amount()*(.45+love.heart(w)/110.))
+	# A bite to eat is not the end of the afternoon.
+	if o.kind=="meal":m.rest=g.minutes+randf_range(2.,10.)
 	if not good:return
 	love.count.finished+=1
 	for l in [w.la,w.lb]:l.dates=l.get("dates",0)+1
@@ -843,9 +911,10 @@ func end(o:Dictionary,why:String):
 		if not is_instance_valid(p):continue
 		var q=other(o,p)
 		var where:String=g.behaviour.place(p.here)
-		if w.sweet:g.feelings.moment(p,"positive","time alone with "+name_of(q),"",{"topic":"love","who":name_of(q),"id":g.register.of(q).get("id","")})
+		if o.kind=="meal":g.feelings.moment(p,"positive",("ate with " if o.plan.need=="hunger" else "a drink with ")+name_of(q),"",{"topic":"love","who":name_of(q),"id":g.register.of(q).get("id","")})
+		elif w.sweet:g.feelings.moment(p,"positive","time alone with "+name_of(q),"",{"topic":"love","who":name_of(q),"id":g.register.of(q).get("id","")})
 		else:g.feelings.moment(p,"positive","getting to know "+name_of(q),"",{"topic":"people","who":name_of(q)})
-		if w.sweet and randf()<.3:g.talk.jot(g.register.of(p),"met","write love day",{"B":name_of(q),"place":where},{})
+		if w.sweet and o.kind!="meal" and randf()<.3:g.talk.jot(g.register.of(p),"met","write love day",{"B":name_of(q),"place":where},{})
 
 # --- Well done, my love -----------------------------------------------------
 

@@ -8,7 +8,7 @@ const EXAMPLES = ["basic/walk","prop/beer_bottle","prop/golf_putter","prop/towel
 # Empty scene anchors keep free activities editable alongside fixture graphs.
 const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner activities","activity_sunbathe":"Sunbathing"}
 # Things two particular people do together. Nobody is ever picked for these at random.
-const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels"}
+const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels","activity_sharing":"Sharing food"}
 static var objects := {}
 static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
 

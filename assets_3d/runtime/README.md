@@ -15,6 +15,7 @@ The playable example is [Sunward](../../minigames/Sunward/README.md). Reuse its 
 - **talk/** is conversations and outings: who talks, what they say, what they remember, the bubbles, going places together, taking turns and watching. [Talking](../guides/guests.md#talking).
 - **events/** runs classes, quizzes and the rest from their files, and brings people to work by car, bike, taxi or lift. [Events](../guides/events.md). **trips.gd** in the same folder runs [day trips](../guides/trips.md).
 - **romance/** is couples: time together, how far they go in company, and strangers falling in love. [People in love](../guides/romance.md).
+- **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up.
 - **mischief.gd** works out what is off limits, who fancies it and who notices. [Being naughty](../guides/mischief.md).
 - **usage.gd** logs what guests and staff use, **usage_page.gd** draws the graphs and **usage_map.gd** colours the map. [What gets used](../guides/usage.md).
 - **guests/reviews.gd** keeps what stuck in each guest's mind and writes their review. **mood_chart.gd** draws everybody's mood in guest watch. [Reviews](../guides/reviews.md).

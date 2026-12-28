@@ -51,6 +51,106 @@ judge: none
 A: Everything's better when you turn up.
 B: Come here.
 
+# love hungry
+judge: none
+A: I'm hungry. Are you?
+B: I am now. Let's go together.
+
+judge: none
+A: Shall we find something to eat?
+B: I'd like that. Take my arm.
+
+judge: none
+A: Let me get you some lunch.
+B: Only if you sit with me while I eat it.
+
+judge: none
+A: You haven't eaten, have you?
+B: You always notice.
+
+# love thirsty
+judge: none
+A: Can I get you a drink?
+B: Come with me and we'll get two.
+
+judge: none
+A: I could do with something cold.
+B: So could I. Lead the way.
+
+judge: none
+A: Shall we have a drink somewhere?
+B: Anywhere, with you.
+
+# love give
+judge: none
+A: Here. This one's yours.
+B: Thank you, my love.
+
+judge: none
+A: I got you the bigger one.
+B: I saw. Thank you.
+
+judge: none
+A: There you are.
+B: You're good to me.
+
+judge: none
+A: I remembered how you like it.
+B: You always do.
+
+# love supper
+judge: none
+A: This is nice.
+B: It is. Mostly the company.
+
+judge: none
+A: Try some of mine.
+B: Oh, that's good. Have some of this.
+
+judge: none
+A: I like watching you enjoy something.
+B: I like that you wait for me.
+
+judge: none
+A: We should do this every day.
+B: We could. I'd never get tired of it.
+
+judge: none
+A: What was the best bit of today?
+B: So far? This.
+
+when: oldlove
+judge: none
+A: Do you remember the first meal we ever had?
+B: Every bit of it. You were so kind to the waiter.
+
+when: newlove
+judge: none
+A: I keep forgetting to eat. I'm listening to you.
+B: Eat. I'm not going anywhere.
+
+when: peace
+judge: none
+A: Look where we are.
+B: I know. I'm so glad it's you I'm here with.
+
+judge: none
+A: Have you had enough?
+B: Plenty. Stay a minute, though.
+
+# love back
+judge: none
+A: I won't be a minute.
+B: Take your time. I'll be here.
+
+judge: none
+A: Wait for me?
+B: Of course I will.
+
+judge: none
+A: Back in a moment.
+B: I'll be right here.
+
 # love walk
 judge: none
 A: I like walking next to you.

@@ -1013,6 +1013,12 @@ func run(game):
 	if "--love" in OS.get_cmdline_user_args():
 		await love_checks()
 		return
+	if "--couple" in OS.get_cmdline_user_args():
+		await pair_checks()
+		return
+	if "--tidy" in OS.get_cmdline_user_args():
+		await tidy_checks()
+		return
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
 		return
@@ -1961,6 +1967,222 @@ func love_checks():
 	print(L.count)
 	for c in g.talk.recent.slice(0,14):print("   ","  |  ".join(c.lines))
 	print("Love failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# Two people in love going about as one: walking, eating, drinking and waiting for each other.
+func couple_ready(two:Array,at:=Vector2.ZERO):
+	for i in 2:
+		var p=two[i]
+		g.romance.drop(p)
+		if p.job:p.job.finish()
+		p.halt()
+		p.mind.meal=""
+		p.mind.drink=""
+		p.bag.clear()
+		p.equip({})
+		p.mind.needs.clear()
+		p.mind.events.clear()
+		p.mind.avoid.clear()
+		p.mind.visit={}
+		p.mind.erase("fed")
+		p.mind.energy=1.
+		p.mind.drinks=0
+		p.cooldown=99.
+		g.jump_to(at+Vector2(i*1.1,0),p)
+	g.romance.state.clear()
+	g.romance.look_about()
+
+func pair_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	g.talk.settings.values.on=true
+	var L=g.romance
+	var W=g.World.Plan
+	# A wall with one narrow way through, and nothing else.
+	var walls=[]
+	for x in [[-13.,-.45],[.45,13.]]:walls.append(W.feature("Wall",[Vector2(x[0],2),Vector2(x[1],2)]))
+	lawn(walls,14)
+	await get_tree().physics_frame
+	g.talk.look_about()
+	L.floor_changed()
+	var two=sweethearts(Vector2(-3,-9))
+	couple_ready(two,Vector2(-3,-9))
+	var a=two[0]
+	var b=two[1]
+	var w=L.pairs[0]
+	expect(L.together.begin(w,a,"",{"kind":"view","at":Vector2(4,9)}),"Off for a look at the view")
+	expect(await wait_until(func():return L.hands.linked(a,b) and a.moving(),900),"Set off side by side")
+	await wait_until(func():return false,50)
+	# Snap the elastic.
+	b.position=g.world.ground(a.here-L.hands.heading(a)*5.)+Vector3.UP*.02
+	var most=0.
+	expect(await wait_until(func():return L.hands.pace(a)==0.,60),"The one in front stops")
+	var at=a.here
+	await wait_until(func():return false,18)
+	expect(a.here.distance_to(at)<.15 and absf(angle_difference(a.rotation.y,atan2(b.here.x-a.here.x,b.here.y-a.here.y)))<.7,"Turns round and waits")
+	expect(await wait_until(func():return a.here.distance_to(b.here)<1.2,400),"The one behind catches up")
+	expect(await wait_until(func():return L.hands.links and L.hands.links[0].w>.9,300),"Hand in hand again")
+	var single=[false]
+	var spread=[0.]
+	var level=[0,0]
+	expect(await wait_until(func():
+		if not L.hands.linked(a,b):return true
+		spread[0]=maxf(spread[0],a.here.distance_to(b.here))
+		if absf(a.here.y-2.)<.5 and not L.hands.links[0].get("beside",true):single[0]=true
+		if a.moving():
+			level[1]+=1
+			if absf(L.hands.lead(L.hands.links[0]))<.45:level[0]+=1
+		return false,2400),"There")
+	print("spread ",spread[0]," level ",level," ended ",L.of(a).get("ended","-"))
+	expect(single[0] and spread[0]<2.,"Single file through the gap and never far apart %.2f"%spread[0])
+	expect(level[0]>level[1]*.7,"Level with each other most of the way %s"%[level])
+	# The one who does not know the way gets in front.
+	couple_ready(two,Vector2(-3,-9))
+	L.together.begin(L.pairs[0],a,"",{"kind":"view","at":Vector2(-3,0)})
+	await wait_until(func():return L.hands.linked(a,b) and a.moving(),900)
+	b.position=g.world.ground(a.here+L.hands.heading(a)*3.)+Vector3.UP*.02
+	var from=b.here
+	await wait_until(func():
+		return false,24)
+	expect(b.here.distance_to(from)<.9,"In front by mistake, so waits %.2f"%b.here.distance_to(from))
+	expect(await wait_until(func():return a.here.distance_to(b.here)<.8,400),"And is caught up")
+
+	# Lunch from the beach kitchen, at a table with four chairs round it.
+	var T=g.World.Cat.entries
+	var kitchen=thing("beach_kitchen","Coral stripe",Vector2(0,-6))
+	var stuff=[kitchen,thing("restaurant_table_4",T.restaurant_table_4.variants.keys()[0],Vector2(5,3)),thing("vending_snacks",T.vending_snacks.variants.keys()[0],Vector2(-8,-6)),
+		thing("vending_drinks",T.vending_drinks.variants.keys()[0],Vector2(-9.5,2),90.),thing("water_cooler",T.water_cooler.variants.keys()[0],Vector2(9,-7)),
+		thing("public_wc",T.public_wc.variants.keys()[0],Vector2(-9,8)),thing("outdoor_bin","Timber slats",Vector2(9,6))]
+	for c in [[-.4,-.75,0.],[.4,-.75,0.],[-.4,.75,180.],[.4,.75,180.]]:stuff.append(thing("restaurant_chair",T.restaurant_chair.variants.keys()[0],Vector2(5+c[0],3+c[1]),c[2]))
+	for i in 5:stuff.append(thing("flowering_shrub","Azalea",Vector2(-2+i,9)))
+	lawn(stuff,12)
+	for p in two:
+		p.floor_id=g.map_id
+		p.direct("Explore")
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	g.talk.look_about()
+	L.floor_changed()
+	var S=L.together.supper
+	for round in [["hunger","beach_kitchen","plated_meal"],["hunger","vending_snacks","snack"],["thirst","vending_drinks","drink_can"],["thirst","water_cooler",""]]:
+		couple_ready(two,Vector2(0,0))
+		if round[2]=="snack":g.world.objects.values().filter(func(o):return o.f.model=="restaurant_chair").map(func(o):g.active_objects.erase(o))
+		for o in g.world.objects.values():
+			if o.f.model in ["beach_kitchen","vending_snacks","vending_drinks","water_cooler"] and o.f.model!=round[1]:
+				for p in two:p.mind.avoid[o.f.id]=INF
+		a.mind.needs[round[0]]=g.behaviour.elapsed
+		g.behaviour.decide(a)
+		var o=L.of(a)
+		var name=round[1]
+		if not expect(not o.is_empty() and o.kind=="meal" and is_same(L.of(b),o),name+" · they go together"):continue
+		var seen={"used":{},"stages":{},"both":false,"table":false,"passed":false,"stood":false}
+		var done=await wait_until(func():
+			seen.stages[o.stage]=true
+			for p in two:
+				if p.job and p.job.doc.asset==name and p.job.phase!="approach":seen.used[p]=true
+			if round[2] and two.all(func(p):return p.stock().has(round[2])):seen.both=true
+			if two.all(func(p):return p.job and p.job.doc.asset=="restaurant_chair" and p.job.key!="standing"):seen.table=a.here.distance_to(b.here)<2.6
+			if a.job and a.job==b.job and a.job.doc.asset=="activity_sharing":
+				if a.job.key.begins_with("pass_"):seen.passed=true
+				if a.job.key.begins_with("have_"):seen.stood=true
+			return not L.has(a),16000)
+		print(name," ",seen.stages.keys()," ended ",o.get("ended")," passed ",seen.passed," table ",seen.table," stood ",seen.stood," used by ",seen.used.size())
+		expect(done and o.ended=="done",name+" · finished together "+str(o.get("ended")))
+		if round[2]:
+			expect(seen.used.size()==1,name+" · one of them fetches")
+			expect(seen.both and seen.passed,name+" · and hands the other theirs")
+			expect(seen.table if round[2]=="plated_meal" else seen.stood,name+(" · the same table" if round[2]=="plated_meal" else " · standing together"))
+		else:expect(seen.used.size()==2,name+" · one each, in turn")
+		await wait_until(func():return two.all(func(p):return not p.job),900)
+		expect(two.all(func(p):return not p.mind.needs.has(round[0]) and not p.mind.meal and not p.mind.drink and p.bag.is_empty()),name+" · nothing left in their hands %s"%[two.map(func(p):return [p.mind.needs.keys(),p.mind.meal,p.mind.drink,p.bag.map(func(x):return x.asset)])])
+	# A pint each from the bar, with somebody behind it.
+	lawn([thing("bar_counter","Rustic timber",Vector2(0,-5)),thing("bar_table","Teak table for four",Vector2(4,3))],12)
+	for p in two:p.floor_id=g.map_id
+	await get_tree().physics_frame
+	var bar=g.behaviour.spawn("","bartender")
+	g.jump_to(Vector2(0,-7),bar)
+	g.talk.look_about()
+	L.floor_changed()
+	couple_ready(two)
+	a.mind.needs.thirst=g.behaviour.elapsed
+	g.behaviour.decide(a)
+	var pub=L.of(a)
+	if expect(pub.get("kind","")=="meal","Pub"):
+		var pints=[0,false]
+		expect(await wait_until(func():
+			pints[0]=maxi(pints[0],two.filter(func(p):return p.mind.drink=="beer_pint").size())
+			if two.all(func(p):return p.job and p.job.doc.asset=="bar_table" and p.job.key!="standing"):pints[1]=true
+			return not L.has(a),16000) and pub.ended=="done","Served, sat and drunk · "+str(pub.get("ended")))
+		expect(pints[0]==2 and pints[1],"Two pints at one table %s"%[pints])
+	# Back in a minute.
+	lawn([thing("public_wc",T.public_wc.variants.keys()[0],Vector2(-7,7))]+range(6).map(func(i):return thing("flowering_shrub","Azalea",Vector2(4,-2+i))),12)
+	for p in two:p.floor_id=g.map_id
+	await get_tree().physics_frame
+	g.talk.look_about()
+	L.floor_changed()
+	couple_ready(two)
+	L.together.begin(L.pairs[0],a,"",{"kind":"view","at":Vector2(2,1)})
+	var view=L.of(a)
+	expect(await wait_until(func():return view.stage=="be",3000),"Admiring the shrubs")
+	b.mind.needs.toilet=g.behaviour.elapsed-20.
+	expect(await wait_until(func():return view.stage=="break",60),"Back in a minute")
+	var stay=a.here
+	var moved=[0.]
+	expect(await wait_until(func():
+		moved[0]=maxf(moved[0],a.here.distance_to(stay))
+		return not b.mind.needs.has("toilet"),4000),"Been")
+	expect(moved[0]<2. and L.has(a),"Waited for them %.2f %s %s"%[moved[0],view.get("ended","-"),b.mind.why])
+	expect(await wait_until(func():return view.stage=="be",3000),"And they carry on")
+	print("Couple failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# Staff do not leave their plates lying about.
+func tidy_checks():
+	g.clock_rate=0
+	var T=g.World.Cat.entries
+	var bin=thing("outdoor_bin","Timber slats",Vector2(6,2))
+	var table=thing("bar_table","Teak table for four",Vector2(0,0))
+	var seat=thing("restaurant_chair","Claret",Vector2(-4,0))
+	lawn([bin,table,seat],12)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	var p=g.behaviour.spawn("","bartender")
+	var guest=g.behaviour.spawn()
+	for q in [p,guest]:
+		g.jump_to(Vector2(2,3) if q==p else Vector2(-2,-3),q)
+		q.direct("Explore")
+	var eat=func(q):
+		q.mind.needs.clear()
+		q.mind.events.clear()
+		q.mind.avoid.clear()
+		q.receive("plated_meal")
+		q.mind.meal="plated_meal"
+		q.mind.bar_meal=true
+		q.mind.needs.hunger=g.behaviour.elapsed
+		q.cooldown=0.
+	guest.cooldown=1e6
+	var full=g.world.objects[bin.id]
+	eat.call(p)
+	p.mind.mood=70.
+	expect(await wait_until(func():return not p.mind.meal,3000),"Staff lunch")
+	expect(p.mind.has("clearing") and g.mess.items.is_empty(),"Nothing left on the table")
+	var carried=[false]
+	expect(await wait_until(func():
+		if p.moving() and p.carrying and p.held.get("asset","")=="dining_plate":carried[0]=true
+		return g.tidy.count.binned==1,2400),"In the bin · "+p.mind.why)
+	expect(carried[0] and g.mess.state.fill[full.f.id]==1 and not p.held and not p.mind.has("clearing"),"Carried over, thrown away, hands free %s"%[[carried[0],g.mess.state.fill,p.held.get("asset")]])
+	eat.call(p)
+	p.mind.mood=8.
+	await wait_until(func():
+		p.mind.mood=8.
+		return not p.mind.meal,3000)
+	expect(not p.mind.has("clearing") and g.tidy.count.left==1,"Not today, thank you")
+	p.direct("Stay")
+	guest.cooldown=0.
+	eat.call(guest)
+	await wait_until(func():return not guest.mind.meal,3000)
+	expect(not guest.mind.has("clearing"),"Guests are guests")
+	print("Tidy failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func beachbar_checks():

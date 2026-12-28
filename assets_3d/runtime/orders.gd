@@ -340,6 +340,7 @@ func complete(s):
 			g.reviews.served(buyer,s.leader)
 			buyer.mind.service_until=g.behaviour.elapsed+90.
 	buyer.receive(rule.prop,rule.get("variant",""))
+	g.romance.together.supper.double(buyer,rule.prop,rule.dishes.keys().pick_random() if rule.has("dishes") else rule.get("variant",""))
 	if buyer.mind:
 		if rule.need=="thirst":buyer.mind.drink=rule.prop
 		else:

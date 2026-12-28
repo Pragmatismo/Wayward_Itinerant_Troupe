@@ -16,6 +16,24 @@ Every so often one of them asks and the other comes along. They walk there hand 
 | Sunbathing | The two loungers nearest each other, or both on one |
 | Side by side | Two of the same thing close together: massages, baths, gym machines |
 
+### Going about as one
+
+When they are together they share one place to be, with one on the left and one on the right.
+
+- Whoever is ahead eases off and whoever is behind steps out.
+- More than two metres apart, the one in front stops, turns round and waits.
+- Where it is too narrow for two they go in single file, then come back together on the far side.
+
+### Eating and drinking
+
+If either is hungry or thirsty they go together. One queues while the other waits close by, out of the way and out of staff areas. Whoever goes always gets two and hands one over. If there are two free machines side by side they use one each. Water coolers and coffee machines are one after the other.
+
+Then they find two seats at the same table, eat at their ease and leave when both have finished. A can from a machine, or anything when no table is free, they have standing up facing each other. Somebody who ate in the last two and a half hours is not dragged along to lunch.
+
+### Back in a minute
+
+A toilet break is the one time they separate. The other waits where they are, and then they carry on with whatever it was.
+
 Two massages at once need two couches close together and two therapists on duty. Paint in the second one and couples start using it.
 
 Couples who happen to be walking the same way take hands. When one of them wins something, the other comes over for a quick kiss and says they are proud. Losing gets a squeeze.
@@ -50,9 +68,10 @@ Staff and your own character are left out for now.
 ## Changing it
 
 - **Words** are in [love.txt](../people/voices/love.txt), in the same format as `talk.txt`. Everybody in there means it.
-- **Moves** come from `source/generators/romance_motion.py`, which writes `activity_romance.caj`, `activity_cuddle.caj` and `activity_towels.caj`.
-- **Code** is in [runtime/romance](../runtime/romance): `romance.gd` decides who and how far, `together.gd` runs their time together, `setting.gd` judges the place, `seats.gd` fits a cuddle to any seat, `hands.gd` walks them hand in hand and `touch.gd` makes hands and faces meet whatever their heights.
+- **Moves** come from `source/generators/romance_motion.py`, which writes `activity_romance.caj`, `activity_cuddle.caj` and `activity_towels.caj`. Handing over, eating standing up and carrying plates come from `source/generators/sharing_motion.py`.
+- **Code** is in [runtime/romance](../runtime/romance): `romance.gd` decides who and how far, `together.gd` runs their time together, `setting.gd` judges the place, `seats.gd` fits a cuddle to any seat, `hands.gd` keeps them together on the move, `supper.gd` feeds them and `touch.gd` makes hands and faces meet whatever their heights.
 
 ```
 godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --love
+godot --headless --path minigames/Sunward --fixed-fps 60 -- --check --couple
 ```

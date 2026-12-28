@@ -261,3 +261,5 @@ A pool object becomes a way in and out of the water when its interaction has `st
 ## Couples
 
 Run `python3 assets_3d/source/generators/romance_motion.py` to rebuild the dancing, kissing, cuddling and towel motions. A beat can have `meet`, which brings two hands or faces together whatever people's heights, and `kiss`, the frames when they touch and how firmly. Couple motions are listed under `TOGETHER` in `character_editor/interactions.gd`, so nobody picks one at random. See [People in love](guides/romance.md). All of it is original work for reuse, modification and distribution in Wayward and forks.
+
+`source/generators/sharing_motion.py` makes handing something over and having it standing up. It also makes `carry_*` and `hold_*`, which keep plates, pints and cans level in anybody's hands. Add an item to `CARRY` in `runtime/pawn.gd` to use them for something else.

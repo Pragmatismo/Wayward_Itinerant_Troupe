@@ -151,6 +151,7 @@ func discard(p,kind,source={}):
 	drop_floor(kind,at+Vector2.RIGHT.rotated(randf()*TAU)*.28)
 
 func consume(p,kind,source={}):
+	if g.tidy.takes(p,kind):return
 	discard(p,kind,source)
 	if randf()<.09:drop_floor("Food" if kind in ["Wrapper","Dirty plate"] else "Spill",p.here)
 

@@ -64,7 +64,7 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 ## People in love
 
-Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, and some guests who meet here fall for each other. **F2 → Sandbox → Conversations → Romance** sets how much, and **Time together** beside a couple's names sends them off at once. Test with `--check --love`. [How it works](../../assets_3d/guides/romance.md).
+Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, and some guests who meet here fall for each other. **F2 → Sandbox → Conversations → Romance** sets how much, and **Time together** beside a couple's names sends them off at once. They walk side by side, wait for each other, and share lunch at one table. Test with `--check --love` and `--check --couple`. [How it works](../../assets_3d/guides/romance.md).
 
 ## Being naughty
 
@@ -277,6 +277,8 @@ Counts exclude on-duty staff and the current player. Needs counts each affected 
 Run `godot --headless -- --check --guest-monitor` to test counts and graph selection.
 
 ### Housekeeping
+
+Staff put their own plates, wrappers and cans in the nearest bin when they finish eating, unless they are rushed or fed up. Give them a bin within reach. Test with `--check --tidy`.
 
 In the map editor, open Person and create a unique person or group member.
 Tick Staff and choose Cleaner for a polo and trousers, or Cleaner · French maid

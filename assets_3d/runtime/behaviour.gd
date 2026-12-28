@@ -232,6 +232,7 @@ func floor_changed():
 		if not p.mind:change_back(p)
 		else:
 			cancel(p)
+			g.tidy.drop(p)
 			p.mind.erase("flow")
 			p.mind.erase("table_order")
 			p.mind.erase("round")
@@ -334,7 +335,9 @@ func flag(p,key):
 func clear(p,key):
 	if p.mind.needs.erase(key):
 		log_event(p,key.capitalize()+" satisfied")
-		if key=="hunger":g.planner.ate(p)
+		if key=="hunger":
+			p.mind.fed=g.minutes
+			g.planner.ate(p)
 
 func calendar(p):
 	var m=p.mind
@@ -423,7 +426,7 @@ func completed(p,s,key):
 	if key=="victory":g.feelings.moment(p,"strong positive","won on "+s.obj.f.name,"",{"topic":"won"})
 	elif key=="defeat":g.feelings.moment(p,"negative","lost on "+s.obj.f.name)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
-	if key=="dine" or (key=="eat" and model in ["restaurant_chair","bar_table"]):
+	if key=="dine" or (key=="eat" and (model in ["restaurant_chair","bar_table"] or m.meal)):
 		g.mess.consume(p,"Wrapper" if m.meal=="snack" or "snack" in s.beat.get("consumes",[]) else "Dirty plate",s.obj)
 		m.erase("bar_meal")
 		m.meal=""
@@ -431,12 +434,14 @@ func completed(p,s,key):
 	var source=data.services.get(model,{})
 	if model in g.orders.rules and key in source.get("thirst",[]):
 		m.drink=g.orders.menu(s.obj,"thirst").get("prop","")
+	elif key in source.get("thirst",[]) and g.romance.together.supper.keep(p,s):pass
 	elif key in source.get("thirst",[]) or key=="drink":
 		for prop in s.beat.get("gives",[]):p.take(prop)
 		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "Pint",s.obj)
 	if key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
 		m.meal="plated_meal" if "plated_meal" in s.beat.get("gives",[]) else "snack"
 		if not p.stock().has(m.meal):p.receive(m.meal)
+		g.romance.together.supper.double(p,m.meal,p.held.get("variant","") if m.meal=="snack" else "")
 		m.why="Collected food · finding a seat"
 
 func plan_fun(p):
@@ -524,7 +529,10 @@ func strain(step):
 	return 0
 
 func sequence_for(p,o,need):
-	if need=="eat":return ["sit","eat","stand"]
+	if need=="eat":
+		# In uniform a bar table is for wiping. Find something to sit on.
+		var seat=g.graph_for(p,o)
+		return ["sit","eat","stand"] if seat and seat.nodes.has("seated") else []
 	if g.orders.rules.has(o.f.model):
 		var rule=g.orders.menu(o,need)
 		if not rule:return []
@@ -634,6 +642,7 @@ func dry_off(p):
 
 func decide(p):
 	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p) or g.romance.holds(p):return
+	if g.tidy.step(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return
@@ -690,6 +699,8 @@ func decide(p):
 	var needs=m.needs.keys()
 	needs.sort_custom(func(a,b):return m.needs[a]<m.needs[b])
 	for need in needs:
+		# People in love go together.
+		if g.romance.together.supper.errand(p,need):return
 		var targets=candidates(p,need)
 		if not targets:
 			if need=="toilet" and services[need]:
