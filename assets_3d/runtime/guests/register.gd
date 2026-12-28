@@ -177,6 +177,8 @@ func adopt(p,job:=""):
 # --- Up and down ------------------------------------------------------------
 
 func take_out(p):
+	# Whoever they were with ought to know.
+	g.romance.gone(p)
 	if p.chat:p.chat.leave(p)
 	if p.job:p.job.finish()
 	if g.chosen==p:g.chosen=null

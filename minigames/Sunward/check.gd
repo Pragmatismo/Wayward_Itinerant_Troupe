@@ -1972,6 +1972,40 @@ func love_checks():
 		expect(await wait_until(func():return not L.has(two[0]),16000),"And finished together")
 	print(L.count)
 	for c in g.talk.recent.slice(0,14):print("   ","  |  ".join(c.lines))
+	# Somebody checks out or goes upstairs in the middle of it, at any point.
+	lawn(features,12)
+	await get_tree().physics_frame
+	L.floor_changed()
+	for stage in ["meet","go","wait","be","leave"]:
+		for i in 4:
+			# Nobody else on the bench.
+			for q in g.people.duplicate():if q!=g.player:g.register.upstairs(q)
+			await get_tree().physics_frame
+			var pair=sweethearts(Vector2(0,0) if stage!="meet" else Vector2(-3,0))
+			if stage=="meet":g.jump_to(Vector2(5,0),pair[1])
+			for q in pair:
+				q.cooldown=99.
+				q.mind.needs.clear()
+				q.mind.events.clear()
+			L.look_about()
+			var found=L.pairs.filter(func(x):return x.a in pair)
+			if not expect(not found.is_empty() and L.together.begin(found[0],pair[0],"seat"),"Off they go · "+stage):continue
+			var o=L.of(pair[0])
+			var there=await wait_until(func():
+				for q in pair:q.mind.needs.clear()
+				if stage=="leave" and o.stage=="be":L.together.leave(o)
+				return o.stage==stage,6000)
+			expect(there,"Reached "+stage)
+			var gone=pair[i%2]
+			var left=pair[1-i%2]
+			g.register.upstairs(gone)
+			expect(not left.mind.has("together") and L.pairs.all(func(x):return x.a!=gone and x.b!=gone),"Told straight away · "+stage)
+			for k in 90:
+				if is_instance_valid(left):left.mind.needs.clear()
+				await get_tree().physics_frame
+			expect(not left.mind.has("together") and o not in L.together.all and L.hands.links.is_empty(),"The other one carries on alone · %s %d"%[stage,i])
+			if left.job:left.job.finish()
+			g.register.upstairs(left)
 	print("Love failures ",failed)
 	get_tree().quit(int(failed>0))
 

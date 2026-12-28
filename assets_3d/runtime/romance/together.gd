@@ -255,6 +255,7 @@ static func yaw_of(way:Vector2)->float:return atan2(way.x,way.y)
 func trouble(o:Dictionary)->String:
 	for p in o.people:
 		if not is_instance_valid(p) or p.is_queued_for_deletion() or not p.visible or p.asleep or p.floor_id!=g.map_id or not is_same(love.of(p),o):return "gone"
+	for p in o.people:
 		if p==g.player or p.orders!="Explore" or p.mind.has("bedtime") or p.mind.has("shift") or g.events.has(p) or g.trips.has(p):return "called away"
 		if g.rest.drowsy(p.mind,true) and p.mind.energy<.12:return "tired"
 		if o.stage=="break":continue
@@ -270,7 +271,7 @@ func trouble(o:Dictionary)->String:
 func run(o:Dictionary):
 	var why:=trouble(o)
 	if why=="toilet" and pop_off(o):return
-	if why and o.stage!="leave":return end(o,why)
+	if why=="gone" or why and o.stage!="leave":return end(o,why)
 	var a=o.people[0]
 	var b=o.people[1]
 	talk(o)
@@ -910,6 +911,7 @@ func end(o:Dictionary,why:String):
 	for p in o.people:
 		if not is_instance_valid(p):continue
 		var q=other(o,p)
+		if not is_instance_valid(q):continue
 		var where:String=g.behaviour.place(p.here)
 		if o.kind=="meal":g.feelings.moment(p,"positive",("ate with " if o.plan.need=="hunger" else "a drink with ")+name_of(q),"",{"topic":"love","who":name_of(q),"id":g.register.of(q).get("id","")})
 		elif w.sweet:g.feelings.moment(p,"positive","time alone with "+name_of(q),"",{"topic":"love","who":name_of(q),"id":g.register.of(q).get("id","")})

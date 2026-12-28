@@ -49,6 +49,11 @@ func floor_changed():
 
 func of(p)->Dictionary:return p.mind.get("together",{}) if is_instance_valid(p) and p.mind else {}
 func has(p)->bool:return not of(p).is_empty()
+# They have left the floor.
+func gone(p):
+	drop(p)
+	hands.part(p)
+	pairs=pairs.filter(func(w):return w.a!=p and w.b!=p)
 func drop(p):together.end(of(p),"") if has(p) else null
 # Nothing else gets to tell them what to do for the moment, apart from nature.
 func holds(p)->bool:
