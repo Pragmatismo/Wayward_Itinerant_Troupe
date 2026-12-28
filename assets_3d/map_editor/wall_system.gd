@@ -105,6 +105,12 @@ static func fitting_appearance(it:Dictionary)->String:
 	return preload("res://catalog.gd").appearance({
 		"model":model,"variant":it.get("variant",""),"state":it.get("state","")})
 
+# Does another wall stay clear of this face? Then it cannot be in the way of anything hung there.
+static func behind(p:PackedVector2Array,side:String,other:Dictionary)->bool:
+	var out:=p[0].direction_to(p[1]).orthogonal()*(-1. if side=="A" else 1.)
+	for v in pts(other):if out.dot(v-p[0])>.001:return false
+	return true
+
 static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
 	if f.get("cubicle",false):
 		if it.asset!="Cubicle door" and it.asset not in GROUPS["Wall items"]:return "Choose a cubicle door or a mounted item"
@@ -121,6 +127,7 @@ static func valid_insert(f:Dictionary,it:Dictionary,others:Array)->String:
 	var p:=pts(f)
 	if left<0 or right>p[0].distance_to(p[1])+.0001 or it.y<0 or it.y+spec[2]>f.height+.0001:return "Outside wall bounds"
 	for join in joints(f,others):
+		if it.asset in GROUPS["Wall items"] and behind(p,it.side,join[0]):continue
 		var along:=p[0].distance_to(join[1])
 		if along>=left-join[0].width/2 and along<=right+join[0].width/2:return "Too close to a junction"
 	for other in f.inserts:
