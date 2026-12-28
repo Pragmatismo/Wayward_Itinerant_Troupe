@@ -15,6 +15,10 @@ uniform float foot_length=1.;
 varying vec3 rest;
 void vertex(){
 	rest=vec3(UV2,UV.x);
+	// A hair's breadth nearer than the skin it is painted on, or the skin shows through.
+	mat4 back=inverse(MODELVIEW_MATRIX);
+	if(PROJECTION_MATRIX[3][3]>.5){VERTEX+=back[2].xyz*.002;}
+	else{VERTEX=mix(VERTEX,back[3].xyz,.0004);}
 }
 // Each half turn occupies a panel. Split the two legs below the hip and
 // reserve the outside columns of the shirt for the two sleeves.

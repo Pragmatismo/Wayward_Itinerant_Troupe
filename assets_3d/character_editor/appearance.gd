@@ -9,6 +9,9 @@ const HAIR=["241c1a","513329","885739","a84e30","cc9e59","e7ce96","88817d","ded8
 const CONTROLS=["build","muscle","shoulders","waist","hips","chest","butt","hands","feet","jaw","nose","cheeks","eye_spacing"]
 const REGIONS=["arm_hair","leg_hair","belly_hair","chest_hair","pubic_hair"]
 const DETAILS=["variation","freckles","marks"]+REGIONS
+# Things a recipe may say, from 0 to 1. Left out, everybody gets something that suits them.
+const OPTIONAL=["age","makeup","beard"]
+const EYES={"Dark brown":"32190d","Brown":"553015","Hazel":"70501f","Amber":"8d5a1e","Green":"56703f","Grey":"66757b","Blue":"41719a","Pale blue":"789fb8"}
 static func maximum(key):
 	return 1.65 if key in ["build","muscle"] else 1.
 
@@ -27,6 +30,53 @@ const ICONS=[
 	'<path d="M4 13Q35 26 47 45L68 9 65 41Q73 35 82 41L96 43 77 49 56 64 65 90 43 71 21 92 35 62 15 49 32 50Z"/>',
 	'<path d="M48 95Q54 35 48 10" stroke-width="4"/><path d="M50 77Q12 69 14 49Q38 53 50 77M50 67Q86 59 87 39Q62 44 50 67M50 53Q18 43 22 25Q40 30 50 53M50 44Q73 33 74 17Q57 22 50 44M50 32Q36 14 48 4Q59 14 50 32"/>'
 ]
+# Where the skin maps are. Set by whoever loads a body, since that is where they live.
+static var folder=""
+static var maps={}
+static func map(name):
+	if not maps.has(name):
+		var img=Image.new()
+		if img.load(folder.path_join("skin/"+name+".png"))!=OK:
+			push_warning("Missing skin map "+name)
+			return null
+		img.generate_mipmaps()
+		maps[name]=ImageTexture.create_from_image(img)
+	return maps[name]
+
+# A number from 0 to 1 that is always the same for the same person.
+static func chance(d,what):
+	return (hash("%s/%s"%[int(d.pattern),what])%1000)/1000.
+
+# Age, make-up, stubble and eyes, chosen or not.
+static func looks(d):
+	var hair=Color(d.hair)
+	var grey=hair.s<.2 and hair.get_luminance()>.12
+	var fair=Color(d.skin).srgb_to_linear().get_luminance()
+	var out={"age":d.get("age",.62+.28*chance(d,"age") if grey else .04+.34*chance(d,"age"))}
+	var painted=chance(d,"makeup")
+	out.makeup=d.get("makeup",(0. if painted<.34 else painted) if d.model=="mara" else (.45 if painted>.97 else 0.))
+	out.beard=d.get("beard",.12+.75*pow(chance(d,"beard"),1.5) if d.model=="leo" else 0.)
+	var eyes=d.get("eyes","")
+	if not eyes:
+		# Blue eyes want fair skin. Most of the world has brown.
+		var odds={"Dark brown":2.5+9.*(1.-smoothstep(.05,.30,fair)),"Brown":3.,"Hazel":2.*smoothstep(.10,.32,fair),"Amber":.8,"Green":1.3*smoothstep(.30,.5,fair),"Grey":1.1*smoothstep(.40,.58,fair),"Blue":3.2*smoothstep(.38,.6,fair),"Pale blue":1.8*smoothstep(.45,.62,fair)}
+		var total=0.
+		for key in odds:total+=odds[key]
+		var at=chance(d,"eyes")*total
+		for key in odds:
+			at-=odds[key]
+			if at<=0.:
+				eyes=EYES[key]
+				break
+		if not eyes:eyes=EYES["Brown"]
+	out.eyes=eyes
+	# Brows are a shade or two darker than the hair, whatever has been done to it.
+	var line=hair.lerp(Color("241812"),.45 if hair.get_luminance()>.10 else .15)
+	if grey:line=hair.lerp(Color("5b5148"),.55)
+	elif hair.s>.72 and hair.get_luminance()>.12 and (hair.h>.13 and hair.h<.97):line=Color("3a261c")
+	out.brow=line
+	return out
+
 static var atlas:Texture2D
 static var meshes={}
 static func sheet():
@@ -64,6 +114,10 @@ static func valid(d):
 	if d.hairstyle not in Cuts.STYLES:return false
 	var shade=d.get("body_hair","")
 	if not shade is String or (shade and not shade.is_valid_html_color()):return false
+	var iris=d.get("eyes","")
+	if not iris is String or (iris and not iris.is_valid_html_color()):return false
+	for key in OPTIONAL:
+		if d.has(key) and (typeof(d[key]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(d[key]) or d[key]<0 or d[key]>1):return false
 	var traits=d.get("personality",{})
 	if not traits is Dictionary:return false
 	for value in traits.values():
@@ -155,6 +209,12 @@ static func tint(mat,d):
 	mat.set_shader_parameter("hair",Color(d.hair))
 	mat.set_shader_parameter("body_hair",Color(d.body_hair if d.get("body_hair","") else d.hair))
 	for key in DETAILS+["pattern"]:mat.set_shader_parameter(key,float(d[key]))
+	var own=looks(d)
+	for key in OPTIONAL:mat.set_shader_parameter(key,float(own[key]))
+	mat.set_shader_parameter("iris",Color(own.eyes))
+	mat.set_shader_parameter("brow",own.brow)
+	# Muscle shows on a lean body and hides under a comfortable one.
+	mat.set_shader_parameter("tone",clampf(.62+.42*d.muscle-.34*d.build,.18,1.35))
 	ink(mat,d.tattoos)
 
 static func band(y,c,r):
@@ -287,7 +347,7 @@ static func deform(src,d,scale_m,level):
 		for j in points.size():
 			var p=points[j]/scale_m
 			xy[j]=Vector2(p.x,p.y)
-			if face:colors[j]=Color(1,1,1,(p.z+.2)/.4)
+			if face:colors[j]=Color(1,0,1,(p.z+.2)/.4)
 			else:
 				var c=colors[j]
 				var tone=c.r/red
@@ -296,7 +356,7 @@ static func deform(src,d,scale_m,level):
 				# Blend front and side projections with the resting normal.
 				# Animated normals would make fine hair slide during movement.
 				var n=normals[j]
-				colors[j].g=smoothstep(-.32,.32,absf(n.x)-absf(n.z))
+				colors[j]=Color(.5+.5*n.x*signf(p.x),smoothstep(-.32,.32,absf(n.x)-absf(n.z)),.5+.5*n.z,1.)
 			points[j]=shape(p,d)*scale_m*d.height
 		if not face:arrays[Mesh.ARRAY_NORMAL]=body_normals(points,normals,arrays[Mesh.ARRAY_INDEX],scale_m*d.height,d.model=="leo")
 		arrays[Mesh.ARRAY_VERTEX]=points
@@ -311,7 +371,12 @@ static func deform(src,d,scale_m,level):
 		mat.set_shader_parameter("base",base)
 		mat.set_shader_parameter("flash",sheet())
 		if not face:mat.set_shader_parameter("strands",BodyHair.sheet())
-		if face:mat.set_shader_parameter("portrait",src.surface_get_material(i).albedo_texture)
+		mat.set_shader_parameter("broad",d.model=="leo")
+		mat.set_shader_parameter("lattice",map("tile"))
+		mat.set_shader_parameter("form",map(("face_" if face else "body_")+d.model+"_form"))
+		if face:
+			mat.set_shader_parameter("paint",map("face_"+d.model+"_paint"))
+			mat.set_shader_parameter("years",map("age"))
 		tint(mat,d)
 		mesh.surface_set_material(i,mat)
 	if head>=0:Cuts.new().append(mesh,d.hairstyle,head,scale_m*d.height,level)

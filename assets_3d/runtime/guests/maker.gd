@@ -66,8 +66,12 @@ func person(o:={})->Dictionary:
 	var r:={"id":"p%d"%count,"kind":o.get("kind","guest"),"appearance":body,"events":[],"links":[],"loves":[],"hates":[],"secret":"","twist":"","loud":[]}
 	r.says="they" if randf()<.03 else ("she" if body.model=="mara" else "he")
 	var span:Array=o.get("age",[21,82])
-	if o.has("body") and not o.has("age"):span=[52,78] if body.hair in People.HAIR_PALETTES["Grey and white"] else [22,56]
+	# Somebody drawn already looks a certain age. Everybody else is given a face to match.
+	if o.has("body") and not o.has("age"):
+		var years:float=20.+62.*A.looks(body).age
+		span=[roundi(years),roundi(years)]
 	r.age=clampi(roundi(randf_range(span[0],span[1]) if not o.has("age_near") else near(o.age_near,4.)),maxi(21,span[0]),clampi(span[1],22,84))
+	if not o.has("body"):body.age=snappedf(clampf((r.age-20)/62.,0.,1.),.001)
 	hair(r,o.has("body"))
 	r.pack=o.get("pack","")
 	if not r.pack:r.pack=pack_for(light(body.skin))
@@ -252,6 +256,7 @@ func resemble(r:Dictionary,ma:Dictionary,pa:Dictionary):
 		var hi:float=1.04 if key=="height" else (1. if key in A.DETAILS else A.maximum(key))
 		body[key]=clampf(from+randf_range(-small,small),lo,hi)
 	for key in ["build","shoulders"]:body[key]=clampf(lerpf(body[key],(ma[key]+pa[key])*.5,.55),-1.,A.maximum(key))
+	body.eyes=A.looks([ma,pa].pick_random()).eyes
 	r.natural=[ma.natural,pa.natural,Color(ma.natural).lerp(Color(pa.natural),.5).to_html(false)].pick_random()
 	if body.hair in People.HAIR_PALETTES.Natural or r.age<46 and body.hair in People.HAIR_PALETTES["Grey and white"]:body.hair=r.natural
 

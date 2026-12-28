@@ -60,11 +60,15 @@ func take(p,r:Dictionary):
 	var out:Vector3=p.global_basis.z.normalized().rotated(Vector3.UP,.26)
 	lens.environment.background_color=Color.from_hsv(float(hash(r.id)%100)/100.,.22,.92)
 	lens.look_at_from_position(head+out*1.45+Vector3.UP*.08,head+Vector3.UP*.045)
+	# Nobody likes the one where they blinked.
+	p.body.body_mesh.set_instance_shader_parameter("shut",-1.)
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	for pair in sitters:
 		if is_instance_valid(pair[0]):pair[0].layers=pair[1]
-	if is_instance_valid(p):p.body.set_detail(detail)
+	if is_instance_valid(p):
+		p.body.set_detail(detail)
+		p.body.body_mesh.set_instance_shader_parameter("shut",p.lids)
 	var image:=view.get_texture().get_image()
 	if image:
 		r.photo=ImageTexture.create_from_image(image)

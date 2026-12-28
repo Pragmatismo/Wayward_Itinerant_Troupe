@@ -29,6 +29,7 @@ class Body extends "res://stage.gd":
 		hide()
 
 const Space=preload("res://runtime/personal_space.gd")
+const Lips=preload("res://runtime/romance/touch.gd")
 var space=Space.State.new()
 var swim=preload("res://runtime/swimming.gd").new()
 var body=Body.new()
@@ -231,6 +232,19 @@ func use(id:=""):
 	halt()
 	action=clip
 	clock=0.
+
+# Eyes shut for sleep, sunbathing, a massage and a proper kiss. Everybody blinks by themselves.
+const DROWSY=["lying","resting","face_down","reclining","dozing","lying_back","lying_back_other"]
+var lids=0.
+func blink(dt):
+	var want=0.
+	if asleep:want=1.
+	elif job and job.phase!="approach":
+		if job.key in DROWSY or job.phase=="nodes" and job.doc.asset in ["massage_couch","beauty_couch"] and job.key!=job.doc.start:want=1.
+		elif job.beat.has("kiss") and job.beat.get("meet","")=="lips" and Lips.amount(job.beat.kiss,job.frame)>.35:want=1.
+	if want==lids:return
+	lids=move_toward(lids,want,dt*(5. if want>lids else 3.))
+	body.body_mesh.set_instance_shader_parameter("shut",lids)
 
 # Delay only ordinary locomotion until the final camera transform is known.
 # Interaction poses must stay live for contacts and personal space.

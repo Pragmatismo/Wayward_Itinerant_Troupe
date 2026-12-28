@@ -772,6 +772,7 @@ func _physics_process(dt):
 	var planes=cam.get_frustum()
 	for p in cast:
 		p.present(planes)
+		p.blink(dt*speed)
 		var show_label=labels and p!=player and not speech.lines.has(p)
 		if p.label.visible!=show_label:p.label.visible=show_label
 		var color=Color("ffd78c") if p==chosen else Color.WHITE

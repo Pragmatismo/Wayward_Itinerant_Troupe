@@ -2777,6 +2777,7 @@ func register_check():
 		expect(made.members.size()<=1+i%4,"Party fits the taxi")
 		for r in made.members:
 			expect(r.name.length()<=32 and r.age>=21 and r.loud,"Whole person "+r.name)
+			expect(absf(20.+62.*M.A.looks(r.appearance).age-r.age)<1. or r.age>82,"A face to match %d · %s"%[r.age,r.name])
 			for part in r.story:expect("{" not in part.text,"Unfilled slot in "+part.text)
 	# Arrivals
 	var before=g.people.size()
@@ -2821,6 +2822,23 @@ func register_check():
 	g.speed=4.
 	expect(await wait_until(func():return leaving.status=="Left",6000),"Checked out")
 	expect(leaving.keys.all(func(n):return not R.rooms.has(n)),"Keys handed back")
+	# Eyes. The same person always has the same ones, dark skin mostly has dark ones, and they shut to sleep.
+	var A=M.A
+	var brown=[0,0]
+	for i in 200:
+		var d=A.random_adult()
+		d.name="Eyes"
+		expect(A.valid(d) and A.looks(d)==A.looks(d.duplicate()),"Looks settle")
+		if A.looks(d).eyes in [A.EYES.Blue,A.EYES["Pale blue"],A.EYES.Green,A.EYES.Grey]:brown[int(Color(d.skin).get_luminance()<.45)]+=1
+	expect(brown[0]>8 and brown[1]<=2,"Who has blue eyes %s"%[brown])
+	for name in ["tile","age","face_mara_form","face_mara_paint","body_mara_form","face_leo_form","face_leo_paint","body_leo_form"]:expect(A.map(name)!=null and A.map(name).get_width()==1024,"Skin map "+name)
+	var sleeper=g.local_cast().filter(func(p):return p.visible and not p.job)[0]
+	sleeper.asleep={"since":g.minutes}
+	for i in 30:sleeper.blink(.02)
+	expect(sleeper.lids==1.,"Eyes shut to sleep")
+	sleeper.asleep={}
+	for i in 60:sleeper.blink(.02)
+	expect(sleeper.lids==0.,"And open again")
 	print("Register failures ",failed)
 
 func schedule_check():

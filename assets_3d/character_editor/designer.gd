@@ -47,6 +47,9 @@ var ink_tools=VBoxContainer.new()
 var ink_color=ColorPickerButton.new()
 var skin_color=ColorPickerButton.new()
 var hair_color=ColorPickerButton.new()
+var eye_color=ColorPickerButton.new()
+var looks_box=VBoxContainer.new()
+var looks_bars={}
 var d={}
 var inputs={}
 var placement={"size":.092,"angle":0.,"opacity":.85}
@@ -281,6 +284,8 @@ func build(studio):
 	random_option(skin_options,"pattern")
 	label(skin,"SHADING AND MARKS")
 	for key in ["variation","freckles","marks"]:slider(skin,key,"Moles" if key=="marks" else key.capitalize(),0.,1.,.01)
+	skin.add_child(looks_box)
+	build_looks()
 	button(skin,"Shuffle markings",func():
 		d.pattern=randi_range(1,9999)
 		store_value("pattern",d.pattern)
@@ -479,6 +484,37 @@ func new_person(key):
 func targets():
 	return [scope] if scope else People.FRAMES
 
+# Age, make-up, stubble and eyes. Left alone they follow the rest of the person. Groups
+# leave them alone, because the hotel gives everybody it rolls a face to match their age.
+func build_looks():
+	label(looks_box,"LOOKS")
+	for key in A.OPTIONAL:
+		var line=row(looks_box)
+		label(line,{"age":"Age","makeup":"Make-up","beard":"Stubble"}[key]).custom_minimum_size.x=104
+		var bar=HSlider.new()
+		bar.max_value=1.
+		bar.step=.01
+		bar.size_flags_horizontal=SIZE_EXPAND_FILL
+		bar.size_flags_vertical=SIZE_SHRINK_CENTER
+		line.add_child(bar)
+		looks_bars[key]=bar
+		bar.value_changed.connect(func(v):
+			d[key]=v
+			dirty=true
+			update_tints())
+	palette(looks_box,"eyes",A.EYES.values(),eye_color)
+	button(looks_box,"Let these follow the person",func():
+		for key in A.OPTIONAL+["eyes"]:d.erase(key)
+		dirty=true
+		update_tints()
+		sync_looks())
+
+func sync_looks():
+	looks_box.visible=frames.is_empty()
+	var own=A.looks(d)
+	for key in looks_bars:looks_bars[key].set_value_no_signal(own[key])
+	eye_color.color=Color(own.eyes)
+
 func store_value(key,value):
 	for model in targets():
 		if frames:frames[model].values[key]=value
@@ -495,6 +531,7 @@ func show_intervals(key):
 	field.track.queue_redraw()
 
 func sync_controls():
+	sync_looks()
 	if frames:
 		ranges={}
 		for key in People.KEYS:

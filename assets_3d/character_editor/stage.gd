@@ -122,6 +122,7 @@ func load_body(path: String,design: Dictionary={}) -> String:
 	if not info is Dictionary or info.get("rig") != Motion.RIG:
 		return "Invalid character definition."
 	var folder := path.get_base_dir()
+	Appearance.folder = folder
 	var next := _read_model(folder.path_join(info.model))
 	if not next:
 		return "Cannot load " + info.model
