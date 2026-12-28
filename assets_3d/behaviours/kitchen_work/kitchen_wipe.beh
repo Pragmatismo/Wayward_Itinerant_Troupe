@@ -1,0 +1,24 @@
+{
+  "id": "kitchen_wipe",
+  "name": "Wipe down the bench",
+  "need": "kitchen_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Wipe down the bench",
+      "models": "prep_bench",
+      "arg": "wipe",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

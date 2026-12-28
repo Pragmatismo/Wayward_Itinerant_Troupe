@@ -1,0 +1,46 @@
+{
+  "about": "What the cook can make and with what, and where plates of food can wait. can: which fixtures do each job, best first. dishes: the plate it ends up on, when it is made, the steps, and what goes in the pan, bowl or tray. enough: plates on the benches before the cook stops. spare: hot plates altogether, so many and so many more for each guest about. A dish is only cooked when the zone has something for every step. surfaces: where plates go, in the fixture's own metres, by variant or state.",
+  "hot_minutes": 180,
+  "keep_minutes": 360,
+  "enough": 10,
+  "spare": [8, 0.5],
+  "surfaces": {
+    "prep_bench": { "role": "pass", "height": 0.9, "spots": { "Standard": [[-0.45, -0.1], [-0.15, -0.1], [0.15, -0.1], [0.45, -0.1]], "Long": [[-0.75, -0.1], [-0.45, -0.1], [-0.15, -0.1], [0.15, -0.1], [0.45, -0.1], [0.75, -0.1]] } },
+    "buffet_table": { "role": "buffet", "height": 0.815, "spots": { "Empty": [[-0.45, 0.28], [-0.15, 0.28], [0.15, 0.28], [0.45, 0.28]], "Breakfast": [[-0.45, 0.28], [-0.15, 0.28], [0.15, 0.28]], "Dinner": [[-0.17, 0.28], [0.1, 0.28], [0.37, 0.28]], "Cakes": [[-0.45, 0.28], [-0.15, 0.28], [0.15, 0.28], [0.42, 0.28]] } },
+    "bain_marie": { "role": "buffet", "holds": 6 }
+  },
+  "house": { "bain_marie": { "Breakfast": ["Breakfast"], "Dinner": ["Fish and chips", "Greek salad", "Burger and chips"] } },
+  "can": {
+    "wash": [["sink", "wash"], ["washup_sink", "wash"]],
+    "fetch": [["kitchen_rack", "fetch"]],
+    "chop": [["prep_bench", "chop"]],
+    "mix": [["prep_bench", "mix"]],
+    "fry": [["four_hob_range", "fry"], ["beach_kitchen", "bake"]],
+    "simmer": [["four_hob_range", "simmer"]],
+    "roast": [["four_hob_range", "roast"]],
+    "unload": [["four_hob_range", "unload"]],
+    "heat": [["microwave", "load,retrieve"]],
+    "plate": [["prep_bench", "plate_up"]],
+    "clean": [["hood_dishwasher", "load"], ["washup_sink", "wash"]]
+  },
+  "before": { "wash": 0.35, "fetch": 1.0 },
+  "after": { "clean": 0.45 },
+  "dishes": {
+    "a cooked breakfast": { "called": "breakfast", "plate": "Breakfast", "when": "morning", "from": "Eggs and flour", "steps": ["fry", "plate"], "makes": 4, "pan": "Eggs" },
+    "vegetable soup": { "plate": "Vegetable soup", "from": "Vegetables", "steps": ["chop", "simmer", "plate"], "makes": 5 },
+    "spaghetti": { "plate": "Spaghetti", "when": "afternoon evening night", "from": "Dry goods", "steps": ["chop", "simmer", "plate"], "makes": 4 },
+    "paella": { "plate": "Paella", "when": "afternoon evening night", "from": "Fish and lemons", "steps": ["chop", "simmer", "fry", "plate"], "makes": 4, "pan": "Vegetables" },
+    "a roast dinner": { "plate": "Roast dinner", "when": "afternoon evening", "from": "Vegetables", "steps": ["roast", "chop", "simmer", "unload", "plate"], "makes": 5, "tray": "Roast" },
+    "pizza": { "plate": "Pizza slices", "when": "afternoon evening night", "from": "Eggs and flour", "steps": ["mix", "roast", "chop", "unload", "plate"], "makes": 4, "tray": "Pizza", "bowl": "Dough" },
+    "Greek salad": { "plate": "Greek salad", "from": "Vegetables", "steps": ["chop", "mix", "plate"], "makes": 3, "bowl": "Salad" },
+    "fish and chips": { "plate": "Fish and chips", "when": "afternoon evening night", "from": "Fish and lemons", "steps": ["mix", "fry", "plate"], "makes": 4, "bowl": "Batter", "pan": "Empty" },
+    "corn and halloumi": { "plate": "Corn and halloumi", "from": "Vegetables", "steps": ["chop", "fry", "plate"], "makes": 3, "pan": "Vegetables" },
+    "a veggie burger": { "plate": "Veggie burger and fries", "when": "afternoon evening night", "from": "Dry goods", "steps": ["mix", "fry", "plate"], "makes": 3, "pan": "Pancake", "bowl": "Dough" },
+    "something from the freezer": { "plate": "Cone of fries", "from": "Dry goods", "steps": ["heat", "plate"], "makes": 2, "last": true, "plain": true }
+  },
+  "talk": {
+    "start": ["Right. {dish}.", "{dish}, then.", "Who wants {dish}? Everybody. Good."],
+    "taste": ["Needs salt.", "Needs something.", "That'll do nicely.", "Oh, that's good. That's very good."],
+    "ready": ["Order up!", "Service!", "Hot plates!", "Take it while it's hot."]
+  }
+}

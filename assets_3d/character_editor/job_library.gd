@@ -103,6 +103,10 @@ static func inspect(job,chains,items):
 			if node.op=="Maintain" and node.arg in ["checkout","lean","polish"]:
 				include_item(result,"shop_counter",chain.name)
 				result.paths.shop_counter=Graph.resolve(styles_for(job,id),"object","shop_counter")
+			if node.op=="Maintain" and node.arg in ["cook","carry_out"]:
+				for model in ["prep_bench","four_hob_range"] if node.arg=="cook" else ["prep_bench","buffet_table","bain_marie"]:
+					include_item(result,model,chain.name)
+					result.paths[model]=Graph.resolve(styles_for(job,id),"object",model)
 			if node.op=="Maintain" and node.arg=="restock":include_item(result,"kitchen_rack",chain.name)
 			if node.op not in ["Find","Use","Service"]:continue
 			var targets=node.get("models","")

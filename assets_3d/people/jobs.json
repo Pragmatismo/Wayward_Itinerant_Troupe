@@ -720,6 +720,24 @@
     "tidiness": 6
    }
   },
+  "chef": {
+   "a": "a chef",
+   "wage": 3,
+   "lean": {
+    "energy": 8,
+    "temper": 12,
+    "tidiness": 6
+   }
+  },
+  "waiter": {
+   "a": "a waiter",
+   "wage": 2,
+   "lean": {
+    "energy": 8,
+    "patience": 8,
+    "sociability": 8
+   }
+  },
   "bartender": {
    "a": "a bartender",
    "wage": 2,

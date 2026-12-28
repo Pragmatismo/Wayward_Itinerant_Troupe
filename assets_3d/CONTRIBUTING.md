@@ -250,6 +250,7 @@ The `.caj` files are the editable source of the motions. All of this is original
 | `source/generators/resort_garden.py` | Trees and flowering bushes. It also rewrites `library/landscaping/flowerbeds` |
 | `source/generators/signs.py` | Spa and toilet wall signs (needs Pillow and brotli) |
 | `source/generators/pool_gear.py` | Pool steps, ladder and diving boards |
+| `source/generators/cooking.py` `kitchen_motion.py` | Dishes, pans, chopping board, crates of food, and every motion in the kitchen and dining room. Run `cooking.py` after `refreshments.py` |
 | `source/generators/gift_shop.py` `sunward_stores.py` `shop_drinks.py` `shop_motion.py` | The hotel shop: shelves, rails, till and stool, local spirits, beer chiller and every motion in it |
 | `source/generators/ride_on_mower.py` `hammock.py` `outdoor_bar.py` | The mower, the hammocks, and the beach kitchen, bin and four meat-free meals |
 | `source/generators/bar.py` | Bar tables, counters and corners, timber ones included |

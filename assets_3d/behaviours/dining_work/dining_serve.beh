@@ -1,0 +1,24 @@
+{
+  "id": "dining_serve",
+  "name": "Serve at the bain-marie",
+  "need": "dining_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Dish up",
+      "models": "bain_marie",
+      "arg": "dish_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

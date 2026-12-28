@@ -4,6 +4,7 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const Idle=preload("res://runtime/staff_idle.gd")
 const RADIUS=6.
+const KITCHEN=["cook","carry_out","clear_old"]
 var g
 var rounds={}
 
@@ -21,6 +22,7 @@ func cancel(p,completed=false):
 	rounds.erase(p)
 	if not is_instance_valid(p):return
 	if r.has("goods"):g.shop.put_down(p,r)
+	if r.has("dish") or r.get("plates",[]):g.kitchen.round_over(p,r)
 	if not completed or p.work_gear!="cleaning_cart":p.work_gear=""
 	if p.action.get("maintenance",false):p.action={}
 	if p.mind.get("flow") and p.mind.flow.goal=="Maintain":p.mind.erase("flow")
@@ -69,6 +71,8 @@ func possible(p,verb):
 		return (p.mind.get("tray_count",0)>0 or not candidates(p,verb).is_empty()) and not candidates(p,"wash").is_empty()
 	if verb=="station":return not candidates(p,verb).is_empty()
 	if verb=="restock":return g.shop.can_restock(p)
+	if verb in KITCHEN:return g.kitchen.round_possible(p,verb)
+	if verb=="collect":return g.mess.items.values().any(func(row):return available(row) and row.kind not in g.mess.WET and inside(p,row.at))
 	if verb in ["escort","check_in","checkout"]:return false
 	if verb=="conversation":return Idle.neighbour(g,p)!=null
 	return true
@@ -90,6 +94,8 @@ func begin(p,node):
 	r.verb=verb
 	r.phase=""
 	if verb=="restock":return g.shop.fetch(p,r)
+	if verb in KITCHEN:return g.kitchen.round_begin(p,r)
+	if verb=="collect" and node.has("radius") and not r.cart:r.radius=clampf(node.radius,2.,60.)
 	if verb in Idle.VERBS:
 		if g.delivery.waiting and Idle.request(g,p,"luggage","escort"):return false
 		var seating=Idle.new()
@@ -233,6 +239,7 @@ func resume(p):
 	var r=rounds[p]
 	var ok=false
 	if r.verb=="restock":return g.shop.fetching(p,r)
+	if r.verb in KITCHEN:return g.kitchen.round_step(p,r)
 	if r.target and (not is_instance_valid(r.target.node) or r.target.node.is_queued_for_deletion()):
 		release(r)
 		return false

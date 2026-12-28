@@ -11,7 +11,18 @@
       "models": "bar_counter",
       "x": 40,
       "y": 50,
-      "yes": "s2"
+      "yes": "hot"
+    },
+    "hot": {
+      "op": "Use",
+      "title": "Fetch a cooked meal",
+      "arg": "collect",
+      "models": "prep_bench",
+      "condition": "cooked",
+      "x": 360,
+      "y": 285,
+      "yes": "s3",
+      "no": "s2"
     },
     "s2": {
       "op": "Use",

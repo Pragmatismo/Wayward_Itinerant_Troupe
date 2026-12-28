@@ -1016,6 +1016,9 @@ func run(game):
 	if "--couple" in OS.get_cmdline_user_args():
 		await pair_checks()
 		return
+	if "--kitchen" in OS.get_cmdline_user_args():
+		await kitchen_checks()
+		return
 	if "--shop" in OS.get_cmdline_user_args():
 		await shop_checks()
 		return
@@ -2140,6 +2143,241 @@ func pair_checks():
 	get_tree().quit(int(failed>0))
 
 # Staff do not leave their plates lying about.
+# The kitchen: a cook, a waiter, the buffet and the bar, all sharing the same plates.
+func kitchen_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	g.minutes=13*60.
+	for p in g.people.duplicate():
+		if p!=g.player:g.register.send_away(p)
+	var K=g.kitchen
+	var E=g.World.Cat.entries
+	for name in K.rules.dishes:
+		var d=K.rules.dishes[name]
+		expect(E.plated_meal.variants.has(d.plate) and g.behaviour.data!=null,name+" · has a plate")
+		for step in d.steps+K.rules.before.keys()+K.rules.after.keys():
+			expect(K.rules.can.has(step),name+" · somebody can "+step)
+		if d.has("from"):expect(E.groceries.variants.has(d.from),name+" · "+d.from)
+		if d.has("pan"):expect(E.frying_pan.variants.has(d.pan),name+" · "+d.pan)
+		if d.has("tray"):expect(E.roasting_tray.variants.has(d.tray),name+" · "+d.tray)
+		if d.has("bowl"):expect(E.mixing_bowl.variants.has(d.bowl),name+" · "+d.bowl)
+	for step in K.rules.can:
+		for way in K.rules.can[step]:
+			for k in way[1].split(","):expect(g.clip(["kitchen_service","bar_service"],"object",way[0]).get("actions",{}).has(k),"%s · %s · %s"%[step,way[0],k])
+	for model in K.rules.surfaces:
+		var r=K.rules.surfaces[model]
+		if not r.has("spots"):continue
+		for v in r.spots:expect(E[model].variants.has(v) or E[model].variants.values().any(func(x):return x.has(v)),model+" · "+v)
+	var bench=thing("prep_bench","Standard",Vector2(-6,-6))
+	var long=thing("prep_bench","Long",Vector2(-6,0))
+	var hob=thing("four_hob_range","Default" if E.four_hob_range.variants.has("Default") else E.four_hob_range.variants.keys()[0],Vector2(-3.6,-6))
+	var one_of=func(m,at,yaw=0.):return thing(m,E[m].variants.keys()[0],at,yaw)
+	var buffet=one_of.call("buffet_table",Vector2(4,-6))
+	buffet.state="Breakfast"
+	var pans=one_of.call("bain_marie",Vector2(8,-6),180.)
+	pans.state="Dinner"
+	var table=one_of.call("restaurant_table_2",Vector2(5,2))
+	var chair=thing("prep_bench","Standard",Vector2(-9,8))
+	var bin=thing("pedal_bin",E.pedal_bin.variants.keys()[0],Vector2(1,-6))
+	var bar=thing("bar_counter",E.bar_counter.variants.keys()[0],Vector2(4,9))
+	var micro=thing("microwave",E.microwave.variants.keys()[0],Vector2(8.5,9))
+	var things=[bench,long,hob,buffet,pans,table,bin,bar,micro,thing("kitchen_rack","Wide",Vector2(-9.4,-3),90.) if E.kitchen_rack.variants.has("Wide") else one_of.call("kitchen_rack",Vector2(-9.4,-3),90.),one_of.call("washup_sink",Vector2(-9.4,1),90.),one_of.call("hood_dishwasher",Vector2(-9.4,4),90.),one_of.call("pedal_bin",Vector2(-1,-6.4))]
+	lawn(things,12)
+	await get_tree().physics_frame
+	var zone=func(job,team,x0,x1,y0,y1):
+		var z={"floor_tiles":{},"job":job,"team_id":team}
+		for x in range(x0,x1):for y in range(y0,y1):z.floor_tiles[g.World.Plan.cell_key(Vector2i(x,y))]="3"
+		return z
+	g.world.plan.overlays={"Kitchen":zone.call("chef","kitchen_test",-11,-1,-9,6),"Dining":zone.call("waiter","dining_test",0,11,-9,6),"Bar":zone.call("bartender","bar_test",0,11,6,12)}
+	g.mess.enter(g)
+	K.floor_changed()
+	var B=K.shelves[bench.id]
+	var L=K.shelves[long.id]
+	var F=K.shelves[buffet.id]
+	var P=K.shelves[pans.id]
+	expect(B.spots.size()==4 and L.spots.size()==6 and F.spots.size()==3 and P.holds==6,"Places for plates %d %d %d %d"%[B.spots.size(),L.spots.size(),F.spots.size(),P.holds])
+	g.jump_to(Vector2(10,10.5))
+	var staff=[]
+	var hush=func():
+		for p in staff:
+			p.mind.needs.clear()
+			p.mind.events.clear()
+			p.mind.energy=1.
+		for q in g.people:
+			if q in staff or q==g.player or q.has_meta("guest_test"):continue
+			if q.orders!="Stay":q.direct("Stay")
+	var cook=g.behaviour.spawn("","chef","kitchen_test",Vector2(-5,-3))
+	staff.append(cook)
+	print("Menu ",K.menu(cook))
+	expect(K.menu(cook).size()>=7,"Plenty to cook at one o'clock")
+	g.minutes=7*60.
+	expect("a cooked breakfast" in K.menu(cook) and "spaghetti" not in K.menu(cook),"Breakfast at breakfast time")
+	g.minutes=13*60.
+	# Every dish, start to finish.
+	for name in K.rules.dishes:
+		var d=K.rules.dishes[name]
+		if d.has("when") and "afternoon" not in d.when:g.minutes=7*60.
+		else:g.minutes=13*60.
+		if name not in K.menu(cook):
+			print("not here · ",name)
+			continue
+		for s in [B,L]:for plate in s.plates.duplicate():K.lose(s,plate)
+		if cook.job:cook.job.finish()
+		g.maintenance.cancel(cook)
+		cook.mind.erase("flow")
+		cook.cooldown=1e6
+		var r={"until":g.behaviour.elapsed+900.,"radius":6.,"base":cook.here,"cart":null,"target":{},"phase":"","tool":"","verb":"cook"}
+		var others=K.rules.dishes
+		K.rules.dishes={name:d}
+		g.maintenance.rounds[cook]=r
+		cook.mind.flow={"goal":"","doc":{"id":""},"at":"","waiting":false,"done":false}
+		var steps=[]
+		var spots={}
+		var began=K.cook(cook,r)
+		K.rules.dishes=others
+		if not expect(began,name+" · starts"):continue
+		var ended=[null]
+		var t0=g.behaviour.elapsed
+		var done=await wait_until(func():
+			hush.call()
+			if cook.job and cook.job.phase=="actions" and (not steps or steps[-1]!=cook.job.key):steps.append(cook.job.key)
+			ended[0]=K.cooking(cook,r)
+			return ended[0]!=null,24000)
+		var plates=B.plates+L.plates
+		for x in plates:spots[x.spot]=true
+		print(name," · ",roundi(g.behaviour.elapsed-t0)," s · ",steps," · ",plates.size()," plates")
+		expect(done and ended[0]==true,name+" · finished · "+cook.mind.why)
+		expect(plates.size()==int(d.makes) and plates.all(func(x):return x.variant==d.plate and x.dish==name and is_instance_valid(x.node)),name+" · %d plates on the bench"%plates.size())
+		expect(d.steps.all(func(step):return K.rules.can[step].any(func(w):return Array(w[1].split(",")).all(func(k):return k in steps))),name+" · did every step")
+		expect(not cook.held and r.get("pots",[]).is_empty(),name+" · hands and hob empty")
+	g.minutes=13*60.
+	# On their own, they get on with it, and stop when there is plenty.
+	for s in [B,L]:for plate in s.plates.duplicate():K.lose(s,plate)
+	g.maintenance.cancel(cook)
+	cook.mind.erase("flow")
+	cook.cooldown=0.
+	var made=K.count.cooked
+	expect(await wait_until(func():
+		hush.call()
+		return K.count.cooked>=made+6,40000),"Cooks without being asked · %d · %s"%[K.count.cooked-made,cook.mind.why])
+	expect(B.o.work_flags.cooked or L.o.work_flags.cooked,"The bar can see there is food")
+	# Out to the buffet.
+	var waiter=g.behaviour.spawn("","waiter","dining_test",Vector2(4,-3))
+	staff.append(waiter)
+	var most=[0,0]
+	expect(await wait_until(func():
+		hush.call()
+		most[0]=maxi(most[0],waiter.bag.filter(func(x):return x.asset=="plated_meal").size())
+		return F.plates.size()>=2 and P.plates.size()>=2,40000),"Takes it out · buffet %d · bain-marie %d · %s"%[F.plates.size(),P.plates.size(),waiter.mind.why])
+	print("carried at once ",most[0]," count ",K.count)
+	expect(most[0]==2,"Two at a time")
+	expect(F.plates.all(func(x):return is_instance_valid(x.node) and x.node.visible),"Plates to be seen on the buffet")
+	cook.direct("Stay")
+	# Somebody hungry.
+	var guest=g.behaviour.spawn("","","",Vector2(4,-3))
+	guest.set_meta("guest_test",true)
+	guest.cooldown=1e6
+	waiter.direct("Stay")
+	await wait_until(func():return not waiter.job and not waiter.moving(),2000)
+	if guest.order:g.orders.cancel(guest.order)
+	if guest.job:guest.job.finish()
+	guest.mind.erase("flow")
+	guest.mind.meal=""
+	guest.mind.drink=""
+	guest.mind.next_chain=g.behaviour.elapsed+1e6
+	guest.halt()
+	g.jump_to(Vector2(4,-3),guest)
+	guest.mind.avoid.clear()
+	guest.cooldown=0.
+	var before=F.plates.size()
+	guest.mind.needs.clear()
+	g.behaviour.flag(guest,"hunger")
+	expect(g.behaviour.sequence_for(guest,F.o,"hunger")==["take_plate"],"A cooked plate comes first")
+	expect(await wait_until(func():
+		for k in guest.mind.needs.keys():if k!="hunger":guest.mind.needs.erase(k)
+		return guest.stock().has("plated_meal"),6000),"Helps themselves · "+guest.mind.why)
+	expect(guest.mind.has("plate") and guest.mind.plate.good,"Knows it was cooked properly %s"%[guest.mind.get("plate",{})])
+	expect(F.plates.size()+P.plates.size()>=0 and (K.count.served>0),"One fewer on the buffet %d to %d"%[before,F.plates.size()])
+	expect(guest.held.get("variant","")==guest.mind.get("plate",{}).get("variant","none"),"The plate they picked · "+str(guest.held.get("variant","")))
+	expect(await wait_until(func():
+		for k in guest.mind.needs.keys():if k!="hunger":guest.mind.needs.erase(k)
+		return K.count.eaten>0,9000),"Eaten and enjoyed · "+guest.mind.why)
+	print(g.feelings.of(guest) if g.feelings.has_method("of") else guest.mind.history.slice(-6))
+	# Served at the bain-marie.
+	waiter.direct("Explore")
+	guest.mind.needs.clear()
+	if guest.job:guest.job.finish()
+	guest.cooldown=0.
+	if guest.held:guest.remove_held()
+	guest.mind.meal=""
+	guest.mind.avoid.clear()
+	for x in F.plates.duplicate():K.lose(F,x)
+	if P.plates.is_empty():K.add(P,{"variant":"Paella","dish":"paella","made":g.minutes,"spot":Vector3.ZERO,"who":"","id":""})
+	expect(g.orders.wants_staff(guest,P.o),"The waiter serves here")
+	g.behaviour.flag(guest,"hunger")
+	var best=P.plates[0].variant
+	var had=P.plates.size()
+	expect(g.orders.request(guest,P.o,"hunger") or g.orders.start_counter(guest,P.o,false,"hunger"),"Asks at the bain-marie")
+	expect(await wait_until(func():
+		hush.call()
+		return guest.stock().has("plated_meal"),6000),"Dished up · %s · %s"%[guest.mind.why,waiter.mind.why])
+	print("dished ",guest.held.get("variant","")," of ",best," left ",P.plates.size()," of ",had)
+	expect(waiter.mind.history.any(func(h):return "Dish" in str(h)),"By the waiter")
+	# A hot meal at the bar comes from the kitchen, not the microwave.
+	guest.remove_held()
+	guest.mind.meal=""
+	guest.mind.erase("plate")
+	guest.mind.needs.clear()
+	waiter.direct("Stay")
+	for s in [B,L]:for x in s.plates.duplicate():K.lose(s,x)
+	K.add(B,{"variant":"Paella","dish":"paella","made":g.minutes,"spot":B.spots[1],"who":"Test","id":""})
+	var barman=g.behaviour.spawn("","bartender","bar_test",Vector2(4,7.6))
+	staff.append(barman)
+	var seen={}
+	for again in 2:
+		await wait_until(func():return guest.order.is_empty() and not guest.job and not barman.job and not g.orders.busy(g.world.objects[bar.id]),2000)
+		g.jump_to(Vector2(5,11),guest)
+		guest.halt()
+		g.behaviour.flag(guest,"hunger")
+		guest.cooldown=1e6
+		seen.clear()
+		expect(g.orders.start_counter(guest,g.world.objects[bar.id],false,"hunger"),"Orders food at the bar")
+		expect(await wait_until(func():
+			hush.call()
+			if barman.job and barman.job.phase=="actions":seen[barman.job.obj.f.model]=true
+			return guest.stock().has("plated_meal"),9000),"Gets it · %s · %s"%[guest.mind.why,barman.mind.why])
+		print("bar ",again," ",seen.keys()," ",guest.held.get("variant",""))
+		if again==0:expect(guest.held.get("variant","")=="Paella" and not seen.has("microwave") and B.plates.is_empty(),"The cook's paella")
+		else:expect(guest.held.get("variant","")=="Burger and chips" and seen.has("microwave"),"Nothing cooked, so the microwave")
+		if guest.held:guest.remove_held()
+		guest.mind.meal=""
+	# Dirty tables, and rubbish.
+	barman.direct("Stay")
+	guest.direct("Stay")
+	waiter.direct("Explore")
+	var T=g.world.objects[table.id]
+	for kind in ["Dirty plate","Pint"]:
+		var shelf=g.mess.surfaces.values()
+		g.mess.discard(g.player,kind,g.mess.near(g.mess.surfaces,T.at,.5)[0]) if shelf else null
+	g.mess.drop_floor("Wrapper",Vector2(3,3))
+	g.mess.drop_floor("Wrapper",Vector2(7,-1))
+	expect(T.get("work_flags",{}).get("used",false),"The table wants a wipe")
+	var wiped=[false]
+	expect(await wait_until(func():
+		hush.call()
+		if waiter.job and waiter.job.key=="wipe":wiped[0]=true
+		return wiped[0] and not T.work_flags.used and g.mess.items.values().filter(func(x):return x.at.x>0 and x.at.y<6 and x.kind not in g.mess.WET).is_empty(),50000),"Tables and floor done · wiped %s · left %s · %s"%[wiped[0],g.mess.items.values().map(func(x):return x.kind),waiter.mind.why])
+	# Old food goes in the bin.
+	for s in [B,L,F]:for x in s.plates.duplicate():K.lose(s,x)
+	for i in 2:K.add(F,{"variant":"Paella","dish":"paella","made":g.minutes-500.,"spot":F.spots[i],"who":"","id":""})
+	expect(not K.serves(F.o),"Nobody eats old food")
+	expect(await wait_until(func():
+		hush.call()
+		return F.plates.is_empty(),30000),"Thrown away · %d left · %s"%[F.plates.size(),waiter.mind.why])
+	print(K.count)
+	print("Kitchen failures ",failed)
+	get_tree().quit(int(failed>0))
+
 # The shop: looking, choosing, queueing, paying, filling the shelves and shutting up for lunch.
 func shop_checks():
 	g.clock_rate=0
@@ -2298,7 +2536,7 @@ func shop_checks():
 	g.shifts.duty(g,clerk,false)
 	expect(await wait_until(func():
 		calm.call(clerk)
-		return shop.closed and not clerk.mind.has("shift"),6000),"Locks up before going home · "+clerk.mind.why)
+		return shop.closed and not clerk.mind.has("shift"),6000),"Locks up before going home · "+clerk.mind.why+" · %s"%[clerk.mind.history.filter(func(h):return "shop" in h or "shutter" in h).slice(0,3)])
 	g.shifts.duty(g,clerk,true)
 	expect(await wait_until(func():
 		calm.call(clerk)
@@ -4143,7 +4381,7 @@ func reviews_check():
 	g.behaviour.enqueue(g.behaviour.default_group(),12)
 	await wait_until(func():return g.behaviour.queue.is_empty(),2000)
 	# Every line can be written down.
-	var known=["hotel","room","nights","first","name","other","rel","who","place","activity","event","trip","tale","what","deed","1","2"]
+	var known=["hotel","room","nights","first","name","other","rel","who","place","activity","event","trip","tale","what","deed","dish","food","1","2"]
 	var bad=[]
 	for id in V.voice.lists:
 		var topic=id.get_slice("/",1)

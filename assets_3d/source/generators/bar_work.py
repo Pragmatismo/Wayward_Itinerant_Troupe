@@ -44,6 +44,10 @@ def fixture(model, slot, actions, grounded=False):
             for held in beat.get('props',{}).get('guest',[]):
                 held['fixture_height']=True
     graph.update(asset=model,slots={'front':{'guest':slot}},actions=actions,grounded=grounded)
+    # Keep anything added by hand or by another script, such as handing over a hot meal.
+    before=ROOT/f'animations/{STYLE}/object/{model}.caj'
+    if before.exists():
+        for key,action in json.loads(before.read_text())['actions'].items():graph['actions'].setdefault(key,action)
     write(f'animations/{STYLE}/object/{model}.caj',graph)
 
 

@@ -1,0 +1,119 @@
+{
+  "id": "chef",
+  "name": "Chef",
+  "parent": "hospitality",
+  "description": "Cook with whatever is in the team zone and leave the plates on a prep bench. Needs at least a prep bench and something to cook on. Racks, sinks and a dishwasher in the zone get used too.",
+  "need": "kitchen_work",
+  "interval": [
+    10,
+    28
+  ],
+  "styles": [
+    "kitchen_service",
+    "bar_service"
+  ],
+  "tasks": {
+    "kitchen_cook": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "kitchen_old_plates": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 40,
+      "priority": 40,
+      "interrupt": "step",
+      "request": ""
+    },
+    "kitchen_carry": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 15,
+      "priority": 30,
+      "interrupt": "step",
+      "request": ""
+    },
+    "kitchen_check": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "kitchen_wipe": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "chef_hat/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "chef_jacket/0": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "clog/2": true
+      }
+    }
+  },
+  "equipment": {
+    "prep_bench": true,
+    "four_hob_range": true,
+    "kitchen_rack": true,
+    "hood_dishwasher": true,
+    "washup_sink": true,
+    "sink": true
+  }
+}

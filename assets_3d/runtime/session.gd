@@ -44,6 +44,9 @@ var fresh=0
 var ticket={}
 var appointment={}
 var purchase=false
+# Plates of food they have hold of, and where the next ones are going.
+var plates=[]
+var spots=[]
 # What a self-service customer decided on.
 var menu={}
 var decisions=0
@@ -199,6 +202,7 @@ func repeatable(id):
 func choose(id,duration:=0.):
 	var actions=options()
 	if not actions.has(id) or actions[id][1]:return false
+	if not game.kitchen.ready(self,id):return false
 	repeat_left=duration if repeatable(id) else 0.
 	begin("actions",id)
 	return true
@@ -372,6 +376,7 @@ func tick(dt):
 func finish():
 	if is_queued_for_deletion():return
 	game.usage.ended(self)
+	if plates:game.kitchen.let_go(self)
 	if saved_look:
 		game.outfits.dress(leader,saved_look)
 		saved_look={}

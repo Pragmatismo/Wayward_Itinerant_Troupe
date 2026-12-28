@@ -14,5 +14,7 @@
   "Nurse": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["nurse_cap",0],"body":["nurse_dress",0],"feet":["clog",2]}},
   "Theatre nurse": {"base":{"tops":"tee_scrubs_blue","bottoms":"yoga_scrubs_blue"},"outer":{"head":["scrub_cap",3],"feet":["clog",2]}},
   "Patient": {"base":{"bottoms":"briefs_plain"},"outer":{"body":["patient_gown",0]}},
-  "Beautician": {"base":{"tops":"tee_tunic","bottoms":"yoga_tailored"},"outer":{"feet":["clog",2]}}
+  "Beautician": {"base":{"tops":"tee_tunic","bottoms":"yoga_tailored"},"outer":{"feet":["clog",2]}},
+  "Chef": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"head":["chef_hat",0],"body":["chef_jacket",0],"feet":["clog",2]}},
+  "Waiter": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"legs":["bistro_apron",0],"feet":["deck",1]}}
 }

@@ -1,0 +1,37 @@
+{
+  "id": "dining_wipe",
+  "name": "Wipe the tables",
+  "need": "dining_work",
+  "start": "wipe",
+  "nodes": {
+    "wipe": {
+      "op": "Use",
+      "title": "Wipe the table",
+      "models": "restaurant_table_2,restaurant_table_4,bar_table,picnic_table",
+      "arg": "wipe",
+      "yes": "more",
+      "no": "end",
+      "condition": "used",
+      "clear_flag": "used",
+      "x": 40,
+      "y": 60
+    },
+    "more": {
+      "op": "Chance",
+      "title": "Another table?",
+      "arg": "",
+      "chance": 70,
+      "max": 3,
+      "yes": "wipe",
+      "no": "end",
+      "x": 360,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 680,
+      "y": 60
+    }
+  }
+}

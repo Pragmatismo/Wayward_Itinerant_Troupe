@@ -1,0 +1,23 @@
+{
+  "id": "kitchen_cook",
+  "name": "Cook something",
+  "need": "kitchen_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Cook something",
+      "arg": "cook",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

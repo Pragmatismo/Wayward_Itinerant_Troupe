@@ -66,6 +66,10 @@ Press **F2 → Hotel schedule → Put something on** to book yoga, a quiz, a tea
 
 Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, and some guests who meet here fall for each other. **F2 → Sandbox → Conversations → Romance** sets how much, and **Time together** beside a couple's names sends them off at once. They walk side by side, wait for each other, and share lunch at one table. Test with `--check --love` and `--check --couple`. [How it works](../../assets_3d/guides/romance.md).
 
+## Open the kitchen
+
+Paint a **Chef** zone over the kitchen and a **Waiter** zone over the dining room, and give somebody each job. The chef cooks with whatever is there, the waiter takes it out, serves, clears and wipes the tables. The bar uses the chef's food before the microwave. [How the kitchen works](../../assets_3d/guides/kitchen.md). Test with `--check --kitchen`.
+
 ## Open the shop
 
 Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job. They sit behind the till, serve, fill the shelves from the boxed racks, and pull the shutter down when they go for lunch. [How the shop works](../../assets_3d/guides/shop.md). Test with `--check --shop`.

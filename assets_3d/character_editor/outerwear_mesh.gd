@@ -20,10 +20,10 @@ var shape=""
 const SHIRTS=["aloha_open","aloha_buttoned","nightshirt","maid_dress"]
 const TOWELS=["towel_body","towel_waist"]
 const SHOES=["flip","clog","tennis","deck"]
-const CLINIC=["white_coat","surgical_gown","nurse_dress","patient_gown"]
-const CLINIC_HATS=["scrub_cap","nurse_cap"]
+const CLINIC=["white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket"]
+const CLINIC_HATS=["scrub_cap","nurse_cap","chef_hat"]
 # Garments that carry on below the hips and follow both thighs.
-const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown"]
+const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket"]
 var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
 func strip():
@@ -38,6 +38,7 @@ func strip():
 		# Body, two sleeves, then one narrow strip for every trim.
 		return [[0,0,512],[1,0,150],[1,150,150]][section] if section<3 else [1,300+(section-3)%26*8,8]
 	if shape in CLINIC_HATS:return [0,section%8*64,64]
+	if shape=="bistro_apron":return [0,0,512] if section==0 else [1,(section-1)%16*32,32]
 	var spans=[]
 	match part:
 		"legs":spans=[[0,0,512]]
@@ -82,6 +83,7 @@ func make(stage,d,item,variant,editable=false):
 			elif shape=="topper":top_hat()
 			elif shape=="scrub_cap":scrub_cap(variant)
 			elif shape=="nurse_cap":nurse_cap()
+			elif shape=="chef_hat":chef_hat(variant)
 			else:hat(shape=="straw")
 		"body":
 			if shape in TOWELS:towel(item,variant)
@@ -91,6 +93,8 @@ func make(stage,d,item,variant,editable=false):
 			else:jacket(shape=="varsity")
 		"legs":
 			if shape in TOWELS:towel(item,variant)
+			elif shape=="bistro_apron":
+				apron(.47,main,contrast)
 			else:skirt(shape=="pleats")
 		"feet":
 			for s in [-1,1]:
@@ -453,7 +457,8 @@ func clinic_wear(variant):
 	var dress=shape=="nurse_dress"
 	var loose=shape=="patient_gown"
 	var gown=shape=="surgical_gown"
-	var hem={"white_coat":.50,"surgical_gown":.43,"nurse_dress":.555,"patient_gown":.50}[shape]
+	var chef=shape=="chef_jacket"
+	var hem={"white_coat":.50,"surgical_gown":.43,"nurse_dress":.555,"patient_gown":.50,"chef_jacket":.80}[shape]
 	var w=hip_width()+(.016 if dress else .024)
 	var depth=.200+.029*maxf(0.,design.butt)+.017*maxf(0.,design.build)
 	var spread=.040 if dress else .030
@@ -468,6 +473,7 @@ func clinic_wear(variant):
 		[1.216,.184+waist*.6,.148+waist*.6,.146+waist*.6,gap,main],[1.27,.189,front+.004,.147,gap,main],[1.325,shoulder+.005,front+.006,.146,gap+(.04 if coat else 0.),main],
 		[1.366,shoulder+.006,front,.143,gap+(.12 if coat else 0.),main],[1.407,shoulder+.016,.137,.133,gap+(.24 if coat else 0.),main],[1.457,shoulder+.025,.115,.111,.50 if coat else (.22 if dress else gap),main]])
 	if gown:rows.append_array([[1.488,.172,.100,.094,0.,main],[1.512,.112,.083,.082,0.,main],[1.530,.086,.076,.076,0.,contrast],[1.546,.083,.075,.074,0.,contrast]])
+	elif chef:rows.append_array([[1.488,.172,.100,.094,0.,main],[1.512,.112,.083,.082,0.,main],[1.530,.084,.074,.074,0.,main],[1.552,.080,.072,.071,0.,main]])
 	elif loose:rows.append_array([[1.484,.174,.099,.093,gap,main],[1.504,.128,.088,.084,gap,main],[1.516,.104,.080,.078,gap,contrast],[1.520,.100,.078,.077,gap,contrast]])
 	else:rows.append_array([[1.486,.174,.100,.093,.62 if coat else .36,main],[1.512,.115,.082,.081,.74 if coat else .54,main],[1.526,.088,.075,.075,.86 if coat else .74,main]])
 	var turn=PI if loose else 0.
@@ -543,12 +549,58 @@ func clinic_wear(variant):
 		var c=on.call(1.318,.56,.012)
 		ellipse([[c.y-.020,c.x,c.z,.001,.001,Color("d8b45c").srgb_to_linear()],[c.y-.014,c.x,c.z,.015,.005,Color("d8b45c").srgb_to_linear()],[c.y,c.x,c.z,.020,.007,Color("f6f2e2").srgb_to_linear()],
 			[c.y+.014,c.x,c.z,.015,.005,Color("d8b45c").srgb_to_linear()],[c.y+.020,c.x,c.z,.001,.001,Color("d8b45c").srgb_to_linear()]],14)
+	elif chef:
+		# Double breasted, with a neckerchief and a long apron tied over the top.
+		patch.call(hem+.015,1.47,.335,.352,.0045,main.darkened(.16),2)
+		for y in [1.09,1.17,1.25,1.33]:
+			for a in [-.26,.26]:
+				var c=on.call(y,a,.007)
+				ellipse([[c.y-.0095,c.x,c.z,.0001,.0001,trim],[c.y-.006,c.x,c.z,.008,.005,trim],[c.y+.006,c.x,c.z,.008,.005,trim],[c.y+.0095,c.x,c.z,.0001,.0001,trim]],10)
+		for s in [-1,1]:patch.call(1.395,1.401,.45*s,.95*s,.005,main.darkened(.12),6)
+		# Rolled cloth at the neck with two short ends.
+		ellipse([[1.500,0,.002,.096,.090,contrast],[1.512,0,.002,.104,.098,contrast],[1.526,0,.002,.098,.092,contrast],[1.536,0,.002,.084,.080,contrast]],40)
+		ellipse([[1.478,0,.108,.0001,.0001,contrast],[1.486,0,.108,.015,.012,contrast],[1.504,0,.106,.016,.013,contrast],[1.513,0,.104,.0001,.0001,contrast]],14)
+		for s in [-1,1]:
+			shell([[0.,contrast],[.5,contrast],[1.,contrast]],4,func(t,e):return Vector3(s*(.006+.030*e[0])+(t-.5)*.026*(.5+e[0]*.7),1.482-.058*e[0],.114+.010*e[0]),false)
+		apron(.52,main.darkened(.03),main.darkened(.12),.020)
 	else:
 		# Two bows close the back of the patient's gown.
 		for y in [1.475,1.20]:
 			patch.call(y-.006,y+.006,PI-.16,PI+.16,.006,contrast,8)
 			for s in [-1,1]:patch.call(y-.10,y,PI+.035*s,PI+.062*s,.010,contrast,2)
 		if sheet:print_gown()
+
+# A long apron over whatever is underneath, open at the back, with its strings in a bow.
+func apron(hem,cloth,band,out:=0.):
+	var w=hip_width()+.034+out
+	var depth=.216+out+.029*maxf(0.,design.butt)+.017*maxf(0.,design.build)
+	var rows=[[hem,cloth.darkened(.10)],[hem+.010,cloth.darkened(.10)],[hem+.012,cloth],[lerpf(hem,.95,.35),cloth],[lerpf(hem,.95,.7),cloth],[.95,cloth],[1.00,cloth],[1.030,cloth]]
+	var at=func(y,a,off):
+		var u=1.-smoothstep(hem,.96,y)
+		var waist=smoothstep(.93,1.03,y)
+		var x=lerpf(w+.030*u,w-.008,waist)+off
+		var z=lerpf(depth+.034*u,depth-.024,waist)+off+.004*cos(a*7.)*u
+		return Vector3(x*rounded(sin(a)),y,z*rounded(cos(a))-.009)
+	shell(rows,40,func(t,r):return at.call(r[0],lerpf(-1.24,1.24,t),0.),false)
+	# Waistband, one wide pocket and the bow.
+	shell([[1.016,band],[1.018,band],[1.044,band],[1.046,band]],56,func(t,r):return at.call(r[0],lerpf(-PI,PI,t),.004))
+	shell([[.80,cloth.darkened(.05)],[.885,cloth.darkened(.05)],[.890,band],[.902,band]],16,func(t,r):return at.call(r[0],lerpf(-.62,.62,t),.006),false)
+	var back=at.call(1.030,PI,.008)
+	for s in [-1,1]:
+		shell([[-1.,band],[-.4,band],[.4,band],[1.,band]],8,func(t,e):return back+Vector3(s*(.004+.072*t),(.006+.026*t)*e[0]+.010*t,-.012*sin(t*PI)*(1.-e[0]*e[0])),false)
+		shell([[0.,band],[.5,band],[1.,band]],4,func(t,e):return back+Vector3(s*(.008+.030*e[0])+(t-.5)*.020,-.13*e[0],-.012-.010*e[0]),false)
+
+# A tall pleated hat, or a plain round one for hot days.
+func chef_hat(variant):
+	var tall=int(variant)%2==0
+	ellipse([[1.708,0,-.008,.113,.124,main],[1.712,0,-.008,.116,.127,main],[1.768 if tall else 1.752,0,-.010,.118,.129,main],[1.770 if tall else 1.754,0,-.010,.114,.125,contrast]],48)
+	if tall:
+		shell([[1.768,.114,main],[1.800,.128,main],[1.850,.146,main],[1.888,.150,main],[1.912,.136,main],[1.926,.100,main],[1.932,.050,main],[1.933,.0001,main]],96,func(t,r):
+			var a=TAU*t
+			var fold=.0055*cos(20.*a)*smoothstep(1.765,1.82,r[0])*(1.-smoothstep(1.905,1.933,r[0]))
+			return Vector3((r[1]+fold)*sin(a)+.010*smoothstep(1.80,1.93,r[0]),r[0]-.010*sin(a+1.)*smoothstep(1.85,1.93,r[0]),(r[1]+fold)*1.05*cos(a)-.012))
+	else:
+		ellipse([[1.754,0,-.010,.114,.125,main],[1.782,0,-.012,.111,.122,main],[1.790,0,-.012,.100,.110,main],[1.792,0,-.012,.0001,.0001,main]],48)
 
 func short_sleeves(cuff,flare):
 	part="sleeve"

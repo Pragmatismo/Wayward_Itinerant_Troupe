@@ -1,0 +1,23 @@
+{
+  "id": "kitchen_old_plates",
+  "name": "Clear away cold food",
+  "need": "kitchen_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Clear away cold food",
+      "arg": "clear_old",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

@@ -317,7 +317,16 @@ func complete(s):
 	if t:
 		if not is_same(tickets.get(t.counter.f.id),t):return
 		if not t.delivery:
-			if s.obj!=t.counter and rule.prop in s.beat.get("gives",[]) and not t.get("carry"):
+			if s.plates:
+				# Somebody has already cooked this one.
+				t.plate=s.plates[0]
+				s.plates=[]
+				g.kitchen.lose(g.kitchen.shelves[s.obj.f.id],t.plate)
+				g.kitchen.count.bar+=1
+				t.rule=t.rule.duplicate()
+				t.rule.variant=t.plate.variant
+				rule=t.rule
+			if s.obj!=t.counter and (rule.prop in s.beat.get("gives",[]) or t.has("plate")) and not t.get("carry"):
 				s.leader.receive(rule.prop,rule.get("variant",""))
 				t.carry=s.leader.held
 			t.flow.advance(true)
@@ -339,6 +348,14 @@ func complete(s):
 			buyer.mind.service_mood=3
 			g.reviews.served(buyer,s.leader)
 			buyer.mind.service_until=g.behaviour.elapsed+90.
+	# Whatever was dished up, or whatever is in the pans.
+	var plate=t.plate if t and t.has("plate") else s.plates[0] if s.plates else {}
+	s.plates=[]
+	if not plate and rule.prop=="plated_meal" and not rule.has("variant"):plate=g.kitchen.helping(s.obj)
+	if plate:
+		rule=rule.duplicate()
+		rule.variant=plate.variant
+		g.kitchen.dished(buyer,plate)
 	buyer.receive(rule.prop,rule.get("variant",""))
 	g.romance.together.supper.double(buyer,rule.prop,rule.dishes.keys().pick_random() if rule.has("dishes") else rule.get("variant",""))
 	if buyer.mind:
@@ -532,6 +549,8 @@ func arrive(t):
 			if rules.has(o.f.model):
 				accepted=start_counter(p,o,true,t.need)
 			else:
+				# Only looking, but hungry, and there is a hot dinner in front of them.
+				if not t.need and p.mind and p.mind.needs.has("hunger") and g.kitchen.serves(o):t.need="hunger"
 				var steps=g.behaviour.sequence_for(p,o,t.need) if t.need else []
 				if (not t.need or steps) and g.interact(p,o,"",true):
 					if steps:

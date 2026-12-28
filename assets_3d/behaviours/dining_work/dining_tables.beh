@@ -1,0 +1,55 @@
+{
+  "id": "dining_tables",
+  "name": "Clear and wipe the tables",
+  "need": "dining_work",
+  "start": "dishes",
+  "nodes": {
+    "dishes": {
+      "op": "Maintain",
+      "title": "Collect plates and glasses",
+      "arg": "dishes",
+      "yes": "dishes",
+      "no": "wash",
+      "x": 40,
+      "y": 60
+    },
+    "wash": {
+      "op": "Maintain",
+      "title": "Take them to wash up",
+      "arg": "wash",
+      "yes": "wipe",
+      "no": "wipe",
+      "x": 360,
+      "y": 60
+    },
+    "wipe": {
+      "op": "Use",
+      "title": "Wipe the table",
+      "models": "restaurant_table_2,restaurant_table_4,bar_table,picnic_table",
+      "arg": "wipe",
+      "yes": "more",
+      "no": "end",
+      "condition": "used",
+      "clear_flag": "used",
+      "x": 680,
+      "y": 60
+    },
+    "more": {
+      "op": "Chance",
+      "title": "Another table?",
+      "arg": "",
+      "chance": 80,
+      "max": 4,
+      "yes": "wipe",
+      "no": "end",
+      "x": 40,
+      "y": 290
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 290
+    }
+  }
+}

@@ -290,6 +290,14 @@ I could sit at that bar table for a week. I gave it a good try.
 Have the thing in the basket. Don't ask, just have it.
 Best meal I've ever eaten off my own knee.
 
+# up/food
+I had {dish}, and I've thought about it every day since.
+They'd actually cooked it. You could tell. There was {dish} and it was hot all the way through.
+I went back for more {food} and said it was for somebody else.
+The {food} was so good that nobody spoke, and we're not a quiet table.
+{who} in the kitchen made {dish} like my mother would have, if she'd been able to cook.
+I'd marry {who} from the kitchen for the {food} alone, and I've told my husband.
+
 # up/dining
 I had seconds, and then I had somebody else's.
 I used the right fork, or at any rate I used it with confidence.

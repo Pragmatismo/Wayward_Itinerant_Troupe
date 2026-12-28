@@ -607,7 +607,11 @@ func shutters(p,s:Dictionary)->bool:
 		if on or list.size()>1:sites.append(w.mid-w.out*.72)
 		var at:Vector2=sites.reduce(func(a,b):return a if p.here.distance_to(a)<=p.here.distance_to(b) else b)
 		p.mind.why="Opening the shop" if on else "Shutting the shop"
-		if p.here.distance_to(at)>.4:
+		# Near enough will do if they have been trying for a while.
+		var near:float=.4 if now-s.since<8. else .95
+		if p.here.distance_to(at)>near or near>.4 and not on and list.size()==1 and in_room(s,p.here):
+			# People will stand about in doorways.
+			for q in sites:if g.local_cast().any(func(a):return a!=p and a.here.distance_to(q)<.6):g.spacing.make_room(g,q,[p])
 			for q in sites:if p.go(q,.35,true):return true
 			for q in sites:if p.go(q,.8):return true
 			return true

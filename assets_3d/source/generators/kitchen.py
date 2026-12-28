@@ -99,6 +99,13 @@ def cooker(v,s):
             for i in range(6):
                 a=i*math.pi/3
                 part(x+.115*math.cos(a),.896,z-.115*math.sin(a),.113,.039,.023,BLACK,'box',i*60)
+    # What you see when the door is down.
+    part(0,.196,.3955,.70,.40,.002,BLACK)
+    for y in [.29,.42]:
+        for i in range(9):part((i-4)*.078,y,.398,.05,.006,.003,GREY)
+    part(0,.575,.398,.62,.008,.003,'e8843a')
+# The door is everything on the front below the dials.
+DOOR=list(range(9,17))
 
 
 def microwave(v,s):
@@ -163,6 +170,12 @@ def dishwasher(v,s):
         part(side*.389,.944,-.303,.033,.519,.047,GREY)
         stem((side*.391,1.32,-.306),(side*.391,1.105,.471),.018,LIGHT)
     stem((-.408,1.105,.471),(.408,1.105,.471),.021,BLACK)
+    # A rack of plates under the hood, for when it goes up.
+    part(0,.925,0,.56,.025,.52,BLUE)
+    for i in range(6):
+        for c,d,x in (CREAM,.25,0),(BLUE,.238,.007),(CREAM,.225,.0085):
+            parts.append(['round',c,round((i-2.5)*.092+x,4),1.07,0,d,.010,d,0,.5,90])
+HOOD=[22,23,25,27,28]
 
 
 def crate(v,s):
@@ -282,7 +295,8 @@ def tile_pattern():
 
 add('prep_bench','Stainless prep bench','furniture/tables','work surface freestanding steel',worktop,variants=('Standard','Long'))
 add('kitchen_rack','Metal shelving rack','furniture/storage','steel shelves pantry boxes shop stockroom storage',rack,variants=('Wide','Narrow','Wide with boxes','Narrow with boxes'))
-add('four_hob_range','Four-hob cooker',APPLIANCES,'industrial gas oven range stove',cooker)
+add('four_hob_range','Four-hob cooker',APPLIANCES,'industrial gas oven range stove',cooker,
+    moving_parts={'door':{'pivot':[0,.172,.402],'indices':DOOR}})
 add('microwave','Microwave',APPLIANCES,'oven countertop',microwave,
     moving_parts={'door':{'pivot':[-.263,0,.205],'indices':list(range(14,31))}})
 
@@ -304,7 +318,8 @@ def stockpot(v,s):
 
 add('stockpot','Stockpot of soup','props/dining','hob saucepan stew',stockpot)
 add('washup_sink','Dishwashing sink','architecture/plumbing','steel sink drainers tap',sink)
-add('hood_dishwasher','Industrial dishwasher',APPLIANCES,'dish washing hood steel',dishwasher)
+add('hood_dishwasher','Industrial dishwasher',APPLIANCES,'dish washing hood steel',dishwasher,
+    moving_parts={'hood':{'pivot':[0,.92,0],'indices':HOOD}})
 add('vegetable_crate','Box of vegetables','props/food','produce crate tomatoes',crate)
 add('rice_sack','Sack of rice','props/food','pantry grain bag',rice,texture=encode(label(['RICE','LONG GRAIN','20 kg'],RED)))
 add('plate_stack','Stack of plates','props/dining','dining crockery buffet',plates)

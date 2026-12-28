@@ -68,7 +68,8 @@
     "bain_marie": {
       "hunger": [
         "breakfast",
-        "dinner"
+        "dinner",
+        "dish_up"
       ]
     },
     "beach_kitchen": {
@@ -78,6 +79,7 @@
     },
     "buffet_table": {
       "hunger": [
+        "take_plate",
         "pastry",
         "bread",
         "cake",

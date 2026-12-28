@@ -147,10 +147,21 @@ func discard(p,kind,source={}):
 			var pos=o.node.transform*Vector3(randf_range(-shelf[1],shelf[1]),shelf[0]+.003,randf_range(-shelf[2],shelf[2]))
 			if near(buckets,Vector2(pos.x,pos.z),.23):continue
 			add(kind,pos,shelf[0])
+			stained(o)
 			return
 	drop_floor(kind,at+Vector2.RIGHT.rotated(randf()*TAU)*.28)
 
+# It will want a wipe.
+func stained(o):
+	if not o.has("work_flags"):o.work_flags={}
+	o.work_flags.used=true
+
 func consume(p,kind,source={}):
+	# Somebody has eaten here, whether or not they clear up after themselves.
+	var tables=near(surfaces,p.here,1.4).filter(func(o):return is_instance_valid(o.node))
+	if tables:
+		tables.sort_custom(func(a,b):return a.at.distance_squared_to(p.here)<b.at.distance_squared_to(p.here))
+		stained(tables[0])
 	if g.tidy.takes(p,kind):return
 	discard(p,kind,source)
 	if randf()<.09:drop_floor("Food" if kind in ["Wrapper","Dirty plate"] else "Spill",p.here)

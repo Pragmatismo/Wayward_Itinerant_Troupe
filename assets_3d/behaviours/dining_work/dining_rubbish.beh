@@ -1,0 +1,24 @@
+{
+  "id": "dining_rubbish",
+  "name": "Pick up rubbish",
+  "need": "dining_work",
+  "start": "pick",
+  "nodes": {
+    "pick": {
+      "op": "Maintain",
+      "title": "Pick up rubbish",
+      "arg": "collect",
+      "yes": "pick",
+      "no": "end",
+      "radius": 40,
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

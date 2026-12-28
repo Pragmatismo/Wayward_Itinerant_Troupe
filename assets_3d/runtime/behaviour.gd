@@ -338,6 +338,7 @@ func clear(p,key):
 		log_event(p,key.capitalize()+" satisfied")
 		if key=="hunger":
 			p.mind.fed=g.minutes
+			g.kitchen.ate(p)
 			g.planner.ate(p)
 
 func calendar(p):
@@ -420,6 +421,7 @@ func completed(p,s,key):
 			if shift:lane=shift.job.tasks.get(shift.task,{}).get("lane",lane)
 			g.shifts.record(g,p,lane,step.get("title",key.capitalize()))
 	g.shop.completed(p,s,key)
+	g.kitchen.completed(p,s,key)
 	# Effects happen at the end of the actual action, never on reservation.
 	var m=p.mind
 	var model=s.doc.asset
@@ -441,9 +443,9 @@ func completed(p,s,key):
 		for prop in s.beat.get("gives",[]):p.take(prop)
 		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "Pint",s.obj)
 	if key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
-		m.meal="plated_meal" if "plated_meal" in s.beat.get("gives",[]) else "snack"
+		m.meal="plated_meal" if key=="take_plate" or "plated_meal" in s.beat.get("gives",[]) else "snack"
 		if not p.stock().has(m.meal):p.receive(m.meal)
-		g.romance.together.supper.double(p,m.meal,p.held.get("variant","") if m.meal=="snack" else "")
+		g.romance.together.supper.double(p,m.meal,p.held.get("variant",""))
 		m.why="Collected food · finding a seat"
 
 func plan_fun(p):
@@ -486,7 +488,8 @@ func plan_fun(p):
 			o=g.world.objects[m.zone.local_items.pick_random()] if prefer and i<14 else g.active_objects.pick_random()
 			if remain and poolside and i<5 and not prefer:o=poolside.pick_random()
 			if i>=18:o=mates.close.pick_random()
-			if m.avoid.get(o.f.id,0.)>elapsed or g.graph_for(p,o).get("story",false):continue
+			var graph=g.graph_for(p,o)
+			if m.avoid.get(o.f.id,0.)>elapsed or graph.get("story",false) or graph.is_empty() and not g.orders.rules.has(o.f.model):continue
 			var temptation=g.mischief.price(p,o) if holiday else 0. if g.schedule.welcome(p,o) else null
 			if temptation==null:continue
 			cheek=temptation
@@ -540,12 +543,13 @@ func sequence_for(p,o,need):
 		if not rule:return []
 		if rule.has("extra"):return data.services[o.f.model][need].duplicate()
 	if need=="toilet":return []
+	if need=="hunger" and g.kitchen.serves(o):return ["take_plate"]
 	var doc=g.graph_for(p,o)
 	if not doc:return []
 	var keys=data.services[o.f.model][need]
 	if o.f.model=="microwave":return keys.duplicate()
 	for key in keys:
-		if not doc.actions.has(key):continue
+		if not doc.actions.has(key) or key=="take_plate":continue
 		var beat=g.Graph.beat(doc,"actions",key,o.f.variant)
 		if not g.Graph.blocked(beat,o.f.state,p.stock(),false):return [key]
 	return []
@@ -588,6 +592,7 @@ func candidates(p,need):
 			cost+=randf_range(0.,5.)
 		elif occupied:cost+=5.
 		if help:cost+=9.
+		if need=="hunger":cost=maxf(0.,cost-g.kitchen.treat(o))
 		targets.append({"o":o,"distance":cost,"steps":steps,"help":help})
 	if need=="eat" and m.get("bar_meal"):
 		targets.sort_custom(func(a,b):return table_cost(p,a)<table_cost(p,b))

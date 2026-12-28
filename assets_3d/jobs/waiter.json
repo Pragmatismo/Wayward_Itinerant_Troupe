@@ -1,0 +1,144 @@
+{
+  "id": "waiter",
+  "name": "Waiter",
+  "parent": "hospitality",
+  "description": "Carry cooked food from the prep benches to the buffet in the team zone, serve at the bain-marie, clear and wipe tables and pick up rubbish.",
+  "need": "dining_work",
+  "interval": [
+    4,
+    12
+  ],
+  "styles": [
+    "waiting",
+    "bar_service"
+  ],
+  "tasks": {
+    "dining_serve": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "hot_meal"
+    },
+    "kitchen_carry": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 120,
+      "priority": 60,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_tables": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 90,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_wipe": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_rubbish": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 50,
+      "priority": 40,
+      "interrupt": "step",
+      "request": ""
+    },
+    "kitchen_old_plates": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 30,
+      "priority": 40,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 90,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_straighten": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dining_stir": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 50,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/0": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/1": true
+      }
+    }
+  },
+  "equipment": {
+    "dirty_tray": true,
+    "leftovers": true,
+    "hood_dishwasher": true,
+    "washup_sink": true,
+    "buffet_table": true,
+    "bain_marie": true,
+    "prep_bench": true
+  }
+}

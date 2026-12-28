@@ -1,0 +1,24 @@
+{
+  "id": "dining_stand",
+  "name": "Stand by to serve",
+  "need": "dining_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Stand by to serve",
+      "models": "bain_marie",
+      "arg": "attend",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

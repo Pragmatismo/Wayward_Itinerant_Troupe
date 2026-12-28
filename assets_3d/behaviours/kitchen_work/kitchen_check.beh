@@ -1,0 +1,24 @@
+{
+  "id": "kitchen_check",
+  "name": "Look over the plates",
+  "need": "kitchen_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Look over the plates",
+      "models": "prep_bench",
+      "arg": "check",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}
