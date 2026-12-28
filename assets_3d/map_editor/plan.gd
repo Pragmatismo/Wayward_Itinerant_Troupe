@@ -203,6 +203,15 @@ static func valid(doc: Variant) -> bool:
 				if not face is Dictionary or not Walls.STYLES.has(face.get("base")) or not face.get("blocks") is Dictionary:return false
 				for key in face.blocks:
 					if not key is String or not key.is_valid_int() or int(key)<0 or not Walls.STYLES.has(face.blocks[key]):return false
+				if not face.get("parts",{}) is Dictionary:return false
+				for key in face.get("parts",{}):
+					if not key is String or not key.is_valid_int() or int(key)<0 or not face.parts[key] is Array or face.parts[key].is_empty():return false
+					var reached:=0.
+					for part in face.parts[key]:
+						if not part is Array or part.size()!=3 or not number(part[0]) or not number(part[1]) or not Walls.STYLES.has(part[2]):return false
+						if absf(part[0]-reached)>.0001 or part[1]<=part[0]:return false
+						reached=part[1]
+					if absf(reached-1)>.0001:return false
 			for it in f.inserts:
 				if not it is Dictionary or not it.get("id") is String or ids.has(it.id) or roster.has(it.id) or not Walls.ITEMS.has(it.get("asset")):return false
 				if not number(it.get("u")) or not number(it.get("y")) or it.get("side") not in ["A","B"]:return false

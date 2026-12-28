@@ -28,6 +28,35 @@ func run():
 	b.whole_wall=false
 	b.repaint_at(Vector2(6.1,-.07))
 	check(W.finish(wall,"A",7)=="Trellis wallpaper" and W.finish(wall,"B",6.6)=="Running-bond brick" and W.finish(wall,"B",7)=="Unfinished","Independent finish and one metre brush")
+	# Trimmed paint stops at the walls that join this face, and nowhere else.
+	var plain:=Plan.feature("Wall",[Vector2(0,40),Vector2(10,40)])
+	var near:=Plan.feature("Wall",[Vector2(3.4,40),Vector2(3.4,43)])
+	var far:=Plan.feature("Wall",[Vector2(6.3,40),Vector2(6.3,37)])
+	b.doc.features.append_array([plain,near,far])
+	b.wall_id="Trellis wallpaper"
+	b.repaint_at(Vector2(3.1,40.07))
+	check(W.finish(plain,"A",3.9)=="Trellis wallpaper" and not plain.faces.A.has("parts"),"Untrimmed paint still fills the metre")
+	app.trim_paint.button_pressed=true
+	b.wall_id="Running-bond brick"
+	b.paint_runs.clear()
+	for u in [2.5,3.1,3.6,4.5]:b.repaint_at(Vector2(u,40.07))
+	check(W.finish(plain,"A",2.2)=="Running-bond brick" and W.finish(plain,"A",3.39)=="Running-bond brick" and W.finish(plain,"A",3.41)=="Trellis wallpaper" and W.finish(plain,"A",4.5)=="Unfinished","Stroke stops at the joining wall")
+	b.whole_wall=true
+	b.paint_runs.clear()
+	b.repaint_at(Vector2(8,40.07))
+	check(W.finish(plain,"A",3.41)=="Running-bond brick" and W.finish(plain,"A",9.9)=="Running-bond brick" and W.finish(plain,"A",1)=="Unfinished","Whole stretch in one room, past a wall on the far side")
+	check(not plain.faces.A.has("parts"),"Matching halves become one metre again")
+	b.paint_runs.clear()
+	b.repaint_at(Vector2(8,39.93))
+	check(W.finish(plain,"B",6.31)=="Running-bond brick" and W.finish(plain,"B",6.29)=="Unfinished","The other face has its own cuts")
+	var again=JSON.parse_string(JSON.stringify(b.doc))
+	check(Plan.valid(again) and W.finish(again.features.filter(func(f):return f.id==plain.id)[0],"B",6.29)=="Unfinished","Cut paint saves and reloads")
+	check(preload("res://brief.gd").make(b.doc,"cut test").contains("6.30 to 7.00 m"),"Export lists the cut")
+	app.trim_paint.button_pressed=false
+	b.repaint_at(Vector2(8,39.93))
+	check(not plain.faces.B.has("parts") and W.finish(plain,"B",1)=="Running-bond brick","Whole wall clears the cuts")
+	b.whole_wall=false
+	b.doc.features=b.doc.features.filter(func(f):return f.id not in [plain.id,near.id,far.id])
 	b.step=0 # Exercise exact fitting offsets on both wall faces.
 	var x:=1.4
 	for mode in ["Doors","Windows","Wall items"]:

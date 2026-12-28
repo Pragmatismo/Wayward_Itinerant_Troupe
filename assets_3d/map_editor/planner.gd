@@ -45,6 +45,7 @@ var boundary_style:=OptionButton.new()
 var wall_brush:=VBoxContainer.new()
 var stamp_button:=CheckBox.new()
 var trim_button:=CheckBox.new()
+var trim_paint:=CheckBox.new()
 var paint_tools:=HBoxContainer.new()
 var turn_button:=Button.new()
 var tab:="Region"
@@ -253,6 +254,10 @@ func _ready():
 	scope.item_selected.connect(func(i):board.whole_wall=i==1)
 	var faces:=option(wall_brush,["Clicked face","Both faces","A","B"],0)
 	faces.item_selected.connect(func(i):board.paint_side=faces.get_item_text(i))
+	wall_tabs.add_child(trim_paint)
+	trim_paint.text="Trim to walls"
+	trim_paint.tooltip_text="Stop paint where another wall joins this face. With Paint whole wall it covers just this room's stretch."
+	trim_paint.toggled.connect(func(on):board.trim_paint=on)
 	side.add_child(paint_tools)
 	var sizes:=OptionButton.new()
 	side.add_child(stamp_button)
@@ -621,6 +626,7 @@ func update_palette(returning:=false):
 	hook_state.visible=false
 	wall_tabs.visible=tab=="Wall"
 	wall_brush.visible=board.wall_mode=="Finishes"
+	trim_paint.visible=wall_brush.visible
 	for row in wall_tabs.get_children():
 		if row is HBoxContainer:
 			for b in row.get_children():b.set_pressed_no_signal(b.text==board.wall_mode)

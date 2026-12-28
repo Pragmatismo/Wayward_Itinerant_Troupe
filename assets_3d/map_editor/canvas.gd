@@ -43,6 +43,9 @@ const FloorCut=preload("res://floor_cut.gd")
 var use_stamp:=false
 var floor_pointer:=Vector2.ZERO
 var trim_walls:=false
+# The same for wall finishes, and the stretch of each face the stroke has to stay inside.
+var trim_paint:=false
+var paint_runs:={}
 var floor_origin:=Vector2.ZERO
 var preview_hour:=12.0
 var preview_weather:=0
@@ -476,6 +479,7 @@ func _gui_input(e):
 							draft.clear()
 					elif wall_mode=="Finishes":
 						wall_snapshot=doc.features.duplicate(true)
+						paint_runs.clear()
 						wall_painting=repaint_at(raw)
 						wall_last=raw
 						if not wall_painting:wall_snapshot=[]
@@ -644,6 +648,11 @@ func draw_feature(f: Dictionary):
 				for key in face.blocks:
 					var u:=float(key)
 					if u<length:draw_line(sp[0]+direction*u*zoom+offset,sp[0]+direction*minf(u+1,length)*zoom+offset,Color(Walls.STYLES[face.blocks[key]][0]),maxf(2,f.width*zoom/2))
+				var parts:Dictionary=face.get("parts",{})
+				for key in parts:
+					for part in parts[key]:
+						var from:float=float(key)+part[0]
+						if from<length:draw_line(sp[0]+direction*from*zoom+offset,sp[0]+direction*minf(float(key)+part[1],length)*zoom+offset,Color(Walls.STYLES[part[2]][0]),maxf(2,f.width*zoom/2))
 			for it in f.inserts:
 				if it.asset in Walls.GROUPS["Wall items"] and visibility_level<2:continue
 				if chosen and it.id==fitting_id:
@@ -830,14 +839,21 @@ func repaint_at(raw:Vector2)->bool:
 	var sides:Array=["A","B"] if paint_side=="Both faces" else [target.side if paint_side=="Clicked face" else paint_side]
 	for side in sides:
 		var face:Dictionary=f.faces[side]
-		if whole_wall:
+		var p:=Walls.pts(f)
+		var length:=p[0].distance_to(p[1])
+		var u:=minf(target.u,length-.0001)
+		var run:=Vector2(0,length)
+		if trim_paint:
+			# Carry on past the next wall and the paint stays behind, as it does for floors.
+			if not paint_runs.has(f.id+side):paint_runs[f.id+side]=Walls.stretch(f,side,u,doc.features)
+			run=paint_runs[f.id+side]
+			if u<run.x or u>run.y:continue
+		if not whole_wall:Walls.paint(f,side,wall_id,maxf(run.x,floorf(u)),minf(run.y,floorf(u)+1))
+		elif trim_paint:Walls.paint(f,side,wall_id,run.x,run.y)
+		else:
 			face.base=wall_id
 			face.blocks.clear()
-		else:
-			var p:=Walls.pts(f)
-			var key:=str(floori(minf(target.u,p[0].distance_to(p[1])-.0001)))
-			if wall_id==face.base:face.blocks.erase(key)
-			else:face.blocks[key]=wall_id
+			face.erase("parts")
 	active=f.id
 	return true
 

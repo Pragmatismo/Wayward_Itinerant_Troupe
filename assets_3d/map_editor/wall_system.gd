@@ -17,7 +17,49 @@ static func init_wall(f:Dictionary):
 	f.inserts=[]
 static func finish(f:Dictionary,side:String,u:float)->String:
 	if f.has("boundary"):return f.finish
-	return f.faces[side].blocks.get(str(floori(maxf(0,u))),f.faces[side].base)
+	var key:=str(floori(maxf(0,u)))
+	for part in f.faces[side].get("parts",{}).get(key,[]):
+		if u-int(key)<=part[1]:return part[2]
+	return f.faces[side].blocks.get(key,f.faces[side].base)
+
+# The run of one face between the walls that join it, around a point along it.
+static func stretch(f:Dictionary,side:String,u:float,features:Array)->Vector2:
+	var p:=pts(f)
+	var run:=Vector2(0,p[0].distance_to(p[1]))
+	for join in joints(f,features):
+		if behind(p,side,join[0]):continue
+		var along:=p[0].distance_to(join[1])
+		if along<=u:run.x=maxf(run.x,along)
+		else:run.y=minf(run.y,along)
+	return run
+
+# Whole metres are blocks. One that is only partly covered is kept as pieces: from, to, finish.
+static func paint(f:Dictionary,side:String,style:String,from:float,to:float):
+	var p:=pts(f)
+	if to>=p[0].distance_to(p[1])-.0001:to=ceilf(to-.0001)
+	var face:Dictionary=f.faces[side]
+	for n in range(floori(from+.0001),ceili(to-.0001)):
+		var key:=str(n)
+		var a:=snappedf(clampf(from-n,0,1),.0001)
+		var b:=snappedf(clampf(to-n,0,1),.0001)
+		var pieces:=[]
+		for old in face.get("parts",{}).get(key,[[0.,1.,face.blocks.get(key,face.base)]]):
+			if old[0]<a:pieces.append([old[0],minf(old[1],a),old[2]])
+			if old[1]>b:pieces.append([maxf(old[0],b),old[1],old[2]])
+		pieces.append([a,b,style])
+		pieces.sort_custom(func(x,y):return x[0]<y[0])
+		var joined:=[]
+		for piece in pieces:
+			if joined and joined[-1][2]==piece[2]:joined[-1][1]=piece[1]
+			else:joined.append(piece)
+		if face.has("parts"):
+			face.parts.erase(key)
+			if face.parts.is_empty():face.erase("parts")
+		face.blocks.erase(key)
+		if joined.size()>1:
+			if not face.has("parts"):face.parts={}
+			face.parts[key]=joined
+		elif joined[0][2]!=face.base:face.blocks[key]=joined[0][2]
 static func material(style:String,is_face:bool)->Material:
 	var key:=style+str(is_face)
 	if not materials.has(key) and style in Catalog.FINISHES.Hedge:
@@ -236,6 +278,10 @@ static func render(view,f:Dictionary,features:Array):
 	for side in ["A","B"]:
 		for key in f.faces[side].blocks:
 			for x in [float(key),float(key)+1]:
+				if x>0 and x<length and not xs.has(x):xs.append(x)
+		var parts:Dictionary=f.faces[side].get("parts",{})
+		for key in parts:
+			for x in [float(key)]+parts[key].map(func(part):return float(key)+part[1]):
 				if x>0 and x<length and not xs.has(x):xs.append(x)
 	for join in neighbors:
 		if join[0].get("cubicle",false) and f.height>gap and not ys.has(gap):ys.append(gap)
