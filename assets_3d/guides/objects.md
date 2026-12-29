@@ -60,13 +60,13 @@ The helper clears the parts before each call to build. Keep it deterministic. Th
 - Place contents on the internal shelf or bottom, measure contact surfaces and leave space for the user. Keep silhouettes readable from the isometric camera. Prefer simple parts and a few identifying details over dozens of tiny fittings. For walk-through structures see the walk_boxes instructions in [CONTRIBUTING](../CONTRIBUTING.md).
 - Keep moving part indices consistent across states and variants. Define them in the recipe. [Named parts](../character_editor/interactions.md#named-parts) explains pivots. Recheck them whenever changing part order.
 - For prints, see [reception.py](../source/generators/reception.py). For animated screens compare [Redline's atlas recipe](../source/generators/redline.cjs) with [its action](../animations/default/object/arcade_redline.caj). That specialised generator uses Node and sharp.
-- For a wall fitting inspect the matching wall catalogue entry, dimensions and mounting height. Follow the [wall kit rebuild steps](../CONTRIBUTING.md#rebuild-wall-fittings) if changing the canonical wall kit. For floor stamps see [tennis.py](../source/generators/tennis.py). Use the Blender workflow only for actual Blender modules.
+- For a wall fitting inspect the matching wall catalogue entry, dimensions and mounting height. Follow the [wall kit rebuild steps](../CONTRIBUTING.md#sync) if changing the canonical wall kit. For floor stamps see [tennis.py](../source/generators/tennis.py). Use the Blender workflow only for actual Blender modules.
 
 ## Making it usable
 
 For an object the character approaches, follow [the interaction contract](../character_editor/interactions.md). Use animations/default/object/&lt;id&gt;.caj with the same asset ID. Studio discovers fixed interactions for object and wall placements outside props directories. Keep the asset ID and filename identical. Styles search in preference order and fall back to default by whole file. For a carried prop see [prop tracks](../character_editor/README.md#prop-json-contract). Inspect comparable assets such as [sink](../animations/default/object/sink.caj), [shower](../animations/default/object/shower_single.caj) or [sun lounger](../animations/default/object/sun_lounger.caj).
 
-A valid motion alone does not guarantee guest selection or need satisfaction. When requested, trace a working neighbour through [behaviour chains](../behaviours), [area appeal](../appeal.json) and [Sunward preferences](../../assets_3d/behaviour.json). Check wardrobe rules such as undress separately. Include only relevant data changes. Avoid adding special cases to the engine or assigning a need reward just to make an object selectable.
+A valid motion alone does not guarantee guest selection or need satisfaction. When requested, trace a working neighbour through [behaviour chains](../behaviours), [area appeal](../appeal.json) and [guest preferences](../behaviour.json). Check wardrobe rules such as undress separately. Include only relevant data changes. Avoid adding special cases to the engine or assigning a need reward just to make an object selectable.
 
 ## Checking a contribution
 
@@ -82,5 +82,5 @@ godot --headless --path assets_3d/character_editor --script res://tests/library_
 The bedroom test builds catalogue meshes and uses an existing wastebasket for its round trip. The graph suite validates default interactions and samples poses. Neither proves that a new item fits a particular map or that motion looks natural. The GLB build check alone does not validate kits.
 
 - Check the generated ID appears once. Check every variant and state, thumbnails and tags. In a scratch map, place and rotate the actual item, save and reopen. For a remodel also open an old placement without overwriting the original.
-- In Studio use Select Action → Object and Graph / test. Check approach, contact, two full loop wraps and exit on both bodies. Inspect from the side as well as the front. Try interruption. In Sunward check autonomous use when relevant.
+- In Studio use Select Action → Object and Graph / test. Check approach, contact, two full loop wraps and exit on both bodies. Inspect from the side as well as the front. Try interruption. In the sandbox check autonomous use when relevant.
 - Report unrun checks and missing dependencies plainly. Include changed paths and any assumptions about scale, timing or guest behaviour.

@@ -1,10 +1,10 @@
 # Character Studio
 
-Import this folder's **project.godot** into Godot 4 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The home screen shows the same adult walking twice, once with the base appearance and once in a complete outfit. Click the demo name to cycle or use the dropdown. Reroll keeps a named person's body and samples another available outfit. Groups generate a fresh adult. People reads the character collection and editable group templates. Jobs opens a separate work editor. No Blender installation is needed to run the editor.
+Import this folder's **project.godot** into Godot 4.8 and press **F5**. Open it from the repository with the sibling `characters`, `animations`, `clothing` and `library` folders in place. The home screen shows the same adult walking twice, once with the base appearance and once in a complete outfit. Click the demo name to cycle or use the dropdown. Reroll keeps a named person's body and samples another available outfit. Groups generate a fresh adult. People reads the character collection and editable group templates. Jobs opens a separate work editor. No Blender installation is needed to run the editor.
 
 ![Mara and Leo walking in place, rendered from the shared motion](../animations/walk.webp)
 
-This earlier preview shows the shared gait before the detail upgrade. Object interactions can show multiple bodies. The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
+The walk runs in place for one second. Its planted foot speed corresponds to approximately 1.08 m/s for Leo and 1.00 m/s for Mara at normal playback speed.
 
 ## Jobs
 
@@ -18,9 +18,9 @@ Open **Jobs** on the home screen. The selected demo models the uniform. **Next p
 
 Definitions live under `assets_3d/jobs`. Hospitality supplies staff access, an interval and shared uniform rules. Bartender inherits those rules and adds five guest request chains, seven chores and three idle choices. Try **Mix a cocktail** to see a remembered counter, optional optics, several actions at the same counter and a shared payment chain. Try **Clear a round of tables** for a bounded loop followed by a call to wash up.
 
-Find and Use steps can require a fixture condition. A successful Use can set or clear a condition. These flags last on the live fixture and can fall back to the fixture state, for example an Empty snack bowl. The Studio assumes a qualifying object exists unless you simulate unavailable targets. The sandbox can play individual work chains. Team assignments, automatic guest dispatch, shift timing, interruption policies and an economy that generates dirty glasses or depleted stock are outside this Studio change.
+Find and Use steps can require a fixture condition. A successful Use can set or clear a condition. These flags last on the live fixture and can fall back to the fixture state, for example an Empty snack bowl. The Studio assumes a qualifying object exists unless you simulate unavailable targets. Teams, shifts and guests' requests only happen in the [sandbox](../../sandbox/README.md).
 
-The bar kits, motions and examples are original Wayward contributions for reuse, modification and redistribution in Wayward and forks. From `assets_3d`, run `python3 source/generators/bar_service.py` with Pillow to rebuild the kits and icons. Running `python3 source/generators/bar_work.py` replaces the bundled jobs, service motions and behaviour examples, so preserve local edits first. Run `godot --headless --path character_editor -s tests/jobs.gd` to check the editor and sample the tracks.
+From `assets_3d`, run `python3 source/generators/bar_service.py` with Pillow to rebuild the kits and icons. Running `python3 source/generators/bar_work.py` replaces the bundled jobs, service motions and behaviour examples, so preserve local edits first. Run `godot --headless --path character_editor -s tests/jobs.gd` to check the editor and sample the tracks.
 
 ## Clothing
 
@@ -104,7 +104,7 @@ Choose **Edit pose** or the pencil beside an action to return to the timeline. T
 5. **Variants** enables appearances and adjusts placement. Make a separate copy of a selected pose or action to override it for just one variant. An asterisk beside a track indicates a variant override.
 6. **Save** writes the entire graph. Pose and prop undo history is local to the current track. Changing tracks or applying a form starts a new history. Drafts can have missing return paths. **Validate paths** checks them before release.
 
-Test mode simulates inventory, temporary props, object states and playback. Sound, music, other map targets and travel are logged as cues. A future game supplies those services, occupancy, navigation and character preferences. See the [CAJ reference](interactions.md) for the data contract and cancellation rules.
+Test mode simulates inventory, temporary props, object states and playback. Sound, music, other map targets and travel are logged as cues. The game supplies those. See the [CAJ reference](interactions.md) for the data contract and cancellation rules.
 
 ## Compare character detail
 
@@ -196,7 +196,7 @@ Each row is `[frame, mode, x, y, z, rx, ry, rz, open, fold, crease, rumple]`. Th
 
 `open` is the share of the full width, `fold` goes to 1 for halved and 2 for quartered lengthways, `crease` to 1 folds the width and `rumple` adds creases. See the [bath towel](../animations/default/prop/dry_off_bath.caj), [beach towel folding](../animations/default/prop/fold_beach_towel.caj) and [ironing board](../animations/default/object/ironing_board.caj).
 
-A prop kit can offer several clips for each variant with `uses`, for example `{"Bath":[["dry_off_bath","Dry off"]]}`. Sunward lists them as buttons in the bag. The held design replaces the one in the clip.
+A prop kit can offer several clips for each variant with `uses`, for example `{"Bath":[["dry_off_bath","Dry off"]]}`. The game lists them as buttons in the bag. The held design replaces the one in the clip.
 
 ## Make a motion
 
@@ -237,7 +237,7 @@ Start from [walk.json](../animations/default/basic/walk.caj) or this complete no
 
 ## Reuse and checks
 
-The character files hold the mesh, materials, skeleton and skin. The JSON sidecar records the rig ID, model, reference scale, height and triangle count. Mara is about 1.69 m tall and Leo about 1.82 m. Both use the same 24 joint names and hierarchy. The sampler in [motion.gd](motion.gd) handles differences in the underlying bone axes. It takes a frame as an argument so another preview can use the same clock later. The v1 file describes a single skeleton. All prop tracks share the character clock. Clothing, fixed scenery interactions and navigation remain separate.
+The character files hold the mesh, materials, skeleton and skin. The JSON sidecar records the rig ID, model, reference scale, height and triangle count. Mara is about 1.69 m tall and Leo about 1.82 m. Both use the same 24 joint names and hierarchy. The sampler in [motion.gd](motion.gd) handles differences in the underlying bone axes. The file describes a single skeleton. All prop tracks share the character clock. Clothing, fixed scenery interactions and navigation remain separate.
 
 Run these from the repository root. The validator accepts multiple paths after the double dash, relative to the Godot project or absolute.
 
@@ -258,7 +258,7 @@ To rebuild all six models, use a dedicated Blender 4.3.2 background process with
 blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/people.py
 ```
 
-The meshes, materials, rig, motion clips and preview were made for Wayward. They may be distributed, modified and reused in Wayward and its forks. No external character models or motion capture files are included.
+[Whose work this is](../CONTRIBUTING.md#whose-work-this-is).
 
 ## People
 
@@ -266,7 +266,7 @@ Choose **People** from the home screen. Roll an adult, or choose a frame and adj
 
 **Hair** has a clickable preview list. For a unique person, click the current hairstyle to cycle or use the arrow to pick directly. Both frames support Original, Shaved, Crop, Side sweep, Bob, High ponytail, Curls, Long ponytail, Pigtails, Spiky, Salon bun, Salon waves and French twist. Original keeps the frame's authored hair. All styles follow the head at every detail level. Longer styles have no independent collision or hair physics.
 
-**Skin** includes ten swatches, a custom colour picker, shading intensity, freckles, moles and a button to shuffle the pattern without changing the build. Adjust body hair density separately for arms, legs, belly, chest and pubic area. Zero hides the hair in that region. A shared mipmapped texture of tapered strands follows the neutral body through animation. Increasing the density introduces finer layers and short curls on the torso. Under **Skin → Body hair colour**, pick Match head or a separate natural shade. Groups can weight each colour independently for each frame. Zeroing all weights matches the head. The skin shader draws body hair over freckles, moles, ink and PNG tattoos. Future tan effects belong before the hair pass and clothing after it. Older characters default to Original, unchanged proportions and zero body hair.
+**Skin** includes ten swatches, a custom colour picker, shading intensity, freckles, moles and a button to shuffle the pattern without changing the build. Adjust body hair density separately for arms, legs, belly, chest and pubic area. Zero hides the hair in that region. A shared mipmapped texture of tapered strands follows the neutral body through animation. Increasing the density introduces finer layers and short curls on the torso. Under **Skin → Body hair colour**, pick Match head or a separate natural shade. Groups can weight each colour independently for each frame. Zeroing all weights matches the head. The skin shader draws body hair over freckles, moles, ink and PNG tattoos. Older characters default to Original, unchanged proportions and zero body hair.
 
 **Looks**, further down the Skin page of a unique person, has age, make-up, stubble and eye colour. Left alone they follow the rest of the person: grey hair looks older, brows match the hair, and blue eyes mostly turn up with fair skin. **Let these follow the person** goes back to that. Groups do not have them, because the hotel gives everybody it rolls a face to match their age. The recipe fields are `age`, `makeup` and `beard` from 0 to 1, and `eyes` as a colour. All are optional.
 
@@ -283,7 +283,7 @@ Groups use ranges for appearance. Drag either end of a highlighted bar to set th
 
 On **Hair**, click a palette or hairstyle to preview it. Each list uses relative weights from 0 to 100. Two options at 100 and 50 are chosen about two thirds and one third of the time. Zero excludes an option. All zero in a list keeps the fixed preview. Clicking a solid colour swatch clears the palette weights for the selected frames. Hair and Wardrobe probability bars show the shared amount in green and the excess in pink (female) or blue (male). Only the active value has a handle. When values differ, Both shows both numbers and starts the handle at their average. Moving it sets both values together. Wardrobe membership stays shared while slot chances, category weights and individual item weights can differ.
 
-On **Personality**, edit eight traits and two location preferences. Groups share these ranges across frames. The right column shows the latest roll. Energy, rule obedience, Fun and Pleasant already influence Sunward. Other traits are stored for future behaviours.
+On **Personality**, edit eight traits and two location preferences. Groups share these ranges across frames. The right column shows the latest roll. They affect how people behave in the game.
 
 On **Tattoos**, select a green area preset or paint and erase on the model. Green marks eligible tattoo centres. Toggle the overlay to inspect the artwork. Select Mono, Full colour or both. The first percentage rolls whether to start. Each successful **Chance of another** roll adds a placement until the maximum or available space runs out. Enter a maximum above 100 manually if needed. Small regions may fit fewer tattoos. **Test roll** redraws the person from the rules while keeping the current view. Skin hides tattoos. Wardrobe also rolls clothing.
 
@@ -291,21 +291,21 @@ In **Wardrobe**, select an area around the figure. Green boxes control the base 
 
 - Slot chance is absolute. Attached body defaults to 35%, head 30%, legs 50%, boots 75%, socks 70% and one-piece 35%. Other slots default to 100%. A chosen one-piece replaces separates.
 - Category and item weights are relative and default to 100. Two categories weighted 100 and 50 split the slot roughly two to one, regardless of the number of designs in each. Zero removes a choice from random rolls without taking it out of the wardrobe.
-- Use the home-screen demo to try saved profiles. These rules currently apply in Studio.
+- Use the home-screen demo to try saved profiles. The game follows the same rules.
 
 Older people without wardrobe data use the previous home screen recipes until saved with their own choices.
 
 Run `godot --headless -s tests/people.gd` to check template generation, item exceptions, fitting and saving.
 
-F2 → People → +5 roaming cycles through the collection. Add selected and Place selected use a specific saved design. Refresh base characters picks up new files while the game is running. It leaves current actors alone. The original Mara and Leo controls remain available.
+In the sandbox **F2 → Spawn & inspect** adds saved people and groups. **Reload library** there picks up new files while the game is running and leaves people already there alone.
 
 ### How appearance works
 
-The surface comes from [skin.py](../source/generators/skin.py), which draws eight pictures into `characters/skin`: pores, age lines, and the bumps, blood colour, brows and lips of each body. Run it again after a change. It takes a couple of minutes. [skin.gdshader](skin.gdshader) mixes them with each person's own colours and lets light spread a little under the skin. Eyes are worked out in the shader, so everybody blinks and glances about at their own pace. Set the instance parameter `shut` to 1 to close somebody's eyes, or to -1 to hold them open. All of it is original work for reuse, modification and distribution in Wayward and forks.
+The surface comes from [skin.py](../source/generators/skin.py), which draws eight pictures into `characters/skin`: pores, age lines, and the bumps, blood colour, brows and lips of each body. Run it again after a change. It takes a couple of minutes. [skin.gdshader](skin.gdshader) mixes them with each person's own colours and lets light spread a little under the skin. Eyes are worked out in the shader, so everybody blinks and glances about at their own pace. Set the instance parameter `shut` to 1 to close somebody's eyes, or to -1 to hold them open.
 
 The two stylised adult templates retain their skeletons, three mesh levels and original portraits. Body volumes deform in neutral coordinates. Scale changes are applied to the skin bind transforms and the skeleton as well as vertex positions. The renderer uses neutral coordinates for procedural skin shading and markings, so arms can take different tattoos without mirrored UVs. Hit testing maps deformed triangles back to their template via barycentric coordinates. Tattoo transforms and ink settings are stored in the recipe. Each PNG placement embeds reduced PNG data (up to 252 pixels on the long side) in the character JSON, so the sandbox and other machines need no access to the original file. Share only designs you have permission to distribute. The six monochrome designs still use shared stamp IDs. Matching recipes share meshes during play. Wardrobe fittings and transient skin effects are separate from the saved base character.
 
-The recipes, designs and code are original Wayward contributions for reuse, modification and redistribution in the project and forks. Tested with Godot 4.8. From the repository root run
+From the repository root run
 
 ```sh
 godot --headless --path assets_3d/character_editor --script res://tests/designer.gd
@@ -322,8 +322,8 @@ Open **Behaviour** beside Animation. Pick a chain on the left. Select a node to 
 
 - **Use** approaches and interacts. Choose objects and optionally append comma-separated action IDs from their default animation graphs. The actions must form a valid sequence starting at the entry pose. Blank lets the normal interaction logic choose. A weight of zero excludes a model. Weights bias distance scores alongside weather and area preferences. **Find** remembers a target without reserving it. **Move** walks near a remembered object. A blank memory name uses the most recent target. In Find or Use, enter a model ID, map object ID, $booth for an earlier memory called booth, #tag or /category prefix. Sequence mode sorts matching objects by variant, using the visit number to advance. Use one course per selection.
 - **Service** uses game-defined providers and existing queue logic. Choose hunger to collect food, eat for a seat with standing fallback, thirst for drinks or toilet for facilities. Optional model filters narrow the initial choice. Queues can redirect to another suitable provider. **Activity** randomly chooses a starting move for an in-place activity. **Swim** requests a pool route. **Duty** checks the current role's service stations.
-- **Chance** adds the rain level times its modifier and the difference between a trait and 50 times its bias to the base percentage. Min and max count passes at that decision per run. **Check** tests rain, a need, a carried prop or a trait threshold. **Wait** takes seconds. **Change** accepts instructions such as `flag hunger`, `clear thirst`, `give golf_ball`, `take golf_ball`, `drop golf_ball` or `dress` to restore pre-swim clothes. Sunward schedules hunger, thirst and toilet. **Call** runs another chain by file ID with shared memories. Runs have a 256-step budget and eight nested calls.
-- **Step**, **Run** and **×1,000** simulate decisions with the Studio demo character and selected weather. The simulation assumes external steps succeed unless unavailable targets are enabled. It does not simulate a map, travel, animation or queues. Runs report completion and visits per step. Test in Sunward for actual interactions.
-- In **Sunward → F2 → Spawn & inspect**, choose **Reload library** after saving. Pick a free role NPC, select a chain and click Run. Inspect history for decisions. Stop after step lets the current interaction finish. Try chains automatically is off by default. It samples eligible chains for needs, occasional entertainment and bartender shifts with a cooldown, retaining ordinary planning as fallback. Map changes clear active chains.
+- **Chance** adds the rain level times its modifier and the difference between a trait and 50 times its bias to the base percentage. Min and max count passes at that decision per run. **Check** tests rain, a need, a carried prop or a trait threshold. **Wait** takes seconds. **Change** accepts instructions such as `flag hunger`, `clear thirst`, `give golf_ball`, `take golf_ball`, `drop golf_ball` or `dress` to restore pre-swim clothes. The game schedules hunger, thirst and toilet. **Call** runs another chain by file ID with shared memories. Runs have a 256-step budget and eight nested calls.
+- **Step**, **Run** and **×1,000** simulate decisions with the Studio demo character and selected weather. The simulation assumes external steps succeed unless unavailable targets are enabled. It does not simulate a map, travel, animation or queues. Runs report completion and visits per step. Test in the sandbox for actual interactions.
+- In the sandbox, in **F2 → Spawn & inspect**, choose **Reload library** after saving. Pick a free role NPC, select a chain and click Run. Inspect history for decisions. Stop after step lets the current interaction finish. Try chains automatically is off by default. It samples eligible chains for needs, occasional entertainment and bartender shifts with a cooldown, retaining ordinary planning as fallback. Map changes clear active chains.
 
-Checks are `godot --headless -s tests/chains.gd` in this folder and `godot --headless -- --check --chains` in sandbox.
+Checks are `godot --headless -s tests/chains.gd` in this folder and `godot --headless --path sandbox -- --check --chains` from the repository root.

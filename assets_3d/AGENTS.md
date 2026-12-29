@@ -10,10 +10,10 @@ Start here even if the request is just “make me a …”. Paths in commands st
 | Projects, where files are looked for, a game's own version of something | [Projects](guides/projects.md) |
 | Unique characters, their stories, states and dialogue | [Characters](guides/characters.md) |
 | What guests want, who they are, their bios and travel companies, activity labels, stickers, brochures | [Guest design](guides/guests.md) |
-| Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and the matching game's behaviour data |
+| Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and [guest preferences](behaviour.json) |
 | Wall openings, surfaces, Blender modules | [Module dimensions](standards/modules.md) and matching section of [rebuild instructions](CONTRIBUTING.md) |
 
 1. Search by title and ID. For a remodel keep the original ID, placement, axes, variant and state names and existing map references. Find the generator that owns the asset. For a new family choose an unused ID and a small separate generator. Ordinary models use a generated JSON .kit with embedded thumbnails. They do not require Blender, GLB export or catalogue sync.
-2. Deliver editable source and the generated output together. Never patch generated Godot copies. Review all changes after regeneration. Keep other contributors' work intact, leave maps and unrelated games alone, and exclude caches and temporary files. Record source and reuse permission for external art. Never assume downloaded art is redistributable.
+2. Deliver editable source and the generated output together. Never patch generated Godot copies. Review all changes after regeneration. Keep other contributors' work intact, leave maps and other projects alone, and exclude caches and temporary files. Record source and reuse permission for external art. Never assume downloaded art is redistributable.
 3. For interactions deliver a matching default object .caj. Plan reachable approach, entry, activity and exit. For sustained activities animate the intro once, loop only the middle, finish the outro once and leave a route back to the approach pose. Check both bodies. Keep reusable motions separate from guest preferences.
 4. Run the [relevant checks](guides/objects.md#checking-a-contribution). Explain where to find the item, what changed, which checks passed and what still needs visual inspection. Distinguish Studio preview, headless checks and actual NPC use. Leave Git publishing to the maintainer unless asked.

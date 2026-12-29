@@ -1,271 +1,105 @@
-# Add a module from a fork
+# Rebuilding things
 
-**Adding or updating an object?** Start with [the shared asset instructions](AGENTS.md), [kit recipes](guides/objects.md) and [looped interactions](character_editor/interactions.md#looped-activities). Ordinary kits load directly from the library. The Blender export and sync steps apply to separate workflows.
+Find what you are changing, run its script and check the result. [Making and updating objects](guides/objects.md) explains how kits work. Run everything from the repository root.
 
-Work on a branch. Run commands from the repository root. Start with an existing [module](standards/modules.md). The Blender scripts are the editable originals. Run them in a dedicated background process because they clear the Blender scene. Blender 4.3.2 with the bundled glTF exporter was used here.
+- Scripts are in `assets_3d/source/generators`. Most need Python 3.10+ and Pillow. Some also need NumPy, or DejaVu Sans fonts for signs. They say so if something is missing.
+- One script often makes many things. Compare what changed and keep only what you meant to change.
+- Keep IDs, variant names and state names. Saved maps use them.
+- Submit the script and what it made together, with which checks you ran.
 
-1. Extend the source or create an independent generator. Existing parts use box centres in X/Y and a base in Z. Call save once per finished module. Alternatively include your own editable .blend under source/blender and export according to the contract.
-2. To rebuild the starter family, run the following command. Skip this step for unrelated families.
+## Sync
+
+Kits load straight from the library. Two things are copied, and need this afterwards:
+
+```sh
+python3 assets_3d/tools/build.py --sync
+godot --headless --path assets_3d/map_editor --import
+```
+
+- `library/architecture/wall_kit`, which has the walls, doors, windows, fittings and their finishes.
+- Scripts both editors use: `layers.gd`, `bedding.gd`, `cloth.gd`, `cloth_heaps.gd`, `broadcast.gd`, `spa_water.gd`, `mud.gd`, `flex.gd` and `loft.gd`. Edit the ones in `character_editor`.
+
+It also checks every `.glb`. Leave out `--sync` to check only.
+
+## What makes what
+
+| Script | Makes |
+|---|---|
+| `bedroom.py` `guest_room.py` `hotel_beds.py` `hotel_room.py` | Bedroom and bathroom furniture, beds, lamps, television, ironing |
+| `hotel.py` `lobby.py` `reception.py` | Lobby and restaurant furniture, stairs, plants, machines, front desk, luggage |
+| `dining.py` `kitchen.py` `refreshments.py` `cooking.py` `kitchen_motion.py` | Food, serving and kitchen equipment, dishes, and every motion for them. Run `cooking.py` after `refreshments.py`, which starts the plates again |
+| `bar.py` `bar_service.py` `bar_work.py` `outdoor_bar.py` | Bars indoors and out, and bar work. `bar_work.py` also rewrites the bartender's job and chains |
+| `gift_shop.py` `sunward_stores.py` `shop_drinks.py` `shop_motion.py` | The shop and everything done in it |
+| `leisure.py` `gym_prints.py` `jacuzzi.py` `pool_gear.py` | Gym, laundry, towels, hot tubs, pool steps and boards |
+| `spa.py` `beauty.py` `salon.py` `mud_bath.py` `spa_floors.py` | Spa, treatments, hair and housekeeping |
+| `medical.py` | Operating theatre and clinic |
+| `arcade.py` `arcade_floor.py` `redline.cjs` `nightlife.py` `dance.py` | Arcade machines, disco and dance floors. `redline.cjs` needs Node and sharp |
+| `carnival.py` `circus.py` `tools.py` | Archery, axe throwing, the ringmaster's things, hand tools |
+| `billiards.py` `lessons.py` `service_area.py` | Billiard balls, things for lessons and events, service counters |
+| `garden.py` `resort_garden.py` `resort_fixtures.py` `butterfly_garden.py` `patio.py` `hammock.py` | Trees, flowers, garden furniture and shelters |
+| `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |
+| `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
+| `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
+| `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
+| `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |
+| `outdoor_motion.py` `romance_motion.py` `sharing_motion.py` | Motions outdoors, for couples, and for carrying and handing over |
+| `skin.py` | The skin maps. It leaves the bodies alone |
+| `stickers.py` | Stickers. The drawings are also in `sticker_talk.py` and `sticker_more.py` |
+| `housekeeping.py` | Trolley, mops and cleaning motions |
+| `tidy_tags.py` | Corrects search tags in finished kits. `--check` only reports |
+| `courtyard.py` `staff_surfaces.py` `staff_quarters.py` `people.py` | The original `.glb` floors, fences and staff rooms, and the two bodies. These need [Blender](#blender). `people_lod.mjs` adds the bodies' three levels of detail |
+
+`kit_recipe.py` and `service_actions.py` are shared parts that the others import. A `.caj` motion with no script is its own source. Edit it in Character Studio or by hand.
+
+## Things that have to match
+
+- **Moving parts** are numbered. Keep their order when changing a recipe.
+- **Shots** in archery and axe throwing land where `stuck_arrow` and `stuck_axe` in `carnival.py` put them. The lane's `.caj` repeats those places.
+- **Trays, bowls, trolleys and masks** in the theatre and beauty rooms are repeated as prop positions in the matching `.caj`. Move both.
+- **Head props** such as a clay mask start from the top of the head.
+- **Hot tub seats** share one set of motions, each turned a quarter. Give props `stage` positions relative to the seat.
+- **Bar counters** are 2 m long with a worktop 765 mm deep, which the editor's corner placement relies on.
+- **Path exits** are centred on metre edges.
+- **Tennis markings** flagged `stamp_only` are hidden from the palette. A kit's `stamp` lays out a whole court from [tile, quarter turns] pairs.
+- **Surgery** stays bloodless and covered.
+
+## Recipes for particular jobs
+
+**A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that.
+
+**A curtain.** `wall_kit/curtains.gd` builds them. A fabric is one line in `STYLES`. A size goes in `ITEMS`, `CURTAINS` and the Windows group in `catalog.gd`, with its picture at the end of `wall_kit.py`. A name starting with "Tall" gets curtains to the floor.
+
+**A wall finish.** Patterns are in `wall_kit/finish.gdshader`, measured in metres from the start of the wall. Opening sizes and mounting heights are in the kit's catalogue. An optional fifth field gives different sizes by variant.
+
+**Dropped clothes.** Add a drawing to `WEAR` or `SWIM` in `garment_art.py` for a variant, or to `PILES` for a heap. `clothing/undressing.json` matches what somebody is wearing to the thing they drop. A kit's `pick_up` names the clips for lifting it. [handling.gd](runtime/handling.gd) has the fields that let one motion serve every design.
+
+**Worn clothes that stand out from the body.** They are shaped in `character_editor/outerwear_mesh.gd` and listed in `clothing/attached.json`. Nobody wears a new one until a job, a group's wardrobe or a person allows it.
+
+**A way in and out of a pool.** Give its interaction `standing` and `in_water` nodes and list it in `WAYS` in `runtime/pool_gear.gd`.
+
+**A counter that cooks to order.** Give it `dishes` in `services.json`.
+
+**A motion written as places.** `pose_kit.py` takes where the hips, feet and hands go and works out the knees and elbows. `outdoor_motion.py` shows how.
+
+**A motion for two.** A beat can have `meet`, which brings two hands or faces together whatever people's heights, and `kiss`, for when and how firmly. List it under `TOGETHER` in `character_editor/interactions.gd` so nobody picks it at random.
+
+**Something carried.** `sharing_motion.py` makes `carry_*` and `hold_*`, which keep a plate or a pint level. Add the item to `CARRY` in `runtime/pawn.gd`.
+
+## Blender
+
+Only for `.glb` modules. Blender 4.3.2 was used. Run scripts in a background process of their own, because they clear the scene.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators/courtyard.py
-```
-
-3. Use Python 3.10+ with the standard library. Running without --sync checks only. Sync copies every module and rewrites the catalogue. It does not delete retired files. If retiring a module, remove obsolete copies and .import sidecars explicitly and update references.
-
-```sh
+python3 assets_3d/source/generators/staff_surfaces.py /tmp/wayward-staff-textures
+blender -b --python-exit-code 1 -P assets_3d/source/generators/staff_quarters.py -- /tmp/wayward-staff-textures
 python3 assets_3d/tools/build.py --sync
 godot --headless --path godot/asset_test --import
 godot --headless --path godot/asset_test -- --check
 ```
 
-Expect OK for the collection and join study. Open F5, Tab to the collection, zoom in and check shadows, cap joins, rotation and scale. To try a new combination edit joins() in tools/layout.py and sync again. A new surface or edge appears in the collection automatically.
+Sync copies every module to the [viewer](../godot/asset_test/README.md) and does not delete retired ones. The combinations it shows are in `tools/layout.py`. [Dimensions and file contract](standards/modules.md).
 
-4. Submit a pull request with source, GLB, sidecar, refreshed test files, preview or screenshot, versions and checks. Describe any outside sources and their reuse terms, including attribution. For original work confirm that you permit distribution, modification and reuse in Wayward and forks. No new project-wide licence is set here. Seek maintainer agreement on licensing before wider distribution.
+## Whose work this is
 
-### Rebuild staff interiors
-
-The carpet, fabric and laminate designs are authored procedurally. From the repository root, bake them to a temporary directory using Python with NumPy and Pillow, then build the GLBs in Blender.
-
-```sh
-python3 assets_3d/source/generators/staff_surfaces.py /tmp/wayward-staff-textures
-blender -b --python-exit-code 1 -P assets_3d/source/generators/staff_quarters.py -- /tmp/wayward-staff-textures
-python3 assets_3d/tools/build.py --sync
-```
-
-The library contains the individual models plus a fully dressed media desk. All staff geometry, textile motifs and lettering arrangements were generated for this repository. The map editor reads the shared library directly. Sync refreshes the separate inspection project's copies.
-
-### Rebuild wall fittings
-
-Edit the fixture dimensions, colours and details in `source/generators/wall_kit.py`. The canonical Godot kit is in `library/architecture/wall_kit`. Its catalogue records rough opening dimensions and the default sill or mounting height. Its shader maps finish patterns in metres from the start of the run. Sync copies the kit into the editor project.
-
-```sh
-python3 assets_3d/source/generators/wall_kit.py
-python3 assets_3d/tools/build.py --sync
-godot --headless --path assets_3d/map_editor --import
-godot --headless --path assets_3d/map_editor --script res://tests/walls.gd
-```
-
-The boiler-room collection is original procedural art for reuse in Wayward and forks. Regenerate its mesh recipes, sign artwork, seamless screed and thumbnails with `python3 assets_3d/source/generators/plant_room.py` (Pillow, NumPy and DejaVu Sans Bold). Wall finish and fitting definitions live in the canonical wall kit. Sync those with `python3 assets_3d/tools/build.py --sync`.
-
-### Hotel lobby and restaurant
-
-Run `python3 assets_3d/source/generators/hotel.py` with NumPy and Pillow for the furniture, stair flight, dining props and tiled materials. Run `python3 assets_3d/source/generators/hotel_doors.py` for the door scenes and icons, then run the wall kit sync and editor import above. These are original procedural designs for reuse, modification and distribution in Wayward and its forks.
-
-Run `python3 assets_3d/source/generators/lobby.py` to regenerate the original refreshments machines, potted plants and thumbnails (Pillow and DejaVu Sans Bold). The folded leaf primitive uses local Y from stem to tip. Hotel windows and their icons are generated by `wall_kit.py`. Their opening heights and sill offsets are in the wall kit catalogue. The designs are available for reuse, modification and distribution in Wayward and its forks.
-
-### Dining and catering
-
-Run `python3 assets_3d/source/generators/dining.py` and `python3 assets_3d/source/generators/kitchen.py` with Pillow and DejaVu Sans Bold. The shared recipes include original food displays, equipment, signs, tiles and planters for reuse, modification and distribution in Wayward and its forks. Regenerate the freezer door with the wall kit commands above.
-
-### Reception
-
-Run `python3 assets_3d/source/generators/reception.py` with Pillow and DejaVu Sans and Serif fonts. The models and artwork are original designs for reuse, modification and distribution in Wayward and forks. A kit's texture can be a single encoded image or a dictionary keyed by `variant|state`. Wall fittings can specify alternate dimensions in the optional fifth catalogue field, keyed by variant. Regenerate the editor copy with the wall kit sync command.
-
-### Guest rooms and grounds
-
-Run `python assets_3d/source/generators/grounds_surfaces.py`, `garden.py` or `guest_room.py` from the same generator directory to rebuild the respective kits. These original procedural designs are reusable in Wayward and forks. Install Pillow and NumPy and make DejaVu Sans and Serif available to Pillow for the newspaper. Keep path exits centred on metre edges. Use the editor's quarter turns for alternate orientations. Test with `godot --headless --path assets_3d/map_editor --script res://tests/floors.gd`.
-
-### Gym, laundry and poolside
-
-Run `python3 assets_3d/source/generators/leisure.py` and `python3 assets_3d/source/generators/gym_prints.py` with Pillow and DejaVu Sans Condensed Bold Oblique. The editor discovers these kits directly. If the mounting sizes change, update the wall catalogue and run the sync command above. These original models and illustrations may be reused, modified and distributed in Wayward and forks.
-
-### Gardens and sports
-
-Run `python3 assets_3d/source/generators/tennis.py` with Pillow, NumPy and DejaVu Sans Bold. A floor kit may include a rectangular `stamp` of [tile ID, clockwise quarter turns] pairs. Markings flagged `stamp_only` stay out of the manual palette. Keep their IDs stable because painted maps store ordinary tile references. Court dimensions follow [ITF Rules of Tennis, Rule 1](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf). All models, textures, illustrations and shaders are original work for modification, reuse and distribution in Wayward and forks.
-
-Edit the boundary definitions and shaders under `library/architecture/wall_kit`, then run the sync and import commands above. Run `godot --headless --path assets_3d/map_editor --script res://tests/sports.gd` to check court placement, boundary finishes, save/load and gate operation.
-
-### Gift shop and refreshments
-
-Run `python3 assets_3d/source/generators/gift_shop.py` and `python3 assets_3d/source/generators/refreshments.py` with Pillow and DejaVu Sans Bold. The meals reuse the existing dinner plate kit. The boxed metal shelves are variants in `kitchen.py`. The fabric and jersey primitives use a cutout PNG on a folded sheet, horizontal and vertical respectively. These are original models, designs and illustrations for modification, reuse and distribution in Wayward and forks.
-
-### Washrooms
-
-Run `python3 assets_3d/source/generators/washroom.py` with Pillow and DejaVu Sans Bold. Kit parts can append pitch in degrees after roughness and tilt for sloping panels and prints. Edit cubicle fittings in the canonical wall kit, run the sync and import steps, then run `godot --headless --path assets_3d/map_editor --script res://tests/washroom.gd`. The models, icon and sign artwork are original work for reuse, modification and distribution in Wayward and forks.
-
-### Bar and signed toilet doors
-
-Run the following from the repository root with Pillow and DejaVu Sans Bold installed. The original cabinet graphics, signage and models can be reused, modified and distributed in Wayward and forks. The bar optics also need their mounting dimensions in the canonical wall catalogue.
-
-```sh
-python3 assets_3d/source/generators/bar.py
-python3 assets_3d/source/generators/arcade.py
-python3 assets_3d/source/generators/hotel_doors.py
-python3 assets_3d/tools/build.py --sync
-godot --headless --path assets_3d/map_editor --import
-godot --headless --path assets_3d/map_editor --script res://tests/bar.gd
-```
-
-Run `python3 assets_3d/source/generators/picture_frame.py` with Pillow to rebuild the five frame variants and two original travel prints. These and the new bar pieces are original work for reuse, modification and distribution in Wayward and forks. The bar generator uses the quarter sector primitive with its pivot at the back joint. Keep the 2 m counter length and 765 mm worktop depth in sync with the editor placement sockets. Run the bar checks above after syncing. Imported frame photos belong only to individual maps.
-
-### Outdoor leisure
-
-Run the following with Pillow, NumPy and DejaVu Sans Bold installed, then run the sync and import commands above. The picket boundary instances the existing cedar and ivory modules along each run. Edit its source in the canonical wall kit. The new models, paving, and sign artwork are original work for reuse, modification and distribution in Wayward and forks.
-
-```sh
-python3 assets_3d/source/generators/bar.py
-python3 assets_3d/source/generators/patio.py
-python3 assets_3d/source/generators/resort_garden.py
-python3 assets_3d/source/generators/mini_golf.py
-python3 assets_3d/tools/build.py --sync
-godot --headless --path assets_3d/map_editor --import
-godot --headless --path assets_3d/map_editor --script res://tests/outdoors.gd
-godot --headless --path assets_3d/map_editor --script res://tests/sports.gd
-```
-
-### Landscaping and dance kit
-
-Version 3 plans may include a sparse `heights` dictionary keyed by integer X,Z corner coordinates in metres. Absent entries mean zero. A Pool feature stores its perimeter, rim elevation, basin depth, water toggle and horizontal flow vector in metres per second. Floor paint is clipped only for display. The game can query water membership with `landscape.gd` and use the same corner interpolation as the editor.
-
-The dance models, textures and pool shaders are original work for reuse, modification and distribution in Wayward and forks. Run `python3 assets_3d/source/generators/dance.py` with Pillow, then sync and import as above. Run `godot --headless --path assets_3d/map_editor --script res://tests/landscape.gd` for terrain, water, movement and dance-area placement checks.
-
-### Spa, dance equipment and garden infill
-
-Run `python3 assets_3d/source/generators/spa.py` and `python3 assets_3d/source/generators/nightlife.py` with Pillow. The marble solids use the optional finish name at kit part index 12, after pitch. Rebuild wall finishes in the canonical wall kit, sync and import as above, then run `godot --headless --path assets_3d/map_editor --script res://tests/spa.gd`. The models, textures and shaders are original work for reuse, modification and distribution in Wayward and forks.
-
-### Salon, housekeeping and roller shutters
-
-Run `python3 source/generators/salon.py` from assets_3d for the salon and cleaning kits and their icons. Run `python3 source/generators/wall_kit.py` for windows and door icons, then `python3 tools/build.py --sync` for the editor copies. The moving slats and collision live in `library/architecture/wall_kit/shutter.gd`. Test with `godot --headless --path map_editor --fixed-fps 60 --script res://tests/salon.gd`.
-
-These are original Wayward designs for reuse, modification and redistribution in the project and forks.
-
-### Windows with curtains
-
-The joinery, pleated cloth, pelmet and opening movement are built by `library/architecture/wall_kit/curtains.gd`, and the prints are in `curtain.gdshader` beside it. Add a fabric as one line in `STYLES`. Add a size to `ITEMS`, `CURTAINS` and the Windows group in `catalog.gd`, with its picture at the end of `source/generators/wall_kit.py`, then sync and import. A name starting with "Tall" gets curtains to the floor. Test with `godot --headless --path map_editor --script res://tests/curtains.gd`. Original work for reuse, modification and redistribution in Wayward and forks.
-
-### Arcade floor
-
-Run `python3 assets_3d/source/generators/arcade_floor.py` with Pillow and DejaVu Sans for the cabinets, prints, air hockey table and thumbnails. The matching default object CAJs are editable animation sources. Keep named part indices aligned with the kit recipes. The optional recipe effects at index 12 are `chase` for marquee lamps and `slide` for the coin shelf and its contents. Keep the cabinet shader in both independent kit renderers in sync.
-
-Run `godot --headless --path sandbox --fixed-fps 60 -- --check --arcade` and `godot --headless --path assets_3d/character_editor --script res://tests/library_actions.gd`. These are original Wayward designs and motions for reuse, modification and redistribution in Wayward and its forks.
-
-The Sunward Stores fixtures and sign artwork are original procedural assets for reuse and modification in Wayward and forks. Run `python3 assets_3d/source/generators/sunward_stores.py` with Pillow and DejaVu Sans Condensed Bold installed, then `python3 assets_3d/tools/build.py --sync`. Check with `godot --headless --path assets_3d/map_editor --script res://tests/store.gd` and repeat with `res://tests/placement.gd`.
-
-### Resort planting and fixtures
-
-The new trees, shrubs, wildflowers, courtyard fountain and wooden office shelves are original procedural designs for Wayward. They may be reused, modified and redistributed in the library and its forks. From the repository root with Pillow installed, run `python3 assets_3d/source/generators/resort_garden.py` and `python3 assets_3d/source/generators/resort_fixtures.py` to rebuild the kits and embedded thumbnails. Keep existing variant names stable for saved maps. The fountain streams are decorative mesh segments. The Off state leaves water in the bowls.
-
-### Butterfly garden
-
-Run `python3 assets_3d/source/generators/butterfly_garden.py` with Pillow to rebuild these original procedural kits and icons. The garden seat interactions adapt the existing court bench and outdoor chair poses. These contributions can be reused, modified and redistributed in Wayward and forks.
-
-Open structures can supply optional `walk_boxes` shared across their variants. Each row stores local X and Z centre, width, depth and height in metres from ground level. The sandbox rotates these blocks with the structure for movement and picking. Keep entrances clear, roof geometry above 1.85 m and usable support surfaces below that height. Check the routes and seating with `godot --headless --path sandbox --fixed-fps 60 -- --check --garden`.
-
-### Natural shores
-
-The four original procedural beach textures, stomp and wading motions can be modified and redistributed with Wayward and its forks. Wading adapts the existing adult walk. Run `python3 assets_3d/source/generators/beach.py` with NumPy and Pillow for the textures and embedded kits. The landscaping test covers the brushes, shore sampling, map round trips and Walk preview. Sunward's `--check --shore` exercises the same water in the sandbox.
-
-### Ceilings and sky
-
-The ceiling finishes, sky, coverage and clock are original procedural work for reuse, modification and distribution in Wayward and forks. No external sky images or materials are required. Check the editor and sandbox from the repository root.
-
-```sh
-godot --headless --path assets_3d/map_editor --script res://tests/ceilings.gd
-godot --headless --path sandbox --fixed-fps 60 -- --check --environment
-```
-
-### Weather
-
-The rain, storm clouds, lightning, sky shading and water rings are original procedural effects for reuse, modification and distribution in Wayward and forks. The ceiling and environment checks above cover weather controls and travel. Run the map editor's `tests/landscape.gd` for rain on pools and natural water.
-
-### Hotel beds
-
-Run `python3 assets_3d/source/generators/hotel_beds.py` with Pillow for the single, double and king beds. The duvet surface is `character_editor/bedding.gd`. After changing it run `python3 assets_3d/tools/build.py --sync` to refresh the map editor's copy. The beds, bedding shader and motions are original work for reuse, modification and distribution in Wayward and forks. These use Godot 4.8. Versions before `Basis.scaled_local` was added, including 4.4, cannot load the projects.
-
-### Hotel room electricals, ironing and towels
-
-Run `python3 assets_3d/source/generators/hotel_room.py` with Pillow and DejaVu Sans for the reading lamps, wall television, remote, ironing board and pillowcase. The bedside units are in `bedroom.py` and the towels in `leisure.py`. Fabric and screens are drawn by `character_editor/cloth.gd` and `broadcast.gd`. Run the build command with `--sync` after changing them or the wall catalogue. The models, motions, programme artwork and towel prints are original work for reuse, modification and distribution in Wayward and forks. The programmes, places and scores are invented.
-
-### Jacuzzis and worn towels
-
-Run `python3 assets_3d/source/generators/jacuzzi.py` with Pillow for the inflatable hot tub and the marble whirlpool. The water surface is `character_editor/spa_water.gd`. Run the build command with `--sync` after changing it. The `.caj` files are the editable source of the motions. The four seats share one set of motions, each turned a quarter, so keep contacts out of them and give props `stage` positions relative to the seat. Leave clear floor on all four sides when placing a tub.
-
-The worn towels are `towel_body` and `towel_waist` in `clothing/attached.json`. `character_editor/outerwear_mesh.gd` shapes them, and their `print` field names the matching variants of `towel.kit`. No wardrobe group permits them yet. The models, motions and water shader are original work for reuse, modification and distribution in Wayward and forks.
-
-### Hand tools, range games and the ringmaster
-
-Run these with Pillow, and DejaVu Sans for the signs.
-
-| Recipe | Makes |
-|---|---|
-| `source/generators/tools.py` | Eight hand tools and the opening toolbox. The toolbox is now in `equipment/workshop` because objects under `props` cannot have their own interactions |
-| `source/generators/carnival.py` | Archery and axe-throwing ranges, loose targets, signs, notices, barriers, screens, hay bales, bow, arrow and axe |
-| `source/generators/circus.py` | Whip, pedestal and jumping hoop |
-
-Bows and whips bend with `character_editor/flex.gd`. Run the build command with `--sync` after changing it. Shots land where `stuck_arrow` and `stuck_axe` in `carnival.py` put them, so move the matching prop tracks in the lane's `.caj` when changing those. The `.caj` files are the editable source of every motion.
-
-The coat, top hat, riding boots and breeches are shaped in `outerwear_mesh.gd` and `garment.gd`, with a Ringmaster preset in `clothing/outfits.json`. No wardrobe group permits them yet. All of this is original work for reuse, modification and distribution in Wayward and forks.
-
-### Clothes, shoes and the laundry bag
-
-Run `python3 assets_3d/source/generators/clothing.py` with Pillow and NumPy for everything in `library/props/clothing`. Garment artwork is in `garment_art.py`. Add a drawing to `WEAR` or `SWIM` for another variant, or to `PILES` for another heap.
-
-- `character_editor/cloth_heaps.gd` holds the crumpled shapes, baked from an offline cloth simulation. `character_editor/loft.gd` builds shoes, hats and bags from stacked ovals. Run the build command with `--sync` after changing either.
-- A prop kit marked `interactive` can have its own object `.caj`, like the clothes pile and laundry bag. Piles raised more than 25 cm can only be picked up.
-- `pick_up` in a kit names the clips for lifting it from the floor and from a table. [handling.gd](runtime/handling.gd) lists the clip fields that let one motion serve every design and leave things where they land.
-- `clothing/undressing.json` matches what someone wears to the prop and motion for taking it off.
-
-The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
-
-### Operating theatre, clinic clothes and salon treatments
-
-Run these with Pillow, and DejaVu Sans for the monitor and X-rays.
-
-| Recipe | Makes |
-|---|---|
-| `source/generators/medical.py` | Operating table with its instrument tray and drape, patient monitor, drip stand, theatre light, anaesthetic machine, gas cylinders, instrument stand, stool, bins, wall dispenser, X-ray viewer and the hand instruments |
-| `source/generators/salon.py` | Scissors, comb, hair dryer, cutting cape, nail file, varnish and foot brush, besides the older salon kits |
-| `source/generators/spa.py` | The salon chair. Its pedicure version has an open foot bath and a stool for the technician |
-
-- The drape is a `quilt` part. `arms` lets it rest on the arms too, and `site` with `inside` draws the opening in it. [bedding.gd](character_editor/bedding.gd) needs `--sync` after a change.
-- The tray layout in `tray_set` and the mask's hook (`MASK_AT`) are repeated as prop positions in `operating_table.caj`. Move both together.
-- Surgery stays bloodless and covered. The opening is a plain patch of colour.
-- The coat, gowns, dress and caps are shaped in `clinic_wear`, `scrub_cap` and `nurse_cap` in `outerwear_mesh.gd`, and the scrubs and beautician's tunic are drawn in `garment.gd`. Doctor, Surgeon, Theatre scrubs, Nurse, Theatre nurse, Patient and Beautician presets are in `clothing/outfits.json`. No wardrobe group permits them yet.
-
-The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
-
-### Beauty rooms, check-ups and spa finishes
-
-Run these with Pillow.
-
-| Recipe | Makes |
-|---|---|
-| `source/generators/beauty.py` | Backwash basin, facial couch, waxing couch, make-up station and the beauty tools worn or held during treatments |
-| `source/generators/spa.py` | The hood dryer. Its **With chair** variant is raised over a seat |
-| `source/generators/medical.py` | Reflex hammer, torch, thermometer, blood pressure cuff and bulb, and bandages |
-| `source/generators/spa_floors.py` | Four floor tiles that repeat every metre |
-
-- Head props such as the clay mask, cucumber slices, lather and towels have their origin at the top of the head, matching the `head` anchor.
-- The examination bed is a graph of four resting positions: standing, sitting on the edge, face up and face down. Everything the clinician does starts and ends at one of them.
-- The wall patterns are numbers 26 to 29 in `library/architecture/wall_kit/finish.gdshader`. Run the build command with `--sync` after changing them.
-- Bowls, trolleys and the steamer nozzle are repeated as prop positions in the matching `.caj`. Move both together.
-
-The `.caj` files are the editable source of the motions. All of this is original work for reuse, modification and distribution in Wayward and forks.
-
-## Outdoor bar, pool gear, garden and mower
-
-| Source | Makes |
-|---|---|
-| `source/generators/resort_garden.py` | Trees and flowering bushes. It also rewrites `library/landscaping/flowerbeds` |
-| `source/generators/signs.py` | Spa and toilet wall signs (needs Pillow and brotli) |
-| `source/generators/pool_gear.py` | Pool steps, ladder and diving boards |
-| `source/generators/cooking.py` `kitchen_motion.py` | Dishes, pans, chopping board, crates of food, and every motion in the kitchen and dining room. Run `cooking.py` after `refreshments.py` |
-| `source/generators/gift_shop.py` `sunward_stores.py` `shop_drinks.py` `shop_motion.py` | The hotel shop: shelves, rails, till and stool, local spirits, beer chiller and every motion in it |
-| `source/generators/ride_on_mower.py` `hammock.py` `outdoor_bar.py` | The mower, the hammocks, and the beach kitchen, bin and four meat-free meals |
-| `source/generators/bar.py` | Bar tables, counters and corners, timber ones included |
-| `source/generators/outdoor_motion.py` | Every motion for the above |
-
-`pose_kit.py` lets a motion be written as where the hips, feet and hands go in the object's own metres. It works out the knees and elbows. `outdoor_motion.py` shows how.
-
-A pool object becomes a way in and out of the water when its interaction has `standing` and `in_water` nodes and it is listed in `WAYS` in `runtime/pool_gear.gd`. A counter with `dishes` in `services.json` makes each customer one of them.
-
-## Couples
-
-Run `python3 assets_3d/source/generators/romance_motion.py` to rebuild the dancing, kissing, cuddling and towel motions. A beat can have `meet`, which brings two hands or faces together whatever people's heights, and `kiss`, the frames when they touch and how firmly. Couple motions are listed under `TOGETHER` in `character_editor/interactions.gd`, so nobody picks one at random. See [People in love](guides/romance.md). All of it is original work for reuse, modification and distribution in Wayward and forks.
-
-`source/generators/sharing_motion.py` makes handing something over and having it standing up. It also makes `carry_*` and `hold_*`, which keep plates, pints and cans level in anybody's hands. Add an item to `CARRY` in `runtime/pawn.gd` to use them for something else.
-
-## Skin
-
-`python3 assets_3d/source/generators/skin.py` redraws the skin maps in `characters/skin` (needs numpy, scipy and Pillow). It does not touch the bodies, so clothes, tattoos and motions keep fitting. See [Character Studio](character_editor/README.md).
+The models, motions, textures, illustrations, shaders and code were made for Wayward and may be used, modified and passed on in Wayward and its forks. The exceptions are the [fonts](fonts/README.md), which have their own licences. No external models, motion capture or sky pictures are included. If you add something from elsewhere, say where it came from and on what terms.

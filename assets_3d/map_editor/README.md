@@ -1,6 +1,6 @@
 # Wayward Map Editor
 
-Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5**. From the repository root you can also run `godot --path assets_3d/map_editor`. Tested on Godot 4.7.2. Keep the editor beside the **library** directory. It reads the shared catalogue and loads the original GLBs on demand.
+Import **assets_3d/map_editor/project.godot** in standard Godot 4 and press **F5**. From the repository root you can also run `godot --path assets_3d/map_editor`. Use Godot 4.8. Keep the editor beside the **library** directory. It reads the shared catalogue.
 
 ## World edges
 
@@ -13,7 +13,7 @@ A side with **Beach** or **Ocean** scenery can have a **Jetty**. Switch it on an
 3. Select **N**, **E**, **S** or **W**, or click a line. Choose a preset, adjust the scenery and fence independently, then set density and seed. **Copy edge to all sides** leaves gate positions alone. **Save to world library** creates a new shared preset with a unique name. Each map keeps a copy of its choices.
 4. Choose **New entrance** and select **Foot** (1 m), **Small road** (3 m) or **Double road** (7 m). Press **+ Place gate** and click the centre tile on an edge. Existing 2 m arches stay in place until you change their type.
 5. Select the gate in the edge list. Pick **Open**, **Gate** or **Barrier**, choose **Continue beyond edge**, then press **Save gate**. Offsets are measured from the west on horizontal edges and north on vertical edges. New centres snap to half metres to align with floor tiles. The entire opening must fit between corners and other entrances.
-6. Paint the inside with the matching straight brick, gravel or flagstone path, or plain asphalt or weathered road tiles. For a marked road put a centre dash or white line tile down the middle. Rotate the tiles for east/west travel. The matching strip extends 300 m beyond the fence as scenery. Gates and barriers are static. The map and destination fields reserve future travel links. The perimeter remains impassable.
+6. Paint the inside with the matching straight brick, gravel or flagstone path, or plain asphalt or weathered road tiles. For a marked road put a centre dash or white line tile down the middle. Rotate the tiles for east/west travel. The matching strip extends 300 m beyond the fence as scenery. Gates and barriers are static. The perimeter remains impassable.
 7. Try **3D view → Walk**. The scenery is decorative. NPC routes cover unpainted ground within the box. Disabling the box hides the scenery and keeps the settings in the map.
 
 Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot --headless --path sandbox -- --check --world` from the repository root.
@@ -99,7 +99,7 @@ Choose a door, window or wall item, then click a wall to lock the preview to tha
 
 Choose **Wall / object edges** in Snap to attract the placement point to nearby footprint edges. On placement or drag release, objects use the surface under their centre when it belongs to a supporting object of sufficient footprint area. Models use their actual mesh, so bedding, a desktop and shelves can have different heights. Hold Alt to bypass snapping for small objects. Elevation remains editable in Properties.
 
-Version 3 is the compatibility baseline for authored maps. Future optional per-placement properties should default to inactive when absent. Keep published model IDs stable, and provide a migration if a future change requires a different map format.
+Maps use format version 3. A new optional property must do nothing when it is missing. Keep published model IDs, and convert old maps if the format ever has to change.
 
 ### Browsing by need
 
@@ -111,7 +111,7 @@ In **Object library**, select the parent row for its default design or expand th
 
 Each new object has a stable model ID. Version 3 placements may also store a variant and state. Game code using the catalogue can call `Cat.set_state(placement, "Full")`, then refresh the rendered object. This updates the measured bounds, retaining variant, position and rotation. The exported brief includes the chosen appearance.
 
-Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. Legacy GLB assets still load through the same catalogue.
+Bedroom kits are original metre-scale primitive recipes in the shared library. Regenerate the geometry descriptions and thumbnail PNGs with `python3 assets_3d/source/generators/bedroom.py` (requires Pillow). The editor batches recipe geometry by material and caches meshes on demand. The original `.glb` modules load through the same catalogue.
 
 The category menu includes descendants. The adjacent button starts in small list view. Click to cycle through small, medium and large grids, then back to small grid. Right-click for the list. Grids show all matching variants directly. Only the list has collapsible groups. Wall-mounted items appear in All placements and the Wall Items shortcut. Choosing one arms wall placement.
 
@@ -219,7 +219,7 @@ Use **Region** to name a place, change its colour or add notes. In nested places
 
 In **Overlays**, choose a layer and a strength. Low, Medium and High increase opacity. None erases the selected layer. Brush and Line support 1, 3, 5 and 9 metre widths. Trim at walls cuts diagonal tiles. Rectangle covers a dragged area. Use **Flood fill** to replace connected matching strength, **Fill enclosed room** to stop at walls even across doors, or **Fill region** to copy the smallest polygon at the click. This last operation is a snapshot. Moving or deleting the region later leaves the paint in place. Each operation is undoable.
 
-Staff discourages guests. Pleasant favours relaxation and Fun favours entertainment. **Crowd** is a signed preference. Choose red (+) for a lively dance floor and blue (−) for a garden that loses appeal as it fills up. Add named layers for future scripts. They have no built-in effect. All paint is map-local, independent of physical floors and ceilings.
+Staff discourages guests. Pleasant favours relaxation and Fun favours entertainment. **Crowd** is a signed preference. Choose red (+) for a lively dance floor and blue (−) for a garden that loses appeal as it fills up. Layers you name yourself have no effect of their own. All paint is map-local, independent of physical floors and ceilings.
 
 Run `godot --headless --script res://tests/regions.gd` in the editor project to check migration, clipping, history and round trips.
 
@@ -233,9 +233,9 @@ Leave walking space on both sides of a staffed section. The server uses the orig
 
 In Floor → Roads, use Brush and pick a 3 m or 7 m asphalt or weathered section to match the World gate width. The pattern checkbox starts on for these sections. Move the preview, press R to rotate and click to paint. Choose an 8 m straight, quarter turn, through road with a 3 m side turning, or a 10 m pull-off with a 6 × 2 m parallel bay. Empty corners leave the existing ground alone. The resulting metre tiles can be repainted individually.
 
-Place the golf buggy or **Ride-on lawn mower** from Vehicles → Resort on open, level ground with space at its sides to get out. Driving is available in the Sunward sandbox.
+Place the golf buggy or **Ride-on lawn mower** from Vehicles → Resort on open, level ground with space at its sides to get out. You can drive them in the sandbox.
 
-The original Wayward road patterns and shuttle model are generated by source/generators/roads.py and buggy.py. They reuse the library road and spring lawn textures and can be modified and redistributed with forks under the project terms.
+The original Wayward road patterns and shuttle model are generated by source/generators/roads.py and buggy.py. They reuse the library road and spring lawn textures.
 
 ## People and team zones
 
@@ -247,7 +247,7 @@ Tick **Staff**, pick a job, then select a team for that job or use **New team zo
 
 Choose **Place on map** and drag while pressing to set facing. **Find** centres the current placement. Placing the same person again shows the original location. Yes moves them, No cancels, and Clone places an independent copy. All three return to your previous view. **Unplace** keeps the person on the roster. **Remove from roster** deletes both the person and their placement after confirmation.
 
-The optional map `people` dictionary stores each person's Studio source, sampled appearance, personal clothes, current clothing IDs, job and team. A placed Person feature shares the roster ID. Team layers store `team_id` and `job`. Older scale figures still load. Rendered mode uses the shared Studio assets and the idle pose. A plain T-shirt and shorts are used for older characters without wardrobe rules. These are planning records for later runtime spawning and work assignment.
+The optional map `people` dictionary stores each person's Studio source, sampled appearance, personal clothes, current clothing IDs, job and team. A placed Person feature shares the roster ID. Team layers store `team_id` and `job`. Older scale figures still load. Rendered mode uses the shared Studio assets and the idle pose. A plain T-shirt and shorts are used for older characters without wardrobe rules. The sandbox places these people and gives them their work.
 
 For the job **Run event**, choose the event from the list. A team zone is optional and becomes the place it is held. **Getting to work** gives any member of staff a vehicle, a taxi or a room. New staff are given the next free room, B1, B2 and so on. Type the same room for two people to have them share. Paint **Car park** and **Bike park** in Overlays, beside a road, for people who drive or ride in. See [Events and the people who run them](../guides/events.md).
 

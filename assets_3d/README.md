@@ -1,25 +1,20 @@
-# Wayward 3D • Asset library
+# The shared library
 
-**Adding or updating an object?** Start with [the shared asset instructions](AGENTS.md), [kit recipes](guides/objects.md) and [looped interactions](character_editor/interactions.md#looped-activities). Ordinary kits load directly from the library. The Blender export and sync steps apply to separate workflows.
+Everything a [project](guides/projects.md) can draw on. To add or change something start with [the instructions](AGENTS.md).
 
-Open [Character Studio](character_editor/README.md) to pose Mara and Leo or edit their shared walk.
-
-[Open the Godot test project](../godot/asset_test/README.md) to compare pieces and examine joins. Import the **project.godot** file and press **F5**. The viewer includes 21 GLB models. Open the [map editor](map_editor/README.md) to build and furnish walls. Both projects run in standard Godot 4.
-
-## Where things live
-
-| Folder | Purpose |
+| Folder | What is in it |
 |---|---|
-| library/terrain | Grass, meadow, sand, cement and stone slabs, terracotta, limestone, azure and marine paving |
-| library/architecture | Plumbing fixtures and the reusable wall finish and fitting kit |
-| library/architecture/fences | Cedar and painted pickets with end posts |
-| reference | Shared sRGB palette used by the courtyard generator |
-| source/generators | Editable Blender Python source |
-| standards | [Geometry, material and file contract](standards/modules.md) |
-| tools | GLB validator, Godot catalogue builder and two editable test layouts |
+| [library](library) | Models, as `.kit` recipes with their own thumbnails, plus the original `.glb` modules |
+| [animations](animations) | Motions, one folder per style. `default` fills the gaps |
+| [characters](characters) | Bodies, skin, groups to generate people from, and unique people every project shares |
+| [clothing](clothing) | Painted clothes, attached clothes, jewellery and outfits |
+| [people](people) | Names, home towns, jobs, and everything people say |
+| [activities](activities), [stickers](stickers) | What guests can want, which objects give it, and the pictures for it |
+| [jobs](jobs), [behaviours](behaviours), [events](events), [trips](trips) | What staff and guests do |
+| [runtime](runtime/README.md) | The running game |
+| [map_editor](map_editor/README.md), [character_editor](character_editor/README.md) | The editors |
+| [guides](guides) | How each part works |
+| [source/generators](source/generators) | The scripts that make the models and motions. [Rebuilding](CONTRIBUTING.md) |
+| [standards](standards/modules.md) | Dimensions for `.glb` modules and wall fittings |
 
-Each fixed-size module travels as a self-contained GLB with a JSON description. Copy just the pairs a game needs. No Godot-specific materials or scripts are required to see the art.
-
-For a first contribution, read [the checklist](CONTRIBUTING.md) and [agent instructions](AGENTS.md). The source of truth is here. The test project's assets folder is a generated snapshot committed for immediate use.
-
-Staff quarters includes three patterned carpets, a single bed, other furniture, and media equipment. Wall finishes use metre-scale shader patterns. Doors, windows and wall-mounted fixtures live in the reusable [wall kit](library/architecture/wall_kit).
+The loose `.json` files are settings: `appeal` how attractive things are, `behaviour` what guests do for fun, `services` who serves what, `kitchen` the menu, `shop` what is on sale.

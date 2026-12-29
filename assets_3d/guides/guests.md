@@ -1,6 +1,6 @@
 # What guests want and where they find it
 
-**Status: partly built.** The labels, the survey, the brochure and the library switch exist. Guests do not use them yet. This describes how guests should choose what to do, how places and objects are sorted, and the brochure made from the same information. What the game does today is in the [runtime notes](../runtime/README.md). Numbers here are starting points to tune.
+How guests decide what to do, how places and objects are sorted, and the brochure made from the same information. The planner and outings choose this way. Between plans, people wander to whatever nearby suits them. The code is described in the [runtime notes](../runtime/README.md).
 
 ## The idea in short
 
@@ -125,11 +125,11 @@ This is a twist on any activity, not an activity of its own. It covers the spa a
 - **How it looks:** tiptoeing, a glance over the shoulder, a "shh" bubble, giggling.
 - **What follows:** more enjoyment than usual and a chance of being caught. Then a telling-off, a hasty exit and a good diary entry.
 
-The standard guest rolls 40 to 100 for rule obedience, so this range must go lower.
+What the game does is in [Being naughty](mischief.md).
 
 ## Adding an activity
 
-Each activity is one small file in [activities](../activities). Its folder is its place in the tree, so hoopla would be `activities/excitement/games/hoopla.json`.
+Each activity is one small file in [activities](../activities). Its folder is its place in the tree, so a new hoopla stall would be `activities/excitement/games/hoopla.json`.
 
 ```json
 {
@@ -188,7 +188,7 @@ Everyone leans towards what they love. Each spell is remembered with its word an
 
 ## Sleep
 
-Bedrooms are not built yet, so going to bed means taking the lift and staying out of sight.
+There are no bedrooms on the maps, so going to bed means taking the lift and staying out of sight.
 
 | Energy | What happens |
 |---|---|
@@ -222,7 +222,7 @@ Nodding off and waking on the floor are both remembered. The rules are in [rest.
 
 **How many guests.** Under **Behind the scenes**, set how many guests there is room for and drag the bar to say how busy this time of year is. Parties book ahead and arrive by taxi, mostly in the afternoon, until the hotel is about that full. Leavers are replaced the same day or the next, so the number wanders. The quieter the hotel, the more it wanders. At 100% it is one out, one in, and the limit is never broken. At 0% nobody new comes. Nobody is thrown out if you turn it down.
 
-If the bellhop is busy, off sick or asleep, guests carry their own bags to the lift. `demand` in [bookings.gd](../runtime/guests/bookings.gd) is there for good and bad reviews to push up and down later.
+If the bellhop is busy, off sick or asleep, guests carry their own bags to the lift. Good and bad [reviews](reviews.md) push the numbers up and down.
 
 **Behind the scenes** also adds everybody's shifts, mealtimes, arrivals and departures, and the weather to come. Weather follows the forecast. Picking weather by hand holds until the forecast next changes, and the **Forecast** button turns it off.
 
@@ -344,20 +344,6 @@ Draw it in [sticker_more.py](../source/generators/sticker_more.py), run `python3
 
 Test with `--check --talk`. Code is in [runtime/talk](../runtime/talk): `talk.gd` decides who and remembers, `chat.gd` runs one conversation, `phrasebook.gd` reads the script, `outings.gd` runs [outings](#getting-together), `places.gd` judges where they sit, `words.gd` knows how people feel about things and `bubbles.gd` draws it.
 
-## Pastimes and time
-
-*An idea for later. For now the planner uses single activities and their `when`.*
-
-A **pastime** is what goes in the planner: "laze by the pool", "night at the bar". It is one small file, much like a job. It holds:
-
-- the needs it meets, and by how much
-- the activity labels it looks for
-- suitable times of day, weather and company
-- whether it needs staff
-- its icon, its biography lines and its diary comments
-
-Days are split into morning, lunch, after lunch, dinner, evening and night, for guests and staff alike.
-
 ## The survey
 
 Reading a map once gives everything else its information. The survey lists each place, its activities, its setting and its basics. It looks for places in this order:
@@ -366,7 +352,7 @@ Reading a map once gives everything else its information. The survey lists each 
 2. Clusters of matching objects. Indoors a room stays together. Outdoors each kind gathers separately.
 3. Flowers and other scenery, once there is enough of it.
 
-Areas painted for a pastime, like staff zones, will come before these when pastimes are built. If nothing fits, guests will roam towards anything that meets the need.
+If nothing fits, guests roam towards anything that meets the need.
 
 It counts only what guests can really use: reachable through a door, outside staff areas, and inside a painted zone for the right job if staff are needed. A counter set to self-service needs nobody. Maps marked `"staff_only": true` in `game.json` stay out of the hotel's survey.
 
@@ -411,7 +397,7 @@ Both can show the whole hotel or one floor. Type a name or slogan, turn the pict
 - **The words** are chosen from phrases by rating. The map's maker can write their own name, slogan and picture angle.
 - **Designer view** adds what guests never see: what is missing, unreachable or never staffed.
 
-**One brochure covers a destination, not a single map.** Sunward is several maps joined by a lift, and its bedrooms will be on others. The `maps` list in its `game.json` already groups them.
+**One brochure covers a destination, not a single map.** Sunward is several maps joined by a lift. The `maps` list in its `game.json` already groups them.
 
 **It is worked out afresh each time it is opened.** The saved copy only changes when you save it again.
 
@@ -494,102 +480,8 @@ Other voices can be new files in the same folder with the same list names.
 
 Code is in [runtime/guests](../runtime/guests): `maker.gd` invents people, `voice.gd` writes, `register.gd` remembers, `portrait.gd` takes the photos and `desk.gd` looks after the windows.
 
-## Everything we have, sorted
+## What we have and what is missing
 
-*Italics* are ideas to add. Medical pieces stay reserved for the story event.
+The labels in [objects.json](../activities/objects.json) are the full list. In the map editor press *By type* in the object library to browse it by need, or open *Designer notes* in the brochure to see what a map lacks.
 
-### Excitement
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Fairground | `archery_lane` `axe_lane` | `carnival_sign` `hay_bales` `crowd_barrier` | *hoopla, strength tester* |
-| Arcade | `arcade_jim` `arcade_redline` `air_hockey` `coin_pusher` | | *pinball, dance machine* |
-| Gambling | `fruit_machine` `citrus_club` `lucky_tide` `ruby_rush` | | *cards, roulette, bingo* |
-| Bar games | `pool_table` `pool_table_large` | `bar_stool` | *darts, table football* |
-| Sport | `tennis_net` `golf_hole` `golf_kiosk` | `tennis_score` `court_bench` `golf_sign` | *volleyball, a scored match* |
-| Music and dance | `activity_dance` `dj_console` `jukebox` | `dance_speaker` `dance_lights` dance floors | *karaoke, live band* |
-| Shows | | `circus_pedestal` `circus_hoop` | *ringmaster act, magician, audience seats* |
-| Thrills | | | *water slide, diving board, jet ski, rides* |
-
-### Relaxation
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Lazing | `sun_lounger` `activity_sunbathe` `jacuzzi_grand` `jacuzzi_inflatable` | beach surfaces, `towel_trolley` | *hammock, beach ball, sandcastles* |
-| Quiet time | `armchair_club` `armchair_reader` `sofa_modular` `sofa_scallop` `sofa_slatted` | `magazine` `book` `island_newspaper` `reading_lamp` `lobby_coffee` | *fishing, painting* |
-| Scenery | `garden_bench` `garden_chair` `outdoor_chair` `sitting_shed` `court_bench` | `courtyard_fountain` flowers, trees, `pergola` `garden_arch` | *sunset spot, stargazing* |
-
-### Wellness
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Fitness | swimming, `treadmill` `weight_bench` `dumbbell_rack` `mini_trampoline` `yoga_mat` | `hifi_system` `gym_poster` `water_cooler` `towel_trolley` | *group class, `yoga_ball` moves* |
-| Pampering | `massage_couch` `salon_chair` `backwash_basin` `hood_dryer` `beauty_couch` `makeup_station` `waxing_couch` `mud_bath` | `marble_pillar` `salon_mirror` `salon_display` | *sauna, steam room* |
-| Health (story) | `exam_bed` `operating_table` | `patient_monitor` `saline_drip` `surgical_light` `anaesthetic_machine` `xray_viewer` | *therapy, sick bay rest* |
-
-### Connection
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Friends | `activity_social` `bar_table` `bar_chair` `picnic_table` | any seats that face each other | *group photo, rounds of cards* |
-| Family | `restaurant_chair` | `restaurant_table_4` | *shared games, family outing* |
-| Romance | | `restaurant_table_2` `garden_roses` | *hand-in-hand walk, slow dance, proposal* |
-| Celebration | | `champagne_bottle` | *toast, cake, party* |
-
-### Discovery
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Nature | wading at the shore | `butterfly_border` `wildflowers` | *butterfly watching, snorkelling, rock pools* |
-| Culture | | `picture_frame` | *museum, local music, market* |
-| Trips | | `floor_leaflets` `wall_leaflets` `cork_board` | *dolphins, pirate island, diving, hikes* |
-| Learning | | | *cookery, painting and dance classes* |
-
-### Indulgence
-
-| Branch | Active | Passive and ancillary | To add |
-|---|---|---|---|
-| Fine food | `buffet_table` `bain_marie` | `cutlery_station` `fruit_bowl` | *tasting menu, ice cream, barbecue* |
-| Drinks | `bar_counter` `bar_stool` | `back_bar` `bar_optics` `tiki_bar` | *cocktails, wine tasting* |
-| Shopping | | `shop_shelves` `gift_display` `holiday_shirts` `shop_counter` | *browsing, trying on, buying* |
-| Luxury | | `marble_pillar` | *room service, champagne, suites* |
-
-### The basics
-
-| Basic | Objects |
-|---|---|
-| Eat | `beach_kitchen` `buffet_table` `bain_marie` `bar_counter` `vending_snacks` `microwave` with `restaurant_chair` `bar_table` `picnic_table` |
-| Drink | `bar_counter` `vending_drinks` `water_cooler` `coffee_machine` `small_fridge` |
-| Toilet | `toilet` `public_wc` `wall_urinal` with `sink` `hand_dryer` |
-| Wash and dress | `shower_single` `shower_double` `shower_head` `bathtub` `sink` `wardrobe` |
-| Sleep and the room | `hotel_bed` `bedside` `hotel_tv` `reading_lamp` |
-
-Until bedrooms are built, guests take the lift and use an unseen room for these.
-
-### Work
-
-| Kind | Objects |
-|---|---|
-| Kitchen and bar | `four_hob_range` `washup_sink` `bar_optics` and the staff side of `bar_counter` `beach_kitchen` |
-| Housekeeping | `washing_machine` `ironing_board` `laundry_bag` `clothes_pile` `hotel_bed` making |
-| Care | the giving side of `massage_couch` `salon_chair` `beauty_couch` `waxing_couch` |
-| Maintenance and desk | `tool_case` `staff_chair` |
-| Clinic | `hygiene_station` |
-
-## Still to decide
-
-- What a day trip costs in money.
-- How guests notice that a place is too crowded and leave.
-
-## Order of work
-
-1. ~~Activity labels and parts on every object.~~ Done.
-2. ~~The survey, the library switch and the brochure.~~ Done.
-3. ~~The guest register, biographies, info cards and filofax.~~ Done.
-4. ~~Energy and mood, the hotel schedule and shifts.~~ Done.
-5. ~~Naps, bed, falling asleep and how full the hotel is.~~ Done.
-6. ~~Conversations in stickers, friends finding each other and deciding what to do.~~ Done.
-7. ~~Get-togethers: arranging a time, going together, taking turns and watching.~~ Done.
-8. ~~The planner and to-do list in the filofax.~~ Done.
-9. Guests choosing from the tree, with work or play marked on each action.
-10. Ratings and being naughty.
+Ideas nobody has built are in [the ideas list](ideas.md).

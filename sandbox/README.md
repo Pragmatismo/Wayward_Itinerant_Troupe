@@ -25,9 +25,9 @@ An animated handoff that has already started can finish after the deadline. Staf
 * **As a worker**, take control of an on-duty employee with a matching Reactive responsibility. Press **E → Serve** when an order arrives. **Prepare directly** uses the counter animation for your own inventory.
 * **To experiment**, edit the job in Character Studio. A positive-weight, enabled Reactive task matches the request ID in [services.json](../assets_3d/services.json). The counter supplies the requested item, customer side and handoff action. The selected behaviour supplies the steps to get there. For example, a meal order uses a microwave before delivery. With no matching worker, optional counters such as the bain-marie offer self-service.
 
-NPCs walking to a food or drink station leave it available until the final approach. Guests who arrive to find it busy can switch once to a nearby free station of the same type serving the same need. Otherwise they wait in arrival order, stepping back from the serving position. **F2 → Traffic diagnostics** shows queued guests. Run `godot --headless --fixed-fps 60 -- --check --buffet` for the single-table and alternate-table checks.
+NPCs walking to a food or drink station leave it available until the final approach. Guests who arrive to find it busy can switch once to a nearby free station of the same type serving the same need. Otherwise they wait in arrival order, stepping back from the serving position. **F2 → Traffic diagnostics** shows queued guests. Run `godot --headless --path sandbox --fixed-fps 60 -- --check --buffet` for the single-table and alternate-table checks.
 
-Run `godot --headless --fixed-fps 60 -- --check --employment` for duty changes, renamed jobs and disabled responsibilities. Use `--service` for handoffs, fallback and cancellation or `--bar-food` for a meal order.
+Run `godot --headless --path sandbox --fixed-fps 60 -- --check --employment` for duty changes, renamed jobs and disabled responsibilities. Use `--service` for handoffs, fallback and cancellation or `--bar-food` for a meal order.
 
 ## Meet the guests
 
@@ -81,7 +81,7 @@ Some guests use things after closing time, help themselves at the bar or wander 
 
 ## Read the brochure
 
-Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what Sunward is missing. The game pauses until you close it. [How it works](../assets_3d/guides/guests.md#the-brochure).
+Press **F2 → Holiday brochure**. Choose **Whole hotel** or a floor, then try **Designer notes** to see what the hotel is missing. The game pauses until you close it. [How it works](../assets_3d/guides/guests.md#the-brochure).
 
 ## Try a mixed crowd
 
@@ -112,9 +112,9 @@ Try **F2 → Spawn & inspect** and add guests around midday. Change the weather 
 
 Edit the lists of animation IDs in [behaviour.json](../assets_3d/behaviour.json) to tune the game. `fun` boosts leisure choices. `swim_preferred` starts a swimwear outing on arrival, while `swim_friendly` lets guests keep the same suit between activities. A swim can lead to a lounger or another pool. Needs still take priority when overdue. `undress` removes the customer's entire outfit on arrival and restores it on exit or interruption. `sleepwear` changes the customer into permitted items tagged for sleeping in the same way. Anyone without nightwear keeps their current clothes. The therapist stays dressed.
 
-Run `godot --headless --path sandbox --fixed-fps 60 -- --check --leisure` from the repository root to sample the planner at every rain level and check wardrobe transitions.
+Run `godot --headless --path sandbox --fixed-fps 60 -- --check --leisure` to sample the planner at every rain level and check wardrobe transitions.
 
-Run `godot --headless --fixed-fps 60 -- --check --roles` here to exercise the planner, wardrobe, inspector, navigation and interactions.
+Run `godot --headless --path sandbox --fixed-fps 60 -- --check --roles` to exercise the planner, wardrobe, inspector, navigation and interactions.
 
 ## Compare outfits
 
@@ -122,13 +122,13 @@ Open **Outfits** to hide or show attached clothing, the base layer, jewellery an
 
 **Reroll outfits** resamples the selected situation. In Automatic mode it refreshes everyday clothing. Studio wardrobes supply item permissions and probabilities.
 
-The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload library** in Spawn & inspect to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --fixed-fps 60 -- --check --outfits` from this folder for the crowd, layering and camera checks.
+The sandbox loads the shared catalogue and looks for painted variants in Character Studio’s default local data folder at startup. Use **Reload library** in Spawn & inspect to pick up later changes. The first use of a new piece can take longer while its fitted mesh is built. Run `godot --headless --path sandbox --fixed-fps 60 -- --check --outfits` for the crowd, layering and camera checks.
 
 ## Try a sunset
 
 Press **F2 → Time, lighting & weather** and choose **Sunset** or drag the time slider. The clock starts at 09:00 and takes one real hour per day at 1×. The buttons beside the guest box pause or speed up everything, as do **P**, **−** and **=**. Change the day length or select pause, ½×, 1×, 2×, 4× or 8×. Disable **Link clock to simulation speed** to vary the pace independently. **P** pauses both and resumes at the last speed. **Studio lighting** holds neutral light while the clock continues.
 
-Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. Weather follows the hotel forecast, starting clear. Picking it by hand holds until the forecast next changes. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Weather has no effect on guest decisions.
+Use **Weather** to switch between clear skies, light rain, steady rain, heavy rain, **Storm** and **Heavy storm**. Heavy rain brings full cloud cover. Storms add single lightning flashes about 10–24 seconds apart, or 5–12 seconds apart in a heavy storm. Turn off **Lightning flashes in storms** to keep just the darker sky and rain. Weather follows the hotel forecast, starting clear. Picking it by hand holds until the forecast next changes. Freeze the clock to compare rain at the same time of day. Rain moves at its own pace like the water surface. Guests take weather into account. See [Leisure and weather](#leisure-and-weather).
 
 Try **3** to walk from a covered room onto a terrace. Press **1** for an open view of the same room. If a room goes dark at night, paint it in the map editor with **Ceilings → Fill enclosed room**. The sandbox keeps its clock across map changes. Scheduled needs follow the sandbox clock.
 
@@ -164,9 +164,9 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 | P | Pause or resume simulation |
 | F5 in game | Reread current plan and animation clips. Also available in F2. |
 
-**Travel.** Walk into the main lift and press E. Both plans use the mainlift point. Other people remain on their own floor. Only the active floor runs. Returning restores doors, object state and loose props. Reloading keeps session changes and stops active interactions. Restart to reset everything.
+**Travel.** Walk into the main lift and press E. Other people remain on their own floor. Only the active floor runs. Returning restores doors, object state and loose props. Reloading keeps session changes and stops active interactions. Restart to reset everything.
 
-**Scope.** Money, save games and off-floor simulation are future game features. Very tight spaces can still cause brief overlap or obstruct a route. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
+**Scope.** There is no money, saving or simulation of other floors. Very tight spaces can still cause brief overlap or obstruct a route. The paths toggle helps identify these. The renderer uses simple footprint collisions and hides intervening wall surfaces. Fittings and furniture can still obscure the player.
 
 ## Check the current hotel
 
@@ -174,7 +174,7 @@ Try **3** to walk from a covered room onto a terrace. Press **1** for an open vi
 godot --headless --path sandbox --fixed-fps 60 -- --check
 ```
 
-The integration checks use the two supplied layouts, real door positions, the current wardrobe and bar content, and the default and greaser animations. They cover path planning to interaction slots, selected physical walks, role switching, prop transfers, multi-person actions, lift travel, state persistence and reload. Layout changes may require updating test coordinates.
+The checks use Sunward's two maps, real door positions, the current wardrobe and bar content, and the default and greaser animations. They cover path planning to interaction slots, selected physical walks, role switching, prop transfers, multi-person actions, lift travel, state persistence and reload. Layout changes may require updating test coordinates.
 
 Game-specific choices live in the project's [game.json](../minigames/Sunward/game.json). See the [shared runtime](../assets_3d/runtime/README.md) for the implementation and limits.
 
@@ -188,14 +188,14 @@ Use **Spawn & inspect** for individual or batch arrivals. **Reset NPC behaviour*
 
 Explorers choose nearby activities, distant destinations and available interaction graphs without region restrictions. Only other explorers are eligible partners. NPC massage loops default to 24 seconds. Manual repeatable actions have a loop button and can run indefinitely. Stop after a cycle or leave immediately. Actions that change pose state, transfer inventory, emit events or commit a model state are excluded from looping.
 
-Run the additional seeded crowd test from the repository root with
+Run the additional seeded crowd test with
 ```sh
 godot --headless --path sandbox --fixed-fps 60 -- --check --crowd
 ```
 
 ### Repeatable performance check
 
-Run from the repository root with the same Godot build, map and character collection when comparing changes.
+Run with the same Godot build, map and character collection when comparing changes.
 
 ```sh
 godot --headless --path sandbox --fixed-fps 60 -- --check --benchmark --actors=60
@@ -214,7 +214,7 @@ Use **E** nearby or click an object in mode **4**. Shared furniture chooses the 
 - Try sitting, talking, dozing in a comfortable chair or having a snack at a picnic table. Bring the matching item for eating or drinking.
 - On the treadmill, step on, walk or run, change speed, then stop the belt before stepping off. On the weight bench, lie down and choose a single press or a loop.
 - Try the arcade controls, a spin on the fruit machine, the DJ decks, a trampoline or a yoga mat. These actions animate the equipment or character. They don't launch a separate game.
-- Buy a can or snack at a vending machine. Buffet choices follow the placed spread. Some actions grant props, others are gestures. There is no price or stock simulation.
+- Buy a can or snack at a vending machine. Buffet choices follow the placed spread. Some actions grant props, others are gestures. Only the [shop](#open-the-shop) keeps stock, and nothing costs money.
 
 Test shared seating, activity paths and inventory awards on the current maps with
 
@@ -232,7 +232,7 @@ Try **F2 → Places → Pool 1 · Poolside**, then **E → Go for a swim**. The 
 
 Pool steps, ladders and diving boards join in by themselves. About half the swimmers use the steps if there are some, a third fancy the board, and anybody leaving the water prefers steps to hauling themselves over the edge. One person at a time. Stand nearby and press **E**, or click one, to use it. `runtime/pool_gear.gd` does the climbing and diving and `--check --pool` tests it.
 
-Run the leisure tests from the repository root with
+Run the leisure tests with
 
 ```sh
 godot --headless --path sandbox --fixed-fps 60 -- --check --leisure
@@ -247,19 +247,17 @@ Use **F2 → Places** to jump to an interaction point, then **E** to try an acti
 - Serve a pint from behind either bar counter. It goes into the initiator's bag. Try the washing machine controls in the laundry or lift a pair of weights off the dumbbell rack for curls or presses.
 - Sit on a lounger to read, or recline to shade your eyes. Try side bends or a one-leg balance on the yoga mat, star or tuck jumps on the trampoline, and the high-score and last-life reactions at the arcade cabinet.
 
-Run the interaction checks from the repository root with
+Run the interaction checks with
 
 ```sh
 godot --headless --path sandbox --fixed-fps 60 -- --check --resort
 ```
 
-These editable CAJ tracks and moving parts are original Wayward work for reuse, modification and distribution in this project and its forks.
-
 ### Hotel interactions
 
 Use the nearby interaction menu or click an interactive fitting. Both pool tables require a free partner. The optics dispense a measure of spirits and either small fridge supplies a cold can. On the microwave choose **Put meal in and start microwave**, then **Take out the hot meal** to collect it. You can also stir soup, dry hands, or enter the shower, wash hair, rinse shoulders and step out. These default CAJs also participate in random exploration. The towel activity looks for a level patch across the full cloth width.
 
-Run the hotel interaction checks from the repository root with
+Run the hotel interaction checks with
 
 ```sh
 godot --headless --path sandbox --fixed-fps 60 -- --check --hotel-actions
@@ -273,9 +271,9 @@ Place either in the map editor and load that map. Stand beside it with the contr
 
 ### Beach swimming
 
-Use Jump to and choose a beach by compass direction. Walk out with WASD or choose Go for a swim near a clear entry. In mouse mode, clicking deep beach water starts a swim from a nearby entry. Click land while offshore to return, then choose the next destination. NPCs use the existing outdoor swimming preferences. Weather gradually changes the swell and the reach of the return current. Walking routes stay on the original map.
+Use **F2 → Places** and choose a beach by compass direction. Walk out with WASD or choose Go for a swim near a clear entry. In mouse mode, clicking deep beach water starts a swim from a nearby entry. Click land while offshore to return, then choose the next destination. NPCs use the existing outdoor swimming preferences. Weather gradually changes the swell and the reach of the return current. Walking routes stay on the original map.
 
-Run the four-sided swim and return test with `godot --headless --fixed-fps 60 -- --check --beach`.
+Run the four-sided swim and return test with `godot --headless --path sandbox --fixed-fps 60 -- --check --beach`.
 
 ## Guest monitor
 
@@ -283,17 +281,17 @@ Hover over Needs, Fun or Pace for a breakdown. Double-click a bar to open its hi
 
 Counts exclude on-duty staff and the current player. Needs counts each affected guest once and divides its coloured fill by the mix of outstanding needs. A dot marks a need outstanding for at least 60 simulation seconds. Hygiene is reserved for future needs. Fun tracks participation in leisure, including exercise. Pace covers queues, walking and idle time. Eating and personal care are separate, so these bars need not total the population.
 
-Run `godot --headless -- --check --guest-monitor` to test counts and graph selection.
+Run `godot --headless --path sandbox -- --check --guest-monitor` to test counts and graph selection.
 
 ### Housekeeping
 
 Staff put their own plates, wrappers and cans in the nearest bin when they finish eating, unless they are rushed or fed up. Give them a bin within reach. Test with `--check --tidy`.
 
-In the map editor, open Person and create a unique person or group member.
+In the map editor, open People and create a unique person or group member.
 Tick Staff and choose Cleaner for a polo and trousers, or Cleaner · French maid
 for the dress, apron, cap and duster. Create or select a team for that job,
 paint the team zone over walkable areas and the furniture to service, then place
-each employee once inside the zone. Save the map and restart Sunward. The two
+each employee once inside the zone. Save the map and reload it in the sandbox. The two
 jobs inherit the same routine but use separate team layers. Multiple people with
 the same job can share a zone.
 

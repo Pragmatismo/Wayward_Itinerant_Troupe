@@ -94,12 +94,12 @@ Here is a complete timing example using the existing jukebox ID for validation. 
 - A marked action must have the same node ID in `from` and `to`. To finish in another pose, add an ordinary transition like straighten above, then choose it separately. Use a behaviour sequence if order must be guaranteed. A node alone can loop an idle indefinitely but does not specify the length of a visit.
 - Leave joint endpoints out of action tracks. [interactions.gd](interactions.gd) samples **frame zero** of each connected node, regardless of its current idle time. Keep idle variations subtle. Root and hips include translation after rotation. For every participant match position, rotation and movement direction across the seam. Check explicit endpoints and seam keys for props, attachments, reach, parts and screen tracks too. These are not joint keys. Make the last visible sample lead naturally into the first.
 - Put timed events, inventory consumption, grants and persistent object results on separate one-shot transitions. They are invalid on marked loops, even if the event falls in the intro. Keep a safe way home from every node without requirements or side effects. Cancellation can cut the action short and route from its source. Never depend on the outro for essential cleanup.
-- Markers describe **where** to loop. The caller decides **how long**. In [Sunward sessions](../runtime/session.gd), ordinary automatic choices use `repeat_seconds` as a positive [minimum, maximum] in simulation seconds, including the intro. The timer expiring allows the current cycle and outro to finish. Without a duration request the action plays through once. A scripted sequence, staff idle or appointment may supply its own timing. Markers alone do not make a preview repeat.
+- Markers describe **where** to loop. The caller decides **how long**. In [the game sessions](../runtime/session.gd), ordinary automatic choices use `repeat_seconds` as a positive [minimum, maximum] in simulation seconds, including the intro. The timer expiring allows the current cycle and outro to finish. Without a duration request the action plays through once. A scripted sequence, staff idle or appointment may supply its own timing. Markers alone do not make a preview repeat.
 - Optional `replay_chance` (0–1, requires repeat_seconds) is for another complete automatic attempt **after** the outro. It counts against the session decision limit. See [Turbo Luke](../animations/default/object/arcade_redline.caj) for an intro, race, crash and optional fresh coin. Use it only when another full attempt makes sense.
 
 ### Review a loop
 
-Validate the file using [the contribution checks](../guides/objects.md#checking-a-contribution). In Studio scrub the frame before, at and after each marker, including the wrap from 95 to 24 here. In Sunward use a long enough automatic session for two wraps. Confirm the intro and outro each play once, then test the next action and an early cancellation. Check both bodies for feet sliding, hands missing targets and geometry passing through the actor. Validation checks structure, not visual continuity.
+Validate the file using [the contribution checks](../guides/objects.md#checking-a-contribution). In Studio scrub the frame before, at and after each marker, including the wrap from 95 to 24 here. In the game use a long enough automatic session for two wraps. Confirm the intro and outro each play once, then test the next action and an early cancellation. Check both bodies for feet sliding, hands missing targets and geometry passing through the actor. Validation checks structure, not visual continuity.
 
 ## Named parts
 
@@ -133,7 +133,7 @@ The sample motions are original Wayward content for modification, reuse and dist
 - `only` on an action lists the kit variants that offer it, such as a haircut on the Hairdresser chair and a pedicure on the Pedicure chair.
 - `story: true` keeps guests from choosing the object by themselves. The player and scripts can still use it.
 
-In Sunward a selected person joins as the first helper. To cast a scene from code, pass the helpers in role order: `interact(patient, table, "", false, {}, {}, [surgeon, nurse])`. Then `patient.job.choose("operate", 60.)` repeats the operation for a minute. The operating table goes `get_on`, `examine`, `put_under`, `operate`, `stitch`, `wake`, `get_off`.
+In the game a selected person joins as the first helper. To cast a scene from code, pass the helpers in role order: `interact(patient, table, "", false, {}, {}, [surgeon, nurse])`. Then `patient.job.choose("operate", 60.)` repeats the operation for a minute. The operating table goes `get_on`, `examine`, `put_under`, `operate`, `stitch`, `wake`, `get_off`.
 
 Keep a tool on the `stage` anchor with full reach while it must meet something, as the scalpel, scissors and varnish brush do. The hand follows the tool, so its tip stays in place for tall and short people. To hide a prop, put it at `["root",0,-9,-9,…]`, which is underground whether the person stands, sits or lies on their back. A change of anchor is a cut, so it never slides through the floor.
 
@@ -141,7 +141,7 @@ Keep a tool on the `stage` anchor with full reach while it must meet something, 
 
 A variant may override the complete `slots` dictionary. The bar table uses the common two-seat layout for the round table and separate four-seat and six-seat layouts. **Roles and points** edits the selected layout. Adding or removing a participant updates all layouts. The optional variant offset still applies. Use `single` occupancy for independently reserved points on stationary furniture. Moving a fixture requires exclusive use.
 
-The optional `seat_entry` flag is for one required role with a `seated` node. Its first root key locates the seat relative to the approach. Sunward tries the approach first, then checks for clearance beside the seat. The seated pose stays fixed while the start and end of the motion adapt to the walkable position. `grounded` keeps a character's feet on the terrain when the object sits on a worktop. The coffee machine uses a nominal 81 cm worktop in Studio. Key hand contacts relative to the machine.
+The optional `seat_entry` flag is for one required role with a `seated` node. Its first root key locates the seat relative to the approach. the game tries the approach first, then checks for clearance beside the seat. The seated pose stays fixed while the start and end of the motion adapt to the walkable position. `grounded` keeps a character's feet on the terrain when the object sits on a worktop. The coffee machine uses a nominal 81 cm worktop in Studio. Key hand contacts relative to the machine.
 
 An action can use `excluded_states` to prevent it on specific kit states. For example, a bare bar table has no chairs. Buffet actions instead use the existing `state` requirement to match the food on display. A treadmill uses looping walking and running nodes with transitions to switch speed or stop.
 
@@ -155,7 +155,7 @@ godot --headless --path assets_3d/character_editor --script tests/library_action
 
 A wall-mounted kit with an object CAJ uses the existing fitting transform and collider. Positive Z points away from the wall. Set `grounded` on the graph and put the nominal negative mount height in the slot Y so the Studio preview places the actor below the fixture. The sandbox uses the actual ground. An optional prop flag `fixture_height: true` shifts its stage keys by the difference between actual and nominal mounting heights. Hand contacts already use fixture coordinates.
 
-An optional `spray` on a node or action holds `[first_frame, last_frame, x, y, z]` in fixture coordinates. The animated drops follow the shared frame clock in Studio and Sunward. For example, the double shower uses the head on the open side of the screen. Leave the field off to stop the spray.
+An optional `spray` on a node or action holds `[first_frame, last_frame, x, y, z]` in fixture coordinates. The animated drops follow the shared frame clock in Studio and the game. For example, the double shower uses the head on the open side of the screen. Leave the field off to stop the spray.
 
 ## Bedding
 

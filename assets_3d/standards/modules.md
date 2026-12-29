@@ -1,6 +1,6 @@
-# Modular surfaces and boundaries • version 1
+# Dimensions for modules and wall fittings
 
-These rules cover the first two socket types only. Reserve new types for assets that actually need them. Every number below is in metres, in the exported Godot coordinate frame.
+For `.glb` floors and fences, and for anything fitted to a wall. Ordinary objects are [kits](../guides/objects.md) and need none of this. Every number below is in metres, in the exported Godot coordinate frame.
 
 ## Geometry
 
@@ -21,7 +21,7 @@ Keep shapes recognisable at 30° elevation. Use warm plaster, coral caps, deep b
 
 ## File contract
 
-Use a unique lowercase snake_case stem across categories. Pair stem.glb with stem.json. See [a working example](../library/architecture/fences/fence_cedar.json). Preserve published IDs. Increment version when changing an existing asset. Introduce a new ID for incompatible geometry. Keep the category equal to the immediate folder name. dimensions_m records full X,Y,Z lengths. materials lists every embedded material by palette key. triangles is the indexed triangle count after export, at most 2000 per module. Export indexed triangles with float32 positions and a single mesh node. No textures in v1.
+Use a unique lowercase snake_case stem across categories. Pair stem.glb with stem.json. See [a working example](../library/architecture/fences/fence_cedar.json). Preserve published IDs. Increment version when changing an existing asset. Introduce a new ID for incompatible geometry. Keep the category equal to the immediate folder name. dimensions_m records full X,Y,Z lengths. materials lists every embedded material by palette key. triangles is the indexed triangle count after export, at most 2000 per module. Export indexed triangles with float32 positions and a single mesh node. Floors and fences have no textures.
 
 Use one box for collisions, including the gaps in a fence and shallow grout. Offset by half the height down for floors, up for boundaries. This is a gameplay approximation. Each consuming game owns its physics and navigation.
 
