@@ -14,6 +14,7 @@ const HIP=.936
 const WAYS={"pool_steps":["climb_in","climb_out"],"diving_board":["dive","swim_back"]}
 
 var ens
+var stand:Node3D
 var game
 var pawn
 var lane={}
@@ -112,9 +113,11 @@ func begin(p,way,getting_in):
 		ens=Ensemble.new()
 		ens.doc=data
 		ens.variant=o.f.variant
-		for child in [ens.fixture,ens.markers,ens.spawned]:
-			game.world.add_child(child)
-			child.transform=o.node.transform
+		# The clip moves the fixture itself, so a stand holds its place.
+		stand=Node3D.new()
+		stand.transform=o.node.transform
+		game.world.add_child(stand)
+		for child in [ens.fixture,ens.markers,ens.spawned]:stand.add_child(child)
 		ens.model(o.f.state)
 		o.node.hide()
 	if into:game.usage.touched(p,o)
@@ -163,7 +166,7 @@ func settle(water):
 	pawn=null
 	lane.erase("user")
 	if ens:
-		for child in [ens.fixture,ens.markers,ens.spawned]:child.queue_free()
+		stand.queue_free()
 		ens=null
 		if is_instance_valid(lane.gear.node):lane.gear.node.show()
 	p.collision_layer=2

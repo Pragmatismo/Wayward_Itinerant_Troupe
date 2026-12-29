@@ -2848,6 +2848,10 @@ func pool_checks():
 	var dive=ways.filter(func(w):return w.gear.f.model=="diving_board")[0]
 	p.position=g.world.ground(dive.deck)
 	expect(p.swim.start(p,dive) and await wait_until(func():return p.swim.gear!=null and p.swim.gear.frame>60,600),"On the board")
+	var ens=p.swim.gear.ens
+	var still=dive.gear.node.global_transform*dive.gear.node.mesh.get_aabb()
+	var moving=ens.parts.board.global_transform*ens.parts.board.mesh.get_aabb()
+	expect(ens.parts.board.is_visible_in_tree() and still.grow(.1).encloses(moving),"The board stays where it is while somebody is on it, at %s"%moving.get_center())
 	p.halt()
 	expect(not p.swim.gear and not dive.has("user") and p.here.distance_to(dive.deck)<.3,"Back on the deck")
 	# Somebody already in the water makes for the steps rather than the wall.
