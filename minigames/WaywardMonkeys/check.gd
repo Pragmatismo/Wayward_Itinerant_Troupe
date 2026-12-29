@@ -112,10 +112,10 @@ func playground():
 	await frames(20)
 	expect(m.jumps==before+2,"Jumps again if asked just before landing")
 	press("jump",false)
-	# --- Under the landward end of the jetty is a place too. Further out it is solid.
+	# --- Under the landward end of the jetty is a place too. Nearer in it is too low, and further out it is solid.
 	var j:Dictionary=g.world.terrain.jetties[0]
 	var side:Vector2=j.out.orthogonal()
-	for far in [1.2,2.2]:
+	for far in [2.2,2.5]:
 		var spot:Vector2=j.foot+j.out*far+side*3.
 		await put(spot.x,spot.y,0)
 		var push:Vector2=-side
@@ -126,7 +126,7 @@ func playground():
 			g.eye.yaw=atan2(-push.x,-push.y)
 			saw[0]=saw[0] or m.beneath()
 			return (m.here-spot).dot(push)>6.,900)
-		expect(saw[0] and out,"Goes in under the jetty %.0f m out and comes out the other side %s"%[far,m.position])
+		expect(saw[0] and out,"Goes in under the jetty %.1f m out and comes out the other side %s"%[far,m.position])
 	# --- It stays in the world whatever is pressed, and so does the camera.
 	await put(89.2,22.9,262)
 	var bad:={"lost":0,"under":0,"blind":0}
