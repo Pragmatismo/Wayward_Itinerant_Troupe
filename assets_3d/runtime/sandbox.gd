@@ -770,14 +770,23 @@ func _physics_process(dt):
 		orders.tick(step_time)
 		behaviour.facilities.tick(cast,step_time)
 		if avoidance:spacing.tick(cast,step_time)
+		# One person makes up their mind at a time: whoever has been waiting longest. When there
+		# is a queue for it they get through it faster.
+		var next=null
+		var queue=0
+		if planning_delay<=0:
+			for p in cast:
+				if p==player or p.cooldown>step_time or not p.visible or p.orders!="Explore" or p.order or p.job or p.action or p.swim.phase or p.moving() or p.mind.get("visit") or talk.holds(p) or commute.riding.has(p) or trips.carried.has(p):continue
+				queue+=1
+				if next==null or p.cooldown<next.cooldown:next=p
 		for p in cast:
 			if not p.visible or (buggy.vehicle and p==player) or commute.riding.has(p) or trips.carried.has(p):continue
 			if p.mind:behaviour.update(p,step_time)
 			elif p.before_swim and not p.job and (p==player or p.orders!="Explore"):behaviour.change_back(p)
 			if p!=player and p.orders=="Explore" and not p.order and not p.job and not p.action and not p.swim.phase:
 				p.cooldown-=step_time
-				if planning_delay<=0 and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not talk.holds(p):
-					planning_delay=.12
+				if p==next and p.cooldown<=0 and not p.moving() and not p.mind.get("visit") and not talk.holds(p):
+					planning_delay=clampf(.7/queue,.02,.12)
 					if p.mind:behaviour.decide(p)
 					else:explore(p)
 			var steer=p==player and mode in [1,2,3] and not p.asleep

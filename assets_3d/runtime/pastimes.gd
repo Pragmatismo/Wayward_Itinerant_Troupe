@@ -57,6 +57,7 @@ func floor_changed():
 	parties.clear()
 	sites.clear()
 	made.clear()
+	flowers.clear()
 	changing.floor_changed()
 	if g.config.maps[g.map_id].get("staff_only",false):return
 	var layers:Dictionary=g.world.plan.get("overlays",{})
@@ -496,6 +497,7 @@ func somewhere(p,s:Dictionary,from:Vector2,reach:=INF)->Vector2:
 func carry_on(p,s:Dictionary,party:Dictionary)->bool:
 	var m:Dictionary=p.mind
 	var d:Dictionary=party.def
+	if called(p,s):return true
 	if g.behaviour.elapsed<s.pause:
 		p.cooldown=.4
 		return true
@@ -594,7 +596,7 @@ func feasible(p,s:Dictionary,id:String)->bool:
 	match n.op:
 		"Use","Find":return s.party.site.items.any(func(o):return g.behaviour.paths.fits(n,o)) or g.behaviour.paths.targets(g.behaviour,p,n,{"memory":{},"visits":{},"doc":chain,"at":chain.start}).size()>0
 		"Swim":return not lanes_for(p,n.get("arg","")).is_empty()
-		"Share":return mate(p)!=null
+		"Share":return beckon(p,false)!=null
 		"Stroll":return n.get("arg","").get_slice(" ",0) not in ["shore"] or s.party.site.edge.size()>1
 	return true
 
@@ -707,11 +709,17 @@ func next_stop(p,kind:String,f)->Vector2:
 			var spot:Dictionary=of(p).get("spot",{})
 			return Vector2(spot.tr.origin.x,spot.tr.origin.z) if spot else Vector2.INF
 		"flowers":
-			var near:Array=g.romance.setting.nice.filter(func(n):return s.is_empty() or inside(s,n[0])>0)
+			# Something in bloom if there is anything, and otherwise whatever is nice to look at.
+			var near:Array=blooms().filter(func(n):return s.is_empty() or inside(s,n[0])>0)
+			if near.is_empty():near=g.romance.setting.nice.map(func(n):return [n[0],1.05]).filter(func(n):return s.is_empty() or inside(s,n[0])>0)
 			near.shuffle()
+			# Not all the way across the garden for the next one.
+			near=near.slice(0,16)
+			near=near.map(func(n):return [n[0],n[1],n[0].distance_to(p.here)+randf()*7.])
+			near.sort_custom(func(a,b):return a[2]<b[2])
 			for n in near.slice(0,8):
-				if n[0].distance_to(p.here)<1.6 and near.size()>2:continue
-				var at:Vector2=n[0]+(p.here-n[0]).normalized()*1.05
+				if n[0].distance_to(p.here)<n[1]+.55 and near.size()>2:continue
+				var at:Vector2=n[0]+(p.here-n[0]).normalized()*n[1]
 				if g.world.routes.nearest(at,.5)!=g.world.routes.INVALID and g.spacing.vacant(g,at,[p]):
 					f.memory.look=n[0]
 					return at
@@ -732,6 +740,16 @@ func next_stop(p,kind:String,f)->Vector2:
 			f.memory.look=q.here
 			return q.here+(p.here-q.here).normalized()*1.2
 	return somewhere(p,s,p.here) if s else Vector2.INF
+
+# Everything in flower on this floor, and how close to stand.
+const BLOOM=["flower","flowers","rose","butterfly","wisteria"]
+var flowers:=[]
+func blooms()->Array:
+	if flowers.is_empty():
+		for o in g.world.objects.values():
+			if Cat.entries.get(o.f.get("model",""),{}).get("tags",[]).any(func(t):return t in BLOOM) and g.behaviour.exposed(o.at):flowers.append([o.at,clampf(maxf(o.f.get("width",.6),o.f.get("depth",.6))*.5+.45,.7,1.7)])
+		if flowers.is_empty():flowers.append([Vector2.INF,1.])
+	return flowers
 
 # Turn to whatever this step is about.
 func face(p,what:String,f):
@@ -755,6 +773,32 @@ func mate(p,reach:=26.):
 		if q==p or not is_instance_valid(q) or of(q).get("stage","")!="on" or not g.available_for_activity(q) or q.mind.has("flow") or q.mind.visit or q.held or q.here.distance_to(p.here)>reach:continue
 		if best==null or q.here.distance_to(p.here)<best.here.distance_to(p.here):best=q
 	return best
+
+# Nobody is free this moment, so give one of them a shout and wait for them to finish.
+func beckon(p,ask:=true):
+	var best=null
+	for q in of(p).get("party",{}).get("people",[]):
+		if q==p or not is_instance_valid(q) or of(q).get("stage","")!="on" or q.asleep or q.swim.phase or q.mind.visit or q.mind.needs or q.here.distance_to(p.here)>26. or of(q).has("shelter"):continue
+		if of(q).has("call") and of(q).call.who!=p:continue
+		if best==null or q.here.distance_to(p.here)<best.here.distance_to(p.here):best=q
+	if best!=null and ask:
+		of(best).call={"who":p,"until":g.behaviour.elapsed+34.}
+		# Only lying about. That can wait.
+		var s=best.job
+		if s and s.automatic and s.actors.size()==1 and not s.leaving and s.phase!="approach" and not s.ticket and not s.purchase and not s.appointment and (s.doc.asset==SPOT and s.key not in ["lay","pack"] or restful(g.feelings.activity_of(s.doc.asset))):s.cancel()
+	return best
+
+# Somebody wants them for something. Over they go. False once it has come to nothing.
+func called(p,s:Dictionary)->bool:
+	if not s.has("call"):return false
+	var who=s.call.who
+	if not is_instance_valid(who) or g.behaviour.elapsed>s.call.until or not at_it(who) or not who.mind.has("flow") or who.mind.flow.goal!="Beckon":
+		s.erase("call")
+		return false
+	p.mind.why="Coming, "+who.identity.name.get_slice(" ",0)
+	if p.here.distance_to(who.here)>5.:p.go(who.here+(p.here-who.here).normalized()*1.8,1.)
+	s.pause=g.behaviour.elapsed+.8
+	return true
 
 # A freestanding scene for one or two people: "activity first,second,third".
 func scene(p,arg:String,cast:Array,tr=null)->bool:

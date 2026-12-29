@@ -120,8 +120,22 @@ func tick(b,p):
 	var f=m.flow
 	var g=b.g
 	p.cooldown=.1
-	if f.waiting:
-		if b.elapsed<f.until:return
+	if f.waiting and f.goal=="Beckon":
+		# Waiting for somebody to come over and join in.
+		if b.elapsed<f.until:
+			p.cooldown=f.until-b.elapsed
+			return
+		var arg:String=f.doc.nodes[f.at].arg
+		var with=g.pastimes.mate(p)
+		if with!=null and g.pastimes.scene(p,arg,[p,with]):f.goal=p.job.sequence.back()
+		elif with==null and b.elapsed<f.memory.patience and g.pastimes.beckon(p)!=null:f.until=b.elapsed+.8
+		else:f.advance(false)
+		if f.waiting:return
+	elif f.waiting:
+		if b.elapsed<f.until:
+			# Nothing to think about till then. Leave the turn to somebody else.
+			p.cooldown=f.until-b.elapsed
+			return
 		var ok=f.done
 		if f.goal=="Maintain":
 			var result=g.maintenance.resume(p)
@@ -144,6 +158,10 @@ func tick(b,p):
 						if not item.has("work_flags"):item.work_flags={}
 						item.work_flags[step[key]]=key=="set_flag"
 		f.advance(ok)
+		if g.pastimes.of(p).has("call"):
+			# Leave off here. They are wanted.
+			m.erase("flow")
+			return
 	for i in 12:
 		if not f.at:
 			g.maintenance.cancel(p,true)
@@ -239,8 +257,14 @@ func tick(b,p):
 				if launched:f.goal=p.job.sequence.back()
 			"Share":
 				var with=g.pastimes.mate(p)
-				launched=with!=null and g.pastimes.scene(p,arg,[p,with])
-				if launched:f.goal=p.job.sequence.back()
+				if with==null and g.pastimes.beckon(p)!=null:
+					f.goal="Beckon"
+					f.memory.patience=b.elapsed+30.
+					m.why="Calling somebody over"
+					launched=true
+				else:
+					launched=with!=null and g.pastimes.scene(p,arg,[p,with])
+					if launched:f.goal=p.job.sequence.back()
 			"Place":
 				var made=g.pastimes.put(p,arg)
 				if made:

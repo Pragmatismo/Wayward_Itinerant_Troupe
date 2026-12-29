@@ -2039,6 +2039,7 @@ func couple_ready(two:Array,at:=Vector2.ZERO):
 		p.mind.avoid.clear()
 		p.mind.visit={}
 		p.mind.erase("fed")
+		p.mind.erase("clearing")
 		p.mind.energy=1.
 		p.mind.drinks=0
 		p.cooldown=99.
@@ -5281,7 +5282,6 @@ func pastime_checks():
 				p.mind.erase("flow")
 				return idle.call(p),900)
 			return Path.run(g.behaviour,p,id)
-		B.direct("Stay")
 		P.of(B).pause=INF
 		if expect(await go.call(A,"beach_walk"),"Walk along the edge"):
 			seen.far=0.
@@ -5305,7 +5305,6 @@ func pastime_checks():
 				if A.action.get("name","")=="Eat an ice cream":seen.ate=true
 				return not A.mind.has("flow"),4000)
 			expect(seen.get("ate",false),"Ate it")
-		B.direct("Explore")
 		P.of(B).pause=0.
 		await wait_until(func():
 			calm.call()
@@ -5317,6 +5316,19 @@ func pastime_checks():
 		await wait_until(func():
 			calm.call()
 			return A.job==null and B.job==null,4000)
+		# B is in the middle of something. Give a shout, and they finish it and come.
+		if expect(Path.run(g.behaviour,B,"beach_sit") and Path.run(g.behaviour,A,"beach_games"),"One sits, one wants a game"):
+			seen.shout=false
+			seen.game=false
+			await wait_until(func():
+				calm.call()
+				if P.of(B).has("call"):seen.shout=true
+				if A.job and A.job.doc.asset=="activity_beach_games" and A.job.actors.size()==2:seen.game=true
+				return seen.game or not A.mind.has("flow"),5000)
+			expect(seen.shout and seen.game,"Called over for a game, shout %s game %s"%[seen.shout,seen.game])
+			await wait_until(func():
+				calm.call()
+				return not A.mind.has("flow") and A.job==null and B.job==null,6000)
 	# --- Rain. A shower is worth sitting out if it is going well. A storm is not.
 	party=P.of(A).get("party",{})
 	if expect(party and P.at_it(A),"Still there"):
