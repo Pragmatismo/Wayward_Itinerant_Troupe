@@ -5382,6 +5382,7 @@ func animal_checks():
 	# --- Guests take an interest by themselves.
 	A.clear()
 	cat=A.add("cat",Vector2(3,2),"Black","Doris")
+	cat.traits.merge({"timid":10.,"friendly":80.},true)
 	# Some people have other plans, so ask more than one.
 	var strokes=A.count.stroked
 	for i in 4:

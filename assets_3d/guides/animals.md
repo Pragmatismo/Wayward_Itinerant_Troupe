@@ -19,7 +19,7 @@ Macaques come from a Forest edge, gulls from Beach or Ocean, and stray cats from
 An animal keeps some distance from people. How much depends on how timid it is and on what they are doing.
 
 - Walking about is normal. Running nearly doubles the distance. Coming up slowly shortens it.
-- **Somebody who stays still** gets easier to be near every minute. Animals also find them interesting, and wander over. Leave the player alone for a few minutes and there may be company. Get up and most of it goes.
+- **Somebody who stays still** gets easier to be near every minute. Mostly the animals carry on as if they were not there, closer and closer. Now and then one comes over for a look, and then loses interest for several minutes. Get up and most of them go.
 - **Trust** grows from being near somebody calm, being fed and being stroked. Shooing and rushing at them loses it. A pet's trust is its own. Wild animals share theirs with the rest of their kind.
 
 It lasts until the game is closed.

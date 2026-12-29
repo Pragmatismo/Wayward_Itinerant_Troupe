@@ -25,6 +25,8 @@ var pest:=0.             # how much of a nuisance it has made of itself
 var hunger:=.4
 var cooldown:=0.
 var senses:=0.
+var met:={}               # person -> when it last went over for a look
+var looking:=0.          # seconds left of whoever it is looking at
 var chaser=null          # somebody sent to see it off
 var tired:=0.
 var words:=""
@@ -121,8 +123,13 @@ func look_about():
 		walk_to(to,false,{"wary":true})
 		regard(worst)
 
-func regard(p):
+# Has a look at somebody, and then gets on with things.
+func glance(p,seconds:float):
 	herd.watching[self]=p
+	looking=seconds
+
+func regard(p):
+	glance(p,randf_range(2.,5.))
 
 func flee(from):
 	scared_of=from
@@ -225,6 +232,8 @@ func tick(dt:float,draw:bool):
 				if herd.may_think():herd.decide(self)
 			if now.is_empty() and todo.is_empty() and (body.ended or body.clip in TRAVEL):body.play("stand",1.,.3)
 	if now:carry_on(dt)
+	looking-=dt
+	if looking<=0.:herd.watching.erase(self)
 	var who=herd.watching.get(self)
 	body.gaze=Vector2.ZERO
 	if is_instance_valid(who):

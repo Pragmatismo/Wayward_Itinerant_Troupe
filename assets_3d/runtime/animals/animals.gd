@@ -420,7 +420,10 @@ func pull(a)->float:
 func interest(a,p)->float:
 	if p==a.chaser or p==a.scared_of and a.alarm>0. or not allowed(a,p.here) or p.asleep and randf()<.5:return 0.
 	var calm:float=still.get(p,{}).get("for",0.)
-	return .2+maxf(0.,a.trait_("friendly"))*.014+minf(4.5,calm/28.)*(1. if a.room_for(p)<4.5 else .3)+trust(a,p)*2.-p.here.distance_to(a.here)*.03
+	var v:float=.1+maxf(0.,a.trait_("friendly"))*.012+minf(.7,calm/110.)+trust(a,p)*1.1-p.here.distance_to(a.here)*.03
+	# Once it has had a look, that will do for a good while. And one or two at a time is plenty.
+	v*=clampf((g.behaviour.elapsed-a.met.get(p,-INF))/240.,0.,1.)
+	return v/(1.+1.6*list.filter(func(b):return b!=a and b.now.get("look")==p).size())
 
 func go_and_see(a):
 	var best=null
@@ -435,7 +438,8 @@ func go_and_see(a):
 	var side:Vector2=(a.here-best.here).normalized().rotated(randf_range(-.8,.8))
 	var to:=stand(a,best.here+side*near)
 	if to.distance_to(a.here)>.5 and not a.walk_to(to,false,{"bold":true}):return
-	watching[a]=best
+	a.met[best]=g.behaviour.elapsed
+	a.glance(best,randf_range(2.,5.))
 	a.call_(func():
 		if not is_instance_valid(best):return
 		var d:float=a.here.distance_to(best.here)
@@ -449,8 +453,8 @@ func go_and_see(a):
 			if randf()<.4:a.say("hello")
 		elif a.def.family=="birds":pose=["stand","peck","stand","preen"].pick_random()
 		else:pose="sit"
-		a.rest(pose,randf_range(7.,24.),{"look":best,"bold":true})
-		watching[a]=best)
+		a.rest(pose,randf_range(5.,14.),{"look":best,"bold":true} if randf()<.6 or pose=="beg" else {"bold":true})
+		a.glance(best,randf_range(2.,6.)))
 
 # --- Up to no good ----------------------------------------------------------
 
@@ -781,7 +785,7 @@ func stroke(p,a)->bool:
 	var to:Vector2=p.here+Vector2(sin(p.rotation.y),cos(p.rotation.y))*.5
 	a.next({"do":"go","path":PackedVector2Array([to]),"at":0,"run":false,"bold":true})
 	a.rest("rub",6.2,{"bold":true,"side":p})
-	watching[a]=p
+	a.glance(p,5.)
 	a.say("happy")
 	count.stroked+=1
 	warm(a,p,.18)
@@ -847,7 +851,7 @@ func step(p)->bool:
 			a.clear()
 			a.get_down()
 			a.rest("sit",9.,{"look":p,"bold":true})
-			watching[a]=p
+			a.glance(p,6.)
 		return true
 	p.stride=1.
 	c.stage="done"
@@ -1018,7 +1022,7 @@ func tick(dt:float):
 		var d:Dictionary=species[id]
 		var rate:float=maxf(.05,d.visits*chance(id))
 		# Word gets round when there is somebody sitting quietly.
-		due[id]=g.minutes+randf_range(.5,1.5)*(d.hours[1]-d.hours[0])/rate*(.6 if still.get(g.player,{}).get("for",0.)>60. else 1.)
+		due[id]=g.minutes+randf_range(.5,1.5)*(d.hours[1]-d.hours[0])/rate*(.8 if still.get(g.player,{}).get("for",0.)>60. else 1.)
 		if not g.schedule.within(g.minutes,d.hours[0],d.hours[1]) or g.weather>=2 or chance(id)<=0. or list.filter(func(a):return a.kind==id and a.visitor).size()>=d.group[1]*2:continue
 		visit(id)
 
