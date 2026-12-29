@@ -436,6 +436,21 @@ def dinner():
     clip('peer_in','Have a closer look',112,[(18,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=30,fwd=-.06,head=(-6,0,0))),(38,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=34,fwd=-.07,head=(-8,20,8))),(58,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=34,fwd=-.07,head=(-8,-20,-8))),(76,P({'R':(-.14,1.18,.46),'L':(.10,.92,-.14)},spine=26,fwd=-.05,head=(-4,0,0))),(94,P(tips={'R':(-.02,1.475,.125)},head=(4,0,6)))])
     clip('test_the_water','Test the water',112,[(20,P({'R':(-.12,.34,.40),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-4,0,0))),(30,P({'R':(-.02,.32,.44),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(40,P({'R':(-.18,.32,.42),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(50,P({'R':(-.04,.33,.44),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(74,P({'R':(-.18,1.12,.28)},head=(14,0,0))),(80,P({'R':(-.22,1.16,.24)},head=(10,0,0))),(86,P({'R':(-.18,1.12,.28)},head=(10,0,0))),(98,P(HIPS,head=(0,0,6)))])
 
+def road():
+    """Out of the way of something on wheels. The game moves them sideways during the leap."""
+    floor=lambda p,y,hands,**k:pose([0,y,0],0,pitch=p,legs={'L':(0,3,k.pop('kl',8),-50),'R':(0,3,k.pop('kr',18),-50)},hands=hands,**k)
+    out={'L':(.24,.05,.92),'R':(-.24,.05,.92)};under={'L':(.27,.04,.50),'R':(-.27,.04,.50)}
+    kneel=P({'L':(.22,.05,.42),'R':(-.22,.05,.42)},spine=62,crouch=.50,fwd=-.16,feet={'L':(.10,.04,-.14),'R':(-.10,.04,-.14)},toes={'L':50,'R':50},head=(-20,0,0))
+    fist=lambda i:P({'R':(-.26,1.62+.10*(i%2),.30),'L':(.21,1.0,-.02)},spine=4,head=(-4,-40,0),twist=-18,feet={'L':(.13,0,.03),'R':(-.12,0,-.04)})
+    dust=lambda i:P({'L':(.13,.80-.10*(i%2),.16),'R':(-.13,.70+.10*(i%2),.16)},spine=26,head=(12,0,0))
+    clip('dive_aside','Dive out of the way',150,[
+        (4,P({'L':(.22,1.0,-.20),'R':(-.22,1.0,-.20)},crouch=.20,spine=26,head=(-10,0,0))),
+        (9,floor(52,.66,{'L':(.22,1.02,.70),'R':(-.22,1.02,.70)},head=(-20,0,0))),
+        (14,floor(78,.44,{'L':(.24,.30,.92),'R':(-.24,.30,.92)},head=(-18,0,0),kl=20,kr=40)),
+        (19,floor(88,.17,out,head=(-10,30,0),kl=24,kr=50)),(26,floor(89,.15,out,head=(4,50,0))),(48,floor(89,.15,out,head=(4,50,0))),
+        (58,floor(80,.24,under,head=(-14,0,0))),(70,kneel),(84,P({'L':(.18,.70,.16),'R':(-.18,.70,.16)},crouch=.20,spine=28,head=(0,-20,0)))]
+        +[(94+i*5,fist(i)) for i in range(5)]+[(124+i*6,dust(i)) for i in range(3)],personal_space={'length':.8,'radius':.5})
+
 if __name__=='__main__':
-    changing();anywhere();beach();garden();exercise();evening();games();dinner()
+    road();changing();anywhere();beach();garden();exercise();evening();games();dinner()
     print(len(DONE),'clips')

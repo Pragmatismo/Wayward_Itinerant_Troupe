@@ -435,6 +435,7 @@ func advance(dt,input,run,look):
 			game.romance.hands.walk(self,dt)
 			return
 		game.romance.hands.part(self)
+	if not input and game.traffic.dodge(self,dt):return
 	if not input and edge_through(dt):return
 	if swim.phase and not input:
 		input=swim.steer(self,dt)

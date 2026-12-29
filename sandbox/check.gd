@@ -1035,6 +1035,9 @@ func run(game):
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
 		return
+	if "--traffic" in OS.get_cmdline_user_args():
+		await traffic_checks()
+		return
 	if "--maintenance" in OS.get_cmdline_user_args():
 		await maintenance_checks()
 		return
@@ -3303,6 +3306,7 @@ func taxi_check():
 	expect(g.delivery.ticket==id,"Only one taxi")
 	var last=""
 	var early=false
+	var verge=true
 	var exchange=[]
 	var last_line=""
 	for i in 3200:
@@ -3315,11 +3319,16 @@ func taxi_check():
 				last_line=line.text
 				expect(actor==(clerk if line.gold else g.delivery.guests.front()),"Party spokesperson and receptionist")
 				exchange.append([line.icon,line.text,line.gold])
+		if g.delivery.worker==worker and g.delivery.phase=="Meet taxi" and not g.delivery.parked and not worker.moving() and worker.here.distance_to(g.delivery.route[g.delivery.stop])<5.:
+			var road=g.delivery.route
+			for j in range(1,road.size()):
+				if worker.here.distance_to(Geometry2D.get_closest_point_to_segment(worker.here,road[j-1],road[j]))<1.4:verge=false
 		if g.delivery.phase!=last:
 			last=g.delivery.phase
 			print("Taxi ",last," ",worker.here," ",g.delivery.guests.size())
 		if not g.delivery.ticket:break
 	expect(early,"Porter leaves before parking")
+	expect(verge,"Porter waits off the road")
 	expect(g.orders.ledger[id].state=="Delivered","Luggage delivery")
 	expect(not g.speech.lines,"No lingering bubbles")
 	if desk:expect(exchange==[["keys","please",""],["","Certainly!","Room %d"%(g.delivery.arrivals[0].room if g.delivery.arrivals else 0)],["","Thank You!",""]],"Room dialogue")
@@ -5038,7 +5047,7 @@ func usage_check():
 func tight_check():
 	var W=g.World
 	var P=W.Plan
-	var Rt=preload("res://runtime/routes.gd")
+	var Rt=load("res://runtime/routes.gd")
 	var doc=P.blank()
 	for x in range(-2,12):for z in range(-2,10):doc.floor_tiles["%d,%d"%[x,z]]="staff_carpet_weave"
 	var wall=func(a,b):
@@ -5162,6 +5171,79 @@ func tight_check():
 	print("Tight failures ",failed)
 
 # Pastimes: every file and chain makes sense, then a made-up beach, pool and garden, painted and not.
+# A bellhop who puts the magazine down, and people who keep out from under a taxi.
+func traffic_checks():
+	seed(9)
+	var T=g.traffic
+	var D=g.delivery
+	var chair=thing("armchair_club",g.World.Cat.entries.armchair_club.variants.keys()[0],Vector2(-14,14))
+	lawn([chair],20)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	g.jump_to(Vector2(18,-18))
+	g.minutes=floorf(g.minutes/1440.)*1440.+720.
+	D.desks=[]
+	var bell=g.behaviour.spawn("","bellhop","",Vector2(-13,16.5))
+	bell.mind.needs={}
+	g.speed=4
+	for id in bell.mind.shift.job.tasks:bell.mind.shift.job.tasks[id].enabled=id in ["porter_escort","porter_magazine"]
+	expect(await wait_until(func():return bell.job and bell.job.key=="magazine" and bell.job.frame>40,2500),"Reading in the armchair")
+	expect(bell.job and bell.job.obj.f.id==chair.id,"In this armchair")
+	D.waiting=true
+	expect(await wait_until(func():return bell.job==null,900),"Puts the magazine down when a taxi comes")
+	D.waiting=false
+	bell.direct("Stay")
+	g.speed=1
+	# --- In the road.
+	var car=load("res://runtime/taxi_model.gd").build(g.world)
+	D.car=car
+	D.parked=true
+	var people=[]
+	for i in 3:
+		var p=g.behaviour.spawn("","","",Vector2(-2+i*4,12))
+		p.direct("Stay")
+		people.append(p)
+	var run=func(from,to,pace,each):
+		car.position=Vector3(from,0,0)
+		car.rotation.y=PI*.5
+		T.was.clear()
+		await get_tree().physics_frame
+		var clear=INF
+		while car.position.x<to:
+			car.position.x+=pace/60.
+			each.call()
+			await get_tree().physics_frame
+			for p in people:
+				if absf(p.here.x-car.position.x)<2.35:clear=minf(clear,absf(p.here.y))
+		return clear
+	var none=func():pass
+	for i in 3:people[i].position=Vector3(2+i*3,.05,[.1,-.4,.7][i])
+	var gap=await run.call(-17.,16.,6.,none)
+	expect(T.count.ran+T.count.dived>=3 and gap>.95,"Everybody gets out of the road, %.2f clear %s"%[gap,T.count])
+	await wait_until(func():return T.out.is_empty(),600)
+	# Round the corner with no warning.
+	for i in 3:people[i].position=Vector3(0,.05,[0.,9.,11.][i])
+	var before=T.count.dived
+	T.calm.clear()
+	var shouted=[false]
+	gap=await run.call(-5.2,14.,6.5,func():if g.speech.lines.has(people[0]):shouted[0]=true)
+	expect(T.count.dived==before+1 and shouted[0] and gap>.9,"Dives for it and says so, %.2f clear"%gap)
+	await wait_until(func():return T.out.is_empty() and people[0].action.is_empty(),600)
+	expect(people[0].action.is_empty() and people[0].body.origin.position.length()<.05,"Back on their feet")
+	# On the way across.
+	for i in 3:people[i].position=Vector3([4.,-10.,-14.][i],.05,[4.6,9.,9.][i])
+	people[0].halt()
+	people[0].go(Vector2(4,-6),.4,true)
+	gap=await run.call(-14.,16.,6.,none)
+	expect(T.count.waited>0. and gap>.95,"Waits for it to go by, %.2f clear"%gap)
+	expect(await wait_until(func():return people[0].here.y<-5.4,900),"And then crosses")
+	# --- Nobody to carry the bags.
+	car.queue_free()
+	D.car=null
+	D.parked=false
+	print("traffic checks: %d failures"%failed)
+	get_tree().quit(int(failed>0))
+
 # A toolbox, some machinery, a lift and a television.
 func maintenance_checks():
 	seed(5)

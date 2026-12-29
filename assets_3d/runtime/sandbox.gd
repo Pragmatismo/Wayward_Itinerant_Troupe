@@ -28,6 +28,7 @@ var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
 var telly=preload("res://runtime/telly.gd").new()
+var traffic=preload("res://runtime/traffic.gd").new()
 var shop=preload("res://runtime/shop.gd").new()
 var kitchen=preload("res://runtime/kitchen.gd").new()
 var characters=preload("res://runtime/characters.gd").new()
@@ -346,6 +347,7 @@ func travel(id,lift:=false):
 	maintenance.enter(self)
 	repairs.enter(self)
 	telly.enter(self)
+	traffic.enter(self)
 	if world:world.free()
 	var same=id==map_id
 	map_id=id
@@ -761,6 +763,7 @@ func _physics_process(dt):
 		events.tick(dt*speed)
 		commute.tick(dt*speed)
 		trips.tick(dt*speed)
+		traffic.watch(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)

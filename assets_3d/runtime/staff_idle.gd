@@ -82,6 +82,10 @@ func bind(g,p):
 	for id in actions:
 		if actions[id].get("staff_idle",false) and not s.doc.actions.has(id):
 			s.doc.actions[id]=actions[id]
+	# An armchair has its own way of reading a magazine. It is still a break, and breaks end
+	# when there is work to do.
+	for id in VERBS:
+		if s.doc.actions.has(id):s.doc.actions[id].staff_idle=true
 	s.ensemble.doc=s.doc
 
 # A porter without an available chair lowers to the floor before taking

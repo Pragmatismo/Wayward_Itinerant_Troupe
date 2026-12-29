@@ -8,6 +8,8 @@ var route
 var stop
 var next
 var parked=false
+var rolling=0.   # how fast it is going
+var held=0.      # how long somebody has been standing in front of it
 var ticket=0
 var worker
 var guests=[]
@@ -56,6 +58,8 @@ func hit_the_road():
 	car.position=g.world.ground(route[0])
 	next=1
 	parked=false
+	rolling=6.
+	held=0.
 
 func staffed(game):
 	g=game
@@ -77,7 +81,7 @@ func self_service(dt):
 			var walkers=[]
 			g.register.arrive(own.party)
 			for i in own.party.members.size():
-				var at=car.position+car.basis.x*(1.6 if i%2 else -1.6)+car.basis.z*(i*.6-1.)
+				var at=doorstep(i,g.world.portals.get(g.config.get("lift",""),g.world.routes.safe(route[stop])))
 				var guest=g.behaviour.spawn("","","",Vector2(at.x,at.z),own.party.members[i])
 				if guest:
 					guest.direct("Delivery")
@@ -192,7 +196,13 @@ func drive(dt):
 		for i in range(next,first):left_+=route[i].distance_to(route[i+1])
 		pace=minf(11.,sqrt(36.+6.*maxf(0.,left_-6.)))
 	elif next>last:pace=minf(11.,6.+car.position.distance_to(g.world.ground(route[last]))*.25)
-	car.position=car.position.move_toward(goal,dt*pace)
+	# Brakes for people, though not for ever.
+	if g.commute.blocked({"node":car,"top":6.,"at":0.}):
+		held+=dt
+		if held<9.:pace=0.
+	else:held=0.
+	rolling=move_toward(rolling,pace,dt*(12. if pace<rolling else 4.))
+	car.position=car.position.move_toward(goal,dt*rolling)
 	if car.position.distance_to(goal)>.01:return
 	if next==stop:
 		parked=true
@@ -234,14 +244,51 @@ func take(job):
 	cart=g.mess.mesh(worker,"bellhop_trolley",Vector3(0,0,.88))
 	cart.rotation.y=PI/2
 	push()
-	var heading=route[stop-1].direction_to(route[stop])
-	var at=g.world.routes.safe(route[stop]-heading*3.5)
+	var at=wayside()
 	if parked:
 		var rear=car.position-car.basis.z*3.5
 		at=g.world.routes.safe(Vector2(rear.x,rear.z))
 	if not worker.go(at,1.):return cancel()
 	waiting=false
 	set_phase("Meet taxi")
+
+# Beside the stop and off the road, on the side they are coming from.
+func wayside()->Vector2:
+	var heading:Vector2=route[stop-1].direction_to(route[stop])
+	var best=null
+	var least:=INF
+	for side in [1.,-1.]:
+		for out in [2.3,2.8,3.3]:
+			for back in [2.6,1.4,0.,-1.4]:
+				var q:Vector2=route[stop]+heading.orthogonal()*side*out-heading*back
+				if q.distance_to(route[stop])>4.6 or g.world.routes.nearest(q,.18)==g.world.routes.INVALID:continue
+				var clear:=INF
+				for i in range(1,route.size()):clear=minf(clear,q.distance_to(Geometry2D.get_closest_point_to_segment(q,route[i-1],route[i])))
+				if clear<1.9:continue
+				var cost:float=worker.here.distance_to(q)+out+absf(back-1.4)*.3
+				if cost<least and g.world.routes.route(worker.here,q,.4):
+					least=cost
+					best=q
+	return best if best!=null else g.world.routes.safe(route[stop]-heading*3.5)
+
+# Out on the side they are heading for, so that nobody walks through the back seat.
+func doorstep(i:int,goal:Vector2)->Vector3:
+	var toward:=signf(car.basis.x.dot(Vector3(goal.x,0,goal.y)-car.position))
+	for side in [toward if toward else 1.,-toward if toward else -1.]:
+		var at:Vector3=car.position+car.basis.x*side*(1.75+.55*(i%2))+car.basis.z*(1.1-floori(i/2.)*1.3-(i%2)*.5)
+		if g.world.routes.nearest(Vector2(at.x,at.z),.3)!=g.world.routes.INVALID:return at
+	return car.position+car.basis.x*1.75
+
+# Nobody has come. They get their own bags out, and the taxi has other fares to see to.
+func give_up():
+	g.orders.progress(ticket,"Carried their own bags",null,true)
+	for bag in cases:if is_instance_valid(bag):bag.queue_free()
+	cases.clear()
+	own={"party":party,"left":4.5,"out":false}
+	party={}
+	ticket=0
+	waiting=false
+	phase=""
 
 func push():
 	worker.work_clip=g.clip(worker.styles,"prop","carry_cleaning_cart").duplicate()
@@ -250,7 +297,7 @@ func push():
 func unload():
 	var saved=g.chosen
 	for i in cases.size():
-		var at=car.position+car.basis.x*(1.6 if i%2 else -1.6)+car.basis.z*(i*.6-1.)
+		var at=doorstep(i,lift.at if lift.has("at") else g.orders.ledger[ticket].destination)
 		var guest=g.behaviour.spawn("","","",Vector2(at.x,at.z),party.members[i] if i<party.members.size() else null)
 		if not guest:continue
 		guest.direct("Follow",worker)
@@ -308,6 +355,7 @@ func tick(dt):
 		g.note("Arrival timed out · check paths to the taxi and elevator")
 		return cancel()
 	if waiting and left<=0:assign_porter()
+	if waiting and parked and not worker and timeout<200.:return give_up()
 	if not worker:return
 	if worker==g.player or worker.orders!="Delivery" or not worker.mind.has("shift"):return cancel()
 	var dest=g.orders.ledger[ticket].destination

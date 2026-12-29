@@ -222,7 +222,7 @@ Nodding off and waking on the floor are both remembered. The rules are in [rest.
 
 **How many guests.** Under **Behind the scenes**, set how many guests there is room for and drag the bar to say how busy this time of year is. Parties book ahead and arrive by taxi, mostly in the afternoon, until the hotel is about that full. Leavers are replaced the same day or the next, so the number wanders. The quieter the hotel, the more it wanders. At 100% it is one out, one in, and the limit is never broken. At 0% nobody new comes. Nobody is thrown out if you turn it down.
 
-If the bellhop is busy, off sick or asleep, guests carry their own bags to the lift. Good and bad [reviews](reviews.md) push the numbers up and down.
+If the bellhop is busy, off sick or asleep, guests carry their own bags to the lift. A taxi waits about 40 seconds for one before they do. Good and bad [reviews](reviews.md) push the numbers up and down.
 
 **Behind the scenes** also adds everybody's shifts, mealtimes, arrivals and departures, and the weather to come. Weather follows the forecast. Picking weather by hand holds until the forecast next changes, and the **Forecast** button turns it off.
 
