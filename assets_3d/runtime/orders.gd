@@ -389,7 +389,7 @@ func tick(dt):
 				t.phase="Waiting"
 				t.left=10. if mode(t.counter)=="optional" else 35.
 				record(p,"Waiting for "+t.rule.item)
-				if can_serve(g.player,t):g.note(p.identity.name+" wants "+t.rule.item+" · E to serve")
+				if g.player and can_serve(g.player,t):g.note(p.identity.name+" wants "+t.rule.item+" · E to serve")
 				revision+=1
 				g.changed()
 			continue

@@ -6,7 +6,7 @@ Read this first. Then open only the guide for the job in hand. Paths and command
 |---|---|
 | `assets_3d/` | Everything games share: models, animations, clothing, characters, jobs, behaviour, dialogue and the running code. Also the two editors, `map_editor` and `character_editor` |
 | `minigames/Sunward/` | A project: only what belongs to that game. Its maps, characters, timetable and `game.json` |
-| `minigames/WaywardMonkeys/` | A game being planned: a monkey stealing from the Sunward hotel. [The plan](minigames/WaywardMonkeys/TODO.md) |
+| `minigames/WaywardMonkeys/` | A game of its own: a monkey stealing from the Sunward hotel. Just the playground so far. [The plan](minigames/WaywardMonkeys/TODO.md) |
 | `sandbox/` | Runs any project. `check.gd` has the headless tests |
 
 - **Making or changing anything in `assets_3d`, however small the request:** follow [assets_3d/AGENTS.md](assets_3d/AGENTS.md). It says which guide covers what.

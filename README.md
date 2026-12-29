@@ -7,6 +7,7 @@ You need [Godot 4.8](https://godotengine.org). Import a `project.godot` and pres
 | Open | To |
 |---|---|
 | [sandbox](sandbox/README.md) | Play Sunward, or any other project |
+| [minigames/WaywardMonkeys](minigames/WaywardMonkeys/README.md) | Be a monkey. A playground so far |
 | [assets_3d/map_editor](assets_3d/map_editor/README.md) | Build maps and place people |
 | [assets_3d/character_editor](assets_3d/character_editor/README.md) | Make characters, clothes, animations, jobs and behaviour |
 

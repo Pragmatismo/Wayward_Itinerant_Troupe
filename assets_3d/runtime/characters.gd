@@ -146,7 +146,7 @@ func turn(r:Dictionary)->bool:
 	if p==g.player or p.floor_id!=g.map_id or p.job or p.order or p.action or p.asleep or p.chat or p.swim.phase or p.swim.wet or p.mind.visit or p.before_swim or p in g.delivery.guests or g.romance.has(p) or g.events.has(p) or g.trips.has(p) or g.commute.busy(p):return false
 	var at:Vector2=p.here
 	var turned:float=p.rotation.y
-	var keep:=[g.chosen==p,g.watching==p,g.ui.inspecting==p]
+	var keep:=[g.chosen==p,g.watching==p,g.ui and g.ui.inspecting==p]
 	g.maintenance.cancel(p)
 	g.register.pack(p)
 	g.register.take_out(p)

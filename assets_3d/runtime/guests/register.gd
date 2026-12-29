@@ -211,8 +211,9 @@ func take_out(p):
 	if g.watching==p:g.watching=null
 	g.outfits.pending.erase(p)
 	g.people.erase(p)
-	g.ui.roster_labels.erase(p)
-	if g.ui.inspecting==p:g.ui.inspecting=null
+	if g.ui:
+		g.ui.roster_labels.erase(p)
+		if g.ui.inspecting==p:g.ui.inspecting=null
 	p.floor_id=""
 	p.hide()
 	p.queue_free()

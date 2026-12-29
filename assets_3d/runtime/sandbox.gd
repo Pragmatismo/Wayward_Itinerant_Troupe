@@ -1,4 +1,8 @@
 extends Node3D
+## The living world: a map, everybody on it and the clock they live by, played as one of them.
+## Another game can extend this and be somebody else, or nobody. It replaces arrive(),
+## _physics_process() and _unhandled_input(), and calls live() to keep everything going.
+## player may be null. ui may be too.
 const Layers=preload("res://layers.gd")
 const World=preload("res://runtime/world.gd")
 const Graph=preload("res://interactions.gd")
@@ -46,6 +50,7 @@ var register=preload("res://runtime/guests/register.gd").new()
 var outfits=preload("res://runtime/outfits.gd").new()
 var clips={}
 var graphs={}
+var settled=false   # whether the people on the map have arrived
 
 func start(folder,cfg):
 	base=folder
@@ -88,10 +93,13 @@ func start(folder,cfg):
 	events.setup(self)
 	pastimes.setup(self)
 	travel(cfg.start)
-	if not world:return
+	if world:arrive()
+
+# Who is playing, how they see it and what is on the screen.
+func arrive():
 	behaviour.spawn("","","",Vector2(spawn_point.x,spawn_point.z))
 	possess(people[0])
-	shifts.enter(self)
+	settle()
 	set_view(1)
 	ui=preload("res://runtime/hud.gd").new()
 	add_child(ui)
@@ -99,6 +107,11 @@ func start(folder,cfg):
 	ui.add_child(bubbles)
 	bubbles.setup(self)
 	ui.setup(self)
+
+# Everybody placed on the map turns up.
+func settle():
+	settled=true
+	shifts.enter(self)
 
 func clip(styles,section,id):
 	var path=Graph.resolve(styles,section,id)
@@ -320,10 +333,13 @@ func note(msg):
 func local_cast():
 	return people.filter(func(p):return p.floor_id==map_id)
 
+# Another game may want only part of one.
+func read_map(id)->Dictionary:return World.read_map(config.maps[id].path)
+
 func travel(id,lift:=false):
 	if buggy.vehicle and not buggy.leave(self,true):return false
 	var info=config.maps[id]
-	var doc=World.read_map(info.path)
+	var doc=read_map(id)
 	if not doc:
 		note("Invalid map · "+info.file)
 		return false
@@ -412,7 +428,7 @@ func travel(id,lift:=false):
 	pastimes.floor_changed()
 	animals.floor_changed()
 	commute.floor_changed()
-	if player:shifts.enter(self)
+	if settled:shifts.enter(self)
 	free_at=spawn_point
 	changed()
 	return true
@@ -464,9 +480,10 @@ func possess(p):
 	changed()
 
 func graph_for(p,o):
-	var key=[p.styles,o.f.model,o.f.variant]
+	var styles=p.styles if p else ["default"]
+	var key=[styles,o.f.model,o.f.variant]
 	if not graphs.has(key):
-		var data=clip(p.styles,"object",o.f.model)
+		var data=clip(styles,"object",o.f.model)
 		if not data or not data.variants.get(o.f.variant,{}).get("enabled",true):graphs[key]={}
 		else:
 			var resolved=data.duplicate()
@@ -744,6 +761,20 @@ func _physics_process(dt):
 	if queued_click:
 		click(queued_click)
 		queued_click=null
+	live(dt,move,Input.is_key_pressed(KEY_SHIFT))
+	update_camera()
+	bubbles.tick(dt)
+	if placing:
+		if get_viewport().gui_get_hovered_control():ghost.hide()
+		else:preview_site(get_viewport().get_mouse_position())
+	appear(dt)
+	debug_timer-=dt
+	if debug_paths and debug_timer<=0:
+		debug_timer=.16
+		draw_paths()
+
+# One step of everybody's day. move and run are for whoever is being played.
+func live(dt,move:=Vector2.ZERO,run:=false):
 	speech.tick(cam,dt*minf(speed,1.))
 	if speed>0:
 		delivery.tick(dt*speed)
@@ -771,7 +802,6 @@ func _physics_process(dt):
 		traffic.watch(dt*speed)
 		animals.tick(dt*speed)
 	var cast=local_cast()
-	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)
 	for i in ticks:
 		var step_time=dt*speed/ticks
@@ -807,13 +837,11 @@ func _physics_process(dt):
 			var steer=p==player and mode in [1,2,3] and not p.asleep
 			p.advance(step_time,move if steer else Vector2.ZERO,run,yaw+PI if steer and mode==3 else null)
 		for s in sessions.duplicate():s.tick(step_time)
-	update_camera()
-	bubbles.tick(dt)
-	if placing:
-		if get_viewport().gui_get_hovered_control():ghost.hide()
-		else:preview_site(get_viewport().get_mouse_position())
+
+# Pose whoever the camera can see, once it is where it is going to be.
+func appear(dt):
 	var planes=cam.get_frustum()
-	for p in cast:
+	for p in local_cast():
 		p.present(planes)
 		p.blink(dt*speed)
 		var show_label=labels and p!=player and not speech.lines.has(p)
@@ -822,10 +850,6 @@ func _physics_process(dt):
 		if p.label.modulate!=color:p.label.modulate=color
 	romance.finish()
 	timer-=dt
-	debug_timer-=dt
-	if debug_paths and debug_timer<=0:
-		debug_timer=.16
-		draw_paths()
 
 func draw_paths():
 	var mesh=ImmediateMesh.new()

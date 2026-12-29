@@ -996,6 +996,8 @@ func tick(dt:float):
 			t.node.rotation+=Vector3(5.,3.,0)*dt
 	thoughts=2
 	var eye:Vector3=g.cam.global_position
+	# They belong to the map, and go with it.
+	list.assign(list.filter(func(a):return is_instance_valid(a)))
 	for a in list.duplicate():
 		if a not in list:continue
 		var far:float=eye.distance_to(a.global_position)
@@ -1031,6 +1033,7 @@ func tick(dt:float):
 func offers(p)->Array:
 	var out:=[]
 	for a in list:
+		if not is_instance_valid(a):continue
 		var d:float=a.here.distance_to(p.here)
 		if d>6. or a.now.get("do","")=="fly":continue
 		if a.def.get("stroke",false) and d<1.5 and not a.aloft():out.append(["Stroke "+a.name_(),"animal",a,"stroke"])

@@ -24,36 +24,42 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 - [ ] The monkeys' characters, after running about as one for a while
 - [ ] How monkeys talk to each other: stickers only, words, or something else (?)
 - [ ] Who we are stealing for: a mate to impress, the troop, or both (?)
-- [ ] Which edge we come in from, and where the nest is. The Forest edge has the chain-link fence (?)
+- [x] Home is the old olive tree in the middle of the trees by the beach
+- [ ] Whether home is inside the grounds, or whether we also come in over a fence. The Forest edge has the chain-link one (?)
 - [ ] After the net: back to the fence to try again, or start the mission over (?)
 
 ## 1. Groundwork, in the shared code
 
-- [ ] Let the hotel run without a human player. The shared code counts on there being one in about 200 places
-- [ ] Give furniture its real shape for the monkey, so it can go under a table and along a shelf. Each piece is a single solid box at present
+- [x] Let the hotel run without a human player
+- [x] Give furniture its real shape for the monkey, so it can go under a table and along a shelf
+- [x] Use the hotel map as it is saved, whole or in part, so work on it carries over
 - [ ] Check it still runs smoothly with the camera low down among everybody
 
 ## 2. Playground
 
 One monkey, some furniture, a few trees and a fence. **Do not go on until running about is fun with nothing to steal.**
 
-- [ ] A Godot project here, opening straight into the playground
-- [ ] Run, jump, and land on top of things
+- [x] A Godot project here, opening straight into the playground
+- [x] Walk, run, jump, and land on top of things
+- [ ] Get the feel of those right, with the numbers at the top of `monkey.gd`
 - [ ] Climb trees, fences and furniture
-- [ ] Scurry under things
+- [x] Go under things
+- [ ] Scurry: lower and quicker, for tighter gaps (?)
 - [ ] Spring off walls and change direction in the air
 - [ ] Use the tail: swinging and balancing
 - [ ] Special dashes, starting with a rapid zigzag
 - [ ] Forgiving controls: jump near something and grab it (?)
-- [ ] Camera low behind the monkey. Whatever gets in the way fades
-- [ ] Keyboard and mouse, and a controller
-- [ ] New monkey animations, made in the library so every monkey has them
+- [x] Camera low behind the monkey, keeping out of walls
+- [ ] Fade whatever still gets in the way
+- [x] Keyboard and mouse, and a controller. Not yet tried on a real one
+- [x] Trot and jump animations, in the library so every monkey has them
 
 ## 3. Loose in the hotel
 
-- [ ] A copy of the Sunward map in this folder, cut down or changed where a level needs it
-- [ ] A `game.json`, so the sandbox can open the same map for testing
-- [ ] Start in the grounds as the monkey, with everybody going about their day
+- [x] Start in the grounds as the monkey, with everybody going about their day. **The hotel** on the menu
+- [ ] Doors: they open for people, and not for monkeys. Follow somebody through, or find a window (?)
+- [ ] Levels made only for this game, if some places want it
+- [ ] Speech bubbles when people talk nearby
 - [ ] Guests react to the player as they do to any other monkey
 
 ## 4. First level: the beach bar

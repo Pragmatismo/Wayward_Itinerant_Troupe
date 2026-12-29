@@ -1,0 +1,47 @@
+extends RefCounted
+## Keys, mouse and controller, in one place.
+const DEAD:=.18
+static var ready:=false
+
+static func setup():
+	if ready:return
+	ready=true
+	key("left",[KEY_A,KEY_LEFT],JOY_AXIS_LEFT_X,-1.)
+	key("right",[KEY_D,KEY_RIGHT],JOY_AXIS_LEFT_X,1.)
+	key("forward",[KEY_W,KEY_UP],JOY_AXIS_LEFT_Y,-1.)
+	key("back",[KEY_S,KEY_DOWN],JOY_AXIS_LEFT_Y,1.)
+	key("look_left",[],JOY_AXIS_RIGHT_X,-1.)
+	key("look_right",[],JOY_AXIS_RIGHT_X,1.)
+	key("look_up",[],JOY_AXIS_RIGHT_Y,-1.)
+	key("look_down",[],JOY_AXIS_RIGHT_Y,1.)
+	key("run",[KEY_SHIFT],JOY_AXIS_TRIGGER_RIGHT,1.)
+	key("jump",[KEY_SPACE])
+	key("menu",[KEY_ESCAPE])
+	press("jump",JOY_BUTTON_A)
+	press("run",JOY_BUTTON_X)
+	press("menu",JOY_BUTTON_START)
+
+static func key(id:String,keys:Array,axis:=-1,way:=0.):
+	InputMap.add_action(id,DEAD)
+	for k in keys:
+		var e:=InputEventKey.new()
+		# Where the key is, whatever is printed on it.
+		e.physical_keycode=k
+		InputMap.action_add_event(id,e)
+	if axis>=0:
+		var j:=InputEventJoypadMotion.new()
+		j.axis=axis
+		j.axis_value=way
+		j.device=-1
+		InputMap.action_add_event(id,j)
+
+static func press(id:String,button:int):
+	var b:=InputEventJoypadButton.new()
+	b.button_index=button
+	b.device=-1
+	InputMap.action_add_event(id,b)
+
+# How hard, and which way on the screen.
+static func push()->Vector2:return Input.get_vector("left","right","forward","back",DEAD)
+static func quick()->bool:return Input.is_action_pressed("run")
+static func look()->Vector2:return Input.get_vector("look_left","look_right","look_up","look_down",DEAD)

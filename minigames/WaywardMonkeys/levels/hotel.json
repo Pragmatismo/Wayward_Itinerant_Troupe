@@ -1,0 +1,10 @@
+{
+ "title": "The hotel",
+ "about": "The whole place, with everybody in it. Only for looking round so far. Nobody minds you yet.",
+ "project": "Sunward",
+ "map": "hotel",
+ "people": true,
+ "time": 10.5,
+ "start": [89.2, 22.9],
+ "face": 262
+}

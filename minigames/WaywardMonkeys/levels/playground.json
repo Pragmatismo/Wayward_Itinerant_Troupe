@@ -1,0 +1,33 @@
+{
+ "title": "Playground",
+ "about": "The trees by the beach, with some furniture to jump on.",
+ "project": "Sunward",
+ "map": "hotel",
+ "people": false,
+ "time": 10.5,
+ "start": [89.2, 22.9],
+ "face": 262,
+ "cut": {
+  "area": [72, 4, 106, 50],
+  "add": [
+   {"model": "bar_crate", "variant": "Beer", "at": [81.0, 20.6]},
+   {"model": "circus_pedestal", "variant": "Teal", "state": "Low", "at": [79.8, 19.4]},
+   {"model": "circus_pedestal", "variant": "Scarlet", "state": "Tall", "at": [78.2, 18.2]},
+   {"model": "hay_bales", "variant": "Single", "at": [76.2, 17.0]},
+   {"model": "hay_bales", "variant": "Stack", "at": [75.4, 15.0], "turn": 90},
+   {"model": "hay_bales", "variant": "Wall", "at": [75.4, 12.6], "turn": 90},
+   {"model": "timber_stack", "at": [77.8, 14.4], "turn": 20},
+   {"model": "bar_table", "variant": "Rectangle for six", "state": "Bare", "at": [81.0, 15.2]},
+   {"model": "bar_table", "variant": "Rectangle for six", "state": "Bare", "at": [83.0, 15.2]},
+   {"model": "bar_table", "variant": "Rectangle for six", "state": "Bare", "at": [85.0, 15.2]},
+   {"model": "garden_bench", "variant": "Teak", "at": [79.4, 11.6], "turn": 90},
+   {"model": "garden_bench", "variant": "Park green", "at": [81.4, 11.6], "turn": 90},
+   {"model": "garden_bench", "variant": "Teak", "at": [83.4, 11.6], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Teal", "at": [79.0, 23.0], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Red", "at": [77.0, 23.0], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Steel", "at": [75.0, 23.0], "turn": 90},
+   {"model": "picnic_table", "variant": "Teak and teal", "state": "Up", "at": [79.0, 27.0], "turn": 15},
+   {"model": "sitting_shed", "variant": "Lagoon", "at": [77.0, 32.0], "turn": 90}
+  ]
+ }
+}

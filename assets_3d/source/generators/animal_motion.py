@@ -167,6 +167,7 @@ def monkey():
     r.clip('stand',110,[(i*13.75,P(head=(4*math.sin(i*T/8),16*math.sin(i*T/8+1),0),spine=1.5*math.sin(i*T/8),sway=wag(i/8,8))) for i in range(8)])
     go('walk',20,{'BL':0,'FL':.25,'BR':.5,'FR':.75},.20,.034,.62,lambda t:dict(move=(.006*math.sin(t*T),-.004+.004*math.cos(t*T*2),0),twist=2.5*math.sin(t*T),head=(3*math.cos(t*T*2),0,0),tail=(-10,-10,4,14,18),sway=wag(t,8)))
     go('run',11,{'BL':.02,'BR':.10,'FL':.50,'FR':.58},.50,.070,.32,lambda t:dict(move=(0,.016+.026*math.sin(t*T+.6),0),hips=18*math.cos(t*T+.3),spine=-20*math.cos(t*T+.3),chest=-10*math.cos(t*T+.3),neck=6+8*math.cos(t*T),tail=(-30,-14,4,14,18),sway=wag(t,4)))
+    go('trot',13,{'BL':0,'FR':.04,'BR':.5,'FL':.54},.36,.058,.46,lambda t:dict(move=(.004*math.sin(t*T),.004+.013*math.cos(t*T*2),0),spine=3*math.cos(t*T*2),neck=4,head=(-3+4*math.cos(t*T*2),0,0),twist=3*math.sin(t*T),tail=(-24,-20,-4,12,20),sway=wag(t,8)))
     # Sitting up, knees out, hands free.
     base=dict(move=(0,-.176,.045),hips=-66,spine=8,chest=12,neck=24,tail=(66,2,-2,-4,-6),sway=(10,14,16,16,12),feet={'L':(.078,.038,.085,0,16),'R':(.078,.038,.085,0,16)})
     knees={'L':(.070,.135,.095,30),'R':(.070,.135,.095,30)}
@@ -194,6 +195,11 @@ def monkey():
         return P(move=(0,-.105,0),hands=h,feet=f,neck=-30,head=(-20,8*math.sin(t*T),0),tail=(-30,-20,-10,0,10),sway=wag(t,8))
     r.clip('climb',18,[(i*2.25,grip(i)) for i in range(8)],pace=.17/(.6*18/24))
     r.clip('leap',22,[(0,P()),(5,P(move=(0,-.070,-.02),hips=-10,chest=10,neck=-8)),(10,P(move=(0,.040,.03),hips=-18,neck=10,hands={'L':(.060,.150,.260,40),'R':(.060,.150,.260,40)},feet={'L':(.050,.080,-.260,60),'R':(.050,.080,-.260,60)},tail=(0,0,0,0,0))),(15,P(move=(0,.020,0),hips=10,hands={'L':(.060,.040,.200,10),'R':(.060,.040,.200,10)},feet={'L':(.060,.120,-.10,30),'R':(.060,.120,-.10,30)},tail=(-20,0,0,0,0))),(21,P())],loop=False)
+    # A jump in three parts, for somebody who does not know how far it is until they get there.
+    reach=lambda h,f,**k:dict(hands={'L':h,'R':h},feet={'L':f,'R':f},**k)
+    r.clip('rise',9,[(0,P(**reach((.058,.040,.110,0),(.055,.038,-.170,30),move=(0,-.050,.01),hips=-8,chest=6,neck=-6,tail=(-6,10,14,8,4)))),(3,P(**reach((.055,.190,.250,30),(.050,.050,-.290,64),move=(0,.040,.03),hips=-20,chest=4,neck=8,head=(6,0,0),tail=(-20,-10,0,6,8)))),(8,P(**reach((.062,.180,.235,20),(.055,.095,-.230,54),move=(0,.040,.02),hips=-14,neck=6,head=(2,0,0),tail=(-34,-16,4,14,16))))],loop=False)
+    r.clip('fall',20,[(i*5,P(**reach((.095+.006*math.sin(i*T/4),.130,.190,10),(.090-.006*math.sin(i*T/4),.085,-.150,20),move=(0,.040,0),hips=6,chest=-6,neck=-4,head=(-14,0,0),tail=(-62,-26,6,20,24),sway=wag(i/4,14)))) for i in range(4)])
+    r.clip('land',10,[(0,P(**reach((.070,.040,.120,0),(.066,.038,-.110,0),move=(0,-.085,.005),hips=8,chest=-4,neck=-10,head=(-10,0,0),tail=(-50,-20,8,20,20)))),(3,P(**reach((.066,.040,.105,0),(.060,.038,-.120,0),move=(0,-.060,.004),hips=4,neck=-4,head=(-4,0,0),tail=(-10,0,6,8,6)))),(9,P())],loop=False)
     r.save()
 
 

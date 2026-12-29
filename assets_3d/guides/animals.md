@@ -71,6 +71,8 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
+The macaque also has `trot`, and `rise`, `fall` and `land` for a jump of any length, which the [monkey game](../../minigames/WaywardMonkeys/README.md) uses.
+
 Each needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 
 Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) does.
