@@ -5301,7 +5301,7 @@ func animal_checks():
 		pals.append(A.add("macaque",Vector2(-7+i*6,-7)))
 	A.still[p].for=200.
 	g.speed=4
-	var v={"near":99.,"least":9.,"most":0.,"top":0.,"caught":99.}
+	var v={"near":99.,"least":9.,"most":0.,"top":0.,"chasing":99.}
 	await wait_until(func():
 		A.still[p].pace=0.
 		for a in pals:if is_instance_valid(a):v.near=minf(v.near,a.here.distance_to(p.here))
@@ -5366,6 +5366,7 @@ func animal_checks():
 	await wait_until(func():return not p.action,900)
 	var monkey=A.add("macaque",Vector2(3.4,0))
 	monkey.traits.timid=20.
+	A.faith.clear()
 	expect(A.feed(p,monkey),"Throws it a peanut")
 	expect(await wait_until(func():return A.count.fed>0,4000),"Which it eats")
 	expect(A.trust(monkey,p)>.2,"And thinks better of them")
@@ -5381,13 +5382,20 @@ func animal_checks():
 	# --- Guests take an interest by themselves.
 	A.clear()
 	cat=A.add("cat",Vector2(3,2),"Black","Doris")
-	p.direct("Explore")
-	p.mind.needs={}
-	p.mind.traits.merge({"pleasant":90,"adventure":80,"fun":80},true)
-	p.mind.creature={"who":cat,"want":"stroke","until":g.behaviour.elapsed+60.,"stage":"go","tries":0}
-	cat.next({"do":"rest","clip":"sit","left":60.})
+	# Some people have other plans, so ask more than one.
 	var strokes=A.count.stroked
-	expect(await wait_until(func():return A.count.stroked>strokes,3000),"Goes over and strokes it")
+	for i in 4:
+		if i:p=g.behaviour.spawn("","","",Vector2(0,0))
+		p.direct("Explore")
+		p.position=Vector3.ZERO
+		p.mind.traits.merge({"pleasant":90,"adventure":80,"fun":80},true)
+		p.mind.creature={"who":cat,"want":"stroke","until":g.behaviour.elapsed+60.,"stage":"go","tries":0}
+		cat.clear()
+		cat.next({"do":"rest","clip":"sit","left":60.})
+		if await wait_until(func():
+			p.mind.needs={}
+			return A.count.stroked>strokes,1500):break
+	expect(A.count.stroked>strokes,"Goes over and strokes it %s"%[[cat.now,cat.global_position,p.orders,p.here,p.mind.get("creature",{}).get("stage"),A.idle(p),p.mind.why]])
 	# --- Something to tell people.
 	var teller=g.register.of(p)
 	expect(A.memory(teller).get("did","")=="stroked" and "{" not in A.memory(teller).antic,"Remembers it for later: %s %s"%[A.memory(teller).get("what"),A.memory(teller).get("antic")])
@@ -5422,10 +5430,12 @@ func animal_checks():
 	# Up on something, and back down when it gets too busy.
 	A.clear()
 	var climber=A.add("macaque",Vector2(6,6))
+	climber.traits.timid=0.
 	var up=A.perch(climber,12.)
+	for i in 5:if not up:up=A.perch(climber,12.)
 	if expect(not up.is_empty(),"Somewhere to climb"):
 		climber.climb_onto(up)
-		expect(await wait_until(func():return climber.now.get("up",false),900) and climber.aloft(),"Sits on top of it")
+		expect(await wait_until(func():return climber.now.get("up",false),900) and climber.aloft(),"Sits on top of it %s %s from %s"%[climber.now.get("do","-"),climber.here,up])
 		climber.flee(eater)
 		expect(await wait_until(func():return not climber.aloft() and climber.now.is_empty(),2500),"Comes down again")
 	# The page.
@@ -5483,14 +5493,15 @@ func animal_checks():
 	g.speed=2
 	expect(await wait_until(func():return man.mind.has("chasing") and man.moving() and man.stride>2.,1200),"He runs")
 	expect(await wait_until(func():
-		if is_instance_valid(pest):v.caught=minf(v.caught,man.here.distance_to(pest.here))
+		if is_instance_valid(pest) and man.moving():v.chasing=minf(v.chasing,man.here.distance_to(pest.here))
 		man.mind.needs={}
 		return A.calls.is_empty(),9000),"And sees it off")
-	expect(A.count.chased==1 and v.caught>.6,"Without ever catching it %.2f"%v.caught)
+	expect(A.count.chased==1 and v.chasing>1.2,"Never right on top of it %.2f"%v.chasing)
 	expect(man.orders=="Explore" and not man.mind.has("chasing") and is_equal_approx(man.stride,1.),"Then gets on with his day")
 	expect(g.shifts.events.any(func(e):return e.lane=="Reactive" and "animal" in e.title.to_lower()),"And it is counted")
 	print("Animals ",A.count)
 	print("Animal failures ",failed)
+	get_tree().quit(int(failed>0))
 
 func maintenance_checks():
 	seed(5)

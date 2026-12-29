@@ -374,7 +374,7 @@ func decide(a):
 		if a.def.get("nudge","")==id:v*=2.
 		if id==a.get_meta("last",""):v*=.35
 		odds[id]=maxf(0.,v)
-	if food.any(func(f):return f.pos.distance_to(a.global_position)<14.):odds.raid=90.
+	if food.any(func(f):return edible(f.asset,a) and f.pos.distance_to(a.global_position)<14.):odds.raid=900.
 	if a.home.has("at"):
 		odds.home=70. if night else 16.
 	var pick:=weighted(odds)
@@ -466,7 +466,7 @@ func small(o)->bool:
 func raid(a):
 	var near:=[]
 	for f in food:
-		if f.pos.distance_to(a.global_position)<14. and not f.has("who"):near.append([f.pos.distance_to(a.global_position)*.3,"scrap",f])
+		if f.pos.distance_to(a.global_position)<14. and edible(f.asset,a) and not f.has("who"):near.append([f.pos.distance_to(a.global_position)*.3,"scrap",f])
 	for r in g.mess.items.values():
 		if r.kind in LITTER and is_instance_valid(r.node) and r.at.distance_to(a.here)<15. and allowed(a,r.at) and about(r.node.global_position,1.2).is_empty():near.append([r.at.distance_to(a.here)+3.,"litter",r])
 	if a.holding().is_empty() and a.def.steals:
@@ -806,7 +806,7 @@ func feed(p,a)->bool:
 			food.append({"node":n,"pos":to,"asset":"peanut","by":p,"until":g.behaviour.elapsed+90.})
 			if is_instance_valid(a) and a in list and not a.now.get("scared",false):
 				a.clear()
-				a.cooldown=0.)])
+				if not edible("peanut",a) or not scrap(a,food[-1]):a.cooldown=0.)])
 	return true
 
 func snap(p,a)->bool:
@@ -842,7 +842,7 @@ func step(p)->bool:
 		p.mind.why="Making friends with "+a.name_() if c.want=="stroke" else "Going for a look at "+a.name_()
 		var to:Vector2=a.here+(p.here-a.here).normalized()*(near-.1)
 		if not p.go(g.world.routes.safe(to),.5):c.stage="done"
-		elif c.want=="stroke" and d<6. and not a.now.get("scared",false) and a.room_for(p)<1.4 and a.now.get("look")!=p:
+		elif c.want=="stroke" and d<6. and not a.now.get("scared",false) and a.room_for(p)<1.4 and a.now.get("look")!=p and a.now.get("do","") not in ["hop","fly","climb"]:
 			# It has seen this before. It knows what comes next, and waits for it.
 			a.clear()
 			a.get_down()
@@ -956,6 +956,11 @@ func chase(dt:float):
 				calls.erase(c)
 				stand_down(c,true)
 				continue
+		# Close enough to wave his arms at. What he would do with it if he caught it has never come up.
+		if d<1.7:
+			if w.moving():w.halt()
+			turn_to(w,a)
+			continue
 		if not w.moving() or w.path[-1].distance_to(a.here)>2.2:
 			if not w.go(g.world.routes.safe(a.here),1.6) and d>2.5:a.tired+=1.
 
@@ -992,6 +997,9 @@ func tick(dt:float):
 		var far:float=eye.distance_to(a.global_position)
 		a.body.detail(0 if far<6. else 1)
 		a.tick(dt,far<75. and (far<4. or g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.2)))
+	# Never right on top of it, however it doubles back.
+	for c in calls:
+		if is_instance_valid(c.worker) and is_instance_valid(c.who) and c.worker.moving() and c.worker.here.distance_to(c.who.here)<1.4:c.worker.halt()
 	wait-=dt
 	if wait>0.:return
 	wait=.35
