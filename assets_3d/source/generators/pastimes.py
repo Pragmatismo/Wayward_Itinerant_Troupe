@@ -268,7 +268,7 @@ def files():
         {'patience':.4,'fun':.4,'rules':.2},fair=True,most=4,share=85,at_least=2)
     pastime('fair','All the fun of the fair','Arrows, axes, mallets and candyfloss.','strongman','',(30,90),'midday afternoon evening',['archery','axe_throwing','strength'],
         {'archery':40,'axe_throwing':40},
-        {'Arrive':{'fair_limber':70},'Main':{'fair_archery':90,'fair_axes':90,'fair_strength':90,'pt_candyfloss':45,'pt_ice_cream':25},'Easy':{'fair_prize':25,'pt_wander':20,'pt_people':30,'pt_candyfloss':30,'pt_snap':15},'Leave':{'fair_prize':35}},
+        {'Arrive':{'fair_limber':70},'Main':{'fair_archery':90,'fair_axes':90,'fair_strength':90,'pt_candyfloss':45,'pt_ice_cream':25},'Easy':{'pt_wander':20,'pt_people':30,'pt_candyfloss':30,'pt_snap':15},'Leave':{'fair_prize':35}},
         {'adventure':.7,'fun':.5,'temper':.2},fair=True,most=5,share=75)
     pastime('floral_beauty','Enjoy floral beauty','Flowers, butterflies and somewhere to sit and look at them.','flower','relaxing',(30,180),'morning midday afternoon evening',['gardens','butterflies'],
         {'garden_seats':55,'hammocks':40},

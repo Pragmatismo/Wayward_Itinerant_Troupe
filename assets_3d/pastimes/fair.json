@@ -54,11 +54,6 @@
    "lane": "Main",
    "weight": 25
   },
-  "fair_prize": {
-   "enabled": true,
-   "lane": "Easy Leave",
-   "weight": 35
-  },
   "pt_wander": {
    "enabled": true,
    "lane": "Easy",
@@ -73,6 +68,11 @@
    "enabled": true,
    "lane": "Easy",
    "weight": 15
+  },
+  "fair_prize": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 35
   }
  },
  "fair": true,

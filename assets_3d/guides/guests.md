@@ -423,7 +423,7 @@ It is about 1997, on an island that does not exist. Day 1 is Friday 4 July.
 
 ### Parties
 
-Guests are invented a party at a time: one person, a couple, friends, a couple with friends, or a family. All adults. The number asked for limits the size, so a taxi of three brings three. Couples mostly choose somebody they get on with. About one in six did not.
+Guests are invented a party at a time: one person, a couple, friends, a couple with friends, or a family. All adults. All of them, relatives included, are drawn from the group they were booked from, so its looks and wardrobe apply to everybody. The number asked for limits the size, so a taxi of three brings three. Couples mostly choose somebody they get on with. About one in six did not.
 
 Families share a surname and take their skin, nose, jaw, cheeks, eyes, height, freckles and natural hair from the same two parents, whether or not the parents came. They share a nature too, apart from about one in five.
 

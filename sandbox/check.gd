@@ -3459,6 +3459,7 @@ func register_check():
 		expect(made.members.size()<=1+i%4,"Party fits the taxi")
 		for r in made.members:
 			expect(r.name.length()<=32 and r.age>=21 and r.loud,"Whole person "+r.name)
+			expect(not r.appearance.get("wardrobe",{}).is_empty(),"Something to wear in a %s party"%made.kind)
 			expect(absf(20.+62.*M.A.looks(r.appearance).age-r.age)<1. or r.age>82,"A face to match %d · %s"%[r.age,r.name])
 			for part in r.story:expect("{" not in part.text,"Unfilled slot in "+part.text)
 	# Arrivals
@@ -5167,6 +5168,7 @@ func pastime_checks():
 	expect(P.defs.size()>=15,"%d pastimes"%P.defs.size())
 	var chains:Dictionary=Path.library
 	var scene=func(id):return g.clip(["default"],"object",id)
+	expect(P.essentials(chains.fair_strength).size()==1 and P.essentials(chains.beach_castle).is_empty(),"Nobody shows off to a machine that is not there")
 	var checked={}
 	for id in P.defs:
 		var d=P.defs[id]
@@ -5332,6 +5334,8 @@ func pastime_checks():
 	# --- Rain. A shower is worth sitting out if it is going well. A storm is not.
 	party=P.of(A).get("party",{})
 	if expect(party and P.at_it(A),"Still there"):
+		# So careless that luck does not come into it.
+		B.mind.traits.tidiness=-20.
 		for p in [A,B]:
 			p.mind.enjoying=.9
 			p.mind.mood=90.

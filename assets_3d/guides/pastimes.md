@@ -79,6 +79,8 @@ Give a chain the need `pastime`. `counts` is the activity it stands for, and `co
 
 Use, Activity, Spot and Share take a list of actions. `|` is a choice, `*2-3` repeats it, and whatever is needed to get from one to the next is filled in, so `sit,knit*2,stand` and `knit*2` both work. `@armchairs` in the models of a Use or Find step is anything labelled with that activity.
 
+A chain is only picked when it can be done where they are. The first step must work, and so must any later step that uses an object and goes to Finish on `no`. That way nobody flexes for a machine nobody has. Objects the chain puts down for itself (`$`) do not count.
+
 ## Adding to it
 
 - **A new thing to do:** make the motion or scene, make a chain, add it to the pastime.

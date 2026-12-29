@@ -589,16 +589,40 @@ func restful(id:String)->bool:
 	var a:=id if Lib.activities.has(id) else g.feelings.activity_of(id) as String
 	return a!="" and Lib.feels(a).x>=0 and Lib.activities[a].need not in ["excitement"]
 
-# Could the first step of this work at all?
+# Could this be done here at all? The first step has to work, and so does anything
+# further on that the whole thing depends on: no showing off to a machine nobody has.
 func feasible(p,s:Dictionary,id:String)->bool:
 	var chain:Dictionary=g.behaviour.paths.library[id]
 	var n:Dictionary=chain.nodes[chain.start]
 	match n.op:
-		"Use","Find":return s.party.site.items.any(func(o):return g.behaviour.paths.fits(n,o)) or g.behaviour.paths.targets(g.behaviour,p,n,{"memory":{},"visits":{},"doc":chain,"at":chain.start}).size()>0
-		"Swim":return not lanes_for(p,n.get("arg","")).is_empty()
-		"Share":return beckon(p,false)!=null
-		"Stroll":return n.get("arg","").get_slice(" ",0) not in ["shore"] or s.party.site.edge.size()>1
-	return true
+		"Use","Find":
+			if not reachable(p,s,chain,chain.start):return false
+		"Swim":
+			if lanes_for(p,n.get("arg","")).is_empty():return false
+		"Share":
+			if not beckon(p,false):return false
+		"Stroll":
+			if n.get("arg","").get_slice(" ",0) in ["shore"] and s.party.site.edge.size()<2:return false
+	return essentials(chain).all(func(at):return reachable(p,s,chain,at))
+
+func reachable(p,s:Dictionary,chain:Dictionary,at:String)->bool:
+	var n:Dictionary=chain.nodes[at]
+	return s.party.site.items.any(func(o):return g.behaviour.paths.fits(n,o)) or g.behaviour.paths.targets(g.behaviour,p,n,{"memory":{},"visits":{},"doc":chain,"at":at}).size()>0
+
+# Later steps that end the chain when there is nothing to use. Something the chain
+# puts down for itself, like a sandcastle, does not count.
+func essentials(chain:Dictionary)->Array:
+	var out:=[]
+	var seen:=[]
+	var at:String=chain.start
+	while chain.nodes.has(at) and at not in seen:
+		seen.append(at)
+		var n:Dictionary=chain.nodes[at]
+		if at!=chain.start and n.op in ["Use","Find"] and not n.get("models","").begins_with("$"):
+			var otherwise:String=n.get("no","")
+			if not chain.nodes.has(otherwise) or chain.nodes[otherwise].op=="Finish":out.append(at)
+		at=n.get("yes","")
+	return out
 
 # Anything in the zone that belongs to the pastime, however it came to be there.
 func something(p,s:Dictionary,party:Dictionary,lane:String)->bool:

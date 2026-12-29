@@ -295,7 +295,8 @@ func party(template:={},limit:=4,kind:="")->Dictionary:
 		if limit>=3:table.merge({"family":18,"plus":8})
 		elif limit==2:table.family=6
 		kind=weighted(table)
-	var p:={"id":"party%d"%(count+1),"kind":kind,"members":[],"rooms":{}}
+	# Everybody in the party is drawn from the same design, relatives included.
+	var p:={"id":"party%d"%(count+1),"kind":kind,"members":[],"rooms":{},"template":template}
 	var make:=func(o:={})->Dictionary:
 		o.template=template
 		var r:=person(o)
@@ -315,6 +316,7 @@ func party(template:={},limit:=4,kind:="")->Dictionary:
 				for m in p.members.slice(0,2):link(f,m,"friend","friend",randf_range(38.,74.))
 		"friends":friends(make,p,mini(limit,weighted({2:40,3:36,4:24})))
 		"family":family(make,p,mini(limit,weighted({2:30,3:38,4:32})))
+	p.erase("template")
 	travel(p)
 	beds(p)
 	for r in p.members:
