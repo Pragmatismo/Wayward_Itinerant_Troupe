@@ -656,6 +656,10 @@ func housekeeping():
 	consumer.position=g.world.ground(sample)
 	consumer.receive("drink_can")
 	b.completed(consumer,{"doc":{"asset":"vending_drinks"},"beat":{"gives":["drink_can"]},"obj":{}},"buy")
+	expect(consumer.stock().has("drink_can"),"A can to drink")
+	consumer.equip(consumer.bag.filter(func(x):return x.asset=="drink_can")[0])
+	consumer.use()
+	expect(consumer.action.get("drinks",false) and await wait_until(func():return not consumer.action,400),"Drink it")
 	expect(m.items.values().any(func(row):return row.kind=="Can" and row.at.distance_to(sample)<2.),"Vended can discarded")
 	expect(not consumer.stock().has("drink_can"),"Consumed can removed")
 	var left=m.items.size()
@@ -1030,6 +1034,9 @@ func run(game):
 		return
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
+		return
+	if "--shelves" in OS.get_cmdline_user_args():
+		await shelf_checks()
 		return
 	if "--pool" in OS.get_cmdline_user_args():
 		await pool_checks()
@@ -2709,6 +2716,98 @@ func shop_checks():
 		return not shop.closed and S.attended(shop.tills[0]),6000),"Opens in the morning")
 	print(S.count)
 	print("Shop failures ",failed)
+	get_tree().quit(int(failed>0))
+
+# A chiller and a bottle stand on the grass, with nobody to mind them.
+func shelf_checks():
+	g.clock_rate=0
+	g.bookings.busy=0
+	for p in g.people.duplicate():
+		if p!=g.player:g.register.send_away(p)
+	var S=g.shop
+	var chiller=thing("beer_chiller","Default",Vector2(-3,-4))
+	var stand=thing("spirits_display","Default",Vector2(0,-4))
+	var cans=thing("shop_chiller","Refrigerated",Vector2(3,-4))
+	var snacks=thing("shop_snacks","Snacks",Vector2(6,-4))
+	var machine=thing("vending_drinks",g.World.Cat.entries.vending_drinks.variants.keys()[0],Vector2(-6,-4))
+	var table=thing("picnic_table","Honey and ivory",Vector2(0,2))
+	var bin=thing("outdoor_bin","Timber slats",Vector2(5,2))
+	lawn([chiller,stand,cans,snacks,machine,table,bin],24)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	S.floor_changed()
+	g.behaviour.floor_changed()
+	g.jump_to(Vector2(20,20))
+	var O=g.world.objects
+	expect(S.shops.is_empty() and S.loose.size()==4 and S.mode(O[chiller.id])=="self","Help yourself")
+	g.minutes=floori(g.minutes/1440.)*1440.+23.5*60.
+	expect(g.schedule.usable(O[chiller.id]),"No shop hours on the beach")
+	g.minutes+=690.
+	var p=g.behaviour.spawn("","","",Vector2(0,-1))
+	var calm=func():
+		p.mind.needs={"thirst":p.mind.needs.thirst} if p.mind.needs.has("thirst") else {"hunger":p.mind.needs.hunger} if p.mind.needs.has("hunger") else {}
+		p.mind.events.clear()
+		p.mind.energy=1.
+		p.mind.drinks=0
+		p.mind.plan.clear()
+		for q in g.people:if q!=p and q!=g.player and q.orders!="Stay":q.direct("Stay")
+	# Each one in turn, from a thirst to an empty in the bin, and then one left behind.
+	for row in [[chiller,"thirst","island_beer"],[stand,"thirst","island_spirits"],[cans,"thirst","drink_can"],[machine,"thirst","drink_can"],[snacks,"hunger","snack"]]:
+		for keen in [true,false]:
+			var o=O[row[0].id]
+			var name="%s · %s"%[o.f.name,"tidy" if keen else "careless"]
+			p.mind.traits.tidiness=100 if keen else 0
+			p.mind.traits.rules=100 if keen else 0
+			p.mind.mood=80.
+			for x in O.values():p.mind.avoid[x.f.id]=INF if x!=o and x.f.get("model","") in ["beer_chiller","spirits_display","shop_chiller","shop_snacks","vending_drinks"] else 0.
+			for item in p.bag.duplicate():p.take(item.asset)
+			p.mind.erase("bag")
+			p.mind.erase("clearing")
+			g.jump_to(Vector2(0,-1),p)
+			for id in g.mess.items.keys():g.mess.remove(g.mess.items[id])
+			g.mess.clear_bin(O[bin.id])
+			if S.sells(o):S.put(o,9)
+			p.mind.needs[row[1]]=g.behaviour.elapsed
+			p.cooldown=0.
+			# Out of reach of the bin for somebody who does not care.
+			var seen={"held":false,"drank":false,"sat":false}
+			var done=await wait_until(func():
+				calm.call()
+				if p.held.get("asset","")==row[2]:seen.held=true
+				if p.action.get("drinks",false) or p.job and p.job.key=="drink":seen.drank=true
+				if p.job and p.job.obj.f.get("id")==table.id:seen.sat=true
+				return not p.mind.needs.has(row[1]) and not p.mind.has("clearing") and not p.job and not p.action,4800)
+			print(name,"  ",seen,"  floor ",g.mess.items.values().map(func(r):return r.kind),"  bin ",g.mess.state.fill[bin.id],"  ",p.mind.why)
+			expect(done and seen.held,name+" · had it · "+p.mind.why)
+			if row[1]=="thirst":expect(seen.drank,name+" · drank it")
+			if S.sells(o):expect(S.left(o)==8,name+" · one fewer")
+			var lying=g.mess.items.values().filter(func(r):return r.kind in ["Bottle","Can","Wrapper"])
+			if keen:expect(g.mess.state.fill[bin.id]==1 and lying.is_empty(),name+" · in the bin")
+			else:expect(lying.size()+g.mess.state.fill[bin.id]==1,name+" · left where it was")
+			for r in lying:
+				if r.kind=="Bottle":expect(g.mess.state.loose[r.id].look.asset==row[2],name+" · its own bottle")
+			p.cooldown=1e6
+	# The other two settings.
+	var o=O[chiller.id]
+	o.f.service_mode="staffed"
+	expect(not S.untended(o) and not S.offers(p,o,"thirst"),"Staffed, and nobody about")
+	var barman=g.behaviour.spawn("","bartender","",Vector2(-3,0))
+	expect(barman and S.untended(o) and S.offers(p,o,"thirst"),"Somebody to ask")
+	expect(not S.offers(barman,o,"thirst") and S.offers(barman,O[cans.id],"thirst"),"Not on duty")
+	g.register.send_away(barman)
+	o.f.service_mode="optional"
+	expect(S.untended(o),"Optional, and nobody about")
+	# It fills up again by itself.
+	S.put(o,0)
+	expect(not S.offers(p,o,"thirst") and o.f.state=="Empty","Sold out")
+	for i in 4:
+		g.minutes+=31.
+		S.wait=0.
+		S.tick(.1)
+		S.wait=0.
+		S.tick(.1)
+	expect(S.left(o)>=3,"Filled up %d"%S.left(o))
+	print("Shelf failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func tidy_checks():

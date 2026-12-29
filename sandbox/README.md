@@ -73,7 +73,7 @@ Paint a **Chef** zone over the kitchen and a **Waiter** zone over the dining roo
 
 ## Open the shop
 
-Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job. They sit behind the till, serve, fill the shelves from the boxed racks, and pull the shutter down when they go for lunch. [How the shop works](../assets_3d/guides/shop.md). Test with `--check --shop`.
+Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job. They sit behind the till, serve, fill the shelves from the boxed racks, and pull the shutter down when they go for lunch. A chiller or shelf with no shop round it is help yourself. [How the shop works](../assets_3d/guides/shop.md). Test with `--check --shop` and `--check --shelves`.
 
 ## Being naughty
 
@@ -285,7 +285,7 @@ Run `godot --headless --path sandbox -- --check --guest-monitor` to test counts 
 
 ### Housekeeping
 
-Staff put their own plates, wrappers and cans in the nearest bin when they finish eating, unless they are rushed or fed up. Give them a bin within reach. Test with `--check --tidy`.
+Staff put their own plates, wrappers and cans in the nearest bin when they finish eating, unless they are rushed or fed up. Guests do it with cans, bottles and wrappers if a bin is near enough for them to bother. Give them a bin within reach. Test with `--check --tidy`.
 
 In the map editor, open People and create a unique person or group member.
 Tick Staff and choose Cleaner for a polo and trousers, or Cleaner · French maid

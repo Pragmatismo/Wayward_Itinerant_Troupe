@@ -94,6 +94,8 @@ func is_open(name:String)->bool:
 func usable(o)->bool:
 	var id:String=o.f.id
 	if g.events.aside(id) or g.shop.shut(o):return false
+	# A shelf that is not in a shop does not keep shop hours.
+	if o in g.shop.loose:return true
 	if shut.get("until",-1.)<g.minutes or shut.get("from",INF)>g.minutes:
 		shut={"from":g.minutes,"until":g.minutes+1.}
 	if not shut.has(id):

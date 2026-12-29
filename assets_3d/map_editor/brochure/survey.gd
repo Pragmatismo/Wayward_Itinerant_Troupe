@@ -101,7 +101,11 @@ func pile(blocks:Dictionary,id:String,cell:Vector2i):
 
 func note(model:String,at:Vector2,f:Dictionary,size:=0.):
 	if Lib.objects.has(model):
-		items.append({"model":model,"at":at,"f":f,"size":size,"parts":Lib.objects[model]})
+		var it:={"model":model,"at":at,"f":f,"size":size,"parts":Lib.objects[model]}
+		# A chiller with no shop round it is somewhere to get a drink, not a gift shop.
+		if Lib.shelf(model) and f.get("service_mode","")!="staffed" and Lib.edible(model,f.get("variant","")) and not staffed(it,"shop_assistant"):
+			it.parts={"vending":{"part":"active","strength":4.}}
+		items.append(it)
 
 # --- Where guests can get to ------------------------------------------------
 

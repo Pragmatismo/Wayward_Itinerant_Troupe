@@ -5,6 +5,9 @@ extends RefCounted
 ##
 ## A shop is a zone painted for a job with a "checkout" task. What it sells, where the boxes
 ## are and what gets said are in shop.json. Nothing here knows about any one map.
+##
+## The same shelves work anywhere else. Outside a shop people help themselves, unless the map
+## says somebody has to be there.
 const Layers=preload("res://layers.gd")
 const Lib=preload("res://job_library.gd")
 const Plan=preload("res://plan.gd")
@@ -12,6 +15,7 @@ const Pawn=preload("res://runtime/pawn.gd")
 const Props=preload("res://prop_library.gd")
 const Graph=preload("res://interactions.gd")
 const GAP=.82          # between people in the queue
+const HANDY=22.        # metres. Shelves outside a shop only tempt people this close
 const PATIENCE=55.     # seconds at the front with nobody serving
 const PULL=.62         # how fast a shutter moves with somebody's arms on it
 var g
@@ -21,7 +25,9 @@ var shops:=[]
 var stock:={}
 var closed:={}
 var wait:=0.
-var count:={"looked":0,"taken":0,"sold":0,"put_back":0,"restocked":0,"shut":0,"opened":0,"bought":{}}
+var due:={}
+var loose:=[]
+var count:={"looked":0,"helped":0,"taken":0,"sold":0,"put_back":0,"restocked":0,"shut":0,"opened":0,"bought":{}}
 
 func setup(game):
 	g=game
@@ -51,15 +57,109 @@ func on_duty(p)->bool:return keeper(p) and p.mind.has("shift") and p.floor_id==g
 
 func floor_changed():
 	shops.clear()
+	loose.clear()
 	if not rules or not g.world:return
 	for key in g.world.plan.get("overlays",{}):
 		var layer:Dictionary=g.world.plan.overlays[key]
 		var id:String=layer.get("job","")
 		if id and g.shifts.definitions.has(id) and minds(Lib.resolve(g.shifts.definitions,g.shifts.definitions[id])):make(key)
+	loose=g.active_objects.filter(func(o):return sells(o) and not shop_with(o))
+
+# --- Helping yourself -------------------------------------------------------
+
+func opened(asset:String)->Dictionary:return rules.get("opened",{}).get(asset,{})
+# What a shelf could do for somebody, whoever is or is not minding it.
+func needs(o)->Array:
+	var out:=[]
+	for w in goods(o):
+		var need:String=opened(w[0]).get("need","")
+		if need and need not in out:out.append(need)
+	return out
+
+func mode(o)->String:
+	var set_to:String=o.f.get("service_mode","")
+	return set_to if set_to else "staffed" if shop_with(o) else "self"
+
+# Somebody whose patch this is, and who deals with customers.
+func minded(o)->bool:
+	return g.local_cast().any(func(p):return p.mind and g.orders.has_shift(p) and g.shifts.strength(g,p,o)>0 and p.mind.shift.job.tasks.values().any(func(t):return t.enabled and t.lane=="Reactive"))
+
+# Can people simply take it? With a till and somebody on it, optional means pay.
+func untended(o)->bool:
+	var s:=shop_with(o)
+	match mode(o):
+		"self":return true
+		"optional":return not s or staff(s).is_empty()
+	return not s and minded(o)
+
+func choices(p,o,need:String)->Array:
+	var working:bool=p.mind and p.mind.has("shift")
+	return goods(o).filter(func(w):
+		var r:=opened(w[0])
+		return r.get("need","")==need and not (working and r.get("strong",false)))
+
+func offers(p,o,need:String)->bool:
+	return need!="" and left(o)>0 and not choices(p,o,need).is_empty() and not shut(o) and untended(o)
+
+# Straight to the shelf, because they are hungry or thirsty.
+func help(p,o,need:String)->bool:
+	if not offers(p,o,need):return false
+	var what:Array=choices(p,o,need).pick_random()
+	if p.held:p.equip({})
+	if not g.interact(p,o,"",true):return false
+	script(p,with(p.job.doc,what),["take"])
+	p.mind.shopping={"shop":{},"looked":1,"more":0,"what":[],"pick":what,"from":o,"free":true,"till":null,"ready":false,"since":0.,"until":g.behaviour.elapsed+60.}
+	return true
+
+func helped(p):
+	var c:Dictionary=p.mind.shopping
+	p.mind.erase("shopping")
+	p.mind.shopped=g.behaviour.elapsed+randf_range(240.,600.)
+	count.helped+=1
+	g.behaviour.log_event(p,"Helped themselves to "+named(c.what))
+	g.romance.together.supper.double(p,c.what[0],c.what[1])
+	if not open(p,c.what):
+		p.mind.bag={"asset":c.what[0],"until":g.behaviour.elapsed+randf_range(45.,110.)}
+
+# They mean to have this now. What they do about it is up to behaviour.gd.
+func open(p,what:Array)->bool:
+	var r:=opened(what[0])
+	var m:Dictionary=p.mind
+	if not r or p==g.player or m.meal or m.drink:return false
+	if r.need=="hunger":m.meal=what[0]
+	else:
+		m.drink=what[0]
+		m.sip={"asset":what[0],"variant":what[1]}
+		m.tried_seat=false
+	return true
+
+# Drinking out of whatever is in their hand. The clip belongs to a bottle or a glass, so
+# move it by the difference in height and the rim still meets the lips.
+static var tops:={}
+static func top(it:Dictionary)->float:
+	var key:=[it.asset,it.variant,it.state]
+	if not tops.has(key):tops[key]=Props.mesh(it).get_aabb().end.y
+	return tops[key]
+func sip(p,held:Dictionary)->Dictionary:
+	var r:=opened(held.get("asset",""))
+	if not r.has("like"):return {}
+	var clip:Dictionary=g.clip(p.styles,"prop",r.like)
+	if not clip:return {}
+	clip=clip.duplicate(true)
+	var prop:Dictionary=clip.props[0]
+	var more:=top(held)-top(prop)
+	for k in ["asset","variant","state"]:prop[k]=held[k]
+	for row in prop["keys"]:
+		var tilt:=deg_to_rad(row[5])
+		var raised:=clampf(absf(row[5])/20.,0.,1.)
+		row[3]-=more*cos(tilt)*raised
+		row[4]-=more*sin(tilt)*raised
+	clip.drinks=true
+	return clip
 
 func make(area:String)->Dictionary:
 	var s:={"area":area,"key":g.map_id+"/"+area,"tills":[],"goods":{},"boxes":[],"shutters":[],"room":{},
-		"closing":false,"closed":false,"hand":null,"phase":"","step":0,"since":0.,"rest":0.,"order":[]}
+		"closing":false,"closed":false,"hand":null,"phase":"","step":0,"since":0.,"rest":0.,"tries":0,"order":[]}
 	var inside:=func(at):return not area or Plan.level(g.world.plan,area,at)>0
 	for o in g.active_objects:
 		if listed("till",o) and inside.call(o.at):s.tills.append(till(o))
@@ -250,7 +350,8 @@ func visit(p,o,trip:={})->bool:
 			steps.append(key)
 			lasting.append(0.)
 	# Nobody picks anything up to buy when there is nobody to buy it from.
-	var buying:bool=any and s and not staff(s).is_empty() and g.behaviour.elapsed>=p.mind.get("shopped",0.) and randf()<.5+(p.mind.get("traits",{}).get("fun",50)-50)*.003+trip.get("looked",0)*.15
+	var own:=untended(o)
+	var buying:bool=any and (own or s and not staff(s).is_empty()) and g.behaviour.elapsed>=p.mind.get("shopped",0.) and randf()<.5+(p.mind.get("traits",{}).get("fun",50)-50)*.003+trip.get("looked",0)*.15
 	if buying:
 		steps.append("take")
 		lasting.append(0.)
@@ -259,6 +360,7 @@ func visit(p,o,trip:={})->bool:
 	trip.looked+=1
 	trip.from=o
 	trip.pick=what
+	trip.free=own
 	trip.until=g.behaviour.elapsed+260.
 	p.mind.shopping=trip
 	p.mind.why="Browsing · "+o.f.name
@@ -274,7 +376,8 @@ func completed(p,s,key:String):
 		p.receive(it.asset,it.variant,it.state)
 		put(s.obj,left(s.obj)-1)
 		count.taken+=1
-		g.behaviour.log_event(p,"Picked out "+named(c.what))
+		if c.get("free",false):helped(p)
+		else:g.behaviour.log_event(p,"Picked out "+named(c.what))
 	elif key.begins_with("pay_") and p.mind.has("shopping"):paid(p)
 	elif key.begins_with("serve"):g.shifts.record(g,p,"Reactive","Customers served")
 	elif g.maintenance.rounds.has(p) and g.maintenance.rounds[p].has("goods"):
@@ -304,7 +407,7 @@ func paid(p):
 	else:
 		p.take(it.asset)
 		p.receive("gift_bag")
-	p.mind.bag={"asset":carried,"until":g.behaviour.elapsed+randf_range(45.,110.)}
+	p.mind.bag={"asset":carried,"until":g.behaviour.elapsed+randf_range(45.,110.),"what":c.what}
 	count.sold+=1
 	count.bought[it.asset]=count.bought.get(it.asset,0)+1
 	var r:Dictionary=g.register.of(p)
@@ -345,11 +448,25 @@ func step(p)->bool:
 	if on_duty(p):return minding(p)
 	return false
 
+# A cold beer in easy reach is hard to walk past.
+func nip(p,now:float)->bool:
+	if loose.is_empty():return false
+	var m:Dictionary=p.mind
+	if not m.has("nip"):m.nip=now+randf_range(5.,90.)
+	if now<m.nip:return false
+	var handy:Array=loose.filter(func(o):return o.at.distance_to(p.here)<HANDY and left(o)>0 and untended(o) and m.avoid.get(o.f.id,0.)<now and not g.orders.busy(o))
+	if handy.is_empty():return false
+	m.nip=now+randf_range(120.,360.)*(1.3-m.get("traits",{}).get("fun",50)*.006)
+	handy.shuffle()
+	for o in handy.slice(0,3):if visit(p,o):return true
+	return false
+
 # Now and then somebody just fancies a look round the shop.
 func drawn(p)->bool:
 	var m:Dictionary=p.mind
 	if m.has("shift") or p.held or m.needs:return false
 	var now:float=g.behaviour.elapsed
+	if nip(p,now):return true
 	if not m.has("window"):m.window=now+randf_range(30.,500.)
 	if now<m.window:return false
 	m.window=now+randf_range(260.,900.)*(1.3-m.get("traits",{}).get("fun",50)*.006)
@@ -539,7 +656,10 @@ func holding(p)->Dictionary:
 func locking(p)->bool:
 	if not keeper(p):return false
 	for s in shops:if is_same(s.hand,p):return true
-	return not holding(p).is_empty()
+	if holding(p):return true
+	# Between one go at the shutters and the next.
+	var s:=shop_of(p) if on_duty(p) else {}
+	return s and s.tries%3>0 and not s.closed and staff(s,p).is_empty()
 # Minutes of warning they need before an event, on top of everybody else's.
 func notice(p)->float:return 0. if holding(p).is_empty() else 26.
 
@@ -586,7 +706,7 @@ func shutters(p,s:Dictionary)->bool:
 		if inside:
 			if now-s.since>70.:
 				# They are not going to shut anybody in.
-				s.rest=now+90.
+				give_up(s)
 				let_go(s,"Left the shop open · somebody would not leave")
 				return false
 			return true
@@ -599,7 +719,7 @@ func shutters(p,s:Dictionary)->bool:
 			finish(p,s,on)
 			return true
 		if now-s.since>50.:
-			s.rest=now+90.
+			give_up(s)
 			let_go(s,"Could not get to the shutter")
 			return false
 		# The last one goes down from the outside. The rest are done from wherever is nearest.
@@ -617,7 +737,7 @@ func shutters(p,s:Dictionary)->bool:
 			for q in sites:if p.go(q,.8):return true
 			return true
 		if not on and blocked(w,p):
-			g.spacing.make_room(g,w.mid,[p])
+			stand_clear(w,p)
 			return true
 		if not on and others(s,p):
 			s.phase="clear"
@@ -640,8 +760,23 @@ func shutters(p,s:Dictionary)->bool:
 		return true
 	return false
 
-func blocked(w:Dictionary,p)->bool:
-	return g.local_cast().any(func(q):return q!=p and q.visible and Geometry2D.get_closest_point_to_segment(q.here,w.a,w.b).distance_to(q.here)<.5)
+func under(w:Dictionary,q)->bool:return q.visible and Geometry2D.get_closest_point_to_segment(q.here,w.a,w.b).distance_to(q.here)<.5
+func blocked(w:Dictionary,p)->bool:return g.local_cast().any(func(q):return q!=p and under(w,q))
+
+# Anybody loitering under the shutter takes a step outside, wherever along it they are.
+func stand_clear(w:Dictionary,p):
+	for q in g.local_cast():
+		if q==p or q==g.player or not under(w,q) or q.job or q.action or q.moving() or q.space.aside!=null:continue
+		for turn in [0.,.6,-.6,1.1,-1.1]:
+			var at:Vector2=q.here+w.out.rotated(turn)*1.1
+			if g.world.routes.nearest(at,.16)==g.world.routes.INVALID or g.world.routes.walled(q.here,at) or not g.spacing.vacant(g,at,[q]):continue
+			q.space.aside=at
+			break
+
+# Have another go in a moment, but not all night.
+func give_up(s:Dictionary):
+	s.tries+=1
+	s.rest=g.behaviour.elapsed+(8. if s.tries%3 else 90.)
 
 func usher(q,s:Dictionary):
 	if q.asleep or q.action:return
@@ -679,6 +814,8 @@ func lock(w:Dictionary,on:bool):
 
 func finish(p,s:Dictionary,on:bool):
 	s.closed=not on
+	s.tries=0
+	s.rest=0.
 	if on:closed.erase(s.key)
 	else:closed[s.key]=true
 	count["opened" if on else "shut"]+=1
@@ -691,6 +828,11 @@ func tick(dt:float):
 	for s in shops:
 		if s.has("work") and g.behaviour.elapsed>=s.work.at:
 			var w:Dictionary=s.work.w
+			# Somebody nipped in, or is standing right under it.
+			if not s.work.on and s.hand!=null and is_instance_valid(s.hand) and (others(s,s.hand) or blocked(w,s.hand)):
+				s.erase("work")
+				s.then="clear"
+				continue
 			w.d.pull=PULL
 			g.world.toggle(w.d,s.work.on)
 			lock(w,not s.work.on)
@@ -718,10 +860,20 @@ func tick(dt:float):
 					g.world.toggle(w.d,true)
 				s.closed=false
 				closed.erase(s.key)
+	# Nobody looks after a shelf on the beach, but it does get filled.
+	for o in loose:
+		if left(o)>=holds():due.erase(o.f.id)
+		elif g.minutes>=due.get(o.f.id,INF):
+			put(o,left(o)+1)
+			due.erase(o.f.id)
+		elif not due.has(o.f.id):due[o.f.id]=g.minutes+rules.get("refill",30)
 	for p in g.local_cast():
 		if not p.mind:continue
 		if p.mind.has("bag") and g.behaviour.elapsed>p.mind.bag.until and not p.job:
-			p.take(p.mind.bag.asset)
+			var bag:Dictionary=p.mind.bag
+			p.take(bag.asset)
 			p.mind.erase("bag")
+			# Some things never make it home.
+			if bag.has("what") and p!=g.player and p.orders=="Explore" and not p.mind.has("shift") and not p.held and randf()<opened(bag.what[0]).get("open",0.) and open(p,bag.what):p.receive(bag.what[0],bag.what[1])
 		# Somebody who wandered off with it, one way or another.
 		if p.mind.has("shopping") and (p==g.player or p.orders!="Explore"):drop(p)

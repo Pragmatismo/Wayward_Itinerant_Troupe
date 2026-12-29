@@ -8,6 +8,9 @@ static var tree:={}
 static var activities:={}
 static var objects:={}
 static var jobs:={}
+# Counters somebody can stand behind, and what the shop sells.
+static var counters:={}
+static var shop:={}
 # Opening times by place name, filled from the hotel schedule. Empty means the usual hours.
 static var hours:={}
 # True while a running hotel is in charge of them.
@@ -31,11 +34,19 @@ static func read(base:String,again:=false):
 			var words:PackedStringArray=str(table[model][id]).split(" ")
 			parts[id]={"part":words[0],"strength":float(words[1]) if words.size()>1 else 3.}
 		objects[model]=parts
+	counters=load_json(base.path_join("services.json")).get("counters",{})
+	shop=load_json(base.path_join("shop.json"))
 	jobs={}
 	for file in Layers.files(base.path_join("jobs")):
 		if file.get_extension()=="json":
 			var job:=load_json(base.path_join("jobs").path_join(file))
 			jobs[job.get("id","")]=job.get("parent","")
+
+static func shelf(model:String)->bool:return shop.get("goods",{}).has(model)
+static func staffable(model:String)->bool:return counters.has(model) or shelf(model)
+# Is there anything on it to eat or drink?
+static func edible(model:String,variant:String)->bool:
+	return shop.get("goods",{}).get(model,{}).get(variant,[]).any(func(w):return shop.get("opened",{}).has(w[0]))
 
 static func load_json(path:String)->Dictionary:
 	var data=JSON.parse_string(Layers.text(path))

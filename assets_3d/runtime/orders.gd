@@ -552,7 +552,8 @@ func arrive(t):
 				# Only looking, but hungry, and there is a hot dinner in front of them.
 				if not t.need and p.mind and p.mind.needs.has("hunger") and g.kitchen.serves(o):t.need="hunger"
 				var steps=g.behaviour.sequence_for(p,o,t.need) if t.need else []
-				if (not t.need or steps) and g.interact(p,o,"",true):
+				if steps and g.shop.sells(o):accepted=g.shop.help(p,o,t.need)
+				elif (not t.need or steps) and g.interact(p,o,"",true):
 					if steps:
 						p.job.scripted=true
 						p.job.sequence=steps

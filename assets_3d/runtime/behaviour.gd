@@ -230,6 +230,8 @@ func floor_changed():
 		if data.services.has(model) and not outside.has(o.f.id):outside[o.f.id]=exposed(o.at,model)
 		for need in data.services.get(model,{}):services[need].append(o)
 		if model in ["restaurant_chair","bar_table"]:services.eat.append(o)
+		if model and g.shop.sells(o):
+			for need in g.shop.needs(o):services[need].append(o)
 	for p in g.people:
 		if not p.mind:change_back(p)
 		else:
@@ -401,9 +403,14 @@ func finish_meal(p):
 	p.mind.erase("bar_meal")
 	clear(p,"hunger")
 
-func drank(p,kind="Pint",site={}):
-	g.mess.consume(p,kind,site)
+func drank(p,kind="",site={}):
 	var m=p.mind
+	var look={}
+	if not kind:
+		kind=g.shop.opened(m.drink).get("leaves","Pint")
+		if kind=="Bottle":look=m.get("sip",{})
+	g.mess.consume(p,kind,site,look)
+	m.erase("sip")
 	m.drink=""
 	m.tried_seat=false
 	clear(p,"thirst")
@@ -441,9 +448,12 @@ func completed(p,s,key):
 	if model in g.orders.rules and key in source.get("thirst",[]):
 		m.drink=g.orders.menu(s.obj,"thirst").get("prop","")
 	elif key in source.get("thirst",[]) and g.romance.together.supper.keep(p,s):pass
+	elif key in source.get("thirst",[]) and "drink_can" in s.beat.get("gives",[]) and p==g.player:pass
+	elif key in source.get("thirst",[]) and "drink_can" in s.beat.get("gives",[]) and g.shop.open(p,["drink_can","Default"]):
+		if not p.stock().has("drink_can"):p.receive("drink_can")
 	elif key in source.get("thirst",[]) or key=="drink":
 		for prop in s.beat.get("gives",[]):p.take(prop)
-		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "Pint",s.obj)
+		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "",s.obj)
 	if key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
 		m.meal="plated_meal" if key=="take_plate" or "plated_meal" in s.beat.get("gives",[]) else "snack"
 		if not p.stock().has(m.meal):p.receive(m.meal)
@@ -540,6 +550,7 @@ func sequence_for(p,o,need):
 		# In uniform a bar table is for wiping. Find something to sit on.
 		var seat=g.graph_for(p,o)
 		return ["sit","eat","stand"] if seat and seat.nodes.has("seated") else []
+	if g.shop.sells(o):return ["take"] if g.shop.offers(p,o,need) else []
 	if g.orders.rules.has(o.f.model):
 		var rule=g.orders.menu(o,need)
 		if not rule:return []
@@ -563,6 +574,7 @@ func candidates(p,need):
 	for o in services[need]:
 		if need=="eat" and o.f.model=="bar_table" and not m.get("bar_meal"):continue
 		if m.avoid.get(o.f.id,0.)>elapsed:continue
+		if g.shop.sells(o) and not g.shop.offers(p,o,need):continue
 		var shut=not g.schedule.welcome(p,o)
 		var help=false
 		var occupied=g.orders.busy(o)
@@ -594,6 +606,8 @@ func candidates(p,need):
 			cost+=randf_range(0.,5.)
 		elif occupied:cost+=5.
 		if help:cost+=9.
+		# A whole bottle of rum is not most people's idea of a drink of something.
+		if g.shop.sells(o):cost+=12.*(1.-g.shop.opened(g.shop.choices(p,o,need)[0][0]).get("open",1.))
 		if need=="hunger":cost=maxf(0.,cost-g.kitchen.treat(o))
 		targets.append({"o":o,"distance":cost,"steps":steps,"help":help})
 	if need=="eat" and m.get("bar_meal"):
@@ -679,7 +693,7 @@ func decide(p):
 				p.equip(prop)
 				if m.get("tried_seat",false) or not sit_for_drink(p):p.use()
 				m.tried_seat=true
-				m.why="Enjoying a pint"
+				m.why="Enjoying a pint" if glass=="beer_pint" else "Enjoying "+g.shop.named([glass,prop.variant])
 				return
 		m.drink=""
 	if m.meal and not p.stock().has(m.meal):m.meal=""
@@ -791,7 +805,7 @@ func mood(m):
 func sit_for_drink(p):
 	var options=[]
 	for o in g.active_objects:
-		if o.f.model not in ["bar_chair","bar_stool","bar_table"] or not g.schedule.welcome(p,o):continue
+		if o.f.model not in ["bar_chair","bar_stool","bar_table","picnic_table"] or not g.schedule.welcome(p,o):continue
 		if p.here.distance_to(o.at)<9. or o.f.id==p.mind.get("return_table"):
 			options.append([p.here.distance_to(o.at)-influence(p,o.at,"seat",o)+randf()*5.,o])
 	for option in options:

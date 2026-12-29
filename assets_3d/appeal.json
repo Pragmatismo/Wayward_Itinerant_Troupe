@@ -11,5 +11,5 @@
     {"models":"massage_couch mud_bath","values":[3,0,15]},
     {"models":"jacket_boiler cabinet_boiler","values":[-10,0,-10]}
   ],
-  "mess":{"Wrapper":0,"Footprints":0,"Can":0,"Newspaper":0,"Pint":1,"Wine":1,"Dirty plate":1,"Food":2,"Spill":2}
+  "mess":{"Wrapper":0,"Footprints":0,"Can":0,"Bottle":0,"Newspaper":0,"Pint":1,"Wine":1,"Dirty plate":1,"Food":2,"Spill":2}
 }

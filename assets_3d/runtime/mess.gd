@@ -75,17 +75,20 @@ func mesh(parent,key,pos):
 
 func display(id):
 	var data=state.loose[id]
-	var node=mesh(g.world,"leftovers|"+data.kind+"|Default",data.pos)
+	# An empty bottle keeps its own label.
+	var look=data.get("look",{})
+	var node=mesh(g.world,"%s|%s|Default"%([look.asset,look.variant] if look else ["leftovers",data.kind]),data.pos)
 	node.rotation.y=data.yaw
 	var row={"id":id,"kind":data.kind,"at":Vector2(data.pos.x,data.pos.z),"node":node,"height":data.height,"blocked":0.,"claim":0}
 	items[id]=row
 	index(buckets,row.at,row)
 	return row
 
-func add(kind,pos,height=0.):
+func add(kind,pos,height=0.,look={}):
 	revision+=1
 	var id=g.World.Plan.uid()
 	state.loose[id]={"kind":kind,"pos":pos,"height":height,"yaw":randf()*TAU,"born":g.behaviour.elapsed}
+	if look:state.loose[id].look=look
 	return display(id)
 
 func remove(row):
@@ -123,14 +126,14 @@ func fill(o,amount):
 func clear_bin(o):
 	fill(o,-state.fill[o.f.id])
 
-func drop_floor(kind,at):
+func drop_floor(kind,at,look={}):
 	var q=g.world.routes.safe(at)
 	if q.distance_to(at)>.95 or g.world.terrain.zone(q)>0 or g.world.terrain.pool_at(q):return
 	if kind=="Footprints" and not g.world.daylight.sheltered(g.world.ground(q)):return
 	if kind=="Footprints" and near(buckets,q,1.).any(func(row):return row.kind==kind):return
-	add(kind,g.world.ground(q)+Vector3.UP*.008)
+	add(kind,g.world.ground(q)+Vector3.UP*.008,0.,look)
 
-func discard(p,kind,source={}):
+func discard(p,kind,source={},look={}):
 	var at=p.here
 	if not source.get("shelf") and randf()<.24:
 		for o in bins:
@@ -146,24 +149,24 @@ func discard(p,kind,source={}):
 		for i in 6:
 			var pos=o.node.transform*Vector3(randf_range(-shelf[1],shelf[1]),shelf[0]+.003,randf_range(-shelf[2],shelf[2]))
 			if near(buckets,Vector2(pos.x,pos.z),.23):continue
-			add(kind,pos,shelf[0])
+			add(kind,pos,shelf[0],look)
 			stained(o)
 			return
-	drop_floor(kind,at+Vector2.RIGHT.rotated(randf()*TAU)*.28)
+	drop_floor(kind,at+Vector2.RIGHT.rotated(randf()*TAU)*.28,look)
 
 # It will want a wipe.
 func stained(o):
 	if not o.has("work_flags"):o.work_flags={}
 	o.work_flags.used=true
 
-func consume(p,kind,source={}):
+func consume(p,kind,source={},look={}):
 	# Somebody has eaten here, whether or not they clear up after themselves.
 	var tables=near(surfaces,p.here,1.4).filter(func(o):return is_instance_valid(o.node))
 	if tables:
 		tables.sort_custom(func(a,b):return a.at.distance_squared_to(p.here)<b.at.distance_squared_to(p.here))
 		stained(tables[0])
-	if g.tidy.takes(p,kind):return
-	discard(p,kind,source)
+	if g.tidy.takes(p,kind,look):return
+	discard(p,kind,source,look)
 	if randf()<.09:drop_floor("Food" if kind in ["Wrapper","Dirty plate"] else "Spill",p.here)
 
 func tick(cast,dt):

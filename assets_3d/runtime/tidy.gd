@@ -1,15 +1,18 @@
 extends RefCounted
-## Staff clear up after themselves. When one of them finishes a meal, a snack or a can they
-## take what is left to the nearest bin before doing anything else. They only leave it where
-## it is when they are rushed off their feet, or in no mood for it.
+## People clear up after themselves, up to a point. Staff who finish a meal, a snack or a drink
+## take what is left to the nearest bin before doing anything else, unless they are rushed off
+## their feet or in no mood for it. Guests leave plates and glasses for somebody else. They will
+## walk to a bin with a can, a bottle or a wrapper if it is no further than they can be bothered
+## to go, which depends on how tidy they are. Otherwise it stays on the table, or the ground.
 const Attach=preload("res://attachments.gd")
 const Props=preload("res://prop_library.gd")
 const Handling=preload("res://runtime/handling.gd")
 const REACH=45.
 # What is left over, and what that looks like in the hand.
-const LEFT={"Dirty plate":"dining_plate","Wrapper":"snack","Can":"drink_can"}
+const LEFT={"Dirty plate":"dining_plate","Wrapper":"snack","Can":"drink_can","Bottle":"island_beer"}
+const OWN=["Wrapper","Can","Bottle"]
 var g
-var count:={"binned":0,"left":0}
+var count:={"binned":0,"left":0,"guests":0}
 
 static func staff(p)->bool:return p.mind and p.mind.has("employment")
 
@@ -24,15 +27,24 @@ func excuse(p)->String:
 	return ""
 
 # They have just finished something. True if they are going to deal with it.
-func takes(p,kind:String)->bool:
-	if p==g.player or not staff(p) or not LEFT.has(kind):return false
+func takes(p,kind:String,look:={})->bool:
+	if p==g.player or not p.mind or not LEFT.has(kind) or not staff(p) and kind not in OWN:return false
 	var why:=excuse(p)
-	if why or bins(p).is_empty():
+	var near:=bins(p)
+	if not why and near and not staff(p) and near[0].at.distance_to(p.here)>effort(p):why="Too far to a bin"
+	if why or near.is_empty():
 		count.left+=1
 		if why:g.behaviour.log_event(p,why+" · left it on the table")
 		return false
-	p.mind.clearing={"kind":kind,"until":g.behaviour.elapsed+120.,"tries":0,"bin":null}
+	p.mind.clearing={"kind":kind,"until":g.behaviour.elapsed+120.,"tries":0,"bin":null,"look":look}
 	return true
+
+# How many metres a guest will go to be rid of something.
+func effort(p)->float:
+	var t:Dictionary=p.mind.get("traits",{})
+	var far:float=2.+t.get("tidiness",50)*.24+t.get("rules",50)*.06
+	if p.mind.get("drinks",0)>=2:far*=.6
+	return far*(1.-g.feelings.weary(p.mind)*.5)*randf_range(.6,1.4)
 
 func bins(p)->Array:
 	var near:Array=g.mess.bins.filter(func(o):return is_instance_valid(o.node) and o.at.distance_to(p.here)<REACH)
@@ -52,18 +64,20 @@ func step(p)->bool:
 		var bin=c.bin
 		drop(p)
 		if is_instance_valid(bin.node):g.mess.fill(bin,1)
-		count.binned+=1
-		g.behaviour.log_event(p,"Put their "+{"Dirty plate":"plate","Wrapper":"wrapper","Can":"can"}[c.kind]+" in the bin")
+		count["binned" if staff(p) else "guests"]+=1
+		g.behaviour.log_event(p,"Put their "+{"Dirty plate":"plate","Wrapper":"wrapper","Can":"can","Bottle":"empty bottle"}[c.kind]+" in the bin")
 		return false
 	if g.behaviour.elapsed>c.until or c.tries>4 or excuse(p)=="Somebody waiting":
 		drop(p)
 		count.left+=1
-		g.mess.discard(p,c.kind)
+		g.mess.discard(p,c.kind,{},c.get("look",{}))
 		return false
 	if not p.held:
-		var kit:Dictionary=Props.assets[LEFT[c.kind]]
-		var variant:String=kit.variants.keys()[0]
-		p.equip(Attach.create([kit.title,LEFT[c.kind],variant,kit.variants[variant].keys()[0]]))
+		var look:Dictionary=c.get("look",{})
+		var asset:String=look.get("asset",LEFT[c.kind])
+		var kit:Dictionary=Props.assets[asset]
+		var variant:String=look.get("variant",kit.variants.keys()[0])
+		p.equip(Attach.create([kit.title,asset,variant,kit.variants[variant].keys()[0]]))
 	p.cooldown=.2
 	p.mind.why="Clearing up after themselves"
 	if c.bin!=null and is_instance_valid(c.bin.node) and p.here.distance_to(c.bin.at)<1.25 and not g.world.routes.walled(p.here,c.bin.at):

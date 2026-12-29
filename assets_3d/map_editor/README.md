@@ -225,7 +225,7 @@ Run `godot --headless --script res://tests/regions.gd` in the editor project to 
 
 ## Customer service
 
-Select a placed **Bar counter**, **Bain-marie** or **Beach kitchen counter** and choose **Customer service** in Properties. Each section can use the game default, self-service, staffed service or optional staff. The choice travels with that section in the map. Existing maps use the game default.
+Select a placed **Bar counter**, **Bain-marie** or **Beach kitchen counter** and choose **Customer service** in Properties. Each section can use the game default, self-service, staffed service or optional staff. The choice travels with that section in the map. Existing maps use the game default. Shop shelves, chillers and display stands have the same choice. [What it means for them](../guides/shop.md#shelves-anywhere-else).
 
 Leave walking space on both sides of a staffed section. The server uses the original preparation animation and customers wait on the opposite side. For a counter at zero rotation, the bartender stands on the negative Z side and the customer on positive Z. For a bain-marie these sides are reversed. Rotate the whole unit to change this. Keep the customer approach public when marking out a staff-only area.
 

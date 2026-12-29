@@ -16,7 +16,7 @@ def first(asset):
     return v,list(kit['variants'][v])[0]
 
 # How the right hand takes hold of each, in the item's own metres. The left is its mirror image.
-GRIP={'plated_meal':[-.115,.012,-.03,70,0,0],'beer_pint':[-.036,.075,0,75,0,0],'drink_can':[-.034,.055,0,75,0,0],'snack':[-.02,.05,0,75,0,0]}
+GRIP={'plated_meal':[-.115,.012,-.03,70,0,0],'beer_pint':[-.036,.075,0,75,0,0],'drink_can':[-.034,.055,0,75,0,0],'snack':[-.02,.05,0,75,0,0],'island_beer':[-.034,.09,0,75,0,0],'island_spirits':[-.036,.1,0,75,0,0]}
 FULL=list(GRIP)
 def flip(g):return [-g[0],g[1],g[2],g[3],-g[4],-g[5]]
 def item(asset,keys):
@@ -27,7 +27,7 @@ AWAY=[0,-9,0,0,0,0,0,0]
 def away(f):return [f,'stage',*AWAY]
 
 # In front of them and to the side, clear of the hips.
-HELD={'plated_meal':(.17,.98,.33),'beer_pint':(.19,.95,.30),'drink_can':(.17,.98,.29),'snack':(.16,.97,.29)}
+HELD={'plated_meal':(.17,.98,.33),'beer_pint':(.19,.95,.30),'drink_can':(.17,.98,.29),'snack':(.16,.97,.29),'island_beer':(.17,.95,.30),'island_spirits':(.17,.94,.30)}
 
 def carrying():
     for asset in ('plated_meal','beer_pint','drink_can'):
@@ -66,12 +66,13 @@ def sharing():
     # A mouthful each, turn about, and a word in between. The way to the mouth is the one
     # everybody uses for a pint or a biscuit, so it fits any height.
     pint=read('prop/beer_pint.caj')['props'][0];sip=read('object/bar_table.caj')['actions']['sip']['props']['guest'][0]
+    bottle=read('prop/beer_bottle.caj')['props'][0]
     bite=read('object/restaurant_chair.caj')['actions']['eat']['props']['guest'][0]
-    label={'plated_meal':'Eat standing up','snack':'Share a snack','drink_can':'Have a drink','beer_pint':'Have a pint'}
+    label={'plated_meal':'Eat standing up','snack':'Share a snack','drink_can':'Have a drink','beer_pint':'Have a pint','island_beer':'Have a beer','island_spirits':'Share a bottle'}
     for asset in FULL:
         x,y,z=HELD[asset]
-        source={'beer_pint':pint,'drink_can':pint,'snack':bite}.get(asset)
-        shorter=.035 if asset=='drink_can' else 0
+        source={'beer_pint':pint,'drink_can':pint,'snack':bite,'island_beer':bottle,'island_spirits':bottle}.get(asset)
+        shorter={'drink_can':.035,'island_spirits':-.06}.get(asset,0)
         def path(shift):
             """Held in front until it is their turn, twice over."""
             if not source:return [at(0,-.02,y,z),at(239,-.02,y,z)]

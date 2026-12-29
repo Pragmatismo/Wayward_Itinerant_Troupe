@@ -167,8 +167,9 @@ func begin(kind,id):
 			if item.asset in beat.get("consumes",[]):
 				for prop in tracks[role].get("props",[]):
 					if prop.has("as_held") and prop.asset==item.asset:prop.variant=item.variant
-		if doc.asset=="bar_table" and doc.actions.has("sip") and key in ["seated","read","chat"] and leader.held.get("asset")=="beer_pint":
+		if doc.asset=="bar_table" and doc.actions.has("sip") and key in ["seated","read","chat"] and (leader.held.get("asset")=="beer_pint" or game.shop.opened(leader.held.get("asset","")).get("need","")=="thirst"):
 			var glass=doc.actions.sip.props.guest[0].duplicate(true)
+			for k in ["asset","variant","state"]:glass[k]=leader.held[k]
 			glass.keys=[[0,"stage",-.16,.777,1.06,0,0,0,0,0]]
 			if not tracks[role].has("props"):tracks[role].props=[]
 			tracks[role].props.append(glass)
@@ -462,18 +463,19 @@ func play_automatic(id):
 	elif repeatable(id):duration=randf_range(5.,12.)
 	choose(id,duration)
 
-# Keep the shared seat graph unchanged for guests carrying bottles.
+# Seats are made for a beer bottle. Fit whatever else they have brought to drink.
 func fit_pint():
-	if leader.held.get("asset")!="beer_pint" or not doc.actions.has("drink"):return
+	var asset=leader.held.get("asset","")
+	if asset=="beer_bottle" or not doc.actions.has("drink"):return
 	var edge=Graph.beat(doc,"actions","drink",variant)
 	if edge.get("consumes",[])!=["beer_bottle"]:return
-	var clip=game.clip(leader.styles,"prop","beer_pint")
+	var clip=game.clip(leader.styles,"prop","beer_pint") if asset=="beer_pint" else game.shop.sip(leader,leader.held)
 	if not clip:return
 	doc=doc.duplicate(true)
 	edge=Graph.beat(doc,"actions","drink",variant)
-	edge.label="Drink pint"
-	edge.requires=["beer_pint"]
-	edge.consumes=["beer_pint"]
+	edge.label="Drink pint" if asset=="beer_pint" else "Have a drink"
+	edge.requires=[asset]
+	edge.consumes=[asset]
 	var glass=clip.props[0].duplicate(true)
 	for row in glass.keys:row[0]=roundi(row[0]*(edge.frames-1)/(clip.frames-1))
 	glass.keys[0][8]=0
@@ -510,8 +512,8 @@ func table_decide():
 			count-=1
 	table_turns+=1
 	if m.meal=="plated_meal" and choose("dine"):return
-	if m.drink=="beer_pint":
-		if table_turns==1 and choose("sip"):return
+	if m.drink:
+		if table_turns==1 and m.drink=="beer_pint" and choose("sip"):return
 		if table_turns>=4 and choose("drink"):return
 	var waiting_for_friend=waiting_round>game.behaviour.elapsed
 	if table_turns<=settings.turns or waiting_for_friend:

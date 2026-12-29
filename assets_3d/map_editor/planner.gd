@@ -66,6 +66,7 @@ var tools_row := HBoxContainer.new()
 var status := Label.new()
 var coords := Label.new()
 const Layers=preload("res://layers.gd")
+const Lib=preload("res://brochure/activity_library.gd")
 var project_pick:=OptionButton.new()
 var project_list:=[]
 var project_name:=ConfirmationDialog.new()
@@ -939,8 +940,9 @@ func refresh():
 				if options.size()>1:
 					var picker:=option(property_box,options,options.find(appearance[2]))
 					picker.item_selected.connect(func(i):Cat.set_state(f,options[i]);changed();refresh())
-			if f.model in ["bar_counter","bain_marie","beach_kitchen"]:
+			if Lib.staffable(f.model):
 				label(property_box,"Customer service",12)
+				if Lib.shelf(f.model):label(property_box,"Game default is staffed in a shop and self-service anywhere else",11).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 				var modes:=Plan.SERVICE_MODES
 				var service:=option(property_box,modes.values(),modes.keys().find(f.get("service_mode","")))
 				service.item_selected.connect(func(i):

@@ -12,8 +12,8 @@ const REACH=34.
 const ON_THE_SPOT=["water_cooler","coffee_machine","buffet_table"]
 const SEATS={"plated_meal":["restaurant_chair","bar_table","picnic_table"],
 	"snack":["restaurant_chair","bar_table","picnic_table","garden_bench"],
-	"beer_pint":["bar_table","bar_chair","bar_stool"]}
-const RUBBISH={"plated_meal":"Dirty plate","snack":"Wrapper","beer_pint":"Pint","drink_can":"Can"}
+	"beer_pint":["bar_table","bar_chair","bar_stool"],
+	"island_beer":["bar_table","bar_chair","bar_stool","picnic_table"],"island_spirits":["bar_table","bar_chair","bar_stool","picnic_table"]}
 var g
 var love
 var team          # together.gd
@@ -201,7 +201,9 @@ func hand_over(o:Dictionary):
 	elif p.mind.meal:
 		q.mind.meal=p.mind.meal
 		if p.mind.has("bar_meal"):q.mind.bar_meal=true
-	else:q.mind.drink=p.mind.drink
+	else:
+		q.mind.drink=p.mind.drink
+		q.mind.sip={"asset":asset,"variant":item.variant}
 
 # Which burger, for the clip to show. Two people, or one person with two.
 func looks(who:Array,asset:String)->Dictionary:
@@ -291,7 +293,7 @@ func sit(o:Dictionary):
 func lay(p,asset:String):
 	var s=p.job
 	var doc:Dictionary=s.doc.duplicate(true)
-	var last:String={"beer_pint":"drink"}.get(asset,"dine" if asset=="plated_meal" and doc.actions.has("dine") else "eat")
+	var last:String={"beer_pint":"drink","island_beer":"drink","island_spirits":"drink"}.get(asset,"dine" if asset=="plated_meal" and doc.actions.has("dine") else "eat")
 	if asset=="plated_meal" and last=="eat":
 		var from:Dictionary=g.clip([],"object","bar_table")
 		if from:
@@ -396,7 +398,7 @@ func finish_off(o:Dictionary,p):
 	elif p.mind.meal:g.behaviour.finish_meal(p)
 	elif p.mind.drink:
 		p.take(p.mind.drink)
-		g.behaviour.drank(p,RUBBISH.get(p.mind.drink,"Pint"))
+		g.behaviour.drank(p)
 
 func satisfied(o:Dictionary):
 	for p in o.people:

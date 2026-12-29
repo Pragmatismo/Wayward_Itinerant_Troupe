@@ -15,7 +15,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **talk/** is conversations and outings: who talks, what they say, what they remember, the bubbles, going places together, taking turns and watching. [Talking](../guides/guests.md#talking).
 - **events/** runs classes, quizzes and the rest from their files, and brings people to work by car, bike, taxi or lift. [Events](../guides/events.md). **trips.gd** in the same folder runs [day trips](../guides/trips.md).
 - **romance/** is couples: time together, how far they go in company, and strangers falling in love. [People in love](../guides/romance.md).
-- **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up.
+- **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up. Guests take cans, bottles and wrappers to one that is near enough.
 - **characters.gd** is the unique people: their files, states, own lines and relationships. [Characters](../guides/characters.md).
 - **kitchen.gd** is cooked food: what the chef makes, the plates on benches and buffets, and who takes them. [The kitchen and the dining room](../guides/kitchen.md).
 - **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters. [The hotel shop](../guides/shop.md).

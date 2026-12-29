@@ -219,6 +219,7 @@ func use(id:=""):
 	var listed=uses()
 	if not id and listed:id=held.asset if listed.any(func(u):return u[0]==held.asset) else listed[0][0]
 	var clip=game.clip(styles,"prop",id if id else held.asset)
+	if not clip and not id:clip=game.shop.sip(self,held)
 	if not clip:
 		game.note("No action for this prop yet")
 		return
@@ -283,7 +284,10 @@ func animate(dt,speed):
 			hand.hide()
 			body.pose(action,clock)
 			return
-		if held.get("asset") in ["beer_pint","beer_bottle"] and action.get("props",[]) and action.props[0].asset==held.asset:
+		if (action.get("drinks",false) or held.get("asset") in ["beer_pint","beer_bottle"]) and action.get("props",[]) and action.props[0].asset==held.get("asset"):
+			if mind and action.get("drinks",false):
+				mind.drink=held.asset
+				mind.sip={"asset":held.asset,"variant":held.variant}
 			remove_held()
 			if mind:game.behaviour.drank(self)
 		var done=action

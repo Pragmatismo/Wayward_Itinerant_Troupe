@@ -56,6 +56,12 @@ func run():
 		check(mesh.get_faces().size()>0 and absf(mesh.get_aabb().position.y)<.001,id+" stands on floor")
 		if id!="assorted_clothes":
 			check(Cat.set_state(obj,"Empty") and Cat.mesh(Cat.appearance(obj)).get_faces().size()<mesh.get_faces().size(),"Empty shelving")
+		b.choose(obj.id)
+		var modes=app.property_box.get_children().filter(func(c):return c is OptionButton and c.item_count==4 and c.get_item_text(0)=="Game default")
+		if modes.size()==1:
+			modes[0].select(1)
+			modes[0].item_selected.emit(1)
+		check(obj.get("service_mode")=="self","Service toggle on "+id)
 	check(b.Plan.valid(JSON.parse_string(JSON.stringify(b.doc))),"Shop map round trip")
 	app.queue_free()
 	await process_frame
