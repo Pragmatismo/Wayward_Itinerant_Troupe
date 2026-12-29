@@ -6,9 +6,9 @@ There are fifteen: beach time, pool time, hot tub, spa day, a night at the bar, 
 
 ## Where
 
-Nothing has to be painted. Without paint a pastime happens wherever enough of the right things are close together, and `place` in its file says what those are. Paint an area in the map editor under **Overlays → Pastimes** to take charge of it:
+Nothing has to be painted. Without paint a pastime happens wherever enough of the right things are close together, and `place` in its file says what those are. Paint an area in the map editor under **Overlays → Pastime areas** to take charge of it:
 
-- An area is Light, Medium or Strong. People keep to the stronger parts and leave the area only for needs, such as the toilet.
+- An area is Low, Medium or High. People keep to the stronger parts and leave the area only for needs, such as the toilet.
 - Anything inside that has something to do with the pastime belongs to it. The editor highlights those pieces and says what is missing.
 - One pastime can have several areas. A butterfly garden and a rose garden can both be *Enjoy floral beauty* and are chosen separately.
 - Areas may overlap. A beach bar can serve the beach and a night at the bar.
@@ -23,6 +23,8 @@ Nothing has to be painted. Without paint a pastime happens wherever enough of th
 5. **Going.** `Leave` tasks, change back, then a good while of pottering before the next one.
 
 Work, bed, a trip, an event, an inked plan or being played by you ends it at once.
+
+In the sandbox **F2 → Pastimes** lists what is going on where. Click somebody first to send them to one, whatever the hour.
 
 ## Clothes and modesty
 

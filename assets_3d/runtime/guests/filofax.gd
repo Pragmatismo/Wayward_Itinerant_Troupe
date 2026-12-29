@@ -744,6 +744,7 @@ func update():
 		lines.append("[b]%s[/b]%s"%[g.ui.activity(p).replace("_"," "),", "+at if at else ""])
 		var wants:Array=p.mind.needs.keys().map(func(k):return {"hunger":"hungry","thirst":"thirsty","toilet":"in need of the toilet"}.get(k,k))
 		if p.mind.has("tired") and not p.asleep:wants.append("ready for a lie down")
+		if g.pastimes.has(p):lines.append(g.pastimes.describe(p))
 		if wants:lines.append("[color=#d1273a]%s %s.[/color]"%[{"she":"She's","he":"He's"}.get(r.says,"They're"),g.register.and_list(wants)])
 		live.mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		live.energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))

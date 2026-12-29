@@ -3,6 +3,12 @@ const Jobs=preload("res://job_library.gd")
 const Graph=Jobs.Graph
 const Chain=preload("res://chain.gd")
 const MODES=["keep","replace","optional","remove"]
+# Pastimes are edited on the same page with other words.
+var WORD="job"
+var HOME="jobs"
+var FIRST="bartender"
+var PAGES=["Job","Responsibilities","Equipment","Uniform"]
+var LISTS=Jobs.MAPS
 var ui
 var folder
 var book={}
@@ -39,13 +45,13 @@ func build(owner_ui):
 	ui=owner_ui
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_theme_constant_override("separation",10)
-	folder=ui.library+"/jobs"
+	folder=ui.library+"/"+HOME
 	book=Jobs.scan(folder)
 	Graph.scan()
 	items=Graph.objects.duplicate()
 	items.merge(Graph.Props.assets)
 	var top=ui._row(self)
-	ui._label(top,"  JOBS",ui.TEAL,22)
+	ui._label(top,"  "+HOME.to_upper(),ui.TEAL,22)
 	top.add_child(picker)
 	picker.size_flags_horizontal=SIZE_EXPAND_FILL
 	picker.fit_to_longest_item=false
@@ -54,7 +60,7 @@ func build(owner_ui):
 		rebuild_picker()
 		if book.has(id):guard(load_job.bind(book[id])))
 	ui._button(top,"New",func():guard(create.bind(false)))
-	ui._button(top,"New child",func():guard(create.bind(true))).tooltip_text="Inherit this saved job"
+	ui._button(top,"New child",func():guard(create.bind(true))).tooltip_text="Inherit this saved "+WORD
 	ui._button(top,"Save",save.bind(false))
 	ui._button(top,"Save copy",save.bind(true))
 	ui._button(top,"Back to Studio",func():guard(close))
@@ -84,7 +90,7 @@ func build(owner_ui):
 	body.add_child(tabs)
 	tabs.size_flags_horizontal=SIZE_EXPAND_FILL
 	tabs.tab_changed.connect(show_page)
-	for title in ["Job","Responsibilities","Equipment","Uniform"]:
+	for title in PAGES:
 		var scroll=ScrollContainer.new()
 		scroll.name=title
 		tabs.add_child(scroll)
@@ -103,7 +109,7 @@ func build(owner_ui):
 	status.clip_text=true
 	status.modulate=ui.TEAL
 	chains=Chain.scan(ui.library+"/behaviours",{})
-	if book:load_job(book.get("bartender",book.values()[0]))
+	if book:load_job(book.get(FIRST,book.values()[0]))
 	else:create(false)
 
 func _process(delta):
@@ -149,20 +155,20 @@ func rebuild_picker():
 		picker.set_item_metadata(picker.item_count-1,id)
 		if id==doc.id:picker.select(picker.item_count-1)
 	if not book.has(doc.id):
-		picker.add_item("New job")
+		picker.add_item("New "+WORD)
 		picker.set_item_metadata(picker.item_count-1,doc.id)
 		picker.select(picker.item_count-1)
 
 func create(child):
 	if child and not book.has(doc.id):
-		status.text="Save the parent job first"
+		status.text="Save the parent %s first"%WORD
 		return
-	load_job({"id":"_draft","name":"New job","parent":doc.id if child else ""})
+	load_job({"id":"_draft","name":"New "+WORD,"parent":doc.id if child else ""})
 	clean=""
 
 func load_job(data):
 	doc=data.duplicate(true)
-	for key in Jobs.MAPS:
+	for key in LISTS:
 		if not doc.has(key):doc[key]={}
 	clean=JSON.stringify(doc)
 	rebuild_picker()
@@ -174,13 +180,23 @@ func load_job(data):
 func effective():
 	return Jobs.resolve(book,doc)
 
+# Everything it uses, and anything wrong with it.
+func linked(job):
+	return Jobs.inspect(job,chains,items)
+
+# A last look before saving. Empty is fine.
+func problem(job):
+	if job.interval[0]>job.interval[1]:return "Minimum interval exceeds maximum"
+	return ""
+
 func save(copy):
 	var job=effective()
 	if not job or not doc.name.strip_edges() or not job.need.strip_edges():
 		status.text="Check name, work need and parent hierarchy"
 		return false
-	if job.interval[0]>job.interval[1]:
-		status.text="Minimum interval exceeds maximum"
+	var wrong=problem(job)
+	if wrong:
+		status.text=wrong
 		return false
 	for style in job.styles:
 		if not Graph.valid_id(style):
@@ -192,7 +208,7 @@ func save(copy):
 		var key=""
 		for c in base:
 			if c in "abcdefghijklmnopqrstuvwxyz0123456789_":key+=c
-		if not Graph.valid_id(key) or key=="_draft":key="job"
+		if not Graph.valid_id(key) or key=="_draft":key=WORD
 		output.id=key
 		var number=2
 		while book.has(output.id) or FileAccess.file_exists(folder+"/"+output.id+".json"):
@@ -301,11 +317,11 @@ func setting(page,key,title):
 
 func general(page,job):
 	var line=ui._row(page)
-	ui._label(line,"Job name",ui.TEAL)
+	ui._label(line,WORD.capitalize()+" name",ui.TEAL)
 	field(line,doc.name,func(text):doc.name=text)
 	ui._label(line,doc.id)
 	line=ui._row(page)
-	ui._label(line,"Parent job",ui.TEAL)
+	ui._label(line,"Parent "+WORD,ui.TEAL)
 	var ids=[""]
 	var names=["None"]
 	for key in book:
@@ -322,6 +338,10 @@ func general(page,job):
 		return
 	ui._label(line,"  →  ".join(Jobs.lineage(book,doc)),ui.MUTED)
 	field(setting(page,"description","Description"),job.description,func(v):doc.description=v)
+	details(page,job)
+
+func details(page,job):
+	var line
 	field(setting(page,"need","Routine work need"),job.need,func(v):doc.need=v.strip_edges())
 	line=setting(page,"interval","Work interval")
 	for i in 2:
@@ -459,7 +479,7 @@ func open_chain(id):
 	hide()
 	ui.landing.launch(4)
 	var w=ui.pathways
-	w.associated=Jobs.inspect(effective(),chains,items).items.keys()
+	w.associated=linked(effective()).items.keys()
 	w.job_styles=Jobs.styles_for(effective(),id)
 	if id:w.load_doc(chains[id])
 	else:
@@ -469,7 +489,7 @@ func open_chain(id):
 		w.draw_graph()
 
 func equipment(page,job):
-	var report=Jobs.inspect(job,chains,items)
+	var report=linked(job)
 	var line=ui._row(page)
 	var search=field(line,equipment_filter,func(v):equipment_filter=v)
 	search.placeholder_text="Search items, variants, categories, #include, -exclude"

@@ -36,16 +36,18 @@ func build(owner_ui):
 	grid.add_theme_constant_override("h_separation",12)
 	grid.add_theme_constant_override("v_separation",12)
 	col.add_child(grid)
-	for i in [3,2,1,4,5]:
-		var parent=col if i==5 else grid
-		var button=ui._button(parent,["","Animation","Clothing","People","Behaviour","Jobs"][i],launch.bind(i))
-		button.custom_minimum_size=Vector2(236,54 if i==5 else 135)
+	var wide=HBoxContainer.new()
+	wide.add_theme_constant_override("separation",12)
+	col.add_child(wide)
+	for i in [3,2,1,4,5,6]:
+		var button=ui._button(wide if i>4 else grid,["","Animation","Clothing","People","Behaviour","Jobs","Pastimes"][i],launch.bind(i))
+		button.custom_minimum_size=Vector2(236,54 if i>4 else 135)
 		button.add_theme_font_size_override("font_size",22)
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		if i!=5:button.icon=icon_for(i)
+		if i<5:button.icon=icon_for(i)
 		var bg=StyleBoxFlat.new()
-		bg.bg_color=Color(["28565a","344969","59445c","384350","405a46","725132"][i])
+		bg.bg_color=Color(["28565a","344969","59445c","384350","405a46","725132","6b3f55"][i])
 		bg.set_corner_radius_all(14)
 		button.add_theme_stylebox_override("normal",bg)
 		var hover=bg.duplicate()
@@ -170,9 +172,9 @@ func roll():
 	clock=0.
 
 func launch(i):
-	if i==5:
+	if i in [5,6]:
 		hide()
-		ui.jobs=preload("res://jobs.gd").new()
+		ui.jobs=load("res://jobs.gd" if i==5 else "res://pastimes.gd").new()
 		ui.add_child(ui.jobs)
 		ui.jobs.build(ui)
 		return

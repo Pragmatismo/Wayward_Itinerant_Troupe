@@ -95,6 +95,18 @@ func filtered(body,tag):
 		return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)
 	return {}
 
+# Something from the shop, for anybody who came without. Always the same for the same person.
+func bought(tag,who,model):
+	var pick=func(slot):
+		var rack=catalogue.get(slot,[]).filter(func(item):return tag in book.flags(item[2],item[0]))
+		return rack[absi(hash(str(who)+slot))%rack.size()][2] if rack else ""
+	var selected={}
+	if model=="leo":selected.bottoms=pick.call("bottoms")
+	elif absi(hash(who))%2 and pick.call("full"):selected.full=pick.call("full")
+	else:for slot in ["tops","bottoms"]:selected[slot]=pick.call(slot)
+	if "" in selected.values():return {}
+	return book.resolve_recipe(Rules.recipe(selected),library.items,attached_ids,jewel_ids)
+
 func tick():
 	# Spread expensive first-time mesh builds across rendered frames.
 	var start=Time.get_ticks_usec()

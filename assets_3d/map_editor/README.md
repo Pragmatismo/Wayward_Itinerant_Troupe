@@ -23,7 +23,7 @@ Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot 
 | Tab | How to use it |
 |---|---|
 | Region | Click corners, then press Enter or click the first corner. Name the region in Properties. New regions take a contrasting colour from a palette, accounting for the distance to existing regions. Click **Region colour** to choose your own. |
-| Overlays | Choose Staff, Pleasant, Fun, Crowd or a custom layer. Paint a strength or choose None to erase. |
+| Overlays | Choose an everyday area, a job, a [pastime](../guides/pastimes.md) or a layer of your own. Paint a strength or choose None to erase. |
 | Floor | Select a tile. Click or hold and drag to paint. Choose a 1, 3 or 5 metre square brush, drag a **Line**, or use **Fill** on a connected material. Empty ground can be filled inside a region, closed walls or a border of painted tiles. Fill stops at wall edges and at 65,536 cells per operation. Select **Eraser** to clear tiles with the same tools. Each stroke is one undo step. |
 | Wall | **Build** lays an unfinished run between two clicks. Choose Full (2.65 m), Half (1.2 m) or Low (0.6 m). Draw to an endpoint or into the middle of a run to join it. Crossing runs also connect. |
 | Ceilings | Choose **Fill enclosed room** and click inside an enclosed wall loop. Use **Brush** or **Rectangle** for open spaces and **Erase** for gaps. |
@@ -217,11 +217,20 @@ Search for `#butterfly` in the object library to see the whole set. The sitting 
 
 Use **Region** to name a place, change its colour or add notes. In nested places the smallest enclosing region supplies the location in the sandbox. Older maps keep their polygon IDs, names, colours and outlines. Opening drops the old access, transit and preference fields. Saving writes this change to disk. No overlay is painted automatically.
 
-In **Overlays**, choose a layer and a strength. Low, Medium and High increase opacity. None erases the selected layer. Brush and Line support 1, 3, 5 and 9 metre widths. Trim at walls cuts diagonal tiles. Rectangle covers a dragged area. Use **Flood fill** to replace connected matching strength, **Fill enclosed room** to stop at walls even across doors, or **Fill region** to copy the smallest polygon at the click. This last operation is a snapshot. Moving or deleting the region later leaves the paint in place. Each operation is undoable.
+In **Overlays**, choose what kind of area it is, then which one:
 
-Staff discourages guests. Pleasant favours relaxation and Fun favours entertainment. **Crowd** is a signed preference. Choose red (+) for a lively dance floor and blue (−) for a garden that loses appeal as it fills up. Layers you name yourself have no effect of their own. All paint is map-local, independent of physical floors and ceilings.
+- **Everyday areas** are Staff, Pleasant, Fun, Crowd, Keep Clear, Private, Car park and Bike park. **Private** is where people will get changed.
+- **Job areas** have one entry for each job, such as Bartender. This is the same area People makes for a team, and it can be painted before anybody has the job.
+- **Pastime areas** have one for each [pastime](../guides/pastimes.md). Use **Another area** to have two, such as a butterfly garden and a rose garden that are both *Enjoy floral beauty*. Rename them to tell them apart. Areas can overlap.
+- **My own layers** have no effect of their own.
 
-Run `godot --headless --script res://tests/regions.gd` in the editor project to check migration, clipping, history and round trips.
+For a job or a pastime, every piece it has something to do with is ringed: green in the area, yellow outside it. Below the tools is what people could do there and what is missing. Nothing is added to the map until something is painted.
+
+Low, Medium and High increase opacity. None erases the selected layer. Brush and Line support 1, 3, 5 and 9 metre widths. Trim at walls cuts diagonal tiles. Rectangle covers a dragged area. Use **Flood fill** to replace connected matching strength, **Fill enclosed room** to stop at walls even across doors, or **Fill region** to copy the smallest polygon at the click. This last operation is a snapshot. Moving or deleting the region later leaves the paint in place. Each operation is undoable.
+
+Staff discourages guests. Pleasant favours relaxation and Fun favours entertainment. **Crowd** is a signed preference. Choose red (+) for a lively dance floor and blue (−) for a garden that loses appeal as it fills up. All paint is map-local, independent of physical floors and ceilings.
+
+Run `godot --headless --script res://tests/regions.gd` in the editor project to check migration, clipping, history and round trips, and `tests/overlays.gd` for the kinds of area.
 
 ## Customer service
 

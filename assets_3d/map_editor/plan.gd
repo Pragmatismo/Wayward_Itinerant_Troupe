@@ -344,7 +344,7 @@ static func grants(value:String,groups:Array)->bool:
 	return false
 
 const PARKING=["Car park","Bike park"]
-const CORE=["Staff","Pleasant","Fun","Crowd","Keep Clear","Car park","Bike park"]
+const CORE=["Staff","Pleasant","Fun","Crowd","Keep Clear","Private","Car park","Bike park"]
 const LEVELS=["None","Low","Medium","High"]
 
 static func layers(doc:Dictionary)->Array:

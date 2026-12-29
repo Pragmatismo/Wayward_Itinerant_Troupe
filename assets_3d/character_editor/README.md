@@ -22,6 +22,17 @@ Find and Use steps can require a fixture condition. A successful Use can set or 
 
 From `assets_3d`, run `python3 source/generators/bar_service.py` with Pillow to rebuild the kits and icons. Running `python3 source/generators/bar_work.py` replaces the bundled jobs, service motions and behaviour examples, so preserve local edits first. Run `godot --headless --path character_editor -s tests/jobs.gd` to check the editor and sample the tracks.
 
+## Pastimes
+
+Open **Pastimes** on the home screen. A [pastime](../guides/pastimes.md) is a job for somebody on holiday, so the page works like Jobs with other questions on it.
+
+- **Pastime** sets the sticker, what they wear, short and long visits, when it can start, the biggest group, who it suits and what makes a place for it.
+- **Things to do** lists the chains. A, M, E and L put each one in Arrive, Main, Easy or Leave, and it can be in several. Below them are activities and objects they use without a chain. **Test roll** picks one and traces it.
+- **Equipment** shows every object it has something to do with, as the map editor highlights them.
+- **Costume** asks for exact pieces instead of something from the wardrobe.
+
+Run `godot --headless --path character_editor -s tests/pastimes.gd` to check the page, every pastime and every chain it uses.
+
 ## Clothing
 
 Open **Clothing** from Studio to create and edit individual pieces. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
@@ -324,6 +335,7 @@ Open **Behaviour** beside Animation. Pick a chain on the left. Select a node to 
 - **Service** uses game-defined providers and existing queue logic. Choose hunger to collect food, eat for a seat with standing fallback, thirst for drinks or toilet for facilities. Optional model filters narrow the initial choice. Queues can redirect to another suitable provider. **Activity** randomly chooses a starting move for an in-place activity. **Swim** requests a pool route. **Duty** checks the current role's service stations.
 - **Chance** adds the rain level times its modifier and the difference between a trait and 50 times its bias to the base percentage. Min and max count passes at that decision per run. **Check** tests rain, a need, a carried prop or a trait threshold. **Wait** takes seconds. **Change** accepts instructions such as `flag hunger`, `clear thirst`, `give golf_ball`, `take golf_ball`, `drop golf_ball` or `dress` to restore pre-swim clothes. The game schedules hunger, thirst and toilet. **Call** runs another chain by file ID with shared memories. Runs have a 256-step budget and eight nested calls.
 - **Step**, **Run** and **×1,000** simulate decisions with the Studio demo character and selected weather. The simulation assumes external steps succeed unless unavailable targets are enabled. It does not simulate a map, travel, animation or queues. Runs report completion and visits per step. Test in the sandbox for actual interactions.
+- A chain with the need `pastime` has a few steps of its own: Act, Stroll, Spot, Share, Place and scenes. [What they do](../guides/pastimes.md#chains-for-pastimes). Click an empty part of the graph to set what it counts as and whether company joins in.
 - In the sandbox, in **F2 → Spawn & inspect**, choose **Reload library** after saving. Pick a free role NPC, select a chain and click Run. Inspect history for decisions. Stop after step lets the current interaction finish. Try chains automatically is off by default. It samples eligible chains for needs, occasional entertainment and bartender shifts with a cooldown, retaining ordinary planning as fallback. Map changes clear active chains.
 
 Checks are `godot --headless -s tests/chains.gd` in this folder and `godot --headless --path sandbox -- --check --chains` from the repository root.

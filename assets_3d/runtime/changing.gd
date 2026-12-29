@@ -48,7 +48,9 @@ func clothes(p,tag:String,uniform:={})->Dictionary:
 		var chosen=Jobs.Rules.choose(g.outfits.catalogue,uniform,p.identity.model)
 		return g.shifts.resolve(g,Jobs.outfit(p.identity.personal_items,uniform,chosen))
 	if not tag:return {}
-	if tag=="swimming":return g.behaviour.swimwear(p)
+	if tag=="swimming":
+		var suit:Dictionary=g.behaviour.swimwear(p)
+		return suit if suit else g.outfits.bought(tag,p.identity.name,p.identity.model)
 	return g.outfits.filtered(body,tag) if body.has("wardrobe") else {}
 
 func wearing(p)->String:return p.mind.get("changed",{}).get("tag","swimming" if p.before_swim else "")

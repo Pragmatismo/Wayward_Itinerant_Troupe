@@ -234,7 +234,7 @@ def calm():
     sit=pose([0,.12,-.02],0,feet={'L':(.14,0,.44),'R':(-.14,0,.42)},hands={'L':(.26,.04,-.20),'R':(-.26,.04,-.20)},spine=12,head=(8,0,0))
     s.act('sit','Sit cross-legged','standing','seated',74,[(22,down_),(42,sit),(58,lotus({'L':(.22,.16,.40),'R':(-.22,.16,.40)},spine=20))])
     s.act('rise','Get up','seated','standing',74,[(16,lotus({'L':(.22,.16,.40),'R':(-.22,.16,.40)},spine=20)),(34,sit),(52,down_)])
-    s.act('breathe','Breathe slowly','seated','seated',240,[(40,lotus(spine=-4,chest=-4,head=(-4,0,0))),(100,lotus(spine=4,head=(8,0,0))),(150,lotus(spine=-4,chest=-4,head=(-4,0,0))),(210,lotus(spine=4,head=(8,0,0)))],repeat_seconds=[30,90])
+    s.act('breathe','Breathe slowly','seated','seated',240,[(40,lotus(spine=-4,chest=-4,head=(-4,0,0))),(100,lotus(spine=4,head=(8,0,0))),(150,lotus(spine=-4,chest=-4,head=(-4,0,0))),(210,lotus(spine=4,head=(8,0,0)))],repeat_seconds=[18,45])
     up=lambda t:lotus({'L':(.05,1.16,.02),'R':(-.05,1.16,.02)},tilt=t,spine=-3,head=(-6,0,0))
     s.act('reach_up','Reach for the sky','seated','seated',170,[(24,lotus({'L':(.50,.62,.06),'R':(-.50,.62,.06)},spine=0)),(44,up(0)),(72,up(16)),(96,up(0)),(122,up(-16)),(146,lotus({'L':(.50,.62,.06),'R':(-.50,.62,.06)},spine=0))])
     s.act('twist','Twist gently','seated','seated',170,[(26,lotus({'L':(-.24,.22,.26),'R':(-.12,.05,-.26)},twist=-34,head=(0,-34,0))),(64,lotus({'L':(-.24,.22,.26),'R':(-.12,.05,-.26)},twist=-40,head=(0,-40,0))),(98,lotus({'R':(.24,.22,.26),'L':(.12,.05,-.26)},twist=34,head=(0,34,0))),(138,lotus({'R':(.24,.22,.26),'L':(.12,.05,-.26)},twist=40,head=(0,40,0)))])

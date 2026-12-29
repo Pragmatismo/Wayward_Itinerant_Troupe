@@ -151,7 +151,7 @@ func update():
 		var doing:PackedStringArray=g.ui.activity(p).split(" · ")
 		now.text=doing[0]+(" · "+doing[1].replace("_"," ") if doing.size()>1 else "")
 		var at:String=g.behaviour.place(p.here)
-		why.text=at if at else p.mind.why
+		why.text=g.pastimes.describe(p) if g.pastimes.has(p) else at if at else p.mind.why
 		mood.show_value(g.behaviour.mood(p.mind)/100.,str(g.behaviour.mood(p.mind)))
 		energy.show_value(p.mind.energy,str(roundi(p.mind.energy*100)))
 	else:

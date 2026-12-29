@@ -1,0 +1,35 @@
+{
+ "id": "spa_make_up",
+ "name": "Do your face",
+ "need": "pastime",
+ "counts": "beauty",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "At the mirror",
+   "arg": "sit,lipstick|powder*1-2,admire,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "makeup_station"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Gorgeous",
+   "arg": "smarten_up",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

@@ -2,8 +2,13 @@ extends "res://ceilings.gd"
 ## Sparse independent paint maps. Reuse the ceiling brush and floor split format.
 const Terrain=preload("res://landscape.gd")
 const MODES=["Brush","Line","Rectangle","Fill","Room","Region"]
+const Guide=preload("res://overlay_guide.gd")
+var guide:=Guide.new()
 var panel:=VBoxContainer.new()
 var key:="Staff"
+var kind:="Everyday"
+# What a new area will be, until something is painted in it.
+var making:={}
 var strength:=2
 var negative:=false
 var opacity:=1.
@@ -34,46 +39,114 @@ func custom(app,text:String):
 	app.board.edited.emit()
 	select_layer(app,id)
 
+func made(doc:Dictionary)->bool:return key in Plan.CORE or doc.get("overlays",{}).has(key)
+func purpose(doc:Dictionary)->Array:
+	return ["Job",making.job] if making.has("job") and not made(doc) else ["Pastime",making.pastime] if making.has("pastime") and not made(doc) else Guide.kind_of(doc,key)
+
+# An area for this job or pastime: the first there is, or a new one to paint.
+func choose(app,sort:String,id:String,another:=false):
+	kind=sort
+	var there:=Guide.areas(app.board.doc,sort,id)
+	making={}
+	if there and not another:return select_layer(app,there[0])
+	var title:String=guide.title(app,sort,id).strip_edges().left(34)+(" zone" if sort=="Job" else "")
+	var taken:=Plan.layers(app.board.doc).map(func(k):return k.to_lower())
+	var fresh:=title
+	var n:=2
+	while fresh.to_lower() in taken:
+		fresh="%s %d"%[title,n]
+		n+=1
+	making={"pastime":id} if sort=="Pastime" else {"team_id":Plan.uid(),"job":id}
+	select_layer(app,fresh)
+
+func rename(app,text:String):
+	var title:=text.strip_edges()
+	if not made(app.board.doc):
+		if title and title.length()<=48 and title.to_lower() not in Plan.layers(app.board.doc).map(func(k):return k.to_lower()):select_layer(app,title)
+		return
+	app.roster.rename_team(key,title)
+
+func remove(app):
+	app.board.doc.get("overlays",{}).erase(key)
+	key="Staff"
+	app.board.edited.emit()
+	refresh(app)
+	redraw(app)
+
 func refresh(app):
 	coverage=null
+	guide.stale=true
 	for child in panel.get_children():
 		panel.remove_child(child)
 		child.queue_free()
-	var names:=Plan.layers(app.board.doc)
-	if key not in names:key="Staff"
-	var box=app.option(panel,names,names.find(key))
-	box.fit_to_longest_item=false
-	box.item_selected.connect(func(i):select_layer(app,names[i]))
-	var team=layer(app.board.doc).has("team_id")
-	if team:
-		var rename_row=HBoxContainer.new()
-		panel.add_child(rename_row)
-		var title=LineEdit.new()
-		title.text=key
-		title.max_length=48
-		title.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		rename_row.add_child(title)
-		title.text_submitted.connect(func(v):app.roster.rename_team(key,v))
-		app.button(rename_row,"Rename",func():app.roster.rename_team(key,title.text))
-		app.button(panel,"Return to People",app.set_tool.bind("Person"))
-	var row:=HBoxContainer.new()
-	panel.add_child(row)
-	var field:=LineEdit.new()
-	field.placeholder_text="New custom layer"
-	field.max_length=48
-	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	row.add_child(field)
-	field.text_submitted.connect(func(text):custom(app,text))
-	app.button(row,"+ Add",func():custom(app,field.text))
+	var doc:Dictionary=app.board.doc
+	if not made(doc) and making.is_empty():key="Staff"
+	if made(doc):making={}
+	var what:=purpose(doc)
+	if made(doc) and not (kind=="My own" and key=="Staff"):kind=what[0]
+	var studio:bool=guide.ready(app)
+	var sorts=app.option(panel,Guide.TITLES,Guide.KINDS.find(kind))
+	sorts.item_selected.connect(func(i):
+		kind=Guide.KINDS[i]
+		making={}
+		if kind in ["Job","Pastime"] and studio:
+			var rows:=guide.names(app,kind)
+			var busy:=rows.filter(func(row):return not Guide.areas(doc,kind,row[1]).is_empty())
+			if rows:return choose(app,kind,(busy if busy else rows)[0][1])
+		var mine:=Plan.layers(doc).filter(func(k):return Guide.kind_of(doc,k)[0]=="My own")
+		select_layer(app,mine[0] if kind=="My own" and mine else "Staff"))
+	var team:bool=kind=="Job"
+	match kind:
+		"Everyday":
+			var box=app.option(panel,Plan.CORE,Plan.CORE.find(key))
+			box.item_selected.connect(func(i):select_layer(app,Plan.CORE[i]))
+		"Job","Pastime":
+			var rows:=guide.names(app,kind)
+			var box=app.option(panel,rows.map(func(row):
+				var n:=Guide.areas(doc,kind,row[1]).size()
+				return row[0]+(" · %d area%s"%[n,"" if n==1 else "s"] if n else "")),rows.map(func(row):return row[1]).find(what[1]))
+			box.fit_to_longest_item=false
+			box.item_selected.connect(func(i):choose(app,kind,rows[i][1]))
+			var words:String=guide.about(app,kind,what[1])
+			if words:app.label(panel,words,13).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			var there:=Guide.areas(doc,kind,what[1])
+			if there.size()>1 or there and not made(doc):
+				var list:=there+([] if made(doc) else [key+" · new"])
+				var which=app.option(panel,list,there.find(key) if made(doc) else there.size())
+				which.item_selected.connect(func(i):if i<there.size():select_layer(app,there[i]))
+			name_row(app)
+			var row:=HBoxContainer.new()
+			panel.add_child(row)
+			if made(doc):app.button(row,"+ Another area",func():choose(app,kind,what[1],true)).tooltip_text="The same thing somewhere else. People pick between them."
+			if made(doc) and kind=="Pastime":app.button(row,"Remove",func():remove(app))
+			if team:app.button(row,"Return to People",app.set_tool.bind("Person"))
+		_:
+			var mine:=Plan.layers(doc).filter(func(k):return Guide.kind_of(doc,k)[0]=="My own")
+			if mine:
+				var box=app.option(panel,mine,mine.find(key))
+				box.item_selected.connect(func(i):select_layer(app,mine[i]))
+				if key in mine:
+					name_row(app)
+					app.button(panel,"Remove",func():remove(app))
+			var row:=HBoxContainer.new()
+			panel.add_child(row)
+			var field:=LineEdit.new()
+			field.placeholder_text="New custom layer"
+			field.max_length=48
+			field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+			row.add_child(field)
+			field.text_submitted.connect(func(text):custom(app,text))
+			app.button(row,"+ Add",func():custom(app,field.text))
 	var tip=app.label(panel,{
 		"Staff":"Guests avoid these areas according to how closely they follow rules.",
 		"Pleasant":"Encourages relaxation, sitting and walks.",
 		"Keep Clear":"Low discourages lingering. Medium keeps queues and activities away. High also moves idle guests aside. Paths stay open.",
 		"Fun":"Attracts guests seeking entertainment.",
+		"Private":"Somewhere to get changed. High is a proper changing room, low is behind a bush. The more modest people are, the further they go to be out of sight. With none painted they use toilets and showers.",
 		"Car park":"Where staff and visitors leave their cars. Each space is about 3 × 6 m and needs a road beside it.",
 		"Bike park":"Bicycles, scooters and motorbikes. Each space is about 1 × 2 m and needs a road or path beside it.",
 		"Crowd":"Red attracts and blue discourages guests as more people gather nearby."
-	}.get(key,"Team area · "+layer(app.board.doc).get("job","").capitalize() if team else "Custom layer for future game logic."),13)
+	}.get(key,"Paint where they should be. They work where it is strongest and fill in elsewhere." if team else "Paint where it happens. People keep to the strongest parts. With no area painted, it goes on wherever the right things are." if kind=="Pastime" else "Custom layer for future game logic."),13)
 	tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if key=="Crowd":
 		var sign_box=app.option(panel,["+ Better when busy","− Worse when busy"],int(negative))
@@ -105,6 +178,20 @@ func refresh(app):
 	slider.value=opacity*100
 	slider.value_changed.connect(func(v):opacity=v*.01;redraw(app))
 	panel.add_child(slider)
+	if kind in ["Job","Pastime"] and studio:
+		panel.add_child(HSeparator.new())
+		guide.report(app,panel,key,kind,what[1])
+
+func name_row(app):
+	var row:=HBoxContainer.new()
+	panel.add_child(row)
+	var field:=LineEdit.new()
+	field.text=key
+	field.max_length=48
+	field.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(field)
+	field.text_submitted.connect(func(v):rename(app,v))
+	app.button(row,"Rename",func():rename(app,field.text))
 
 func redraw(app):
 	app.board.queue_redraw()
@@ -171,9 +258,14 @@ func release(board,p:Vector2):
 	cancel()
 	if ok:
 		coverage=null
+		guide.stale=true
+		data.merge(making)
+		making={}
 		if not board.doc.has("overlays"):board.doc.overlays={}
 		board.doc.overlays[key]=data
 		board.edited.emit()
+		# What it is good for has changed.
+		if kind!="Everyday" or key in Plan.PARKING:select_layer.call_deferred(board.roster.app,key)
 	else:board.message.emit("Click in a region." if mode=="Region" else "Choose an enclosed area or a smaller stroke.")
 	board.queue_redraw()
 
@@ -223,6 +315,9 @@ func paint_preview(board,node:Control,project:Callable):
 		coverage=batch(data,board.doc.get("heights",{}))
 	if opacity and coverage.get_surface_count():
 		node.draw_mesh(coverage,null,tr,Color(1,1,1,opacity))
+	if kind in ["Job","Pastime"] and guide.files!=null:
+		var what:=purpose(board.doc)
+		guide.draw(board.roster.app,node,project,key,what[0],what[1])
 	if mode in ["Fill","Room","Region"]:return
 	var c:=Vector2i(board.floor_pointer.floor())
 	var cells:=pending if drawing else Paint.stroke(c,c,width if mode!="Rectangle" else 1)

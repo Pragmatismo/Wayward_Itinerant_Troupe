@@ -99,6 +99,10 @@ def spa():
     S='spa_day'
     chain(S,'spa_unwind','Unwind',act('Shoulders down','loosen_up|deep_breath',''),scene('Sit quietly','activity_calm sit,breathe*1-2,palms|reach_up|twist,peek|breathe'),counts='yoga')
     chain(S,'spa_wait','Wait to be called',use('Take a seat',SEATS,'sit,magazine|nod_off|people_watch*1-2,stand',**END),counts='armchairs')
+    chain(S,'spa_mud','Wallow in mud',use('In you get','mud_bath','get_in,relax,smooth_arms|toes|plop,face_mask,drift_off,wipe_face,relax,get_out',no='end'),act('Ten years younger','deep_breath|stretch_yawn',''),counts='mud_bath')
+    chain(S,'spa_dryer','Sit under the dryer',use('Hood down','hood_dryer','sit,read|nap|nails*1-3,stand',**END),counts='hair')
+    chain(S,'spa_make_up','Do your face',use('At the mirror','makeup_station','sit,lipstick|powder*1-2,admire,stand',**END),act('Gorgeous','smarten_up',''),counts='beauty')
+    chain(S,'spa_couch','Lie there and be left alone',use('Lie down','beauty_couch','lie_down,rest*1-2,get_up',**END),counts='beauty')
     chain(S,'spa_mirror','Admire the results',act('Ten years younger','smarten_up|deep_breath',''))
 
 # ------------------------------------------------------------------ after dark
@@ -235,14 +239,14 @@ def files():
     pastime('hot_tub_soak','Hot tub','Bubbles, with or without company.','hottub','swimming',(45,120),'',['hot_tub'],
         {'hot_tub':70,'garden_seats':12},{'Arrive':{'tub_test':70},'Main':{'tub_soak':100,'tub_bubbles':60},'Easy':{'tub_cool':50,'pt_sit':30,'pt_breathe':20}},
         {'energy':-.3,'pleasant':.4,'sociability':.3,'modesty':-.5},most=4,share=70)
-    pastime('spa_day','Spa day','Be kneaded, wrapped, painted and left alone.','slippers','relaxing',(120,300),'morning midday afternoon evening',['massage','mud_bath','beauty','hair'],
+    pastime('spa_day','Spa day','Be kneaded, wrapped, painted and left alone.','slippers','relaxing',(120,300),'morning midday afternoon',['massage','mud_bath','beauty','hair'],
         {'massage':100,'mud_bath':90,'beauty':60,'hair':45,'hot_tub':50,'armchairs':30,'yoga':20},
-        {'Arrive':{'spa_unwind':60},'Main':{'spa_unwind':45},'Easy':{'spa_wait':70,'spa_unwind':30,'spa_mirror':15,'pt_breathe':20},'Leave':{'spa_mirror':80}},
+        {'Arrive':{'spa_unwind':45},'Main':{'spa_mud':80,'spa_make_up':45,'spa_dryer':40},'Easy':{'spa_wait':60,'spa_unwind':45,'spa_couch':45,'spa_mirror':15,'pt_breathe':20},'Leave':{'spa_mirror':80}},
         {'spending':.5,'pleasant':.6,'patience':.3,'energy':-.2},most=3,share=60)
     pastime('night_at_the_bar','A night at the bar','Good company and one more for the road.','cocktail','formal',(60,300),'evening night',['bar','bar_tables'],
         {'bar':100,'bar_tables':90,'bar_games':60,'jukebox':35,'bar_meals':30,'slots':12,'darts':50},
         {'Arrive':{'bar_entrance':75},'Main':{'bar_cheers':70,'bar_joke':65,'bar_gossip':55,'bar_song':45,'bar_darts':70,'bar_story':40,'bar_peanut':25},'Easy':{'bar_sway':40,'bar_laugh':20,'bar_time':10,'bar_peanut':15,'pt_people':25},'Leave':{'bar_time':50}},
-        {'sociability':.7,'fun':.4,'spending':.3},most=6,share=80)
+        {'sociability':.7,'fun':.4,'spending':.3},most=6,share=80,at_least=4)
     pastime('night_dancing','Dancing','Every move they have, in no order.','disco','formal',(60,180),'evening night',['dancing'],
         {'dancing':35,'jukebox':45,'bar':30},
         {'Arrive':{'dance_entrance':90},'Main':{'dance_moves':100,'dance_classics':80,'dance_together':90,'dance_show_off':35},'Easy':{'dance_breather':50,'dance_watch':60,'bar_sway':20,'bar_joke':12},'Leave':{'dance_breather':50}},
@@ -270,7 +274,7 @@ def files():
         {'garden_seats':55,'hammocks':40},
         {'Arrive':{'floral_wander':70},'Main':{'floral_smell':100,'floral_photo':75,'floral_butterfly':70,'floral_sketch':60,'floral_wander':70,'floral_together':60,'floral_posy':18},'Easy':{'floral_bench':100,'floral_calm':40,'floral_hammock':40,'pt_breathe':25,'pt_snaps_together':15}},
         {'pleasant':.8,'patience':.4,'energy':-.1},fair=True,most=4,share=70,at_least=4)
-    pastime('quiet_hour','A quiet hour','A chair, a flask and being left alone.','book','',(30,120),'',['armchairs','garden_seats'],
+    pastime('quiet_hour','A quiet hour','A chair, a flask and being left alone.','book','',(30,120),'morning midday afternoon evening',['armchairs','garden_seats'],
         {'armchairs':25,'garden_seats':20,'hammocks':35,'coffee':25},
         {'Main':{'quiet_crossword':80,'quiet_knit':70,'quiet_postcard':60,'quiet_read':90},'Easy':{'quiet_nap':80,'quiet_hammock':50,'quiet_look':20,'pt_quiet_sit':12}},
         {'sociability':-.7,'patience':.6,'energy':-.5},most=2,share=30)

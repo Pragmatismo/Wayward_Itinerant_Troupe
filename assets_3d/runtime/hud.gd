@@ -69,6 +69,7 @@ var monitor=preload("res://runtime/guest_monitor.gd").new()
 var appeal=preload("res://runtime/appeal_panel.gd").new()
 var desk=preload("res://runtime/guests/desk.gd").new()
 var talk_page=preload("res://runtime/talk/page.gd").new()
+var pastime_page=preload("res://runtime/pastime_page.gd").new()
 var pace:HBoxContainer
 
 func setup(game):
@@ -148,6 +149,11 @@ func _process(_dt):
 	if page=="people":
 		for actor in roster_labels:
 			if is_instance_valid(actor):roster_labels[actor].text=activity(actor)
+	if page=="pastimes" and not dirty:
+		traffic_timer-=_dt
+		if traffic_timer<=0:
+			traffic_timer=.7
+			dirty=pastime_page.seen!=pastime_page.state(g)
 	if page in ["traffic","service"]:
 		traffic_timer-=_dt
 		if traffic_timer<=0:dirty=true
@@ -256,6 +262,7 @@ func refresh():
 		"project":project_page()
 		"traffic":traffic()
 		"talk":talk_page.open(self)
+		"pastimes":pastime_page.open(self)
 		"people":people()
 		"roles":roles()
 		"places":places()
@@ -410,6 +417,7 @@ func tools():
 	if g.behaviour.data:button("Spawn & inspect",show_page.bind("roles"))
 	button("Outfits",show_page.bind("outfits"))
 	button("Conversations",show_page.bind("talk"))
+	button("Pastimes",show_page.bind("pastimes"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	button("Reset NPC behaviour",g.reset_npcs)
 	label("CAMERA",MINT)
@@ -824,6 +832,7 @@ func describe():
 	elif p.moving():current="Walking"
 	elif g.player==p:current="Player control"
 	lines.append("\nNOW   "+current)
+	if g.pastimes.has(p):lines.append(g.pastimes.describe(p))
 	lines.append(m.why)
 	if p.stuck>=2.:lines.append("Blocked for %.1fs · "%p.stuck+("Passing crowd" if p.stuck>=11. else "Rerouting" if p.stuck>=8. else "Barging" if p.stuck>=5. else "Squeezing past"))
 	if m.zone.likes(p.here):lines.append("In preferred area")

@@ -34,7 +34,7 @@ func build(owner_ui):
 	folder=ui.library+"/behaviours"
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var top=ui._row(self)
-	ui._button(top,"‹ Jobs" if is_instance_valid(ui.jobs) else "‹ Studio",func():guard(close))
+	ui._button(top,"‹ "+ui.jobs.HOME.capitalize() if is_instance_valid(ui.jobs) else "‹ Studio",func():guard(close))
 	for pair in [["New",create],["Save",save.bind(false)],["Save copy",save.bind(true)],["Undo",history.bind(false)],["Redo",history.bind(true)]]:
 		ui._button(top,pair[0],pair[1])
 	title.size_flags_horizontal=SIZE_EXPAND_FILL
@@ -68,6 +68,7 @@ func build(owner_ui):
 	graph.connection_request.connect(link)
 	graph.disconnection_request.connect(func(a,k,_b,_j):link(a,k,"",0))
 	graph.node_selected.connect(func(node):inspect(str(node.name)))
+	graph.node_deselected.connect(func(_node):about.call_deferred())
 	graph.end_node_move.connect(moved)
 	var side=VBoxContainer.new()
 	side.custom_minimum_size.x=256
@@ -123,7 +124,7 @@ func browse():
 	var groups={}
 	for key in book:
 		var d=book[key]
-		if (d.name+" "+d.need).findn(search.text)<0:continue
+		if search.text and (d.name+" "+d.need).findn(search.text)<0:continue
 		if not groups.has(d.need):groups[d.need]=[]
 		groups[d.need].append(key)
 	for group in groups:
@@ -147,6 +148,7 @@ func load_doc(d):
 	graph.zoom=.8
 	trace.clear()
 	draw_graph()
+	about()
 
 func save(copy):
 	var err=Chain.error(doc)
@@ -263,6 +265,57 @@ func field(n,key,caption,default_value):
 		if key=="chance" and n.op=="Chance":graph.get_node(selected).get_child(0).text="Chance  %d%%      Yes"%n[key])
 	return box
 
+# Scenes with no furniture, for one or for two.
+func scenes(cast):
+	var out=[]
+	for file in Layers.files(ui.library+"/animations/default/object"):
+		if not file.begins_with("activity_") or not file.ends_with(".caj"):continue
+		var d=JSON.parse_string(Layers.text(ui.library+"/animations/default/object/"+file))
+		if d is Dictionary and d.roles.size()==cast:out.append(file.get_basename())
+	return out
+
+func scene_actions(id):
+	var d=JSON.parse_string(Layers.text(ui.library+"/animations/default/object/"+id+".caj"))
+	return d.actions.keys() if d is Dictionary else []
+
+# The part after the space.
+func second(input,ids,title_text,many):
+	var select=OptionButton.new()
+	for key in [title_text]+ids:select.add_item(key)
+	select.item_selected.connect(func(index):
+		if not index:return
+		var rest=input.text.get_slice(" ",1) if input.text.contains(" ") else ""
+		input.text=input.text.get_slice(" ",0)+" "+(rest+"," if many and rest else "")+select.get_item_text(index)
+		input.text_changed.emit(input.text)
+		select.select(0))
+	panel.add_child(select)
+
+# What the whole chain is for, when nothing is selected.
+func about():
+	if doc.get("need","")!="pastime":return
+	for c in panel.get_children():
+		panel.remove_child(c)
+		c.queue_free()
+	ui._label(panel,"FOR A PASTIME",ui.TEAL)
+	ui._label(panel,"Counts as")
+	var box=LineEdit.new()
+	box.text=doc.get("counts","")
+	box.placeholder_text="Activity ID, such as sunbathing"
+	panel.add_child(box)
+	box.text_changed.connect(func(v):
+		record()
+		if v.strip_edges():doc.counts=v.strip_edges()
+		else:doc.erase("counts"))
+	var check=CheckBox.new()
+	check.text="Company joins in"
+	check.tooltip_text="The people they came with probably do it as well"
+	check.button_pressed=doc.get("company",false)
+	panel.add_child(check)
+	check.toggled.connect(func(v):
+		record()
+		if v:doc.company=true
+		else:doc.erase("company"))
+
 func inspect(id):
 	if not doc.nodes.has(id):return
 	selected=id
@@ -271,19 +324,25 @@ func inspect(id):
 		c.queue_free()
 	var n=doc.nodes[id]
 	field(n,"title","STEP  ·  "+n.op,"")
-	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Activity ID","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
+	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Scene, then what to do there","Act":"Clips, then which way to face","Stroll":"Where, and how many legs","Spot":"What to do on their own towel","Share":"Scene for two, then what to do","Place":"What to put down","Swim":"sea, pool or dive (blank = any)","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
 	if hints.get(n.op,""):field(n,"arg",hints[n.op],"")
-	if n.op in ["Maintain","Service","Activity","Chance","Check","Use"]:
+	if n.op in ["Maintain","Service","Activity","Chance","Check","Use","Act","Stroll","Spot","Share","Place","Swim"]:
 		var ids=[]
 		match n.op:
+			"Act":for file in Layers.files(ui.library+"/animations/default/prop"):if file.ends_with(".caj"):ids.append(file.get_basename())
+			"Stroll":ids=Chain.WALKS.duplicate()
+			"Swim":ids=["sea","pool","dive"]
+			"Place":
+				if not objects:scan_objects(ui.library+"/library")
+				ids=["sandcastle"].filter(func(k):return objects.has(k))
+			"Spot":ids=scene_actions("activity_beach_spot")
+			"Share":ids=scenes(2)
 			"Maintain":ids=Chain.MAINTENANCE
 			"Service":ids=["hunger","thirst","eat","toilet"]
 			"Chance","Check":
 				ids=preload("res://temperament.gd").TRAITS.keys()
 				if n.op=="Check":ids+=["rain","hunger","thirst","toilet"]
-			"Activity":
-				for file in Layers.files(ui.library+"/animations/default/object"):
-					if file.begins_with("activity_") and file.ends_with(".caj"):ids.append(file.get_basename())
+			"Activity":ids=scenes(1)
 			"Use":
 				var targets=n.get("models","")
 				if targets.begins_with("$"):
@@ -301,16 +360,27 @@ func inspect(id):
 		if ids:
 			var input=panel.get_child(-1)
 			var select=OptionButton.new()
-			select.add_item("Append action…" if n.op=="Use" else "Choose value…")
+			var lists=n.op in ["Use","Spot"]
+			select.add_item("Append action…" if lists else "Add a clip…" if n.op=="Act" else "Choose value…")
 			for key in ids:select.add_item(key)
 			select.item_selected.connect(func(index):
 				if not index:return
-				var prefix=input.text+"," if n.op=="Use" and input.text else ""
-				input.text=prefix+select.get_item_text(index)
+				var prefix=input.text+"," if lists and input.text else ""
+				var facing=""
+				if n.op=="Act" and input.text:
+					# One of several, all facing the same way.
+					prefix=input.text.get_slice(" ",0)+"|"
+					facing=" "+input.text.get_slice(" ",1) if input.text.contains(" ") else ""
+				input.text=prefix+select.get_item_text(index)+facing
 				input.text_changed.emit(input.text)
 				select.select(0)
-				if n.op=="Maintain":inspect.call_deferred(id))
+				if n.op in ["Maintain","Activity","Share"]:inspect.call_deferred(id))
 			panel.add_child(select)
+			if n.op in ["Activity","Share"] and n.get("arg","").get_slice(" ",0) in ids:second(input,scene_actions(n.arg.get_slice(" ",0)),"Then…",true)
+			if n.op=="Act":second(input,["look","sea","mate"],"Face…",false)
+			if lists or n.op in ["Activity","Share"]:
+				var help=ui._label(panel,"a|b is a choice and a*2-3 repeats it. Steps in between are filled in.",ui.MUTED,12)
+				help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if n.op=="Maintain" and n.get("arg","")=="station":
 		field(n,"radius","Trolley radius (metres, 2–20)",6)
 	if n.op=="Call":

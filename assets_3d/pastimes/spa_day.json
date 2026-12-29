@@ -8,7 +8,7 @@
   120,
   300
  ],
- "when": "morning midday afternoon evening",
+ "when": "morning midday afternoon",
  "place": [
   "massage",
   "mud_bath",
@@ -33,13 +33,33 @@
  "tasks": {
   "spa_unwind": {
    "enabled": true,
-   "lane": "Arrive Main Easy",
-   "weight": 60
+   "lane": "Arrive Easy",
+   "weight": 45
+  },
+  "spa_mud": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
+  },
+  "spa_make_up": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "spa_dryer": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
   },
   "spa_wait": {
    "enabled": true,
    "lane": "Easy",
-   "weight": 70
+   "weight": 60
+  },
+  "spa_couch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
   },
   "spa_mirror": {
    "enabled": true,

@@ -1,0 +1,35 @@
+{
+ "id": "spa_mud",
+ "name": "Wallow in mud",
+ "need": "pastime",
+ "counts": "mud_bath",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "In you get",
+   "arg": "get_in,relax,smooth_arms|toes|plop,face_mask,drift_off,wipe_face,relax,get_out",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "mud_bath"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Ten years younger",
+   "arg": "deep_breath|stretch_yawn",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

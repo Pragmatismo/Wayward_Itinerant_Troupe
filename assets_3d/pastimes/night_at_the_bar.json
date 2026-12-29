@@ -90,5 +90,6 @@
   }
  },
  "most": 6,
- "share": 80
+ "share": 80,
+ "at_least": 4
 }

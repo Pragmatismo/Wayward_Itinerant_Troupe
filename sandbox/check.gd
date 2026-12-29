@@ -5242,6 +5242,10 @@ func pastime_checks():
 	for row in [[0.,"towel"],[60.,"private"],[100.,"private"]]:
 		A.mind.traits.modesty=row[0]
 		expect(C.plan(A,Vector2(4,16)).how==row[1],"Modesty %d changes %s, not %s"%[row[0],row[1],C.plan(A,Vector2(4,16)).how])
+	for i in 12:
+		var name="Somebody %d"%i
+		var look=g.outfits.bought("swimming",name,["leo","mara"][i%2])
+		expect(look and (look.base.has("full") or look.base.has("bottoms")) and (i%2==0 or look.base.has("full") or look.base.has("tops")),"Swimwear to buy %s"%[look.get("base",{}).keys()])
 	# --- Two of them at the beach, in the open, under a towel.
 	A.mind.traits.modesty=0.
 	B.mind.traits.modesty=100.
@@ -5257,7 +5261,7 @@ func pastime_checks():
 		return P.at_it(A) and P.at_it(B),6000)
 	expect(P.at_it(A) and P.at_it(B),"Both there, %s and %s"%[P.of(A).get("stage"),P.of(B).get("stage")])
 	expect(seen.towel and C.count.towel==1 and C.wearing(A)=="swimming","A changed under a towel %s"%C.count)
-	expect(C.count.private==1 and C.wearing(B)=="swimming","B walked to the toilets to do it")
+	expect(C.count.private==1 and C.wearing(B)=="swimming","B walked to the toilets to do it %s %s %s"%[C.count,C.wearing(B),B.mind.history.slice(0,6)])
 	party.next=INF
 	await wait_until(func():
 		calm.call()
@@ -5384,5 +5388,16 @@ func pastime_checks():
 	expect(seen.kept>seen.strayed*8,"Mostly in the area %d %d"%[seen.kept,seen.strayed])
 	P.finish(party,"")
 	expect(P.parties.is_empty() and not P.has(B),"Over")
+	# --- Sent by hand, and what the panel and the cards say about it.
+	expect(P.send(A,"beach_time") and P.has(A) and P.describe(A).begins_with("Beach time"),"Sent to the beach: "+P.describe(A))
+	g.chosen=A
+	g.ui.show_page("pastimes")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	expect(g.ui.list.get_child_count()>8,"The page lists them")
+	expect(not P.send(g.player,"beach_time") and not P.send(A,"tennis_match"),"Not you, and not where there is no court")
+	P.stop(A)
+	expect(not P.has(A) and P.describe(A)=="","Called away")
+	g.ui.close()
 	print("Pastimes failures ",failed," ",P.count.chains)
 	get_tree().quit(int(failed>0))

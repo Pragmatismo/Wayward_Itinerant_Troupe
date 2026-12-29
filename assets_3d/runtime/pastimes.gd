@@ -254,19 +254,24 @@ func fancy(r:Dictionary,d:Dictionary,s:Dictionary,from:Vector2,at:float,room:flo
 
 func choose(p,r:Dictionary,at:float,room:float,only:="")->Array:
 	var table:={}
-	var all:=[]
+	var places:={}
 	for id in sites:
 		if only and id!=only:continue
 		var d:Dictionary=defs[id]
-		var share:=1.
+		var here:={}
 		for s in sites[id]:
 			var v:=fancy(r,d,s,p.here if p else s.at,at,room)
 			if only:v=maxf(v,.05)
-			if v<=0.:continue
-			table[all.size()]=v*share
-			all.append([d,s])
-			share*=.75
-	return all[Maker.weighted(table)] if table else []
+			if v>0.:here[here.size()]=[v,s]
+		if here.is_empty():continue
+		# Plenty of places for it does not make it any more fun.
+		table[id]=here.values().map(func(x):return x[0]).max()
+		places[id]=here
+	if table.is_empty():return []
+	var id:String=Maker.weighted(table)
+	var odds_of:={}
+	for i in places[id]:odds_of[i]=places[id][i][0]
+	return [defs[id],places[id][Maker.weighted(odds_of)][1]]
 
 # How long they have in mind. It is only an idea.
 func length(r:Dictionary,d:Dictionary,s:Dictionary,from:Vector2,room:float)->float:
@@ -571,8 +576,12 @@ func things(party:Dictionary,lane:String)->float:
 	var total:=0.
 	for id in party.def.things:
 		if not Lib.activities.has(id) and not Lib.objects.has(id):continue
-		if restful(id)==(lane=="Easy"):total=maxf(total,float(party.def.things[id]))
+		if fits_in(party.def,id,lane):total=maxf(total,float(party.def.things[id]))
 	return total*1.3 if party.site.items else 0.
+
+# A massage is restful, and on a spa day it is also the whole idea.
+func fits_in(d:Dictionary,id:String,lane:String)->bool:
+	return restful(id)==(lane=="Easy") or float(d.things.get(id,0))>=70.
 
 func restful(id:String)->bool:
 	var a:=id if Lib.activities.has(id) else g.feelings.activity_of(id) as String
@@ -596,9 +605,10 @@ func something(p,s:Dictionary,party:Dictionary,lane:String)->bool:
 	for o in party.site.items:
 		if not is_instance_valid(o.node) or p.mind.avoid.get(o.f.id,0.)>g.behaviour.elapsed or o.f.id==s.get("used","") or not g.schedule.welcome(p,o):continue
 		var a:String=g.feelings.activity_of(o.f.model)
-		if a and restful(a)!=(lane=="Easy"):continue
+		if a and not fits_in(d,a,lane):continue
 		if g.orders.busy(o) and not g.orders.rules.has(o.f.model) and g.graph_for(p,o).get("occupancy","")!="single":continue
 		var v:=weight_of(d,o)*randf_range(.4,1.)*(.6+inside(party.site,o.at)*.2)
+		v/=1.+s.get("had",{}).get(o.f.model,0)*.6
 		v-=p.here.distance_to(o.at)*1.1
 		for q in party.people:
 			if q!=p and q.job and q.job.obj.has("at"):v+=22.*maxf(0.,1.-q.job.obj.at.distance_to(o.at)/6.)
@@ -610,6 +620,8 @@ func something(p,s:Dictionary,party:Dictionary,lane:String)->bool:
 		s.used=o.f.id
 		if use(p,o):
 			count.things[o.f.model]=count.things.get(o.f.model,0)+1
+			if not s.has("had"):s.had={}
+			s.had[o.f.model]=s.had.get(o.f.model,0)+1
 			return true
 		p.mind.avoid[o.f.id]=g.behaviour.elapsed+15.
 	return false
@@ -1095,6 +1107,17 @@ func release(p,why:String):
 	if p.mind.has("changed"):
 		if quick:changing.home(p)
 		elif not d.keep_on:changing.begin(p,p.mind.changed.home,"",p.here)
+
+# Told to, from the panel. They go whatever the hour and whatever they make of it.
+func send(p,id:String)->bool:
+	if not is_instance_valid(p) or p==g.player or not p.mind or not sites.has(id) or p.mind.has("shift") or p.asleep:return false
+	if has(p):release(p,"called")
+	changing.drop(p)
+	if p.job:p.job.cancel()
+	var r:Dictionary=g.register.of(p)
+	var pick:=choose(p,r,g.minutes,600.,id)
+	if pick.is_empty():return false
+	return not begin(p,pick[0],pick[1],[],0.).is_empty()
 
 # Something else has hold of them: bed, a trip, work, or whoever is playing.
 func stop(p,why:="called"):
