@@ -1,0 +1,44 @@
+{
+ "id": "tennis_play",
+ "name": "Play a few points",
+ "need": "pastime",
+ "counts": "tennis",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Ready",
+   "arg": "twirl_the_racket mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Use",
+   "title": "Onto the court",
+   "arg": "",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4",
+   "models": "tennis_net"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Was that out?",
+   "arg": "fist_pump|sulk|mop_brow mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

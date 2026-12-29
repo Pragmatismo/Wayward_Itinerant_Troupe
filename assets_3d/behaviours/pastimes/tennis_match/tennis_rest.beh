@@ -1,0 +1,25 @@
+{
+ "id": "tennis_rest",
+ "name": "Sit out a game",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "The bench",
+   "arg": "sit,chat,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "court_bench"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

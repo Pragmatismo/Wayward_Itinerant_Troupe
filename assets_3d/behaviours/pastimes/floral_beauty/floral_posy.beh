@@ -1,0 +1,34 @@
+{
+ "id": "floral_posy",
+ "name": "Help yourself to a flower or two",
+ "need": "pastime",
+ "counts": "gardens",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Nobody looking?",
+   "arg": "flowers 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "It would only have been wasted",
+   "arg": "pick_a_posy look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

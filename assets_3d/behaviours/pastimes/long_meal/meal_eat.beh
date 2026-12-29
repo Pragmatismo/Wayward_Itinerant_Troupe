@@ -1,0 +1,43 @@
+{
+ "id": "meal_eat",
+ "name": "Eat",
+ "need": "pastime",
+ "counts": "dining",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Service",
+   "title": "Fetch something",
+   "arg": "hunger",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Service",
+   "title": "Sit down to it",
+   "arg": "eat",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "That hit the spot",
+   "arg": "pat_your_stomach",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

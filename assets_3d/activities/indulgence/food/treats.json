@@ -1,0 +1,11 @@
+{
+  "name": "Ices and candyfloss",
+  "icon": "icecream",
+  "sell": "Lick it before it drips!",
+  "place": "Treats",
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "when": "midday afternoon evening"
+}

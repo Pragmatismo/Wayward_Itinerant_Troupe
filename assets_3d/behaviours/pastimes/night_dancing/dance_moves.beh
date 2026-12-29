@@ -1,0 +1,35 @@
+{
+ "id": "dance_moves",
+ "name": "Do your own moves",
+ "need": "pastime",
+ "counts": "dancing",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Find some room",
+   "arg": "floor 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Activity",
+   "title": "Go for it",
+   "arg": "activity_groove step_touch|robot|air_guitar|sprinkler|mow_the_lawn|big_fish|swing_the_hips|chicken|clap_along*2-4,spin",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

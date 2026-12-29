@@ -1,0 +1,36 @@
+{
+ "id": "tub_soak",
+ "name": "Have a soak",
+ "need": "pastime",
+ "counts": "hot_tub",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "In you get",
+   "arg": "sit,relax,toes|chat,relax*1-2,splash|chat|toes,relax",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "@hot_tub"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Goodness, that is warm",
+   "arg": "mop_brow|deep_breath|towel_off",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

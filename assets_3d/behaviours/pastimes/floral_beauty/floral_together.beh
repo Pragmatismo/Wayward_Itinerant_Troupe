@@ -1,0 +1,25 @@
+{
+ "id": "floral_together",
+ "name": "In the garden together",
+ "need": "pastime",
+ "counts": "gardens",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Come and see this",
+   "arg": "activity_garden_pair look_at_this|pose|give_flowers",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

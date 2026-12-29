@@ -1,0 +1,44 @@
+{
+ "id": "fair_axes",
+ "name": "Throw some axes",
+ "need": "pastime",
+ "counts": "axe_throwing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Practise the throw",
+   "arg": "practise_the_throw",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Use",
+   "title": "Step up",
+   "arg": "",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4",
+   "models": "axe_lane"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Well?",
+   "arg": "fist_pump|sulk|win_a_teddy mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

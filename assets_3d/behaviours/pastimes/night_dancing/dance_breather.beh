@@ -1,0 +1,33 @@
+{
+ "id": "dance_breather",
+ "name": "Catch your breath",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Activity",
+   "title": "Hands on knees",
+   "arg": "activity_groove breather",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Phew",
+   "arg": "mop_brow",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

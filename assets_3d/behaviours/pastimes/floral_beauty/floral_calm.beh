@@ -1,0 +1,34 @@
+{
+ "id": "floral_calm",
+ "name": "Sit in the grass",
+ "need": "pastime",
+ "counts": "gardens",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Somewhere soft",
+   "arg": "flowers 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Activity",
+   "title": "Cross-legged",
+   "arg": "activity_calm sit,breathe,reach_up|palms|twist,peek|breathe",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

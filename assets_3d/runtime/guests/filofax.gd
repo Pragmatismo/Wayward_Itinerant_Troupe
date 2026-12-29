@@ -3,7 +3,7 @@ extends "res://runtime/guests/window.gd"
 const T=preload("res://temperament.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 const LEATHER=["7a4326","5b2333","24405c","2f5a43","3a3440","a0522d"]
-const SHADES={"energy":"d9541e","sociability":"c22f7d","rules":"2c5fb3","patience":"16807a","adventure":"7d49c9","tidiness":"1f77a8","spending":"a87400","temper":"d1273a","fun":"d23c94","pleasant":"2b8a4b",
+const SHADES={"energy":"d9541e","sociability":"c22f7d","rules":"2c5fb3","patience":"16807a","adventure":"7d49c9","tidiness":"1f77a8","spending":"a87400","temper":"d1273a","fun":"d23c94","pleasant":"2b8a4b","modesty":"b0567a",
 	"love":"c22f4e","hate":"6b5a4e","secret":"7d49c9"}
 const PAGES=[["Me","ffd23a"],["Now","86d6ff"],["Planner","ffb27a"],["People","ffb3d4"],["Notes","d0bdff"],["Work","b9e08a"]]
 const Words=preload("res://runtime/talk/words.gd")

@@ -1035,6 +1035,9 @@ func run(game):
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
 		return
+	if "--pastimes" in OS.get_cmdline_user_args():
+		await pastime_checks()
+		return
 	if "--shelves" in OS.get_cmdline_user_args():
 		await shelf_checks()
 		return
@@ -1728,12 +1731,13 @@ func buggy_checks():
 	get_tree().quit(int(failed>0))
 
 # An empty lawn with whatever is asked for on it.
-func lawn(features,half=10):
+func lawn(features,half=10,change=Callable()):
 	var W=g.World.Plan.WorldData
 	var doc=g.World.Plan.blank()
 	doc.world={"enabled":true,"bounds":[-half,-half,half,half],"ground":"Lawn","edges":[],"gates":[]}
 	for i in 4:doc.world.edges.append(W.DEFAULT.duplicate())
 	doc.features=features
+	if change.is_valid():change.call(doc)
 	expect(g.World.Plan.valid(JSON.parse_string(JSON.stringify(doc))),"Plan is valid")
 	g.world.free()
 	g.world=g.World.new()
@@ -3438,7 +3442,7 @@ func register_check():
 	var M=R.maker
 	for p in g.people:
 		var r=R.of(p)
-		expect(r and p.mind.traits==r.traits and r.traits.size()==10,"Record for "+p.identity.name)
+		expect(r and p.mind.traits==r.traits and r.traits.size()==load("res://temperament.gd").TRAITS.size(),"Record for "+p.identity.name)
 	# Every starred phrase, slot and condition in the voice file has to work.
 	var known=["old","young","grown","single","married","divorced","widowed","woman","man","guest","staff"]
 	for id in M.voice.lists:
@@ -5151,3 +5155,234 @@ func tight_check():
 		await wait_until(func():return not p.moving(),900)
 		expect(p.here.distance_to(end)<.4,"Edged past on foot %.2f"%p.here.distance_to(end))
 	print("Tight failures ",failed)
+
+# Pastimes: every file and chain makes sense, then a made-up beach, pool and garden, painted and not.
+func pastime_checks():
+	seed(11)
+	var P=g.pastimes
+	var Graph=g.Graph
+	var Path=g.behaviour.paths
+	var Lib=P.Lib
+	expect(P.defs.size()>=15,"%d pastimes"%P.defs.size())
+	var chains:Dictionary=Path.library
+	var scene=func(id):return g.clip(["default"],"object",id)
+	var checked={}
+	for id in P.defs:
+		var d=P.defs[id]
+		expect(d.minutes[0]<d.minutes[1] and d.icon and FileAccess.file_exists(g.base.path_join("stickers/%s.svg"%d.icon)),"Basics of "+id)
+		expect(P.voice.has("memory good/"+id) and g.planner.voice.has("plan/"+id),"Words for "+id)
+		for a in d.place+d.things.keys():expect(Lib.activities.has(a) or Lib.objects.has(a),"%s knows %s"%[id,a])
+		expect(P.Files.possible(d,"Main",chains).size()>0,"Something to do at "+id)
+		for key in d.tasks:
+			if not expect(chains.has(key),"%s has %s"%[id,key]) or checked.has(key):continue
+			checked[key]=1
+			var c=chains[key]
+			expect(c.need=="pastime" and (not c.has("counts") or Lib.activities.has(c.counts)),"Chain "+key)
+			for n in c.nodes.values():
+				var arg:String=n.get("arg","")
+				var steps:String=arg.get_slice(" ",1) if arg.contains(" ") else ""
+				var at="%s · %s"%[key,n.title]
+				match n.op:
+					"Act":for clip in arg.get_slice(" ",0).split("|"):expect(g.clip(["default"],"prop",clip),at+" · "+clip)
+					"Spot":expect(Path.unfold(scene.call(P.SPOT),"Default",arg,"",{},true),at)
+					"Activity","Share":
+						var doc=scene.call(arg.get_slice(" ",0))
+						if expect(doc and doc.roles.size()==(1 if n.op=="Activity" else 2),at):
+							for i in 6:expect(Path.unfold(doc,"Default",steps,"",{},true),at+" · "+steps)
+							for one in steps.replace("*",",").replace("|",",").split(","):expect(doc.actions.has(one) or one.replace("-","").is_valid_int(),at+" · "+one)
+					"Use","Find":
+						var models=g.world.Cat.entries.keys().filter(func(m):return Path.fits(n,{"f":{"model":m,"id":""}},{}))
+						if n.models[0]=="$":continue
+						if not expect(models,at+" fits something"):continue
+						if n.op=="Use" and arg:for m in models:
+							var doc=scene.call(m)
+							expect(doc and Path.unfold(doc,g.world.Cat.entries[m].variants.keys()[0],arg,"",{},true),"%s · %s · %s"%[at,m,arg])
+	print("Chains ",checked.size()," failures ",failed)
+	# --- A beach to the south, a pool, a garden and somewhere to get changed.
+	g.clock_rate=0
+	g.bookings.busy=0
+	g.weather=0
+	g.minutes=floori(g.minutes/1440.)*1440.+690.
+	for p in g.people.duplicate():if p!=g.player:g.register.send_away(p)
+	var Plan=g.World.Plan
+	var pool=Plan.feature("Pool",PackedVector2Array([Vector2(-16,-14),Vector2(-6,-14),Vector2(-6,-7),Vector2(-16,-7)]))
+	pool.rim=0.
+	var things=[pool,thing("sun_lounger","Teak slats",Vector2(-15,-4)),thing("sun_lounger","Teak slats",Vector2(-12,-4)),thing("toilet",g.World.Cat.entries.toilet.variants.keys()[0],Vector2(0,-14)),
+		thing("garden_bench","Teak",Vector2(16,-8),270.),thing("ice_cream_cart","Mint",Vector2(3,2),180.),thing("dartboard","Pub green",Vector2(17,2),180.)]
+	for i in 6:things.append(thing("flowerbed_square",g.World.Cat.entries.flowerbed_square.variants.keys()[0],Vector2(6+i%3*4,-10+i/3*4)))
+	var beach=func(paint):lawn(things.duplicate(true),20,func(doc):
+		doc.world.ground="Sand"
+		doc.world.edges[2]={"landscape":"Beach","barrier":"Invisible","density":40,"seed":3}
+		if not paint:return
+		doc.overlays={}
+		var tiles={}
+		for x in range(5,18):for y in range(-12,-3):tiles[Plan.cell_key(Vector2i(x,y))]="2"
+		doc.overlays["Butterfly corner"]={"floor_tiles":tiles.duplicate(),"floor_parts":{},"pastime":"floral_beauty"}
+		tiles.clear()
+		for x in range(-1,2):for y in range(-13,-11):tiles[Plan.cell_key(Vector2i(x,y))]="3"
+		doc.overlays["Private"]={"floor_tiles":tiles.duplicate(),"floor_parts":{}})
+	beach.call(false)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	g.jump_to(Vector2(18,-18))
+	P.floor_changed()
+	expect(P.sites.has("beach_time") and P.sites.beach_time[0].edge.size()>6,"A beach is a beach with nothing painted")
+	expect(P.sites.has("pool_time") and P.sites.has("floral_beauty") and not P.sites.has("tennis_match"),"Places found")
+	expect(P.changing.spots.size()==1,"Toilets will do to change in")
+	var A=g.behaviour.spawn("","","",Vector2(4,8))
+	var B=g.behaviour.spawn("","","",Vector2(5,8))
+	var calm=func():
+		for p in [A,B]:
+			p.mind.needs={}
+			p.mind.events.clear()
+			p.mind.energy=1.
+			for q in g.people:if q not in [A,B,g.player] and q.orders!="Stay":q.direct("Stay")
+	# --- Modesty.
+	var C=P.changing
+	for row in [[0.,"towel"],[60.,"private"],[100.,"private"]]:
+		A.mind.traits.modesty=row[0]
+		expect(C.plan(A,Vector2(4,16)).how==row[1],"Modesty %d changes %s, not %s"%[row[0],row[1],C.plan(A,Vector2(4,16)).how])
+	# --- Two of them at the beach, in the open, under a towel.
+	A.mind.traits.modesty=0.
+	B.mind.traits.modesty=100.
+	A.mind.traits.tidiness=100.
+	B.mind.traits.tidiness=0.
+	var usual=[JSON.stringify(A.outfit),JSON.stringify(B.outfit)]
+	var party=P.begin(A,P.defs.beach_time,P.sites.beach_time[0],[B],240.)
+	expect(party and party.people.size()==2,"Both of them go")
+	var seen={"towel":false,"bare":false,"spots":0}
+	await wait_until(func():
+		calm.call()
+		if C.busy.has(A) and A.action and JSON.stringify(A.outfit)==JSON.stringify(C.in_towel(A)):seen.towel=true
+		return P.at_it(A) and P.at_it(B),6000)
+	expect(P.at_it(A) and P.at_it(B),"Both there, %s and %s"%[P.of(A).get("stage"),P.of(B).get("stage")])
+	expect(seen.towel and C.count.towel==1 and C.wearing(A)=="swimming","A changed under a towel %s"%C.count)
+	expect(C.count.private==1 and C.wearing(B)=="swimming","B walked to the toilets to do it")
+	party.next=INF
+	await wait_until(func():
+		calm.call()
+		return P.of(A).spot.get("down",false) and P.of(B).spot.get("down",false),5000)
+	var a=P.of(A).spot
+	var b=P.of(B).spot
+	expect(a.get("down",false) and b.get("down",false) and is_instance_valid(a.node),"Two towels down")
+	if a and b:
+		expect(a.tr.origin.distance_to(b.tr.origin)<4.5 and a.tr.origin.distance_to(b.tr.origin)>.9,"Next to each other %.1f"%a.tr.origin.distance_to(b.tr.origin))
+		var where:Vector3=a.tr.origin
+		# The towel keeps the place while they are off doing something else.
+		var idle=func(p):return not p.job and not p.action and not p.swim.phase and not p.mind.has("flow") and not p.moving()
+		var go=func(p,id):
+			await wait_until(func():
+				calm.call()
+				if p.job and not p.job.leaving:p.job.cancel()
+				p.mind.erase("flow")
+				return idle.call(p),900)
+			return Path.run(g.behaviour,p,id)
+		B.direct("Stay")
+		P.of(B).pause=INF
+		if expect(await go.call(A,"beach_walk"),"Walk along the edge"):
+			seen.far=0.
+			await wait_until(func():
+				calm.call()
+				seen.far=maxf(seen.far,A.here.distance_to(Vector2(where.x,where.z)))
+				return not A.mind.has("flow"),5000)
+			expect(seen.far>5. and P.of(A).spot.get("tr",Transform3D()).origin==where,"Walked %.1f m and came back to the same towel"%seen.far)
+			expect(P.claimed(Vector2(where.x,where.z),[],.2) and not g.spacing.vacant(g,Vector2(where.x,where.z),[B],.2),"Nobody else takes the spot")
+		# A sandcastle, from a heap to a palace.
+		if expect(await go.call(A,"beach_castle"),"Build a sandcastle"):
+			var states={}
+			await wait_until(func():
+				calm.call()
+				for m in P.made:if g.world.objects.has(m.id):states[g.world.objects[m.id].f.state]=1
+				return not A.mind.has("flow"),9000)
+			expect(states.has("Palace") and states.has("One tower"),"Built it all the way %s"%[states.keys()])
+		if expect(await go.call(A,"pt_ice_cream"),"Ice cream"):
+			await wait_until(func():
+				calm.call()
+				if A.action.get("name","")=="Eat an ice cream":seen.ate=true
+				return not A.mind.has("flow"),4000)
+			expect(seen.get("ate",false),"Ate it")
+		B.direct("Explore")
+		P.of(B).pause=0.
+		await wait_until(func():
+			calm.call()
+			A.mind.erase("flow")
+			B.mind.erase("flow")
+			for p in [A,B]:if p.job and not p.job.leaving:p.job.cancel()
+			return idle.call(A) and idle.call(B),900)
+		expect(P.scene(A,"activity_beach_games catch",[A,B]),"Throw a ball about")
+		await wait_until(func():
+			calm.call()
+			return A.job==null and B.job==null,4000)
+	# --- Rain. A shower is worth sitting out if it is going well. A storm is not.
+	party=P.of(A).get("party",{})
+	if expect(party and P.at_it(A),"Still there"):
+		for p in [A,B]:
+			p.mind.enjoying=.9
+			p.mind.mood=90.
+		g.weather=0
+		var dry=P.keen(A,party)
+		g.weather=1
+		party.wet=1
+		var damp=P.keen(A,party)
+		party.wet=4
+		var soaked=P.keen(A,party)
+		g.weather=5
+		var storm=P.keen(A,party)
+		expect(dry>damp and damp>soaked and damp>storm,"Less and less keen %.1f %.1f %.1f %.1f"%[dry,damp,soaked,storm])
+		expect(P.odds(damp)<.5 and P.odds(storm)>.8,"Sit out a shower, run from a storm %.2f %.2f"%[P.odds(damp),P.odds(storm)])
+		var towels=g.mess.items.values().filter(func(r):return r.kind=="Towel").size()
+		for i in 12:
+			P.leaving(party,"rain",party.people.duplicate())
+			if P.parties.is_empty():break
+			await get_tree().physics_frame
+		await wait_until(func():
+			calm.call()
+			return not P.has(A) and not P.has(B),3000)
+		expect(not P.has(A) and not P.has(B) and P.spots().is_empty(),"Gone in from the rain")
+		expect(P.count.forgotten>=1 or g.mess.items.values().filter(func(r):return r.kind=="Towel").size()>towels,"Careless B left a towel behind")
+		await wait_until(func():
+			calm.call()
+			return not A.mind.has("changed") and not B.mind.has("changed"),9000)
+		expect(JSON.stringify(A.outfit)==usual[0] and JSON.stringify(B.outfit)==usual[1],"Back in their own clothes")
+	g.weather=0
+	# --- Work, bed and being played all put a stop to it at once.
+	var again=P.begin(A,P.defs.pool_time,P.sites.pool_time[0],[],120.)
+	await wait_until(func():
+		calm.call()
+		return P.at_it(A),6000)
+	expect(again and P.at_it(A),"At the pool")
+	expect(await wait_until(func():
+		calm.call()
+		return A.job!=null or A.swim.phase!="" or A.action!={},3000),"Busy at it")
+	P.stop(A)
+	expect(not P.has(A) and JSON.stringify(A.outfit)==usual[0],"Stopped, and dressed")
+	# --- Paint. Two kinds of place on the same map, and the area decides.
+	beach.call(true)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	P.floor_changed()
+	expect(P.sites.floral_beauty.size()==1 and P.sites.floral_beauty[0].key=="Butterfly corner" and P.sites.floral_beauty[0].items.size()==1,"Painted area is the one that counts")
+	expect(P.changing.spots.size()==6,"Painted private spots")
+	for p in [A,B]:
+		p.floor_id=g.map_id
+		g.jump_to(Vector2(2,-2),p)
+		p.direct("Explore")
+	party=P.begin(A,P.defs.floral_beauty,P.sites.floral_beauty[0],[B],200.)
+	seen.kept=0
+	seen.strayed=0
+	var kinds={}
+	await wait_until(func():
+		calm.call()
+		if party:party.next=INF
+		for p in [A,B]:
+			if not P.at_it(p):continue
+			if P.inside(party.site,p.here)>0:seen.kept+=1
+			else:seen.strayed+=1
+			if p.mind.has("flow"):kinds[p.mind.flow.doc.id]=1
+		return kinds.size()>=6,16000)
+	expect(kinds.size()>=5,"All sorts to do in a garden %s"%[kinds.keys()])
+	expect(seen.kept>seen.strayed*8,"Mostly in the area %d %d"%[seen.kept,seen.strayed])
+	P.finish(party,"")
+	expect(P.parties.is_empty() and not P.has(B),"Over")
+	print("Pastimes failures ",failed," ",P.count.chains)
+	get_tree().quit(int(failed>0))

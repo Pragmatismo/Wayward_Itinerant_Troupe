@@ -73,6 +73,8 @@ Paint a **Chef** zone over the kitchen and a **Waiter** zone over the dining roo
 
 ## Open the shop
 
+People fill their days with [pastimes](../assets_3d/guides/pastimes.md): beach time, a night at the bar, enjoying the flowers and a dozen more. They change for it, put a towel down, and stay as long as it is fun. Test with `--check --pastimes`.
+
 Paint a **Shop assistant** zone over the shop and its store room, and give somebody the job. They sit behind the till, serve, fill the shelves from the boxed racks, and pull the shutter down when they go for lunch. A chiller or shelf with no shop round it is help yourself. [How the shop works](../assets_3d/guides/shop.md). Test with `--check --shop` and `--check --shelves`.
 
 ## Being naughty

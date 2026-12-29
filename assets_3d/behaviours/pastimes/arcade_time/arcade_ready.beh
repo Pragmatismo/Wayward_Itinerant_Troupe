@@ -1,0 +1,24 @@
+{
+ "id": "arcade_ready",
+ "name": "Get ready to win",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "This is it",
+   "arg": "crack_knuckles|blow_on_your_hands",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

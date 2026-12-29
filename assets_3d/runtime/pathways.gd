@@ -35,23 +35,70 @@ func matches_condition(o,n):
 	var flag=n.get("condition","")
 	return not flag or o.get("work_flags",{}).get(flag,str(o.f.get("state","")).to_snake_case()==flag)
 
+# Would this step take this object? $ is one from earlier, # a tag, / a folder and @ an activity.
+const Labels=preload("res://brochure/activity_library.gd")
+func fits(n,o,memory={})->bool:
+	var model=o.f.get("model","")
+	if not model or n.get("weights",{}).get(model,100)<=0:return false
+	for k in Array(n.get("models","").replace(" ","").split(",",false)):
+		if k==model or k==o.f.id:return true
+		match k[0]:
+			"$":if memory.get(k.substr(1))==o.f.id:return true
+			"#":if k.substr(1) in Cat.entries.get(model,{}).get("tags",[]):return true
+			"/":if Cat.entries.get(model,{}).get("category","").begins_with(k.substr(1)):return true
+			"@":if Labels.objects.get(model,{}).get(k.substr(1),{}).get("part","")=="active":return true
+	return false
+const Cat=preload("res://catalog.gd")
+const Graph=preload("res://interactions.gd")
+
+# "sit,read|knit*2-3,stand" as single actions. A bar offers a choice and a star repeats it.
+# Whatever is needed to get from one to the next is filled in, and with home the way out as well.
+static func unfold(doc:Dictionary,variant:String,arg:String,state:="",stock:={},home:=false)->Array:
+	var out:=[]
+	var at:String=doc.start
+	for word in arg.replace(" ","").split(",",false):
+		var times:PackedStringArray=word.get_slice("*",1).split("-") if "*" in word else PackedStringArray(["1"])
+		for i in randi_range(int(times[0]),int(times[-1])):
+			var able:=Array(word.get_slice("*",0).split("|")).filter(func(k):return doc.actions.has(k) and Graph.offered(Graph.beat(doc,"actions",k,variant),variant))
+			if able.is_empty():return []
+			# Of a choice, what can be done from here comes first.
+			var here:=able.filter(func(k):return Graph.beat(doc,"actions",k,variant).from==at)
+			if able.size()>1:
+				if here:able=here
+				var free:=able.filter(func(k):return not Graph.blocked(Graph.beat(doc,"actions",k,variant),state,stock,false))
+				if free:able=free
+				if able.size()>1 and out:able.erase(out.back())
+			var key:String=able.pick_random()
+			var step:=Graph.beat(doc,"actions",key,variant)
+			if step.from!=at:
+				var way:=Graph.route(doc,variant,at,step.from,true)
+				if way.is_empty():return []
+				out.append_array(way)
+			out.append(key)
+			at=step.to
+	if home and at!=doc.start:out.append_array(Graph.route(doc,variant,at,doc.start,true))
+	return out
+
+# How long each of them goes on, for the ones that can.
+static func spans(doc:Dictionary,variant:String,steps:Array)->Array:
+	return steps.map(func(k):
+		var span:Array=Graph.beat(doc,"actions",k,variant).get("repeat_seconds",[])
+		return randf_range(span[0],span[1]) if span else 0.)
+
 func targets(b,p,n,f):
-	var models=Array(n.get("models","").replace(" ","").split(",",false))
 	var pool=b.g.active_objects if n.op=="Use" and not f.doc.get("style","") else b.g.world.objects.values()
 	var choices=[]
 	for o in pool:
 		var model=o.f.get("model","")
 		if not model:continue
-		var kit=b.g.World.Cat.entries.get(model,{})
-		var match_item=model in models or o.f.id in models
-		for k in models:
-			if k.begins_with("$") and f.memory.get(k.substr(1))==o.f.id:match_item=true
-			if k.begins_with("#") and k.substr(1) in kit.get("tags",[]):match_item=true
-			if k.begins_with("/") and kit.get("category","").begins_with(k.substr(1)):match_item=true
-		if not match_item or n.get("weights",{}).get(model,100)<=0:continue
+		if not fits(n,o,f.memory):continue
 		if not matches_condition(o,n) or not b.g.schedule.welcome(p,o):continue
 		if p.mind.has("shift") and not b.g.shifts.strength(b.g,p,o):continue
 		choices.append(o)
+	# Somebody at a pastime stays with it, unless what they want is only to be had elsewhere.
+	if b.g.pastimes.at_it(p):
+		var near=choices.filter(func(o):return b.g.pastimes.strength(p,o)>0)
+		choices=near if near else choices.filter(func(o):return o.at.distance_to(p.here)<30.)
 	if n.get("ordered",false):
 		choices.sort_custom(func(a,c):return str(a.f.get("variant","")).naturalnocasecmp_to(str(c.f.get("variant","")))<0)
 		var i=f.visits[f.doc.id+"/"+f.at]-1
@@ -63,6 +110,7 @@ func targets(b,p,n,f):
 		if b.outside.get(o.f.id,false):score+=b.g.weather*2
 		if o.f.id==f.memory.get("last"):score+=12
 		if p.mind.has("shift"):score-=6.*b.g.shifts.strength(b.g,p,o)
+		elif b.g.pastimes.at_it(p):score-=3.*b.g.pastimes.strength(p,o)
 		ranked.append([score,o])
 	ranked.sort_custom(func(a,c):return a[0]<c[0])
 	return ranked.map(func(pair):return pair[1])
@@ -84,6 +132,9 @@ func tick(b,p):
 			"thirst","toilet":ok=not m.needs.has(f.goal)
 			"eat":ok=not m.meal and not m.needs.has("hunger")
 			"Move":ok=p.here.distance_to(f.memory.destination)<3.
+			"Stroll":
+				if g.pastimes.strolling(p,f):return
+				ok=true
 		var step=f.doc.nodes[f.at]
 		if ok and step.op=="Use":
 			var item=g.world.objects.get(f.memory.get("last"))
@@ -100,6 +151,10 @@ func tick(b,p):
 			m.why="Chain failed" if f.failed else "Chain finished"
 			b.log_event(p,m.why)
 			p.cooldown=2.
+			if g.pastimes.at_it(p):
+				# Straight on to the next thing, with a moment to look round first.
+				m.why=g.pastimes.of(p).party.def.name
+				p.cooldown=randf_range(.3,1.6)
 			return
 		var current=f.doc.nodes[f.at]
 		if current.get("interrupt",false) and m.needs:
@@ -145,23 +200,57 @@ func tick(b,p):
 						if not started:continue
 						if p.job and arg.strip_edges():
 							p.job.scripted=true
-							p.job.sequence=Array(arg.replace(" ","").split(",",false))
+							p.job.sequence=unfold(p.job.doc,p.job.variant,arg,o.f.get("state",""),p.stock(),g.pastimes.has(p))
+							p.job.lasting=spans(p.job.doc,p.job.variant,p.job.sequence) if g.pastimes.has(p) else []
 							if p.job.sequence:f.goal=p.job.sequence.back()
+							# This one does not have any of that. Let them do whatever it does have.
+							elif g.pastimes.has(p):p.job.scripted=false
 						launched=true
 					f.memory[n.get("remember","last")]=o.f.id
 					success=true
 					f.memory.last=o.f.id
+					f.memory.look=o.at
 					break
 			"Move":
 				var o=g.world.objects.get(f.memory.get(arg if arg else "last"))
 				if o:
 					f.memory.destination=o.at
 					launched=p.go(o.at,2.) or p.here.distance_to(o.at)<3.
+			"Activity" when arg.contains(" "):
+				launched=g.pastimes.scene(p,arg,[p])
+				if launched:f.goal=p.job.sequence.back()
 			"Activity":
 				var clip=g.clip(p.styles,"object",arg)
 				if clip:
 					var keys=clip.actions.keys().filter(func(k):return clip.actions[k].from==clip.start)
 					if keys:launched=g.activity(p,arg,keys.pick_random(),true)
+			"Act":
+				var clip=g.clip(([f.doc.style] if f.doc.get("style","") else [])+p.styles,"prop",Array(arg.get_slice(" ",0).split("|")).pick_random())
+				if clip and not p.held:
+					g.pastimes.face(p,arg.get_slice(" ",1),f)
+					p.halt()
+					p.action=clip.duplicate(true)
+					p.clock=0.
+					f.done=true
+					launched=true
+			"Stroll":launched=g.pastimes.stroll(p,f)
+			"Spot":
+				launched=g.pastimes.at_spot(p,arg)
+				if launched:f.goal=p.job.sequence.back()
+			"Share":
+				var with=g.pastimes.mate(p)
+				launched=with!=null and g.pastimes.scene(p,arg,[p,with])
+				if launched:f.goal=p.job.sequence.back()
+			"Place":
+				var made=g.pastimes.put(p,arg)
+				if made:
+					f.memory[n.get("remember","last")]=made.f.id
+					f.memory.last=made.f.id
+					f.memory.look=made.at
+					success=true
+			"Swim" when g.pastimes.has(p):
+				launched=g.pastimes.swim(p,arg)
+				f.done=launched
 			"Swim":
 				var lane=b.pool_choice(p,false,null,true)
 				if lane and p.swim.start(p,lane):

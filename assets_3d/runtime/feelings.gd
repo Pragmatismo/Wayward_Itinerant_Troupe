@@ -98,7 +98,7 @@ func doing(p)->String:
 		if p.job.key in ["dine","eat"] and model=="restaurant_chair":return "dining"
 		return activity_of(model)
 	if p.order or p.mind.get("visit",{}).get("phase","")=="queue":return "" if p.moving() or p.chat else "waiting"
-	return ""
+	return g.pastimes.doing(p)
 
 # --- Time passing -----------------------------------------------------------
 

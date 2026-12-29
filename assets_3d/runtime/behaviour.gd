@@ -156,14 +156,18 @@ func nightwear(p):
 	return g.outfits.filtered(body,"sleeping") if body.has("wardrobe") else {}
 
 func change_for_pool(p):
-	if p.before_swim or not p.outfit:return
+	if p.before_swim or not p.outfit or p.mind and p.mind.get("changed",{}).get("tag","")=="swimming":return
 	var suit=swimwear(p)
 	if not suit:return
 	p.before_swim=p.outfit
 	g.outfits.dress(p,suit)
 	if p.mind:log_event(p,"Changed into swimwear")
 
-func change_back(p):
+func change_back(p,surely=false):
+	if p.mind:
+		if surely:g.pastimes.stop(p)
+		elif g.pastimes.dressed(p):return
+		elif p.mind.has("changed") and not p.mind.changed.get("keep",false):g.pastimes.changing.home(p)
 	if p.before_swim:
 		g.outfits.dress(p,p.before_swim)
 		p.before_swim={}
@@ -702,7 +706,7 @@ func decide(p):
 		m.why="Eating the meal just collected"
 		service(p,"eat",candidates(p,"eat"))
 		return
-	for i in range(0 if m.has("shift") or g.talk.outings.busy(p) else 3-m.plan.size()):
+	for i in range(0 if m.has("shift") or g.talk.outings.busy(p) or g.pastimes.has(p) or g.pastimes.changing.has(p) else 3-m.plan.size()):
 		var step=plan_fun(p)
 		if step:m.plan.append(step)
 	# Out of breath. Something with a seat goes to the front of the queue.
@@ -750,7 +754,8 @@ func decide(p):
 	if not m.has("shift") and not m.needs and g.talk.outings.busy(p):
 		if dry_off(p):return
 		if g.talk.outings.lead(p):return
-	if not reason and (g.romance.seek(p) or g.events.drawn(p) or g.talk.outings.drawn(p) or g.shop.drawn(p) or g.talk.seek(p)):return
+	if g.pastimes.step(p):return
+	if not reason and (g.romance.seek(p) or g.events.drawn(p) or g.pastimes.drawn(p) or g.talk.outings.drawn(p) or g.shop.drawn(p) or g.talk.seek(p)):return
 	# Nobody sets off for tennis on their last legs.
 	if m.energy<.2:m.plan=m.plan.filter(func(step):return step.kind!="swim" and step.get("id")!="activity_dance")
 	m.why=reason if reason else "Free time · "+m.spec.leisure

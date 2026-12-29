@@ -1,0 +1,42 @@
+{
+ "id": "beach_pack",
+ "name": "Pick up the towel",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Back to the towel",
+   "arg": "spot 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Spot",
+   "title": "Shake it out",
+   "arg": "pack",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Last look",
+   "arg": "admire_view sea",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

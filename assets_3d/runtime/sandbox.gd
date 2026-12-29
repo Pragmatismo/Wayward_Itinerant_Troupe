@@ -31,6 +31,7 @@ var kitchen=preload("res://runtime/kitchen.gd").new()
 var characters=preload("res://runtime/characters.gd").new()
 var project:=""   # the folder with game.json in it
 var rest=preload("res://runtime/rest.gd").new()
+var pastimes=preload("res://runtime/pastimes.gd").new()
 var talk=preload("res://runtime/talk/talk.gd").new()
 var planner=preload("res://runtime/guests/planner.gd").new()
 var schedule=preload("res://runtime/schedule.gd").new()
@@ -80,6 +81,7 @@ func start(folder,cfg):
 	commute.setup(self)
 	trips.setup(self)
 	events.setup(self)
+	pastimes.setup(self)
 	travel(cfg.start)
 	if not world:return
 	behaviour.spawn("","","",Vector2(spawn_point.x,spawn_point.z))
@@ -398,6 +400,7 @@ func travel(id,lift:=false):
 	usage.floor_changed()
 	shop.floor_changed()
 	kitchen.floor_changed()
+	pastimes.floor_changed()
 	commute.floor_changed()
 	if player:shifts.enter(self)
 	free_at=spawn_point
@@ -430,6 +433,7 @@ func possess(p):
 	watching=null
 	if buggy.vehicle and not buggy.leave(self,true):return
 	if not p or p.floor_id!=map_id:return
+	pastimes.stop(p)
 	var old=player
 	if old:
 		old.body.body_mesh.show()
@@ -747,6 +751,7 @@ func _physics_process(dt):
 		talk.outings.tick(dt*speed)
 		romance.tick(dt*speed)
 		planner.tick(dt*speed)
+		pastimes.tick(dt*speed)
 		events.tick(dt*speed)
 		commute.tick(dt*speed)
 		trips.tick(dt*speed)
@@ -937,6 +942,7 @@ func reload_all():
 	reload_people()
 	talk.reload()
 	events.reload()
+	pastimes.reload()
 	clips.clear()
 	graphs.clear()
 	if travel(map_id):

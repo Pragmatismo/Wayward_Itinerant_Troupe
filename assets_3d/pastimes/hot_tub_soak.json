@@ -1,0 +1,59 @@
+{
+ "id": "hot_tub_soak",
+ "name": "Hot tub",
+ "description": "Bubbles, with or without company.",
+ "icon": "hottub",
+ "wear": "swimming",
+ "minutes": [
+  45,
+  120
+ ],
+ "when": "",
+ "place": [
+  "hot_tub"
+ ],
+ "suits": {
+  "energy": -0.3,
+  "pleasant": 0.4,
+  "sociability": 0.3,
+  "modesty": -0.5
+ },
+ "things": {
+  "hot_tub": 70,
+  "garden_seats": 12
+ },
+ "tasks": {
+  "tub_test": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 70
+  },
+  "tub_soak": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "tub_bubbles": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "tub_cool": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 50
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  },
+  "pt_breathe": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  }
+ },
+ "most": 4,
+ "share": 70
+}

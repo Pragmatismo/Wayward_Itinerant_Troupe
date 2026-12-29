@@ -1,0 +1,26 @@
+{
+ "id": "quiet_read",
+ "name": "Read a magazine",
+ "need": "pastime",
+ "counts": "armchairs",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Other people's kitchens",
+   "arg": "sit,magazine*2-3,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "@armchairs,@garden_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

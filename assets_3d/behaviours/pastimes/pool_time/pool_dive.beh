@@ -1,0 +1,43 @@
+{
+ "id": "pool_dive",
+ "name": "Have a go on the diving board",
+ "need": "pastime",
+ "counts": "diving",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Work up to it",
+   "arg": "windmill_arms|deep_breath|loosen_up sea",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Swim",
+   "title": "Off the board",
+   "arg": "dive",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Did anybody see?",
+   "arg": "fist_pump|head_in_hands|towel_off mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

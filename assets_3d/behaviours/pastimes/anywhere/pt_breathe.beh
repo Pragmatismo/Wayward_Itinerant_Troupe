@@ -1,0 +1,33 @@
+{
+ "id": "pt_breathe",
+ "name": "Stop and breathe",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Find a good spot",
+   "arg": "zone 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Breathe it in",
+   "arg": "deep_breath|admire_view sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

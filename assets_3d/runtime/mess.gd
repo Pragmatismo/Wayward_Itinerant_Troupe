@@ -84,10 +84,10 @@ func display(id):
 	index(buckets,row.at,row)
 	return row
 
-func add(kind,pos,height=0.,look={}):
+func add(kind,pos,height=0.,look={},yaw=null):
 	revision+=1
 	var id=g.World.Plan.uid()
-	state.loose[id]={"kind":kind,"pos":pos,"height":height,"yaw":randf()*TAU,"born":g.behaviour.elapsed}
+	state.loose[id]={"kind":kind,"pos":pos,"height":height,"yaw":randf()*TAU if yaw==null else yaw,"born":g.behaviour.elapsed}
 	if look:state.loose[id].look=look
 	return display(id)
 

@@ -1,0 +1,44 @@
+{
+ "id": "fair_strength",
+ "name": "Test your strength",
+ "need": "pastime",
+ "counts": "strength",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Show them",
+   "arg": "flex_muscles mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Use",
+   "title": "Take the mallet",
+   "arg": "take_mallet,spit_on_hands,swing_feeble|swing_fair|swing_fair|ring_the_bell,swing_fair|ring_the_bell",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4",
+   "models": "high_striker"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "And the prize goes to",
+   "arg": "win_a_teddy|flex_muscles|head_in_hands mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

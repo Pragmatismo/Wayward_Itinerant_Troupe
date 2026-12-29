@@ -68,6 +68,7 @@ static func radius(p):
 # Reservations are derived from live jobs/orders. Cancel, takeover and travel
 # therefore cannot leave a stale reservation. Only queried at planning time.
 func vacant(game,q,ignore,r=.29):
+	if game.pastimes.parties and game.pastimes.claimed(q,ignore,r):return false
 	for a in game.people:
 		if a.floor_id!=game.map_id or a in ignore:continue
 		var cfg=profile(a)

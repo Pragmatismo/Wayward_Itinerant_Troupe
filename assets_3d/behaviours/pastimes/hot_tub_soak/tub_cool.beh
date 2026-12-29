@@ -1,0 +1,33 @@
+{
+ "id": "tub_cool",
+ "name": "Cool off between soaks",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Steam gently",
+   "arg": "mop_brow|deep_breath|towel_off",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Stroll",
+   "title": "Walk about a bit",
+   "arg": "zone 1",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

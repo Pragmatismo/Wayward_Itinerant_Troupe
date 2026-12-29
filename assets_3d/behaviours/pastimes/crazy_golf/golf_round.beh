@@ -1,0 +1,116 @@
+{
+ "id": "golf_round",
+ "name": "Play a round",
+ "need": "pastime",
+ "counts": "mini_golf",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Collect a club and ball",
+   "arg": "collect",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "golf_kiosk",
+   "remember": "booth"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Line it up",
+   "arg": "line_up_a_putt look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Use",
+   "title": "Play the hole",
+   "arg": "address,putt,leave",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s7",
+   "models": "golf_hole",
+   "ordered": true
+  },
+  "s4": {
+   "op": "Act",
+   "title": "How was that?",
+   "arg": "fist_pump|head_in_hands|lean_on_your_putter|line_up_a_putt look",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Act",
+   "title": "Write it down",
+   "arg": "fill_in_the_score",
+   "x": 45,
+   "y": 285,
+   "yes": "s6",
+   "no": "s6"
+  },
+  "s6": {
+   "op": "Chance",
+   "title": "Next hole?",
+   "arg": "patience",
+   "x": 355,
+   "y": 285,
+   "yes": "s2",
+   "no": "s7",
+   "chance": 94,
+   "rain": -17,
+   "bias": 0.1,
+   "max": 4
+  },
+  "s7": {
+   "op": "Act",
+   "title": "Add it all up",
+   "arg": "fill_in_the_score",
+   "x": 665,
+   "y": 285,
+   "yes": "s8",
+   "no": "s8"
+  },
+  "s8": {
+   "op": "Use",
+   "title": "Hand it all back",
+   "arg": "return_gear",
+   "x": 975,
+   "y": 285,
+   "yes": "s11",
+   "no": "s9",
+   "models": "$booth"
+  },
+  "s9": {
+   "op": "Change",
+   "title": "Leave the ball",
+   "arg": "drop golf_ball",
+   "x": 45,
+   "y": 505,
+   "yes": "s10",
+   "no": "s10"
+  },
+  "s10": {
+   "op": "Change",
+   "title": "Leave the club",
+   "arg": "drop golf_putter",
+   "x": 355,
+   "y": 505,
+   "yes": "s11",
+   "no": "s11"
+  },
+  "s11": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 505
+  }
+ }
+}

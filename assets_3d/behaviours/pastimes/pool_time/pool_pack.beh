@@ -1,0 +1,24 @@
+{
+ "id": "pool_pack",
+ "name": "One last look",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Ready to go",
+   "arg": "smarten_up|stretch_yawn|check_watch",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -148,6 +148,7 @@ static func valid(doc: Variant) -> bool:
 			if key in CORE or not layer.team_id is String or layer.team_id=="" or teams.has(layer.team_id):return false
 			if not layer.get("job") is String or layer.job=="":return false
 			teams[layer.team_id]=layer.job
+		if layer.has("pastime") and (key in CORE or layer.has("team_id") or not layer.pastime is String or layer.pastime==""):return false
 		var strengths:=["1","2","3","-1","-2","-3"] if key=="Crowd" else ["1","2","3"]
 		for v in layer.floor_tiles.values():
 			if v not in strengths:return false

@@ -1,0 +1,80 @@
+{
+ "id": "beach_walk",
+ "name": "Walk along the edge of the water",
+ "need": "pastime",
+ "counts": "shore",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Down to the water",
+   "arg": "shore 2",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s8"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Look what I found",
+   "arg": "pick_up_shell|skim_a_stone|dip_a_toe sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "Further along",
+   "arg": "shore 3",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Look at that",
+   "arg": "admire_view|wave_out_to_sea|deep_breath sea",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Stroll",
+   "title": "Turn round",
+   "arg": "shore 2",
+   "x": 45,
+   "y": 285,
+   "yes": "s6",
+   "no": "s6"
+  },
+  "s6": {
+   "op": "Stroll",
+   "title": "Back to the same towel",
+   "arg": "spot 1",
+   "x": 355,
+   "y": 285,
+   "yes": "s7",
+   "no": "s7"
+  },
+  "s7": {
+   "op": "Spot",
+   "title": "Sit back down",
+   "arg": "brush_off,hug_knees|sift_sand",
+   "x": 665,
+   "y": 285,
+   "yes": "s8",
+   "no": "s8"
+  },
+  "s8": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 285
+  }
+ }
+}

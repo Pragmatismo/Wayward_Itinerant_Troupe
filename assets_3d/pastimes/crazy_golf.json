@@ -1,0 +1,54 @@
+{
+ "id": "crazy_golf",
+ "name": "Crazy golf",
+ "description": "Five holes, in order, with a score card.",
+ "icon": "golf",
+ "wear": "",
+ "minutes": [
+  45,
+  90
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "mini_golf"
+ ],
+ "suits": {
+  "patience": 0.4,
+  "fun": 0.4,
+  "rules": 0.2
+ },
+ "things": {
+  "mini_golf": 5
+ },
+ "tasks": {
+  "golf_round": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "golf_wait": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 50
+  },
+  "golf_practise": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 85,
+ "at_least": 2
+}

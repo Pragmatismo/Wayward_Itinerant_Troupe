@@ -425,10 +425,15 @@ func decide():
 			if steady:return
 			cancel()
 			return
-		var action=sequence.pop_front()
-		var duration=game.massage_duration if appointment and repeatable(action) else 0.
-		if lasting:duration=lasting.pop_front()
-		if not choose(action,duration):cancel()
+		while sequence:
+			var action=sequence.pop_front()
+			var duration=game.massage_duration if appointment and repeatable(action) else 0.
+			if lasting:duration=lasting.pop_front()
+			if choose(action,duration):return
+			# Leave out what cannot be done just now, as long as it would have ended up back here.
+			var step=Graph.beat(doc,"actions",action,variant)
+			if not game.pastimes.at_it(leader) or step.get("from","")!=key or step.to!=key:break
+		cancel()
 		return
 	pause=randf_range(1.,4.)
 	var opts=options()

@@ -1,0 +1,14 @@
+{
+  "name": "Darts",
+  "icon": "dartboard",
+  "sell": "Mind your ear, love!",
+  "also": {
+    "connection": 0.5
+  },
+  "place": "Bar",
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "when": "afternoon evening night"
+}

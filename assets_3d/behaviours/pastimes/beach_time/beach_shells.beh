@@ -1,0 +1,52 @@
+{
+ "id": "beach_shells",
+ "name": "Look for shells",
+ "need": "pastime",
+ "counts": "shore",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Eyes down",
+   "arg": "shore 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "That one",
+   "arg": "pick_up_shell sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "A bit further",
+   "arg": "shore 2",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Or that one",
+   "arg": "pick_up_shell|skim_a_stone sea",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

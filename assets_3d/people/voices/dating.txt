@@ -260,6 +260,24 @@ I'm not romantic about *nature*. I've been stung by most of it.
 Flowers are nice, but *you can't plug anything into them*.
 I'd sooner have a *working telly* than a balcony.
 
+# trait/modesty/high
+I get changed *in the dark*. I've put my knee through two wardrobes.
+I've never worn *shorts above the knee*. I don't see who that would help.
+I own *a dressing gown for getting to the dressing gown*.
+I don't do *communal showers*. I'd sooner stay muddy.
+I once *kept my coat on for a massage*. She worked round it.
+What goes on under a towel *stays under a towel*. That's how I was brought up.
+I turn the *cat* round.
+
+# trait/modesty/low
+I'm comfortable in my own skin. *Other people have had to get used to it*.
+I'll get changed *anywhere*. I've done it on a roundabout.
+I *don't close the curtains*. I like to think it's a nice surprise for somebody.
+They asked me to leave the sauna. *It turned out to be a cupboard*, but the principle stands.
+I've been a *life model*. Unpaid. They hadn't actually booked one.
+I think *towels are for drying*, not for hiding behind.
+A body's a body. *Mine's been in the local paper*.
+
 # twist
 ; Said when one trait cuts against the rest.
 # twist/energy/high
@@ -323,6 +341,13 @@ And I'll *well up at a harbour*. Every time. Boats.
 # twist/pleasant/low
 I *live opposite a slaughterhouse* and honestly, you stop noticing.
 I couldn't tell you *what colour my own front door is*.
+
+# twist/modesty/high
+Mind you, I still *undress behind the door*. Even at home. Even alone.
+But show me a *communal changing room* and I'll drive home damp.
+# twist/modesty/low
+I look like butter wouldn't melt, but *I've been asked to cover up in Corfu*.
+And yet I have *no shame whatsoever* about a small towel.
 
 # status/single
 I've been single *a while*. I've got the whole bed and I still sleep on the edge.

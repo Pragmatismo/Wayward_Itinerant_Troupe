@@ -1,0 +1,35 @@
+{
+ "id": "dance_classics",
+ "name": "The classics",
+ "need": "pastime",
+ "counts": "dancing",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Find some room",
+   "arg": "floor 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Activity",
+   "title": "You never forget",
+   "arg": "activity_dance dance|disco_point|twist|raise_roof|sway|running_man*2-4",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

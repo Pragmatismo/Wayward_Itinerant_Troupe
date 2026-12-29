@@ -1,0 +1,57 @@
+{
+ "id": "spa_day",
+ "name": "Spa day",
+ "description": "Be kneaded, wrapped, painted and left alone.",
+ "icon": "slippers",
+ "wear": "relaxing",
+ "minutes": [
+  120,
+  300
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "massage",
+  "mud_bath",
+  "beauty",
+  "hair"
+ ],
+ "suits": {
+  "spending": 0.5,
+  "pleasant": 0.6,
+  "patience": 0.3,
+  "energy": -0.2
+ },
+ "things": {
+  "massage": 100,
+  "mud_bath": 90,
+  "beauty": 60,
+  "hair": 45,
+  "hot_tub": 50,
+  "armchairs": 30,
+  "yoga": 20
+ },
+ "tasks": {
+  "spa_unwind": {
+   "enabled": true,
+   "lane": "Arrive Main Easy",
+   "weight": 60
+  },
+  "spa_wait": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 70
+  },
+  "spa_mirror": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 80
+  },
+  "pt_breathe": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  }
+ },
+ "most": 3,
+ "share": 60
+}

@@ -1,0 +1,26 @@
+{
+ "id": "gym_yoga",
+ "name": "Do some yoga",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Take a mat",
+   "arg": "step_on,stretch|squat|bend|balance*3-5,step_off",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "yoga_mat"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

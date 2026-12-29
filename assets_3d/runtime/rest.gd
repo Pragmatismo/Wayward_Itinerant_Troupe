@@ -110,7 +110,7 @@ func turn_in(p,kind:String):
 		return
 	if p.swim.phase=="play":p.swim.leave(p)
 	if p.order or p.action or p.swim.phase or p.swim.immersed(p) or p.mind.visit or p.mind.has("flow") or p.mind.drink or p.mind.meal:return
-	g.behaviour.change_back(p)
+	g.behaviour.change_back(p,true)
 	p.mind.plan.clear()
 	p.mind.bedtime={"kind":kind,"since":g.behaviour.elapsed}
 	p.direct("Delivery")

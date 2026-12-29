@@ -1,0 +1,98 @@
+{
+ "id": "pool_time",
+ "name": "Pool time",
+ "description": "Lengths, loungers and a bit of splashing.",
+ "icon": "swim",
+ "wear": "swimming",
+ "minutes": [
+  60,
+  240
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "swimming"
+ ],
+ "suits": {
+  "energy": 0.4,
+  "fun": 0.4,
+  "modesty": -0.4
+ },
+ "things": {
+  "sunbathing": 80,
+  "swimming": 40,
+  "diving": 30,
+  "bar": 15,
+  "beach_food": 20
+ },
+ "tasks": {
+  "pool_lounger": {
+   "enabled": true,
+   "lane": "Arrive Easy",
+   "weight": 90
+  },
+  "pool_edge": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 65
+  },
+  "pool_swim": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "pool_dip": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 50
+  },
+  "pool_dive": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "pool_ball": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "pool_nap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 80
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "pt_stretch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "pt_wander": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 8
+  },
+  "pool_pack": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 40
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 75,
+ "at_least": 3
+}

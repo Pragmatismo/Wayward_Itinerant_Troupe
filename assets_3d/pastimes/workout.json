@@ -1,0 +1,73 @@
+{
+ "id": "workout",
+ "name": "Workout",
+ "description": "Working off yesterday and making room for tonight.",
+ "icon": "dumbbell",
+ "wear": "sports",
+ "minutes": [
+  30,
+  90
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "gym",
+  "yoga"
+ ],
+ "suits": {
+  "energy": 0.9,
+  "patience": 0.2
+ },
+ "things": {
+  "gym": 100,
+  "yoga": 50
+ },
+ "tasks": {
+  "gym_warm_up": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 90
+  },
+  "gym_circuit": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "gym_box": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "gym_skip": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "gym_floor": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "gym_yoga": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 50
+  },
+  "gym_rest": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 60
+  },
+  "gym_flex": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "gym_cool_down": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 80
+  }
+ },
+ "most": 3,
+ "share": 50
+}

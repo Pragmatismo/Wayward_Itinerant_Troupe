@@ -10,6 +10,8 @@ const EXAMPLES = ["basic/walk","prop/beer_bottle","prop/golf_putter","prop/towel
 const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner activities","activity_sunbathe":"Sunbathing"}
 # Things two particular people do together. Nobody is ever picked for these at random.
 const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels","activity_sharing":"Sharing food"}
+# Scenes that belong to a pastime. Its chains ask for them by name.
+const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together"}
 static var objects := {}
 static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
 
@@ -21,9 +23,10 @@ static func scan() -> void:
 		for id in Props.assets:
 			if Props.assets[id].get("interactive",false):objects[id]=Props.assets[id]
 
-	for id in ACTIVITIES.keys()+TOGETHER.keys():
+	var scenes := ACTIVITIES.merged(TOGETHER).merged(PASTIMES)
+	for id in scenes:
 		if not objects.has(id):
-			objects[id]={"id":id,"title":ACTIVITIES.get(id,TOGETHER.get(id)),"variants":{"Default":{"Default":[]}}}
+			objects[id]={"id":id,"title":scenes[id],"variants":{"Default":{"Default":[]}}}
 
 static func _scan(dir:String) -> void:
 	for sub in Layers.dirs(dir):

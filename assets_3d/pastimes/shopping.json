@@ -1,0 +1,52 @@
+{
+ "id": "shopping",
+ "name": "Shopping",
+ "description": "Buying a stick of rock for everybody at home.",
+ "icon": "shopping",
+ "wear": "",
+ "minutes": [
+  20,
+  60
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "gifts"
+ ],
+ "suits": {
+  "spending": 0.9,
+  "patience": 0.2
+ },
+ "things": {
+  "gifts": 100
+ },
+ "tasks": {
+  "shop_browse": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
+  },
+  "shop_window": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "shop_change": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 40
+  },
+  "shop_bored": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  }
+ },
+ "most": 3,
+ "share": 60,
+ "at_least": 2
+}

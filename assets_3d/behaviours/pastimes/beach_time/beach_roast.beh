@@ -1,0 +1,61 @@
+{
+ "id": "beach_roast",
+ "name": "Lotion, front, back, sea",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Lotion on",
+   "arg": "lotion_arms sea",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Spot",
+   "title": "Lie on your front",
+   "arg": "prop_up,flop,toast,turn_back,bask",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s6"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Too hot",
+   "arg": "mop_brow sea",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Swim",
+   "title": "Cool off",
+   "arg": "sea",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s6"
+  },
+  "s5": {
+   "op": "Act",
+   "title": "Rub down",
+   "arg": "towel_off sea",
+   "x": 45,
+   "y": 285,
+   "yes": "s6",
+   "no": "s6"
+  },
+  "s6": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 285
+  }
+ }
+}

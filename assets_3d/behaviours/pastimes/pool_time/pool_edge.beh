@@ -1,0 +1,26 @@
+{
+ "id": "pool_edge",
+ "name": "Sit on the edge with your feet in",
+ "need": "pastime",
+ "counts": "swimming",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Activity",
+   "title": "Feet in",
+   "arg": "activity_poolside sit,kick|splash|scoop|lean_back*2-4",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

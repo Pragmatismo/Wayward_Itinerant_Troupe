@@ -1,0 +1,11 @@
+{
+  "name": "Test your strength",
+  "icon": "strongman",
+  "sell": "Ring the bell, win a bear!",
+  "place": "Fairground",
+  "feels": {
+    "energy": "tiring",
+    "mood": "positive"
+  },
+  "when": "midday afternoon evening"
+}

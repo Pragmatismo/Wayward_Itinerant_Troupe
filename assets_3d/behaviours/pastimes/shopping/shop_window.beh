@@ -1,0 +1,34 @@
+{
+ "id": "shop_window",
+ "name": "Compare two things",
+ "need": "pastime",
+ "counts": "gifts",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Along the shelves",
+   "arg": "zone 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "This one or that one",
+   "arg": "weigh_it_up|peer_in",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

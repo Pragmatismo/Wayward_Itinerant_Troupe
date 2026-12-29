@@ -1,0 +1,36 @@
+{
+ "id": "tub_bubbles",
+ "name": "Turn the bubbles on",
+ "need": "pastime",
+ "counts": "hot_tub",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "In you get",
+   "arg": "sit,jets_on,relax*2,splash,relax,jets_off",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "@hot_tub"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Wobbly legs",
+   "arg": "deep_breath|stretch_yawn",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

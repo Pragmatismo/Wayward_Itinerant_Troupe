@@ -1,0 +1,34 @@
+{
+ "id": "beach_sea_air",
+ "name": "Take the sea air",
+ "need": "pastime",
+ "counts": "shore",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "To the water",
+   "arg": "shore 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Lovely",
+   "arg": "deep_breath|admire_view|wave_out_to_sea sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

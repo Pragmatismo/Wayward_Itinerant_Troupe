@@ -1,0 +1,94 @@
+{
+ "id": "night_at_the_bar",
+ "name": "A night at the bar",
+ "description": "Good company and one more for the road.",
+ "icon": "cocktail",
+ "wear": "formal",
+ "minutes": [
+  60,
+  300
+ ],
+ "when": "evening night",
+ "place": [
+  "bar",
+  "bar_tables"
+ ],
+ "suits": {
+  "sociability": 0.7,
+  "fun": 0.4,
+  "spending": 0.3
+ },
+ "things": {
+  "bar": 100,
+  "bar_tables": 90,
+  "bar_games": 60,
+  "jukebox": 35,
+  "bar_meals": 30,
+  "slots": 12,
+  "darts": 50
+ },
+ "tasks": {
+  "bar_entrance": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 75
+  },
+  "bar_cheers": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "bar_joke": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 65
+  },
+  "bar_gossip": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "bar_song": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "bar_darts": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "bar_story": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "bar_peanut": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 25
+  },
+  "bar_sway": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "bar_laugh": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "bar_time": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 50
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  }
+ },
+ "most": 6,
+ "share": 80
+}

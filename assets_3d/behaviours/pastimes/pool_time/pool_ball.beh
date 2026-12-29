@@ -1,0 +1,25 @@
+{
+ "id": "pool_ball",
+ "name": "Knock a ball about",
+ "need": "pastime",
+ "counts": "swimming",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Beach ball",
+   "arg": "activity_beach_games catch|keep_it_up",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

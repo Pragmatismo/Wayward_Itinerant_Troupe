@@ -1,0 +1,53 @@
+{
+ "id": "floral_smell",
+ "name": "Smell the flowers",
+ "need": "pastime",
+ "counts": "gardens",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Follow your nose",
+   "arg": "flowers 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Mmm",
+   "arg": "smell_the_flowers look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "And those",
+   "arg": "flowers 1",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Mmm",
+   "arg": "smell_the_flowers|deep_breath look",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

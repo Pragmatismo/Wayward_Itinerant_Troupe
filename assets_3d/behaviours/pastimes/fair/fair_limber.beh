@@ -1,0 +1,24 @@
+{
+ "id": "fair_limber",
+ "name": "Limber up",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Stand back",
+   "arg": "loosen_up|flex_muscles|windmill_arms",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

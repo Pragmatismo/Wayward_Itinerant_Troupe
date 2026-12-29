@@ -1,0 +1,69 @@
+{
+ "id": "long_meal",
+ "name": "A long meal",
+ "description": "Three courses and no hurry.",
+ "icon": "plate",
+ "wear": "formal",
+ "minutes": [
+  45,
+  120
+ ],
+ "when": "midday evening",
+ "place": [
+  "dining"
+ ],
+ "suits": {
+  "spending": 0.4,
+  "sociability": 0.4,
+  "patience": 0.3
+ },
+ "things": {
+  "dining": 20,
+  "bar": 20
+ },
+ "tasks": {
+  "meal_smarten": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 50
+  },
+  "meal_menu": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 85
+  },
+  "meal_eat": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "meal_drink": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "meal_toast": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "meal_linger": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 100
+  },
+  "meal_full": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 70
+  },
+  "pt_tap_along": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  }
+ },
+ "most": 5,
+ "share": 90,
+ "at_least": 2
+}

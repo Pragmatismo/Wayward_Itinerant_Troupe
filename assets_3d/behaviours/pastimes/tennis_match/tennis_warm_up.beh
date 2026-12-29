@@ -1,0 +1,35 @@
+{
+ "id": "tennis_warm_up",
+ "name": "Warm up",
+ "need": "pastime",
+ "counts": "tennis",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Arms",
+   "arg": "windmill_arms|loosen_up",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Keep the ball up",
+   "arg": "keep_the_ball_up|twirl_the_racket",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

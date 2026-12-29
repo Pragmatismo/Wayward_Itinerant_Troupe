@@ -1,0 +1,167 @@
+; What people say and remember about an afternoon's pastime.
+;
+; A # line starts a list. A list for one pastime has its id after a stroke, and is used
+; before the general one. {pastime} is what it is called.
+;
+;   off               setting out together
+;   stay              somebody has asked whether they have had enough, and they have not
+;   stay rain         the same, in the rain
+;   shelter           getting under something until it passes
+;   go enough         time to pack up
+;   go rain           rained off
+;   go plan           there is somewhere else they have to be
+;   go nothing        it is full, or there is nothing left to do
+;   memory good       what sticks in their mind afterwards
+;   memory flat
+;   memory wet
+;
+; Keep the spoken ones short enough to read in three seconds. These people are serious.
+
+# off
+Right. Has everybody been?
+Come on. It won't do itself.
+Bag. Keys. You.
+Are we doing this or are we talking about it?
+Lead on. Not that fast.
+
+# off/beach_time
+Towels? Towels. Good.
+Last one in's a bank manager.
+I've got the lotion. You've got the back.
+# off/pool_time
+Shallow end first. We're not animals.
+# off/night_at_the_bar
+One. Two at the most.
+I'm only going for the nuts.
+# off/night_dancing
+I've been told I've got rhythm.
+Loosen your hips. Doctor's orders.
+# off/workout
+I'm going to feel this in places I'd forgotten.
+# off/crazy_golf
+I'll have you know I've read a book about this.
+# off/spa_day
+I'm having everything done.
+# off/hot_tub_soak
+Budge up when we get there.
+# off/long_meal
+I haven't eaten since the last time.
+
+# stay
+Five more minutes.
+I'm just getting into it.
+What's the hurry?
+No. This is nice, this.
+I could stop here all day.
+Ask me again in a quarter of an hour.
+
+# stay/beach_time
+I've only done one side.
+Turn me over when I'm done.
+# stay/night_at_the_bar
+It'd be rude to leave now.
+Same again?
+# stay/night_dancing
+They're playing my song. All of them.
+# stay/hot_tub_soak
+I can't feel my legs. Leave me.
+# stay/floral_beauty
+Shh. That one's looking at me.
+
+# stay rain
+It's only spitting.
+We've paid for this. We're having it.
+It's wetter where the fish are.
+Skin's waterproof.
+It'll blow over. That's what they said about disco.
+
+# shelter
+Under here. Quick.
+Budge up. There's room for a small one.
+We'll give it five minutes.
+
+# go enough
+Right. That's me done.
+I think I've had the best of it.
+Shall we? My knees are talking.
+Quit while we're ahead.
+
+# go enough/beach_time
+I've got sand in places the sea can't reach.
+I'm done on both sides.
+# go enough/night_at_the_bar
+I know when I've had enough. It was an hour ago.
+# go enough/spa_day
+I'm so relaxed I might sue.
+# go enough/workout
+That's it. I'm a new man. He needs a sit down.
+# go enough/crazy_golf
+Let's never speak of the windmill.
+# go enough/night_dancing
+My feet have gone home without me.
+
+# go rain
+That's it. Everybody in.
+I'm soaked to the elastic.
+Every man for himself.
+Grab what you can.
+Abandon towel.
+
+# go plan
+Is that the time?
+We've got to be somewhere. Come on.
+
+# go nothing
+There's nowhere to put yourself.
+It's heaving. Come on.
+
+# memory good
+{pastime}, and not one phone call
+lost all track of time at {pastime}
+a proper go at {pastime}
+{pastime}, exactly as advertised
+
+# memory good/beach_time
+sand between the toes and nothing to do about it
+the sea was like a warm bath, only bigger
+fell asleep on a towel and woke up a different colour
+# memory good/pool_time
+did a length without stopping, twice
+lay by the pool and thought about nothing
+# memory good/hot_tub_soak
+turned into soup, happily
+# memory good/spa_day
+came out softer than they went in
+had things done to their shoulders they won't forget
+# memory good/night_at_the_bar
+a good table and better company
+told the one about the ferry and it landed
+# memory good/night_dancing
+danced like nobody was looking, and somebody was
+# memory good/arcade_time
+came away with more coins than they went in with, nearly
+# memory good/workout
+found a muscle
+# memory good/tennis_match
+hit one so clean it made a noise
+# memory good/crazy_golf
+a hole in one, witnessed
+# memory good/fair
+hit what they were aiming at
+# memory good/floral_beauty
+a butterfly sat on them for a full minute
+smelt everything that would hold still
+# memory good/quiet_hour
+read a whole page twice and enjoyed it both times
+# memory good/long_meal
+went back for thirds and nobody said a word
+# memory good/shopping
+bought something they didn't need and love it
+
+# memory flat
+{pastime} went on a bit
+{pastime}. It was all right
+
+# memory wet
+rained off, and wet to the vest
+the heavens opened

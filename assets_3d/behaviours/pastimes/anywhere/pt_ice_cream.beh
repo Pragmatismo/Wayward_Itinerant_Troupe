@@ -1,0 +1,56 @@
+{
+ "id": "pt_ice_cream",
+ "name": "Have an ice cream",
+ "need": "pastime",
+ "counts": "treats",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Help yourself",
+   "arg": "cannot_decide,treat",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5",
+   "models": "ice_cream_cart"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Eat it before it runs",
+   "arg": "lick_ice_cream sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Chance",
+   "title": "Any left?",
+   "arg": "fun",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4",
+   "chance": 60,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Finish it off",
+   "arg": "lick_ice_cream mate",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

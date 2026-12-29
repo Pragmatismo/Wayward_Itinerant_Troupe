@@ -619,7 +619,7 @@ func outfits():
 	staff_toggle.button_pressed=mix.include_staff
 	staff_toggle.toggled.connect(func(on):mix.include_staff=on;mix.apply_situation(g,mix.situation))
 	list.add_child(staff_toggle)
-	picker({"":"Automatic","swimming":"Swimming","sleeping":"Sleeping","relaxing":"Casual","formal":"Smart","wet-weather":"Rain"},mix.situation,func(id):mix.apply_situation(g,id))
+	picker({"":"Automatic","swimming":"Swimming","sleeping":"Sleeping","relaxing":"Casual","formal":"Smart","wet-weather":"Rain","sports":"Sports"},mix.situation,func(id):mix.apply_situation(g,id))
 	button("Reroll outfits",func():mix.apply_situation(g,mix.situation,true))
 	outfit_status=label(mix.status(),MINT)
 	label("Automatic restores normal outfits. People without a suitable outfit keep their clothes.")

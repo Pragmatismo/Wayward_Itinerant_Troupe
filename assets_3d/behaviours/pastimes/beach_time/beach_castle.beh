@@ -1,0 +1,68 @@
+{
+ "id": "beach_castle",
+ "name": "Build a sandcastle",
+ "need": "pastime",
+ "counts": "sandcastles",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Place",
+   "title": "Find some good sand",
+   "arg": "sandcastle",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s6",
+   "remember": "castle"
+  },
+  "s2": {
+   "op": "Use",
+   "title": "Build it",
+   "arg": "kneel,dig,first_tower,pat,dig,more_towers,decorate|dig_the_moat,dig,finish_it,pat,decorate|dig_the_moat,admire*1-2",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s6",
+   "models": "$castle"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Record it for the nation",
+   "arg": "take_a_photo|fist_pump|photograph_a_flower look",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Chance",
+   "title": "One little jump?",
+   "arg": "rules",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s6",
+   "chance": 14,
+   "bias": -0.4,
+   "max": 1
+  },
+  "s5": {
+   "op": "Use",
+   "title": "Oops",
+   "arg": "stamp_on_it",
+   "x": 45,
+   "y": 285,
+   "yes": "s6",
+   "no": "s6",
+   "models": "$castle"
+  },
+  "s6": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 285
+  }
+ }
+}

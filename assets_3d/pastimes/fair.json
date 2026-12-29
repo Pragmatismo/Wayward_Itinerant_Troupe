@@ -1,0 +1,81 @@
+{
+ "id": "fair",
+ "name": "All the fun of the fair",
+ "description": "Arrows, axes, mallets and candyfloss.",
+ "icon": "strongman",
+ "wear": "",
+ "minutes": [
+  30,
+  90
+ ],
+ "when": "midday afternoon evening",
+ "place": [
+  "archery",
+  "axe_throwing",
+  "strength"
+ ],
+ "suits": {
+  "adventure": 0.7,
+  "fun": 0.5,
+  "temper": 0.2
+ },
+ "things": {
+  "archery": 40,
+  "axe_throwing": 40
+ },
+ "tasks": {
+  "fair_limber": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 70
+  },
+  "fair_archery": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "fair_axes": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "fair_strength": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "pt_candyfloss": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 45
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "fair_prize": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 35
+  },
+  "pt_wander": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  }
+ },
+ "fair": true,
+ "most": 5,
+ "share": 75
+}

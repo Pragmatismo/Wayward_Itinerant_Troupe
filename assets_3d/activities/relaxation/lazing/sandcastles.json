@@ -1,0 +1,15 @@
+{
+  "name": "Sandcastles",
+  "icon": "castle",
+  "sell": "You are never too old to dig a moat.",
+  "also": {
+    "connection": 0.4,
+    "excitement": 0.3
+  },
+  "place": "Beach",
+  "feels": {
+    "energy": "tiring",
+    "mood": "positive"
+  },
+  "when": "morning midday afternoon"
+}

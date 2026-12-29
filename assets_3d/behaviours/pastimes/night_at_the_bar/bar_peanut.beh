@@ -1,0 +1,25 @@
+{
+ "id": "bar_peanut",
+ "name": "Catch a peanut in your mouth",
+ "need": "pastime",
+ "counts": "bar",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Watch this",
+   "arg": "toss_a_peanut mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

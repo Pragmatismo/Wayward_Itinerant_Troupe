@@ -1,0 +1,27 @@
+{
+ "id": "floral_bench",
+ "name": "Rest on a bench among the flowers",
+ "need": "pastime",
+ "counts": "garden_seats",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Sit down",
+   "arg": "sit,people_watch|hum_a_tune|magazine|postcard*1-2,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "@garden_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

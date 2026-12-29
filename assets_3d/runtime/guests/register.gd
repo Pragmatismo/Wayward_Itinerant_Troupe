@@ -235,7 +235,7 @@ func pack(p)->Dictionary:
 	if p.job:p.job.finish()
 	if p.order:g.orders.cancel(p.order)
 	if r:
-		if p.before_swim:g.behaviour.change_back(p)
+		g.behaviour.change_back(p,true)
 		r.saved={"identity":p.identity,"mind":{}}
 		for key in ["needs","day","events","history","drinks","energy","mood","enjoying","marks","familiar","rules"]:r.saved.mind[key]=p.mind[key]
 		r.saved.since=g.behaviour.elapsed
@@ -341,7 +341,7 @@ func leave(r:Dictionary,lift):
 	p.mind.erase("bedtime")
 	if not r.has("leaving"):
 		r.leaving=g.behaviour.elapsed
-		if p.before_swim:g.behaviour.change_back(p)
+		g.behaviour.change_back(p,true)
 		p.direct("Delivery")
 		p.mind.why="Going home"
 		p.go(lift,.6)

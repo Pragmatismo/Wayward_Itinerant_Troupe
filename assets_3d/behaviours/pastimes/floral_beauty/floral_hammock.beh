@@ -1,0 +1,26 @@
+{
+ "id": "floral_hammock",
+ "name": "Lie in the hammock",
+ "need": "pastime",
+ "counts": "hammocks",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Climb in",
+   "arg": "climb_in,swing*2-3,doze,wake,climb_out",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "tree_hammock"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

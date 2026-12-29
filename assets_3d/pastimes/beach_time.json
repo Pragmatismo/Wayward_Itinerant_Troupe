@@ -1,0 +1,141 @@
+{
+ "id": "beach_time",
+ "name": "Beach time",
+ "description": "A towel, the sea and nowhere to be.",
+ "icon": "bucket",
+ "wear": "swimming",
+ "minutes": [
+  60,
+  300
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "sea_swimming"
+ ],
+ "suits": {
+  "fun": 0.5,
+  "pleasant": 0.4,
+  "energy": 0.2,
+  "modesty": -0.4
+ },
+ "things": {
+  "sunbathing": 45,
+  "beach_food": 55,
+  "picnics": 25,
+  "bar": 20,
+  "hammocks": 20,
+  "garden_seats": 8
+ },
+ "tasks": {
+  "beach_settle": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 92
+  },
+  "beach_swim": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "beach_walk": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "beach_paddle": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "beach_castle": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "beach_games": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 65
+  },
+  "beach_tan": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "beach_roast": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "beach_shells": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 30
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "beach_doze": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 90
+  },
+  "beach_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 85
+  },
+  "beach_read": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 70
+  },
+  "beach_hum": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "beach_sand": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 14
+  },
+  "beach_sea_air": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 8
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 16
+  },
+  "pt_snaps_together": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 16
+  },
+  "pt_quiet_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "beach_pack": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 90
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 80,
+ "at_least": 3,
+ "ground": "beach"
+}

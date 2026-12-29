@@ -1,0 +1,43 @@
+{
+ "id": "dance_entrance",
+ "name": "Take to the floor",
+ "need": "pastime",
+ "counts": "dancing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Smarten up",
+   "arg": "smarten_up",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Stroll",
+   "title": "Onto the floor",
+   "arg": "floor 1",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Activity",
+   "title": "Ease into it",
+   "arg": "activity_groove step_touch|clap_along*1-2",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

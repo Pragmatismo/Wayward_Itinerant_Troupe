@@ -1,0 +1,67 @@
+{
+ "id": "arcade_time",
+ "name": "Arcade",
+ "description": "Flashing lights and small change.",
+ "icon": "arcade",
+ "wear": "",
+ "minutes": [
+  30,
+  180
+ ],
+ "when": "",
+ "place": [
+  "arcade",
+  "slots"
+ ],
+ "suits": {
+  "fun": 0.6,
+  "spending": 0.3,
+  "patience": -0.2
+ },
+ "things": {
+  "arcade": 100,
+  "slots": 60,
+  "bar_games": 45,
+  "jukebox": 8
+ },
+ "tasks": {
+  "arcade_ready": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 60
+  },
+  "arcade_go": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "arcade_slots": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 50
+  },
+  "arcade_change": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 60
+  },
+  "arcade_watch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "pt_tap_along": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  },
+  "pt_stretch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 8
+  }
+ },
+ "most": 4,
+ "share": 65,
+ "at_least": 2
+}

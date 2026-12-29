@@ -1,0 +1,295 @@
+"""The fifteen pastimes and the chains of behaviour that go with them.
+
+A pastime is assets_3d/pastimes/<id>.json. Its chains are in behaviours/pastimes/<id>, and the ones
+several share are in behaviours/pastimes/anywhere. Both can be edited afterwards in Character Studio:
+running this again puts back what is written here, so change it here if it is to stay.
+"""
+import json
+import shutil
+from pose_kit import ROOT
+
+CHAINS={}
+OUT=ROOT/'behaviours/pastimes'
+
+
+def chain(folder,key,name,*steps,counts=None,company=False,**extra):
+    """Steps in order. Each is (op, title, arg, settings). When one cannot be done the next is tried,
+    unless no= says where to go: 'end', or the label of another step."""
+    ids=['s%d'%(i+1) for i in range(len(steps))];end='s%d'%(len(steps)+1)
+    marks={s[3].get('label'):ids[i] for i,s in enumerate(steps) if len(s)>3 and s[3].get('label')}
+    nodes={}
+    for i,s in enumerate(steps):
+        op,title,arg=s[:3];k=dict(s[3]) if len(s)>3 else {};k.pop('label',None)
+        after=ids[i+1] if i+1<len(ids) else end
+        go=lambda v:end if v=='end' else marks[v]
+        nodes[ids[i]]={'op':op,'title':title,'arg':arg,'x':45+i%4*310,'y':65+i//4*220,'yes':go(k.pop('yes')) if 'yes' in k else after,'no':go(k.pop('no')) if 'no' in k else after,**k}
+    n=len(steps);nodes[end]={'op':'Finish','title':'Finished','arg':'','x':45+n%4*310,'y':65+n//4*220}
+    CHAINS[key]=(folder,{'id':key,'name':name,'need':'pastime',**({'counts':counts} if counts else {}),**({'company':True} if company else {}),**extra,'start':'s1','nodes':nodes})
+    return key
+
+def act(title,clips,facing='look',**k):return ('Act',title,(clips+' '+facing).strip(),k)
+def walk(title,where,legs=1,**k):return ('Stroll',title,'%s %d'%(where,legs),k)
+def spot(title,steps,**k):return ('Spot',title,steps,k)
+def share(title,steps,**k):return ('Share',title,steps,{'no':'end',**k})
+def scene(title,steps,**k):return ('Activity',title,steps,{'no':'end',**k})
+def use(title,models,steps='',**k):return ('Use',title,steps,{'models':models,**k})
+def maybe(title,chance,trait='fun',**k):return ('Chance',title,trait,{'chance':chance,'bias':.3,'max':1,**k})
+def swim(title,where='',**k):return ('Swim',title,where,{'no':'end',**k})
+END={'no':'end'}
+
+SEATS='@armchairs,@garden_seats'
+SIT='people_watch|hum_a_tune'
+
+
+# ------------------------------------------------------------------ anywhere at all
+def anywhere():
+    A='anywhere'
+    chain(A,'pt_wander','Have a wander round',walk('See what is over there','zone',2),act('Take it all in','admire_view|check_watch|stretch_yawn',''))
+    chain(A,'pt_stretch','Stretch',act('A good stretch','stretch_yawn|loosen_up',''))
+    chain(A,'pt_breathe','Stop and breathe',walk('Find a good spot','zone'),act('Breathe it in','deep_breath|admire_view','sea'))
+    chain(A,'pt_snap','Take a holiday snap',walk('Find something worth a photo','zone'),act('Click','take_a_photo','look'),maybe('Is that any good?',35),act('Point it out','point_out','mate'))
+    chain(A,'pt_look_at_that','Look at that',act('Point something out','point_out','mate'),company=False)
+    chain(A,'pt_people','See what the others are up to',walk('Go over','people',1,no='end'),act('Say something about it','point_out|tall_story|belly_laugh','mate'))
+    chain(A,'pt_snaps_together','Take photos of each other',share('Say cheese','activity_garden_pair pose'))
+    chain(A,'pt_sit','Sit and watch the world go by',use('Find a seat',SEATS,'sit,people_watch|hum_a_tune|magazine*1-2,stand',**END),counts='garden_seats')
+    chain(A,'pt_ice_cream','Have an ice cream',use('Help yourself','ice_cream_cart','cannot_decide,treat',**END),act('Eat it before it runs','lick_ice_cream','sea'),maybe('Any left?',60),act('Finish it off','lick_ice_cream','mate'),counts='treats')
+    chain(A,'pt_candyfloss','Have some candyfloss',use('Spin some','candyfloss_cart','cannot_decide,treat',**END),act('Tuck in','eat_candyfloss',''),maybe('More?',55),act('And the rest','eat_candyfloss','mate'),counts='treats')
+    chain(A,'pt_tap_along','Tap along to the music',walk('Over to the music','music'),act('Tap along','tap_along','look'),act('And again','tap_along|smarten_up','look'))
+    chain(A,'pt_quiet_sit','Sit on the ground and be at one with things',scene('Cross-legged','activity_calm sit,breathe,palms|reach_up|twist*1-2,peek|breathe'),counts='yoga')
+
+# ------------------------------------------------------------------ by the water
+def beach():
+    B='beach_time'
+    chain(B,'beach_settle','Put the towel down',spot('Claim a patch','lotion_legs|look_out,wiggle_toes|lie_back|sift_sand',no='end'),counts='sunbathing',company=True)
+    chain(B,'beach_swim','Go in the sea and dry off',act('Get ready for it','loosen_up|windmill_arms','sea'),swim('In','sea'),act('Rub down','towel_off|shake_out_sand','sea'),spot('Back to the towel','lie_down,bask|doze'),counts='sea_swimming',company=True)
+    chain(B,'beach_walk','Walk along the edge of the water',walk('Down to the water','shore',2,no='end'),act('Look what I found','pick_up_shell|skim_a_stone|dip_a_toe','sea'),walk('Further along','shore',3),act('Look at that','admire_view|wave_out_to_sea|deep_breath','sea'),walk('Turn round','shore',2),walk('Back to the same towel','spot'),spot('Sit back down','brush_off,hug_knees|sift_sand'),counts='shore',company=True)
+    chain(B,'beach_paddle','Paddle',walk('Down to the water','shore',1,no='end'),act('Is it cold?','dip_a_toe','sea'),act('Jump the waves','hop_a_wave','sea'),maybe('Again?',60),act('And again','hop_a_wave|wave_out_to_sea','sea'),act('Get the sand out','shake_out_sand',''),counts='shore',company=True)
+    chain(B,'beach_castle','Build a sandcastle',('Place','Find some good sand','sandcastle',{'remember':'castle','no':'end'}),use('Build it','$castle','kneel,dig,first_tower,pat,dig,more_towers,decorate|dig_the_moat,dig,finish_it,pat,decorate|dig_the_moat,admire*1-2',no='end'),act('Record it for the nation','take_a_photo|fist_pump|photograph_a_flower','look'),maybe('One little jump?',14,'rules',bias=-.4,no='end'),use('Oops','$castle','stamp_on_it'),counts='sandcastles',company=True)
+    chain(B,'beach_games','Play on the beach',share('Beach games','activity_beach_games catch|keep_it_up|disc|long_jump'),maybe('Best of three?',65),share('Again','activity_beach_games catch|keep_it_up|disc|long_jump'),counts='sunbathing')
+    chain(B,'beach_tan','An even tan',spot('Lotion on','lotion_legs',no='end'),spot('Front','lie_down,turn_over,toast'),spot('Back','lie_down,bask|doze'),spot('Up and at it','sit,brush_off,wave|look_out'),counts='sunbathing')
+    chain(B,'beach_roast','Lotion, front, back, sea',act('Lotion on','lotion_arms','sea'),spot('Lie on your front','prop_up,flop,toast,turn_back,bask',no='end'),act('Too hot','mop_brow','sea'),swim('Cool off','sea'),act('Rub down','towel_off','sea'),counts='sunbathing')
+    chain(B,'beach_read','Read on the towel',spot('A magazine','prop_up,read*1-2,kick_feet,read',no='end'),counts='sunbathing')
+    chain(B,'beach_shells','Look for shells',walk('Eyes down','shore',1,no='end'),act('That one','pick_up_shell','sea'),walk('A bit further','shore',2),act('Or that one','pick_up_shell|skim_a_stone','sea'),counts='shore')
+    chain(B,'beach_doze','Doze off on the towel',spot('Out for the count','lie_down,doze*1-2',no='end'),counts='sunbathing')
+    chain(B,'beach_sit','Sit on the towel',spot('This is the life','hug_knees|sift_sand|wiggle_toes|look_out|wave|read_up*2-4',no='end'),counts='sunbathing')
+    chain(B,'beach_hum','Lie there humming',spot('A tune','lie_down,hum,bask',no='end'),counts='sunbathing')
+    chain(B,'beach_sand','Get the sand out',act('Out of everything','shake_out_sand',''))
+    chain(B,'beach_sea_air','Take the sea air',walk('To the water','shore',1),act('Lovely','deep_breath|admire_view|wave_out_to_sea','sea'),counts='shore')
+    chain(B,'beach_pack','Pick up the towel',walk('Back to the towel','spot',1,no='end'),spot('Shake it out','pack',no='end'),act('Last look','admire_view','sea'))
+
+def pool():
+    P='pool_time'
+    chain(P,'pool_swim','Do some lengths',act('Loosen up','loosen_up|windmill_arms|stretch_yawn','sea'),swim('In','pool'),act('Rub down','towel_off',''),counts='swimming',company=True)
+    chain(P,'pool_edge','Sit on the edge with your feet in',scene('Feet in','activity_poolside sit,kick|splash|scoop|lean_back*2-4'),counts='swimming',company=True)
+    chain(P,'pool_dip','Test it, then get in',scene('Feet first','activity_poolside sit,kick,scoop'),swim('In you go','pool'),act('Rub down','towel_off|shake_out_sand',''),counts='swimming')
+    chain(P,'pool_dive','Have a go on the diving board',act('Work up to it','windmill_arms|deep_breath|loosen_up','sea'),swim('Off the board','dive'),act('Did anybody see?','fist_pump|head_in_hands|towel_off','mate'),counts='diving')
+    chain(P,'pool_lounger','Lie on a lounger',act('Lotion on','lotion_arms',''),use('Take a lounger','sun_lounger','sit,read|puzzle|postcard|people_watch,recline,shade,sleep,wake,sit_up,stand',**END),counts='sunbathing')
+    chain(P,'pool_nap','Doze by the pool',use('Take a lounger','sun_lounger','sit,recline,sleep,wake,shade,sit_up,stand',**END),counts='sunbathing')
+    chain(P,'pool_ball','Knock a ball about',share('Beach ball','activity_beach_games catch|keep_it_up'),counts='swimming')
+    chain(P,'pool_pack','One last look',act('Ready to go','smarten_up|stretch_yawn|check_watch',''))
+
+def hot_tub():
+    H='hot_tub_soak'
+    chain(H,'tub_test','See how hot it is',('Find','Which one?','',{'models':'@hot_tub','no':'end'}),('Move','Go over','',{'no':'end'}),act('Test the water','test_the_water','look'),counts='hot_tub')
+    chain(H,'tub_soak','Have a soak',use('In you get','@hot_tub','sit,relax,toes|chat,relax*1-2,splash|chat|toes,relax',no='end'),act('Goodness, that is warm','mop_brow|deep_breath|towel_off',''),counts='hot_tub',company=True)
+    chain(H,'tub_bubbles','Turn the bubbles on',use('In you get','@hot_tub','sit,jets_on,relax*2,splash,relax,jets_off',no='end'),act('Wobbly legs','deep_breath|stretch_yawn',''),counts='hot_tub',company=True)
+    chain(H,'tub_cool','Cool off between soaks',act('Steam gently','mop_brow|deep_breath|towel_off',''),walk('Walk about a bit','zone'))
+
+def spa():
+    S='spa_day'
+    chain(S,'spa_unwind','Unwind',act('Shoulders down','loosen_up|deep_breath',''),scene('Sit quietly','activity_calm sit,breathe*1-2,palms|reach_up|twist,peek|breathe'),counts='yoga')
+    chain(S,'spa_wait','Wait to be called',use('Take a seat',SEATS,'sit,magazine|nod_off|people_watch*1-2,stand',**END),counts='armchairs')
+    chain(S,'spa_mirror','Admire the results',act('Ten years younger','smarten_up|deep_breath',''))
+
+# ------------------------------------------------------------------ after dark
+def bar():
+    N='night_at_the_bar'
+    chain(N,'bar_entrance','Make an entrance',act('Smarten up','smarten_up',''),counts='bar')
+    chain(N,'bar_cheers','Cheers',share('Bottoms up','activity_bar_fun cheers'),counts='bar')
+    chain(N,'bar_joke','Tell a joke',share('Have you heard the one...','activity_bar_fun joke'),maybe('Another?',45),share('Go on','activity_bar_fun joke|gossip|cheers'),counts='bar')
+    chain(N,'bar_gossip','Swap gossip',share('You never heard it from me','activity_bar_fun gossip'),counts='bar')
+    chain(N,'bar_song','Arm in arm, and sing',walk('Towards the music','music'),share('Everybody knows this one','activity_bar_fun sing'),counts='jukebox')
+    chain(N,'bar_story','Tell a tall story',act('It was this big','tall_story','mate'),act('Honestly','belly_laugh|tall_story','mate'),counts='bar')
+    chain(N,'bar_peanut','Catch a peanut in your mouth',act('Watch this','toss_a_peanut','mate'),counts='bar')
+    chain(N,'bar_darts','Play darts',use('To the oche','dartboard','take_darts,throw_well|throw_wild,take_a_bow|blame_the_darts,throw_well|throw_wild|throw_wild,take_a_bow|blame_the_darts',**END),counts='darts')
+    chain(N,'bar_sway','Sway to the music',walk('Near the music','music'),act('Sway','tap_along','look'),counts='jukebox')
+    chain(N,'bar_laugh','Laugh till it hurts',act('Oh dear','belly_laugh','mate'))
+    chain(N,'bar_time','Is that the time?',act('It cannot be','check_watch|stretch_yawn',''))
+
+def dancing():
+    D='night_dancing'
+    MOVES='step_touch|robot|air_guitar|sprinkler|mow_the_lawn|big_fish|swing_the_hips|chicken|clap_along'
+    chain(D,'dance_entrance','Take to the floor',act('Smarten up','smarten_up',''),walk('Onto the floor','floor'),scene('Ease into it','activity_groove step_touch|clap_along*1-2'),counts='dancing')
+    chain(D,'dance_moves','Do your own moves',walk('Find some room','floor'),scene('Go for it','activity_groove '+MOVES+'*2-4,spin'),counts='dancing',company=True)
+    chain(D,'dance_classics','The classics',walk('Find some room','floor'),scene('You never forget','activity_dance dance|disco_point|twist|raise_roof|sway|running_man*2-4'),counts='dancing',company=True)
+    chain(D,'dance_together','Dance with somebody',walk('Onto the floor','floor'),share('Together','activity_groove_pair hip_bump|jive|copy_me*2-3'),counts='dancing')
+    chain(D,'dance_show_off','Clear a space',walk('Middle of the floor','floor'),scene('Watch this','activity_groove spin,air_guitar|robot|sprinkler,spin,breather'),act('Thank you','flex_muscles|fist_pump','mate'),counts='dancing')
+    chain(D,'dance_breather','Catch your breath',scene('Hands on knees','activity_groove breather'),act('Phew','mop_brow',''))
+    chain(D,'dance_watch','Watch from the side',walk('Stand by the music','music'),act('Tap along','tap_along','look'),counts='jukebox')
+
+def arcade():
+    A='arcade_time'
+    chain(A,'arcade_ready','Get ready to win',act('This is it','crack_knuckles|blow_on_your_hands',''))
+    chain(A,'arcade_go','Have a go on something',act('Fingers ready','crack_knuckles|blow_on_your_hands',''),use('Pick a machine','@arcade','',**END),act('Well?','fist_pump|sulk|head_in_hands','look'),counts='arcade')
+    chain(A,'arcade_slots','Try your luck',act('For luck','blow_on_your_hands',''),use('Spin','@slots','',**END),act('Well?','fist_pump|sulk|count_your_coins','look'),counts='slots')
+    chain(A,'arcade_change','Count what is left',act('Two, four...','count_your_coins',''))
+    chain(A,'arcade_watch','Look over somebody else\'s shoulder',walk('See how they are doing','people',1,no='end'),act('You want to go left','point_out|belly_laugh','mate'))
+
+# ------------------------------------------------------------------ sports and games
+def workout():
+    W='workout'
+    chain(W,'gym_warm_up','Warm up',act('Arms','windmill_arms|loosen_up',''),act('Legs','jog_on_the_spot|touch_your_toes',''),act('Everything','star_jumps|lunges',''),counts='gym',company=True)
+    chain(W,'gym_circuit','Do a circuit',act('First','star_jumps|skip_rope|jog_on_the_spot',''),act('Second','squats|lunges|shadow_box',''),act('Third','press_ups|sit_ups|plank',''),act('And rest','mop_brow',''),maybe('Once more?',45,'energy'),act('Again','star_jumps|skip_rope|squats',''),act('And again','press_ups|sit_ups|plank',''),counts='gym',company=True)
+    chain(W,'gym_box','Shadow boxing',act('Left, right','shadow_box',''),act('Float like a butterfly','shadow_box|skip_rope',''),act('Champion','flex_muscles',''),counts='gym')
+    chain(W,'gym_skip','Skip',act('Mind the rope','skip_rope',''),maybe('Again?',60,'energy'),act('Faster','skip_rope',''),counts='gym')
+    chain(W,'gym_floor','Floor work',act('Up, down','press_ups',''),act('Up, down','sit_ups',''),act('Hold it','plank',''),counts='gym')
+    chain(W,'gym_yoga','Do some yoga',use('Take a mat','yoga_mat','step_on,stretch|squat|bend|balance*3-5,step_off',**END),counts='yoga')
+    chain(W,'gym_flex','Admire yourself',act('Not bad','flex_muscles','mate'))
+    chain(W,'gym_rest','Have a breather',act('Puff','mop_brow|touch_your_toes|loosen_up',''),walk('Walk it off','zone'))
+    chain(W,'gym_cool_down','Cool down',act('Slowly','touch_your_toes|loosen_up',''),act('And breathe','deep_breath',''),counts='gym')
+
+def tennis():
+    T='tennis_match'
+    chain(T,'tennis_warm_up','Warm up',act('Arms','windmill_arms|loosen_up',''),act('Keep the ball up','keep_the_ball_up|twirl_the_racket',''),counts='tennis',company=True)
+    chain(T,'tennis_play','Play a few points',act('Ready','twirl_the_racket','mate'),use('Onto the court','tennis_net','',**END),act('Was that out?','fist_pump|sulk|mop_brow','mate'),counts='tennis')
+    chain(T,'tennis_practise','Practise on your own',act('Keep the ball up','keep_the_ball_up',''),act('Again','keep_the_ball_up|twirl_the_racket',''),counts='tennis')
+    chain(T,'tennis_rest','Sit out a game',use('The bench','court_bench','sit,chat,stand',**END))
+    chain(T,'tennis_shake','Shake hands at the net',share('Well played','activity_social shake|five'),counts='tennis')
+
+def golf():
+    G='crazy_golf'
+    chain(G,'golf_round','Play a round',use('Collect a club and ball','golf_kiosk','collect',remember='booth'),act('Line it up','line_up_a_putt','look',label='line'),
+        use('Play the hole','golf_hole','address,putt,leave',ordered=True,label='hole',no='sums'),act('How was that?','fist_pump|head_in_hands|lean_on_your_putter|line_up_a_putt','look'),act('Write it down','fill_in_the_score',''),
+        ('Chance','Next hole?','patience',{'chance':94,'rain':-17,'bias':.1,'max':4,'yes':'line','no':'sums'}),act('Add it all up','fill_in_the_score','',label='sums'),use('Hand it all back','$booth','return_gear',yes='end'),('Change','Leave the ball','drop golf_ball'),('Change','Leave the club','drop golf_putter'),counts='mini_golf',company=True)
+    chain(G,'golf_wait','Lean on your putter',act('In your own time','lean_on_your_putter|check_watch','look'),counts='mini_golf')
+    chain(G,'golf_practise','Practise a putt',act('Read the green','line_up_a_putt','look'),act('Hmm','lean_on_your_putter|line_up_a_putt','look'),counts='mini_golf')
+
+def fair():
+    F='fair'
+    chain(F,'fair_limber','Limber up',act('Stand back','loosen_up|flex_muscles|windmill_arms',''))
+    chain(F,'fair_archery','Shoot some arrows',act('Steady','practise_the_throw|loosen_up',''),use('Take the bow','archery_lane','',**END),act('Well?','fist_pump|sulk|win_a_teddy','mate'),counts='archery')
+    chain(F,'fair_axes','Throw some axes',act('Practise the throw','practise_the_throw',''),use('Step up','axe_lane','',**END),act('Well?','fist_pump|sulk|win_a_teddy','mate'),counts='axe_throwing')
+    chain(F,'fair_strength','Test your strength',act('Show them','flex_muscles','mate'),use('Take the mallet','high_striker','take_mallet,spit_on_hands,swing_feeble|swing_fair|swing_fair|ring_the_bell,swing_fair|ring_the_bell',**END),act('And the prize goes to','win_a_teddy|flex_muscles|head_in_hands','mate'),counts='strength')
+    chain(F,'fair_prize','Hug the prize',act('Mine','win_a_teddy','mate'))
+
+# ------------------------------------------------------------------ gentler things
+def floral():
+    F='floral_beauty'
+    chain(F,'floral_smell','Smell the flowers',walk('Follow your nose','flowers',1,no='end'),act('Mmm','smell_the_flowers','look'),walk('And those','flowers',1),act('Mmm','smell_the_flowers|deep_breath','look'),counts='gardens',company=True)
+    chain(F,'floral_photo','Photograph the flowers',walk('Find a good one','flowers',1,no='end'),act('Click','take_a_photo','look'),act('Closer','photograph_a_flower','look'),counts='gardens')
+    chain(F,'floral_butterfly','Make friends with a butterfly',walk('Keep very still','flowers',1,no='end'),act('Hello, you','butterfly_on_a_finger',''),counts='butterflies')
+    chain(F,'floral_sketch','Draw the flowers',walk('Find a subject','flowers',1,no='end'),act('Do a little drawing','sketch','look'),maybe('Another?',45,'patience'),act('A bit more shading','sketch','look'),counts='gardens')
+    chain(F,'floral_posy','Help yourself to a flower or two',walk('Nobody looking?','flowers',1,no='end'),act('It would only have been wasted','pick_a_posy','look'),counts='gardens')
+    chain(F,'floral_bench','Rest on a bench among the flowers',use('Sit down','@garden_seats','sit,people_watch|hum_a_tune|magazine|postcard*1-2,stand',**END),counts='garden_seats',company=True)
+    chain(F,'floral_calm','Sit in the grass',walk('Somewhere soft','flowers'),scene('Cross-legged','activity_calm sit,breathe,reach_up|palms|twist,peek|breathe'),counts='gardens')
+    chain(F,'floral_wander','Stroll through the garden',walk('Along the beds','flowers',3),act('Isn\'t it lovely','admire_view|deep_breath|point_out','look'),counts='gardens',company=True)
+    chain(F,'floral_together','In the garden together',share('Come and see this','activity_garden_pair look_at_this|pose|give_flowers'),counts='gardens')
+    chain(F,'floral_hammock','Lie in the hammock',use('Climb in','tree_hammock','climb_in,swing*2-3,doze,wake,climb_out',**END),counts='hammocks')
+
+def quiet():
+    Q='quiet_hour'
+    for key,name,title,what in (('quiet_knit','Do some knitting','Knit one, purl one','knit*1-2,people_watch|nod_off'),('quiet_crossword','Do the crossword','Seven letters','puzzle*1-2,people_watch|hum_a_tune'),('quiet_postcard','Write some postcards','Wish you were here','postcard*2-3,people_watch'),('quiet_read','Read a magazine','Other people\'s kitchens','magazine*2-3'),('quiet_nap','Nod off in a chair','Just resting the eyes','magazine,nod_off*1-2')):
+        chain(Q,key,name,use(title,SEATS,'sit,%s,stand'%what,**END),counts='armchairs')
+    chain(Q,'quiet_hammock','Nap in the hammock',use('Climb in','tree_hammock','climb_in,swing*2,doze,wake,swing,climb_out',**END),counts='hammocks')
+    chain(Q,'quiet_look','Look out at nothing much',act('Hm','admire_view|deep_breath|stretch_yawn','sea'))
+
+def meal():
+    M='long_meal'
+    chain(M,'meal_smarten','Smarten up for dinner',act('Presentable','smarten_up',''),counts='dining')
+    chain(M,'meal_menu','Study the menu',use('Take a seat','restaurant_chair','sit,read_menu*1-2,gaze,stand',**END),counts='dining')
+    chain(M,'meal_eat','Eat',('Service','Fetch something','hunger',{'no':'end'}),('Service','Sit down to it','eat',{}),act('That hit the spot','pat_your_stomach',''),counts='dining')
+    chain(M,'meal_linger','Linger over it',use('Stay at the table','restaurant_chair','sit,pat_stomach|gaze|chat*2-4,stand',**END),counts='dining',company=True)
+    chain(M,'meal_drink','Another drink',('Service','To drink','thirst',{'no':'end'}),counts='dining')
+    chain(M,'meal_toast','A toast',share('To us','activity_bar_fun cheers'),counts='dining')
+    chain(M,'meal_full','Pat a full stomach',act('No more','pat_your_stomach',''))
+
+def shopping():
+    S='shopping'
+    chain(S,'shop_browse','Look at everything',('Find','What have they got?','',{'models':'@gifts','no':'end'}),('Move','Go over','',{'no':'end'}),act('Look closer','peer_in','look'),act('Do I need it?','weigh_it_up','look'),counts='gifts')
+    chain(S,'shop_window','Compare two things',walk('Along the shelves','zone'),act('This one or that one','weigh_it_up|peer_in',''),counts='gifts')
+    chain(S,'shop_change','Count your change',act('That much?','count_your_coins',''))
+    chain(S,'shop_bored','Wait while somebody else shops',act('Take your time','check_watch|stretch_yawn|sulk','mate'))
+
+
+BOOK={}
+def pastime(id,name,description,icon,wear,minutes,when,place,things,tasks,suits,**k):
+    """tasks: {part: {chain: weight}}. In Arrive and Leave the weight is how likely it is, out of 100.
+    One that is in two parts has the higher of the weights in both."""
+    lanes={}
+    for part,rows in tasks.items():
+        for c,w in rows.items():
+            q=lanes.setdefault(c,{'enabled':True,'lane':part,'weight':w})
+            if q['lane']!=part:q['lane']+=' '+part;q['weight']=max(q['weight'],w)
+    BOOK[id]={'id':id,'name':name,'description':description,'icon':icon,'wear':wear,'minutes':list(minutes),'when':when,'place':place,'suits':suits,'things':things,
+        'tasks':lanes,**k}
+
+def files():
+    pastime('beach_time','Beach time','A towel, the sea and nowhere to be.','bucket','swimming',(60,300),'morning midday afternoon',['sea_swimming'],
+        {'sunbathing':45,'beach_food':55,'picnics':25,'bar':20,'hammocks':20,'garden_seats':8},
+        {'Arrive':{'beach_settle':92},'Main':{'beach_swim':100,'beach_walk':70,'beach_paddle':55,'beach_castle':60,'beach_games':65,'beach_tan':60,'beach_roast':45,'beach_shells':30,'pt_ice_cream':45},'Easy':{'beach_doze':90,'beach_sit':85,'beach_read':70,'beach_hum':35,'beach_sand':14,'beach_sea_air':30,'pt_look_at_that':8,'pt_snap':16,'pt_snaps_together':16,'pt_quiet_sit':10},'Leave':{'beach_pack':90}},
+        {'fun':.5,'pleasant':.4,'energy':.2,'modesty':-.4},fair=True,most=6,share=80,at_least=3,ground='beach')
+    pastime('pool_time','Pool time','Lengths, loungers and a bit of splashing.','swim','swimming',(60,240),'morning midday afternoon',['swimming'],
+        {'sunbathing':80,'swimming':40,'diving':30,'bar':15,'beach_food':20},
+        {'Arrive':{'pool_lounger':45,'pool_edge':30},'Main':{'pool_swim':100,'pool_edge':65,'pool_dip':50,'pool_dive':40,'pool_ball':40,'pt_ice_cream':40},'Easy':{'pool_nap':80,'pool_lounger':90,'pt_snap':10,'pt_stretch':10,'pt_wander':12,'pt_look_at_that':8},'Leave':{'pool_pack':40}},
+        {'energy':.4,'fun':.4,'modesty':-.4},fair=True,most=6,share=75,at_least=3)
+    pastime('hot_tub_soak','Hot tub','Bubbles, with or without company.','hottub','swimming',(45,120),'',['hot_tub'],
+        {'hot_tub':70,'garden_seats':12},{'Arrive':{'tub_test':70},'Main':{'tub_soak':100,'tub_bubbles':60},'Easy':{'tub_cool':50,'pt_sit':30,'pt_breathe':20}},
+        {'energy':-.3,'pleasant':.4,'sociability':.3,'modesty':-.5},most=4,share=70)
+    pastime('spa_day','Spa day','Be kneaded, wrapped, painted and left alone.','slippers','relaxing',(120,300),'morning midday afternoon evening',['massage','mud_bath','beauty','hair'],
+        {'massage':100,'mud_bath':90,'beauty':60,'hair':45,'hot_tub':50,'armchairs':30,'yoga':20},
+        {'Arrive':{'spa_unwind':60},'Main':{'spa_unwind':45},'Easy':{'spa_wait':70,'spa_unwind':30,'spa_mirror':15,'pt_breathe':20},'Leave':{'spa_mirror':80}},
+        {'spending':.5,'pleasant':.6,'patience':.3,'energy':-.2},most=3,share=60)
+    pastime('night_at_the_bar','A night at the bar','Good company and one more for the road.','cocktail','formal',(60,300),'evening night',['bar','bar_tables'],
+        {'bar':100,'bar_tables':90,'bar_games':60,'jukebox':35,'bar_meals':30,'slots':12,'darts':50},
+        {'Arrive':{'bar_entrance':75},'Main':{'bar_cheers':70,'bar_joke':65,'bar_gossip':55,'bar_song':45,'bar_darts':70,'bar_story':40,'bar_peanut':25},'Easy':{'bar_sway':40,'bar_laugh':20,'bar_time':10,'bar_peanut':15,'pt_people':25},'Leave':{'bar_time':50}},
+        {'sociability':.7,'fun':.4,'spending':.3},most=6,share=80)
+    pastime('night_dancing','Dancing','Every move they have, in no order.','disco','formal',(60,180),'evening night',['dancing'],
+        {'dancing':35,'jukebox':45,'bar':30},
+        {'Arrive':{'dance_entrance':90},'Main':{'dance_moves':100,'dance_classics':80,'dance_together':90,'dance_show_off':35},'Easy':{'dance_breather':50,'dance_watch':60,'bar_sway':20,'bar_joke':12},'Leave':{'dance_breather':50}},
+        {'energy':.4,'fun':.6,'sociability':.4,'modesty':-.2},most=6,share=80,at_least=1)
+    pastime('arcade_time','Arcade','Flashing lights and small change.','arcade','',(30,180),'',['arcade','slots'],
+        {'arcade':100,'slots':60,'bar_games':45,'jukebox':8},
+        {'Arrive':{'arcade_ready':60},'Main':{'arcade_go':100,'arcade_slots':50},'Easy':{'arcade_change':40,'arcade_watch':45,'pt_tap_along':15,'pt_stretch':8},'Leave':{'arcade_change':60}},
+        {'fun':.6,'spending':.3,'patience':-.2},most=4,share=65,at_least=2)
+    pastime('workout','Workout','Working off yesterday and making room for tonight.','dumbbell','sports',(30,90),'morning midday afternoon',['gym','yoga'],
+        {'gym':100,'yoga':50},
+        {'Arrive':{'gym_warm_up':90},'Main':{'gym_circuit':55,'gym_box':35,'gym_skip':35,'gym_floor':35,'gym_yoga':50},'Easy':{'gym_rest':60,'gym_flex':35},'Leave':{'gym_cool_down':80}},
+        {'energy':.9,'patience':.2},most=3,share=50)
+    pastime('tennis_match','Tennis','Best of three, or until somebody sulks.','racket','sports',(60,120),'morning midday afternoon evening',['tennis'],
+        {'tennis':100,'garden_seats':12},
+        {'Arrive':{'tennis_warm_up':90},'Main':{'tennis_play':100,'tennis_practise':18},'Easy':{'tennis_rest':50,'tennis_practise':25,'gym_rest':20},'Leave':{'tennis_shake':80}},
+        {'energy':.7,'fun':.3,'rules':.2},fair=True,most=4,share=85)
+    pastime('crazy_golf','Crazy golf','Five holes, in order, with a score card.','golf','',(45,90),'morning midday afternoon',['mini_golf'],
+        {'mini_golf':5},{'Main':{'golf_round':100},'Easy':{'golf_wait':50,'golf_practise':35,'pt_look_at_that':20,'pt_snap':12},'Leave':{'golf_wait':20}},
+        {'patience':.4,'fun':.4,'rules':.2},fair=True,most=4,share=85,at_least=2)
+    pastime('fair','All the fun of the fair','Arrows, axes, mallets and candyfloss.','strongman','',(30,90),'midday afternoon evening',['archery','axe_throwing','strength'],
+        {'archery':40,'axe_throwing':40},
+        {'Arrive':{'fair_limber':70},'Main':{'fair_archery':90,'fair_axes':90,'fair_strength':90,'pt_candyfloss':45,'pt_ice_cream':25},'Easy':{'fair_prize':25,'pt_wander':20,'pt_people':30,'pt_candyfloss':30,'pt_snap':15},'Leave':{'fair_prize':35}},
+        {'adventure':.7,'fun':.5,'temper':.2},fair=True,most=5,share=75)
+    pastime('floral_beauty','Enjoy floral beauty','Flowers, butterflies and somewhere to sit and look at them.','flower','relaxing',(30,180),'morning midday afternoon evening',['gardens','butterflies'],
+        {'garden_seats':55,'hammocks':40},
+        {'Arrive':{'floral_wander':70},'Main':{'floral_smell':100,'floral_photo':75,'floral_butterfly':70,'floral_sketch':60,'floral_wander':70,'floral_together':60,'floral_posy':18},'Easy':{'floral_bench':100,'floral_calm':40,'floral_hammock':40,'pt_breathe':25,'pt_snaps_together':15}},
+        {'pleasant':.8,'patience':.4,'energy':-.1},fair=True,most=4,share=70,at_least=4)
+    pastime('quiet_hour','A quiet hour','A chair, a flask and being left alone.','book','',(30,120),'',['armchairs','garden_seats'],
+        {'armchairs':25,'garden_seats':20,'hammocks':35,'coffee':25},
+        {'Main':{'quiet_crossword':80,'quiet_knit':70,'quiet_postcard':60,'quiet_read':90},'Easy':{'quiet_nap':80,'quiet_hammock':50,'quiet_look':20,'pt_quiet_sit':12}},
+        {'sociability':-.7,'patience':.6,'energy':-.5},most=2,share=30)
+    pastime('long_meal','A long meal','Three courses and no hurry.','plate','formal',(45,120),'midday evening',['dining'],
+        {'dining':20,'bar':20},
+        {'Arrive':{'meal_smarten':50,'meal_menu':85},'Main':{'meal_eat':100,'meal_drink':45,'meal_toast':40},'Easy':{'meal_linger':100,'meal_full':25,'pt_tap_along':12},'Leave':{'meal_full':70}},
+        {'spending':.4,'sociability':.4,'patience':.3},most=5,share=90,at_least=2)
+    pastime('shopping','Shopping','Buying a stick of rock for everybody at home.','shopping','',(20,60),'morning midday afternoon',['gifts'],
+        {'gifts':100},{'Main':{'shop_browse':80,'shop_window':40},'Easy':{'shop_change':30,'shop_bored':35,'pt_look_at_that':10},'Leave':{'shop_change':40}},
+        {'spending':.9,'patience':.2},most=3,share=60,at_least=2)
+
+
+if __name__=='__main__':
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,files):f()
+    if OUT.exists():shutil.rmtree(OUT)
+    for folder,d in CHAINS.values():
+        at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')
+    (ROOT/'pastimes').mkdir(exist_ok=True)
+    for d in BOOK.values():(ROOT/'pastimes'/(d['id']+'.json')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')
+    # Everything asked for exists, and everything there is gets used.
+    used={c for d in BOOK.values() for c in d['tasks']}
+    print(len(BOOK),'pastimes,',len(CHAINS),'chains. Missing:',sorted(used-set(CHAINS)),'Unused:',sorted(set(CHAINS)-used))

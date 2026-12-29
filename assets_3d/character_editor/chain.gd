@@ -1,7 +1,9 @@
 extends RefCounted
 const Layers=preload("res://layers.gd")
 const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash","escort","solitaire","magazine","loiter","check_in","nails","telephone","conversation","stretch","watch","notes","checkout","restock","lean","polish","cook","carry_out","clear_old"]
-const OPS=["Service","Maintain","Use","Find","Move","Activity","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
+const OPS=["Service","Maintain","Use","Find","Move","Activity","Act","Stroll","Spot","Share","Place","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
+# Where a Stroll can go. A number after it is how many legs.
+const WALKS=["shore","flowers","zone","spot","music","floor","people"]
 var book={}
 var doc={}
 var at=""
@@ -43,7 +45,8 @@ static func error(d):
 			if typeof(n.get(field,0)) not in [TYPE_INT,TYPE_FLOAT]:return "Invalid "+field
 		if n.op=="Maintain" and n.get("arg","") not in MAINTENANCE:return "Choose a maintenance action"
 		if n.op=="Service" and n.get("arg","") not in ["hunger","thirst","eat","toilet"]:return "Choose a valid service"
-		if n.op in ["Call","Activity","Change"] and not n.get("arg",""):return "Set the argument for "+n.title
+		if n.op=="Stroll" and n.get("arg","").get_slice(" ",0) not in WALKS:return "Choose where to stroll"
+		if n.op in ["Call","Activity","Change","Act","Spot","Share","Place"] and not n.get("arg",""):return "Set the argument for "+n.title
 		if n.op=="Finish":finish=true
 		elif not n.get("yes",""):return "Connect "+key
 		for pin in ["yes","no"]:

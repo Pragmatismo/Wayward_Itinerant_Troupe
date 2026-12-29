@@ -431,7 +431,7 @@ Long weekends (3 nights) mostly start on a Friday, working weeks (4 nights) on a
 
 ### Traits
 
-Two to four traits are loud, close to 0 or 100. About half of people have a **twist**, a trait that pulls against the loudest one. The rest sit near the middle. Jobs, pasts and families tip the odds. The bio mentions every loud trait.
+Two to four traits are loud, close to 0 or 100. About half of people have a **twist**, a trait that pulls against the loudest one. The rest sit near the middle. Jobs, pasts and families tip the odds. The bio mentions every loud trait. **Modesty** decides [where people will get changed](pastimes.md#clothes-and-modesty).
 
 Two numbers describe any pair. **Click** is how well they naturally get on: similar tidiness, energy and spending, different sociability and adventure, a calm one with a quick one, and shared loves. **Bond** is what they have been through together.
 
@@ -474,7 +474,7 @@ Other voices can be new files in the same folder with the same list names.
 
 **Info card.** Click a person. The card is live. Drag it anywhere and it stays, or press the pin. Clicking somebody else replaces only a loose card, so you can keep several. A coloured pin floats over that person's head.
 
-**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for all ten traits. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too. *Planner* is their day and their [to-do list](#the-planner). *Notes* has their impressions, promises and jokes.
+**Filofax.** Open it from a card. *Me* has the photo and bio, with a button for every trait. *Now* says where they are staying, with whom, what they are doing and how it feels. *Work* is for staff. *People* is everyone they know, and opens their filofaxes too. *Planner* is their day and their [to-do list](#the-planner). *Notes* has their impressions, promises and jokes.
 
 **Hotel register.** F2, then Hotel register. Arrivals with their travel company, room, nights and status, and a page for staff.
 

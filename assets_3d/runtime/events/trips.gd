@@ -355,7 +355,7 @@ func round_up(o:Dictionary):
 		if not p.mind.has("trip"):
 			var late:bool=g.minutes>start_of(o)-need+10.
 			if not loose(p,late):continue
-			if p.before_swim:g.behaviour.change_back(p)
+			g.behaviour.change_back(p,true)
 			p.mind.plan.clear()
 			p.mind.needs.clear()
 			p.mind.trip={"tries":0,"there":false}

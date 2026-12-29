@@ -1,0 +1,24 @@
+{
+ "id": "pt_snaps_together",
+ "name": "Take photos of each other",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Say cheese",
+   "arg": "activity_garden_pair pose",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

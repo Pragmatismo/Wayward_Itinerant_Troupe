@@ -1,0 +1,43 @@
+{
+ "id": "pool_dip",
+ "name": "Test it, then get in",
+ "need": "pastime",
+ "counts": "swimming",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Activity",
+   "title": "Feet first",
+   "arg": "activity_poolside sit,kick,scoop",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Swim",
+   "title": "In you go",
+   "arg": "pool",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Rub down",
+   "arg": "towel_off|shake_out_sand",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

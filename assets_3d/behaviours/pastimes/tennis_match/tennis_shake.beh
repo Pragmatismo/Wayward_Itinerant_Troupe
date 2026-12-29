@@ -1,0 +1,25 @@
+{
+ "id": "tennis_shake",
+ "name": "Shake hands at the net",
+ "need": "pastime",
+ "counts": "tennis",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Well played",
+   "arg": "activity_social shake|five",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

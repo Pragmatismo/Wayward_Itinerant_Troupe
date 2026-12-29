@@ -1,0 +1,34 @@
+{
+ "id": "spa_unwind",
+ "name": "Unwind",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Shoulders down",
+   "arg": "loosen_up|deep_breath",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Activity",
+   "title": "Sit quietly",
+   "arg": "activity_calm sit,breathe*1-2,palms|reach_up|twist,peek|breathe",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

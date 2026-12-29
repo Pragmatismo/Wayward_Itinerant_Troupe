@@ -1,6 +1,6 @@
 extends VBoxContainer
 const MODES=["Fixed colour","Any","Pastel","Metallic","Earth tone"]
-const TAGS=["swimming","sleeping","wet-weather","relaxing","formal"]
+const TAGS=["swimming","sleeping","wet-weather","relaxing","formal","sports"]
 const METALS=["c0c7d0","cb9841","bd714e","776b64","edd291"]
 const EARTH=["845a41","b38b62","687046","a15639","554637","ceb897"]
 var w

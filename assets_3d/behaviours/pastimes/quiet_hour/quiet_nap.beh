@@ -1,0 +1,26 @@
+{
+ "id": "quiet_nap",
+ "name": "Nod off in a chair",
+ "need": "pastime",
+ "counts": "armchairs",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Just resting the eyes",
+   "arg": "sit,magazine,nod_off*1-2,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "@armchairs,@garden_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

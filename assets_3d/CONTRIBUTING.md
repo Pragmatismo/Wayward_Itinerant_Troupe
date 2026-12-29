@@ -42,6 +42,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |
+| `pastimes.py` `pastime_props.py` `pastime_motion.py` `pastime_scenes.py` `pastime_fixtures.py` | [Pastimes](guides/pastimes.md): the files and chains, hand props and sandcastles, motions, scenes, and the dartboard, strength machine and carts. Run them in this order, `pastimes.py` last. `pastime_scenes.py` also adds reading, knitting and the like to seats, so run it after changing one |
 | `outdoor_motion.py` `romance_motion.py` `sharing_motion.py` | Motions outdoors, for couples, and for carrying and handing over |
 | `skin.py` | The skin maps. It leaves the bodies alone |
 | `stickers.py` | Stickers. The drawings are also in `sticker_talk.py` and `sticker_more.py` |

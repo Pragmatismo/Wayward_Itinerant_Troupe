@@ -1,0 +1,25 @@
+{
+ "id": "pt_quiet_sit",
+ "name": "Sit on the ground and be at one with things",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Activity",
+   "title": "Cross-legged",
+   "arg": "activity_calm sit,breathe,palms|reach_up|twist*1-2,peek|breathe",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -147,7 +147,7 @@ func choose(cast:Array,at:float,dry:=false)->String:
 
 func free_at(r:Dictionary,at:float,gap:=GAP)->bool:
 	if g.trips.booked(r,at):return false
-	if diary(r).any(func(e):return e.state in OPEN and absf(e.at-at)<(45. if e.why=="meal" else gap)):return false
+	if diary(r).any(func(e):return e.state in OPEN and (absf(e.at-at)<(45. if e.why=="meal" else gap) or e.has("until") and at>e.at-gap*.5 and at<e.until+20.)):return false
 	if r.kind=="staff":
 		for span in g.schedule.shift_of(r,floori(at/DAY)):
 			var t:=fposmod(at,DAY)
@@ -277,8 +277,11 @@ func plan_day(r:Dictionary,day:int):
 		if not g.schedule.on_day(e,day) or at<now+20. or not known.has(e.activity) or not free_at(r,at):continue
 		var like:=fancy(r,e.activity,at)
 		if randf()<clampf(like*.035,0.,.4)*(.6+tidy*.6)*minf(1.5,amount()):together(r,e.activity,at,tidy)
+	g.pastimes.pencil(r,day)
 	var want:=(lerpf(.2,4.6,tidy)+randf_range(-.9,.9))*amount()
 	if r.kind=="staff":want*=.35
+	# An afternoon at the beach does not leave room for much else.
+	want*=.7
 	want*=clampf((1320.-maxf(now-day*DAY,540.))/780.,0.,1.)
 	want-=on(r,day).filter(func(e):return e.why!="meal").size()
 	var step:=30. if tidy<.75 else 15.
@@ -358,6 +361,7 @@ func reluctant(r:Dictionary,p,e:Dictionary)->String:
 func due(r:Dictionary,p,e:Dictionary):
 	var late:float=g.minutes-e.at
 	if late<-7. or e.why=="trip":return
+	if e.get("pastime",false):return g.pastimes.due(r,p,e,late)
 	if e.why=="meal":
 		if late>170.:e.state="blank"
 		return

@@ -7,7 +7,7 @@ const T=preload("res://temperament.gd")
 const Voice=preload("res://runtime/guests/voice.gd")
 const STARS=["an Aries","a Taurus","a Gemini","a Cancer","a Leo","a Virgo","a Libra","a Scorpio","a Sagittarius","a Capricorn","an Aquarius","a Pisces"]
 # The side of each trait that belongs to a livelier sort of person.
-const WILD={"energy":1,"sociability":1,"rules":-1,"patience":-1,"adventure":1,"tidiness":-1,"spending":1,"temper":1,"fun":1,"pleasant":-1}
+const WILD={"energy":1,"sociability":1,"rules":-1,"patience":-1,"adventure":1,"tidiness":-1,"spending":1,"temper":1,"fun":1,"pleasant":-1,"modesty":-1}
 var base:=""
 var names:={}
 var towns:={}
@@ -487,7 +487,10 @@ func finish(r:Dictionary):
 func enrol(body:Dictionary,called:String,job:="")->Dictionary:
 	var o:={"body":body,"called":called,"kind":"staff" if job else "guest"}
 	if job:o.job=job
-	if T.TRAITS.keys().all(func(k):return body.get("personality",{}).has(k)):o.keep=body.personality
+	var own:Dictionary=body.get("personality",{}).duplicate()
+	# People designed before modesty came along sit in the middle.
+	if own.size()>=10 and not own.has("modesty"):own.modesty=50
+	if T.TRAITS.keys().all(func(k):return own.has(k)):o.keep=own
 	var about:Dictionary=body.get("about",{})
 	if about.get("age"):
 		o.age=[int(about.age),int(about.age)]

@@ -1,0 +1,53 @@
+{
+ "id": "shop_browse",
+ "name": "Look at everything",
+ "need": "pastime",
+ "counts": "gifts",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Find",
+   "title": "What have they got?",
+   "arg": "",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5",
+   "models": "@gifts"
+  },
+  "s2": {
+   "op": "Move",
+   "title": "Go over",
+   "arg": "",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s5"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Look closer",
+   "arg": "peer_in look",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Do I need it?",
+   "arg": "weigh_it_up look",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

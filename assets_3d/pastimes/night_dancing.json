@@ -1,0 +1,76 @@
+{
+ "id": "night_dancing",
+ "name": "Dancing",
+ "description": "Every move they have, in no order.",
+ "icon": "disco",
+ "wear": "formal",
+ "minutes": [
+  60,
+  180
+ ],
+ "when": "evening night",
+ "place": [
+  "dancing"
+ ],
+ "suits": {
+  "energy": 0.4,
+  "fun": 0.6,
+  "sociability": 0.4,
+  "modesty": -0.2
+ },
+ "things": {
+  "dancing": 35,
+  "jukebox": 45,
+  "bar": 30
+ },
+ "tasks": {
+  "dance_entrance": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 90
+  },
+  "dance_moves": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "dance_classics": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
+  },
+  "dance_together": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "dance_show_off": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "dance_breather": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 50
+  },
+  "dance_watch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 60
+  },
+  "bar_sway": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "bar_joke": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  }
+ },
+ "most": 6,
+ "share": 80,
+ "at_least": 1
+}

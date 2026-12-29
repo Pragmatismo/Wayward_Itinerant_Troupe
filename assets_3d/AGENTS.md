@@ -10,6 +10,7 @@ Start here even if the request is just “make me a …”. Paths in commands st
 | Projects, where files are looked for, a game's own version of something | [Projects](guides/projects.md) |
 | Unique characters, their stories, states and dialogue | [Characters](guides/characters.md) |
 | What guests want, who they are, their bios and travel companies, activity labels, stickers, brochures | [Guest design](guides/guests.md) |
+| What guests do with an afternoon: beach time, a night at the bar, and their areas, outfits and chains | [Pastimes](guides/pastimes.md) |
 | Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and [guest preferences](behaviour.json) |
 | Wall openings, surfaces, Blender modules | [Module dimensions](standards/modules.md) and matching section of [rebuild instructions](CONTRIBUTING.md) |
 

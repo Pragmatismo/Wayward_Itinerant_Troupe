@@ -1,13 +1,14 @@
 extends RefCounted
 ## Small portable recipes. Art and fitted meshes stay in their own catalogues.
 const Layers=preload("res://layers.gd")
-const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather"]
+const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather","sports"]
 const DEFAULTS={
 	"swimming":["swimsuit","bikini_top","bikini_bottom","briefs"],
 	"sleeping":["nightshirt","pyjamas","cami","tank","tee","shorts","socks"],
 	"relaxing":["aloha_open","aloha_buttoned","flip","clog","tennis","deck","cami","tank","crop","halter","bandeau","tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
 	"formal":["tee_plain","socks_plain","pleats","swing","boots"],
 	"working":["tee_polo","yoga_tailored","maid_dress","maid_cap","tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
+	"sports":["tank","crop","tee_plain","tee_ringer","tee_stripe","shorts","yoga_plain","yoga_panel","yoga_stripe","socks","tennis","cap"],
 	"wet-weather":["tee","yoga","socks","wellies","cap","denim"]
 }
 var file

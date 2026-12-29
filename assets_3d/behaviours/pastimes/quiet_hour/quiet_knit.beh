@@ -1,0 +1,26 @@
+{
+ "id": "quiet_knit",
+ "name": "Do some knitting",
+ "need": "pastime",
+ "counts": "armchairs",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Knit one, purl one",
+   "arg": "sit,knit*1-2,people_watch|nod_off,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "@armchairs,@garden_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

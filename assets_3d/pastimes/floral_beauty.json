@@ -1,0 +1,91 @@
+{
+ "id": "floral_beauty",
+ "name": "Enjoy floral beauty",
+ "description": "Flowers, butterflies and somewhere to sit and look at them.",
+ "icon": "flower",
+ "wear": "relaxing",
+ "minutes": [
+  30,
+  180
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "gardens",
+  "butterflies"
+ ],
+ "suits": {
+  "pleasant": 0.8,
+  "patience": 0.4,
+  "energy": -0.1
+ },
+ "things": {
+  "garden_seats": 55,
+  "hammocks": 40
+ },
+ "tasks": {
+  "floral_wander": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 70
+  },
+  "floral_smell": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "floral_photo": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 75
+  },
+  "floral_butterfly": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "floral_sketch": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "floral_together": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "floral_posy": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 18
+  },
+  "floral_bench": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 100
+  },
+  "floral_calm": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "floral_hammock": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "pt_breathe": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_snaps_together": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 70,
+ "at_least": 4
+}

@@ -1,0 +1,54 @@
+{
+ "id": "pt_snap",
+ "name": "Take a holiday snap",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Find something worth a photo",
+   "arg": "zone 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Click",
+   "arg": "take_a_photo look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Chance",
+   "title": "Is that any good?",
+   "arg": "fun",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4",
+   "chance": 35,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Point it out",
+   "arg": "point_out mate",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

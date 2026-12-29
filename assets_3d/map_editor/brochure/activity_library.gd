@@ -111,7 +111,7 @@ static func job_fits(job:String,wanted:String)->bool:
 
 static func place_name(id:String)->String:
 	var a:Dictionary=activities[id]
-	return a.get("place",tree.needs[a.need].branches.get(a.branch,{}).get("place",a.name))
+	return a.get("place",tree.needs.get(a.need,{}).get("branches",{}).get(a.branch,{}).get("place",a.name))
 
 # Rows for the object library: [need, heading] pairs an object belongs under.
 static func headings(model:String)->Array:

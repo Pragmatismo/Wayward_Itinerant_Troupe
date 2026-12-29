@@ -67,6 +67,7 @@ func duty(g,p,on):
 		m.pending_duty=on
 		return
 	g.maintenance.cancel(p)
+	g.pastimes.stop(p)
 	m.erase("pending_duty")
 	m.erase("shift")
 	m.erase("flow")

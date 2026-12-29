@@ -506,7 +506,7 @@ func go_home(r:Dictionary,p):
 		return
 	if g.minutes<r.off:return
 	r.erase("off")
-	if p.before_swim:g.behaviour.change_back(p)
+	g.behaviour.change_back(p,true)
 	p.mind.plan=[]
 	p.direct("Delivery")
 	p.mind.why="Going home"

@@ -1,0 +1,71 @@
+{
+ "id": "quiet_hour",
+ "name": "A quiet hour",
+ "description": "A chair, a flask and being left alone.",
+ "icon": "book",
+ "wear": "",
+ "minutes": [
+  30,
+  120
+ ],
+ "when": "",
+ "place": [
+  "armchairs",
+  "garden_seats"
+ ],
+ "suits": {
+  "sociability": -0.7,
+  "patience": 0.6,
+  "energy": -0.5
+ },
+ "things": {
+  "armchairs": 25,
+  "garden_seats": 20,
+  "hammocks": 35,
+  "coffee": 25
+ },
+ "tasks": {
+  "quiet_crossword": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
+  },
+  "quiet_knit": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "quiet_postcard": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "quiet_read": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "quiet_nap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 80
+  },
+  "quiet_hammock": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 50
+  },
+  "quiet_look": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_quiet_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  }
+ },
+ "most": 2,
+ "share": 30
+}

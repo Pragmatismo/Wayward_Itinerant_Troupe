@@ -1,0 +1,59 @@
+{
+ "id": "tennis_match",
+ "name": "Tennis",
+ "description": "Best of three, or until somebody sulks.",
+ "icon": "racket",
+ "wear": "sports",
+ "minutes": [
+  60,
+  120
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "tennis"
+ ],
+ "suits": {
+  "energy": 0.7,
+  "fun": 0.3,
+  "rules": 0.2
+ },
+ "things": {
+  "tennis": 100,
+  "garden_seats": 12
+ },
+ "tasks": {
+  "tennis_warm_up": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 90
+  },
+  "tennis_play": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "tennis_practise": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 25
+  },
+  "tennis_rest": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 50
+  },
+  "gym_rest": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "tennis_shake": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 80
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 85
+}

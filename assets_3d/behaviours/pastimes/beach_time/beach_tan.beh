@@ -1,0 +1,52 @@
+{
+ "id": "beach_tan",
+ "name": "An even tan",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Spot",
+   "title": "Lotion on",
+   "arg": "lotion_legs",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Spot",
+   "title": "Front",
+   "arg": "lie_down,turn_over,toast",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Spot",
+   "title": "Back",
+   "arg": "lie_down,bask|doze",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Spot",
+   "title": "Up and at it",
+   "arg": "sit,brush_off,wave|look_out",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}
