@@ -140,12 +140,19 @@ func pond():
 	var land=g.world.terrain
 	var pool:Dictionary=land.pool_at(here)
 	if pool:return [pool.rim-.1,pool.basin_depth-.1] if pool.get("filled",true) else null
+	if beneath():
+		var sea:float=land.surf.depth(here) if land.surf else 0.
+		return [land.surf.level(here),sea] if sea>0. else null
 	var level=land.water_level(here)
 	return [level,land.depth(here)] if level!=null and land.depth(here)>0. else null
 
+# To everybody else the deck of a jetty is the ground, wherever they are.
+func beneath()->bool:return not g.world.terrain.jetty_at(here).is_empty() and position.y<g.world.ground(here).y-.12
+
 func bottom()->float:
 	var p=pond()
-	return p[0]-p[1] if p else g.world.ground(here).y
+	if p:return p[0]-p[1]
+	return g.world.terrain.height(g.world.terrain.heights,here) if beneath() else g.world.ground(here).y
 
 # It can swim. It would rather not.
 func water():
