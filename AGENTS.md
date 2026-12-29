@@ -7,7 +7,6 @@ Read this first. Then open only the guide for the job in hand. Paths and command
 | `assets_3d/` | Everything games share: models, animations, clothing, characters, jobs, behaviour, dialogue and the running code. Also the two editors, `map_editor` and `character_editor` |
 | `minigames/Sunward/` | A project: only what belongs to that game. Its maps, characters, timetable and `game.json` |
 | `sandbox/` | Runs any project. `check.gd` has the headless tests |
-| `godot/asset_test/` | Viewer for the original floor and fence modules |
 
 - **Making or changing anything in `assets_3d`, however small the request:** follow [assets_3d/AGENTS.md](assets_3d/AGENTS.md). It says which guide covers what.
 - **Something for one game only:** put it in that project's folder. Files there are used before the library's. [Projects](assets_3d/guides/projects.md).

@@ -94,11 +94,9 @@ blender -b --factory-startup --python-exit-code 1 -P assets_3d/source/generators
 python3 assets_3d/source/generators/staff_surfaces.py /tmp/wayward-staff-textures
 blender -b --python-exit-code 1 -P assets_3d/source/generators/staff_quarters.py -- /tmp/wayward-staff-textures
 python3 assets_3d/tools/build.py --sync
-godot --headless --path godot/asset_test --import
-godot --headless --path godot/asset_test -- --check
 ```
 
-Sync copies every module to the [viewer](../godot/asset_test/README.md) and does not delete retired ones. The combinations it shows are in `tools/layout.py`. [Dimensions and file contract](standards/modules.md).
+[Dimensions and file contract](standards/modules.md).
 
 ## Whose work this is
 

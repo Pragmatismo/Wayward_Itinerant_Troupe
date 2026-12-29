@@ -154,7 +154,7 @@ Each activity is one small file in [activities](../activities). Its folder is it
 | `enough` | for things enjoyed by looking, how many make it worth a visit |
 | `ready`, `waiting` | `false` and the reason, when the objects exist but guests cannot use them yet |
 | `when` | the times of day it suits: `morning` `midday` `afternoon` `evening` `night`. Leave it out for any time |
-| `story` | kept for story events and never advertised |
+| `story` | `true` keeps it out of the brochure |
 
 Then label the objects. Nothing else needs changing. New needs and branches go in [needs.json](../activities/needs.json) with their words. Check with `godot --headless --path assets_3d/map_editor -s tests/brochure.gd`.
 

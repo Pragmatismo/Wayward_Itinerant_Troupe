@@ -1,8 +1,7 @@
-"""Check all modules, then optionally refresh the disposable Godot copies."""
+"""Check all modules, then optionally refresh the files both editors share."""
 from pathlib import Path
 import argparse, json, re, struct, shutil, math
 root = Path(__file__).resolve().parents[1]
-project = root.parent/'godot/asset_test'
 args=argparse.ArgumentParser()
 args.add_argument('--sync',action='store_true')
 sync=args.parse_args().sync
@@ -60,13 +59,4 @@ if sync:
     for source in kit.iterdir():
         if source.suffix in ['.tscn','.gdshader','.gd']:
             shutil.copyfile(source,runtime/source.name)
-    from layout import joins
-    out=project/'assets'
-    out.mkdir(exist_ok=True)
-    data=dict(items=items,joins=joins())
-    for row in data['joins']:
-        assert row[0] in items and row[4]%90==0
-    for name,model in files.items():
-        shutil.copyfile(model,out/model.name)
-    (out/'catalog.json').write_text(json.dumps(data,indent=None,separators=(',',':')).replace('],[','],\n[')+'\n')
-    print('Refreshed',out)
+    print('Synced the editors')
