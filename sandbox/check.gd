@@ -1035,6 +1035,9 @@ func run(game):
 	if "--beachbar" in OS.get_cmdline_user_args():
 		await beachbar_checks()
 		return
+	if "--maintenance" in OS.get_cmdline_user_args():
+		await maintenance_checks()
+		return
 	if "--pastimes" in OS.get_cmdline_user_args():
 		await pastime_checks()
 		return
@@ -5159,6 +5162,125 @@ func tight_check():
 	print("Tight failures ",failed)
 
 # Pastimes: every file and chain makes sense, then a made-up beach, pool and garden, painted and not.
+# A toolbox, some machinery, a lift and a television.
+func maintenance_checks():
+	seed(5)
+	g.speed=6
+	var R=g.repairs
+	var T=g.telly
+	var Path=g.behaviour.paths
+	var scene=g.clip(["default"],"object",R.SCENE)
+	for level in ["floor","low","high"]:
+		for tag in R.plan[level]:
+			for id in R.plan[level][tag]:expect(scene.actions.has(id),"Tinkering has "+id)
+	for id in ["maint_fix","maint_downstairs","maint_upstairs","maint_telly","maint_magazine"]:expect(Path.library.has(id),"Chain "+id)
+	var fix=Path.library.maint_fix.nodes.s1
+	var kinds=Array(fix.models.split(","))
+	for id in kinds:expect(g.World.Cat.entries.has(id),"Machine "+id)
+	var things=[]
+	kinds=kinds.filter(func(id):return g.World.Cat.entries[id].placement!="wall")
+	for i in kinds.size():things.append(thing(kinds[i],g.World.Cat.entries[kinds[i]].variants.keys()[0],Vector2(-15+i%5*6,-15+i/5*6)))
+	var lift=g.World.Plan.feature("Portal",PackedVector2Array([Vector2(15,15)]))
+	lift.name=g.config.lift
+	things.append(lift)
+	# Saved before the set had an off switch.
+	var old=thing("staff_crt","Default",Vector2(-10,10))
+	old.erase("variant")
+	old.erase("state")
+	old.elevation=.7
+	var sofa=thing("sofa_scallop",g.World.Cat.entries.sofa_scallop.variants.keys()[0],Vector2(-10,12.4),180.)
+	var away=thing("armchair_club",g.World.Cat.entries.armchair_club.variants.keys()[0],Vector2(-8,12.6),0.)
+	things.append_array([old,sofa,away])
+	lawn(things,20)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	g.jump_to(Vector2(18,-18))
+	var maps=g.config.maps[g.map_id]
+	var public=maps.get("staff_only",false)
+	maps.staff_only=true
+	g.minutes=floorf(g.minutes/1440.)*1440.+600.
+	var p=g.behaviour.spawn("","maintenance","",Vector2(0,14))
+	var r=g.register.of(p)
+	expect(p.mind.has("shift") and R.lives_below(p) and p.outfit.base.get("tops")=="tee_overalls","In a boiler suit and on duty")
+	var calm=func():
+		var who=g.register.actor(r)
+		if who and who.mind:
+			who.mind.needs={}
+			who.mind.energy=1.
+	# --- Every sort of machine has somewhere to kneel, on the outside and facing it.
+	for id in kinds:
+		var o=find(id)
+		var tr=R.site(p,o)
+		if not expect(tr!=null,"Somewhere to work on "+id):continue
+		var q=Vector2(tr.origin.x,tr.origin.z)
+		var to=(o.at-q)
+		expect(g.spacing.walkable(g.world.routes,q) and Vector2(tr.basis.z.x,tr.basis.z.z).dot(to.normalized())>.3,"Facing the "+id)
+		var list=Path.unfold(scene,"Default",",".join(R.steps(o,tr)),"",{},true)
+		expect(list.size()>4 and list.front()=="set_down" and list.back()=="pack_up","Box down first and packed up last at "+id)
+	# --- One whole job, box and all.
+	p.mind.shift.next=INF
+	expect(Path.run(g.behaviour,p,"maint_fix"),"Off to work")
+	var seen={"carried":false,"tinkered":false}
+	await wait_until(func():
+		calm.call()
+		if p.moving() and p.work_gear=="tool_case":seen.carried=true
+		if p.job and p.job.doc.asset==R.SCENE and p.job.phase=="actions":seen.tinkered=true
+		return not p.mind.has("flow"),30000)
+	var b=R.box(p)
+	expect(seen.carried and seen.tinkered and R.count.repairs>0,"Carried the box and used it %s"%[seen])
+	expect(not b.held and is_instance_valid(b.node) and p.work_gear=="","The box is on the floor afterwards")
+	# --- A bit of television.
+	var tv=g.world.objects[old.id]
+	expect(T.all().size()==1 and not T.on(tv),"An old set starts off")
+	var pick=T.choice(p)
+	if expect(pick and pick.seat.f.id==sofa.id,"Picks the seat that faces it"):
+		expect(Path.run(g.behaviour,p,"maint_telly"),"Off to the television")
+		await wait_until(func():
+			calm.call()
+			return p.job and p.job.phase=="actions" and p.job.beat.get("needs_tv",false) or not p.mind.has("flow"),2500)
+		expect(p.job and p.job.obj.f.id==sofa.id and T.on(tv) and p.job.key=="watch_tv","Turned it on and sat down to watch")
+		await wait_until(func():return p.mind.has("gaze"),200)
+		expect(p.mind.has("gaze") and p.mind.gaze.at.distance_to(tv.at)<.2,"Eyes on the screen")
+		if p.job:p.job.staff_idle.closing=true
+		await wait_until(func():
+			calm.call()
+			return not p.mind.has("flow"),2500)
+		expect(not T.on(tv),"Turned it off again")
+	# --- Up in the lift with the box, and back with it.
+	expect(R.possible(p,{"arg":"errand"}) and not R.possible(p,{"arg":"away"}),"Trips go up from here")
+	expect(Path.run(g.behaviour,p,"maint_upstairs"),"A job upstairs")
+	await wait_until(func():
+		calm.call()
+		return r.where!="here",3000)
+	expect(r.where=="below" and r.tools and not g.people.has(p) and r.back>g.minutes,"Gone up in the lift with the toolbox")
+	r.back=g.minutes
+	maps.staff_only=false
+	await wait_until(func():return r.where=="here",400)
+	p=g.register.actor(r)
+	if expect(p!=null and R.box(p).held and p.work_gear=="tool_case" and p.here.distance_to(Vector2(15,15))<3.,"Out of the lift, box in hand"):
+		await wait_until(func():return p.mind.has("flow"),900)
+		expect(p.mind.has("flow") and p.mind.shift.task=="maint_fix","Straight to work")
+		# --- Interrupted, so the box goes down.
+		g.maintenance.cancel(p)
+		p.mind.erase("flow")
+		if p.job:p.job.finish()
+		p.mind.needs={"toilet":g.behaviour.elapsed}
+		R.watch(p)
+		expect(not R.box(p).held and is_instance_valid(R.box(p).node),"Puts the box down for a call of nature")
+		p.mind.needs={}
+		# --- Off duty, up here, means home.
+		r.hours=[0,1]
+		g.shifts.duty(g,p,false)
+		p.mind.erase("flow")
+		await wait_until(func():
+			calm.call()
+			return r.where!="here",3000)
+		expect(r.where=="below" and "staff quarters" in r.doing,"Goes home downstairs when off duty")
+	maps.staff_only=public
+	g.speed=1
+	print("maintenance checks: %d failures"%failed)
+	get_tree().quit(int(failed>0))
+
 func pastime_checks():
 	seed(11)
 	var P=g.pastimes

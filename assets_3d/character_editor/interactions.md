@@ -131,6 +131,7 @@ The sample motions are original Wayward content for modification, reuse and dist
 - `optional_roles` lists roles after the first that the interaction can do without. The hairdresser's chair is a seat for one until a stylist joins. If a helper is missing, their tracks are left out.
 - `needs` on an action lists the optional roles it cannot do without. The action is hidden when one of them is missing. `seat_entry` still works when every role but the first is optional.
 - `only` on an action lists the kit variants that offer it, such as a haircut on the Hairdresser chair and a pedicure on the Pedicure chair.
+- `needs_tv` on an action offers it only in front of a television that is on. [Televisions](../guides/maintenance.md#television).
 - `story: true` keeps guests from choosing the object by themselves. The player and scripts can still use it.
 
 In the game a selected person joins as the first helper. To cast a scene from code, pass the helpers in role order: `interact(patient, table, "", false, {}, {}, [surgeon, nurse])`. Then `patient.job.choose("operate", 60.)` repeats the operation for a minute. The operating table goes `get_on`, `examine`, `put_under`, `operate`, `stitch`, `wake`, `get_off`.

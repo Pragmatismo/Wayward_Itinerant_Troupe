@@ -206,6 +206,16 @@ static func pattern(item,back):
 					detail+=stroke("M256 66Q318 96 322 150V352",trim,7)
 					for y in range(150,340,46):detail+='<circle cx="338" cy="%d" r="6" fill="%s"/>'%[y,pop]
 					detail+=stroke("M150 286H214V338H150Z M150 298H214",trim,4)
+			if style=="overalls":
+				# The top half of a boiler suit: a zip, two pockets and a name nobody can read.
+				detail=stroke("M0 146H109 M403 146H512",trim,10)+stroke("M110 340H402",trim,16)
+				if back:detail+=stroke("M150 96H362 M150 96V120 M362 96V120",trim,4)
+				else:
+					detail+='<path fill="%s" d="M172 14L256 66L214 112Z M340 14L256 66L298 112Z"/>'%trim
+					detail+=stroke("M256 66V357",trim,9)+stroke("M256 72V357",pop,3)
+					detail+=stroke("M152 154H218V216H152Z M294 154H360V216H294Z M152 170H218 M294 170H360",trim,5)
+					detail+='<rect x="300" y="128" width="54" height="17" rx="5" fill="#f3ead0"/>'+stroke("M308 137h38",trim,3)
+					detail+=stroke("M166 150V178 M176 150V178",pop,5)
 			if style=="sun" and not back:
 				detail='<circle cx="256" cy="144" r="54" fill="%s"/><path fill="%s" d="M202 144H310Q256 250 202 144"/>'%[trim,pop]
 				for i in 4:detail+=stroke("M196 %d q28 -12 60 0 t60 0"%(147+12*i),base,6)
@@ -243,6 +253,13 @@ static func pattern(item,back):
 				detail+=stroke("M111 311h290 M134 316l-22 68 M378 316l22 68",trim,9)
 				detail+=stroke("M183 451V913 M329 451V913",pop,3)
 				if not back:detail+=stroke("M245 300h22v16h-22Z",pop,4)
+			if style=="overalls":
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,5)+stroke("M110 %dH402"%(waist+18),trim,16)+stroke("M110 %dH402"%(end-22),trim,9)
+				if back:detail+=stroke("M146 372H222V446H146Z M290 372H366V446H290Z",trim,5)
+				else:
+					detail+=stroke("M256 %dV372"%waist,pop,3)+stroke("M132 342L170 392 M380 342L342 392",trim,5)
+					# Padded knees, well used.
+					detail+='<rect x="140" y="628" width="84" height="96" rx="12" fill="%s"/><rect x="288" y="628" width="84" height="96" rx="12" fill="%s"/>'%[trim,trim]
 			if style=="breeches":
 				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,16)
 				detail+=stroke("M110 %dH402"%(waist+22),pop,12)

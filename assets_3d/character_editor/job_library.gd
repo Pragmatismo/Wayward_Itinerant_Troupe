@@ -4,7 +4,7 @@ const Layers=preload("res://layers.gd")
 const Graph=preload("res://interactions.gd")
 const Rules=preload("res://wardrobe_rules.gd")
 const LANES=["Reactive","Routine","Idle"]
-const FIELDS=["need","interval","staff","styles","description"]
+const FIELDS=["need","interval","staff","styles","description","quarters"]
 const MAPS=["tasks","uniform","equipment"]
 const FLAGS=["dirty","empty_glasses","low_stock","empty","broken","occupied","untidy"]
 
@@ -108,6 +108,9 @@ static func inspect(job,chains,items):
 				for model in ["prep_bench","four_hob_range"] if node.arg=="cook" else ["prep_bench","buffet_table","bain_marie"]:
 					include_item(result,model,chain.name)
 					result.paths[model]=Graph.resolve(styles_for(job,id),"object",model)
+			if node.op=="Maintain" and node.arg in ["repair","stow","away","errand"]:include_item(result,"tool_case",chain.name)
+			if node.op=="Maintain" and node.arg=="television":
+				for model in ["staff_crt","hotel_tv"]:include_item(result,model,chain.name)
 			if node.op=="Maintain" and node.arg=="restock":include_item(result,"kitchen_rack",chain.name)
 			if node.op not in ["Find","Use","Service"]:continue
 			var targets=node.get("models","")

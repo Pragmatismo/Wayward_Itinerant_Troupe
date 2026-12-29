@@ -437,6 +437,10 @@ def quiet_things():
     quiet('people_watch','Watch the world go by',240,[(26,H(2,-34,0,0,**fold)),(76,H(2,-14,0,0,**fold)),(110,H(2,22,4,0,**fold)),(150,H(2,40,6,0,**fold)),(172,H(8,30,-4,2,**fold)),(214,H(0,0,0,0,**fold))],loop_start=26,loop_end=214,repeat_seconds=[24,70])
     beat_=lambda i:H(6+6*(i%2),4*(-1)**(i//2),4*(-1)**i,2*(i%2),**lap)
     quiet('hum_a_tune','Hum a tune',146,[(14+i*12,beat_(i)) for i in range(11)],repeat_seconds=[8,22])
+    # Anything marked needs_tv is only on offer in front of a television that is on.
+    quiet('watch_tv','Watch the television',260,[(24,H(2,0,0,-4)),(70,H(0,2,4,-4)),(120,H(4,-2,-3,-2)),(170,H(1,0,2,-4)),(232,H(2,0,0,-4))],loop_start=24,loop_end=232,repeat_seconds=[24,60],needs_tv=True)
+    quiet('laugh_at_tv','Laugh at the television',96,[(14,H(-8,0,0,-6,**upper({'L':(.03,.20,.15,24)})))]+[(22+i*7,H(-10+8*(i%2),0,3*(-1)**i,-6+7*(i%2),**upper({'L':(.03,.20-.04*(i%2),.15,24)}))) for i in range(7)]+[(80,H(2,0,0,-2))],needs_tv=True)
+    quiet('tell_the_tv','Tell the television it is wrong',120,[(14,H(4,0,0,6,**upper({'R':(-.16,.46,.46)}))),(24,H(8,0,0,8,**upper({'R':(-.14,.40,.50)}))),(34,H(4,0,0,6,**upper({'R':(-.16,.48,.46)}))),(44,H(8,0,0,8,**upper({'R':(-.14,.40,.50)}))),(62,H(-6,0,0,0,**upper({'R':(-.34,.30,.26),'L':(.34,.30,.26)}))),(80,H(4,14,6,0,**upper({'R':(-.34,.28,.26),'L':(.34,.28,.26)}))),(100,H(6,0,0,-3))],needs_tv=True)
 SOFT=['armchair_club','armchair_reader','sofa_modular','sofa_scallop','sofa_slatted']
 OUTSIDE=['garden_bench','garden_chair','outdoor_chair','sitting_shed','court_bench']
 MEAL=['restaurant_chair']
@@ -447,7 +451,7 @@ def seats():
     tummy=lambda i:upper({'L':(.03,.16,.17-.04*(i%2)),'R':(-.03,.12,.13+.04*(i%2))})
     quiet('pat_stomach','Pat a full stomach',130,[(18,H(-6,0,0,-4,**tummy(0)))]+[(28+i*8,H(8,0,0,-4,**tummy(i))) for i in range(6)]+[(88,H(4,0,0,2,**upper({'R':(-.01,.54,.13),'L':(.03,.14,.15)}))),(106,H(-6,16,0,-2,**tummy(0)))])
     quiet('gaze','Chin in hand',200,[(22,H(6,0,6,8,**chin)),(80,H(6,14,8,8,**chin)),(130,H(4,-14,5,8,**chin)),(176,H(6,0,6,8,**chin))],loop_start=22,loop_end=176,repeat_seconds=[14,40])
-    sets=[(SOFT,('magazine','knit','puzzle','postcard','nod_off','people_watch','hum_a_tune')),(OUTSIDE,('magazine','knit','puzzle','postcard','nod_off','people_watch','hum_a_tune')),(MEAL,('read_menu','pat_stomach','gaze')),(['sun_lounger'],('puzzle','postcard','people_watch'))]
+    telly=('watch_tv','laugh_at_tv','tell_the_tv');sets=[(SOFT+['staff_chair'],telly),(SOFT,('magazine','knit','puzzle','postcard','nod_off','people_watch','hum_a_tune')),(OUTSIDE,('magazine','knit','puzzle','postcard','nod_off','people_watch','hum_a_tune')),(MEAL,('read_menu','pat_stomach','gaze')),(['sun_lounger'],('puzzle','postcard','people_watch'))]
     for names,keys in sets:
         for name in names:
             d=steps(name)

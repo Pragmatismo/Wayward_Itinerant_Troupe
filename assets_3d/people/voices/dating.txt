@@ -1039,6 +1039,10 @@ I work *in the dining room*. I've heard every couple's first row, and it's alway
 I *work in the hotel shop*. I can sell you a hat, but I can't make you look right in it.
 I'm *on the till*. Everybody tells me it's a present. It's never a present.
 I look after *the gift shop*. I've dusted the same donkey for two years and we've got very close.
+# job/maintenance
+I *look after the boilers*. They're like people. You hit them in the right place and they go quiet.
+I'm *the maintenance*. If you can hear it humming, that's me. If you can't, that's also me.
+I *fix things* here. I've got one good spanner and a chair that's shaped like me by now.
 # job/hospitality
 I *work in the hotel*. Bit of everything. If it's on fire or wants a towel, that's me.
 I'm in *hospitality*. It's mostly saying "of course" in different voices.

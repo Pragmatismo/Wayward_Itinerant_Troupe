@@ -1,0 +1,111 @@
+{
+  "id": "maintenance",
+  "name": "Maintenance",
+  "parent": "hospitality",
+  "description": "Carry a toolbox to a boiler, a pump, the buggy or whatever is about, tinker with it and take the toolbox away again. Lives in the staff quarters: elsewhere they come up in the lift for a job and go back down after it. Watches television in between if there is one with a seat in front of it. No zone needed.",
+  "need": "maintenance_work",
+  "quarters": "staff",
+  "interval": [
+    110,
+    300
+  ],
+  "styles": [],
+  "tasks": {
+    "maint_fix": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "maint_upstairs": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 35,
+      "priority": 40,
+      "interrupt": "step",
+      "request": ""
+    },
+    "maint_downstairs": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "maint_telly": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "maint_magazine": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 8,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_overalls": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_overalls": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 60,
+      "groups": {},
+      "items": {
+        "cap/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "boots/0": true
+      }
+    }
+  },
+  "equipment": {
+    "tool_case": true,
+    "staff_crt": true
+  }
+}

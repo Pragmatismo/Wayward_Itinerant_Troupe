@@ -1,0 +1,26 @@
+{
+ "id": "maint_upstairs",
+ "name": "A job upstairs",
+ "need": "maintenance_work",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Maintain",
+   "title": "A job upstairs",
+   "arg": "errand",
+   "x": 45,
+   "y": 65,
+   "min": 30,
+   "max": 70,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

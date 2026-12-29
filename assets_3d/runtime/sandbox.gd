@@ -26,6 +26,8 @@ var usage=preload("res://runtime/usage.gd").new()
 var mischief=preload("res://runtime/mischief.gd").new()
 var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
+var repairs=preload("res://runtime/repairs.gd").new()
+var telly=preload("res://runtime/telly.gd").new()
 var shop=preload("res://runtime/shop.gd").new()
 var kitchen=preload("res://runtime/kitchen.gd").new()
 var characters=preload("res://runtime/characters.gd").new()
@@ -342,6 +344,8 @@ func travel(id,lift:=false):
 		actor.reset_space()
 		actor.work_gear=""
 	maintenance.enter(self)
+	repairs.enter(self)
+	telly.enter(self)
 	if world:world.free()
 	var same=id==map_id
 	map_id=id
@@ -745,6 +749,8 @@ func _physics_process(dt):
 		usage.tick(dt*speed)
 		shop.tick(dt*speed)
 		kitchen.tick(dt*speed)
+		repairs.tick(dt*speed)
+		telly.tick(dt*speed)
 		characters.tick(dt*speed)
 		mischief.tick(dt*speed)
 		talk.tick(dt*speed)

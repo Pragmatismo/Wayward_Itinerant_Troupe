@@ -1,0 +1,24 @@
+{
+ "id": "maint_telly",
+ "name": "Watch the television",
+ "need": "maintenance_work",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Maintain",
+   "title": "Watch the television",
+   "arg": "television",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -249,7 +249,7 @@
   "spirit_level": {"maintenance": "ancillary 3"},
   "spirits_display": {"gifts": "active 7"},
   "staff_chair": {"front_desk": "ancillary 3"},
-  "staff_crt": {"front_desk": "ancillary 3"},
+  "staff_crt": {"armchairs": "ancillary 3"},
   "staff_desk": {"front_desk": "active 4"},
   "staff_fax": {"front_desk": "ancillary 3"},
   "staff_media_desk": {"front_desk": "active 4"},

@@ -81,11 +81,13 @@ var gesture={}:
 var gesture_clock=0.
 var clock=0.
 var work_clip={}
+var work_still={}
 var work_gear="":
 	set(value):
 		if work_gear==value:return
 		work_gear=value
 		work_clip=game.clip(styles,"prop","carry_"+value) if value else {}
+		work_still=game.clip(styles,"prop","hold_"+value) if value else {}
 var gait=""
 var motions={}
 var pending_pose
@@ -313,7 +315,10 @@ func animate(dt,speed):
 	if work_clip and gait in ["walk","idle"]:
 		c=work_clip
 		if gait=="idle" and c:
-			body.pose(c,0.)
+			if work_still:
+				clock=fmod(clock+dt*work_still.fps,work_still.frames)
+				body.pose(work_still,clock)
+			else:body.pose(c,0.)
 			hand.hide()
 			return
 	elif carrying.has(gait):c=carrying[gait]

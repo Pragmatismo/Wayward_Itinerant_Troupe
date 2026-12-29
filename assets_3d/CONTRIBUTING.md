@@ -34,7 +34,8 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `spa.py` `beauty.py` `salon.py` `mud_bath.py` `spa_floors.py` | Spa, treatments, hair and housekeeping |
 | `medical.py` | Operating theatre and clinic |
 | `arcade.py` `arcade_floor.py` `redline.cjs` `nightlife.py` `dance.py` | Arcade machines, disco and dance floors. `redline.cjs` needs Node and sharp |
-| `carnival.py` `circus.py` `tools.py` | Archery, axe throwing, the ringmaster's things, hand tools |
+| `carnival.py` `circus.py` `tools.py` | Archery, axe throwing, the ringmaster's things, hand tools and the toolbox |
+| `maintenance_motion.py` | [Carrying the toolbox, tinkering, and the portable television](guides/maintenance.md). Run it after `pastime_scenes.py` |
 | `billiards.py` `lessons.py` `service_area.py` | Billiard balls, things for lessons and events, service counters |
 | `garden.py` `resort_garden.py` `resort_fixtures.py` `butterfly_garden.py` `patio.py` `hammock.py` | Trees, flowers, garden furniture and shelters |
 | `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |

@@ -76,6 +76,7 @@ func floor_changed():
 		seen[lane.pool.id]=true
 	for id in g.Graph.ACTIVITIES:add(id+"@"+g.map_id,g.Graph.ACTIVITIES[id],id,g.Graph.ACTIVITIES[id],null,null)
 	for id in g.Graph.PASTIMES:add(id+"@"+g.map_id,g.Graph.PASTIMES[id],id,g.Graph.PASTIMES[id],null,null)
+	for id in g.Graph.WORK:add(id+"@"+g.map_id,g.Graph.WORK[id],id,g.Graph.WORK[id],null,null)
 	for id in ["activity_romance","activity_towels","activity_sharing"]:add(id+"@"+g.map_id,g.Graph.TOGETHER[id],id,g.Graph.TOGETHER[id],null,null)
 	# Six identical chairs in one room want telling apart.
 	var same:={}

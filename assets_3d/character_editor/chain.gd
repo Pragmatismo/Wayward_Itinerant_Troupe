@@ -1,6 +1,6 @@
 extends RefCounted
 const Layers=preload("res://layers.gd")
-const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash","escort","solitaire","magazine","loiter","check_in","nails","telephone","conversation","stretch","watch","notes","checkout","restock","lean","polish","cook","carry_out","clear_old"]
+const MAINTENANCE=["station","collect","empty","mop","return","patrol","dishes","wash","escort","solitaire","magazine","loiter","check_in","nails","telephone","conversation","stretch","watch","notes","checkout","restock","lean","polish","cook","carry_out","clear_old","repair","stow","away","errand","television"]
 const OPS=["Service","Maintain","Use","Find","Move","Activity","Act","Stroll","Spot","Share","Place","Swim","Duty","Wait","Chance","Check","Change","Call","Finish"]
 # Where a Stroll can go. A number after it is how many legs.
 const WALKS=["shore","flowers","zone","spot","music","floor","people"]

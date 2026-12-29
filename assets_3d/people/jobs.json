@@ -720,6 +720,15 @@
     "tidiness": 6
    }
   },
+  "maintenance": {
+   "a": "a maintenance man",
+   "wage": 2,
+   "lean": {
+    "patience": 12,
+    "sociability": -8,
+    "energy": -4
+   }
+  },
   "chef": {
    "a": "a chef",
    "wage": 3,

@@ -71,6 +71,10 @@ Couples hold hands, sit close, dance, sunbathe and slip off somewhere pretty, an
 
 Paint a **Chef** zone over the kitchen and a **Waiter** zone over the dining room, and give somebody each job. The chef cooks with whatever is there, the waiter takes it out, serves, clears and wipes the tables. The bar uses the chef's food before the microwave. [How the kitchen works](../assets_3d/guides/kitchen.md). Test with `--check --kitchen`.
 
+## Send for maintenance
+
+Give somebody the **Maintenance** job. They come up in the lift with a toolbox, tinker with a boiler, a pump or the golf buggy, and go back down. In the basement they watch television between jobs. [How it works](../assets_3d/guides/maintenance.md). Test with `--check --maintenance`.
+
 ## Open the shop
 
 People fill their days with [pastimes](../assets_3d/guides/pastimes.md): beach time, a night at the bar, enjoying the flowers and a dozen more. They change for it, put a towel down, and stay as long as it is fun. **F2 → Pastimes** shows who is at what, and sends whoever you have clicked on to one. Test with `--check --pastimes`.

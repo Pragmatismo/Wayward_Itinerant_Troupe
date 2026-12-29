@@ -381,6 +381,9 @@ func inspect(id):
 			if lists or n.op in ["Activity","Share"]:
 				var help=ui._label(panel,"a|b is a choice and a*2-3 repeats it. Steps in between are filled in.",ui.MUTED,12)
 				help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if n.op=="Maintain" and n.get("arg","") in ["away","errand"]:
+		field(n,"min","Gone for at least (hotel minutes)",25)
+		field(n,"max","and at most",75)
 	if n.op=="Maintain" and n.get("arg","")=="station":
 		field(n,"radius","Trolley radius (metres, 2–20)",6)
 	if n.op=="Call":
@@ -394,7 +397,7 @@ func inspect(id):
 				target_field.text=picker.get_item_text(i)
 				target_field.text_changed.emit(target_field.text))
 		panel.add_child(picker)
-	if n.op in ["Use","Find","Service"]:
+	if n.op in ["Use","Find","Service"] or n.op=="Maintain" and n.get("arg","")=="repair":
 		var edit=field(n,"models","Object IDs or $memory","")
 		ui._button(panel,"Choose objects…",pick_objects.bind(edit))
 	if n.op in ["Use","Find"]:

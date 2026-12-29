@@ -117,6 +117,34 @@ asset('hotel_tv','Wall television','electronics/media','indoor hotel bedroom lou
       ('Black','Oak surround'),('Off',)+CHANNELS,placement='wall',
       texture={v+'|'+s:t for s,t in ((s,sheet(s)) for s in CHANNELS) for v in ('Black','Oak surround')})
 
+# ---- the portable set in the staff room. Origin under the middle of its feet.
+def crt(v,s):
+    rubber,grey,graphite,charcoal='2a2c2e','8f8a80','4a4f52','303538'
+    for x in (-.165,.165):part(x,0,-.015,.064,.016,.240,rubber,'padded')
+    # The tube behind, the deep front, and the surround the glass sits in.
+    soft(0,.014,-.036,.409,.321,.302,grey,rough=.7)
+    soft(0,.018,.087,.463,.356,.178,graphite,rough=.6)
+    soft(-.026,.058,.172,.358,.279,.025,charcoal,rough=.6)
+    for i in range(11):part(-.142+i*.027,.332,-.09,.013,.002,.072,charcoal)
+    # Loudspeaker, two knobs and the button with its light.
+    for i in range(12):part(.184,.144+i*.011,.176,.050,.004,.005,charcoal)
+    for y in (.232,.216):part(.184,y+.075,.180,.020,.020,.014,grey,'ball')
+    part(.184,.048,.179,.033,.012,.008,rubber,'padded')
+    part(.150,.047,.178,.007,.007,.006,'8fba61' if s!='Off' else 'e85c44','bulb')
+    # Rabbit ears.
+    part(0,.317,-.136,.097,.037,.061,charcoal,'ball')
+    for k in (-1,1):
+        stem((k*.018,.338,-.136),(k*.116,.472,-.153),.004,METAL)
+        stem((k*.116,.472,-.153),(k*.174,.548,-.163),.002,METAL)
+    if s=='Off':
+        soft(-.026,.076,.180,.332,.243,.014,'191d20',rough=.10)
+        parts.append(['box','2c3439',-.085,.215,.1875,.040,.150,.0006,0,.1,-20])
+    else:
+        soft(-.026,.076,.180,.332,.243,.012,'191d20',rough=.2)
+        parts.append(['broadcast','8fb8c0',-.026,.1975,.1872,.312,.226,.001,0,.5,0,0,dict(cells=[2,2],rate=1.25)])
+asset('staff_crt','Portable CRT television','electronics/office','indoor hotel staff-room lounge tv television screen media channel retro',crt,
+      ('Default',),('Off',)+CHANNELS,texture={'Default|'+s:sheet(s) for s in CHANNELS})
+
 # ---- remote. Points along +Z and lies flat on its back.
 def remote(v,s):
     body,key={'Black':('23272b','8d9696'),'Hotel white':('e9e5da','587d80')}[v]

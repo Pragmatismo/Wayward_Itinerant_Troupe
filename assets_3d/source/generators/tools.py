@@ -190,5 +190,5 @@ if __name__=='__main__':
     tool('tape_measure','Tape measure','tape ruler measuring',states=('Default','Extended'),uses=[['use_tape','Measure up']])
     tool('spirit_level','Spirit level','level bubble measuring')
     parts.clear();toolbox('Default','Default')
-    asset('tool_case','Steel toolbox','equipment/workshop','indoor service-area '+TAGS+'hammer saw pliers screwdriver knife',toolbox,
-          variants=('Default','Blue'),states=('Default','Open'),moving_parts=MOVES)
+    asset('tool_case','Steel toolbox','props/tools','indoor service-area '+TAGS+'hammer saw pliers screwdriver knife',toolbox,
+          variants=('Default','Blue'),states=('Default','Open'),moving_parts=MOVES,interactive=True)

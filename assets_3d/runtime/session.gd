@@ -190,6 +190,7 @@ func options():
 	if phase=="nodes" and not leaving:
 		for id in doc.actions:
 			var edge=Graph.beat(doc,"actions",id,variant)
+			if edge.get("needs_tv",false) and game.telly.showing(self)==null:continue
 			if edge.from==key and Graph.offered(edge,variant):out[id]=[edge.label,Graph.blocked(edge,obj.f.state,leader.stock(),false)]
 	return out
 

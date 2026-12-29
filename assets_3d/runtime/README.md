@@ -19,6 +19,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **tidy.gd** has staff put their own plates, wrappers and cans in the nearest bin, unless they are rushed or fed up. Guests take cans, bottles and wrappers to one that is near enough.
 - **characters.gd** is the unique people: their files, states, own lines and relationships. [Characters](../guides/characters.md).
 - **kitchen.gd** is cooked food: what the chef makes, the plates on benches and buffets, and who takes them. [The kitchen and the dining room](../guides/kitchen.md).
+- **repairs.gd** is people with a toolbox: what they look at, where the box is, and the lift. **telly.gd** is televisions, who can see one and watching it. [Maintenance and televisions](../guides/maintenance.md).
 - **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters. [The hotel shop](../guides/shop.md).
 - **mischief.gd** works out what is off limits, who fancies it and who notices. [Being naughty](../guides/mischief.md).
 - **usage.gd** logs what guests and staff use, **usage_page.gd** draws the graphs and **usage_map.gd** colours the map. [What gets used](../guides/usage.md).

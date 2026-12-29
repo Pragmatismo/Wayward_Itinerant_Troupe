@@ -1,0 +1,62 @@
+{
+ "id": "maint_fix",
+ "name": "Look at some machinery",
+ "need": "maintenance_work",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Maintain",
+   "title": "Tinker with the machinery",
+   "arg": "repair",
+   "x": 45,
+   "y": 65,
+   "models": "jacket_boiler,cabinet_boiler,circulation_pump,expansion_vessel,plant_breakers,plant_isolator,plant_drain,engine_crate,golf_buggy,ride_on_mower,washing_machine,hood_dishwasher,small_fridge,vending_drinks,vending_snacks,jukebox",
+   "weights": {
+    "jacket_boiler": 150,
+    "cabinet_boiler": 150,
+    "circulation_pump": 90,
+    "expansion_vessel": 60,
+    "plant_breakers": 80,
+    "plant_isolator": 60,
+    "plant_drain": 30,
+    "engine_crate": 30,
+    "golf_buggy": 140,
+    "ride_on_mower": 140,
+    "washing_machine": 40,
+    "hood_dishwasher": 40,
+    "small_fridge": 15,
+    "vending_drinks": 25,
+    "vending_snacks": 25,
+    "jukebox": 15
+   },
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Chance",
+   "title": "While they are at it",
+   "arg": "",
+   "x": 355,
+   "y": 65,
+   "chance": 30,
+   "yes": "s1",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Maintain",
+   "title": "Put the toolbox away",
+   "arg": "stow",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

@@ -5,6 +5,7 @@ const Plan=preload("res://plan.gd")
 const Idle=preload("res://runtime/staff_idle.gd")
 const RADIUS=6.
 const KITCHEN=["cook","carry_out","clear_old"]
+const TOOLS=["repair","stow","away","errand"]
 var g
 var rounds={}
 
@@ -24,6 +25,7 @@ func cancel(p,completed=false):
 	if r.has("goods"):g.shop.put_down(p,r)
 	if r.has("dish") or r.get("plates",[]):g.kitchen.round_over(p,r)
 	if not completed or p.work_gear!="cleaning_cart":p.work_gear=""
+	if r.get("verb","") in TOOLS:g.repairs.over(p,completed)
 	if p.action.get("maintenance",false):p.action={}
 	if p.mind.get("flow") and p.mind.flow.goal=="Maintain":p.mind.erase("flow")
 
@@ -66,7 +68,9 @@ func candidates(p,verb):
 			if verb=="station":pool.append_array(dirty_bins(p))
 	return pool
 
-func possible(p,verb):
+func possible(p,verb,node={}):
+	if verb in TOOLS:return g.repairs.possible(p,node)
+	if verb=="television":return not g.telly.choice(p).is_empty()
 	if verb=="dishes":
 		return (p.mind.get("tray_count",0)>0 or not candidates(p,verb).is_empty()) and not candidates(p,"wash").is_empty()
 	if verb=="station":return not candidates(p,verb).is_empty()
@@ -93,6 +97,10 @@ func begin(p,node):
 				return true
 	r.verb=verb
 	r.phase=""
+	if verb in TOOLS:
+		r.node=node
+		return g.repairs.begin(p,r)
+	if verb=="television":return g.telly.begin(p,r)
 	if verb=="restock":return g.shop.fetch(p,r)
 	if verb in KITCHEN:return g.kitchen.round_begin(p,r)
 	if verb=="collect" and node.has("radius") and not r.cart:r.radius=clampf(node.radius,2.,60.)
@@ -238,6 +246,8 @@ func resume(p):
 	if not rounds.has(p):return false
 	var r=rounds[p]
 	var ok=false
+	if r.verb in TOOLS:return g.repairs.step(p,r)
+	if r.verb=="television":return g.telly.step(p,r)
 	if r.verb=="restock":return g.shop.fetching(p,r)
 	if r.verb in KITCHEN:return g.kitchen.round_step(p,r)
 	if r.target and (not is_instance_valid(r.target.node) or r.target.node.is_queued_for_deletion()):

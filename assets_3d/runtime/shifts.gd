@@ -176,7 +176,7 @@ func work(g,p):
 			if not cfg.enabled or cfg.lane!=current or cfg.weight<=0 or not b.paths.library.has(id):continue
 			var chain=b.paths.library[id]
 			var first=chain.nodes[chain.start]
-			if first.op=="Maintain" and not g.maintenance.possible(p,first.arg):continue
+			if first.op=="Maintain" and not g.maintenance.possible(p,first.arg,first):continue
 			if first.op in ["Use","Find"] and first.get("models",""):
 				var models=first.models.split(",")
 				if not g.active_objects.any(func(o):return o.f.model in models and strength(g,p,o)>0 and not g.orders.busy(o) and b.paths.matches_condition(o,first)):continue

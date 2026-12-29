@@ -1,0 +1,49 @@
+{
+ "about": "What gets done to a machine. somebody kneels at floor for a drain, low for anything knee high, and stands for high. Actions are from activity_repair.caj. any is always on offer, and the rest only for things with that tag.",
+ "floor": {
+  "any": [
+   "spanner_floor",
+   "peer_in",
+   "sit_back_and_think",
+   "rummage"
+  ]
+ },
+ "low": {
+  "any": [
+   "spanner_low",
+   "screwdriver_low",
+   "hammer_low",
+   "peer_in",
+   "wipe_low",
+   "rummage",
+   "sit_back_and_think"
+  ]
+ },
+ "high": {
+  "any": [
+   "spanner",
+   "screwdriver",
+   "scratch_head",
+   "stand_back",
+   "persuade",
+   "wipe"
+  ],
+  "heating": [
+   "turn_valve",
+   "tap_the_gauge",
+   "listen",
+   "burn_fingers"
+  ],
+  "motor": [
+   "listen"
+  ],
+  "tank": [
+   "turn_valve",
+   "listen"
+  ],
+  "electrical": [
+   "screwdriver",
+   "scratch_head"
+  ]
+ }
+}

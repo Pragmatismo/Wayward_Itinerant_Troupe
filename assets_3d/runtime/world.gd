@@ -110,6 +110,11 @@ func ground(p):
 
 func place(f):
 	var at=Plan.points(f)[0]
+	# Something placed before its model had versions to choose from takes the first.
+	if Cat.entries.get(f.get("model",""),{}).has("variants") and not (f.has("variant") and f.has("state")):
+		var look:PackedStringArray=Cat.appearance(f).split("|")
+		f.variant=look[1]
+		f.state=look[2]
 	var mesh=Cat.mesh(Cat.appearance(f))
 	var node=MeshInstance3D.new()
 	var yaw=deg_to_rad(f.get("rotation",0))

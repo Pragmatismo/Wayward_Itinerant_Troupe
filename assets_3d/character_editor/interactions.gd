@@ -12,6 +12,8 @@ const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner a
 const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels","activity_sharing":"Sharing food"}
 # Scenes that belong to a pastime. Its chains ask for them by name.
 const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together"}
+# Scenes that belong to a job.
+const WORK = {"activity_repair":"Tinkering"}
 static var objects := {}
 static var root := ProjectSettings.globalize_path("res://../animations").simplify_path()
 
@@ -23,7 +25,7 @@ static func scan() -> void:
 		for id in Props.assets:
 			if Props.assets[id].get("interactive",false):objects[id]=Props.assets[id]
 
-	var scenes := ACTIVITIES.merged(TOGETHER).merged(PASTIMES)
+	var scenes := ACTIVITIES.merged(TOGETHER).merged(PASTIMES).merged(WORK)
 	for id in scenes:
 		if not objects.has(id):
 			objects[id]={"id":id,"title":scenes[id],"variants":{"Default":{"Default":[]}}}

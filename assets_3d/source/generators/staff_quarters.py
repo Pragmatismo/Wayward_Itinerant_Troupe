@@ -149,32 +149,6 @@ def desk():
     for z,h in [(.189,.23),(.434,.12),(.565,.119)]:
         box(.524,-.308,z,.415,.024,h,'warmgrey',.008)
         box(.524,-.328,z+h-.042,.125,.018,.016,'graphite',.005)
-def curved_glass():
-    # Concentric rounded rectangles form the gently convex face of the CRT.
-    vertices=[]
-    faces=[]
-    for scale,depth in [(1.0,-.184),(.94,-.190),(.79,-.196),(.50,-.201),(.18,-.204)]:
-        for ix,iz,start in [(1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)]:
-            for k in range(7):
-                angle=math.radians(start+k*15)
-                x=ix*.136+.032*math.cos(angle)
-                z=iz*.089+.032*math.sin(angle)
-                vertices.append(tuple(origin+Vector((-.026+scale*x,depth,.197+scale*z))))
-    stride=28
-    for ring in range(4):
-        for j in range(stride):
-            a=ring*stride+j
-            b=ring*stride+(j+1)%stride
-            faces.append((a,b,b+stride,a+stride))
-    faces.append(tuple(range(112,140)))
-    mesh=bpy.data.meshes.new('CRT face')
-    mesh.from_pydata(vertices,[],faces)
-    mesh.update()
-    ob=bpy.data.objects.new('CRT curved glass',mesh)
-    bpy.context.collection.objects.link(ob)
-    for poly in mesh.polygons:poly.use_smooth=True
-    finish(ob,'screen')
-
 def lettering(text,x,y,z,size,mat,front=False):
     curve=bpy.data.curves.new('Printed legend','FONT')
     curve.body=text
@@ -189,24 +163,6 @@ def lettering(text,x,y,z,size,mat,front=False):
     bpy.context.view_layer.objects.active=ob
     bpy.ops.object.convert(target='MESH')
     finish(ob,mat)
-
-def tv():
-    for x in [-.165,.165]:box(x,.015,0,.064,.24,.016,'rubber',.006)
-    box(0,.036,.014,.409,.302,.321,'warmgrey',.038)
-    box(0,-.087,.018,.463,.178,.356,'graphite',.026)
-    box(-.026,-.172,.058,.358,.025,.279,'charcoal',.012)
-    curved_glass()
-    lettering('COLOUR  14',-.084,-.1768,.034,.012,'warmgrey',True)
-    for i in range(12):box(.184,-.178,.144+i*.011,.057,.005,.004,'charcoal')
-    for x in [.169,.198]:ellipsoid(x,-.180,.083,.02,.012,.02,'warmgrey')
-    box(.184,-.179,.048,.033,.008,.012,'rubber',.003)
-    box(.15,-.179,.047,.005,.008,.005,'red')
-    for i in range(11):box(-.142+i*.027,.09,.332,.013,.072,.002,'graphite')
-    # Telescoping rabbit ears on the back of the set.
-    ellipsoid(0,.136,.335,.097,.061,.037,'graphite')
-    for sign in [-1,1]:
-        rod((sign*.018,.136,.338),(sign*.116,.153,.472),.004,'steel')
-        rod((sign*.116,.153,.472),(sign*.174,.163,.548),.002,'steel')
 
 def tape(label):
     box(0,0,0,.187,.103,.025,'charcoal',.004)
@@ -242,15 +198,11 @@ def fax():
 
 desk()
 save('staff_desk','Laminate desk · three drawers','furniture/desks','ad835d','object')
-tv()
-save('staff_crt','Portable CRT television','electronics/office','506766','object')
 fax()
 save('staff_fax','Thermal fax with handset','electronics/office','c7c3ad','object')
 tape('paper')
 save('staff_vhs','VHS cassette · handwritten label','electronics/media','58584f','object')
 desk()
-origin=Vector((-.29,.03,.747))
-tv()
 origin=Vector((.51,-.051,.747))
 fax()
 for i,(x,y,z) in enumerate([(.136,-.14,.747),(.144,-.134,.775),(.158,.045,.747)]):
