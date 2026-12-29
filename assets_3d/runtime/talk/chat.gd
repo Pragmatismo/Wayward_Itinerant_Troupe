@@ -8,8 +8,8 @@ const Mischief=preload("res://runtime/mischief.gd")
 const MOST=6
 const COLOURS=["c22f4e","1f6fc4","1b8a50","a5530a","7d49c9","0f7f86","b3268c","7a4a22"]
 # How likely each sort of thing is to come up. Anything without a suitable line is left out.
-const STRANGERS={"day trip":34,"same trip":16,"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14,"scandal":30,"own up":12,"saw you":18}
-const KNOWN={"day trip":46,"same trip":26,"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14,"scandal":34,"own up":26,"saw you":24}
+const STRANGERS={"day trip":34,"same trip":16,"diary":4,"musing":14,"gossip":13,"headlines":6,"versus":15,"rate":16,"confess":6,"dream":4,"moan":10,"boast":8,"story":8,"food":9,"weather":7,"view":10,"tryit":10,"event":8,"flirt":13,"three":14,"scandal":30,"own up":12,"saw you":18,"wildlife":26}
+const KNOWN={"day trip":46,"same trip":26,"diary":9,"musing":18,"gossip":17,"headlines":5,"versus":14,"rate":12,"confess":8,"dream":6,"moan":10,"boast":4,"story":10,"food":8,"weather":4,"view":8,"memory":10,"tryit":8,"event":8,"couple":18,"family":18,"staffroom":26,"three":16,"flirt":4,"joke":14,"scandal":34,"own up":26,"saw you":24,"wildlife":26}
 var g
 var talk
 var people:=[]
@@ -122,6 +122,7 @@ func tags_for(a,b)->Dictionary:
 	if talk.shared(ra,rb):t.joke=true
 	if g.trips.shared(ra,rb):t.sametrip=true
 	elif g.trips.tale(ra):t.trip=true
+	if g.animals.memory(ra):t.beast=true
 	if g.mischief.gossip(ra,rb):t.scandal=true
 	if g.mischief.own(ra):
 		t.guilty=true
@@ -483,6 +484,10 @@ func fill(text:String,p,context:Dictionary)->Array:
 		var t:Dictionary=g.trips.tale(teller)
 		if t.is_empty():return []
 		text=text.replace("{trip}",t.did).replace("{tale}",g.trips.tell(teller) if text.contains("{tale}") else "")
+	if text.contains("{beast}") or text.contains("{antic}"):
+		var met:Dictionary=g.animals.memory(recs[context.cast.A])
+		if met.is_empty():return []
+		text=Mischief.start_big(text.replace("{beast}",met.what).replace("{antic}",met.antic))
 	if text.contains("{deed}") or text.contains("{culprit}") or text.contains("{by}"):
 		var s:Dictionary=context.get("about",{})
 		if s.is_empty() or text.contains("{by}") and not s.get("by",""):return []
@@ -522,6 +527,9 @@ func resolve(slot:String,p,context:Dictionary)->Array:
 		"trip":
 			var t:Dictionary=g.trips.tale(recs[context.cast.A])
 			return [t.icon] if t else []
+		"beast":
+			var met:Dictionary=g.animals.memory(recs[context.cast.A])
+			return [met.sticker] if met else []
 		"next":
 			var e:Dictionary=g.planner.next(r)
 			return [Words.icon(e.id)] if e and e.why!="meal" else []

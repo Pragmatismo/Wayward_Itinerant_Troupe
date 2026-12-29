@@ -70,6 +70,7 @@ var appeal=preload("res://runtime/appeal_panel.gd").new()
 var desk=preload("res://runtime/guests/desk.gd").new()
 var talk_page=preload("res://runtime/talk/page.gd").new()
 var pastime_page=preload("res://runtime/pastime_page.gd").new()
+var animal_page=preload("res://runtime/animals/page.gd").new()
 var pace:HBoxContainer
 
 func setup(game):
@@ -154,6 +155,11 @@ func _process(_dt):
 		if traffic_timer<=0:
 			traffic_timer=.7
 			dirty=pastime_page.seen!=pastime_page.state(g)
+	if page=="animals" and not dirty:
+		traffic_timer-=_dt
+		if traffic_timer<=0:
+			traffic_timer=1.2
+			dirty=animal_page.seen!=animal_page.state(g)
 	if page in ["traffic","service"]:
 		traffic_timer-=_dt
 		if traffic_timer<=0:dirty=true
@@ -263,6 +269,7 @@ func refresh():
 		"traffic":traffic()
 		"talk":talk_page.open(self)
 		"pastimes":pastime_page.open(self)
+		"animals":animal_page.open(self)
 		"people":people()
 		"roles":roles()
 		"places":places()
@@ -296,6 +303,7 @@ func use_near(item):
 		"drive":g.buggy.enter(g,item[2])
 		"park":g.buggy.leave(g)
 		"lift":show_page("lift")
+		"animal":g.animals.answer(g.player,item[2],item[3])
 		"bed":g.rest.bed(g.player)
 		"talk":
 			if not g.talk.begin([g.player,item[2]]):g.note(item[2].identity.name+" is busy")
@@ -418,6 +426,7 @@ func tools():
 	button("Outfits",show_page.bind("outfits"))
 	button("Conversations",show_page.bind("talk"))
 	button("Pastimes",show_page.bind("pastimes"))
+	button("Animals",show_page.bind("animals"))
 	button("Time, lighting & weather",show_page.bind("environment"))
 	button("Reset NPC behaviour",g.reset_npcs)
 	label("CAMERA",MINT)

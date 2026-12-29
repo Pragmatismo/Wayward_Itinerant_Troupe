@@ -1038,6 +1038,9 @@ func run(game):
 	if "--traffic" in OS.get_cmdline_user_args():
 		await traffic_checks()
 		return
+	if "--animals" in OS.get_cmdline_user_args():
+		await animal_checks()
+		return
 	if "--maintenance" in OS.get_cmdline_user_args():
 		await maintenance_checks()
 		return
@@ -5245,6 +5248,250 @@ func traffic_checks():
 	get_tree().quit(int(failed>0))
 
 # A toolbox, some machinery, a lift and a television.
+# Cats, gulls and monkeys: who runs from whom, who comes over the fence, and what goes missing.
+func animal_checks():
+	seed(11)
+	var A=g.animals
+	for id in A.species:
+		var d=A.species[id]
+		expect(d.has("walk") and d.has("habits") and d.group[0]<=d.group[1],"Species "+id)
+		for clip in d.habits:
+			if clip not in ["wander","perch","visit","raid","soar","call","look_out"]:expect(A.moves(d.body).has(clip),"%s can %s"%[id,clip])
+	var bench=thing("hay_bales",g.World.Cat.entries.hay_bales.variants.keys()[0],Vector2(8,8))
+	var basket=thing("cat_basket","Grey",Vector2(12,-12))
+	var land=func(doc):
+		var kinds=["Forest","Beach","Grassland","Mountains"]
+		for i in 4:
+			doc.world.edges[i].landscape=kinds[i]
+			doc.world.edges[i].barrier="Chain-link" if i==0 else "Invisible"
+	lawn([bench,basket],20,land)
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	g.jump_to(Vector2(18,-18))
+	g.minutes=floorf(g.minutes/1440.)*1440.+720.
+	g.delivery.desks=[]
+	A.floor_changed()
+	A.due.clear()
+	# --- The cat that lives here.
+	if expect(A.list.size()==1 and A.list[0].kind=="cat","A basket comes with a cat"):
+		expect(A.list[0].body.coat=="Grey" and A.list[0].title!="","In the basket's colour, with a name: "+A.list[0].title)
+		A.remove(A.list[0])
+	# --- Sitting still, and then not.
+	var p=g.behaviour.spawn("","","",Vector2(0,0))
+	p.direct("Stay")
+	var gull=A.add("gull",Vector2(6,0))
+	var walk=[]
+	A.still[p]={"at":p.here,"for":0.,"pace":1.2}
+	var wary=gull.room_for(p)
+	A.still[p].pace=0.
+	A.still[p].for=120.
+	var calm=gull.room_for(p)
+	A.still[p].pace=3.5
+	var bolt=gull.room_for(p)
+	expect(calm<wary*.3 and bolt>wary*1.4,"Nearer when still %.2f, passing %.2f, running %.2f"%[calm,wary,bolt])
+	A.warm(gull,p,.8)
+	A.still[p].pace=1.2
+	expect(gull.room_for(p)<wary*.5,"Trust shortens it %.2f"%gull.room_for(p))
+	A.faith.clear()
+	A.remove(gull)
+	# Left alone with somebody quiet, they come over.
+	var pals=[]
+	for i in 3:
+		pals.append(A.add("cat",Vector2(-7+i*6,7)))
+		pals.append(A.add("macaque",Vector2(-7+i*6,-7)))
+	A.still[p].for=200.
+	g.speed=4
+	var v={"near":99.,"least":9.,"most":0.,"top":0.,"caught":99.}
+	await wait_until(func():
+		A.still[p].pace=0.
+		for a in pals:if is_instance_valid(a):v.near=minf(v.near,a.here.distance_to(p.here))
+		return v.near<1.6,2400)
+	expect(v.near<1.6,"Wildlife gathers round somebody sitting still %.2f"%v.near)
+	# Up they get, and off it goes.
+	for a in A.list.duplicate():A.remove(a)
+	var shy=A.add("macaque",Vector2(1.6,0))
+	shy.traits.timid=70.
+	shy.traits.friendly=0.
+	g.speed=1
+	p.stride=2.
+	p.go(Vector2(9,0))
+	await wait_until(func():
+		v.least=minf(v.least,shy.here.distance_to(p.here))
+		v.most=maxf(v.most,shy.here.distance_to(Vector2(1.6,0)))
+		return v.most>4.,900)
+	expect(v.most>4. and shy.here.distance_to(p.here)>1.,"Off it goes when they move %.1f"%v.most)
+	p.stride=1.
+	A.remove(shy)
+	# --- In over the fence and out again.
+	p.position=Vector3(14,0,14)
+	p.halt()
+	for id in ["macaque","gull","cat"]:
+		var pack=A.visit(id)
+		if not expect(not pack.is_empty(),"A visit from "+id):continue
+		var a=pack[0]
+		expect(A.edges(id).has(a.home.edge) and g.World.Plan.WorldData.box(g.world.plan.world).grow(.3).has_point(a.here)==false,"Comes from outside "+id)
+		v.top=0.
+		g.speed=3
+		expect(await wait_until(func():
+			v.top=maxf(v.top,a.global_position.y)
+			return a.todo.is_empty() and a.now.get("do","") not in ["go","hop","climb","fly"] and g.World.Plan.WorldData.box(g.world.plan.world).has_point(a.here),3000),"Gets in "+id)
+		if id=="macaque":expect(v.top>2.3,"Over the top of the fence %.2f"%v.top)
+		if id=="gull":expect(v.top>4.,"On the wing %.2f"%v.top)
+		var before=A.count.left
+		for x in pack:if is_instance_valid(x):x.leaves=g.minutes-1.
+		expect(await wait_until(func():return pack.all(func(x):return not is_instance_valid(x) or x not in A.list),6000),"Goes home again "+id)
+		expect(A.count.left>=before+pack.size(),"Every one of them")
+	expect(A.list.is_empty(),"Nobody left behind %d"%A.list.size())
+	g.speed=1
+	# --- Taking things.
+	var can=g.world.drop({"asset":"banana","variant":g.World.Cat.entries.banana.variants.keys()[0],"state":g.World.Cat.entries.banana.variants.values()[0].keys()[0]},Vector3(-6,0,0))
+	var toy=g.world.drop({"asset":"drink_can","variant":g.World.Cat.entries.drink_can.variants.keys()[0],"state":g.World.Cat.entries.drink_can.variants.values()[0].keys()[0]},Vector3(-10,0,0))
+	var thief=A.add("macaque",Vector2(-9,1))
+	expect(A.prop(thief,toy),"Has its eye on a can")
+	expect(await wait_until(func():return A.count.stolen>0,900) and not g.world.objects.has(toy.f.id),"Takes it")
+	expect(await wait_until(func():return A.count.thrown>0,3000),"Throws it")
+	await wait_until(func():return A.thrown.is_empty(),300)
+	expect(g.world.objects.values().any(func(o):return o.f.model=="drink_can"),"And it lands back on the ground")
+	thief.clear()
+	thief.position=Vector3(-5,0,1)
+	expect(A.prop(thief,can),"Fancies a banana")
+	expect(await wait_until(func():return A.count.stolen>1 and thief.holding().is_empty(),3000) and not g.world.objects.values().any(func(o):return o.f.model=="banana"),"Eats it")
+	# --- Being nice to them.
+	A.clear()
+	var cat=A.add("cat",Vector2(1,0),"Ginger","Biscuit")
+	p.halt()
+	p.position=Vector3.ZERO
+	expect(A.stroke(p,cat),"Stroked")
+	expect(p.action.get("name","")=="Stroke the cat" and A.trust(cat,p)>0.,"And remembers it")
+	await wait_until(func():return not p.action,900)
+	var monkey=A.add("macaque",Vector2(3.4,0))
+	monkey.traits.timid=20.
+	expect(A.feed(p,monkey),"Throws it a peanut")
+	expect(await wait_until(func():return A.count.fed>0,4000),"Which it eats")
+	expect(A.trust(monkey,p)>.2,"And thinks better of them")
+	# Offered to the player, and never a stroke for a monkey.
+	g.player.position=Vector3(monkey.position.x+1.,0,monkey.position.z)
+	var list=A.offers(g.player)
+	expect(list.any(func(x):return x[3]=="feed") and not list.any(func(x):return x[3]=="stroke" and x[2]==monkey),"What can be done about it")
+	A.answer(g.player,monkey,"feed")
+	expect(not g.player.action.is_empty(),"The player can throw one too")
+	expect(await wait_until(func():return A.count.fed>1 or A.food.any(func(f):return f.by==g.player),900),"And it lands")
+	expect(await wait_until(func():return g.player.action.is_empty(),900),"Hands free again")
+	g.player.position=Vector3(18,0,-18)
+	# --- Guests take an interest by themselves.
+	A.clear()
+	cat=A.add("cat",Vector2(3,2),"Black","Doris")
+	p.direct("Explore")
+	p.mind.needs={}
+	p.mind.traits.merge({"pleasant":90,"adventure":80,"fun":80},true)
+	p.mind.creature={"who":cat,"want":"stroke","until":g.behaviour.elapsed+60.,"stage":"go","tries":0}
+	cat.next({"do":"rest","clip":"sit","left":60.})
+	var strokes=A.count.stroked
+	expect(await wait_until(func():return A.count.stroked>strokes,3000),"Goes over and strokes it")
+	# --- Something to tell people.
+	var teller=g.register.of(p)
+	expect(A.memory(teller).get("did","")=="stroked" and "{" not in A.memory(teller).antic,"Remembers it for later: %s %s"%[A.memory(teller).get("what"),A.memory(teller).get("antic")])
+	expect(p.mind.marks.any(func(m):return "stroked" in m.why),"It made their day")
+	expect(teller.stay_so_far.up.keys().any(func(k):return k.begins_with("animal")),"And may well go in the review")
+	for id in A.species:
+		for did in A.BEST:
+			A.remember(p,{"kind":id,"title":"","def":A.species[id]},did)
+	for beat in g.talk.book.kinds.wildlife:expect(beat.when.any(func(c):return "beast" in c.get("any",[])),"Only from somebody who met one")
+	# --- What it does and does not like.
+	A.clear()
+	var litter=g.mess.add("Food",g.world.ground(Vector2(-4,6)))
+	var bird=A.add("gull",Vector2(-2,6))
+	if litter==null:litter=g.mess.items.values()[-1]
+	p.position=Vector3(14,0,14)
+	expect(A.litter(bird,litter),"A gull fancies what was dropped")
+	expect(await wait_until(func():return not g.mess.items.has(litter.id),1500),"And tidies it up")
+	var eater=g.behaviour.spawn("","","",Vector2(-10,-10))
+	eater.direct("Stay")
+	eater.receive("banana")
+	bird.def.eats.append("banana")
+	bird.clear()
+	expect(A.snatch(bird,eater),"Eyes up a banana in somebody's hand")
+	# They do sometimes miss.
+	for i in 4:
+		if await wait_until(func():return A.count.snatched>0,700):break
+		bird.clear()
+		A.snatch(bird,eater)
+	expect(A.count.snatched>0 and eater.held.is_empty(),"And has it")
+	expect(A.memory(g.register.of(eater)).get("did")=="robbed","Which they will not forget")
+	bird.def.eats.erase("banana")
+	# Up on something, and back down when it gets too busy.
+	A.clear()
+	var climber=A.add("macaque",Vector2(6,6))
+	var up=A.perch(climber,12.)
+	if expect(not up.is_empty(),"Somewhere to climb"):
+		climber.climb_onto(up)
+		expect(await wait_until(func():return climber.now.get("up",false),900) and climber.aloft(),"Sits on top of it")
+		climber.flee(eater)
+		expect(await wait_until(func():return not climber.aloft() and climber.now.is_empty(),2500),"Comes down again")
+	# The page.
+	g.ui.show_page("animals")
+	for i in 4:await get_tree().process_frame
+	expect(g.ui.title.text=="Animals","A page for them")
+	g.ui.close()
+	# --- An area with somebody living in it, and a say in who visits.
+	lawn([bench],20,func(doc):
+		land.call(doc)
+		doc.animals={"visitors":{"macaque":{"often":"never"},"cat":{"edges":[0,3]}}}
+		doc.overlays={"Monkey hill":{"animal":"macaque","animals":4,"floor_tiles":{}}}
+		for x in 8:for y in 8:doc.overlays["Monkey hill"].floor_tiles["%d,%d"%[x-16,y-16]]="3")
+	await get_tree().physics_frame
+	g.mess.enter(g)
+	A.floor_changed()
+	A.due.clear()
+	expect(A.list.size()==4 and A.list.all(func(a):return a.kind=="macaque"),"Four live on Monkey hill")
+	expect(A.chance("macaque")==0. and A.edges("cat")==[0,3] and A.chance("gull")==1.,"The map says who visits")
+	g.speed=6
+	var strayed={"n":0,"moved":0.}
+	var homes=A.list.map(func(a):return a.here)
+	await wait_until(func():
+		for i in A.list.size():
+			var a=A.list[i]
+			strayed.moved=maxf(strayed.moved,a.here.distance_to(homes[i]))
+			if a.now.get("do","")!="hop" and not Rect2(-16.6,-16.6,9.2,9.2).has_point(a.here):strayed.n+=1
+		return false,1500)
+	expect(strayed.moved>2. and strayed.n<20,"They keep to it %s"%[strayed])
+	A.due.clear()
+	g.speed=1
+	# --- Maintenance.
+	A.clear()
+	p=g.behaviour.spawn("","","",Vector2(6,3))
+	g.world.plan.animals={}
+	await wait_until(func():return not p.action,900)
+	p.direct("Stay")
+	var public=g.config.maps[g.map_id].get("staff_only",false)
+	g.config.maps[g.map_id].staff_only=true
+	g.minutes=floorf(g.minutes/1440.)*1440.+600.
+	var man=g.behaviour.spawn("","maintenance","",Vector2(-12,12))
+	g.config.maps[g.map_id].staff_only=public
+	man.mind.needs={}
+	expect(A.handles(man.mind.shift.job)=="maint_chase","It is part of the job")
+	var pack=A.visit("macaque",0)
+	for a in pack.slice(1):A.remove(a)
+	var pest=pack[0]
+	pest.leaves=g.minutes+500.
+	pest.clear()
+	pest.position=Vector3(4,0,0)
+	pest.pest=1.
+	p.position=Vector3(6,0,3)
+	A.call_out(pest,p)
+	expect(A.count.called==1 and A.calls.size()==1,"Somebody is sent for")
+	g.speed=2
+	expect(await wait_until(func():return man.mind.has("chasing") and man.moving() and man.stride>2.,1200),"He runs")
+	expect(await wait_until(func():
+		if is_instance_valid(pest):v.caught=minf(v.caught,man.here.distance_to(pest.here))
+		man.mind.needs={}
+		return A.calls.is_empty(),9000),"And sees it off")
+	expect(A.count.chased==1 and v.caught>.6,"Without ever catching it %.2f"%v.caught)
+	expect(man.orders=="Explore" and not man.mind.has("chasing") and is_equal_approx(man.stride,1.),"Then gets on with his day")
+	expect(g.shifts.events.any(func(e):return e.lane=="Reactive" and "animal" in e.title.to_lower()),"And it is counted")
+	print("Animals ",A.count)
+	print("Animal failures ",failed)
+
 func maintenance_checks():
 	seed(5)
 	g.speed=6

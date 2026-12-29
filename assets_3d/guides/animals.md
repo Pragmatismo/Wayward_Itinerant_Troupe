@@ -1,0 +1,91 @@
+# Animals
+
+Cats, gulls and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
+
+## Three ways to have one
+
+| | How | What happens |
+|---|---|---|
+| **A pet** | Place a **Cat basket** from Furniture → Beds | A cat comes with it, in the basket's coat. Rename the basket and that is the cat's name. It sleeps there, comes back to it, and is friendlier than a stray |
+| **Living wild** | **Overlays → Animal areas**, choose which and how many, and paint | They live inside the area and never leave it. Paint a wood and you have a monkey walk |
+| **Visiting** | Nothing. They come over any edge with their sort of scenery | A few call in during the day, stay an hour or three and go home the way they came |
+
+Macaques come from a Forest edge, gulls from Beach or Ocean, and stray cats from Grassland or Savanna. **Wild visitors**, at the bottom of the **World** tab, sets how often each one comes and which edges it uses. How it gets in depends on the edge's barrier: monkeys climb a fence, cats slip through and gulls fly over. Visitors stay away in the rain and from maps marked `staff_only`.
+
+**F2 → Sandbox → Animals** lists who is about, finds them, and calls one in.
+
+## Sitting still
+
+An animal keeps some distance from people. How much depends on how timid it is and on what they are doing.
+
+- Walking about is normal. Running nearly doubles the distance. Coming up slowly shortens it.
+- **Somebody who stays still** gets easier to be near every minute. Animals also find them interesting, and wander over. Leave the player alone for a few minutes and there may be company. Get up and most of it goes.
+- **Trust** grows from being near somebody calm, being fed and being stroked. Shooing and rushing at them loses it. A pet's trust is its own. Wild animals share theirs with the rest of their kind.
+
+It lasts until the game is closed.
+
+Pressing **E** near one offers **Stroke** (cats only), **Throw a peanut** and **Shoo**.
+
+## People
+
+Whether somebody is charmed, bothered or frightened comes from their traits, how cute, majestic and scary the animal is, and what it has been up to. About one guest in nine cannot be doing with a particular kind at all.
+
+- **Charmed** guests go for a look, take a photograph, stroke a cat or throw a peanut.
+- **Bothered** ones wave it away.
+- **Frightened** ones move off smartly.
+
+It counts towards their mood and their [review](reviews.md), goes in the filofax, and gets told to other people. What they say is in [animals.txt](../people/voices/animals.txt), under *wildlife* in [talk.txt](../people/voices/talk.txt), and under *animal* in [reviews.txt](../people/voices/reviews.txt).
+
+## Trouble
+
+Monkeys carry off small loose props and throw them, eat any food they find, and pull rubbish out of bins. Gulls clear up dropped food and take it out of people's hands. Whatever is thrown lands somewhere people can reach.
+
+If a visitor has made a nuisance of itself, whoever is bothered by it calls for [maintenance](maintenance.md). He drops what he is doing, or comes up in the lift, and chases it until it leaves. He never catches it. It counts as a reactive job in the staff figures. This is the *Chase off an animal* task, so any job can be given it. Pets, and animals inside their own area, are left alone.
+
+## Changing one
+
+Each kind is a file in [animals](../animals). A project can have its own version in its own `animals` folder.
+
+| Setting | Meaning |
+|---|---|
+| `cute` `majestic` `scary` | 0 to 100. How people see it |
+| `timid` | 0 to 100. How far it keeps from people |
+| `friendly` | 0 to 100. How much it wants company. An animal can be both |
+| `mischief` | 0 to 100. How often it looks for trouble |
+| `vary` | How much individuals differ from those numbers |
+| `habitat` `cross` | Scenery it comes from, and `slip`, `climb` or `fly` for the barrier |
+| `group` `visits` `stay` `hours` | How many come, visits a day, how long for in hotel minutes, and when it is awake |
+| `walk` `run` `fly` `climbs` `jumps` | Metres a second, and how high it can jump in metres. Leave out `fly` or `climbs` if it cannot |
+| `nearest` `stroke` `indoors` | How close it comes to somebody it likes, whether it can be stroked, whether it goes inside |
+| `eats` `steals` | Props or tags. `steals` is `food`, `small` or both |
+| `nuisance` | How much people mind it before it has done anything |
+| `habits` | What it does with its time, and how much of it |
+| `calls` | What it says when it says `hello` or is `happy`, `cross` or `fed` |
+| `body` `family` `sticker` | Which model it uses, `four legs`, `birds` or `monkeys`, and its sticker |
+
+## Adding one
+
+Bodies are not made from kits. [animals.py](../source/generators/animals.py) shapes each from soft blobs on a skeleton and paints its coats. [animal_motion.py](../source/generators/animal_motion.py) moves it, with its paws kept on the ground.
+
+- **Another cat, dog or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
+- **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
+- **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
+
+Each needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
+
+Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) does.
+
+## Where it all is
+
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `creature.gd` for its body and `page.gd` for the F2 page.
+- **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
+
+```sh
+python3 assets_3d/source/generators/animals.py
+python3 assets_3d/source/generators/animal_motion.py
+python3 assets_3d/source/generators/animal_people.py
+python3 assets_3d/source/generators/pet_beds.py
+godot --headless --path sandbox --fixed-fps 60 -- --check --animals
+```
+
+The first two need numpy, scipy and scikit-image.

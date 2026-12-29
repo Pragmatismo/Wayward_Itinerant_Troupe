@@ -68,6 +68,36 @@ func run():
 	await process_frame
 	var zone=G.areas(b.doc,"Job","bartender")
 	expect(zone.size()==1 and b.doc.overlays[zone[0]].team_id and Plan.valid(b.doc),"A job area with nobody in it yet")
+	# --- Somewhere for monkeys.
+	o.choose(app,"Animal","macaque")
+	expect(o.kind=="Animal" and o.key=="Macaques" and not b.doc.overlays.has("Macaques"),"An area for an animal, not painted yet")
+	o.making.animals=5
+	o.begin(b,Vector2(30.5,10.5))
+	o.release(b,Vector2(36.5,16.5))
+	await process_frame
+	expect(b.doc.overlays.has("Macaques") and b.doc.overlays.Macaques.animal=="macaque" and b.doc.overlays.Macaques.animals==5 and Plan.valid(JSON.parse_string(JSON.stringify(b.doc))),"Painted, with five of them")
+	var wrong=b.doc.duplicate(true)
+	wrong.overlays.Macaques.animals=90
+	expect(not Plan.valid(wrong),"Ninety is too many")
+	for v in [[{"visitors":{"gull":{"often":"often","edges":[0,2]}}},true],[{"visitors":{"gull":{"often":"daily"}}},false],[{"visitors":{"gull":{"edges":[7]}}},false]]:
+		wrong=b.doc.duplicate(true)
+		wrong.animals=v[0]
+		expect(Plan.valid(JSON.parse_string(JSON.stringify(wrong)))==v[1],"Visitors %s"%[v[0]])
+	# --- And who calls in from outside.
+	var E=b.edges
+	E.enable(b,true)
+	b.doc.world.edges[3].landscape="Forest"
+	E.refresh(app)
+	var find=func(tip):
+		for c in E.panel.find_children("*","Button",true,false):if c.tooltip_text==tip:return c
+		return null
+	var south=find.call("Macaques come in from the south")
+	expect(south!=null and south.button_pressed,"Monkeys come from the forest without being told")
+	find.call("Macaques come in from the west").pressed.emit()
+	expect(b.doc.animals.visitors.macaque.edges==[0,3] and Plan.valid(JSON.parse_string(JSON.stringify(b.doc))),"And the west as well, if asked")
+	E.refresh(app)
+	find.call("Macaques come in from the west").pressed.emit()
+	expect(not b.doc.has("animals"),"Nothing kept that would have happened anyway")
 	# --- Your own, and Private.
 	o.custom(app,"Ghosts seen")
 	expect(o.kind=="My own" and o.key=="Ghosts seen","My own layer")

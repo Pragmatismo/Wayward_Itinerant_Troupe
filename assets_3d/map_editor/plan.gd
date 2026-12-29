@@ -149,12 +149,16 @@ static func valid(doc: Variant) -> bool:
 			if not layer.get("job") is String or layer.job=="":return false
 			teams[layer.team_id]=layer.job
 		if layer.has("pastime") and (key in CORE or layer.has("team_id") or not layer.pastime is String or layer.pastime==""):return false
+		if layer.has("animal"):
+			if key in CORE or layer.has("team_id") or layer.has("pastime") or not layer.animal is String or layer.animal=="":return false
+			if not number(layer.get("animals",3)) or layer.get("animals",3)<1 or layer.get("animals",3)>12:return false
 		var strengths:=["1","2","3","-1","-2","-3"] if key=="Crowd" else ["1","2","3"]
 		for v in layer.floor_tiles.values():
 			if v not in strengths:return false
 		for parts in layer.get("floor_parts",{}).values():
 			for part in parts:
 				if part.id!="" and part.id not in strengths:return false
+	if not valid_visitors(doc.get("animals",{})):return false
 	var roster=doc.get("people",{})
 	if not roster is Dictionary:return false
 	for id in roster:
@@ -366,6 +370,17 @@ static func level(doc:Dictionary,key:String,at:Vector2)->int:
 
 static func layer_colour(v:int)->Color:
 	return Color(Color("329bff" if v<0 else "ff303b"),[0.,.21,.42,.66][absi(v)])
+
+# Wild animals that call in, how often and over which edges.
+const OFTEN=["never","rarely","sometimes","often"]
+static func valid_visitors(d)->bool:
+	if not d is Dictionary or not d.get("visitors",{}) is Dictionary:return false
+	for id in d.get("visitors",{}):
+		var v=d.visitors[id]
+		if not id is String or not v is Dictionary or v.get("often","sometimes") not in OFTEN or not v.get("edges",[]) is Array:return false
+		for i in v.get("edges",[]):
+			if not number(i) or i!=int(i) or i<0 or i>3:return false
+	return true
 
 static func regions_at(features:Array,at:Vector2)->Array:
 	var places:=[]

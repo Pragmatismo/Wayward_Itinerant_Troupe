@@ -77,7 +77,7 @@ func possible(p,verb,node={}):
 	if verb=="restock":return g.shop.can_restock(p)
 	if verb in KITCHEN:return g.kitchen.round_possible(p,verb)
 	if verb=="collect":return g.mess.items.values().any(func(row):return available(row) and row.kind not in g.mess.WET and inside(p,row.at))
-	if verb in ["escort","check_in","checkout"]:return false
+	if verb in ["escort","check_in","checkout","chase"]:return false
 	if verb=="conversation":return Idle.neighbour(g,p)!=null
 	return true
 

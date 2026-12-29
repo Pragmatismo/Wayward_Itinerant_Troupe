@@ -20,6 +20,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **characters.gd** is the unique people: their files, states, own lines and relationships. [Characters](../guides/characters.md).
 - **kitchen.gd** is cooked food: what the chef makes, the plates on benches and buffets, and who takes them. [The kitchen and the dining room](../guides/kitchen.md).
 - **repairs.gd** is people with a toolbox: what they look at, where the box is, and the lift. **telly.gd** is televisions, who can see one and watching it. [Maintenance and televisions](../guides/maintenance.md).
+- **animals/** is pets, wild animals and visitors: how each one thinks, who it trusts, what it steals, what people make of it, and calling maintenance. [Animals](../guides/animals.md).
 - **traffic.gd** keeps people out from under things on wheels, the player's buggy included. They wait for one to pass, run if they are in front of it, and dive if it is too late to run. Taxis, cars and bikes brake for people as well. Test with `--check --traffic`.
 - **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters. [The hotel shop](../guides/shop.md).
 - **mischief.gd** works out what is off limits, who fancies it and who notices. [Being naughty](../guides/mischief.md).

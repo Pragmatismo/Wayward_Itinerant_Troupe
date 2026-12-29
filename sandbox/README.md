@@ -75,6 +75,10 @@ Paint a **Chef** zone over the kitchen and a **Waiter** zone over the dining roo
 
 Give somebody the **Maintenance** job. They come up in the lift with a toolbox, tinker with a boiler, a pump or the golf buggy, and go back down. In the basement they watch television between jobs. [How it works](../assets_3d/guides/maintenance.md). Test with `--check --maintenance`.
 
+## Mind the wildlife
+
+Place a **Cat basket** for a cat, or wait for whatever comes over the edge of the map. **F2 → Animals** calls one in. Stand still for a few minutes and see who turns up. Press **E** near one to stroke it, throw it a peanut or shoo it. [How they work](../assets_3d/guides/animals.md). Test with `--check --animals`.
+
 ## Open the shop
 
 People fill their days with [pastimes](../assets_3d/guides/pastimes.md): beach time, a night at the bar, enjoying the flowers and a dozen more. They change for it, put a towel down, and stay as long as it is fun. **F2 → Pastimes** shows who is at what, and sends whoever you have clicked on to one. Test with `--check --pastimes`.

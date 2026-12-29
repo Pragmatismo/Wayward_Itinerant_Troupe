@@ -2,7 +2,7 @@
   "id": "maintenance",
   "name": "Maintenance",
   "parent": "hospitality",
-  "description": "Carry a toolbox to a boiler, a pump, the buggy or whatever is about, tinker with it and take the toolbox away again. Lives in the staff quarters: elsewhere they come up in the lift for a job and go back down after it. Watches television in between if there is one with a seat in front of it. No zone needed.",
+  "description": "Carry a toolbox to a boiler, a pump, the buggy or whatever is about, tinker with it and take the toolbox away again. Drops everything to see off an animal that is being a nuisance. Lives in the staff quarters: elsewhere they come up in the lift for a job and go back down after it. Watches television in between if there is one with a seat in front of it. No zone needed.",
   "need": "maintenance_work",
   "quarters": "staff",
   "interval": [
@@ -34,6 +34,14 @@
       "priority": 10,
       "interrupt": "step",
       "request": ""
+    },
+    "maint_chase": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "animal"
     },
     "maint_telly": {
       "enabled": true,

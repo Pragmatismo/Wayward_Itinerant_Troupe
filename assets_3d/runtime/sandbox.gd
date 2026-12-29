@@ -29,6 +29,7 @@ var tidy=preload("res://runtime/tidy.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
 var telly=preload("res://runtime/telly.gd").new()
 var traffic=preload("res://runtime/traffic.gd").new()
+var animals=preload("res://runtime/animals/animals.gd").new()
 var shop=preload("res://runtime/shop.gd").new()
 var kitchen=preload("res://runtime/kitchen.gd").new()
 var characters=preload("res://runtime/characters.gd").new()
@@ -74,6 +75,7 @@ func start(folder,cfg):
 	mischief.setup(self)
 	romance.setup(self)
 	tidy.g=self
+	animals.setup(self)
 	shop.setup(self)
 	kitchen.setup(self)
 	characters.setup(self)
@@ -330,6 +332,7 @@ func travel(id,lift:=false):
 		events.reset()
 		trips.leave_floor()
 		commute.leave_floor()
+		animals.leave_floor()
 	romance.together.reset()
 	romance.hands.reset()
 	talk.floor_changed()
@@ -407,6 +410,7 @@ func travel(id,lift:=false):
 	shop.floor_changed()
 	kitchen.floor_changed()
 	pastimes.floor_changed()
+	animals.floor_changed()
 	commute.floor_changed()
 	if player:shifts.enter(self)
 	free_at=spawn_point
@@ -630,6 +634,7 @@ func close_by():
 	if world.terrain.zone(player.here)==1:
 		out.append(["Stomp and splash","stomp",null])
 		return out
+	out.append_array(animals.offers(player))
 	if config.has("lift") and world.portals.has(config.lift) and player.here.distance_to(world.portals[config.lift])<2.4:
 		out.append(["Take lift","lift",null])
 		if player.mind:out.append(["Go to bed","bed",null])
@@ -764,6 +769,7 @@ func _physics_process(dt):
 		commute.tick(dt*speed)
 		trips.tick(dt*speed)
 		traffic.watch(dt*speed)
+		animals.tick(dt*speed)
 	var cast=local_cast()
 	var run=Input.is_key_pressed(KEY_SHIFT)
 	var ticks=ceili(speed)

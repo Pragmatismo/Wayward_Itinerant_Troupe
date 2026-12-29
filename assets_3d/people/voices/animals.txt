@@ -1,0 +1,67 @@
+; What people say about an animal, once they are telling somebody else.
+;
+; A # line starts a list and each line under it is one thing somebody might say. Just add lines.
+;
+;   saw stroked fed photo frightened robbed shooed         any animal
+;   saw/<species>                                          only that one, from the animals folder
+;
+; Each follows "I met a monkey." so call it "it", or say {beast} for the whole thing.
+; Everybody is quite serious. It was a big moment for them.
+
+# saw
+It looked straight at me. I felt assessed.
+It had the look of something that knows the building.
+It walked past as if I was the one visiting.
+I said good morning. It considered it.
+We held eye contact for longer than I have with anybody this year.
+
+# saw/cat
+It sat down just out of reach, which is where I'd have sat.
+It blinked at me very slowly. I've been thinking about it since.
+It looked at my room, and then it looked at me, and it left.
+
+# saw/gull
+It stood on one leg for ten minutes. I timed it. I've nothing on.
+It looked at my lunch the way I've always wanted to be looked at.
+It said something, and all the others laughed.
+
+# saw/macaque
+It came over the fence like it had a booking.
+It sat down and scratched, and honestly I thought, good for you.
+woman, married | It had better posture than my husband.
+It was going through things in a very organised way.
+
+# stroked
+It leant on me. With its whole weight. Nobody's done that for years.
+I was only going to do the head, but it had other ideas.
+It purred, and I'm not too proud to say I joined in.
+I've been told I have the hands for it.
+It rolled over and showed me everything. I didn't know where to look.
+
+# fed
+I threw it a peanut and it nodded. It definitely nodded.
+It took its time over my nuts, and I respected that.
+I've been putting something by for it. We have an understanding.
+It ate it with both hands. Beautiful manners.
+
+# photo
+I've got a picture. It's the back of it, but you can tell from the back.
+I've got eleven photographs, and in one of them it's in focus.
+It turned its good side. I didn't even have to ask.
+
+# frightened
+I wasn't frightened. I just decided to be somewhere else, quickly.
+I've no quarrel with it, but I'd like it to be behind something.
+I made a noise I've not made since school.
+It didn't do anything. That's how they get you.
+
+# robbed
+It had it out of my hand before I'd finished offering.
+I'd only had one bite. I was saving the middle.
+I shouted. It looked back and ate faster.
+It took what it wanted and left. I've had relationships like that.
+
+# shooed
+I told it to go, and it went, eventually, for its own reasons.
+I waved my arms about. I think I looked very commanding.
+I was firm. You have to be firm. It came back twice.

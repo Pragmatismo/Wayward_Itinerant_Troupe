@@ -1,0 +1,92 @@
+{
+ "name": "Cat",
+ "plural": "Cats",
+ "about": "Strolls about, sits on things and has opinions. Friendly once it knows somebody. Likes to be stroked and goes indoors.",
+ "body": "cat",
+ "family": "four legs",
+ "cute": 88,
+ "majestic": 30,
+ "scary": 6,
+ "timid": 34,
+ "friendly": 68,
+ "mischief": 18,
+ "vary": 14,
+ "size": 1.0,
+ "walk": 0.62,
+ "run": 4.2,
+ "jumps": 1.25,
+ "nearest": 0.42,
+ "indoors": true,
+ "stroke": true,
+ "nuisance": 0,
+ "habitat": [
+  "Grassland",
+  "Savanna"
+ ],
+ "cross": "slip",
+ "group": [
+  1,
+  1
+ ],
+ "visits": 1.2,
+ "stay": [
+  70,
+  200
+ ],
+ "hours": [
+  330,
+  1380
+ ],
+ "eats": [
+  "leftover",
+  "fish",
+  "milk",
+  "snack"
+ ],
+ "steals": [],
+ "habits": {
+  "wander": 26,
+  "sit": 18,
+  "groom": 16,
+  "lie": 16,
+  "sleep": 8,
+  "sniff": 12,
+  "stretch": 5,
+  "perch": 24,
+  "visit": 26
+ },
+ "names": [
+  "Biscuit",
+  "Marmalade",
+  "Pickle",
+  "Mrs Tibbs",
+  "Gravy",
+  "Captain",
+  "Doris",
+  "Smudge",
+  "Toast",
+  "Admiral",
+  "Beans",
+  "Sir Nigel"
+ ],
+ "calls": {
+  "hello": [
+   "Mrrp?",
+   "Miaow!",
+   "Prrrrt."
+  ],
+  "happy": [
+   "Prrrrr…",
+   "Prrrrrrrr."
+  ],
+  "cross": [
+   "Hsssss!",
+   "Fff!"
+  ],
+  "fed": [
+   "Nom."
+  ]
+ },
+ "shown_as": "a cat",
+ "sticker": "cat"
+}

@@ -2,6 +2,7 @@ extends RefCounted
 const Plan=preload("res://plan.gd")
 const W=Plan.WorldData
 const Jetty=preload("res://jetty.gd")
+const Guide=preload("res://overlay_guide.gd")
 var panel:=VBoxContainer.new()
 var side:=1
 var handles:=[]
@@ -282,6 +283,8 @@ func refresh(app):
 	var title:=field(panel,"","New preset name")
 	app.button(panel,"Save to world library",func():save_preset(b,title.text.strip_edges(),W.plain(e)))
 	panel.add_child(HSeparator.new())
+	visitors(app,b,w)
+	panel.add_child(HSeparator.new())
 	choose(app,"New entrance",["Foot","Small road","Double road"],new_kind,func(value):new_kind=value)
 	app.button(panel,"Click an edge…" if placing else "+ Place gate",func():
 		placing=not placing
@@ -291,6 +294,43 @@ func refresh(app):
 		if gate.edge!=side:continue
 		app.button(panel,"%s · %s m"%[gate.name,str(gate.offset)],select_gate.bind(b,gate.name))
 		if selected_gate==gate.name:gate_fields(app,b,w,gate)
+
+# Who might wander in. They come over whichever edges have their sort of scenery unless told otherwise.
+func visitors(app,b,w:Dictionary):
+	app.label(panel,"Wild visitors",16)
+	var all:Dictionary=Guide.read_animals()
+	for id in all:
+		var d:Dictionary=all[id]
+		var own:Dictionary=b.doc.get("animals",{}).get("visitors",{}).get(id,{})
+		var suits:=range(4).filter(func(i):return w.edges[i].landscape in d.get("habitat",[]))
+		var from:Array=own.edges.map(func(i):return int(i)) if own.has("edges") else suits
+		var put:=func(field:String,value):
+			var doc:Dictionary=b.doc
+			if not doc.has("animals"):doc.animals={"visitors":{}}
+			var mine:Dictionary=doc.animals.visitors.get_or_add(id,{})
+			mine[field]=value
+			# Back to how it would have been anyway.
+			if mine.get("often","")=="sometimes":mine.erase("often")
+			if mine.has("edges") and mine.edges==suits:mine.erase("edges")
+			if mine.is_empty():doc.animals.visitors.erase(id)
+			if doc.animals.visitors.is_empty():doc.erase("animals")
+			b.edited.emit()
+			b.selected.emit()
+		choose(app,d.plural,["Never","Rarely","Sometimes","Often"],str(own.get("often","sometimes")).capitalize(),func(value):put.call("often",value.to_lower()))
+		var row:=HBoxContainer.new()
+		panel.add_child(row)
+		for i in [1,2,3,0]:
+			var tick=app.button(row,W.SIDES[i].left(1),func():
+				var next:Array=from.duplicate()
+				if i in next:next.erase(i)
+				else:next.append(i)
+				next.sort()
+				put.call("edges",next))
+			tick.tooltip_text="%s come in from the %s"%[d.plural,W.SIDES[i].to_lower()]
+			tick.toggle_mode=true
+			tick.button_pressed=i in from
+			tick.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	app.label(panel,"Lit edges are the ones they come over. Without a choice, it is wherever their sort of scenery is.",12).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 # On or off, and how far along.
 func jetty_fields(app,b,r:Rect2,e:Dictionary):

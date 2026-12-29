@@ -16,6 +16,8 @@ A side with **Beach** or **Ocean** scenery can have a **Jetty**. Switch it on an
 6. Paint the inside with the matching straight brick, gravel or flagstone path, or plain asphalt or weathered road tiles. For a marked road put a centre dash or white line tile down the middle. Rotate the tiles for east/west travel. The matching strip extends 300 m beyond the fence as scenery. Gates and barriers are static. The perimeter remains impassable.
 7. Try **3D view → Walk**. The scenery is decorative. NPC routes cover unpainted ground within the box. Disabling the box hides the scenery and keeps the settings in the map.
 
+**Wild visitors** at the bottom sets how often each [animal](../guides/animals.md) calls in and which edges it comes over.
+
 Run `godot --headless --path assets_3d/map_editor -s tests/world.gd` and `godot --headless --path sandbox -- --check --world` from the repository root.
 
 ## Drawing and painting
@@ -222,6 +224,7 @@ In **Overlays**, choose what kind of area it is, then which one:
 - **Everyday areas** are Staff, Pleasant, Fun, Crowd, Keep Clear, Private, Car park and Bike park. **Private** is where people will get changed.
 - **Job areas** have one entry for each job, such as Bartender. This is the same area People makes for a team, and it can be painted before anybody has the job.
 - **Pastime areas** have one for each [pastime](../guides/pastimes.md). Use **Another area** to have two, such as a butterfly garden and a rose garden that are both *Enjoy floral beauty*. Rename them to tell them apart. Areas can overlap.
+- **Animal areas** are where [wild animals](../guides/animals.md) live. Choose the animal and how many. They stay inside it.
 - **My own layers** have no effect of their own.
 
 For a job or a pastime, every piece it has something to do with is ringed: green in the area, yellow outside it. Below the tools is what people could do there and what is missing. Nothing is added to the map until something is painted.

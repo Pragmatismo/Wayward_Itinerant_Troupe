@@ -1,0 +1,23 @@
+{
+  "id": "maint_chase",
+  "name": "Chase off an animal",
+  "need": "maintenance_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Maintain",
+      "title": "Chase off an animal",
+      "arg": "chase",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

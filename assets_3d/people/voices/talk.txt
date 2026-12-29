@@ -12,6 +12,7 @@
 ;           diary    plans (something written in for later) due (it is time) curious (something to ask about)
 ;           and      three flirt joke common gripe event missed smitten bored tired hungry thirsty
 ;                    toilet work drunk old young watching trip (just been on a day trip) sametrip (they both went)
+;                    beast (has met an animal lately)
 ;                    scandal (has something on somebody) guilty (has been up to no good) nicked (and got caught) sawyou (knows what the other one did)
 ;           Words from the same row are either-or. Words from different rows must all be true.
 ;           On the last row they must all be true as well. Put ! in front to rule something out.
@@ -37,6 +38,7 @@
 ;   meaning to ask somebody about.
 ; Words: {A} {B} {C} first names. {who} somebody the speaker knows. {town} where they are from.
 ;   {trip} what they did on their day trip, after "We". {tale} one thing that happened on it. [trip] its sticker.
+;   {beast} an animal they have met, such as "a monkey". {antic} what happened, from animals.txt. [beast] its sticker.
 ;   {deed} what somebody was up to, such as "swimming after hours". {culprit} who it was. {by} who caught them. [rumour] what has been added since.
 ;   {place} where they are standing. {job} what they do. (one|two|three) picks one. (|really) sometimes.
 ;
@@ -1431,6 +1433,49 @@ when: sametrip
 A: That driver.
 +B: That DRIVER.
 -B: I thought he was very good.
+
+# wildlife
+; A has had a brush with an animal. {beast} is what it was, {antic} what happened, [beast] its sticker.
+when: beast
+A: I met {beast} (earlier|just now|out there).
+A: {antic}
++B: (No!|You didn't.|And you just stood there?)
+-B: (They're all the same.|I'm not an animal person.|Did it have a lead on?)
+
+when: beast
+A: [beast]!
+B: Where?
+A: Not now. Earlier.
++B: (You should've fetched me|Oh, I'd have loved that).
+-B: (Don't do that.|I've got a heart, you know.)
+
+when: beast
+A: {antic}
+B: Who did?
+A: {beast}.
++B: (Oh, that's a relief.|Start again from the beginning.)
+-B: (I thought we were talking about your wife.|I'll be honest, I stopped listening.)
+
+when: beast
+A: Did you see [beast]?
++B: (I think it liked me.|It's got a lovely face.|I've given it a name.)
++A: {antic}
+-B: (It wants reporting.|I saw it. It saw me.|I've moved my chair.)
+
+when: beast strangers
+A: Excuse me. Is {beast} supposed to be here?
++B: (It's got more right than I have.|I think it's in the room above ours.)
+-B: (Oh God, where?|Don't look at it.)
+
+when: beast couple
+A: {antic}
++B: (Is that why you smell like that?|You never lean on ME.)
+-B: You said you were going for ice.
+
+when: beast staff
+A: {beast} again.
++B: (Did you write it down?|It's not on my list.|Get him with the boiler suit.)
+-B: (Not my department.|I've asked it to use the other entrance.)
 
 # memory
 when: known
@@ -3042,6 +3087,12 @@ No, but seriously.
 ; --- Scribbles --------------------------------------------------------------
 ; Plain lines, one each, for the notes in the back of a filofax. Handwritten.
 ; {B} is the other person, {place} where it was, {time} the time. [joke] is the joke itself.
+
+# write beast
+Met {beast}. [beast] {antic}
+{beast}, by {place}. [beast]
+[beast] Saw {beast}. Told everybody.
+{antic} [beast]
 
 # write joke
 haha {B} said [joke]! never gets old

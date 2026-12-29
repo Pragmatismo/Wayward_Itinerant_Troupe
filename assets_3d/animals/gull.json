@@ -1,0 +1,83 @@
+{
+ "name": "Gull",
+ "plural": "Gulls",
+ "about": "Struts, soars and sits on the furniture. Keeps its distance, but will have the food out of somebody's hand.",
+ "body": "gull",
+ "family": "birds",
+ "cute": 28,
+ "majestic": 34,
+ "scary": 16,
+ "timid": 58,
+ "friendly": 6,
+ "mischief": 62,
+ "vary": 16,
+ "size": 1.0,
+ "walk": 0.42,
+ "run": 1.3,
+ "fly": 6.6,
+ "jumps": 6.0,
+ "nearest": 1.0,
+ "indoors": false,
+ "stroke": false,
+ "nuisance": 26,
+ "habitat": [
+  "Beach",
+  "Ocean"
+ ],
+ "cross": "fly",
+ "group": [
+  1,
+  4
+ ],
+ "visits": 4,
+ "stay": [
+  25,
+  90
+ ],
+ "hours": [
+  300,
+  1260
+ ],
+ "eats": [
+  "leftover",
+  "snack",
+  "chips",
+  "fish",
+  "ice_cream",
+  "plated_meal"
+ ],
+ "steals": [
+  "food"
+ ],
+ "habits": {
+  "wander": 30,
+  "stand": 22,
+  "preen": 14,
+  "sit": 8,
+  "peck": 20,
+  "call": 9,
+  "perch": 26,
+  "soar": 12,
+  "raid": 26,
+  "visit": 5
+ },
+ "names": [],
+ "calls": {
+  "hello": [
+   "Kyow!"
+  ],
+  "happy": [
+   "Kyow-kyow-kyow!",
+   "Aark! Aark! Aark!"
+  ],
+  "cross": [
+   "GAAAH!",
+   "Kak-kak-kak!"
+  ],
+  "fed": [
+   "Gulp."
+  ]
+ },
+ "shown_as": "a seagull",
+ "sticker": "seagull"
+}

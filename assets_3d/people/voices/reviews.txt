@@ -14,6 +14,7 @@
 ;                      any (no lines of its own, use {activity}) event trip service sleep people friend
 ;                      love parting won lost wait standing floor hungry thirsty toilet mess clean rain sun noise
 ;                      missed stoodup boat watched awkward mischief caught ({deed} is what they did)
+;                      animal ({what} is which one)
 ;   plain/<band>       when nothing much happened
 ;   odd                true, but nobody asked
 ;   differ             when whoever they came with has already written something quite different
@@ -532,6 +533,22 @@ I can juggle now. Two. But I can do two.
 
 # up/bagpipes
 I've learnt one tune on the bagpipes. The neighbours have been round.
+
+# up/animal
+There was {what}. I didn't pay extra. I'd have paid extra.
+I met {what} on my second day and frankly it set the tone.
+{what} sat near me for a quarter of an hour. I didn't move a muscle, and I've never been so happy or needed the toilet so much.
+We came for the pool and we stayed for {what}.
+{what} knows my name. I can't prove it.
+old | {what} came and sat with me. Nobody had to be asked.
+family | The children have stopped asking for a dog. They want {what}.
+
+# down/animal
+Nobody mentioned {what} when we booked.
+{what} had my lunch. I'm not saying it wasn't good lunch.
+I don't mind {what}, but it minded me.
+I'd like it noted that {what} was in the garden before I'd got my shoes on.
+{what}. In broad daylight. I've written to somebody.
 
 # up/event
 I went to {event} twice. {who} pretended not to notice, which is class.

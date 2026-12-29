@@ -41,7 +41,9 @@ func custom(app,text:String):
 
 func made(doc:Dictionary)->bool:return key in Plan.CORE or doc.get("overlays",{}).has(key)
 func purpose(doc:Dictionary)->Array:
-	return ["Job",making.job] if making.has("job") and not made(doc) else ["Pastime",making.pastime] if making.has("pastime") and not made(doc) else Guide.kind_of(doc,key)
+	if not made(doc):
+		for field in ["job","pastime","animal"]:if making.has(field):return [field.capitalize(),making[field]]
+	return Guide.kind_of(doc,key)
 
 # An area for this job or pastime: the first there is, or a new one to paint.
 func choose(app,sort:String,id:String,another:=false):
@@ -56,7 +58,7 @@ func choose(app,sort:String,id:String,another:=false):
 	while fresh.to_lower() in taken:
 		fresh="%s %d"%[title,n]
 		n+=1
-	making={"pastime":id} if sort=="Pastime" else {"team_id":Plan.uid(),"job":id}
+	making={"pastime":id} if sort=="Pastime" else {"animal":id,"animals":3} if sort=="Animal" else {"team_id":Plan.uid(),"job":id}
 	select_layer(app,fresh)
 
 func rename(app,text:String):
@@ -89,7 +91,7 @@ func refresh(app):
 	sorts.item_selected.connect(func(i):
 		kind=Guide.KINDS[i]
 		making={}
-		if kind in ["Job","Pastime"] and studio:
+		if kind in ["Job","Pastime","Animal"] and studio:
 			var rows:=guide.names(app,kind)
 			var busy:=rows.filter(func(row):return not Guide.areas(doc,kind,row[1]).is_empty())
 			if rows:return choose(app,kind,(busy if busy else rows)[0][1])
@@ -100,7 +102,7 @@ func refresh(app):
 		"Everyday":
 			var box=app.option(panel,Plan.CORE,Plan.CORE.find(key))
 			box.item_selected.connect(func(i):select_layer(app,Plan.CORE[i]))
-		"Job","Pastime":
+		"Job","Pastime","Animal":
 			var rows:=guide.names(app,kind)
 			var box=app.option(panel,rows.map(func(row):
 				var n:=Guide.areas(doc,kind,row[1]).size()
@@ -117,8 +119,16 @@ func refresh(app):
 			name_row(app)
 			var row:=HBoxContainer.new()
 			panel.add_child(row)
-			if made(doc):app.button(row,"+ Another area",func():choose(app,kind,what[1],true)).tooltip_text="The same thing somewhere else. People pick between them."
-			if made(doc) and kind=="Pastime":app.button(row,"Remove",func():remove(app))
+			if made(doc):app.button(row,"+ Another area",func():choose(app,kind,what[1],true)).tooltip_text="The same thing somewhere else."
+			if made(doc) and kind!="Job":app.button(row,"Remove",func():remove(app))
+			if kind=="Animal":
+				app.label(panel,"How many live here",13)
+				var many=app.option(panel,range(1,13).map(func(n):return str(n)),int(layer(doc).get("animals",making.get("animals",3)))-1)
+				many.item_selected.connect(func(i):
+					if made(doc):
+						doc.overlays[key].animals=i+1
+						app.board.edited.emit()
+					else:making.animals=i+1)
 			if team:app.button(row,"Return to People",app.set_tool.bind("Person"))
 		_:
 			var mine:=Plan.layers(doc).filter(func(k):return Guide.kind_of(doc,k)[0]=="My own")
@@ -146,7 +156,7 @@ func refresh(app):
 		"Car park":"Where staff and visitors leave their cars. Each space is about 3 × 6 m and needs a road beside it.",
 		"Bike park":"Bicycles, scooters and motorbikes. Each space is about 1 × 2 m and needs a road or path beside it.",
 		"Crowd":"Red attracts and blue discourages guests as more people gather nearby."
-	}.get(key,"Paint where they should be. They work where it is strongest and fill in elsewhere." if team else "Paint where it happens. People keep to the strongest parts. With no area painted, it goes on wherever the right things are." if kind=="Pastime" else "Custom layer for future game logic."),13)
+	}.get(key,"Paint where they should be. They work where it is strongest and fill in elsewhere." if team else "Paint where it happens. People keep to the strongest parts. With no area painted, it goes on wherever the right things are." if kind=="Pastime" else "Paint where they live. They stay inside it and go where they like within it. Any strength will do." if kind=="Animal" else "Custom layer for future game logic."),13)
 	tip.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if key=="Crowd":
 		var sign_box=app.option(panel,["+ Better when busy","− Worse when busy"],int(negative))

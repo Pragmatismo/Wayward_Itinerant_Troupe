@@ -1,18 +1,19 @@
 extends RefCounted
-## What an area is for. Areas come in four kinds: everyday ones, one for each job, one for each
-## pastime and your own. A job or a pastime knows which pieces it has something to do with, so
+## What an area is for. Areas come in five kinds: everyday ones, one for each job, one for each
+## pastime, one for each animal that could live there and your own. A job or a pastime knows which pieces it has something to do with, so
 ## those are ringed on the map and the panel says what people could do there and what is missing.
 const Plan=preload("res://plan.gd")
 const Layers=preload("res://layers.gd")
 const Cat=preload("res://catalog.gd")
 const Lib=preload("res://brochure/activity_library.gd")
-const KINDS=["Everyday","Job","Pastime","My own"]
-const TITLES=["Everyday areas","Job areas","Pastime areas","My own layers"]
+const KINDS=["Everyday","Job","Pastime","Animal","My own"]
+const TITLES=["Everyday areas","Job areas","Pastime areas","Animal areas","My own layers"]
 const IN:=Color("#8cf0a4")
 const OUT:=Color("#ffd166")
 var files
 var chains:={}
 var pastimes:={}
+var animals:={}
 var known:={}          # "Pastime/beach_time" -> {model: [why]}
 var tasks:={}          # the same -> [[name, [models that would do]]]
 var marks:=[]
@@ -33,8 +34,17 @@ func reload(app):
 	for id in book:
 		var d:Dictionary=files.whole(book,book[id])
 		if d:pastimes[id]=d
+	animals=read_animals()
 	known.clear()
 	tasks.clear()
+
+static func read_animals()->Dictionary:
+	var out:={}
+	var folder:=Layers.root().path_join("animals")
+	for file in Layers.files(folder):
+		var d=Layers.json(folder.path_join(file)) if file.get_extension()=="json" else null
+		if d is Dictionary and d.has("body"):out[file.get_basename()]=d
+	return out
 
 # Which kind of area a layer is, and what it is for.
 static func kind_of(doc:Dictionary,key:String)->Array:
@@ -42,6 +52,7 @@ static func kind_of(doc:Dictionary,key:String)->Array:
 	var layer:Dictionary=doc.get("overlays",{}).get(key,{})
 	if layer.has("team_id"):return ["Job",layer.job]
 	if layer.has("pastime"):return ["Pastime",layer.pastime]
+	if layer.has("animal"):return ["Animal",layer.animal]
 	return ["My own",key]
 
 static func areas(doc:Dictionary,kind:String,id:String)->Array:
@@ -50,14 +61,17 @@ static func areas(doc:Dictionary,kind:String,id:String)->Array:
 func names(app,kind:String)->Array:
 	var out:=[]
 	if kind=="Job":for id in app.roster.jobs:out.append([app.roster.jobs[id].get("name",id),id])
+	elif kind=="Animal":for id in animals:out.append([animals[id].plural,id])
 	else:for id in pastimes:out.append([pastimes[id].name,id])
 	out.sort_custom(func(a,b):return a[0].naturalnocasecmp_to(b[0])<0)
 	return out
 
 func title(app,kind:String,id:String)->String:
+	if kind=="Animal":return animals.get(id,{}).get("plural",id.capitalize())
 	return pastimes.get(id,{}).get("name",id.capitalize()) if kind=="Pastime" else app.roster.jobs.get(id,{}).get("name",id.capitalize())
 
 func about(app,kind:String,id:String)->String:
+	if kind=="Animal":return animals.get(id,{}).get("about","")
 	return pastimes.get(id,{}).get("description","") if kind=="Pastime" else app.roster.jobs.get(id,{}).get("description","")
 
 # Every piece it has something to do with, and why.

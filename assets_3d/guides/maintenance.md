@@ -20,6 +20,10 @@ The **Look at some machinery** behaviour lists the models and how likely each is
 
 The game picks a clear spot at the front, or at any side of a vehicle, and goes by size. They kneel to a drain or anything lower than about 1.35 m, and kneel and then stand for anything taller. [repairs.json](../repairs.json) says what can be done at each height, with extras for things tagged `heating`, `tank`, `motor` or `electrical`.
 
+## Chasing off animals
+
+*Chase off an animal* sends them running after a [visitor that is making a nuisance of itself](animals.md#trouble), whatever they were doing.
+
 ## Television
 
 Anything tagged `television` with an `Off` state can be watched: the wall television and the portable set. It has to be on, and the seat has to face it, be in front of it, near enough, and not behind a wall.
