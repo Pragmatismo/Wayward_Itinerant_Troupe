@@ -690,6 +690,25 @@ func folks():
 		await frames(3)
 		expect(not L.on(p).filter(func(r):return r.kind=="worn").is_empty(),"On again")
 		await until(func():return p.driver==null,900)
+	# --- Never stuck for long, whatever it has got itself into.
+	var sofa_=one("sofa_modular")
+	if sofa_:
+		for dug in [.10,.25]:
+			await put(sofa_.at.x,sofa_.at.y,0)
+			m.position=g.world.ground(sofa_.at)+Vector3.UP*dug
+			m.anchor=m.position
+			if T.fits(m.position):continue
+			var before:int=m.freed
+			press("forward")
+			await until(func():return T.fits(m.position),150)
+			press("forward",false)
+			expect(T.fits(m.position) and m.freed>=before,"Gets out of the middle of a sofa")
+	await put(66.,20.6,180)
+	var not_yet:int=m.freed
+	press("forward")
+	await frames(240)
+	press("forward",false)
+	expect(m.freed==not_yet,"Leaning on something is not being stuck")
 	# --- Every hat there is, off somebody's head and on to its own.
 	p=dummy(spot)
 	aside(p)

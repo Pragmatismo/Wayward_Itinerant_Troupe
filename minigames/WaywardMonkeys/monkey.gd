@@ -51,6 +51,14 @@ var climbed:=0.          # a step just taken, for the body to catch up with
 var tilt:=Vector3.UP
 var lean:=0.
 var safe:=Vector3.ZERO
+var roomy:=Vector3.ZERO  # and the last place with some space round it
+var anchor:=Vector3.ZERO # where it was when it last got anywhere
+var jammed:=0.           # seconds of trying and getting nowhere
+var flaps:=0             # times it has changed its mind there
+var doing_:=""
+var again:=0             # and lately, so that each time it goes further
+var popped:=-INF
+var freed:=0             # times it has had to be let out
 var wet:=false
 var standing:=false
 var jumps:=0
@@ -81,6 +89,8 @@ func setup(game,at:Vector2,facing:float):
 	position=g.world.ground(at)+Vector3.UP*.05
 	rotation.y=facing
 	safe=position
+	roomy=position
+	anchor=position
 	shown=global_transform
 	tricks.setup(self)
 	scare.setup(self)
@@ -140,6 +150,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	grab=will[2]
 	scramble=will[3]
 	loot.tick(dt)
+	wedged(dt,push,push!=Vector2.ZERO or asked>0. or grab or scramble)
 	if tricks.tick(dt,push,run,grab,scramble):
 		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
 		body.advance(dt)
@@ -185,6 +196,79 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		position=safe+Vector3.UP*.1
 		velocity=Vector3.ZERO
 	pose(dt,want)
+
+# --- Stuck ------------------------------------------------------------------
+
+const JAMMED:=.35        # this long with no way out and it is let out
+const POCKET:=1.2        # and this long in somewhere it fits but cannot leave
+
+# Between two branches, or inside something it should never have got into. Leaning on a wall is
+# not stuck, and nor is hanging on.
+func wedged(dt:float,push:Vector2,trying:bool):
+	if tricks.doing!=doing_:
+		doing_=tricks.doing
+		flaps+=1
+	if position.distance_to(anchor)>.16:
+		anchor=position
+		jammed=0.
+		flaps=0
+		if standing and not wet and tricks.doing=="" and space(position)>=5:roomy=position
+		return
+	# Falling, and not getting any lower. Or in the middle of something.
+	var falling:bool=not standing and not wet and tricks.doing=="" and velocity.y<-3.
+	var inside:bool=(trying and tricks.doing=="" or push!=Vector2.ZERO and tricks.doing=="slide") and not tricks.fits(position)
+	if falling or inside:jammed+=dt
+	elif trying and flaps>=6:jammed+=dt*.5
+	elif trying and tricks.doing=="" and velocity.length()<.4:jammed+=dt*JAMMED/POCKET
+	else:jammed=maxf(0.,jammed-dt)
+	if jammed<JAMMED:return
+	jammed=0.
+	if not falling and not inside and flaps<6 and space(position)>0:return
+	pop(push)
+
+# How many ways out there are, of eight, for a body this size.
+func space(p:Vector3)->int:
+	var n:=0
+	var q:=PhysicsShapeQueryParameters3D.new()
+	q.shape=shape
+	q.collision_mask=g.Solid.MASK
+	q.transform=Transform3D(Basis(),p+Vector3.UP*(TALL*.5+.05))
+	for i in 8:
+		q.motion=Vector3(cos(i*TAU/8.),.35,sin(i*TAU/8.))*.35
+		n+=int(get_world_3d().direct_space_state.cast_motion(q)[0]>.95)
+	return n
+
+# Out, to the nearest place with room to move, the way it is pushing for choice. Never through a wall.
+func pop(push:Vector2):
+	var from:=heart()
+	var way:=push.angle() if push else randf()*TAU
+	var to:=Vector3.INF
+	again=again+1 if g.behaviour.elapsed-popped<4. else 0
+	popped=g.behaviour.elapsed
+	for far in [.12,.25,.4,.55,.75,1.,1.3,1.7,2.2].slice(again*3):
+		for y in [0.,.18,-.18,.42,-.42,.8,-.8]:
+			for i in 12:
+				var a:float=way+ceilf(i*.5)*(1. if i%2 else -1.)*TAU/12.
+				var p:=position+Vector3(cos(a)*far,y,sin(a)*far)
+				if p.y<g.world.ground(Vector2(p.x,p.z)).y-.01 and not beneath() or not tricks.fits(p):continue
+				if space(p)<5 or not tricks.place_ray(from,p+Vector3.UP*.2).is_empty():continue
+				to=p
+				break
+			if to.is_finite():break
+		if to.is_finite():break
+	if not to.is_finite():to=roomy+Vector3.UP*.05
+	freed+=1
+	var out:=Vector3(to.x-position.x,0,to.z-position.z).normalized()
+	if tricks.doing:tricks.done()
+	tricks.shy=.5
+	position=to
+	anchor=to
+	flaps=0
+	velocity=out*2.4+Vector3.UP*2.2
+	standing=false
+	jumping=false
+	# Slides out, and does not just turn up there.
+	was="freed"
 
 # Kerbs, stairs and the feet of things.
 func step_up(ahead:Vector3):
