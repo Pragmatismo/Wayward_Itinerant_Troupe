@@ -7,7 +7,7 @@ extends RefCounted
 const Cat=preload("res://catalog.gd")
 const Kit=preload("res://kit_mesh.gd")
 const THINGS=16          # furniture, trees and props
-const PLACE=32           # ground, walls, doors, fences and the edge of the world
+const PLACE=32           # ground, walls, doors, roofs, fences and the edge of the world
 const MASK=THINGS|PLACE
 const NEAR=14.
 const FAR=20.
@@ -16,6 +16,7 @@ const EACH=3             # made in one step
 const SOFT=["crown","leaf","lash","lettering","print","floor_print","printed_ball","spa_water","mud","neon","broadcast"]
 static var shapes:={}
 var world
+var holds=preload("res://runtime/holds.gd").new()   # and where to grab it
 var made:={}             # object id -> {"body","look","at"}
 var wait:=0.
 
@@ -24,6 +25,22 @@ func enter(w):
 	made.clear()
 	for body in w.find_children("*","StaticBody3D",true,false):
 		if not body.has_meta("item"):body.collision_layer|=PLACE
+	roof()
+	holds.enter(self)
+
+# To people a ceiling is something overhead. To anybody who can get up there it is a floor.
+func roof():
+	var mesh:Mesh=world.daylight.roof.mesh
+	if mesh==null or mesh.get_surface_count()==0:return
+	var body:=StaticBody3D.new()
+	var c:=CollisionShape3D.new()
+	c.shape=mesh.create_trimesh_shape()
+	c.shape.backface_collision=true
+	body.add_child(c)
+	body.collision_layer=PLACE
+	body.collision_mask=0
+	body.set_meta("roof",true)
+	world.add_child(body)
 
 # The hard parts of something, or null if a monkey could walk straight through it.
 static func shape(look:String)->Shape3D:

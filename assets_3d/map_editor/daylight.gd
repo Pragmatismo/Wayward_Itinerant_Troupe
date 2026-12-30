@@ -194,6 +194,7 @@ func build_roof(doc:Dictionary):
 	if tiles.is_empty():return
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var low:=Roof.resting(doc)
 	for key in tiles:
 		var cell:=Plan.cell_at(key)
 		var offset:=(cell-corner)*scale
@@ -201,6 +202,7 @@ func build_roof(doc:Dictionary):
 			if part.id=="":continue
 			var fields:=str(part.id).split("@")
 			var h:=float(fields[1])*.001
+			if is_equal_approx(h,Plan.Walls.HEIGHTS.Full):h=low.get(key,h)
 			var poly:=Roof.polygon(part)
 			if Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(offset):
 				if not part.has("points"):

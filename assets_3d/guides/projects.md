@@ -72,6 +72,6 @@ The sandbox is one way to play in this world. Another game is its own Godot proj
 2. **The world.** Extend `res://runtime/sandbox.gd`. Replace `arrive()` for who is playing and what is on the screen, `_physics_process()` for controls and camera, and `_unhandled_input()`. Call `settle()` to bring in the people on the map, `live(dt)` each step to keep everybody going, and `appear(dt)` once the camera has moved.
 3. **Nobody has to be a person.** `player` can be null and so can `ui`. Shared code may compare somebody with `g.player`, but should check it is there before asking it anything. The same goes for `g.ui`.
 4. **The map.** Use the hotel's own map rather than a copy, so that work on it carries over. `runtime/cut.gd` takes an area out of one as it loads, and adds or leaves out objects. The file is never changed.
-5. **Small players.** People treat a table as a solid box. `runtime/solid.gd` makes the real shape of whatever is near, on collision layers of its own, and leaves are soft. Use `Solid.MASK`.
+5. **Small players.** People treat a table as a solid box. `runtime/solid.gd` makes the real shape of whatever is near, on collision layers of its own, and leaves are soft. Use `Solid.MASK`. `solid.holds` knows what they can [hold on to](holds.md).
 
 Movement, creatures and behaviour that another game could use belong in `assets_3d`. Only what is purely that game stays in its folder.

@@ -71,7 +71,7 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
-The macaque also has `trot`, and `rise`, `fall` and `land` for a jump of any length, which the [monkey game](../../minigames/WaywardMonkeys/README.md) uses.
+The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front.
 
 Each needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 

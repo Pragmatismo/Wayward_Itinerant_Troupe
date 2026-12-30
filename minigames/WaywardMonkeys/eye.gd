@@ -28,7 +28,7 @@ func setup(game):
 func input(e):
 	if e is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:turn(-e.relative*MOUSE)
 	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+		if Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:far=maxf(1.1,far*.9)
 		elif e.button_index==MOUSE_BUTTON_WHEEL_DOWN:far=minf(5.,far/.9)
 
@@ -42,7 +42,7 @@ func steer(dt:float):
 	var stick:Vector2=g.Controls.look()
 	if stick:turn(-stick*stick.length()*STICK*dt)
 	var m=g.monkey
-	if told<1.1 or m.pace<.8:return
+	if told<1.1 or m.pace<.8 or m.tricks.doing=="scramble" or m.tricks.doing=="swing":return
 	# Not when it is coming straight at the camera, or it would chase its own tail.
 	var off:=wrapf(atan2(m.velocity.x,m.velocity.z)+PI-yaw,-PI,PI)
 	if absf(off)>2.2:return
@@ -50,23 +50,27 @@ func steer(dt:float):
 
 func follow(dt:float):
 	var m=g.monkey
-	var want:Vector3=m.position+Vector3(0,HIGH+m.climbed,0)
+	var want:Vector3=m.tricks.focus() if m.tricks.doing else m.position+Vector3(0,HIGH+m.climbed,0)
 	# Close behind along the ground, a little lazier up and down.
 	at.x=lerpf(at.x,want.x,minf(1.,dt*18.))
 	at.z=lerpf(at.z,want.z,minf(1.,dt*18.))
 	at.y=lerpf(at.y,want.y,minf(1.,dt*(9. if absf(want.y-at.y)<.9 else 20.)))
+	var space:PhysicsDirectSpaceState3D=g.get_world_3d().direct_space_state
+	# Never lag behind through a wall.
+	var heart:Vector3=m.tricks.heart()
+	var between:=space.intersect_ray(PhysicsRayQueryParameters3D.create(heart,at+heart.direction_to(at)*.09,g.Solid.MASK)) if heart.distance_to(at)>.02 else {}
+	if between:at=between.position.move_toward(heart,.09)
 	var way:=Basis.from_euler(Vector3(pitch,yaw,0))
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=ball
 	query.transform=Transform3D(Basis(),at)
 	query.motion=way.z*far
 	query.collision_mask=g.Solid.MASK
-	var space:PhysicsDirectSpaceState3D=g.get_world_3d().direct_space_state
 	var room:float=far*space.cast_motion(query)[0]
 	# The ball does not notice what it is already touching, so feel with a finger as well.
 	var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at+way.z*(far+.1),g.Solid.MASK))
 	if hit:room=minf(room,at.distance_to(hit.position)-.08)
-	room=maxf(room,.05 if hit else .28)
+	room=maxf(room,minf(.05,at.distance_to(hit.position)*.5) if hit else .28)
 	out=lerpf(out,room,1. if dt>=1. else minf(1.,dt*(22. if room<out else 4.)))
 	g.cam.position=at+way.z*minf(out,room)
 	g.cam.basis=way

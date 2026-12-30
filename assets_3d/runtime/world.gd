@@ -21,6 +21,14 @@ func instance_mesh(mesh:Mesh,at:Vector3,dimensions:Vector3,yaw:=0.0):
 	super.instance_mesh(mesh,at,dimensions,yaw)
 	if at==Vector3.ZERO:get_child(-1).set_meta("wall_mesh",true)
 
+# Whoever is up against a wall can find out which one it is.
+func add_feature(f,features):
+	var from=get_child_count()
+	super.add_feature(f,features)
+	if f.kind=="Wall":
+		for i in range(from,get_child_count()):
+			if get_child(i) is StaticBody3D:get_child(i).set_meta("wall",f)
+
 func _physics_process(_delta):
 	pass
 

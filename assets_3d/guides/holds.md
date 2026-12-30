@@ -1,0 +1,32 @@
+# Holding on: scrambling, rails and edges
+
+`runtime/holds.gd` works out where something small and nimble can hold on: thin things to run along, edges and bars to hang from, and what can be scrambled up. It reads the models and the map as they are, so a new chair or a new wall works without being marked. [Wayward Monkeys](../../minigames/WaywardMonkeys/README.md) uses it, and any other game can.
+
+| | What counts |
+|---|---|
+| Rail | A straight top 20 cm wide or less, with nothing against either side and room above it: the back of a bench, a barrier, a wall standing alone, a fence |
+| Edge | Any other top with an open side and nothing on it there: a table, a counter, the rim of a parasol, the edge of a roof |
+| Scramble | Any side that is not slippery |
+
+Each part of a model is taken as its box, or as a disc or cone for `round` and `cone`. Boards in a line are joined into one. Balls and loose shapes are left out.
+
+## What is slippery
+
+Everything is `rough` unless something says otherwise. [grip.json](../grip.json) lists the exceptions by words in the wall finish, the object's ID or its category.
+
+| Grip | |
+|---|---|
+| `easy` | Trees, trellis, hedges, bales, chain-link. Hang on all day |
+| `rough` | Wood, brick, stone, most furniture. Up it for as long as the breath lasts |
+| `none` | Tiles, paint, steel, glass, appliances, vehicles. Slides off |
+
+To settle one model, put `"grip":"easy"`, `"rough"` or `"none"` at the top of its kit, through its generator. Doors and windows in a wall are always slippery. An open window can be climbed through.
+
+## Using it
+
+`solid.gd` makes the shapes and owns the holds, as `solid.holds`. Only what is near the player is there.
+
+- `near(at, reach, rails_only)` gives `[distance, hold, nearest point, how far along]` for each, nearest first. A hold has ends `a` and `b`, `rail`, `out` for the open side of an edge, `ring` for part of a round rim, and `in` for the safe side of a fence at the edge of the world.
+- `grip(hit)` takes what a ray found and gives `NONE`, `ROUGH` or `EASY`.
+
+Ceilings are solid from above as well as below, so a roof is a floor for whoever gets up there.

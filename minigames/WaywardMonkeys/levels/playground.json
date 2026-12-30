@@ -27,6 +27,12 @@
    {"model": "crowd_barrier", "variant": "Red", "at": [77.0, 23.0], "turn": 90},
    {"model": "crowd_barrier", "variant": "Steel", "at": [75.0, 23.0], "turn": 90},
    {"model": "picnic_table", "variant": "Teak and teal", "state": "Up", "at": [79.0, 27.0], "turn": 15},
+   {"model": "crowd_barrier", "variant": "Steel", "at": [79.6, 34.6], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Red", "at": [79.6, 36.6], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Teal", "at": [79.6, 39.6], "turn": 90},
+   {"model": "picnic_table", "variant": "Teak and coral", "state": "Up", "at": [75.6, 36.2]},
+   {"model": "picnic_table", "variant": "Honey and ivory", "state": "Up", "at": [75.6, 39.6]},
+   {"model": "picnic_table", "variant": "Teak and teal", "state": "Up", "at": [82.0, 40.8], "turn": 90},
    {"model": "sitting_shed", "variant": "Lagoon", "at": [77.0, 32.0], "turn": 90}
   ]
  }

@@ -3315,8 +3315,10 @@ func taxi_check():
 	for i in 3200:
 		await get_tree().physics_frame
 		if g.delivery.worker==worker and worker.moving() and g.delivery.next<=g.delivery.stop:early=true
-		if g.speech.lines:
-			var actor=g.speech.lines.keys()[0]
+		# Anybody else about may be chatting too.
+		var talking:Array=g.speech.lines.keys().filter(func(p):return p==clerk or p in g.delivery.guests)
+		if talking:
+			var actor=talking[0]
 			var line=g.speech.lines[actor]
 			if line.text!=last_line:
 				last_line=line.text

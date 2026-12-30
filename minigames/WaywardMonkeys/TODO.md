@@ -41,18 +41,20 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 
 - [x] A Godot project here, opening straight into the playground
 - [x] Walk, run, jump, and land on top of things
-- [ ] Get the feel of those right, with the numbers at the top of `monkey.gd`
-- [ ] Climb trees, fences and furniture
+- [ ] Get the feel of those right, with the numbers at the top of `monkey.gd` and `tricks.gd`
+- [x] Scramble up trees, fences, walls and furniture, and over the top. Roofs are floors
+- [x] Run along rails, fences and the backs of things
+- [x] Grab an edge or a bar, swing, and fly off
 - [x] Go under things
 - [ ] Scurry: lower and quicker, for tighter gaps (?)
-- [ ] Spring off walls and change direction in the air
-- [ ] Use the tail: swinging and balancing
+- [x] Spring off walls
+- [ ] Change direction in the air
+- [ ] Use the tail for swinging (?)
 - [ ] Special dashes, starting with a rapid zigzag
-- [ ] Forgiving controls: jump near something and grab it (?)
 - [x] Camera low behind the monkey, keeping out of walls
 - [ ] Fade whatever still gets in the way
 - [x] Keyboard and mouse, and a controller. Not yet tried on a real one
-- [x] Trot and jump animations, in the library so every monkey has them
+- [x] Animations for all of it, in the library so every monkey has them
 
 ## 3. Loose in the hotel
 

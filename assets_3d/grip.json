@@ -1,0 +1,11 @@
+{
+ "about": "What small hands and claws can scramble up. easy: hang on all day. rough: up it for as long as the breath lasts. none: slides straight off. Anything not mentioned is rough. A kit can say for itself with \"grip\":\"easy\", \"rough\" or \"none\". See guides/holds.md.",
+ "walls": {
+  "easy": ["Bamboo", "hedge", "green", "Tropical", "Flowering", "Clean", "Dirty", "Black plastic coated"],
+  "none": ["tile", "marble", "laminate", "steel", "glazed", "seafoam", "wallpaper", "Disco", "paint", "dado", "stripe", "dots"]
+ },
+ "things": {
+  "easy": ["landscaping/trees", "landscaping/structures", "hay_bales", "privacy_screen", "golf_kiosk", "kitchen_rack", "crowd_barrier", "shop_shelves", "timber_stack"],
+  "none": ["electronics/", "equipment/medical", "equipment/games", "architecture/plumbing", "vehicles/", "chiller", "marble_pillar", "washup_sink", "bain_marie", "jacuzzi", "mud_bath", "prep_bench", "gym_locker", "filing_cabinet"]
+ }
+}

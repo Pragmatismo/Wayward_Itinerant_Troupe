@@ -132,15 +132,17 @@ func landscape(view,e:Dictionary,side:int):
 		if kind=="Forest":
 			mound(x,1.35,1.45,rng.randf_range(1.4,2.6),Color("527f39"))
 
+# How high the fence round the edge of the world is.
+const RAILS:={"Wooden":1.26,"Chain-link":2.45}
 func rail(start:float,end:float,kind:String):
 	if kind=="Invisible" or end<=start:return
 	var wire:=kind=="Chain-link"
-	var height:=2.45 if wire else 1.25
+	var height:float=RAILS[kind]
 	var color:=Color("576373") if wire else Color("975d38")
 	var count:=ceili((end-start)/2.4)
 	for i in count+1:
 		var x:=lerpf(start,end,float(i)/count)
-		plank(x-.065,x+.065,0,height+.1,color.darkened(.25))
+		plank(x-.065,x+.065,0,(2.55 if wire else 1.35),color.darkened(.25))
 	if wire:
 		Fence.panel(root,"Clean",start,0,end-start,height)
 		plank(start,end,height-.06,height,color)
@@ -258,8 +260,11 @@ func build(view,w:Dictionary):
 			for part in [[-.1,x-Jetty.HALF],[x+Jetty.HALF,span+.1]]:
 				var centre:Vector2=start+along*(part[0]+part[1])*.5
 				view.collision(Vector3(part[1]-part[0],20020,.12),Vector3(centre.x,0,centre.y),root.rotation.y)
+				if e.barrier!="Invisible" and not view.editing:view.get_child(-1).set_meta("fence",e.barrier)
 			Jetty.fences(view,jetty,root.rotation.y)
-		else:view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
+		else:
+			view.collision(Vector3(span+.2,20020,.12),Vector3(mid.x,0,mid.y),root.rotation.y)
+			if e.barrier!="Invisible" and not view.editing:view.get_child(-1).set_meta("fence",e.barrier)
 		rng.seed=int(e.seed)*11+i
 		surface=SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)

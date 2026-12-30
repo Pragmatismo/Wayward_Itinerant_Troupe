@@ -1,7 +1,9 @@
 extends CharacterBody3D
-## The monkey you are. This is how it moves. eye.gd is how you see it.
+## The monkey you are. This is how it gets about on its feet. tricks.gd is what it does with its
+## hands, and eye.gd is how you see it.
 ## The numbers at the top are the feel of it. Metres and seconds.
 const Creature=preload("res://runtime/animals/creature.gd")
+const Tricks=preload("res://tricks.gd")
 const WALK:=1.65
 const RUN:=4.9
 const PICK_UP:=26.       # how fast it gets going
@@ -22,6 +24,12 @@ const TALL:=.36
 const PEOPLE:=2          # the layer they are on
 var g
 var body:=Creature.new()
+var tricks:=Tricks.new()
+var shape:=CapsuleShape3D.new()
+var shown:=Transform3D()  # where its body was drawn last
+var catching_up:=Transform3D()   # from one way of moving into another
+var easing:=0.
+var was:=""
 var asked:=0.
 var off:=9.              # seconds since it was last standing on something
 var jumping:=false
@@ -51,10 +59,9 @@ func setup(game,at:Vector2,facing:float):
 	floor_snap_length=.14
 	safe_margin=.008
 	var c:=CollisionShape3D.new()
-	var s:=CapsuleShape3D.new()
-	s.radius=WIDE
-	s.height=TALL
-	c.shape=s
+	shape.radius=WIDE
+	shape.height=TALL
+	c.shape=shape
 	c.position.y=TALL*.5
 	add_child(c)
 	add_child(body)
@@ -64,6 +71,8 @@ func setup(game,at:Vector2,facing:float):
 	position=g.world.ground(at)+Vector3.UP*.05
 	rotation.y=facing
 	safe=position
+	shown=global_transform
+	tricks.setup(self)
 
 # The jump button, down and up.
 func ask():
@@ -75,16 +84,33 @@ func let_go():
 	if jumping and velocity.y>0.:velocity.y*=LET_GO
 	jumping=false
 
-func tick(dt:float,push:Vector2,run:bool):
+# Off into the air, however that came about.
+func leap(up:=true):
+	jumping=up
+	held=held and up
+	if up:velocity.y=maxf(velocity.y,sqrt(2.*RISE*JUMP)*(1. if held else .75))
+	standing=false
+	asked=0.
+	off=LATE
+	jumps+=1
+	body.play("rise",1.1,.06,true)
+
+func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	asked-=dt
 	off+=dt
 	landed+=dt
+	push=push.limit_length()
+	if tricks.tick(dt,push,run,grab,scramble):
+		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
+		body.advance(dt)
+		cast()
+		return
 	var floor_:=standing
 	if floor_:off=0.
 	var want:=push.limit_length()*(RUN if run else WALK)*(.5 if wet else 1.)
 	var flat:=Vector2(velocity.x,velocity.z)
 	if floor_ or wet:flat=flat.move_toward(want,dt*(PICK_UP if want else STOP))
-	elif want:flat=flat.move_toward(want.normalized()*maxf(want.length(),minf(flat.length(),RUN)),dt*STEER)
+	elif want:flat=flat.move_toward(want.normalized()*maxf(want.length(),flat.length()),dt*STEER)
 	else:flat=flat.move_toward(Vector2.ZERO,dt*DRAG)
 	velocity.x=flat.x
 	velocity.z=flat.y
@@ -204,6 +230,17 @@ func cast():
 	var big:=1.-clampf((global_position.y-hit.position.y)*.16,0.,.5)
 	shade.global_transform=Transform3D(Basis(n.cross(ahead),n,ahead).scaled_local(Vector3(big,1.,big)),hit.position+n*.012)
 
+# Draws the body somewhere, easing over whenever it changes what it is doing.
+func show_at(where:Transform3D,dt:float):
+	if tricks.doing!=was:
+		was=tricks.doing
+		catching_up=where.affine_inverse()*shown
+		easing=1.
+	easing=maxf(0.,easing-dt/.16)
+	var left:=easing*easing*(3.-2.*easing)
+	shown=(where*Transform3D().interpolate_with(catching_up.orthonormalized(),left)).orthonormalized() if left>0. else where
+	body.global_transform=shown
+
 func pose(dt:float,want:Vector2):
 	var floor_:=standing or wet
 	var flat:=Vector2(velocity.x,velocity.z)
@@ -215,12 +252,16 @@ func pose(dt:float,want:Vector2):
 	var n:=tilt.rotated(Vector3.UP,-rotation.y)
 	lean=lerpf(lean,clampf(-round_*pace*.011,-.32,.32) if floor_ else 0.,minf(1.,dt*8.))
 	climbed=move_toward(climbed,0.,dt*(1.2+absf(climbed)*9.))
-	body.position.y=climbed
-	body.rotation=Vector3(atan2(n.z,n.y)+(0. if floor_ else clampf(-velocity.y*.022,-.12,.34)),0.,-atan2(n.x,n.y)+lean)
+	var roll:=tricks.somersault(dt)
+	var lying:=Basis.from_euler(Vector3(atan2(n.z,n.y)+(0. if floor_ else clampf(-velocity.y*.022,-.12,.34)),0.,-atan2(n.x,n.y)+lean))
+	if roll:lying=Basis(Vector3.RIGHT,-roll)
+	var middle:=Vector3.UP*.2 if roll else Vector3.ZERO
+	show_at(global_transform*Transform3D(lying,Vector3(0,climbed,0)+middle-lying*middle),dt)
 	var real:=Vector2(get_real_velocity().x,get_real_velocity().z).length() if is_on_floor() and not wet else pace
 	still=0. if real>.12 or not floor_ or want else still+dt
 	if not floor_:
-		if body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
+		if roll:body.play("tuck",1.,.08)
+		elif body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
 	elif landed<.16 and real<2.6:pass
 	elif real>.12:
 		idle=""

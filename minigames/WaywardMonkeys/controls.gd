@@ -17,6 +17,12 @@ static func setup():
 	key("run",[KEY_SHIFT],JOY_AXIS_TRIGGER_RIGHT,1.)
 	key("jump",[KEY_SPACE])
 	key("menu",[KEY_ESCAPE])
+	key("grab",[KEY_Q])
+	key("scramble",[KEY_E])
+	mouse("grab",MOUSE_BUTTON_LEFT)
+	mouse("scramble",MOUSE_BUTTON_RIGHT)
+	press("grab",JOY_BUTTON_LEFT_SHOULDER)
+	press("scramble",JOY_BUTTON_RIGHT_SHOULDER)
 	press("jump",JOY_BUTTON_A)
 	press("run",JOY_BUTTON_X)
 	press("menu",JOY_BUTTON_START)
@@ -41,7 +47,15 @@ static func press(id:String,button:int):
 	b.device=-1
 	InputMap.action_add_event(id,b)
 
+static func mouse(id:String,button:int):
+	var e:=InputEventMouseButton.new()
+	e.button_index=button
+	e.device=-1
+	InputMap.action_add_event(id,e)
+
 # How hard, and which way on the screen.
 static func push()->Vector2:return Input.get_vector("left","right","forward","back",DEAD)
 static func quick()->bool:return Input.is_action_pressed("run")
+static func grab()->bool:return Input.is_action_pressed("grab")
+static func scramble()->bool:return Input.is_action_pressed("scramble")
 static func look()->Vector2:return Input.get_vector("look_left","look_right","look_up","look_down",DEAD)

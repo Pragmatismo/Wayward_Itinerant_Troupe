@@ -192,7 +192,7 @@ def monkey():
         t=i/8;h={};f={}
         for s,k in S:
             z,y,u=stride(t+(0 if s=='L' else .5),.17,.030,.6);h[s]=(.055,.035+y,.150+z,-10);z,y,u=stride(t+(.5 if s=='L' else 0),.17,.030,.6);f[s]=(.075,.035+y,-.085+z,-6)
-        return P(move=(0,-.105,0),hands=h,feet=f,neck=-30,head=(-20,8*math.sin(t*T),0),tail=(-30,-20,-10,0,10),sway=wag(t,8))
+        return P(move=(0,-.105,0),hands=h,feet=f,neck=0,head=(4,8*math.sin(t*T),0),tail=(-30,-20,-10,0,10),sway=wag(t,8))
     r.clip('climb',18,[(i*2.25,grip(i)) for i in range(8)],pace=.17/(.6*18/24))
     r.clip('leap',22,[(0,P()),(5,P(move=(0,-.070,-.02),hips=-10,chest=10,neck=-8)),(10,P(move=(0,.040,.03),hips=-18,neck=10,hands={'L':(.060,.150,.260,40),'R':(.060,.150,.260,40)},feet={'L':(.050,.080,-.260,60),'R':(.050,.080,-.260,60)},tail=(0,0,0,0,0))),(15,P(move=(0,.020,0),hips=10,hands={'L':(.060,.040,.200,10),'R':(.060,.040,.200,10)},feet={'L':(.060,.120,-.10,30),'R':(.060,.120,-.10,30)},tail=(-20,0,0,0,0))),(21,P())],loop=False)
     # A jump in three parts, for somebody who does not know how far it is until they get there.
@@ -200,6 +200,36 @@ def monkey():
     r.clip('rise',9,[(0,P(**reach((.058,.040,.110,0),(.055,.038,-.170,30),move=(0,-.050,.01),hips=-8,chest=6,neck=-6,tail=(-6,10,14,8,4)))),(3,P(**reach((.055,.190,.250,30),(.050,.050,-.290,64),move=(0,.040,.03),hips=-20,chest=4,neck=8,head=(6,0,0),tail=(-20,-10,0,6,8)))),(8,P(**reach((.062,.180,.235,20),(.055,.095,-.230,54),move=(0,.040,.02),hips=-14,neck=6,head=(2,0,0),tail=(-34,-16,4,14,16))))],loop=False)
     r.clip('fall',20,[(i*5,P(**reach((.095+.006*math.sin(i*T/4),.130,.190,10),(.090-.006*math.sin(i*T/4),.085,-.150,20),move=(0,.040,0),hips=6,chest=-6,neck=-4,head=(-14,0,0),tail=(-62,-26,6,20,24),sway=wag(i/4,14)))) for i in range(4)])
     r.clip('land',10,[(0,P(**reach((.070,.040,.120,0),(.066,.038,-.110,0),move=(0,-.085,.005),hips=8,chest=-4,neck=-10,head=(-10,0,0),tail=(-50,-20,8,20,20)))),(3,P(**reach((.066,.040,.105,0),(.060,.038,-.120,0),move=(0,-.060,.004),hips=4,neck=-4,head=(-4,0,0),tail=(-10,0,6,8,6)))),(9,P())],loop=False)
+    # Flat out up a wall. Like climb, the game stands it on end: forward is up and the ground is the wall.
+    def bound(i):
+        t=i/8;h={};f={}
+        for s,k in S:
+            z,y,u=stride(t+(0 if s=='L' else .16),.34,.050,.5);h[s]=(.062,.035+y,.165+z,-10);z,y,u=stride(t+(.52 if s=='L' else .68),.34,.050,.5);f[s]=(.080,.035+y,-.095+z,-6)
+        c=math.cos(t*T);return P(move=(0,-.100+.012*math.sin(t*T),.018*c),hands=h,feet=f,hips=7*c,spine=-7*c,neck=2,head=(6,0,0),tail=(-26-10*c,-22,-10,6,16),sway=wag(t,12))
+    r.clip('scramble',11,[(i*11/8,bound(i)) for i in range(8)],pace=.34/(.5*11/24))
+    paw={'hands':{'L':(.070,.035,.205,-10),'R':(.066,.035,.150,-10)},'feet':{'L':(.086,.035,-.060,-6),'R':(.082,.035,-.125,-6)}}
+    r.clip('cling',90,[(0,P(move=(0,-.112,0),neck=-4,head=(4,0,0),tail=(-20,-24,-16,-4,8),sway=wag(0,10),**paw)),(22,P(move=(0,-.110,0),neck=-6,head=(0,38,0),tail=(-20,-24,-16,-4,8),sway=wag(.25,10),**paw)),(45,P(move=(0,-.112,0),neck=-4,head=(4,16,0),tail=(-20,-24,-16,-4,8),sway=wag(.5,10),**paw)),(68,P(move=(0,-.110,0),neck=-6,head=(0,-40,0),tail=(-20,-24,-16,-4,8),sway=wag(.75,10),**paw))])
+    # By its hands. They are at (0, .725, .05) from its feet, and the game turns it about them.
+    held=lambda l,h,**k:P(**{**dict(hips=-80,spine=0,chest=-2,neck=26,hands={'L':(.048,.725,.050,-90),'R':(.048,.725,.050,-90)},feet={'L':l,'R':h}),**k})
+    down=(.050,.030,.010,30);
+    r.clip('hang',80,[(i*20,held((.050,.030,.012+.012*math.sin(i*T/4),34),(.050,.044,.004-.012*math.sin(i*T/4),34),move=(0,.050,.085),head=(30,14*math.sin(i*T/4),0),tail=(66,-8,-10,-6,-2),sway=wag(i/4,12))) for i in range(4)])
+    # Not played but looked up: 0 is right at the back of a swing and 20 right at the front.
+    r.clip('swing',21,[(0,held((.052,.075,-.120,70),(.052,.085,-.105,70),move=(0,.055,.075),hips=-70,chest=6,neck=16,head=(18,0,0),tail=(30,-22,-14,0,8))),(10,held(down,down,move=(0,.050,.085),head=(26,0,0),tail=(54,-10,-10,-6,0))),(20,held((.058,.175,.190,-20),(.058,.165,.200,-20),move=(0,.060,.085),hips=-92,chest=-10,neck=34,head=(24,0,0),tail=(84,10,4,-4,-12)))],loop=False)
+    # Hands on the edge, over the top, and up.
+    r.clip('pull_up',11,[(0,held(down,down,move=(0,.050,.085),head=(10,0,0),tail=(50,-10,-10,-6,0))),(4,P(move=(0,.070,.060),hips=-50,chest=8,neck=8,hands={'L':(.075,.190,.215,0),'R':(.075,.190,.215,0)},feet={'L':(.060,.090,-.060,50),'R':(.060,.050,-.100,60)},head=(4,0,0),tail=(10,-20,-10,4,10))),(7,P(move=(0,-.030,.010),hips=-14,neck=-6,hands={'L':(.060,.040,.130,0),'R':(.060,.040,.130,0)},feet={'L':(.066,.060,-.010,20),'R':(.060,.040,-.120,30)},tail=(-24,-20,4,14,16))),(10,P())],loop=False)
+    # Along something no wider than its hands.
+    thin=lambda t,b:dict(hands={'L':(.012,.040,.110+b,0),'R':(.012,.040,.060-b,0)},feet={'L':(.012,.038,-.095-b,0),'R':(.012,.038,-.145+b,0)})
+    r.clip('balance',72,[(i*9,P(move=(.010*math.sin(i*T/8),-.030,0),lean=5*math.sin(i*T/8),neck=6,head=(-2,10*math.sin(i*T/8+2),-5*math.sin(i*T/8)),tail=(4,-14,-6,4,8),sway=(16*math.sin(i*T/8+2.6),22*math.sin(i*T/8+2.2),24*math.sin(i*T/8+1.8),22*math.sin(i*T/8+1.4),16*math.sin(i*T/8+1)),**thin(0,.004*math.sin(i*T/8)))) for i in range(8)])
+    keys=[]
+    for i in range(8):
+        t=i/8;h={};f={}
+        for s,_ in S:
+            z,y,u=stride(t+{'L':.0,'R':.46}[s],.44,.055,.38);h[s]=(.012,H[1]+y,H[2]+z,u*40);z,y,u=stride(t+{'L':.52,'R':.98}[s],.44,.055,.38);f[s]=(.012,F[1]+y,F[2]+z,u*40)
+        keys.append((i*12/8,P(hands=h,feet=f,move=(0,-.020+.014*math.sin(t*T*2),0),hips=8*math.cos(t*T),spine=-8*math.cos(t*T),neck=4,head=(-2,0,0),tail=(-26,-16,0,12,18),sway=(14*math.sin(t*T),20*math.sin(t*T-.5),22*math.sin(t*T-1),18*math.sin(t*T-1.5),12*math.sin(t*T-2)))))
+    r.clip('rail',12,keys,pace=.44/(.38*12/24))
+    # Rolled up, for going head over heels.
+    ball=dict(move=(0,-.020,0),hips=-26,spine=34,chest=36,neck=34,head=(26,0,0),hands={'L':(.050,.130,.060,30),'R':(.050,.130,.060,30)},feet={'L':(.052,.120,.020,20),'R':(.052,.120,.020,20)},tail=(60,34,34,34,30))
+    r.clip('tuck',8,[(0,P(**ball)),(4,P(**{**ball,'head':(30,0,0)}))])
     r.save()
 
 

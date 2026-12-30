@@ -52,7 +52,7 @@ func _physics_process(dt):
 	else:quiet(dt)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)
-	monkey.tick(dt,Controls.push().rotated(-eye.yaw),Controls.quick())
+	monkey.tick(dt,Controls.push().rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)
 	appear(dt)

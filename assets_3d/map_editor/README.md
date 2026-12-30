@@ -49,7 +49,7 @@ Scroll to zoom, middle-drag to pan, and use **Fit** to frame the map. Hold Alt t
 
 ## Ceilings, sky and weather
 
-Choose **Ceilings** in top down or 3D edit. Pick plaster, acoustic tiles or timber. Height is measured from map zero and defaults to 2.65 m. **Show coverage** colours each finish in the plan. **Trim at walls** clips the brush and rectangle on the side where the stroke starts. Room fill follows diagonal walls, crosses floor finishes and treats doors and windows as part of the wall. Repaint after moving walls. For a patio roof or a room with an open side, use a rectangle with trimming off.
+Choose **Ceilings** in top down or 3D edit. Pick plaster, acoustic tiles or timber. Height is measured from map zero and defaults to 2.65 m. A ceiling left at that height rests on the tallest wall holding it up where they are all lower, as over a food stall with 2.2 m screens. **Show coverage** colours each finish in the plan. **Trim at walls** clips the brush and rectangle on the side where the stroke starts. Room fill follows diagonal walls, crosses floor finishes and treats doors and windows as part of the wall. Repaint after moving walls. For a patio roof or a room with an open side, use a rectangle with trimming off.
 
 Use **3D view → Walk** to see the ceiling. Other views hide it while keeping covered space evenly lit. Choose **Time of day** to scrub through the sky in 3D edit or preview. **Daylight** fixes the sky at noon and **Studio** gives everything neutral light. The map stores this preview mode. The slider is local to the editor session.
 
