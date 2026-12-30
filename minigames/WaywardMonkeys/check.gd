@@ -682,7 +682,7 @@ func folks():
 		await put(spot.x+2.,spot.y,270)
 		L.take(row)
 		# Most would have minded.
-		if not F.busy.has(p):F.hand(p,"robbed",{"what":L.holding()[0]})
+		if not F.busy.has(p) or F.busy[p].kind!="robbed":F.hand(p,"robbed",{"what":L.holding()[0]})
 		expect(L.on(p).filter(func(r):return r.kind=="worn" and r.what.slot==row.what.slot).is_empty() and L.holding().size()==1,"Takes %s straight off somebody"%row.what.asset)
 		expect(await until(func():return F.busy.has(p) and F.busy[p].kind=="robbed",60),"They mind")
 		expect(await until(func():return p.here.distance_to(spot)>.4,300),"And come after it")
@@ -709,6 +709,109 @@ func folks():
 		L.give_all_back()
 		expect(p.outfit.outer.head==look.outer.head,"%s goes back"%hat.name)
 	g.outfits.dress(p,bare_)
+	# --- They do not get changed because there is a monkey on them.
+	p=dummy(spot)
+	aside(p)
+	var suit:Dictionary=g.outfits.bought("swimming",p.identity.name,p.identity.model)
+	if expect(not suit.is_empty(),"Something to swim in"):
+		if not p.before_swim:p.before_swim=p.outfit
+		g.outfits.dress(p,suit)
+		var trunks:Dictionary=p.outfit
+		await up_somebody(p,spot)
+		await frames(30)
+		expect(p.outfit==trunks,"Still in their swimsuit")
+		await off_somebody(p)
+		g.behaviour.change_back(p,true)
+	# --- Give them a moment, and then they do something about it.
+	for sort in ["shoo","grab"]:
+		p=dummy(spot,sort)
+		aside(p)
+		if not expect(await up_somebody(p,spot),"Up somebody who is more of a "+sort):continue
+		var pushed:int=F.count.pushed
+		m.scare.lucky=0.
+		expect(await until(func():return m.people.riding,90),"On top")
+		await frames(35)
+		expect(T.doing=="person","There is time to take something")
+		if sort=="shoo":
+			expect(await until(func():return F.count.pushed>pushed,300),"Then they throw it off")
+			expect(await until(func():return m.standing and m.scare.stage=="",240) and m.here.distance_to(p.here)>1.2,"And it lands %.1f away"%m.here.distance_to(p.here))
+		else:
+			expect(await until(func():return F.busy.has(p) and F.busy[p].doing=="march",300) and m.scare.stage=="held","Or lift it down and carry it off")
+			expect(not F.busy.has(p) or F.busy[p].window.is_empty(),"Not to a window, out here")
+			await until(func():return m.scare.stage=="" and p.driver==null,900)
+			expect(not g.world.daylight.sheltered(m.position),"It stays out of doors")
+		await off_somebody(p)
+	# --- Their glasses, while up there, and away.
+	p=dummy(spot,"shoo")
+	var bare_was:Dictionary=p.outfit
+	var specs:Dictionary=bare_was.duplicate()
+	specs.extras=specs.get("extras",{}).duplicate()
+	specs.extras.face=g.outfits.jewel_ids.sun_aviator
+	g.outfits.dress(p,specs)
+	if expect(await up_somebody(p,spot) and await until(func():return m.people.riding,90),"Up somebody in sunglasses"):
+		var row:Array=L.on(p).filter(func(r):return r.what.slot=="face")
+		if expect(row.size()==1,"They are right there"):
+			L.take(row[0])
+			F.hand(p,"robbed",{"what":L.holding()[-1]})
+			expect(F.busy[p].doing=="climbed","One thing at a time")
+			m.scare.lucky=3.
+			press("jump")
+			await until(func():return T.doing!="person",20)
+			for a in ["jump","forward","run","scramble"]:press(a,false)
+			expect(await until(func():return F.busy.has(p) and F.busy[p].kind=="robbed",60),"And now they want them back")
+			L.give_all_back()
+	await off_somebody(p)
+	g.outfits.dress(p,bare_was)
+	# --- Stop, thief.
+	p=dummy(spot)
+	aside(p)
+	var pals:Array=g.people.filter(func(q):return q!=p and q.mind and not q.mind.has("shift")).slice(0,4)
+	for i in pals.size():
+		pals[i].position=g.world.ground(spot+Vector2(2.5,0).rotated(i*TAU/4.+.4))
+		if pals[i].job:pals[i].job.finish()
+		F.nature_[pals[i].identity.name]="grab"
+	await put(spot.x+.8,spot.y,270)
+	m.scare.lucky=5.
+	var helped:int=F.count.helped
+	for go in 6:
+		if F.count.helped==helped:F.rally(p,{"asset":"mobile_phone","variant":""},1.)
+	expect(F.count.helped>helped,"Others join in, %d"%(F.count.helped-helped))
+	helped=F.count.helped
+	F.rally(p,{"asset":"croissant","variant":""},.06)
+	expect(F.count.helped==helped,"Nobody runs after a croissant")
+	for q in pals:
+		if F.busy.has(q):F.busy[q].hand_back()
+		F.nature_.erase(q.identity.name)
+	# --- Up on a table is not out of reach.
+	var table_=one("restaurant_table_4")
+	if table_:
+		p=dummy(table_.at+Vector2(0,1.9),"grab")
+		aside(p)
+		await put(table_.at.x,table_.at.y,0)
+		m.position=g.world.ground(table_.at)+Vector3.UP*.85
+		m.scare.lucky=0.
+		await frames(30)
+		expect(m.position.y>.6,"Up on the table %.2f"%m.position.y)
+		F.hand(p,"grab")
+		expect(await until(func():return m.scare.stage=="held",420),"Reaches right across it, %s"%[F.count])
+		await until(func():return p.driver==null and m.scare.stage=="",1500)
+	# --- Just outside a door is outside.
+	for q in g.world.doors:
+		var inside:int=g.airing.side(q) if q.has("panels") else 0
+		if inside==0:continue
+		var out_:Vector3=q.frame.to_global(Vector3(0,0,-inside*.8))
+		var from_:=Vector2(out_.x,out_.z)
+		if not g.spacing.walkable(g.world.routes,from_):continue
+		p=dummy(from_,"grab")
+		aside(p)
+		await frames(3)
+		var k_=F.Guest.new()
+		k_.setup(g.posse,p,{"run":3.},"guest")
+		k_.folk=F
+		await put(from_.x,from_.y,0)
+		expect(k_.open_air(),"Out of doors by a door")
+		k_.out()
+		expect(k_.window.is_empty() and not g.world.daylight.sheltered(g.world.ground(k_.spot+Vector2(k_.way.x,k_.way.z)*1.5)+Vector3.UP*.5),"And that is where it stays")
 	# --- Out of the window.
 	p=dummy(Vector2(65.6,22.4),"grab")
 	aside(p)
@@ -762,7 +865,7 @@ func folks():
 		who_net.cooldown=60.
 		who_net.position=g.world.ground(spot)
 		await put(spot.x+.7,spot.y,270)
-		m.scare.lucky=3.
+		m.scare.lucky=.5
 		press("forward")
 		press("scramble")
 		expect(await until(func():return T.doing=="person",60),"Up somebody with a net")
@@ -770,6 +873,18 @@ func folks():
 		expect(await until(func():return T.doing!="person",300),"And shake it off")
 		press("forward",false)
 		press("scramble",false)
+		# Right at their feet.
+		for go in 3:
+			await until(func():return m.standing and m.scare.stage=="",200)
+			if net_.busy():net_.hand_back()
+			who_net.position=g.world.ground(spot)
+			who_net.rotation.y=PI*.5
+			await put(spot.x+.38,spot.y,90)
+			m.scare.lucky=0.
+			net_.alert()
+			if await until(func():return m.scare.stage=="netted",260):break
+		expect(m.scare.stage=="netted","Not even under their feet, %s %s"%[net_.count,net_.swing])
+		await until(func():return g.posse.winner==null and m.scare.stage=="",900)
 	was_=Vector3.ZERO
 	var holes:=0
 	for i in 7200:
@@ -790,6 +905,19 @@ func folks():
 	print("INFO folk ",F.count," ",m.people.count," ",L.count," ",m.scare.count," nets ",g.posse.count)
 	expect(F.count.noticed>0,"People noticed")
 	expect(L.order.size()==m.body.loads.size(),"It knows what it has")
+
+# Up the back of somebody who is stood at a spot.
+func up_somebody(p,at:Vector2)->bool:
+	for a in ["jump","forward","run","scramble"]:press(a,false)
+	g.monkey.scare.lucky=1.
+	await charge(at.x+2.2,at.y,270.,["run","scramble"])
+	return await until(func():return g.monkey.tricks.doing=="person" and g.monkey.people.who==p,90)
+
+func off_somebody(p):
+	for a in ["jump","forward","run","scramble"]:press(a,false)
+	if g.monkey.tricks.doing:g.monkey.tricks.done()
+	if g.folk.busy.has(p):g.folk.busy[p].hand_back()
+	await until(func():return p.driver==null and g.monkey.scare.stage=="",300)
 
 func press_take():
 	g.monkey.loot.press()
@@ -928,6 +1056,10 @@ func hotel():
 		peak=maxi(peak,g.people.size())
 		holes+=int(through())
 	print("INFO ",peak," people, ",snappedf((Time.get_ticks_msec()-t)/5400.,.1)," ms a step, ",g.solid.made.size()," solid things, ",g.behaviour.elapsed," s")
+	if g.level.get("guests") is float:
+		var here_:int=g.bookings.heads(g.bookings.staying())
+		expect(here_>=int(g.level.guests)-4,"%d staying from the start"%here_)
+		print("INFO folk ",g.folk.count," nets ",g.posse.count)
 	expect(holes==0,"Not through walls or ceilings, %d"%holes)
 	expect(m.position.is_finite() and m.position.y>m.bottom()-.1,"Still somewhere sensible %s"%m.position)
 	for a in ["forward","left","right","run","jump","grab","scramble"]:press(a,false)

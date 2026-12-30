@@ -7,6 +7,7 @@ const UP:=2.8            # how fast it goes up one
 const HURRY:=3.9         # and running
 const ROUND:=3.          # radians a second, round to the other side
 const OUT:=.27           # from the middle of them to the middle of it
+const PERCH:=Vector2(-.165,.125)   # up from the top of their neck, and back
 const SPRING:=6.9        # upwards, off somebody's shoulders
 const SHOVE:=5.7         # and off their back
 const AHEAD:=1.0         # sees a pair of legs this far off
@@ -34,6 +35,12 @@ func setup(monkey):
 static func head(p)->Vector3:
 	var rig:Skeleton3D=p.body.rig
 	return rig.global_transform*rig.get_bone_global_pose(rig.find_bone("head")).origin
+
+# Which way up somebody's neck is, in the world.
+static func leaning(p)->Basis:
+	var rig:Skeleton3D=p.body.rig
+	var i:=rig.find_bone("neck")
+	return (rig.global_basis*rig.get_bone_global_pose(i).basis*rig.get_bone_global_rest(i).basis.inverse()).orthonormalized()
 
 func there(p)->bool:return is_instance_valid(p) and p.visible and p.floor_id==g.map_id and not p.asleep and not p.swim.phase
 
@@ -83,12 +90,14 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 		sat+=dt
 		var facing:float=who.rotation.y
 		var ahead_:=Vector3(sin(facing),0,cos(facing))
-		m.position=top-ahead_*.075+Vector3.DOWN*.30
+		# Behind and over the top of their head, whichever way they bend. Further off for a big hat.
+		var lean:=leaning(who)
+		m.position=top+lean*Vector3(0,PERCH.x,-PERCH.y-(.035 if who.outfit and who.outfit.get("outer",{}).has("head") else 0.))
 		m.velocity=Vector3.ZERO
 		side=-ahead_
 		m.rotation.y=lerp_angle(m.rotation.y,facing,minf(1.,dt*16.))
 		m.body.play("ride",1.4,.12)
-		m.show_at(Transform3D(Basis(Vector3.UP,m.rotation.y),m.position),dt)
+		m.show_at(Transform3D(lean,m.position),dt)
 		return
 	var out:=p.dot(side)
 	var across:=p.dot(side.cross(Vector3.UP))

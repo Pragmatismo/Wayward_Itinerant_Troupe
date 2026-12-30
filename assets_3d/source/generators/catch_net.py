@@ -151,6 +151,11 @@ def swings():
     clip('net_scoop','Scoop along the ground with a net',44,[(0,poised()),(7,poised(**wound)),(10,poised(**wound)),(13,poised(crouch=.34,spine=36,head=(-20,0,0))),(17,poised(**through)),(24,poised(**through)),(43,poised())],
         [swing([ready(0),round_(7,(-.42,.72,.06),(-.84,-.34,-.24)),round_(10,(-.42,.66,.10),(-.86,-.36,-.10)),round_(12,(-.26,.56,.50),(-.56,-.25,.79)),round_(13,(-.06,.55,.60),(-.04,-.25,.97)),
                 round_(15,(.12,.60,.56),(.56,-.27,.78)),(17,(.16,.92,.48),(.66,.26,.70),(.35,.85,-.4),1,1),(24,(.14,1.02,.44),(.52,.44,.72),(.2,.9,-.45),1,1),over(34,(-.12,1.28,.34),(.0,.92,.20)),ready(43)])],hits=[11,20])
+    # It is right by their feet. Pole nearly upright, and round it goes like a mop.
+    mop=dict(crouch=.10,spine=22,head=(26,0,0),feet=WIDE)
+    clip('net_feet','Mop round your feet with a net',32,[(0,poised()),(4,poised(twist=-16,**mop)),(9,poised(**mop)),(13,poised(twist=16,**mop)),(18,poised(twist=16,**mop)),(31,poised())],
+        [swing([ready(0),round_(4,(-.34,1.27,.33),(-.34,-.90,.24)),round_(6,(-.24,1.26,.42),(-.20,-.92,.30)),round_(9,(-.06,1.26,.46),(.02,-.95,.24)),round_(12,(.08,1.26,.42),(.26,-.92,.26)),
+                (15,(.12,1.26,.42),(.36,-.72,.56),(.55,.75,.30),1,1),(19,(.12,1.26,.40),(.42,.10,.90),(.2,.9,-.35),1,1),over(25,(-.08,1.32,.32),(.0,.90,.30)),ready(31)])],hits=[3,16])
     # On tiptoe, or a bit more than that.
     leap=P(up=.16,spine=-6,head=(-26,0,0),feet={'L':(.12,.20,.02),'R':(-.12,.17,-.16)},toes={'L':30,'R':38})
     clip('net_high','Snatch at something overhead',42,[(0,poised()),(8,poised(crouch=.28,spine=20,head=(-34,0,0))),(12,leap),(16,leap),(20,poised(crouch=.20,spine=12,head=(-20,0,0))),(41,poised())],

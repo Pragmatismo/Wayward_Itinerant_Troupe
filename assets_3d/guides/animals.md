@@ -58,7 +58,7 @@ Each kind is a file in [animals](../animals). A project can have its own version
 | `walk` `run` `fly` `climbs` `jumps` | Metres a second, and how high it can jump in metres. Leave out `fly` or `climbs` if it cannot |
 | `nearest` `stroke` `indoors` | How close it comes to somebody it likes, whether it can be stroked, whether it goes inside |
 | `eats` `steals` | Props or tags. `steals` is `food`, `small` or both |
-| `snatches` | What it takes off people: `head` for hats, and `face` for glasses |
+| `snatches` | What it takes off people, `head` for hats and `face` for glasses, and how tempting each is, 0 to 1 |
 | `nuisance` | How much people mind it before it has done anything |
 | `habits` | What it does with its time, and how much of it |
 | `calls` | What it says when it says `hello` or is `happy`, `cross` or `fed` |

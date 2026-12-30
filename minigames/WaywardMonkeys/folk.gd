@@ -17,7 +17,7 @@ var nature_:={}
 var wait:=0.
 var seen:=0.             # the surest anybody is, for the eye on the screen
 var spotted:=0.          # seconds since somebody last had a proper look
-var count:={"noticed":0,"stolen":0,"minded":0,"returned":0,"grabbed":0,"thrown":0,"wriggled":0,"kinds":{}}
+var count:={"noticed":0,"stolen":0,"minded":0,"returned":0,"grabbed":0,"thrown":0,"wriggled":0,"pushed":0,"helped":0,"kinds":{}}
 
 func setup(game):
 	g=game
@@ -82,6 +82,12 @@ func nature(p)->String:
 			break
 	nature_[key]=out
 	return out
+
+# Would be delighted to have a monkey on their head. Not many people really would.
+func fond(p)->bool:
+	if nature(p) not in ["aww","laugh","photo"]:return false
+	var t:Dictionary=p.mind.get("traits",{}) if p.mind else {}
+	return (float(t.get("pleasant",50))+float(t.get("adventure",50)))*.5>=float(rules.get("fond",62))
 
 func say(p,kind:String,seconds:=2.2,what:={}):
 	var list:Array=rules.get("says",{}).get(kind,[])
@@ -156,7 +162,7 @@ func climbed(p):
 		return
 	hand(p,"climbed")
 func ridden(_p):pass
-func sprung(p):if busy.has(p):busy[p].dismount()
+func sprung(p):if busy.has(p) and busy[p].key not in ["monkey_off","monkey_unseat"]:busy[p].dismount()
 func between(p):
 	if g.posse.keepers.has(p):return
 	if not hand(p,"between"):say(p,"between")
@@ -184,11 +190,33 @@ func stolen(what:Dictionary,at:Vector3,owner_,how:String):
 	calm[owner_]=g.behaviour.elapsed+12.
 	if randf()>=minds:
 		say(owner_,"let it have it",2.6,what)
+		if randf()<.6 and not (busy.has(owner_) and busy[owner_].doing=="climbed"):hand(owner_,"laugh")
 		return
 	count.minded+=1
 	say(owner_,"robbed",2.6,what)
 	if minds>.55:g.posse.alarm(from)
 	hand(owner_,"robbed",{"what":what})
+	rally(owner_,what,minds)
+
+# Stop, thief! The better the thing, the further it carries and the more people come.
+func rally(owner_,what:Dictionary,minds:float):
+	var h:Dictionary=rules.get("help",{})
+	var most:=0
+	for row in h.get("most",[]):if minds>=float(row[0]):most=int(row[1])
+	if most<=0:return
+	var near:=[]
+	var own:Dictionary=g.register.party(g.register.of(owner_))
+	for p in g.local_cast():
+		if p==owner_ or p==g.player or not p.mind or p.asleep or g.posse.keepers.has(p) or busy.has(p) or not at_leisure(p):continue
+		var far:float=p.here.distance_to(owner_.here)
+		if far>float(h.get("hears",9.))*(.5+minds*.7) or far>3.5 and g.world.routes.walled(p.here,owner_.here):continue
+		var odds:float=h.get("natures",{}).get(nature(p),.3)
+		# Yours is ours.
+		if own and g.register.party(g.register.of(p)).get("id","")==own.get("id","-"):odds+=.45
+		if randf()<odds*(.45+minds*.55):near.append([far,p])
+	near.sort_custom(func(a,b):return a[0]<b[0])
+	for i in mini(most,near.size()):
+		if hand(near[i][1],"help",{"what":what,"whose":owner_,"wait":near[i][0]*.05+randf_range(.05,.5)}):count.helped+=1
 
 # Put it back where it was, or on again.
 func returned(what:Dictionary):

@@ -184,6 +184,7 @@ func take(t:Dictionary)->bool:
 	if t.kind in ["hand","worn"]:count.snatched+=1
 	near={}
 	if g.menu:g.menu.tell("home","Take it home to the tree · hold F to put it down",5.)
+	if is_instance_valid(owner_):what.owner=owner_
 	if g.folk and not what.get("stash",false):g.folk.stolen(what,t.at,owner_,t.kind)
 	return true
 

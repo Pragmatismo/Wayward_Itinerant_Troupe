@@ -44,6 +44,39 @@ func leaving(day:int)->int:
 static func words(percent:int)->String:
 	return "Closed to new guests" if percent<=0 else "Very quiet" if percent<=25 else "Quiet" if percent<=45 else "Ticking over" if percent<=65 else "Busy" if percent<=85 else "Packed"
 
+# A hotel that has been open for a while: this many staying already, down from their rooms and
+# getting on with their holidays. Parties are put near each other, and some have only just come.
+func fill(n:int):
+	began=true
+	busy=clampi(roundi(100.*n/maxi(1,limit)),1,100)
+	var today:=floorf(g.minutes/1440.)
+	for go in n*2:
+		var room:=n-heads(staying())
+		if room<=0:break
+		var p:Dictionary=g.register.maker.party(g.behaviour.sources.get(g.behaviour.default_group(),{}),clampi(room,1,4))
+		g.register.file(p)
+		g.register.arrive(p)
+		var been:=randi_range(0,maxi(0,p.nights-1))
+		if been:p.arrived=(today-been)*1440.+randf_range(FIRST,LAST)
+		p.leaves=(today-been+p.nights)*1440.+randf_range(540.,660.)
+		var first=null
+		for r in p.members:
+			var by=null
+			if first!=null:
+				for i in 12:
+					var q:Vector2=first.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(.8,2.2)
+					if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and g.spacing.vacant(g,q,[]) and not g.world.routes.walled(first.here,q):
+						by=q
+						break
+			var who=g.behaviour.spawn("","","",by,r)
+			if who==null:
+				r.where="upstairs"
+				r.back=g.minutes+randf_range(5.,40.)
+				continue
+			who.cooldown=randf_range(0.,9.)
+			if first==null:first=who
+	g.register.touch()
+
 func tick(dt:float):
 	wait-=dt
 	if wait>0.:return

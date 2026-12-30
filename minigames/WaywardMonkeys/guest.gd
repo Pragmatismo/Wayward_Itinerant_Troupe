@@ -3,8 +3,6 @@ extends "res://keeper.gd"
 ## the posing come from keeper.gd. folk.gd says who and why. The clips are made by
 ## assets_3d/source/generators/monkey_people.py.
 const HANDS:=.46         # near enough to be grabbed
-const SHAKE:=2.6         # how long somebody puts up with one on their head
-const FREE:=6.           # presses of the jump button to wriggle out
 const CLIPS:={"aww":["monkey_aww"],"photo":["take_a_photo"],"freeze":["monkey_freeze"],"laugh":["belly_laugh","point_out"],
 	"shoo":["shoo_away","monkey_tell_off"],"scream":["monkey_scream"],"between":["monkey_between"]}
 var folk
@@ -18,6 +16,9 @@ var way:=Vector3.ZERO
 var let:=false
 var likes:=false
 var rode:=0.
+var robbed:=false        # while it was up there
+var wait_:=0.            # they do not all set off at once
+var whose=null           # who they are helping
 
 func hold(_dt:float):pass
 func m_():return posse.m
@@ -26,9 +27,16 @@ func begin(id:String,more:={})->bool:
 	if busy():
 		# Being robbed or climbed on comes before anything else.
 		if id not in ["robbed","climbed"] or doing in ["march","toss_"]:return false
-		if doing=="climbed":return false
+		if doing=="climbed":
+			# First things first. It is still up there.
+			if id=="robbed":
+				what=more.what
+				robbed=true
+			return id=="robbed"
 	elif not take_over():return false
+	var after_it:bool=doing!="" and kind=="robbed" and has_it()
 	kind=id
+	wait_=more.get("wait",0.)
 	tries=0
 	rest=0.
 	speed=0.
@@ -39,23 +47,33 @@ func begin(id:String,more:={})->bool:
 			d={"run":randf_range(3.55,4.05)}
 			play("monkey_where",2.4,.12)
 			start("pat")
+		"help":
+			what=more.what
+			whose=more.whose
+			until=g.behaviour.elapsed+folk.rules.get("chase",{}).get("help",7.)
+			d={"run":randf_range(3.3,4.)}
+			if randf()<.75:folk.say(p,"help",2.,what)
+			play("point_out",1.6,.12)
+			start("pat")
 		"grab":
 			until=g.behaviour.elapsed+folk.rules.get("chase",{}).get("grab",4.5)
 			d={"run":3.3}
 			folk.say(p,"grab",1.8)
 			start("after")
 		"climbed":
-			likes=folk.nature(p) in ["aww","laugh","photo"]
+			likes=folk.fond(p)
 			rode=0.
+			robbed=after_it
+			freeze=randf_range(.95,1.6)
 			folk.say(p,"welcome" if likes else "climbed",2.)
-			play("monkey_welcome" if likes else "monkey_on_me",1.,.12)
+			play("monkey_welcome" if likes else "monkey_shock",1.,.12)
 			start("climbed")
 		_:
 			if not CLIPS.has(id):return give_way()
 			folk.say(p,id,2.4)
 			play(CLIPS[id].pick_random(),1.,.14)
 			start("fuss")
-	p.mind.why={"robbed":"After a monkey","grab":"After a monkey","climbed":"Has a monkey on them"}.get(id,"Watching a monkey")
+	p.mind.why={"robbed":"After a monkey","help":"Helping to catch a monkey","grab":"After a monkey","climbed":"Has a monkey on them"}.get(id,"Watching a monkey")
 	return true
 
 func give_way()->bool:
@@ -102,16 +120,16 @@ func play(id:String,rate:=1.,ease_:=.14):
 func pat(dt:float):
 	slow(dt)
 	face(m_().here-p.here,dt,8.)
-	if since>.5:start("after")
+	if since>.5+wait_:start("after")
 
-func has_it()->bool:return kind!="robbed" or m_().loot.holding().any(func(w):return is_same(w,what))
+func has_it()->bool:return kind not in ["robbed","help"] or m_().loot.holding().any(func(w):return is_same(w,what))
 
 func after(dt:float):
 	var m=m_()
 	if m.scare.stage in ["netted","held","thrown"] or posse.winner!=null:return hand_back()
 	if not has_it():
 		# It has dropped it. That will do.
-		folk.say(p,"dropped",2.2)
+		if kind!="help":folk.say(p,"dropped",2.2)
 		return hand_back()
 	if g.behaviour.elapsed>until or posse.at_home() or shut>3. or height()>2.6 and gap()<2.5 and since>2.:
 		folk.say(p,"gave up "+kind,2.4,what)
@@ -131,7 +149,7 @@ func after(dt:float):
 	if rest>0. or shut>.2 or far>1.7:return
 	var high:=height()
 	if high>2.2 or ahead().dot((m.here-p.here).normalized())<.5 and far>.6:return
-	play("monkey_lunge" if high<1.1 else "monkey_reach_up",1.25,.08)
+	play("monkey_lunge" if high<.5 else "monkey_reach_over" if high<1.32 else "monkey_reach_up",1.25,.08)
 	aimed=false
 	start("reach")
 
@@ -140,7 +158,7 @@ func reach(dt:float):
 	var hits:Array=clip.hits
 	if clock<hits[0]:
 		face(m.here+Vector2(m.velocity.x,m.velocity.z)*.18-p.here,dt,12.)
-		go(ahead()*clampf(gap()-.7,0.,2.6),dt)
+		go(ahead()*clampf((gap()-.78)*4.,0.,2.8),dt)
 	else:go(ahead()*(1.2 if clock<hits[1] and gap()>.8 else 0.),dt)
 	if clock>=hits[0] and clock<=hits[1]:
 		var rig:Skeleton3D=p.body.rig
@@ -156,12 +174,12 @@ func reach(dt:float):
 
 func got_hold():
 	var m=m_()
-	if kind=="robbed":
+	if kind in ["robbed","help"]:
 		if has_it():
 			for slot in m.loot.order.duplicate():
 				if is_same(m.body.loads[slot].what,what):m.loot.let_go(slot)
 			folk.returned(what)
-		folk.say(p,"got it back",2.6,what)
+		folk.say(p,"got it back" if kind=="robbed" else "helped",2.6,what)
 		m.scare.flinch(self)
 		# Some of them have had quite enough.
 		if folk.nature(p)!="grab":
@@ -169,23 +187,37 @@ func got_hold():
 			kind="fuss"
 			return start("fuss")
 	if not m.scare.hold(self):return start("after")
-	folk.count.grabbed+=1
-	folk.say(p,"held",2.4)
-	# Anything of anybody's stays here.
-	for slot in m.loot.order.duplicate():
-		if folk.Creature.minded(m.body.loads[slot].what.asset)>.3:m.loot.give_back(m.loot.let_go(slot))
-	out()
+	keep()
 	play("monkey_hold",1.,.16)
 	start("march")
 
 # --- Seeing it out ----------------------------------------------------------
 
-# The nearest open window, or a door. Out of doors, just over there will do.
+# It is in their hands. Anything of anybody's stays here.
+func keep():
+	var m=m_()
+	folk.count.grabbed+=1
+	folk.say(p,"held",2.4)
+	for slot in m.loot.order.duplicate():
+		if folk.Creature.minded(m.body.loads[slot].what.asset)>.3:m.loot.give_back(m.loot.let_go(slot))
+	out()
+
+# Out of doors already? Under the sky, or on the outside of the nearest door.
+func open_air()->bool:
+	var sky=g.world.daylight
+	if not sky.sheltered(p.global_position+Vector3.UP*.5) or not sky.sheltered(m_().global_position+Vector3.UP*.1):return true
+	for q in g.world.openings+g.world.doors:
+		var by:Vector3=q.frame.to_local(p.global_position)
+		if absf(by.z)>1.4 or absf(by.x)>1.6:continue
+		var inside:int=g.airing.side(q)
+		if inside and signf(by.z)!=float(inside):return true
+	return false
+
+# The nearest open window, or a door. Out of doors, just over there will do, and never back in.
 func out():
 	window={}
-	var indoors:bool=g.world.daylight.sheltered(p.global_position+Vector3.UP*.5)
 	var best:=INF
-	if indoors:
+	if not open_air():
 		for q in g.world.openings+g.world.doors:
 			var glass:bool=q.has("panes")
 			if glass and (q.amount<.6 or not g.airing.fresh.has(q.id)) or not glass and (not q.has("panels") or q.get("cubicle",false) or q.get("sliding",false) or q.get("locked",false)):continue
@@ -203,14 +235,21 @@ func out():
 			var thru:Vector3=q.frame.to_global(Vector3(0,0,-inside*1.))-q.frame.global_position
 			way=Vector3(thru.x,0,thru.z).normalized()
 	if not window:
-		var a:=randf()*TAU
-		spot=g.world.routes.safe(p.here+Vector2(sin(a),cos(a))*2.5)
-		way=Vector3(sin(a),0,cos(a))
-
-# Where a monkey is, held out in front.
-func paws()->Vector3:
-	var rig:Skeleton3D=p.body.rig
-	return (rig.global_transform*rig.get_bone_global_pose(rig.find_bone("hand_L")).origin+rig.global_transform*rig.get_bone_global_pose(rig.find_bone("hand_R")).origin)*.5
+		var sky=g.world.daylight
+		var most:=-INF
+		for i in 16:
+			var d_:=Vector2.RIGHT.rotated(TAU*i/16.+randf()*.3)
+			var v:=randf()*.6
+			for far in [1.4,2.8,4.2]:
+				var q:Vector2=p.here+d_*far
+				if not sky.sheltered(g.world.ground(q)+Vector3.UP*.5):v+=1.
+				if g.world.routes.walled(p.here,q):v-=1.5
+				if not g.world.terrain.pool_at(q).is_empty():v-=.4
+			if v>most:
+				most=v
+				way=Vector3(d_.x,0,d_.y)
+		spot=g.world.routes.safe(p.here+Vector2(way.x,way.z)*1.6)
+		if g.world.routes.walled(p.here,spot) or sky.sheltered(g.world.ground(spot)+Vector3.UP*.5):spot=p.here
 
 func march(dt:float):
 	if m_().scare.keeper!=self:return slipped()
@@ -267,29 +306,43 @@ func slipped():
 func climbed(dt:float):
 	rode+=dt
 	var m=m_()
-	if m.people.who!=p:
-		if since>.3:dismount()
-		return
 	if likes:
-		speed=move_toward(speed,0.,dt*STOP)
-		go(Vector2.ZERO,dt)
-		if rode>9.:likes=false
+		if m.people.who!=p:
+			if since>.3:dismount()
+			return
+		slow(dt)
+		# Not for ever, and not after that.
+		if rode>9. or robbed:
+			likes=false
+			since=0.
+			folk.say(p,"enough",2.)
 		return
-	if key!="monkey_on_me":play("monkey_on_me",1.,.2)
-	# Round and round.
-	speed=move_toward(speed,1.1,dt*4.)
-	p.rotation.y+=dt*2.1*signf(sin(rode*1.3)+.2)
-	go(ahead()*speed,dt)
-	if rode>SHAKE and m.people.riding:
-		var a:=randf()*TAU
-		m.people.shake(Vector3(sin(a)*3.2,3.4,cos(a)*3.2))
-		m.scare.flinch(self)
-		folk.say(p,"shaken",2.)
-		dismount()
+	if clear_head(dt,folk.nature(p)=="grab"):return
+	if m.scare.stage=="held" and m.scare.keeper==self:
+		keep()
+		play("monkey_hold",1.,.16)
+		return start("march")
+	dismount()
 
+func threw():
+	folk.count.pushed+=1
+	folk.say(p,"shaken",2.)
+	# And they will have that back.
+	var m=m_()
+	for slot in m.loot.order.duplicate():
+		var had:Dictionary=m.body.loads[slot].what
+		if is_same(had.get("owner"),p):m.loot.give_back(m.loot.let_go(slot))
+
+# It has gone, one way or another.
 func dismount():
 	if doing!="climbed":return
-	speed=1.4 if not likes else 0.
+	if robbed:
+		robbed=false
+		if m_().loot.holding().any(func(w):return is_same(w,what)):
+			doing="fuss"
+			begin("robbed",{"what":what})
+			return
+	speed=0.
 	play("monkey_gone",1.15,.12)
 	kind="fuss"
 	start("fuss")

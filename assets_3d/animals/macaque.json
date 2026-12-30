@@ -50,9 +50,10 @@
   "food",
   "small"
  ],
- "snatches": [
-  "head"
- ],
+ "snatches": {
+  "head": 1.0,
+  "face": 0.05
+ },
  "habits": {
   "wander": 24,
   "sit": 18,

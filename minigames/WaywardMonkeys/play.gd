@@ -44,6 +44,7 @@ func arrive():
 	if level.get("people",true):settle()
 	# Nobody new turns up unless the level wants a hotel full.
 	if not level.get("guests",true):bookings.busy=0
+	elif level.get("guests") is float:bookings.fill(int(level.guests))
 	solid.enter(world)
 	monkey=Monkey.new()
 	add_child(monkey)

@@ -63,7 +63,7 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 
 ## 3. Loose in the hotel
 
-- [x] Start in the grounds as the monkey, with everybody going about their day. **The hotel** on the menu
+- [x] Start in the grounds as the monkey, with everybody going about their day and forty guests already staying. **The hotel** on the menu
 - [x] Doors open for people, and not for monkeys. Follow somebody through, or find a window. People shut doors behind them more when there is a monkey about
 - [x] Windows that open, and that people open and shut
 - [ ] Levels made only for this game, if some places want it
@@ -78,8 +78,10 @@ Start to finish, however rough.
 - [x] Being noticed: who can see you, hiding up high or under things, keeping still
 - [x] Take things from people, shelves and tables, and get them home to a heap under the tree
 - [x] Up people, off their shoulders, and between their legs
-- [ ] The alarm, spreading from person to person by sight and shouting
+- [ ] The alarm, spreading from person to person by sight and shouting. So far one shout and whoever hears it
 - [x] Guests who chase you for their things, and some who throw you out
+- [x] People near by who join in, more of them for better things
+- [x] Climbed on, they freeze, and then throw you off or carry you out
 - [ ] Tune how many do what, in `folk.json`, once it has been played
 - [x] The net, for anybody who is given one: chasing, scooping, slamming, diving, missing and catching
 - [x] Maintenance man: looks for you, comes when called, searches when he loses you

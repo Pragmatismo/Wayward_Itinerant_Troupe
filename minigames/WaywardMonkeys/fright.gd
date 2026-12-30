@@ -177,11 +177,12 @@ func flinch(from):
 	to("flinch")
 
 # Picked up, by somebody with bare hands.
-func hold(k)->bool:
+# mild is for no longer than it takes to throw it.
+func hold(k,mild:=false)->bool:
 	if stage in ["netted","held","thrown"] or lucky>0.:return false
 	keeper=k
 	presses=0.
-	if g.menu:g.menu.tell("wriggle","Space, and keep at it, to wriggle free",3.5,3)
+	if g.menu and not mild:g.menu.tell("wriggle","Space, and keep at it, to wriggle free",3.5,3)
 	if m.tricks.doing:m.tricks.done()
 	hold_on=false
 	m.velocity=Vector3.ZERO
@@ -194,7 +195,7 @@ func dangled(dt:float):
 	since+=dt
 	words-=dt
 	tag.visible=words>0.
-	fear=move_toward(fear,.12,dt*2.)
+	fear=move_toward(fear,0.,dt*2.)
 	veil.visible=fear>.01
 	veil.material.set_shader_parameter("fear",fear)
 	if not is_instance_valid(keeper.p) or not keeper.busy():return thrown(Vector3.UP*2.)
@@ -245,7 +246,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 	lucky-=dt
 	words-=dt
 	tag.visible=words>0.
-	fear=move_toward(fear,.34 if stage in ["flinch","thrown"] else 1. if stage else 0.,dt*(6. if stage else 1.6))
+	fear=move_toward(fear,.16 if stage=="flinch" else 0. if stage=="thrown" else 1. if stage else 0.,dt*(6. if stage else 1.6))
 	veil.visible=fear>.01
 	if veil.visible:veil.material.set_shader_parameter("fear",fear*(.86+.14*sin(g.behaviour.elapsed*13.)))
 	if stage and stage not in ["flinch","thrown"] and not is_instance_valid(by):relax()

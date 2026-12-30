@@ -1,5 +1,6 @@
 extends RefCounted
 const Roof=preload("res://ceilings.gd")
+const THICK:=.012        # half as thick as a ceiling is, in metres
 const Plan=preload("res://plan.gd")
 var roof:=MeshInstance3D.new()
 var filter:=MeshInstance3D.new()
@@ -213,13 +214,15 @@ func build_roof(doc:Dictionary):
 							if Geometry2D.is_point_in_polygon(Vector2(x+.5,y+.5)/scale,poly):
 								coverage.set_pixelv(offset+Vector2i(x,y),Color(h,0,0))
 			var style:=Plan.FINISHES.find(fields[0])
-			for i in range(2,poly.size()):
-				for j in [0,i-1,i]:
-					var v:=Vector2(cell)+poly[j]
-					st.set_uv(v)
-					st.set_uv2(Vector2(style,0))
-					st.set_normal(Vector3.DOWN)
-					st.add_vertex(Vector3(v.x,h,v.y))
+			# An underside and a top, with the tops of the walls hidden in between.
+			for face in [-THICK,THICK]:
+				for i in range(2,poly.size()):
+					for j in [0,i-1,i]:
+						var v:=Vector2(cell)+poly[j]
+						st.set_uv(v)
+						st.set_uv2(Vector2(style,0))
+						st.set_normal(Vector3.UP if face>0. else Vector3.DOWN)
+						st.add_vertex(Vector3(v.x,h+face,v.y))
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://ceiling.gdshader")
 	st.set_material(mat)

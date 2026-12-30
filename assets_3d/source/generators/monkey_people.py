@@ -27,6 +27,20 @@ def climbed():
     ride=lambda i:P({'L':(.13,1.58+.02*(i%2),.12),'R':(-.13,1.58+.02*(i%2),.12)},spine=-3,sway=.025*(-1)**i,tilt=3*(-1)**i,head=(-8,8*(-1)**i,0),crouch=.01+.015*(i%2))
     clip('monkey_welcome','Give a monkey a ride',96,[(i*12,ride(i)) for i in range(8)]+[(95,ride(0))],loop=True)
 
+def unseated():
+    """The pause while it sinks in, and then up go the hands."""
+    stiff=lambda i,up=0:P({'L':(.36+.012*(-1)**i,1.33,.20),'R':(-.36-.012*(-1)**i,1.33,.20)},spine=4,crouch=.06,head=(16,3*(-1)**i,2*(-1)**i),feet={'L':(.13,0,.05),'R':(-.13,0,-.03)},up=up,sway=.006*(-1)**i)
+    clip('monkey_shock','Realise there is a monkey on you',60,[(3,P({'L':(.42,1.46,.10),'R':(-.42,1.46,.10)},spine=-4,up=.03,head=(-4,0,0),toes={'L':18,'R':18},feet={'L':(.12,.03,.03),'R':(-.12,.03,.0)}))]+[(8+i*4,stiff(i)) for i in range(13)])
+    feet={'L':(.13,0,.10),'R':(-.13,0,-.10)}
+    up=[(5,P({'L':(.26,1.66,.10),'R':(-.26,1.66,.10)},crouch=.07,spine=6,head=(18,0,0),feet=feet)),(9,P({'L':(.15,1.80,-.13),'R':(-.15,1.80,-.13)},crouch=.05,spine=8,head=(24,0,0),feet=feet)),
+        (12,P({'L':(.14,1.82,-.13),'R':(-.14,1.82,-.13)},crouch=.09,spine=10,head=(26,0,0),feet=feet)),(17,P({'L':(.14,2.0,.06),'R':(-.14,2.0,.06)},spine=-6,head=(6,0,0),feet=feet))]
+    # Off it comes, over the top, and out in front to be looked at.
+    away=P({'L':(.105,1.24,.50),'R':(-.105,1.24,.50)},spine=-12,chest=-3,head=(4,0,0),crouch=.01)
+    clip('monkey_unseat','Lift a monkey off your head',36,[(0,stiff(0))]+up+[(23,P({'L':(.13,1.62,.44),'R':(-.13,1.62,.44)},spine=2,head=(4,0,0),feet=feet)),(30,away),(35,away)],hits=[9,14])
+    # Or over the top and off you go. Firm, and no harm done.
+    clip('monkey_off','Throw a monkey off your head',46,[(0,stiff(0))]+up+[(20,P({'L':(.14,1.78,.42),'R':(-.14,1.78,.42)},spine=10,fwd=.03,head=(0,0,0),feet={'L':(.13,0,.26),'R':(-.13,0,-.14)},toes={'R':24})),
+        (24,P({'L':(.16,1.38,.54),'R':(-.16,1.38,.54)},spine=22,fwd=.05,crouch=.06,head=(-10,0,0),feet={'L':(.13,0,.30),'R':(-.13,0,-.16)},toes={'R':30})),(32,P({'L':(.20,1.26,.48),'R':(-.20,1.26,.48)},spine=16,fwd=.04,crouch=.05,head=(-8,0,0),feet={'L':(.13,0,.30),'R':(-.13,0,-.14)}))],hits=[9,14],release=21)
+
 def startled():
     stiff=lambda y=0:P({'L':(.30,1.36,.20),'R':(-.30,1.36,.20)},spine=-6,up=.03,toes={'L':20,'R':20},head=(-6,y,0),feet={'L':(.07,.03,0),'R':(-.07,.03,0)})
     clip('monkey_freeze','Stand very still indeed',170,[(5,stiff()),(40,stiff(4)),(70,stiff(-5)),(110,stiff(3)),(140,stiff()),(154,P({'L':(.14,1.12,.20),'R':(-.14,1.12,.20)},spine=10,crouch=.03,head=(12,0,0)))])
@@ -42,6 +56,10 @@ def catching():
     clip('monkey_lunge','Make a grab for something small',50,[(6,P({'L':(.36,1.10,.10),'R':(-.36,1.10,.10)},crouch=.16,spine=20,head=(-8,0,0),feet=BAND)),(10,P({'L':(.20,.20,.86),'R':(-.20,.20,.86)},**low)),(14,P({'L':(.07,.16,.88),'R':(-.07,.16,.88)},**low)),(22,P({'L':(.07,.18,.84),'R':(-.07,.18,.84)},**low)),
         (32,P({'L':(.12,.70,.42),'R':(-.12,.70,.42)},crouch=.16,spine=30,head=(16,0,0),feet=BAND)),(41,P({'L':(.14,1.12,.30),'R':(-.14,1.12,.30)},crouch=.03,spine=8,head=(24,0,0),feet=BAND))],hits=[8,20])
     clip('monkey_reach_up','Reach for something above you',44,[(6,P({'L':(.22,1.30,.24),'R':(-.22,1.30,.24)},crouch=.14,head=(-20,0,0))),(11,P({'L':(.12,1.98,.28),'R':(-.12,1.98,.28)},up=.10,spine=-4,head=(-28,0,0),feet={'L':(.10,.13,0),'R':(-.10,.13,-.04)},toes={'L':30,'R':30})),(18,P({'L':(.09,1.94,.32),'R':(-.09,1.94,.32)},up=.06,head=(-26,0,0),feet={'L':(.10,.06,0),'R':(-.10,.06,-.04)},toes={'L':26,'R':26})),(28,P({'L':(.12,1.30,.32),'R':(-.12,1.30,.32)},crouch=.08,head=(4,0,0)))],hits=[8,20])
+    # Across a table, a sofa or whatever else is in the way.
+    lean=dict(spine=50,fwd=.10,crouch=.02,head=(-30,0,0),feet={'L':(.12,0,.12),'R':(-.12,.03,-.20)},toes={'R':40})
+    clip('monkey_reach_over','Make a grab across a table',46,[(5,P({'L':(.32,1.24,.10),'R':(-.32,1.24,.10)},crouch=.08,spine=10,head=(-4,0,0),feet=BAND)),(9,P({'L':(.18,.98,.86),'R':(-.18,.98,.86)},**lean)),(13,P({'L':(.07,.94,.88),'R':(-.07,.94,.88)},**lean)),(22,P({'L':(.07,.98,.82),'R':(-.07,.98,.82)},**lean)),
+        (31,P({'L':(.14,1.16,.40),'R':(-.14,1.16,.40)},spine=16,head=(12,0,0),feet=BAND))],hits=[7,20])
     # Out in front, as far away as it will go.
     away=lambda i,s=0:P({'L':(.105,1.24+.02*(i%2),.50),'R':(-.105,1.24+.02*((i+1)%2),.50)},spine=-12,chest=-3,twist=3*(-1)**i,head=(4,s,7*(-1)**i),crouch=.01)
     clip('monkey_hold','Hold a monkey at arm\'s length',40,[(i*5,away(i,14*(-1)**(i//2))) for i in range(8)]+[(39,away(0,14))],loop=True)
@@ -71,4 +89,4 @@ def hat_back():
 
 if __name__=='__main__':
     hat_back()
-    legs();climbed();startled();catching()
+    legs();climbed();unseated();startled();catching()

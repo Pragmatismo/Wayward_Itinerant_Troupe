@@ -4,6 +4,7 @@
  "project": "Sunward",
  "map": "hotel",
  "people": true,
+ "guests": 40,
  "time": 10.5,
  "start": [89.2, 22.9],
  "face": 262,

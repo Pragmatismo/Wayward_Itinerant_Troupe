@@ -12,7 +12,7 @@ const AGAIN=[70.,190.]   # between one and the next, whoever does it
 const SIGHT=42.          # spots a hat this far off
 const NEAR=4.2           # as close as somebody goes to bargain
 const SAYS={
-	"gone":["My {hat}!","That's my {hat}!","Oi! I was wearing that!","It's had my {hat}!","I felt FINGERS."],
+	"gone":["My {hat}!","Give me back my {hat}!","Oi! I was wearing that!","It's had my {hat}!","I felt FINGERS."],
 	"offer":["Peanut? Peanut for the {hat}?","Now. Let's be sensible about this.","I've a peanut here with your name on it.","You want this. I want that.","This is a very good offer."],
 	"again":["You've HAD one!","Another? Oh, for heaven's sake.","It's haggling. It's actually haggling.","That was my last… all right. Last but one."],
 	"back":["Pleasure doing business.","Thank you. It's warm.","There. Nobody needs to know about this.","And it still fits.","I'll check it for passengers later."],
@@ -78,12 +78,12 @@ func dress(what:Dictionary):
 
 func tempting(a)->Array:
 	var out:=[]
-	var slots:Array=a.def.get("snatches",[])
+	var slots:Dictionary=a.def.get("snatches",{})
 	if slots.is_empty() or g.behaviour.elapsed<due or not a.holding().is_empty():return out
 	for p in herd.about(a.global_position,SIGHT):
 		if not easy(a,p):continue
 		for row in wearing(p):
-			if row.what.slot in slots and not Creature.way(row.what).is_empty():out.append([p,row.what.slot])
+			if slots.has(row.what.slot) and randf()<slots[row.what.slot] and not Creature.way(row.what).is_empty():out.append([p,row.what.slot])
 	return out
 
 # Somebody who is not going anywhere, and not up to anything.

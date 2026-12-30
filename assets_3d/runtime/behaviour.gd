@@ -375,7 +375,8 @@ func update(p,dt):
 		g.shifts.duty(g,p,m.pending_duty)
 	calendar(p)
 	if p==g.player or p.orders!="Explore":
-		if m.visit or (p.before_swim and not p.job):cancel(p)
+		# Not while something else has hold of them. They can change when it is over.
+		if p.driver==null and (m.visit or (p.before_swim and not p.job)):cancel(p)
 		return
 	if p.before_swim and not p.swim.phase and p.swim.immersed(p):
 		p.swim.leave(p)

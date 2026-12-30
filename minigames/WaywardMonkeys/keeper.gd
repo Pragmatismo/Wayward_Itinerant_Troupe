@@ -6,11 +6,13 @@ extends RefCounted
 ## doing is "" when they are getting on with their day, and otherwise one of the functions here.
 ## Metres and seconds. While it is not "" nothing else in the game moves them.
 const FPS:=24.
+const FREE:=6.           # presses of the jump button to wriggle out of somebody's hands
 const PICK_UP:=9.        # how fast they get going
 const STOP:=16.
 const TURN:=9.
 const ARMS:=1.62         # the hoop comes down this far in front of them
 const NET:=.40           # near enough to the middle of the hoop to be in it
+const FEET:=.95          # nearer than this, they mop round their own feet with it
 const TALLEST:=2.5       # nobody can reach any higher, even jumping
 # How each swing goes: the clip, when it stops following you, how far the hoop is from them, and
 # how much further they can throw themselves.
@@ -19,6 +21,7 @@ const SWINGS:={
 	"scoop":{"clip":"net_scoop","aim":9,"reach":1.58,"lunge":1.2},
 	"swipe":{"clip":"net_swipe","aim":9,"reach":1.55,"lunge":1.0},
 	"high":{"clip":"net_high","aim":9,"reach":1.25,"lunge":.8},
+	"feet":{"clip":"net_feet","aim":3,"reach":.76,"lunge":.45},
 	"dive":{"clip":"net_dive","aim":7,"reach":1.92,"lunge":2.1}}
 const Net=preload("res://net.gd")
 var g
@@ -52,6 +55,7 @@ var talk:=0.
 var bored:=-INF         # not interested again before this
 var doubt:=0.            # has it seen something? 0 to 1
 var misses:=0
+var freeze:=1.          # before they do anything about one on their head
 var pole:=Transform3D()
 var target:MeshInstance3D  # where it is about to come down
 var count:={"grab":0,"swing":0,"miss":0,"clonk":0,"got":0,"stop":0}
@@ -84,7 +88,7 @@ func say(kind:String,seconds:=1.8):
 # Whatever they were doing, they are not doing it now.
 func take_over()->bool:
 	if p.floor_id!=g.map_id or not p.visible or p.asleep or p.swim.phase or g.commute.holds(p) or g.trips.has(p):return false
-	if p.job:p.job.finish()
+	leave_job()
 	if p.job:return false
 	if p.order:g.orders.cancel(p.order)
 	if p.chat!=null:p.chat.leave(p)
@@ -98,6 +102,14 @@ func take_over()->bool:
 	p.driver=self
 	p.hand.hide()
 	return true
+
+# Up off the sunbed in whatever they had on. They change later, like anybody else.
+func leave_job():
+	if not p.job:return
+	var had:Dictionary=p.job.saved_look if p.job.leader==p and not g.behaviour.undress.has(p.job.doc.asset) else {}
+	if had:p.job.saved_look={}
+	p.job.finish()
+	if had and not p.before_swim:p.before_swim=had
 
 func hand_back():
 	doing=""
@@ -127,21 +139,54 @@ func mount():
 	if not busy() and not take_over() or doing in ["triumph","mounted"]:return
 	say("start",1.4)
 	put_down()
-	play("monkey_on_me",1.1,.1)
+	play("monkey_shock",1.,.1)
+	freeze=randf_range(.8,1.2)
 	start("mounted")
 
 func mounted(dt:float):
-	speed=move_toward(speed,1.3,dt*4.)
-	p.rotation.y+=dt*2.6
-	go(ahead()*speed,dt)
+	if clear_head(dt,false):return
+	play("net_grab",1.4,.15)
+	start("grab")
+
+# --- Getting one off their head ---------------------------------------------
+
+# Where a monkey is, held out in front.
+func paws()->Vector3:
+	var rig:Skeleton3D=p.body.rig
+	return (rig.global_transform*rig.get_bone_global_pose(rig.find_bone("hand_L")).origin+rig.global_transform*rig.get_bone_global_pose(rig.find_bone("hand_R")).origin)*.5
+
+# It wriggled out.
+func slipped():
+	play("net_grab",1.4,.15)
+	start("grab")
+
+# It sinks in, up go the hands, and then either off with it or, to keep, down in front of them.
+# True until that is over, whichever way. Gone before the hands get there and they have nothing.
+func clear_head(dt:float,keep:bool)->bool:
 	var m=quarry()
-	if m.people.who==p and since>1.5:
-		var a:=randf()*TAU
-		m.people.shake(Vector3(sin(a)*3.4,3.2,cos(a)*3.4))
-		m.scare.flinch(self)
-	if m.people.who!=p:
-		play("net_grab",1.4,.15)
-		start("grab")
+	slow(dt)
+	if key not in ["monkey_unseat","monkey_off"]:
+		if m.people.who!=p:return false
+		if since<freeze:
+			if key!="monkey_shock":play("monkey_shock",1.,.1)
+			return true
+		play("monkey_unseat" if keep else "monkey_off",1.,.10)
+		return true
+	var got:bool=m.scare.stage=="held" and m.scare.keeper==self
+	if m.people.who==p and clock>=clip.hits[0]:got=m.scare.hold(self,true)
+	if got and clip.has("release") and clock>=clip.release:
+		var way:=ahead().rotated(randf_range(-.35,.35))
+		m.scare.thrown(Vector3(way.x*4.4,2.5,way.y*4.4))
+		threw()
+	elif not got and m.people.who!=p and clock<clip.hits[0]:return false
+	if over() and m.people.who==p:
+		# Slippery. And again.
+		freeze=.25
+		since=0.
+		play("monkey_shock",1.,.1)
+	return not over()
+
+func threw():pass
 
 # There is a monkey.
 func alert()->bool:
@@ -337,6 +382,8 @@ func chase(dt:float):
 	if talk<=0.:say("chase")
 	# Not right on top of it, or there is no room to swing.
 	var close:float=.9 if high<1.6 else .7
+	# Under their feet. They do not need room for that one.
+	if far<FEET and high<.75 and rest<=0. and shut<.3:return wind_up("feet")
 	if far<close:
 		speed=move_toward(speed,0.,dt*STOP)
 		face(m.here-p.here,dt)
@@ -384,13 +431,13 @@ func strike(dt:float):
 		var left:float=(hits[0]+2.-clock)/(clip.fps*clip.rate)
 		var flat:=Vector2(m.velocity.x,m.velocity.z)
 		var at:Vector2=m.here+flat*maxf(0.,left)*d.get("lead",.8)
-		face(at-p.here,dt,11.)
+		face(at-p.here,dt,11. if swing!="feet" else 22.)
 		speed=move_toward(speed,1.6,dt*STOP)
 		go(ahead()*speed,dt)
 		if clock>=s.aim:
 			aimed=true
 			var room:float=p.here.distance_to(at)-s.reach
-			lunge=clampf(room,-.75,s.lunge)
+			lunge=clampf(room,-.75 if swing!="feet" else -.45,s.lunge)
 	elif clock<hits[1]-(8. if swing=="dive" else 3.):
 		# And now they are committed.
 		var time:float=(hits[1]-s.aim-(8. if swing=="dive" else 3.))/(clip.fps*clip.rate)

@@ -74,5 +74,6 @@ The sandbox is one way to play in this world. Another game is its own Godot proj
 4. **The map.** Use the hotel's own map rather than a copy, so that work on it carries over. `runtime/cut.gd` takes an area out of one as it loads, and adds or leaves out objects, and can build small rooms. The file is never changed.
 5. **Borrowing people.** Set `driver` on somebody to something with `drive(pawn,seconds)` and nothing else moves them while that returns true. Finish what they were doing first, and `direct("Delivery")` so nobody gives them anything else to do. Afterwards clear `driver`, `direct("Explore")`, and they go back to their day. [keeper.gd](../../minigames/WaywardMonkeys/keeper.gd) does this with `take_over()` and `hand_back()`.
 6. **Small players.** People treat a table as a solid box. `runtime/solid.gd` makes the real shape of whatever is near, on collision layers of its own, and leaves are soft. Use `Solid.MASK`. `solid.holds` knows what they can [hold on to](holds.md).
+7. **A hotel that is already open.** `bookings.fill(40)`, after `settle()`, starts with that many guests staying, some of them days into their holiday, and keeps it about that full.
 
 Movement, creatures and behaviour that another game could use belong in `assets_3d`. Only what is purely that game stays in its folder.
