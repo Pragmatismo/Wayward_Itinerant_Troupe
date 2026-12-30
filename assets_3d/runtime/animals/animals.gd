@@ -477,7 +477,7 @@ func raid(a):
 		if r.kind in LITTER and is_instance_valid(r.node) and r.at.distance_to(a.here)<15. and allowed(a,r.at) and about(r.node.global_position,1.2).is_empty():near.append([r.at.distance_to(a.here)+3.,"litter",r])
 	if a.holding().is_empty() and a.def.steals:
 		for o in g.world.objects.values():
-			if not o.prop or o.at.distance_to(a.here)>16. or not allowed(a,o.at) or not small(o):continue
+			if not o.prop or o.at.distance_to(a.here)>16. or not allowed(a,o.at) or not (small(o) if a.def.family!="monkeys" else is_instance_valid(o.node) and Creature.way({"asset":o.f.model,"variant":o.f.get("variant","")})):continue
 			if not ("small" in a.def.steals and a.def.family=="monkeys" or edible(o.f.model,a)):continue
 			near.append([o.at.distance_to(a.here)+randf()*6.-(5. if edible(o.f.model,a) else 0.),"prop",o])
 		if a.def.family=="birds":
@@ -593,8 +593,13 @@ func run_off(a):
 			a.hunger=0.
 			a.say("fed"))
 	elif a.def.family=="monkeys":
-		a.rest("eat",randf_range(4.,9.))
+		var fun:Array=a.body.amusements()
+		a.rest(fun[0] if fun else "sit",randf_range(6.,12.))
 		if randf()<.35:a.rest("look_out",3.)
+		# It suits them. They might keep it on for a while.
+		if a.body.loads and not a.body.loads.has("mouth") and not a.body.loads.has("arm") and randf()<.7:
+			later.append([g.behaviour.elapsed+randf_range(50.,120.),func():if is_instance_valid(a) and a.holding()==what:a.drop_it()])
+			return
 		a.next({"do":"act","clip":"throw","then":Callable(),"release":throw_it.bind(a)})
 		a.call_(func():a.say("happy"))
 	else:a.call_(a.drop_it)
@@ -603,8 +608,7 @@ func throw_it(a):
 	var what:Dictionary=a.holding()
 	if what.is_empty():return
 	carried.erase(a)
-	var node=a.body.drop()
-	if node:node.queue_free()
+	a.empty_hands()
 	var way_:Vector2=Vector2(sin(a.rotation.y),cos(a.rotation.y)).rotated(randf_range(-.5,.5))
 	var to:Vector2=g.world.routes.safe(a.here+way_*randf_range(2.5,5.5))
 	a.pest=minf(1.,a.pest+.25)

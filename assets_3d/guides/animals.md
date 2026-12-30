@@ -94,13 +94,30 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
-The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat.
+The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat, `ride` is sat on somebody's shoulders and `dangle` is being held out by somebody else.
 
-**Things to wear** are in [wear.json](../animals/wear.json), named after the object they come from. Each says how it is made, facing +Z, and for each kind of animal which bone it sits on and where. `wear(id)` in [creature.gd](../runtime/animals/creature.gd) puts it on, `wear(id,true)` only pushes it up out of the way until `settle()`, and `bare(id)` takes it off. `shades_on` puts sunglasses on properly at the frame called `on`. `cool` is sitting about in them, and looks over the top: `slip` in a clip is how far down the nose they are.
-
-Each needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
+**Any animal** needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 
 Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) does.
+
+## What a monkey carries, and how
+
+[carry.json](../animals/carry.json) says how each thing is carried, by any monkey: glasses on its nose, a hat or tiara on its head, pearls round its neck, a towel as a cape, a handbag hooked over its tail, a croissant in its mouth. **Anything small that is not listed goes in its mouth, or under an arm if it is bigger**, so a new prop needs nothing doing to it. There is one of each `slot`, so it can wear the glasses and still have its mouth free for the croissant.
+
+| In `carry.json` | Meaning |
+|---|---|
+| `things` | The ones with their own place: `slot`, and for each kind of animal which bone, where and how it is turned |
+| `plays` | The clip for what it does with it, sat down: `eat`, `drink`, `read`, `hug`, `comb`, `lipstick`, `mirror`, `selfie`, `show`, `cool`. By tag, or on one thing |
+| `minds` | By tag, how much its owner wants it back, 0 to 1. A croissant is hardly anything. A phone, a comb or a lipstick is war |
+| `biggest` `mouthful` `thin` | Too big to take at all, too big for its mouth, and thin enough for it whatever the length |
+
+In [creature.gd](../runtime/animals/creature.gd), `carry(what,from)` puts something wherever it goes, travelling there from `from`, and answers with the slot. `loads` is what it has and `let_go(slot)` gives it back. `loosely(slot)` pushes glasses up out of the way until `settle()`, and `shades_on` puts them on properly at the frame called `on`. `Creature.way(what)` and `Creature.minded(id)` can be asked without a monkey. Capes are [cape.gd](../runtime/animals/cape.gd).
+
+The food and belongings made to be stolen are in `loot.py`: croissant, doughnut, baguette, grapes, handbag, purse, pearls, tiara, phone, headphones, room key and rubber duck.
+
+## Everybody else and a monkey
+
+`monkey_people.py` makes what people do when one is too close: on their head, between their legs, held at arm's length, carried out and thrown gently through a window. `monkey_lunge` and `monkey_reach_up` have `hits`, the frames their hands close, and `monkey_toss` has `release`. Only the [monkey game](../../minigames/WaywardMonkeys/README.md) uses them so far.
 
 ## Where it all is
 
@@ -111,6 +128,8 @@ Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its varia
 python3 assets_3d/source/generators/animals.py
 python3 assets_3d/source/generators/animal_motion.py
 python3 assets_3d/source/generators/animal_people.py
+python3 assets_3d/source/generators/monkey_people.py
+python3 assets_3d/source/generators/loot.py
 python3 assets_3d/source/generators/pet_beds.py
 godot --headless --path sandbox --fixed-fps 60 -- --check --animals
 ```

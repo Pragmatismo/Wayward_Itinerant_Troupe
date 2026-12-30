@@ -5,6 +5,8 @@ extends CharacterBody3D
 const Creature=preload("res://runtime/animals/creature.gd")
 const Tricks=preload("res://tricks.gd")
 const Fright=preload("res://fright.gd")
+const People=preload("res://people.gd")
+const Loot=preload("res://loot.gd")
 const WALK:=1.65
 const RUN:=4.9
 const PICK_UP:=26.       # how fast it gets going
@@ -22,14 +24,14 @@ const STEP:=.21          # goes up this without being asked
 const TOP:=24.
 const WIDE:=.115
 const TALL:=.36
-const GRAB:=.5          # helps itself to anything this near
 const PEOPLE:=2          # the layer they are on
 var g
 var body:=Creature.new()
 var tricks:=Tricks.new()
 var scare:=Fright.new()
+var people:=People.new()
+var loot:=Loot.new()
 var kind:="macaque"
-var got:={}              # what it has on, as it was before: id -> {"asset","variant","state"}
 var shape:=CapsuleShape3D.new()
 var squat:=CapsuleShape3D.new()   # and flat out
 var solid_:=CollisionShape3D.new()
@@ -73,6 +75,7 @@ func setup(game,at:Vector2,facing:float):
 	tall(true)
 	add_child(body)
 	body.setup("macaque","Brown")
+	body.ground=0.
 	body.play("stand")
 	shadow()
 	position=g.world.ground(at)+Vector3.UP*.05
@@ -81,11 +84,13 @@ func setup(game,at:Vector2,facing:float):
 	shown=global_transform
 	tricks.setup(self)
 	scare.setup(self)
+	people.setup(self)
+	loot.setup(self)
 
 # --- What a hunter needs to know. See runtime/animals/hunter.gd.
 
 func heart()->Vector3:return tricks.heart()
-func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing"]
+func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person"]
 func clear(from:Vector3,to:Vector3)->bool:return tricks.ray(from,to).is_empty()
 func watching(a)->bool:return g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.15) and clear(g.cam.global_position,a.global_position+Vector3.UP*.25)
 func frighten(a):scare.frighten(a)
@@ -121,8 +126,11 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	asked-=dt
 	off+=dt
 	landed+=dt
-	if scare.stage=="netted":
-		scare.bagged(dt)
+	people.ghost-=dt
+	collision_mask=g.Solid.MASK|(PEOPLE if people.ghost<=0. else 0)
+	if scare.stage in ["netted","held"]:
+		if scare.stage=="netted":scare.bagged(dt)
+		else:scare.dangled(dt)
 		body.advance(dt)
 		return
 	push=push.limit_length()
@@ -131,7 +139,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	run=will[1]
 	grab=will[2]
 	scramble=will[3]
-	if scare.butter<=0.:help_yourself()
+	loot.tick(dt)
 	if tricks.tick(dt,push,run,grab,scramble):
 		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
 		body.advance(dt)
@@ -139,7 +147,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		return
 	var floor_:=standing
 	if floor_:off=0.
-	var want:=push.limit_length()*(RUN if run else WALK)*scare.haste()*(.5 if wet else 1.)
+	var want:=push.limit_length()*(RUN if run else WALK)*scare.haste()*loot.burden()*(.5 if wet else 1.)
 	var flat:=Vector2(velocity.x,velocity.z)
 	if floor_ or wet:flat=flat.move_toward(want,dt*(PICK_UP if want else 5. if scare.helpless() else STOP))
 	elif want:flat=flat.move_toward(want.normalized()*maxf(want.length(),flat.length()),dt*STEER)
@@ -177,19 +185,6 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		position=safe+Vector3.UP*.1
 		velocity=Vector3.ZERO
 	pose(dt,want)
-
-# Anything it can put on, it does, on the way past.
-func help_yourself():
-	var heart:=tricks.heart()
-	for id in g.solid.made:
-		var o=g.world.objects.get(id)
-		if o==null or not Creature.clothes().has(o.f.get("model","")) or o.node.global_position.distance_to(heart)>GRAB:continue
-		if body.wear(o.f.model,true):
-			got[o.f.model]={"asset":o.f.model,"variant":o.f.get("variant",""),"state":o.f.get("state",""),"at":o.node.global_position}
-			g.world.remove_prop(o)
-			g.solid.forget(id)
-			idle=""
-			return
 
 # Kerbs, stairs and the feet of things.
 func step_up(ahead:Vector3):
@@ -277,6 +272,7 @@ func cast():
 
 # Draws the body somewhere, easing over whenever it changes what it is doing.
 func show_at(where:Transform3D,dt:float):
+	body.ground=bottom()
 	if tricks.doing!=was:
 		was=tricks.doing
 		catching_up=where.affine_inverse()*shown
@@ -297,14 +293,14 @@ func pose(dt:float,want:Vector2):
 	var n:=tilt.rotated(Vector3.UP,-rotation.y)
 	lean=lerpf(lean,clampf(-round_*pace*.011,-.32,.32) if floor_ else 0.,minf(1.,dt*8.))
 	climbed=move_toward(climbed,0.,dt*(1.2+absf(climbed)*9.))
-	var roll:float=-scare.turned if scare.stage=="tumble" else tricks.somersault(dt)
+	var roll:float=-scare.turned if scare.stage in ["tumble","thrown"] else tricks.somersault(dt)
 	var lying:=Basis.from_euler(Vector3(atan2(n.z,n.y)+(0. if floor_ else clampf(-velocity.y*.022,-.12,.34)),0.,-atan2(n.x,n.y)+lean))
 	if roll:lying=Basis(Vector3.RIGHT,-roll)
 	var middle:=Vector3.UP*.2 if roll else Vector3.ZERO
 	show_at(global_transform*Transform3D(lying,Vector3(0,climbed,0)+middle-lying*middle),dt)
 	var real:=Vector2(get_real_velocity().x,get_real_velocity().z).length() if is_on_floor() and not wet else pace
 	still=0. if real>.12 or not floor_ or want else still+dt
-	if scare.stage=="tumble":body.play("tuck",1.,.06)
+	if scare.stage in ["tumble","thrown"]:body.play("tuck",1.,.06)
 	elif scare.helpless():pass
 	elif not floor_:
 		if roll:body.play("tuck",1.,.08)
@@ -318,10 +314,12 @@ func pose(dt:float,want:Vector2):
 		# Now, how do I look?
 		body.play("shades_on",1.,.2)
 		if body.clip=="shades_on" and body.clock>=Creature.moves("macaque").shades_on.on:body.settle()
-	elif still>7. or still>2.2 and idle=="" and body.worn:
-		# Left to itself.
+	elif still>7. or still>2.2 and idle=="" and body.loads:
+		# Left to itself, with whatever it has.
 		if idle=="" or fmod(still,9.)<dt:
-			idle=["cool","cool","sit","look_out"].pick_random() if body.worn and idle else "cool" if body.worn else ["sit","scratch","look_out","sit"].pick_random()
+			var fun:Array=body.amusements()
+			if idle:fun+=["sit","look_out"]
+			idle=(fun[0] if idle=="" else fun.pick_random()) if body.loads and fun else ["sit","scratch","look_out","sit"].pick_random()
 			body.play(idle,1.,.45)
 	elif body.clip!="land" or body.ended:body.play("stand",1.,.16)
 	body.gaze=body.gaze.lerp(g.eye.glance(self) if still>.5 else Vector2(clampf(round_*.1,-.7,.7),0.),minf(1.,dt*5.))

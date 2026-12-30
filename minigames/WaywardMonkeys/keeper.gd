@@ -122,6 +122,27 @@ func start(what:String):
 	doing=what
 	since=0.
 
+# And it is on their head.
+func mount():
+	if not busy() and not take_over() or doing in ["triumph","mounted"]:return
+	say("start",1.4)
+	put_down()
+	play("monkey_on_me",1.1,.1)
+	start("mounted")
+
+func mounted(dt:float):
+	speed=move_toward(speed,1.3,dt*4.)
+	p.rotation.y+=dt*2.6
+	go(ahead()*speed,dt)
+	var m=quarry()
+	if m.people.who==p and since>1.5:
+		var a:=randf()*TAU
+		m.people.shake(Vector3(sin(a)*3.4,3.2,cos(a)*3.4))
+		m.scare.flinch(self)
+	if m.people.who!=p:
+		play("net_grab",1.4,.15)
+		start("grab")
+
 # There is a monkey.
 func alert()->bool:
 	if busy():
@@ -191,7 +212,7 @@ func draw(dt:float):
 	hold(dt)
 
 func hold(dt:float):
-	if p.body.items.is_empty():return
+	if p.body.items.is_empty() or not key.begins_with("net_"):return
 	pole=p.body.items[0].global_transform
 	# Not out from behind their back yet, or put away again.
 	if pole.origin.y<p.global_position.y-3.:return put_down()

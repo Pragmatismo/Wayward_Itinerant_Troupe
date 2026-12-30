@@ -17,6 +17,7 @@ const ROLL:=.7           # head over heels
 const DAZE:=.95          # and which way up is it
 const SPARE:=3.2         # after that it is left alone for a bit
 const BUTTER:=3.         # and cannot pick anything up
+const FLINCH:=.55        # a scare from a person is over this quickly
 const HEIGHT:=.3         # safe this far above anything the other one could jump on
 var m
 var g
@@ -27,6 +28,8 @@ var total:=0.
 var calm:=0.
 var spare:=0.
 var butter:=0.
+var pushed:=Vector2.ZERO
+var presses:=0.
 var lucky:=0.            # nobody can catch it for this long
 var heading:=Vector2.ZERO
 var think:=0.
@@ -79,7 +82,7 @@ func to(what:String):
 	since=0.
 
 func frighten(a):
-	if stage and stage!="bolt" or lucky>0.:return
+	if stage and stage not in ["bolt","flinch"] or lucky>0.:return
 	by=a
 	if stage=="bolt":
 		total=minf(total,LONGEST*.4)
@@ -101,7 +104,7 @@ func frighten(a):
 
 # Landed on. True if it counts.
 func tumble(a,way:Vector3)->bool:
-	if spare>0. or lucky>0. or stage in ["tumble","netted"]:return false
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return false
 	by=a
 	count.tumbles+=1
 	var middle:Vector3=m.tricks.heart()
@@ -122,7 +125,7 @@ func tumble(a,way:Vector3)->bool:
 
 # In somebody's net, and that is that. True if it counts.
 func net(k)->bool:
-	if stage=="netted" or lucky>0.:return false
+	if stage in ["netted","held"] or lucky>0.:return false
 	keeper=k
 	count.netted+=1
 	if m.tricks.doing:m.tricks.done()
@@ -163,19 +166,75 @@ func let_out():
 	butter=0.
 	relax()
 
+# A fright, but only a small one: somebody has screamed or stamped at it. from has here.
+func flinch(from):
+	if stage or lucky>0. or m.tricks.doing in ["swing","person","legs"]:return
+	var away:Vector2=m.here-from.here() if from is Object and from.has_method("here") else m.here-from.here
+	pushed=away.normalized() if away.length()>.05 else -Vector2(sin(m.rotation.y),cos(m.rotation.y))
+	count.flinches=count.get("flinches",0)+1
+	if m.standing and m.tricks.doing=="":m.velocity=Vector3(pushed.x*2.4,2.2,pushed.y*2.4)
+	if randf()<.5:say()
+	to("flinch")
+
+# Picked up, by somebody with bare hands.
+func hold(k)->bool:
+	if stage in ["netted","held","thrown"] or lucky>0.:return false
+	keeper=k
+	presses=0.
+	if g.menu:g.menu.tell("wriggle","Space, and keep at it, to wriggle free",3.5,3)
+	if m.tricks.doing:m.tricks.done()
+	hold_on=false
+	m.velocity=Vector3.ZERO
+	say()
+	to("held")
+	return true
+
+# At arm's length, going wherever they are going. The jump button wriggles.
+func dangled(dt:float):
+	since+=dt
+	words-=dt
+	tag.visible=words>0.
+	fear=move_toward(fear,.12,dt*2.)
+	veil.visible=fear>.01
+	veil.material.set_shader_parameter("fear",fear)
+	if not is_instance_valid(keeper.p) or not keeper.busy():return thrown(Vector3.UP*2.)
+	if m.asked>0.:
+		m.asked=0.
+		presses+=1.
+	presses=maxf(0.,presses-dt*.9)
+	if presses>=keeper.FREE:
+		var k=keeper
+		thrown(Vector3(randf_range(-2.,2.),3.6,randf_range(-2.,2.)))
+		k.slipped()
+		relax()
+		return
+	var facing:float=keeper.p.rotation.y
+	m.velocity=Vector3.ZERO
+	m.position=m.position.lerp(keeper.paws()+Vector3(sin(facing),0,cos(facing))*.03-Vector3.UP*.30,minf(1.,dt*24.))
+	m.rotation.y=lerp_angle(m.rotation.y,facing,minf(1.,dt*12.))
+	m.body.play("dangle",1.+presses*.18,.14)
+	m.show_at(Transform3D(Basis(Vector3.UP,m.rotation.y),m.position),dt)
+	m.shade.hide()
+
+# Let go of, with a bit of a swing.
+func thrown(v:Vector3):
+	keeper=null
+	m.velocity=v
+	m.standing=false
+	m.jumping=false
+	m.off=9.
+	m.people.ghost=.8
+	turned=0.
+	lucky=1.6
+	say()
+	to("thrown")
+
 func drop_everything(way:Vector3):
 	butter=ROLL+DAZE+BUTTER
-	for id in m.body.worn.keys():
-		m.body.bare(id)
-		var what:Dictionary=m.got.get(id,{"asset":id})
-		m.got.erase(id)
-		var side:=Vector2(way.x,way.z).orthogonal()*randf_range(-.8,.8)
-		var at:Vector3=g.world.ground(g.world.routes.safe(m.here-Vector2(way.x,way.z)*randf_range(.1,.7)+side))
-		g.animals.toss(g.animals.picture(what.asset,what.get("variant",""),what.get("state","")),m.tricks.heart(),at,.7,func():g.animals.put_back(what,at))
-		count.dropped+=1
+	count.dropped+=m.loot.scatter_all(way)
 
 # Is it anybody's idea but its own just now?
-func helpless()->bool:return stage in ["fright","tumble","dazed","netted"]
+func helpless()->bool:return stage in ["fright","tumble","dazed","netted","held","thrown"]
 func haste()->float:return BOLT if stage=="bolt" else 1.
 
 # What you asked for goes in, and what it is going to do about it comes out.
@@ -186,10 +245,10 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 	lucky-=dt
 	words-=dt
 	tag.visible=words>0.
-	fear=move_toward(fear,1. if stage else 0.,dt*(6. if stage else 1.6))
+	fear=move_toward(fear,.34 if stage in ["flinch","thrown"] else 1. if stage else 0.,dt*(6. if stage else 1.6))
 	veil.visible=fear>.01
 	if veil.visible:veil.material.set_shader_parameter("fear",fear*(.86+.14*sin(g.behaviour.elapsed*13.)))
-	if stage and not is_instance_valid(by):relax()
+	if stage and stage not in ["flinch","thrown"] and not is_instance_valid(by):relax()
 	match stage:
 		"":
 			# Safe up there, and it does not have to be told to hold on.
@@ -197,6 +256,15 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 				hold_on=m.tricks.doing=="scramble" and not scramble and not grab and m.asked<=0.
 				if hold_on:return [push,run,false,true]
 			return [push,run,grab,scramble]
+		"flinch":
+			if since>FLINCH:relax()
+			var way:=pushed*maxf(0.,1.-since/FLINCH)*1.3+push
+			return [way.limit_length(),true,grab,scramble]
+		"thrown":
+			m.asked=0.
+			turned=minf(TAU,turned+dt*TAU/.7)
+			if since>.15 and (m.standing or m.wet or m.tricks.doing) or since>2.2:relax()
+			return [push*.3,false,false,false]
 		"fright":
 			m.asked=0.
 			if since>JUMP and m.standing or since>.8:to("bolt")

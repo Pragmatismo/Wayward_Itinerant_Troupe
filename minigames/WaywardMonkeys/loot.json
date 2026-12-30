@@ -1,0 +1,56 @@
+{
+ "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar. out is how many before it is picked clean, and refill how many seconds that lasts. worn is what comes off somebody's head or face. praise is said over the heap at home.",
+ "out": 5,
+ "refill": 90,
+ "strew": [
+  {"on": ["restaurant_table_2", "restaurant_table_4"], "odds": 0.75, "most": 2, "things": ["croissant", "croissant|Chocolate", "baguette", "dining_fork", "purse", "mobile_phone", "room_key", "grapes", "beach_shades"]},
+  {"on": ["sun_lounger", "garden_bench", "court_bench", "outdoor_chair"], "odds": 0.45, "most": 1, "things": ["sunglasses", "beach_shades", "sun_lotion", "book", "magazine", "mobile_phone", "hat|Sun hat", "hat|Panama", "headphones", "handbag"]},
+  {"on": ["picnic_table", "bar_table"], "odds": 0.5, "most": 2, "things": ["doughnut", "ice_cream", "island_postcard", "snap_camera", "sunglasses", "drink_can", "snack", "purse", "hat|Baseball cap", "grapes"]},
+  {"on": ["salon_counter", "hygiene_station"], "odds": 1.0, "most": 3, "things": ["lipstick", "hairbrush", "tail_comb", "powder_compact", "nail_varnish", "tiara", "pearl_necklace"]},
+  {"on": ["lobby_desk", "staff_desk"], "odds": 1.0, "most": 2, "things": ["room_key", "island_postcard", "mobile_phone", "pencil"]},
+  {"on": ["lobby_coffee", "sofa_slatted", "sofa_modular", "armchair_club", "armchair_reader"], "odds": 0.5, "most": 1, "things": ["magazine", "island_newspaper", "handbag", "hat|Fedora", "headphones", "book", "room_key"]},
+  {"on": ["bar_counter", "bar_corner"], "odds": 0.6, "most": 2, "things": ["wine_glass", "purse", "pearl_necklace", "island_beer", "mobile_phone", "lipstick"]},
+  {"on": ["bedside"], "odds": 1.0, "most": 2, "things": ["wrist_watch", "tiara", "book", "pearl_necklace"]},
+  {"on": ["prep_bench"], "odds": 0.6, "most": 2, "things": ["baguette", "apple", "orange", "banana", "croissant", "mixing_bowl"]},
+  {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
+ ],
+ "displays": {
+  "buffet_table": [["croissant", "Butter"], ["apple"], ["doughnut", "Strawberry"], ["grapes", "Green"], ["baguette"], ["banana"]],
+  "fruit_bowl": [["apple"], ["banana"], ["orange"], ["grapes", "Black"]],
+  "vending_snacks": [["snack", "Crisps"], ["snack", "Chocolate bar"]],
+  "beach_kitchen": [["doughnut", "Vanilla"], ["baguette"], ["ice_cream"]],
+  "vegetable_crate": [["apple"], ["orange"]]
+ },
+ "worn": {
+  "straw": ["hat", "Sun hat"],
+  "cap": ["hat", "Baseball cap"],
+  "sun_aviator": ["sunglasses"],
+  "sun_cat": ["beach_shades", "Red"],
+  "sun_way": ["beach_shades", "Navy"],
+  "opt_round": ["beach_shades", "Gold"],
+  "opt_square": ["sunglasses"],
+  "opt_oval": ["beach_shades", "Teal"],
+  "pearls": ["pearl_necklace", "Ivory"]
+ },
+ "praise": {
+  "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
+  "croissant": "Still warm.",
+  "baguette": "It got stuck in two doorways.",
+  "lipstick": "That is your colour.",
+  "tail_comb": "About time, too.",
+  "hairbrush": "There is a lot of you to brush.",
+  "rubber_duck": "He says nothing. He knows everything.",
+  "tiara": "Your Majesty.",
+  "handbag": "It is mostly tissues.",
+  "mobile_phone": "Forty-one missed calls.",
+  "room_key": "Which room, though?",
+  "sunglasses": "The jungle has never been so cool.",
+  "hat": "It covers the ears beautifully.",
+  "prize_teddy": "He was not happy there.",
+  "mixing_bowl": "Safety first.",
+  "pearl_necklace": "Real ones. You bit one.",
+  "purse": "Eleven pence and a button.",
+  "island_newspaper": "You are not in it. Yet.",
+  "powder_compact": "Who is that handsome devil?"
+ }
+}

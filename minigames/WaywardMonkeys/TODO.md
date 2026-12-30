@@ -15,7 +15,7 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 
 | Who catches you | What happens |
 |---|---|
-| A guest | They bump you or grab the item. You lose it, and can try for it again |
+| A guest | They take their thing back, or put you out of the nearest window. Food you may keep trying for. Jump, over and over, to wriggle free |
 | The cat | You are tumbled and drop the loot. Instinct takes over and you bolt at double speed with a red tint, away from the cat, but can still steer a bit. Reach a tree and you are safe |
 | The maintenance man | The net. He puts you back over the fence and keeps the loot. He looks for you anywhere |
 | The chef and the waiters | The net, but only in their own rooms. Out of the room, they forget you |
@@ -27,6 +27,7 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 - [ ] Who we are stealing for: a mate to impress, the troop, or both (?)
 - [x] Home is the old olive tree in the middle of the trees by the beach
 - [ ] Whether home is inside the grounds, or whether we also come in over a fence. The Forest edge has the chain-link one (?)
+- [ ] What makes people ignore you one time and mind the next. For now it is who they are, what you have taken, and how you are seen
 - [x] After the net the run is over, and you are back at the tree
 
 ## 1. Groundwork, in the shared code
@@ -67,21 +68,23 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 - [x] Windows that open, and that people open and shut
 - [ ] Levels made only for this game, if some places want it
 - [ ] Speech bubbles when people talk nearby
-- [ ] Guests react to the player as they do to any other monkey
+- [x] Guests react to the player, each in their own way
 
 ## 4. First level: the beach bar
 
 Start to finish, however rough.
 
-- [x] Sunglasses: helps itself to them and puts them on
-- [ ] Pick up, carry and drop. Carrying makes you easier to spot and changes how you move (?)
-- [ ] Being noticed: who can see you, how sharp they are, hiding, keeping still (?)
+- [x] Pick up, wear, carry and drop. Stolen things make you easier to spot, and big ones slow you down
+- [x] Being noticed: who can see you, hiding up high or under things, keeping still
+- [x] Take things from people, shelves and tables, and get them home to a heap under the tree
+- [x] Up people, off their shoulders, and between their legs
 - [ ] The alarm, spreading from person to person by sight and shouting
-- [ ] Guests who bump and grab
+- [x] Guests who chase you for their things, and some who throw you out
+- [ ] Tune how many do what, in `folk.json`, once it has been played
 - [x] The net, for anybody who is given one: chasing, scooping, slamming, diving, missing and catching
 - [x] Maintenance man: looks for you, comes when called, searches when he loses you
 - [x] Chef and waiters: the kitchen and dining room are theirs
-- [ ] Stealing something sets everybody off, cat included. `alarm()` in `posse.gd` is where to start
+- [ ] Stealing something sets everybody off, cat included. So far the owner and the caretaker. `stolen()` in `folk.gd` is where to start
 - [ ] Wriggling out of a net, once (?)
 - [ ] Closing in: more people looking, and exits getting covered, the longer you stay
 - [ ] Getting away with it
@@ -90,7 +93,7 @@ Start to finish, however rough.
 
 - [x] Hiss, stalk, dash, pounce, tumble, and lose interest
 - [x] Panic: red tint, a bit of steering, up a tree to safety. It bolts at 1.4 times its run
-- [ ] Drop the loot when caught. Sunglasses do already
+- [x] Drop the loot when caught
 - [x] A territory round its basket, where it is fiercer
 - [ ] Get the odds right with the numbers in `cat.json`, and for this game in `chasers.json`
 - [ ] Cats and monkeys who are friends (?)
@@ -101,7 +104,7 @@ Start to finish, however rough.
 - [ ] Start screen, pause, settings and saving
 - [ ] Missions as files: time of day, who is about, what to take, the way out and the scenes. A new one should need no new code
 - [ ] Story scenes and dialogue, acted out in the real hotel
-- [ ] The nest, where everything you have stolen piles up. Also where you choose a mission (?)
+- [ ] The nest: a heap builds up under the tree while you play. Keep it between runs. Also where you choose a mission (?)
 - [ ] Guests' reviews as the score at the end of a level (?)
 - [ ] Sound and music (?). There is none anywhere yet
 

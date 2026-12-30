@@ -5395,6 +5395,13 @@ func animal_checks():
 	thief.position=Vector3(-5,0,1)
 	expect(A.prop(thief,can),"Fancies a banana")
 	expect(await wait_until(func():return A.count.stolen>1 and thief.holding().is_empty(),3000) and not g.world.objects.values().any(func(o):return o.f.model=="banana"),"Eats it")
+	# Off with somebody's croissant in its mouth, and on with their sunglasses.
+	for row in [["croissant","mouth"],["sunglasses","eyes"],["handbag","tail"],["lipstick","mouth"]]:
+		if not g.World.Cat.entries.has(row[0]):continue
+		thief.empty_hands()
+		var it:Dictionary={"asset":row[0],"variant":g.World.Cat.entries[row[0]].variants.keys()[0],"state":""}
+		expect(thief.body.carry(it)==row[1] and thief.body.loads.has(row[1]),"Carries a %s its own way"%row[0])
+		expect(thief.body.let_go(row[1]).asset==row[0] and thief.body.loads.is_empty(),"And lets it go")
 	# --- Being nice to them.
 	A.clear()
 	var cat=A.add("cat",Vector2(1,0),"Ginger","Biscuit")

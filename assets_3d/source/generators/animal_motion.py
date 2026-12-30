@@ -220,6 +220,43 @@ def monkey():
         f=lambda h=None:sit({**lazy,**({'R':h} if h else {})},y,x,z,**back);return f(touch(f,off,-60,-1))
     held_=(.046,-.004,.030);down_=(.046,-.020,.036)
     r.clip('cool',200,[(0,sit(lazy,0,2,0,**back)),(12,sit(lazy,-6,8,-5,**back)),(24,sit(lazy,-10,2,0,**back)),(36,sit(lazy,-6,8,5,**back)),(48,sit(lazy,0,2,0,**back)),(70,sit(lazy,26,0,6,**back)),(100,sit(lazy,30,4,8,**back)),(112,pull(24,8,4,held_)),(120,pull(24,16,4,down_)),(146,pull(-16,16,-4,down_)),(154,pull(-12,4,-2,held_)),(170,sit(lazy,-4,0,0,**back))],slip=[[0,0],[113,0],[120,1],[146,1],[153,0]])
+    # What it does with whatever it has made off with. held is where the thing is meanwhile.
+    knee=(.070,.135,.095,30);chin=dict(neck=30)
+    def dab(off,palm=-60,s=-1,**k):
+        """Sitting, with one hand just so on the face."""
+        f=lambda h=None:sit({('L' if s>0 else 'R'):h} if h else None,**k);return f(touch(f,off,palm,s))
+    lips=(0,-.052,.024)
+    r.clip('lipstick',190,[(0,sit({'R':(.040,.235,.150,-40)},0,8,0)),(14,dab((.030,-.052,.020),x=-4,jaw=9)),(24,dab((-.018,-.052,.022),x=-4,z=3,jaw=9)),(34,dab((.030,-.054,.020),x=-6,jaw=11)),(44,dab((-.020,-.054,.022),x=-6,z=4,jaw=11)),(54,dab((.022,-.060,.022),x=-8,jaw=8)),
+        (66,sit({'R':(.075,.215,.130,-20)},0,-2,0,jaw=0)),(72,sit({'R':(.075,.215,.130,-20)},0,-4,0,jaw=12)),(77,sit({'R':(.075,.215,.130,-20)},0,-4,0,jaw=0)),(82,sit({'R':(.075,.215,.130,-20)},0,-5,0,jaw=13)),(88,sit({'R':(.075,.215,.130,-20)},0,-5,0,jaw=0)),
+        (104,sit({'L':(.105,.300,.060,-70),'R':(.075,.205,.120,-20)},-34,-12,-9,twist=8)),(128,sit({'L':(.108,.310,.050,-70),'R':(.075,.205,.120,-20)},-38,-15,-11,twist=9)),(146,sit({'L':(.105,.300,.060,-70),'R':(.075,.205,.120,-20)},30,-12,10,twist=-8)),(170,sit({'L':(.105,.300,.060,-70),'R':(.075,.205,.120,-20)},34,-14,11,twist=-8))],held='lips')
+    def stroke_(side,k):return [(k,dab((side*.012,.062,.016),-90,x=10,z=-6*side)),(k+9,dab((side*.030,.074,-.040),-120,x=16,z=-10*side)),(k+15,dab((side*.052,.030,-.070),-130,x=16,z=-12*side)),(k+20,dab((side*.050,.050,.020),-90,x=8,z=-4*side))]
+    r.clip('comb',170,[(0,sit({'R':(.050,.230,.140,-40)},0,4,0))]+stroke_(1,14)+stroke_(1,42)+stroke_(.2,70)+[(104,sit({'R':(.070,.200,.130,-20)},-30,-10,-8)),(124,sit({'R':(.070,.200,.130,-20)},-34,-12,-10)),(142,sit({'R':(.070,.200,.130,-20)},30,-10,8)),(156,sit({'R':(.060,.220,.135,-30)},20,-4,6))],held='crown')
+    glass=(.020,.300,.175,-70)
+    pat=lambda y,z,o:(lambda f:f(touch(f,o,-80,-1)))(lambda h=None:sit({'L':glass,**({'R':h} if h else {})},y,2,z))
+    r.clip('mirror',200,[(0,sit({'L':glass},0,2,0)),(20,sit({'L':glass},-26,0,-10)),(46,sit({'L':glass},-30,-2,-12)),(64,sit({'L':glass},26,0,10)),(88,sit({'L':glass},30,-2,12)),(106,pat(4,0,(.040,.040,-.010))),(114,pat(4,2,(.044,.054,-.014))),(122,pat(4,0,(.040,.040,-.010))),(130,pat(4,2,(.044,.054,-.014))),(150,sit({'L':glass},0,-10,0,jaw=12)),(172,sit({'L':glass},0,-10,-6,jaw=12)),(186,sit({'L':glass},0,0,0))],held='hand_L')
+    far=(.120,.395,.185,-40)
+    r.clip('selfie',190,[(0,sit({'R':(.050,.225,.150,-50)},0,14,0)),(16,sit({'R':(.050,.232,.150,-50)},-4,16,0)),(30,sit({'R':far},-22,-22,-10,twist=-8)),(38,sit({'R':far},-24,-24,-14,twist=-8,jaw=15)),(62,sit({'R':far},-24,-24,-14,twist=-8,jaw=15)),(76,sit({'R':far,'L':(.085,.340,.075,-90)},-22,-18,12,twist=-8,jaw=2)),(84,sit({'R':far,'L':(.082,.352,.080,-90)},-22,-20,14,twist=-8,jaw=6)),(108,sit({'R':far,'L':(.082,.352,.080,-90)},-22,-20,14,twist=-8,jaw=6)),
+        (126,sit({'R':(.036,.240,.140,-60),'L':(.036,.230,.140,-60)},0,16,0)),(140,sit({'R':(.036,.240,.140,-60),'L':(.036,.230,.140,-60)},3,18,4)),(156,sit({'R':(.036,.240,.140,-60),'L':(.036,.230,.140,-60)},0,14,-4,jaw=10)),(174,sit({'R':(.050,.225,.150,-50)},0,14,0))],held='hand_R')
+    page={'L':(.066,.215,.145,-50),'R':(.066,.215,.145,-50)};low_={'L':(.066,.150,.150,-40),'R':(.066,.150,.150,-40)}
+    r.clip('read',240,[(0,sit(page,-10,14,0)),(22,sit(page,10,14,0)),(26,sit(page,-10,17,0)),(50,sit(page,10,17,0)),(54,sit(page,-10,20,0)),(76,sit(page,8,20,0)),(92,sit({**page,'R':touch(lambda:sit(page,0,10,0),(.006,-.055,.030),-60,-1)},0,8,4)),(108,sit(page,0,12,0)),(126,sit(low_,-34,-14,-4)),(150,sit(low_,30,-14,4)),(166,sit(page,0,10,0)),(178,sit(page,0,4,0,jaw=20)),(204,sit(page,4,6,3,jaw=16)),(220,sit(page,-6,12,0))],held='hands')
+    snug={'L':(.030,.215,.095,-30),'R':(.030,.225,.100,-30)}
+    r.clip('hug',150,[(0,sit(snug,16,18,16)),(36,sit(snug,16,20,18,lean=5)),(74,sit(snug,-14,18,-16)),(112,sit(snug,-14,20,-18,lean=-5))],held='hands')
+    def sup(x,j,**k):
+        """Both hands round something with its top in the mouth."""
+        f=lambda h=None:sit(h,0,x,0,jaw=j,**k);f();m=r.P['head']+r.R['head']@np.array((0,-.030,.150));return f({s:(.034,m[1],m[2],-60) for s in 'LR'})
+    r.clip('drink',150,[(0,sup(6,4)),(18,sup(-6,8)),(34,sup(-34,10)),(44,sup(-36,5)),(52,sup(-34,10)),(60,sup(-36,5)),(68,sup(-34,10)),(82,sup(-6,2)),(92,sup(2,16)),(104,sup(4,18)),(116,sup(4,0)),(134,sup(6,3))],held='mouth')
+    look_=lambda h,x=12,y=0,z=0,**k:sit({'L':(.030,h,.140,-40),'R':(.030,h,.140,-40)},y,x,z,**k);aloft={'L':(.050,.500,.060,-150),'R':(.050,.500,.060,-150)}
+    r.clip('show',200,[(0,look_(.190)),(18,look_(.215,14,8,8)),(36,look_(.215,14,-8,-8)),(52,look_(.245,6,0,0)),(58,look_(.250,4,3,0,jaw=6)),(64,look_(.245,8,-3,0)),(82,look_(.200,10)),(94,sit(aloft,0,-26,0,jaw=16)),(118,sit(aloft,-16,-28,-6,jaw=16)),(140,sit(aloft,16,-28,6,jaw=16)),(158,look_(.200,10)),(176,look_(.190,4,-26,0))],held='hands')
+    beat=lambda i:sit({'L':(.070,.135+.024*(i%2),.095,30),'R':(.070,.135+.024*((i+1)%2),.095,30)},12*math.sin(i*T/8),6+12*(i%2),7*math.sin(i*T/8),chest=12+3*(i%2),feet={'L':(.078,.038,.085,24*(i%2),16),'R':(.078,.038,.085,0,16)})
+    r.clip('tap',80,[(i*5,beat(i)) for i in range(16)])
+    # Up on somebody's shoulders with a leg either side of their neck, holding on to their hair.
+    astride=lambda y,x,z=0,j=0,b=0:P(move=(0,-.150+b,.050),hips=-70,spine=10,chest=14,neck=26,head=(30+x,y,z),jaw=j,tail=(50,-10,-20,-10,10),sway=(6,10,12,10,6),hands={'L':(.050,.150,.170,10),'R':(.050,.150,.170,10)},feet={'L':(.100,-.020,.090,30,10),'R':(.100,-.020,.090,30,10)})
+    r.clip('ride',48,[(0,astride(0,-6)),(12,astride(-22,-10,-4,8,.008)),(24,astride(0,-6,0,0)),(36,astride(24,-10,4,8,.008))])
+    # Held out at arm's length under the arms, and having none of it.
+    def kick_(i):
+        a=math.sin(i*T/4);b=math.cos(i*T/4)
+        return P(move=(0,.060,.080),hips=-84+4*a,spine=2,chest=4,neck=32,head=(36+6*b,14*a,6*b),jaw=10+14*(i%2),twist=5*a,tail=(70,10*b,-10*a,20,20),sway=wag(i/4,26),hands={'L':(.135,.330+.040*a,.110+.02*b,-40),'R':(.135,.330-.040*a,.110-.02*b,-40)},feet={'L':(.060,.010+.060*max(0,a),.020+.070*a,20),'R':(.060,.010+.060*max(0,-a),.020-.070*a,20)})
+    r.clip('dangle',14,[(i*3.5,kick_(i)) for i in range(4)])
     # A jump in three parts, for somebody who does not know how far it is until they get there.
     reach=lambda h,f,**k:dict(hands={'L':h,'R':h},feet={'L':f,'R':f},**k)
     r.clip('rise',9,[(0,P(**reach((.058,.040,.110,0),(.055,.038,-.170,30),move=(0,-.050,.01),hips=-8,chest=6,neck=-6,tail=(-6,10,14,8,4)))),(3,P(**reach((.055,.190,.250,30),(.050,.050,-.290,64),move=(0,.040,.03),hips=-20,chest=4,neck=8,head=(6,0,0),tail=(-20,-10,0,6,8)))),(8,P(**reach((.062,.180,.235,20),(.055,.095,-.230,54),move=(0,.040,.02),hips=-14,neck=6,head=(2,0,0),tail=(-34,-16,4,14,16))))],loop=False)

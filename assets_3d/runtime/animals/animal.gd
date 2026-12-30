@@ -394,10 +394,20 @@ func fly(dt:float):
 # --- Things in the hand, or the beak ----------------------------------------
 
 func take(node:Node3D,what:Dictionary):
+	# Monkeys have a way of carrying most things.
+	if def.family=="monkeys" and body.carry(what,node.global_transform if node.is_inside_tree() else Transform3D(global_basis,body.joint("hand_R"))):
+		node.queue_free()
+		herd.carried[self]=what
+		return
 	var hand:="hand_R" if def.family=="monkeys" else "beak" if def.family=="birds" else "jaw"
 	body.hold(node,hand,Transform3D(Basis(),{"hand_R":Vector3(0,-.03,.045),"beak":Vector3(0,-.012,.05),"jaw":Vector3(0,-.012,.04)}[hand]))
 	node.scale=Vector3.ONE/size_()
 	herd.carried[self]=what
+
+func empty_hands():
+	for slot in body.loads.keys():body.let_go(slot)
+	var n=body.drop()
+	if n:n.queue_free()
 
 func holding()->Dictionary:return herd.carried.get(self,{})
 
@@ -406,6 +416,5 @@ func drop_it():
 	var what:=holding()
 	if what.is_empty():return
 	herd.carried.erase(self)
-	var n=body.drop()
-	if n:n.queue_free()
+	empty_hands()
 	if not what.get("gone",false):herd.put_back(what,global_position)

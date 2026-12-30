@@ -1,0 +1,41 @@
+{
+ "about": "What people without a net make of the monkey, only in this game. A nature is what somebody is like, always the same for the same person. base is how common it is, and traits how much each point of theirs above or below fifty adds. guests is true for what nobody does at work. within is how near it has to be. distracted is how often anybody takes no notice. chase is how many seconds they keep it up.",
+ "distracted": 0.22,
+ "chase": {"robbed": 9, "grab": 4.5},
+ "natures": {
+  "ignore": {"base": 16, "traits": {"energy": -0.2}},
+  "aww": {"base": 16, "traits": {"pleasant": 0.4}},
+  "photo": {"base": 12, "traits": {"adventure": 0.3}, "guests": true},
+  "laugh": {"base": 13, "traits": {"fun": 0.35}},
+  "freeze": {"base": 9, "traits": {"adventure": -0.15}},
+  "scream": {"base": 8, "traits": {"adventure": -0.3}, "within": 6},
+  "shoo": {"base": 12, "traits": {"tidiness": 0.2, "rules": 0.15}, "within": 5},
+  "grab": {"base": 11, "traits": {"rules": 0.2, "temper": 0.25}, "within": 5.5}
+ },
+ "says": {
+  "ignore": ["Was that a monkey? …No.", "Mm.", "I'm on holiday. I'm not getting involved.", "One of those days."],
+  "aww": ["Oh, look at its little HANDS.", "Hello, you!", "I want one. I want that one.", "Who's a gorgeous boy?"],
+  "photo": ["Hold still. Hold STILL.", "Nobody will believe this.", "Say cheese! Say… eek!", "That's the Christmas card sorted."],
+  "laugh": ["Ha! Look at him go!", "Go on, my son!", "Better than the entertainment.", "He's got my ex-husband's walk."],
+  "freeze": ["Nobody. Move.", "…", "They can smell fear.", "If I don't look at it, it isn't there."],
+  "scream": ["AAAARGH!", "IT LOOKED AT ME!", "GET IT AWAY! GET IT AWAY!", "MONKEYYY!"],
+  "shoo": ["Shoo! Go on! Shoo!", "Away with you!", "This is a private function!", "Not today, thank you."],
+  "grab": ["Right. Come here, you.", "I had four brothers. Come HERE.", "Somebody has to do it.", "Out you go, sunshine."],
+  "between": ["OOH!", "Well, I say!", "That was COLD!", "I felt a tail.", "At my age!"],
+  "climbed": ["IT'S ON ME! IT'S ON ME!", "GET IT OFF!", "Mind the HAIR!", "It's got my EAR!"],
+  "welcome": ["Oh! Hello up there!", "He's chosen me!", "Take the picture! TAKE THE PICTURE!", "What a view you must have."],
+  "shaken": ["And STAY off!", "This is a new blouse!", "I'll be combing that out for a week."],
+  "robbed": ["HEY! That's my {thing}!", "That monkey's got my {thing}!", "Oi! Come back with that {thing}!", "My {thing}! STOP, THIEF!"],
+  "let it have it": ["That was my {thing}. Oh, well.", "Enjoy it, little fella.", "It obviously needed that {thing} more than I did.", "Bon appétit!", "I'll get another. I've got the wristband."],
+  "chasing robbed": ["Give it BACK!", "That was a PRESENT!", "It doesn't even SUIT you!", "I know your FACE!", "Drop it! DROP it!"],
+  "chasing grab": ["Come here!", "Nice monkey. Nice, STUPID monkey.", "Nearly… nearly…", "Hold still!"],
+  "gave up robbed": ["Keep the {thing}! See if I care!", "I'm writing to the travel company.", "It'll be on the internet by teatime.", "I hope it itches."],
+  "gave up grab": ["Slippery little so-and-so.", "I've put my back out.", "Fine. You win.", "And let that be a lesson to you."],
+  "dropped": ["Ha! Thank you very much.", "That's better.", "Now go away."],
+  "got it back": ["MINE, I think.", "Got it! Ugh, it's sticky.", "I'll take that {thing}, thank you.", "And don't come back!"],
+  "held": ["Got you!", "There we are. No biting.", "Oh, you're heavier than you look.", "Gently, now. Gently."],
+  "marching": ["No, no. You don't live here.", "Excuse us. Monkey coming through.", "Stop that wriggling.", "It's for your own good.", "Could somebody get the window?"],
+  "out you go": ["Off you pop!", "Mind how you go!", "Bye-bye, now!", "Wheeee. There."],
+  "slipped": ["It's like holding soap!", "Oh! It's gone!", "Come back here!"]
+ }
+}

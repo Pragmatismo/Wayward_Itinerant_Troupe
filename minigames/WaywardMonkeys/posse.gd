@@ -107,7 +107,19 @@ func setup(game):
 		if d.has("guards"):rooms[id]=rooms_with(g.world.plan,d.guards)
 	for q in g.world.doors:if q.open:propped[q.id]=true
 	ending()
-	if g.level.get("people",true):hire()
+	if g.level.get("people",true):
+		hire()
+		visitors(int(g.level.get("visitors",0)))
+
+# A few guests, for a level that does not have a hotel full.
+func visitors(n:int):
+	var floors:Array=g.world.plan.get("ceilings",{}).keys()
+	for i in n:
+		for k in 40:
+			var q:Vector2=Vector2(Plan.cell_at(floors.pick_random()))+Vector2(randf(),randf()) if floors and randf()<.7 else home+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(8.,16.)
+			if not g.spacing.walkable(g.world.routes,q) or not g.available_ground(q) or not g.spacing.vacant(g,q,[]):continue
+			g.behaviour.spawn("","","",q)
+			break
 
 func ending():
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -218,12 +230,8 @@ func muster():
 # Something moved. The nearer it is and the faster it goes, the sooner they are sure.
 func spots(k)->bool:
 	var s:Dictionary=k.d.seeks
-	var far:float=k.gap()
-	var seen:=false
-	if not at_home() and far<s.get("sees",12.) and k.p.visible and not k.p.asleep:
-		var way:Vector2=(m.here-k.p.here).normalized()
-		if (far<2.6 or k.ahead().dot(way)>s.get("side",.1)) and k.sees():seen=true
-	k.doubt=clampf(k.doubt+(.1*(.7+m.pace*.35)*s.get("sharp",1.)*(2.-far/s.get("sees",12.)) if seen else -.05),0.,1.)
+	var rate:float=g.folk.sight(k.p) if not at_home() and k.gap()<s.get("sees",12.) else 0.
+	k.doubt=clampf(k.doubt+(.1*rate*s.get("sharp",1.) if rate>0. else -.04),0.,1.)
 	return k.doubt>=1.
 
 func alarm(at:Vector2):
@@ -285,10 +293,7 @@ func start_again():
 		if k.busy():k.hand_back()
 		k.doubt=0.
 		k.bored=g.behaviour.elapsed+6.
-	for id in m.body.worn.keys():
-		m.body.bare(id)
-		if m.got.has(id):g.animals.put_back(m.got[id],m.got[id].at)
-	m.got.clear()
+	m.loot.give_all_back()
 	heard.clear()
 	m.position=g.world.ground(home)+Vector3.UP*.05
 	m.safe=m.position

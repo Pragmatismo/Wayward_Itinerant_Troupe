@@ -1,0 +1,281 @@
+{
+ "about": "How a monkey carries things. Anything small enough not listed here goes in its mouth, or under an arm if it is too big for that, so most things need no entry. slot is where it goes: eyes, head, neck, back, wrist, mouth, arm or tail, one of each, or nothing for what is left alone. bone, at and turn are where it sits from that joint, in metres and degrees, and size how much smaller it is made. A cape is cloth that hangs off the shoulders. from is how far up something on the tail hangs from. plays is what it does with it, sat down. eyes also have up, where they wait before they are put on properly, and slip.",
+ "biggest": 0.5,
+ "mouthful": 0.3,
+ "thin": 0.13,
+ "plays": [["bottle", "drink"],
+  ["drink", "drink"],
+  ["drinks", "drink"],
+  ["food", "eat"],
+  ["fruit", "eat"],
+  ["snack", "eat"],
+  ["reading", "read"],
+  ["paper", "read"],
+  ["toy", "hug"],
+  ["prize", "hug"]],
+ "minds_about": "How much people want something back, by its tags. The first that fits. 0 is let it have it, and 1 is run after it.",
+ "minds": [
+  ["valuable", 1.0],
+  ["jewellery", 1.0],
+  ["personal", 0.9],
+  ["beauty", 0.9],
+  ["makeup", 0.9],
+  ["electronics", 1.0],
+  ["accessory", 0.8],
+  ["headwear", 0.75],
+  ["clothing", 0.6],
+  ["clothes", 0.6],
+  ["souvenir", 0.5],
+  ["tools", 0.5],
+  ["alcohol", 0.35],
+  ["food", 0.06],
+  ["fruit", 0.04],
+  ["drink", 0.12],
+  ["drinks", 0.12],
+  ["toy", 0.45],
+  ["linen", 0.2],
+  ["towels", 0.2],
+  ["litter", 0.0]
+ ],
+ "things": {
+  "sunglasses": {
+   "slot": "eyes",
+   "macaque": {
+    "bone": "head",
+    "at": [0, 0.0435, 0.061],
+    "up": [0, 0.08, 0.033, -38],
+    "slip": [0, -0.015, 0.006, 16]
+   },
+   "parts": [
+    ["ball", "aa784e", -0.0238, 0, 0, 0.049, 0.0385, 0.0085, 0],
+    ["ball", "aa784e", 0.0238, 0, 0, 0.049, 0.0385, 0.0085, 0],
+    ["ball", "334952", -0.0238, -0.0002, 0.0016, 0.0425, 0.0322, 0.009, 0],
+    ["ball", "334952", 0.0238, -0.0002, 0.0016, 0.0425, 0.0322, 0.009, 0],
+    ["ball", "dfeef2", -0.0325, 0.0062, 0.0052, 0.0085, 0.005, 0.003, 0],
+    ["ball", "dfeef2", 0.0151, 0.0062, 0.0052, 0.0085, 0.005, 0.003, 0],
+    ["box", "aa784e", 0, 0.006, 0.001, 0.012, 0.005, 0.005, 0],
+    ["box", "aa784e", -0.0475, 0.005, -0.027, 0.0035, 0.0055, 0.056, 4],
+    ["box", "aa784e", 0.0475, 0.005, -0.027, 0.0035, 0.0055, 0.056, -4]
+   ],
+   "plays": "cool"
+  },
+  "beach_shades": {
+   "slot": "eyes",
+   "like": "sunglasses",
+   "frame": {
+    "Red": "c0392f",
+    "Teal": "2a8f8f",
+    "Gold": "d2a33c",
+    "Navy": "2b4170",
+    "Mint": "8fd0b4"
+   },
+   "plays": "cool"
+  },
+  "hat": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, 0.068, -0.002],
+   "turn": [-10, 0, 0],
+   "size": 0.52,
+   "plays": "cool"
+  },
+  "tiara": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, 0.066, 0.01],
+   "turn": [-14, 0, 0],
+   "size": 1.0,
+   "plays": "mirror"
+  },
+  "headphones": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, -0.004, 0.004],
+   "turn": [-12, 0, 0],
+   "size": 0.92,
+   "plays": "tap"
+  },
+  "seaside_bucket": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, 0.118, -0.004],
+   "turn": [172, 0, 0],
+   "size": 0.62,
+   "plays": "show"
+  },
+  "mixing_bowl": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, 0.112, -0.004],
+   "turn": [170, 0, 0],
+   "size": 0.6,
+   "plays": "show"
+  },
+  "stockpot": {
+   "slot": "head",
+   "bone": "head",
+   "at": [0, 0.128, 0.0],
+   "turn": [172, 0, 0],
+   "size": 0.58,
+   "plays": "show"
+  },
+  "pearl_necklace": {
+   "slot": "neck",
+   "bone": "neck",
+   "at": [0, -0.01, 0.012],
+   "turn": [38, 0, 0],
+   "size": 0.92,
+   "plays": "mirror"
+  },
+  "belt": {
+   "slot": "neck",
+   "bone": "neck",
+   "state": "Hanging",
+   "at": [0, -0.004, 0.01],
+   "turn": [30, 0, 0],
+   "size": 0.55
+  },
+  "towel": {
+   "slot": "back",
+   "cape": true,
+   "plays": "cool"
+  },
+  "drying_swimwear": {
+   "slot": "back",
+   "cape": true,
+   "plays": "cool"
+  },
+  "garment": {
+   "slot": "back",
+   "cape": true,
+   "plays": "cool"
+  },
+  "handbag": {
+   "slot": "tail",
+   "from": 0.265,
+   "plays": "show"
+  },
+  "gift_bag": {
+   "slot": "tail",
+   "from": 0.44,
+   "size": 0.75
+  },
+  "coin_cup": {
+   "slot": "mouth"
+  },
+  "wrist_watch": {
+   "slot": "wrist",
+   "bone": "fore_L",
+   "state": "Worn",
+   "at": [-0.002, -0.085, 0.004],
+   "turn": [0, 0, 0],
+   "size": 0.55,
+   "plays": "show"
+  },
+  "lipstick": {
+   "plays": "lipstick"
+  },
+  "varnish_brush": {
+   "plays": "show"
+  },
+  "nail_varnish": {
+   "plays": "show"
+  },
+  "tail_comb": {
+   "plays": "comb"
+  },
+  "hairbrush": {
+   "plays": "comb"
+  },
+  "foot_brush": {
+   "plays": "comb"
+  },
+  "feather_duster": {
+   "plays": "comb"
+  },
+  "powder_compact": {
+   "plays": "mirror"
+  },
+  "mobile_phone": {
+   "plays": "selfie"
+  },
+  "snap_camera": {
+   "plays": "selfie"
+  },
+  "magazine": {
+   "plays": "read"
+  },
+  "island_newspaper": {
+   "plays": "read",
+   "size": 0.8
+  },
+  "book": {
+   "plays": "read"
+  },
+  "puzzle_book": {
+   "plays": "read"
+  },
+  "island_postcard": {
+   "plays": "read"
+  },
+  "hand_card": {
+   "plays": "read"
+  },
+  "question_cards": {
+   "plays": "read"
+  },
+  "prize_teddy": {
+   "slot": "arm",
+   "plays": "hug"
+  },
+  "rubber_duck": {
+   "plays": "hug"
+  },
+  "beach_ball": {
+   "slot": "arm",
+   "plays": "hug",
+   "size": 0.8
+  },
+  "palm_souvenir": {
+   "plays": "hug"
+  },
+  "baguette": {
+   "plays": "eat",
+   "turn": [0, 0, 4]
+  },
+  "croissant": {
+   "plays": "eat",
+   "turn": [-90, 0, 0]
+  },
+  "butterfly": {
+   "slot": ""
+  },
+  "steam_puff": {
+   "slot": ""
+  },
+  "plate_stack": {
+   "slot": ""
+  },
+  "arcade_coin": {
+   "plays": "show"
+  },
+  "plated_meal": {
+   "slot": ""
+  },
+  "throwing_axe": {
+   "slot": ""
+  },
+  "sharps_box": {
+   "slot": ""
+  },
+  "scalpel": {
+   "slot": ""
+  },
+  "syringe": {
+   "slot": ""
+  },
+  "waste_heap": {
+   "slot": ""
+  }
+ }
+}

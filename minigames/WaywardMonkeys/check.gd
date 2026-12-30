@@ -34,7 +34,7 @@ func through()->bool:
 	did="%s %s %s fits %s"%[g.monkey.tricks.doing,g.monkey.position,g.monkey.velocity,g.monkey.tricks.fits(g.monkey.position)]
 	if from==Vector3.ZERO or from.distance_to(now)>1. or from.is_equal_approx(now):return false
 	# It is not the monkey that decides where a net goes.
-	if g.monkey.scare.stage=="netted":return false
+	if g.monkey.scare.stage in ["netted","held","thrown"]:return false
 	var hit:Dictionary=g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,now,g.Solid.PLACE))
 	# Climbing round a corner cuts it.
 	if hit and g.monkey.tricks.doing=="scramble" and g.monkey.tricks.round_corner(from,wall,now,face):return false
@@ -68,7 +68,8 @@ func run(m):
 	g.menu.hint.hide()
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4)
 	var whole:=FileAccess.get_md5(g.config.maps[g.map_id].path)
-	if g.level.has("rooms") or not g.level.get("guests",true):await nets()
+	if g.level.has("visitors"):await folks()
+	elif not g.level.get("guests",true):await nets()
 	elif g.level.get("people",true):await hotel()
 	else:await playground()
 	expect(FileAccess.get_md5(g.config.maps[g.map_id].path)==whole,"The map is as it was")
@@ -258,9 +259,9 @@ func cat():
 	var caught:=false
 	for i in 6:
 		await meet(Vector2(80,12) if i%2 else Vector2(78,21),Vector2(4,1.5))
-		if m.body.worn.is_empty():
-			m.body.wear("sunglasses")
-			m.got.sunglasses={"asset":"sunglasses","variant":g.World.Cat.entries.sunglasses.variants.keys()[0],"state":"Default"}
+		if m.body.loads.is_empty():
+			m.body.carry({"asset":"sunglasses","variant":g.World.Cat.entries.sunglasses.variants.keys()[0],"state":"Default"})
+			m.loot.order.append("eyes")
 		press("forward")
 		await until(func():return S.stage!="",300)
 		press("forward",false)
@@ -269,7 +270,7 @@ func cat():
 			break
 	expect(H.count.dash>dashed and H.count.pounce>0,"Dashes and pounces")
 	if expect(caught,"Lands on it in the end"):
-		expect(m.body.worn.is_empty(),"Off come the sunglasses")
+		expect(m.body.loads.is_empty(),"Off come the sunglasses")
 		expect(H.doing=="won","The cat is pleased")
 		await frames(70)
 		var there=one("sunglasses")
@@ -535,12 +536,13 @@ func tricks():
 	for a in ["jump","grab","forward","run"]:press(a,false)
 	# --- Sunglasses.
 	var shades=one("sunglasses")
-	expect(shades!=null and m.body.worn.is_empty(),"There is a pair of sunglasses")
+	expect(shades!=null and m.body.loads.is_empty(),"There is a pair of sunglasses")
 	if shades:
 		await put(shades.at.x-.25,shades.at.y,90.)
 		m.position.y=.9
-		await until(func():return not m.body.worn.is_empty(),30)
-		expect(m.body.worn.has("sunglasses") and one("sunglasses")==null,"Helps itself to them")
+		await frames(8)
+		press_take()
+		expect(m.body.loads.has("eyes") and one("sunglasses")==null,"Helps itself to them")
 		expect(await until(func():return m.body.clip=="shades_on",200),"Puts them on")
 		expect(await until(func():return not m.body.unsettled(),90),"Properly")
 		expect(await until(func():return m.body.clip=="cool",500),"And looks pleased about it")
@@ -564,6 +566,215 @@ func calm():
 func who(rule:String):
 	for k in g.posse.keepers.values():if k.rule==rule:return k
 	return null
+
+# Somebody to try things out on, standing still in the open with nothing on their mind.
+func dummy(at:Vector2,like:="ignore"):
+	for k in g.folk.busy.values():if k.busy():k.hand_back()
+	var p=null
+	for q in g.people:if q.mind and not q.mind.has("shift") and q.visible and (p==null or q.identity.name<p.identity.name):p=q
+	if p.job:p.job.finish()
+	if p.chat!=null:p.chat.leave(p)
+	p.mind.plan.clear()
+	p.mind.needs.clear()
+	p.halt()
+	p.action={}
+	p.position=g.world.ground(at)
+	p.rotation.y=0.
+	p.cooldown=60.
+	g.folk.nature_[p.identity.name]=like
+	g.folk.calm[p]=INF
+	return p
+
+func aside(but):
+	# Everybody else well out of the way.
+	var i:=0
+	for q in g.people:
+		if q==but or not q.mind:continue
+		if q.job:q.job.finish()
+		q.halt()
+		q.position=g.world.ground(g.world.routes.safe(Vector2(100.,8.+i*1.6)))
+		q.cooldown=60.
+		g.folk.calm[q]=INF
+		i+=1
+
+func folks():
+	var m=g.monkey
+	var F=g.folk
+	var L=m.loot
+	var T=m.tricks
+	g.animals.quarry=[]
+	await frames(90)
+	expect(g.people.size()>=8,"%d people about"%g.people.size())
+	# Nobody with a net until the end.
+	g.posse.wait=INF
+	g.posse.keepers.clear()
+	# --- Everything small has a way of being carried, and comes off again.
+	var ways:={}
+	for id in g.World.Props.assets:
+		var kit:Dictionary=g.World.Cat.entries.get(id,{})
+		if not kit.has("variants"):continue
+		var what:={"asset":id,"variant":kit.variants.keys()[0],"state":""}
+		var w:Dictionary=L.Creature.way(what)
+		if w.is_empty():continue
+		ways[w.slot]=ways.get(w.slot,0)+1
+		if m.body.carry(what)!=w.slot or m.body.let_go(w.slot).get("asset","")!=id:expect(false,"Carries a "+id)
+	expect(ways.get("mouth",0)>50 and ["eyes","head","neck","back","arm","tail","wrist"].all(func(s):return ways.has(s)),"Somewhere to put %s"%ways)
+	for id in g.World.Cat.entries:if L.Creature.book().things.has(id) and L.Creature.book().things[id].has("plays"):expect(m.body.has_clip(L.Creature.book().things[id].plays),"Knows what to do with a "+id)
+	expect(L.Creature.minded("lipstick")>.8 and L.Creature.minded("tail_comb")>.8 and L.Creature.minded("sunglasses")>.8 and L.Creature.minded("croissant")<.1,"People want their lipstick back more than their croissant")
+	# --- Up somebody, on to their shoulders and off again.
+	var spot:=Vector2(90.,14.)
+	var p=dummy(spot)
+	aside(p)
+	await charge(spot.x+2.6,spot.y,270.,["run","scramble"])
+	expect(await until(func():return T.doing=="person",90),"Runs up somebody %s"%m.position)
+	expect(await until(func():return m.people.riding,90),"On to their shoulders")
+	expect(F.busy.has(p) and p.driver!=null,"Who has noticed")
+	await frames(12)
+	expect(m.position.y>.9,"Up there %.2f"%m.position.y)
+	press("jump")
+	var top:=[0.]
+	await until(func():
+		top[0]=maxf(top[0],m.position.y)
+		return m.standing,150)
+	expect(top[0]>2.3 and m.people.count.spring==1,"Springs %.2f high"%top[0])
+	expect(m.here.distance_to(spot)>1.8 and m.pace>3.5,"Lands running, %.1f away at %.1f"%[m.here.distance_to(spot),m.pace])
+	for a in ["jump","forward","run","scramble"]:press(a,false)
+	expect(await until(func():return p.driver==null,300),"They get over it")
+	# --- Between somebody's legs.
+	p=dummy(spot)
+	await charge(spot.x+2.6,spot.y,270.,["run","grab"])
+	expect(await until(func():return T.doing=="legs",90),"Between their legs")
+	expect(await until(func():return T.doing=="",60) and m.here.x<spot.x-.4 and m.pace>4.5,"And out the other side at %.1f"%m.pace)
+	for a in ["forward","run","grab"]:press(a,false)
+	await until(func():return p.driver==null,200)
+	# --- Helping itself.
+	var table:=Vector2(87.,18.)
+	await put(table.x,table.y,270)
+	var c=L.place({"asset":"croissant","variant":"Butter","state":"Default"},g.world.ground(table+Vector2(-.35,0)))
+	g.solid.follow(m.here,1.,true)
+	await frames(10)
+	expect(L.near.get("what",{}).get("asset","")=="croissant" and L.tag.visible,"Sees a croissant")
+	press_take()
+	expect(m.body.loads.has("mouth") and L.order==["mouth"] and not g.world.objects.has(c.f.id),"And has it in its mouth")
+	await frames(20)
+	expect(m.body.loads.mouth.node.global_position.distance_to(m.body.joint("head"))<.12,"Really in it")
+	press("forward")
+	press("run")
+	await frames(40)
+	expect(m.pace>4.4,"It does not slow it down")
+	press("run",false)
+	press("forward",false)
+	await put(L.nest.x,L.nest.y,262)
+	expect(await until(func():return L.count.home==1 and L.hoard.size()==1,240) and not L.has(),"Home with it")
+	# --- Somebody's glasses, off their nose.
+	var had:Array=[]
+	for q in g.people:if q.mind and not q.mind.has("shift") and not L.on(q).filter(func(r):return r.kind=="worn").is_empty():had.append(q)
+	if had:
+		p=had[0]
+		var who_=dummy(Vector2(100,30))
+		who_.cooldown=1.
+		p.halt()
+		if p.job:p.job.finish()
+		p.position=g.world.ground(spot)
+		p.cooldown=60.
+		F.calm[p]=INF
+		var row:Dictionary=L.on(p).filter(func(r):return r.kind=="worn")[0]
+		await put(spot.x+2.,spot.y,270)
+		L.take(row)
+		# Most would have minded.
+		if not F.busy.has(p):F.hand(p,"robbed",{"what":L.holding()[0]})
+		expect(L.on(p).filter(func(r):return r.kind=="worn" and r.what.slot==row.what.slot).is_empty() and L.holding().size()==1,"Takes %s straight off somebody"%row.what.asset)
+		expect(await until(func():return F.busy.has(p) and F.busy[p].kind=="robbed",60),"They mind")
+		expect(await until(func():return p.here.distance_to(spot)>.4,300),"And come after it")
+		L.give_all_back()
+		await frames(3)
+		expect(not L.on(p).filter(func(r):return r.kind=="worn").is_empty(),"On again")
+		await until(func():return p.driver==null,900)
+	# --- Out of the window.
+	p=dummy(Vector2(65.6,22.4),"grab")
+	aside(p)
+	await put(66.4,22.6,270)
+	m.scare.lucky=0.
+	F.hand(p,"grab")
+	expect(await until(func():return m.scare.stage=="held",400),"Somebody picks it up: %s %s, %.2f away, %s"%[F.busy[p].doing if F.busy.has(p) else "not busy",F.count,p.here.distance_to(m.here),m.here])
+	var k=F.busy.get(p)
+	if k:
+		expect(not k.window.is_empty(),"They look for a window")
+		expect(await until(func():return m.scare.stage=="thrown",900),"And see it out")
+		expect(await until(func():return m.scare.stage=="" and (m.standing or T.doing=="rail"),300) and (m.here.x<62. or m.here.y>27.),"It lands outside %s %s %s %s"%[m.position,m.scare.stage,T.doing,m.standing])
+	await until(func():return p.driver==null,300)
+	# Unless it wriggles.
+	p=dummy(Vector2(65.6,22.4),"grab")
+	await put(66.4,22.6,270)
+	m.scare.lucky=0.
+	F.hand(p,"grab")
+	if expect(await until(func():return m.scare.stage=="held",400),"Picks it up again"):
+		for i in 9:
+			m.ask()
+			await frames(5)
+		expect(m.scare.stage!="held" and F.count.wriggled==1,"It can wriggle free")
+	await until(func():return p.driver==null,300)
+	# --- Out of sight.
+	var cab=one("arcade_redline")
+	await put(cab.at.x,cab.at.y-1.,0)
+	m.position=Vector3(cab.at.x,cab.node.mesh.get_aabb().end.y+.1,cab.at.y)
+	m.scare.lucky=0.
+	await frames(40)
+	p=dummy(Vector2(cab.at.x,cab.at.y-3.))
+	expect(m.position.y>1.3 and F.hidden(),"Up on a machine, nobody thinks to look %.1f"%m.position.y)
+	var up_there:float=F.sight(p)
+	await put(cab.at.x,cab.at.y-1.2,180)
+	expect(F.sight(p)>up_there*5.,"On the floor they do, %.2f and %.2f"%[up_there,F.sight(p)])
+	# --- And two minutes of anything at all.
+	F.calm.clear()
+	F.nature_.clear()
+	for q in g.people:q.cooldown=1.
+	g.posse.wait=0.
+	# --- Somebody with a net, with a monkey on their head.
+	await frames(20)
+	if not g.posse.keepers.is_empty():
+		var who_net=g.posse.keepers.keys()[0]
+		var net_=g.posse.keepers[who_net]
+		for q in g.people:F.calm[q]=INF
+		net_.bored=INF
+		if net_.busy():net_.hand_back()
+		if who_net.job:who_net.job.finish()
+		who_net.halt()
+		who_net.cooldown=60.
+		who_net.position=g.world.ground(spot)
+		await put(spot.x+.7,spot.y,270)
+		m.scare.lucky=3.
+		press("forward")
+		press("scramble")
+		expect(await until(func():return T.doing=="person",60),"Up somebody with a net")
+		expect(await until(func():return net_.doing=="mounted",30),"They drop everything")
+		expect(await until(func():return T.doing!="person",300),"And shake it off")
+		press("forward",false)
+		press("scramble",false)
+	was_=Vector3.ZERO
+	var holes:=0
+	for i in 7200:
+		if i%600==0 and g.posse.winner==null and m.scare.stage=="":
+			var q:Vector2=[Vector2(66,12),Vector2(71.5,20),Vector2(77,14),Vector2(77,22),Vector2(78,30),Vector2(66,22)][i/600%6]
+			m.position=g.world.ground(q)+Vector3.UP*.05
+			T.done()
+			g.solid.follow(m.here,1.,true)
+			was_=Vector3.ZERO
+		if i%40==0:
+			for a in ["forward","left","right","run","grab","scramble"]:press(a,randf()<(.85 if a in ["forward","run"] else .35 if a in ["grab","scramble"] else .2))
+			press("jump",randf()<.3)
+			if randf()<.5:press_take()
+		await get_tree().physics_frame
+		holes+=int(through())
+	for a in ["forward","left","right","run","jump","grab","scramble"]:press(a,false)
+	expect(holes==0,"Not through walls or ceilings, %d"%holes)
+	print("INFO folk ",F.count," ",m.people.count," ",L.count," ",m.scare.count," nets ",g.posse.count)
+	expect(F.count.noticed>0,"People noticed")
+	expect(L.order.size()==m.body.loads.size(),"It knows what it has")
+
+func press_take():
+	g.monkey.loot.press()
+	g.monkey.loot.release()
 
 func nets():
 	var m=g.monkey

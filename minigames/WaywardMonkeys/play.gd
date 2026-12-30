@@ -8,6 +8,7 @@ const Eye=preload("res://eye.gd")
 const Controls=preload("res://controls.gd")
 const Menu=preload("res://menu.gd")
 const Posse=preload("res://posse.gd")
+const Folk=preload("res://folk.gd")
 var main
 var level:Dictionary
 var solid:=Solid.new()
@@ -15,6 +16,7 @@ var monkey
 var eye:=Eye.new()
 var menu
 var posse:=Posse.new()
+var folk=null
 var screen:=CanvasLayer.new()
 
 func begin(m,l:Dictionary,cfg:Dictionary):
@@ -47,6 +49,10 @@ func arrive():
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
 	animals.quarry=[monkey]
+	if level.get("people",true):
+		folk=Folk.new()
+		folk.setup(self)
+		if level.get("strew",true):monkey.loot.strew()
 	posse.setup(self)
 	solid.follow(monkey.here,1.,true)
 	eye.setup(self)
@@ -59,6 +65,7 @@ func _physics_process(dt):
 	advance_clock(dt)
 	if level.get("people",true):
 		posse.tick(dt)
+		folk.tick(dt)
 		live(dt)
 	else:quiet(dt)
 	solid.follow(monkey.here,dt)
@@ -78,6 +85,8 @@ func _unhandled_input(e):
 	if not monkey:return
 	if e.is_action_pressed("menu"):menu.toggle()
 	elif menu.visible:return
+	elif e.is_action_pressed("take"):monkey.loot.press()
+	elif e.is_action_released("take"):monkey.loot.release()
 	elif e.is_action_pressed("jump"):monkey.ask()
 	elif e.is_action_released("jump"):monkey.let_go()
 	else:eye.input(e)

@@ -1,0 +1,196 @@
+extends RefCounted
+## What everybody makes of the monkey who has no net to swing. First whether they notice it at
+## all, and then what sort of person they are. Temperaments, odds and lines are in folk.json.
+## guest.gd is one of them doing something about it. Metres and seconds.
+const Guest=preload("res://guest.gd")
+const Creature=preload("res://runtime/animals/creature.gd")
+const FAR:=11.
+const ROUND:=.1
+const SECRET:=1.25       # this far up, nobody thinks to look
+var g
+var m
+var rules:={}
+var busy:={}             # person -> guest.gd, for whoever is doing something about it
+var doubt:={}            # person -> 0 to 1, how sure they are they saw something
+var calm:={}             # person -> not bothered again before this
+var nature_:={}
+var wait:=0.
+var seen:=0.             # the surest anybody is, for the eye on the screen
+var spotted:=0.          # seconds since somebody last had a proper look
+var count:={"noticed":0,"stolen":0,"minded":0,"returned":0,"grabbed":0,"thrown":0,"wriggled":0,"kinds":{}}
+
+func setup(game):
+	g=game
+	m=g.monkey
+	var d=JSON.parse_string(FileAccess.get_file_as_string("res://folk.json"))
+	if d is Dictionary:rules=d
+	else:push_error("folk.json cannot be read")
+
+# --- Being seen -------------------------------------------------------------
+
+# How quickly somebody is becoming sure there is a monkey, each second. Nothing if they cannot see it.
+func sight(p)->float:
+	var by:Vector2=m.here-p.here
+	var far:=by.length()
+	if far>FAR or not p.visible or p.asleep or m.scare.lucky>0.:return 0.
+	var fast:float=m.pace
+	var turned:=Vector2(sin(p.rotation.y),cos(p.rotation.y)).dot(by/maxf(far,.01))
+	# Behind them it has to be close, and in a hurry.
+	if turned<.15 and not (far<2.4 and fast>3.):return 0.
+	var eye:Vector3=p.global_position+Vector3.UP*(1.55 if not p.job else 1.2)
+	if not g.posse.clear(eye,m.heart()):return 0.
+	var rate:=lerpf(3.4,.35,clampf(far/FAR,0.,1.))
+	# It is mostly movement that people notice.
+	rate*=.30 if fast<.3 else .62 if fast<2.2 else 1.5
+	if hidden():rate*=.07
+	if m.loot.guilt()>.5:rate*=1.5
+	if p.chat!=null or p.job:rate*=.5
+	return rate
+
+# Up on something, or under something, and keeping still.
+func hidden()->bool:
+	if m.pace>.35 or m.tricks.doing in ["person","legs"]:return false
+	if m.position.y-g.world.ground(m.here).y>SECRET:return true
+	return not under().is_empty()
+
+func under()->Dictionary:
+	var hit:Dictionary=m.tricks.ray(m.heart()+Vector3.UP*.1,m.heart()+Vector3.UP*.95)
+	return hit if hit and hit.collider.has_meta("thing") else {}
+
+# --- What sort of person ----------------------------------------------------
+
+# Always the same for the same person. Personality tips the scales and does not decide it.
+func nature(p)->String:
+	var key:String=p.identity.name
+	if nature_.has(key):return nature_[key]
+	var t:Dictionary=p.mind.get("traits",{}) if p.mind else {}
+	var odds:={}
+	var total:=0.
+	for kind in rules.get("natures",{}):
+		var n:Dictionary=rules.natures[kind]
+		if n.get("guests",false) and p.mind and p.mind.has("shift"):continue
+		var v:float=n.base
+		for trait_ in n.get("traits",{}):v+=(float(t.get(trait_,50))-50.)*float(n.traits[trait_])
+		odds[kind]=maxf(0.,v)
+		total+=odds[kind]
+	var dice:=float(absi(hash([key,"monkey"]))%10000)/10000.*total
+	var out:="ignore"
+	for kind in odds:
+		dice-=odds[kind]
+		if dice<=0.:
+			out=kind
+			break
+	nature_[key]=out
+	return out
+
+func say(p,kind:String,seconds:=2.2,what:={}):
+	var list:Array=rules.get("says",{}).get(kind,[])
+	if list.is_empty() or not is_instance_valid(p):return
+	var text:String=list.pick_random()
+	if what:text=text.replace("{thing}",m.loot.title(what).to_lower())
+	g.speech.say(p,text,seconds)
+
+func at_leisure(p)->bool:
+	return p.mind and p.floor_id==g.map_id and p.visible and not p.asleep and p.driver==null and not p.swim.phase and p.orders=="Explore" and not p.order and not g.commute.holds(p) and not g.trips.has(p) and not g.pastimes.changing.has(p) and not p.mind.get("visit",{})
+
+func hand(p,what:String,more:={})->bool:
+	if not is_instance_valid(p) or p==g.player:return false
+	var k=busy.get(p)
+	if k==null:
+		if g.posse.keepers.has(p) or not at_leisure(p):return false
+		k=Guest.new()
+		k.setup(g.posse,p,{"run":3.6},"guest")
+		k.folk=self
+		busy[p]=k
+	return k.begin(what,more)
+
+# --- Every step -------------------------------------------------------------
+
+func tick(dt:float):
+	for p in busy.keys():
+		var k=busy[p]
+		if not is_instance_valid(p) or not k.busy():
+			busy.erase(p)
+			if is_instance_valid(p):calm[p]=g.behaviour.elapsed+randf_range(10.,22.)
+	spotted+=dt
+	wait-=dt
+	if wait>0.:return
+	wait=ROUND
+	seen=0.
+	if g.posse.winner!=null:return
+	for p in g.local_cast():
+		if p==g.player or not p.mind or busy.has(p):continue
+		var rate:=sight(p)
+		var now:float=clampf(doubt.get(p,0.)+(rate if rate>0. else -.45)*ROUND,0.,1.)
+		doubt[p]=now
+		if g.posse.keepers.has(p):
+			# They have their own ideas about it. See posse.gd.
+			seen=maxf(seen,g.posse.keepers[p].doubt)
+			continue
+		seen=maxf(seen,now)
+		if now>=1.:
+			spotted=0.
+			p.mind.gaze={"at":m.here,"until":g.minutes+.6}
+			if g.behaviour.elapsed>calm.get(p,-INF):react(p)
+
+func react(p):
+	calm[p]=g.behaviour.elapsed+randf_range(9.,18.)
+	count.noticed+=1
+	var kind:=nature(p)
+	# Even the keenest has something else on their mind now and then.
+	if randf()<float(rules.get("distracted",.2)):kind="ignore"
+	var n:Dictionary=rules.natures.get(kind,{})
+	var far:float=p.here.distance_to(m.here)
+	if far>float(n.get("within",99.)):kind="ignore"
+	count.kinds[kind]=count.kinds.get(kind,0)+1
+	# Comfortably sat down. They can say something without getting up.
+	if p.job or p.chat!=null or kind=="ignore" or not hand(p,kind):
+		if randf()<(.5 if kind!="ignore" else .2):say(p,kind)
+		if kind in ["scream","shoo"] and far<2.6:m.scare.flinch(p)
+
+# --- Things that happen to them ---------------------------------------------
+
+func climbed(p):
+	if g.posse.keepers.has(p):
+		g.posse.keepers[p].mount()
+		return
+	hand(p,"climbed")
+func ridden(_p):pass
+func sprung(p):if busy.has(p):busy[p].dismount()
+func between(p):
+	if g.posse.keepers.has(p):return
+	if not hand(p,"between"):say(p,"between")
+
+# It has something. Whose was it, and do they mind?
+func stolen(what:Dictionary,at:Vector3,owner_,how:String):
+	if g.posse.keepers.is_empty() and g.people.is_empty():return
+	count.stolen+=1
+	var minds:=Creature.minded(what.asset)
+	var from:=Vector2(at.x,at.z)
+	if owner_==null:
+		# Whoever is nearest will do, if they were looking.
+		var most:=6.5
+		for p in g.local_cast():
+			if p==g.player or not p.mind or p.asleep or g.posse.keepers.has(p):continue
+			var far:float=p.here.distance_to(from)
+			if far>most or not g.posse.clear(p.global_position+Vector3.UP*1.4,m.heart()) or far>1.8 and sight(p)<=0.:continue
+			if what.has("shop") and g.shop.keeper(p):far*=.3
+			most=far
+			owner_=p
+	if owner_==null or not is_instance_valid(owner_) or g.posse.keepers.has(owner_):return
+	what.owner=owner_
+	doubt[owner_]=1.
+	spotted=0.
+	calm[owner_]=g.behaviour.elapsed+12.
+	if randf()>=minds:
+		say(owner_,"let it have it",2.6,what)
+		return
+	count.minded+=1
+	say(owner_,"robbed",2.6,what)
+	if minds>.55:g.posse.alarm(from)
+	hand(owner_,"robbed",{"what":what})
+
+# Put it back where it was, or on again.
+func returned(what:Dictionary):
+	count.returned+=1
+	m.loot.give_back(what)

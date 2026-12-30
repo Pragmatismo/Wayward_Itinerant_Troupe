@@ -1,0 +1,71 @@
+{
+ "title": "Sticky fingers",
+ "about": "A corner of a hotel with an arcade, a lounge, a salon and a shop, and a few guests who have put things down for a moment. The corridor door is shut. Somebody will open it.",
+ "project": "Sunward",
+ "map": "hotel",
+ "people": true,
+ "guests": false,
+ "visitors": 9,
+ "time": 14.0,
+ "start": [89.2, 22.9],
+ "face": 262,
+ "safe": 5,
+ "hire": [{"job": "maintenance", "at": [84.0, 40.0]}],
+ "cut": {
+  "area": [58, 4, 106, 50],
+  "people": false,
+  "rooms": [
+   {"name": "Arcade", "box": [62, 9, 70, 17], "wall": "Disco · Violet neon lines", "outside": "Coastal limestone", "floor": "carpet_midnight", "fittings": [
+    ["West", "Garden casement", 4.0, {"open": true}],
+    ["North", "High ribbon window", 4.0, {"open": true}],
+    ["East", "Painted service door", 5.0]]},
+   {"name": "Corridor", "box": [70, 9, 73, 27], "share": ["West"], "wall": "Powder blue wainscot", "outside": "Coastal limestone", "floor": "carpet_harbour", "fittings": [
+    ["North", "Glass hotel door", 1.5],
+    ["South", "Glass hotel door", 1.5]]},
+   {"name": "Lounge", "box": [62, 17, 70, 27], "share": ["North"], "wall": "Walnut wainscot", "outside": "Coastal limestone", "floor": "harbour_plaid", "fittings": [
+    ["West", "Lounge window", 5.0, {"open": true}],
+    ["South", "Garden casement", 4.0, {"open": true}],
+    ["East", "Restaurant double doors", 5.0]]},
+   {"name": "Shop", "box": [73, 9, 81, 18], "share": ["West"], "wall": "Marina stripe", "outside": "Coastal limestone", "floor": "lobby_fan", "fittings": [
+    ["East", "Garden casement", 4.5, {"open": true}],
+    ["North", "Lounge window", 4.0]]},
+   {"name": "Salon", "box": [73, 18, 81, 27], "share": ["West", "North"], "wall": "Blush and ivory wainscot", "outside": "Coastal limestone", "floor": "floor_tile_clean", "fittings": [
+    ["East", "Garden casement", 4.5, {"open": true}],
+    ["South", "Lounge window", 4.0, {"open": true}]]}
+  ],
+  "add": [
+   {"model": "arcade_redline", "at": [63.2, 16.0], "turn": 180},
+   {"model": "arcade_redline", "at": [64.6, 16.0], "turn": 180},
+   {"model": "arcade_jim", "at": [69.2, 11.0], "turn": 270},
+   {"model": "arcade_jim", "at": [69.2, 12.2], "turn": 270},
+   {"model": "fruit_machine", "at": [66.6, 9.7]},
+   {"model": "fruit_machine", "at": [67.6, 9.7]},
+   {"model": "coin_pusher", "at": [65.8, 13.0]},
+   {"model": "sofa_modular", "at": [66.0, 18.0]},
+   {"model": "armchair_club", "at": [63.4, 20.2], "turn": 90},
+   {"model": "armchair_club", "at": [63.4, 25.4], "turn": 90},
+   {"model": "lobby_coffee", "at": [65.8, 20.0]},
+   {"model": "restaurant_table_4", "variant": "Set", "at": [66.6, 24.0]},
+   {"model": "restaurant_chair", "variant": "Claret", "at": [66.2, 23.2]},
+   {"model": "restaurant_chair", "variant": "Claret", "at": [67.0, 23.2]},
+   {"model": "restaurant_chair", "variant": "Claret", "at": [66.2, 24.8], "turn": 180},
+   {"model": "restaurant_chair", "variant": "Claret", "at": [67.0, 24.8], "turn": 180},
+   {"model": "shop_shelves", "variant": "Beach balls", "at": [80.5, 11.0], "turn": 270},
+   {"model": "shop_shelves", "variant": "Trinkets", "at": [80.5, 16.6], "turn": 270},
+   {"model": "gift_display", "variant": "Sunglasses", "at": [76.6, 12.4]},
+   {"model": "gift_display", "variant": "Postcards", "at": [76.6, 15.4]},
+   {"model": "shop_snacks", "at": [74.6, 17.4], "turn": 180},
+   {"model": "salon_counter", "at": [77.0, 18.6]},
+   {"model": "salon_chair", "at": [75.0, 21.6], "turn": 90},
+   {"model": "salon_chair", "at": [75.0, 24.0], "turn": 90},
+   {"model": "massage_couch", "at": [79.4, 25.0]},
+   {"model": "garden_bench", "variant": "Teak", "at": [84.0, 13.0], "turn": 270},
+   {"model": "picnic_table", "variant": "Teak and teal", "state": "Up", "at": [80.0, 31.0], "turn": 15},
+   {"model": "picnic_table", "variant": "Honey and ivory", "state": "Up", "at": [74.0, 32.0], "turn": 80},
+   {"model": "buffet_table", "state": "Breakfast", "at": [68.0, 30.4]},
+   {"model": "sun_lounger", "at": [86.0, 35.0], "turn": 20},
+   {"model": "sun_lounger", "at": [88.0, 35.6], "turn": 10},
+   {"model": "outdoor_shower", "variant": "Teak · four heads", "at": [78.0, 45.5]}
+  ]
+ }
+}

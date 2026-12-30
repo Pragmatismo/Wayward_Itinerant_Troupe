@@ -2,6 +2,8 @@ extends Control
 ## Stops everything. Also how to get to another level for now.
 var g
 var hint:=Label.new()
+var fade:Tween
+var told:={}             # what it has already been told, so nothing is said twice
 
 func setup(game):
 	g=game
@@ -23,18 +25,30 @@ func setup(game):
 		var b:=button(col,row[1].title,func():g.main.start(row[0]))
 		b.tooltip_text=row[1].get("about","")
 	button(col,"Leave",func():g.get_tree().quit())
-	label(col,"WASD to move · Shift to run · Space to jump, longer for higher\nRight button to go over things: up walls, onto tables, onto a bar to stand on it\nLeft button to go under them: running, it swings you through and away. Walking, it hangs on\nLand along anything thin to run on it\nMind the cat. Steer for a tree, or turn as it leaps\nMind the nets. Turn or jump as they swing, and get out of the room\nAn open window is a way in. Doors are not for monkeys\nMouse to look · wheel for nearer and further · Esc for this\nOn a controller: sticks, A to jump, X or right trigger to run, left shoulder to grab, right to scramble",15)
+	label(col,"WASD to move · Shift to run · Space to jump, longer for higher\nRight button to go over things: up walls, onto tables, onto a bar to stand on it\nLeft button to go under them: running, it swings you through and away. Walking, it hangs on\nLand along anything thin to run on it\nF to take what is in reach, out of a hand or off a nose included. Hold F to put it down\nTake it home to the tree\nRight button goes up people too, and space springs off them. Left button goes between their legs\nStay behind people, or up high, or under something, and keep still when the eye opens\nMind the cat. Steer for a tree, or turn as it leaps\nMind the nets. Turn or jump as they swing, and get out of the room\nAn open window is a way in. Doors are not for monkeys, but somebody will open one\nPicked up? Keep pressing space\nMouse to look · wheel for nearer and further · Esc for this\nOn a controller: sticks, A to jump, X or right trigger to run, left shoulder for under, right for over, B to take",15)
 	hide()
-	hint.text="WASD to move · Shift to run · Space to jump · Right button for over · Left button for under · Esc for the menu"
+	hint.text="WASD to move · Shift to run · Space to jump · Right button for over · Left button for under · F to take · Esc for the menu"
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top=-52
 	hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_outline_color",Color("16241b"))
 	hint.add_theme_constant_override("outline_size",8)
 	g.screen.add_child(hint)
-	var t:Tween=g.create_tween()
-	t.tween_interval(9.)
-	t.tween_property(hint,"modulate:a",0.,1.5)
+	show_for(9.)
+
+func show_for(seconds:float):
+	if fade:fade.kill()
+	hint.modulate.a=1.
+	fade=g.create_tween()
+	fade.tween_interval(seconds)
+	fade.tween_property(hint,"modulate:a",0.,1.)
+
+# Something worth knowing, the first time or two that it matters.
+func tell(id:String,text:String,seconds:=4.,times:=1):
+	if told.get(id,0)>=times or hint.text==text and hint.modulate.a>0.:return
+	told[id]=told.get(id,0)+1
+	hint.text=text
+	show_for(seconds)
 
 func label(to:Node,text:String,size_:int):
 	var l:=Label.new()

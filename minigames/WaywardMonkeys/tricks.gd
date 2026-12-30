@@ -15,6 +15,7 @@ const OVER:=.36          # how near a wall has to be
 const BREATH:=1.75       # seconds up something rough before it starts to slip
 const KICK:=3.6          # jumping off a wall, outwards
 const KICK_UP:=5.0       # and upwards
+const NEARLY:=1.15       # springs over the top of something from this far below it
 const DUCK:=1.4          # how fast it pushes itself back down off a ceiling
 # --- Pulling itself up
 const HIGHEST:=1.02      # the highest edge it can get over, from its feet
@@ -78,11 +79,12 @@ var flip:=0.             # turns left to do in the air
 var turned:=0.
 var quick:=false         # under and away, not hanging about
 var limit:=0.            # where a quick one ends
+var hop:=false           # a jump asked for while it was climbing over
 var entry:=0.            # how fast it came in
 var spent:=false         # one press is one grab
 var came:=Vector3.ZERO    # where it last had its feet to itself
 var shy:=0.              # leaves everything alone for this long
-var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0,"under":0,"slide":0}
+var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0,"under":0,"slide":0,"person":0,"legs":0}
 
 func setup(monkey):
 	m=monkey
@@ -112,6 +114,7 @@ func begin(what:String):
 	m.asked=0.
 
 func done(carry:=Vector3.ZERO):
+	if doing in ["person","legs"]:m.people.left()
 	if doing=="slide":m.tall(true)
 	if hold.has("in") and doing=="rail":m.position+=hold.in*.22
 	last=hold if hold else null
@@ -141,6 +144,8 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
 			else:swing(dt,push,run,grab,scramble)
 		"rail":rail(dt,push,run,scramble)
 		"slide":skid(dt,push,grab)
+		"person":m.people.climb(dt,push,run,scramble)
+		"legs":m.people.through(dt)
 	if was and was!="slide":
 		blocked(place,middle,was,face)
 		if doing=="" and not fits(m.position):settle(middle)
@@ -176,10 +181,11 @@ func blocked(place:Vector3,middle:Vector3,was:String,face:=Vector3.ZERO):
 
 # Is there anything here to get hold of?
 func start(push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
-	if scramble and wall_near(push):return true
+	if scramble and (m.people.up(push,run) or wall_near(push)):return true
 	if grab and not m.wet:
 		var d:=flat_out()
 		if run and d.length()>QUICK:
+			if not spent and m.people.between(d.normalized()):return true
 			if not spent and under(d.normalized()) or duck(d.normalized()):return true
 			slip(d.normalized())
 		elif not spent and catch():return true
@@ -218,7 +224,7 @@ func wall_near(push:Vector2)->bool:
 	return false
 
 func climb(dt:float,push:Vector2,run:bool,scramble:bool):
-	if m.asked>0.:return kick(push)
+	if m.asked>0.:return kick(push,run)
 	if not scramble:
 		last=null
 		return done(wall*.5)
@@ -299,13 +305,25 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 	else:m.body.play("cling",1.,.14)
 	m.show_at(Transform3D(Basis(wall.cross(z),wall,z),at),dt)
 
-# Off the wall, away from it unless told otherwise.
-func kick(push:Vector2):
+# Off the wall, away from it unless told otherwise. Pushing at something it could nearly see over
+# the top of, it goes over the top. With run held it lands running.
+func kick(push:Vector2,run:=false):
 	var flat:=Vector3(wall.x,0,wall.z).normalized()
 	var p:=Vector3(push.x,0,push.y)
+	if p.dot(flat)<-.5:
+		var a:Vector3=m.position-flat*.34+Vector3.UP*(NEARLY+.05)
+		var top:=ray(a,a+Vector3.DOWN*NEARLY) if ray(m.position+flat*.02+Vector3.UP*.2,m.position+flat*.02+Vector3.UP*(NEARLY+.3)).is_empty() else {}
+		if top and top.normal.y>.7 and fits(top.position):
+			count.kick+=1
+			last=null
+			done(-flat*1.2+Vector3.UP*sqrt(2.*m.RISE*(top.position.y-m.position.y+.22)))
+			m.held=true
+			m.leap()
+			return
 	var out:=flat*KICK
 	p-=flat*minf(0.,p.dot(flat))
 	out+=p*2.4
+	if run:out=(flat*.6+p).normalized()*m.RUN
 	count.kick+=1
 	last=null
 	done(out+Vector3.UP*KICK_UP)
@@ -350,6 +368,7 @@ func up_to(where:Vector3,d:Vector3,pace:float):
 	to=where+Vector3.UP*.01
 	fwd=d
 	begin("pull_up")
+	hop=false
 	entry=pace
 
 # Room to stand on top of something thin.
@@ -371,6 +390,7 @@ func fits(p:Vector3)->bool:
 	return g.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
 
 func pull(dt:float,push:Vector2,run:bool):
+	if m.asked>0.:hop=true
 	var long:=PULL*clampf((to.y-from.y)/.6,.6,1.35)*(.8 if entry>QUICK else 1.)
 	var t:=clampf(since/long,0.,1.)
 	# Up first, and then over.
@@ -386,6 +406,12 @@ func pull(dt:float,push:Vector2,run:bool):
 	var p:=Vector3(push.x,0,push.y)
 	hold={}
 	last=null
+	# Asked to jump on the way over: off the top, and away.
+	if hop:
+		done((p if p.length()>.2 else fwd).normalized()*maxf(entry,m.RUN if run else 2.6)+Vector3.UP*.1)
+		m.held=true
+		m.leap()
+		return
 	# Straight on over at whatever speed it came.
 	var v:=p*maxf(entry*KEEP,m.RUN*.75 if run else m.WALK) if p.length()>.2 else fwd*entry*.4
 	if on and run and v.length()>QUICK and absf(v.normalized().dot((on.b-on.a).normalized()))<ALONG:
@@ -856,7 +882,7 @@ func heart()->Vector3:
 		"scramble":return at+wall*.1
 		"swing":return m.shown*Vector3(0,.36,0)
 		"pull_up":return m.position+Vector3.UP*.3
-		"slide":return m.position+Vector3.UP*.12
+		"slide","legs":return m.position+Vector3.UP*.12
 	return m.position+Vector3.UP*(.2+m.climbed)
 
 # Where to look at it from.
