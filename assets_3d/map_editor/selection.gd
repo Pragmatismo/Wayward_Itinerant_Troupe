@@ -4,12 +4,12 @@ const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const Placement=preload("res://placement.gd")
 const Land=preload("res://landscape.gd")
-const KINDS=[["Wall","Walls"],["Fitting","Doors & fittings"],["Object","Objects"],["Person","People"],["Region","Regions"],["Pool","Pools"],["Portal","Portals"]]
+const KINDS=[["Wall","Walls"],["Fitting","Doors & fittings"],["Object","Objects"],["Person","People"],["Region","Regions"],["Tower","Towers"],["Pool","Pools"],["Portal","Portals"]]
 const GOLD=Color("ffda91")
 const GHOST=Color("8bd4ff")
 const NO_ROOM=Color("ff716c")
 var board
-var allowed:={"Wall":true,"Fitting":true,"Object":true,"Person":true,"Region":true,"Pool":true,"Portal":true}
+var allowed:={"Wall":true,"Fitting":true,"Object":true,"Person":true,"Region":true,"Tower":true,"Pool":true,"Portal":true}
 # Feature ids. Empty when at most one thing is selected, which is board.active.
 var members:={}
 var clip:={}
@@ -317,7 +317,7 @@ func paste()->String:
 		moved(f,delta)
 		if clip.rests.has(old):rests[f.id]=clip.rests[old]
 		for it in f.get("inserts",[]):it.id=Plan.uid()
-		if f.kind in ["Region","Portal"]:
+		if f.kind in ["Region","Portal","Tower"]:
 			var taken:Array=(board.doc.features+kept).filter(func(o):return o.kind==f.kind).map(func(o):return o.name)
 			if f.name in taken:f.name=fresh_name(f.name,taken)
 		if clip.people.has(old):

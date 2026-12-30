@@ -2,6 +2,8 @@ extends RefCounted
 const Roof=preload("res://ceilings.gd")
 const THICK:=.012        # half as thick as a ceiling is, in metres
 const Plan=preload("res://plan.gd")
+const Tower=preload("res://tower.gd")
+var tower:=Tower.new()   # the floors above, if anybody has drawn some
 var roof:=MeshInstance3D.new()
 var filter:=MeshInstance3D.new()
 var sky:=ShaderMaterial.new()
@@ -116,6 +118,7 @@ func tick_weather(delta:float):
 
 func set_first_person(on:bool):
 	roof.visible=on
+	tower.node.visible=on
 	if rain_material:rain_material.set_shader_parameter("first_person",on)
 
 func set_focus(point:Vector3):
@@ -142,6 +145,9 @@ func setup(view,doc:Dictionary):
 	roof.visible=false
 	roof.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.add_child(roof)
+	tower.build(doc,under)
+	tower.node.visible=false
+	view.add_child(tower.node)
 	shade.shader=preload("res://outside.gdshader")
 	shade.render_priority=-100
 	# Transparent water shades itself after the opaque pass using the same map.
@@ -228,6 +234,11 @@ func build_roof(doc:Dictionary):
 	st.set_material(mat)
 	roof.mesh=st.commit()
 
+# How high the roof is over a place, or nothing.
+func under(at:Vector2)->float:
+	var pixel:=Vector2i(((at-Vector2(corner))*scale).floor())
+	return coverage.get_pixelv(pixel).r if Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(pixel) else 0.
+
 func sheltered(at:Vector3)->bool:
 	var pixel:=Vector2i(((Vector2(at.x,at.z)-Vector2(corner))*scale).floor())
 	if not Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(pixel):return false
@@ -262,10 +273,11 @@ func set_time(hours:float,mode:String):
 		rain_material.set_shader_parameter("daylight",day)
 	if mode=="Indoor":tint=Vector3.ONE
 	filter.visible=mode!="Indoor"
+	for paint in tower.paints:paint.set_shader_parameter("evening",Tower.evening(shown) if mode=="Time of day" else 0.)
 	apply_tint()
 
 func apply_tint():
 	# Both shaders already skip covered surfaces. Keep Studio lighting neutral.
 	var lit:=tint if preset=="Indoor" else tint.lerp(Vector3(.97,.99,1.),flash)
 	shade.set_shader_parameter("outdoor_tint",lit)
-	for surface in water:surface.set_shader_parameter("outdoor_tint",lit)
+	for surface in water+tower.paints:surface.set_shader_parameter("outdoor_tint",lit)

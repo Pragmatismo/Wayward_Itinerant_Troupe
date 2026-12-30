@@ -4,6 +4,7 @@ const Canvas = preload("res://canvas.gd")
 const Brief = preload("res://brief.gd")
 const Preview = preload("res://preview.gd")
 const Cat=preload("res://catalog.gd")
+const Tower=preload("res://tower.gd")
 var roof_panel:=VBoxContainer.new()
 var land_panel:=VBoxContainer.new()
 var select_panel:=VBoxContainer.new()
@@ -13,6 +14,7 @@ const HELP = {
 	"Landscaping":"Sculpt terrain, paint natural water or draw a pool.",
 	"Select":"Drag a feature to move it, or drag from bare floor to box several. Shift adds.",
 	"Overlays":"Paint one layer. None erases. Right-click cancels a stroke.",
+	"Tower":"Click round the part of the building that goes up. Walk in 3D view to see it.",
 	"Region":"Click corners. Click the first corner or press Enter to close.",
 	"Floor":"R rotates the brush. Choose Rotate to turn a painted tile.",
 	"Wall":"Choose a height and click two endpoints. Use the wall tabs to finish or furnish the run.",
@@ -153,7 +155,7 @@ func _ready():
 	var toolbar := strip(sheet)
 	tools_row.add_theme_constant_override("separation",2)
 	toolbar.add_child(tools_row)
-	for tool in ["Select","Region","Overlays","Floor","Wall","Ceilings","Landscaping","Object","Object library","Person","Portal","World"]:
+	for tool in ["Select","Region","Overlays","Floor","Wall","Ceilings","Tower","Landscaping","Object","Object library","Person","Portal","World"]:
 		var b := button(tools_row,"People" if tool=="Person" else tool,set_tool.bind(tool))
 		b.set_meta("tool",tool)
 		b.toggle_mode=true
@@ -728,7 +730,7 @@ func update_palette(returning:=false):
 	feature_list.visible=tab not in ["Floor","Wall","Object library","Ceilings","World","Overlays","Person"]
 	board.overlays.panel.visible=tab=="Overlays"
 	roster.visible=tab=="Person"
-	list_title.text={"Region":"Regions","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
+	list_title.text={"Region":"Regions","Tower":"Towers","Object":"Requested objects","Object library":"Object library","Floor":"Floor tiles","Wall":"Walls","Select":"Selection","Person":"People","Portal":"Portals"}.get(tab,tab)
 	palette.clear()
 	if surfaces.visible:
 		surfaces.populate(tab,board.floor_id if tab=="Floor" else board.wall_id)
@@ -919,9 +921,10 @@ func refresh():
 		input.focus_exited.connect(apply)
 		input.text_submitted.connect(func(_text): board.grab_focus())
 	var pts := Plan.points(f)
-	if f.kind in ["Region","Floor","Pool"]:
+	if f.kind in ["Region","Floor","Pool","Tower"]:
 		label(property_box,"Area   %.2f m²"%Plan.area(pts))
 	if f.kind=="Pool":pool_controls(f)
+	if f.kind=="Tower":tower_controls(f)
 	if f.kind=="Region":
 		var picker:=ColorPickerButton.new()
 		picker.color=Color(f.get("colour",Plan.REGION_PALETTE[0]))
@@ -1009,7 +1012,7 @@ func refresh():
 		if not point.is_finite(): return
 		var revised := pts.duplicate()
 		revised[point_choice.selected]=point
-		if (f.kind in ["Region","Floor","Pool"] and not Plan.polygon_ok(revised)) or (f.kind=="Wall" and revised[0].distance_to(revised[1])<.001):
+		if (f.kind in ["Region","Floor","Pool","Tower"] and not Plan.polygon_ok(revised)) or (f.kind=="Wall" and revised[0].distance_to(revised[1])<.001):
 			notice("That position would collapse or cross the outline.")
 			return
 		if f.kind=="Pool" and board.land.Terrain.overlaps(board.doc,revised,f.id):
@@ -1022,6 +1025,24 @@ func refresh():
 		changed()
 		refresh())
 	button(property_box,"Delete feature",remove_selected)
+
+func tower_controls(f:Dictionary):
+	label(property_box,"Floors above",12)
+	var many:=SpinBox.new()
+	many.min_value=1
+	many.max_value=Tower.MOST
+	many.value=f.get("floors",Tower.FLOORS)
+	property_box.add_child(many)
+	label(property_box,"Walls and windows",12)
+	var looks:Array=Tower.LOOKS.keys()
+	var pick:=option(property_box,looks,maxi(0,looks.find(f.get("look",""))))
+	pick.item_selected.connect(func(i):f.look=looks[i];changed())
+	var tall:=label(property_box,"%.1f m above the roof"%Tower.high(f))
+	many.value_changed.connect(func(n):
+		f.floors=int(n)
+		tall.text="%.1f m above the roof"%Tower.high(f)
+		changed())
+	label(property_box,"Seen in Walk, and in first person in the game. Hidden in every other view.",11).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func wall_fittings(f:Dictionary):
 	for it in f.inserts:

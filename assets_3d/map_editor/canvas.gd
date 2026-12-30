@@ -85,7 +85,7 @@ var edge_snap:=false
 const Placement=preload("res://placement.gd")
 const Walls=Plan.Walls
 func shown(kind:String)->bool:
-	return kind in ["Region","World","Overlays"] or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping"]) or visibility_level==2
+	return kind in ["Region","World","Overlays"] or (visibility_level>=1 and kind in ["Wall","Floor","Ceilings","Pool","Landscaping","Tower"]) or visibility_level==2
 
 var filter_kind := ""
 var wall_painting := false
@@ -260,7 +260,7 @@ func settle_object(f:Dictionary,snapped:Vector2,pointer:Variant):
 	f.elevation=elevation
 
 func finish():
-	if tool in ["Region","Floor","Pool"] and Plan.polygon_ok(draft):
+	if tool in ["Region","Floor","Pool","Tower"] and Plan.polygon_ok(draft):
 		if tool=="Pool" and land.Terrain.overlaps(doc,draft):
 			message.emit("Pools cannot overlap.")
 			return
@@ -287,7 +287,7 @@ func zoom_by(factor: float, pivot: Vector2):
 func hit(f: Dictionary,p: Vector2) -> bool:
 	var pts := Plan.points(f)
 	match f.kind:
-		"Region","Floor","Pool": return Geometry2D.is_point_in_polygon(p,pts)
+		"Region","Floor","Pool","Tower": return Geometry2D.is_point_in_polygon(p,pts)
 		"Wall": return p.distance_to(Geometry2D.get_closest_point_to_segment(p,pts[0],pts[1]))<maxf(f.width/2,7/zoom)
 		_: return Plan.footprint(f).grow(7/zoom).has_point(p)
 
@@ -404,7 +404,7 @@ func _gui_input(e):
 			dragging=false
 			var f := item()
 			if not f.is_empty() and proposal!=original:
-				if (f.kind in ["Floor","Region","Pool"] and not Plan.polygon_ok(proposal)) or (f.kind=="Wall" and proposal[0].distance_to(proposal[1])<.001):
+				if (f.kind in ["Floor","Region","Pool","Tower"] and not Plan.polygon_ok(proposal)) or (f.kind=="Wall" and proposal[0].distance_to(proposal[1])<.001):
 					message.emit("That edit would collapse or cross the outline.")
 				else:
 					if f.kind=="Pool" and land.Terrain.overlaps(doc,proposal,f.id):
@@ -465,7 +465,7 @@ func _gui_input(e):
 				"Overlays":overlays.begin(self,raw)
 				"Ceilings":ceilings.begin(self,raw)
 				"Landscaping":land.begin(self,raw)
-				"Region","Pool":
+				"Region","Pool","Tower":
 					if (draft.size()>=3 and screen(draft[0]).distance_to(e.position)<9) or e.double_click:
 						finish()
 					elif draft.is_empty() or draft[-1]!=cursor:
@@ -492,7 +492,7 @@ func _gui_input(e):
 
 func edit_corner(raw: Vector2, remove: bool) -> bool:
 	var f := item()
-	if f.get("kind","") not in ["Region","Floor","Pool"]: return false
+	if f.get("kind","") not in ["Region","Floor","Pool","Tower"]: return false
 	var points := Plan.points(f)
 	var threshold := 9.0/zoom
 	for i in points.size():
@@ -546,7 +546,7 @@ func begin_move(raw: Vector2,more:=false,at:=Vector2.ZERO):
 		return
 	var held:=active
 	choose(f.get("id",""))
-	if f.is_empty() or (f.kind in ["Region","Floor","Pool"] and held!=f.id):
+	if f.is_empty() or (f.kind in ["Region","Floor","Pool","Tower"] and held!=f.id):
 		# Bare floor, or an area not selected yet: a drag from here draws a box.
 		if f.is_empty() and passed!="":message.emit(passed+" are not ticked under Select.")
 		group.begin_box(at,false)
@@ -558,7 +558,7 @@ func begin_move(raw: Vector2,more:=false,at:=Vector2.ZERO):
 
 func ordered() -> Array:
 	var result := []
-	for kind in ["Floor","Region","Pool","Wall","Object","Person","Portal"]:
+	for kind in ["Tower","Floor","Region","Pool","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind==kind and shown(kind): result.append(f)
 	return result
@@ -630,9 +630,9 @@ func draw_feature(f: Dictionary):
 	var edge := Color("#fff0bf") if chosen else ink
 	var anchor := sp[0]
 	match f.kind:
-		"Region","Floor","Pool":
+		"Region","Floor","Pool","Tower":
 			if Geometry2D.triangulate_polygon(sp).size()>0:
-				draw_colored_polygon(sp,Color(ink,.24 if f.kind=="Region" else .44))
+				draw_colored_polygon(sp,Color(ink,.24 if f.kind=="Region" else .10 if f.kind=="Tower" and tool!="Tower" else .44))
 			sp.append(sp[0])
 			draw_polyline(sp,edge,2,true)
 			anchor=(sp[0]+sp[1])/2
@@ -695,18 +695,19 @@ func draw_feature(f: Dictionary):
 			var centre_point:=screen(Vector2(site.x,site.y))
 			land.arrow(self,centre_point,centre_point+Vector2(f.flow[0],f.flow[1])*72)
 		return
-	if f.kind=="Region":
+	if f.kind=="Region" or f.kind=="Tower" and (tool=="Tower" or chosen):
+		var words:String=f.name if f.kind=="Region" else "%s  ·  %d floors"%[f.name,f.floors]
 		var coords:Array=f.points
 		if not site_cache.has(f.id) or site_cache[f.id][0]!=coords:
 			site_cache[f.id]=[coords.duplicate(true),Plan.label_site(Plan.points(f))]
 		var site:Vector3=Plan.label_site(p) if dragging and chosen else site_cache[f.id][1]
 		var font:=ThemeDB.fallback_font
 		var available:=site.z*zoom
-		var extent:=font.get_string_size(f.name,HORIZONTAL_ALIGNMENT_LEFT,-1,20)
+		var extent:=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,20)
 		var factor:=minf(1.0,2*available/maxf(1,extent.length()+6))
 		if factor>.3:
 			draw_set_transform(screen(Vector2(site.x,site.y)),0,Vector2.ONE*factor)
-			caption(Vector2(-extent.x/2,(font.get_ascent(20)-font.get_descent(20))/2),f.name,20,Color("#ffe4ad"))
+			caption(Vector2(-extent.x/2,(font.get_ascent(20)-font.get_descent(20))/2),words,20,Color("#ffe4ad"))
 			draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 		return
 	if f.kind=="Wall" or not object_labels:return

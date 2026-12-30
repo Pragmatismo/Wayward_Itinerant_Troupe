@@ -41,6 +41,16 @@ func roof():
 	body.collision_mask=0
 	body.set_meta("roof",true)
 	world.add_child(body)
+	# Nobody gets into the floors above, or up the side of them.
+	for tower in world.daylight.tower.node.get_children():
+		var up:=StaticBody3D.new()
+		var side:=CollisionShape3D.new()
+		side.shape=tower.mesh.create_trimesh_shape()
+		side.shape.backface_collision=true
+		up.add_child(side)
+		up.collision_layer=PLACE
+		up.collision_mask=0
+		world.add_child(up)
 
 # The hard parts of something, or null if a monkey could walk straight through it.
 static func shape(look:String)->Shape3D:

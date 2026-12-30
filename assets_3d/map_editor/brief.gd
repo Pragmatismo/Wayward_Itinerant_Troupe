@@ -30,7 +30,7 @@ static func make(doc: Dictionary, map_name: String) -> String:
 	var labels := ""
 	var n := 0
 	var requirements := {}
-	for kind in ["Floor","Region","Pool","Wall","Object","Person","Portal"]:
+	for kind in ["Floor","Region","Tower","Pool","Wall","Object","Person","Portal"]:
 		for f in doc.features:
 			if f.kind!=kind: continue
 			n+=1
@@ -41,9 +41,10 @@ static func make(doc: Dictionary, map_name: String) -> String:
 			var dims := ""
 			var r := Plan.footprint(f)
 			match kind:
-				"Floor","Region","Pool":
+				"Floor","Region","Pool","Tower":
 					out+="<polygon points='%s' fill='#%s' fill-opacity='.4' stroke='#%s' stroke-width='.05'/>"%[" ".join(xy),colour,colour]
 					dims="%.2f m²"%Plan.area(p)
+					if kind=="Tower":dims+=" · %d floors above · %s"%[f.floors,f.get("look","").xml_escape()]
 					if kind=="Pool":dims+=" · %.2f m deep · %s"%[f.basin_depth,"water" if f.filled else "empty"]
 				"Wall":
 					out+="<polyline points='%s' stroke='#946637' stroke-width='%f'/>"%[" ".join(xy),f.width]
@@ -73,7 +74,7 @@ static func make(doc: Dictionary, map_name: String) -> String:
 				var key: String=f.name
 				requirements[key]=requirements.get(key,0)+1
 			var caption: Vector2=(p[0]+p[1])/2 if p.size()>1 else p[0]
-			if kind in ["Region","Pool"]:
+			if kind in ["Region","Pool","Tower"]:
 				var site:=Plan.label_site(p)
 				caption=Vector2(site.x,site.y)
 			labels+="<text text-anchor='middle' dominant-baseline='middle' x='%f' y='%f' font-size='%f' fill='#153239'>%d</text>"%[caption.x,caption.y,maxf(.28,bounds.size.x/125),n]

@@ -8,7 +8,7 @@ extends RefCounted
 ##   Mount.all(base,own)
 ##
 ## own is a folder that may have its own version of a script, in the same place as in assets_3d.
-const MAP:=["world_data.gd","scenery.gd","jetty.gd","surf.gd","surf.gdshader","ceilings.gd","ceiling.gdshader","outside.gdshader","day_sky.gdshader","rain.gdshader","daylight.gd","preview.gd","catalog.gd","photos.gd","plan.gd","wall_system.gd","kit_mesh.gd","landscape.gd","floor_cut.gd","floor_mesh.gd","paint.gd","water.gdshader","basin.gdshader","marble.gdshader"]
+const MAP:=["world_data.gd","scenery.gd","jetty.gd","surf.gd","surf.gdshader","ceilings.gd","ceiling.gdshader","tower.gd","tower.gdshader","outside.gdshader","day_sky.gdshader","rain.gdshader","daylight.gd","preview.gd","catalog.gd","photos.gd","plan.gd","wall_system.gd","kit_mesh.gd","landscape.gd","floor_cut.gd","floor_mesh.gd","paint.gd","water.gdshader","basin.gdshader","marble.gdshader"]
 const PEOPLE:=["layers.gd","job_library.gd","pastime_library.gd","chain.gd","temperament.gd","wardrobe_rules.gd","people_library.gd","tattoo_regions.gd","looks.gd","garment.gd","fabric.gdshader","outerwear_mesh.gd","jewellery.gd","tattoo_png.gd","hairstyles.gd","body_hair.gd","appearance.gd","skin.gdshader","interactions.gd","motion.gd","attachments.gd","prop_library.gd","stage.gd","ensemble.gd","bedding.gd","cloth.gd","cloth_heaps.gd","broadcast.gd","spa_water.gd","mud.gd","flex.gd","loft.gd","drape.gdshader"]
 # Folders taken whole, and what they are called inside the project.
 const FOLDERS:={"map_editor/wall_kit":"wall_kit/","runtime":"runtime/","runtime/guests":"runtime/guests/","runtime/talk":"runtime/talk/","runtime/events":"runtime/events/","runtime/romance":"runtime/romance/","runtime/animals":"runtime/animals/","map_editor/brochure":"brochure/"}

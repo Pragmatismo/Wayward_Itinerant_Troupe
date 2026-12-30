@@ -2,7 +2,7 @@ extends RefCounted
 
 const WorldData=preload("res://world_data.gd")
 const Walls=preload("res://wall_system.gd")
-const KINDS = ["Region", "Pool", "Floor", "Wall", "Object", "Person", "Portal"]
+const KINDS = ["Region", "Tower", "Pool", "Floor", "Wall", "Object", "Person", "Portal"]
 const LIGHTING=["Indoor","Daylight","Time of day"]
 const FINISHES=["Plaster","Acoustic tiles","Timber"]
 
@@ -10,7 +10,7 @@ static func valid_finish(id:String)->bool:
 	var pair:=id.split("@")
 	return pair.size()==2 and pair[0] in FINISHES and pair[1].is_valid_int() and int(pair[1])>=1800 and int(pair[1])<=20000
 
-const COLORS = {"Pool":"31c5e6","Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
+const COLORS = {"Tower":"d98a5b","Pool":"31c5e6","Region":"62bdb0","Floor":"cab58e","Wall":"eac495","Object":"a5a3e1","Person":"f69f80","Portal":"74afd8"}
 
 static func uid() -> String:
 	return Crypto.new().generate_random_bytes(10).hex_encode()
@@ -52,6 +52,7 @@ static func feature(kind: String, coords: PackedVector2Array) -> Dictionary:
 	var f := {"id":uid(), "kind":kind, "name":kind, "points":point_array(coords), "notes":""}
 	match kind:
 		"Pool": f.merge({"rim":0.0,"basin_depth":1.6,"flow":[0,0],"filled":true})
+		"Tower": f.merge({"floors":8,"look":"Limestone, balconies"})
 		"Wall":
 			f.merge({"width":0.2, "height":Walls.HEIGHTS.Full})
 			Walls.init_wall(f)
@@ -232,7 +233,8 @@ static func valid(doc: Variant) -> bool:
 		if f.kind=="Pool":
 			if not number(f.get("rim")) or not number(f.get("basin_depth")) or f.basin_depth<.15 or not f.get("filled") is bool:return false
 			if not f.get("flow") is Array or f.flow.size()!=2 or not number(f.flow[0]) or not number(f.flow[1]):return false
-		if f.kind in ["Region","Floor","Pool"]:
+		if f.kind=="Tower" and (not number(f.get("floors")) or f.floors<1 or f.floors>60):return false
+		if f.kind in ["Region","Floor","Pool","Tower"]:
 			if not polygon_ok(p): return false
 		elif f.kind=="Wall":
 			if p.size()!=2 or p[0].distance_to(p[1])<0.001: return false

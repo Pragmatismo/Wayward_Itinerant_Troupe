@@ -351,6 +351,13 @@ func _draw():
 				var a:=Vector2(site.x,site.y)
 				board.land.arrow(self,project(a,f.rim),project(a+Vector2(f.flow[0],f.flow[1])*2,f.rim))
 			continue
+		if f.kind=="Tower":
+			if chosen or board.tool=="Tower" or board.detail==0:
+				var base:float=maxf(scene.daylight.under(Vector2(Plan.label_site(pts).x,Plan.label_site(pts).y)),Plan.Walls.HEIGHTS.Full)
+				var colour:=Color("ffda91") if chosen else Color(Plan.COLORS.Tower)
+				for n in int(f.floors)+1:ring(pts,base+n*3.,colour if n in [0,int(f.floors)] else Color(colour,.28))
+				for p in pts:draw_line(project(p,base),project(p,base+f.floors*3.),colour)
+			continue
 		if f.kind=="Object":
 			var r:=Plan.footprint(f)
 			r.position=pts[0]-r.size/2
