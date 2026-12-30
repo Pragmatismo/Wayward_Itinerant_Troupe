@@ -136,9 +136,19 @@ def cat():
     r.clip('sniff',60,[(i*7.5,P(move=(0,-.018,.02),chest=9,neck=22+4*(i%2),head=(8-4*(i%2),12*math.sin(i*T/8),0),tail=(-20,-6,4,10,14),sway=wag(i/8,8))) for i in range(8)])
     # Up against a leg, or a hand.
     r.clip('rub',56,[(i*7,P(move=(.012*math.sin(i*T/8),.004,0),hips=-5,spine=4,bend=9*math.sin(i*T/8),neck=-8,head=(-10,14*math.sin(i*T/8),22*math.sin(i*T/8)),tail=(-62,-12,-4,10,26),sway=wag(i/8,10))) for i in range(8)])
-    r.clip('hiss',60,[(i*7.5,P(move=(0,.016+.002*(i%2),-.030),hips=26,spine=-30,chest=-10,neck=26,head=(-8,4*math.sin(i*T/8),0),jaw=30,ears=44,feet={'FL':(0,0,-.055),'FR':(0,0,-.055),'BL':(0,0,.040),'BR':(0,0,.040)},tail=(-40,-26,20,30,26),puff=1.55)) for i in range(8)])
+    r.clip('hiss',60,[(i*7.5,P(move=(0,.030+.003*(i%2),.010),yaw=22,hips=-34,spine=44,chest=30,neck=-30,head=(-4,-16+4*math.sin(i*T/8),6),jaw=34,ears=44,feet={'FL':(0,0,-.075),'FR':(0,0,-.075),'BL':(0,0,.055),'BR':(0,0,.055)},tail=(-66,-30,-6,30,44),sway=wag(i/8,8),puff=1.55)) for i in range(8)])
     r.clip('stalk',30,[(i*3.75,P(move=(0,-.058,0),chest=5,neck=20,head=(-18,0,0),ears=-6,feet={f:(0,*(lambda z,y,u:(y,z,u*30))(*stride(i/8+p,.12,.018,.68))) for f,p in {'BL':0,'FL':.25,'BR':.5,'FR':.75}.items()},tail=(24,4,-4,-8,-6),sway=wag(i/8,3))) for i in range(8)],pace=.12/(.68*30/24))
     r.clip('leap',22,[(0,P(tail=calm)),(5,P(move=(0,-.060,-.02),hips=-8,chest=8,neck=-14,head=(-8,0,0),tail=low)),(10,P(move=(0,.030,.03),hips=-14,spine=-6,neck=6,feet={'FL':(0,.060,.10,40),'FR':(0,.060,.10,40),'BL':(0,.010,-.11,70),'BR':(0,.010,-.11,70)},tail=(4,0,0,0,0))),(15,P(move=(0,.020,.01),hips=10,feet={'FL':(0,.0,.07),'FR':(0,.0,.07),'BL':(0,.075,.02,40),'BR':(0,.075,.02,40)},tail=(-14,0,0,0,0))),(21,P(tail=calm))],loop=False)
+    # Hunting. Flat to the grass with only the tip of the tail going, creeping, winding up, and off.
+    lurk=lambda k,**o:P(**{**dict(move=(0,-.066,.004),chest=4,spine=-2,neck=16,head=(-12,0,0),ears=-8,hock=22,feet={'BL':(.006,0,.020,0),'BR':(.006,0,.020,0)},tail=(26,4,-2,-4,-6),sway=(0,0,4*k,14*k,26*k)),**o})
+    r.clip('lurk',72,[(0,lurk(0)),(10,lurk(1)),(18,lurk(-1)),(26,lurk(.2)),(48,lurk(0)),(56,lurk(-1)),(64,lurk(.8))])
+    r.clip('creep',22,[(i*2.75,P(move=(0,-.060,0),chest=4+2*math.sin(i*T/4),bend=4*math.sin(i*T/8),neck=18,head=(-14,0,0),ears=-8,feet={f:(0,*(lambda z,y,u:(y,z,u*32))(*stride(i/8+p,.20,.022,.62))) for f,p in {'BL':0,'FL':.25,'BR':.5,'FR':.75}.items()},tail=(24,4,-4,-8,-6),sway=wag(i/8,5))) for i in range(8)],pace=.20/(.62*22/24))
+    # The behind has to be just right before anything else can happen.
+    r.clip('wiggle',16,[(i*2,P(move=(.016*math.sin(i*T/8),-.052,-.022),hips=13,spine=3,chest=-2,bend=8*math.sin(i*T/8),neck=0,head=(-12,-8*math.sin(i*T/8),0),ears=-10,feet={'BL':(.008,.012*max(0,math.sin(i*T/8)),.026,14*max(0,math.sin(i*T/8))),'BR':(.008,.012*max(0,-math.sin(i*T/8)),.026,14*max(0,-math.sin(i*T/8)))},tail=(-4,-8,0,8,12),sway=wag(i/8,26))) for i in range(8)])
+    gait(r,'dash',9,{'BL':0,'BR':.05,'FL':.50,'FR':.57},.66,.070,.26,lambda t:dict(move=(0,-.004+.030*math.sin(t*T+.6),.016*math.cos(t*T)),hips=24*math.cos(t*T+.3),spine=-28*math.cos(t*T+.3),chest=-14*math.cos(t*T+.3),neck=8+14*math.cos(t*T),head=(2,0,0),ears=26,tail=(-4,-4,-2,-2,0),sway=(0,)*5))
+    r.clip('pounce',16,[(0,P(move=(0,-.070,-.030),hips=-6,chest=4,neck=-4,head=(-10,0,0),ears=10,tail=low)),(3,P(move=(0,.010,.050),hips=-26,spine=-6,neck=-2,head=(-8,0,0),ears=24,feet={'FL':(.010,.110,.110,-20),'FR':(.010,.110,.110,-20),'BL':(0,.004,-.120,76),'BR':(0,.004,-.120,76)},tail=(-10,0,4,6,6))),(8,P(move=(0,.045,.040),hips=-4,spine=6,chest=6,neck=-8,head=(-6,0,0),jaw=18,ears=34,splay=.5,feet={'FL':(.034,.120,.185,-46),'FR':(.034,.120,.185,-46),'BL':(.010,.060,-.150,80),'BR':(.010,.060,-.150,80)},tail=(-26,-10,0,8,10))),(12,P(move=(0,.010,.010),hips=16,spine=8,chest=10,neck=-10,head=(-6,0,0),jaw=8,ears=26,feet={'FL':(.014,.020,.120,-10),'FR':(.014,.020,.120,-10),'BL':(0,.090,-.030,40),'BR':(0,.090,-.030,40)},tail=(-40,-14,0,8,12))),(15,P(move=(0,-.046,-.010),chest=8,neck=6,head=(-6,0,0),ears=10,feet={'FL':(.010,0,.050),'FR':(.010,0,.050)},tail=(-10,-10,0,6,8)))],loop=False)
+    # Not where it was meant to be.
+    r.clip('skid',20,[(0,P(move=(0,-.034,-.040),hips=-14,spine=6,chest=4,neck=-10,head=(-4,0,0),ears=30,splay=.4,feet={'FL':(.022,0,.110,-14),'FR':(.022,0,.110,-14),'BL':(.016,0,.080,0),'BR':(.016,0,.080,0)},hock=30,tail=(-34,-10,6,10,12))),(8,P(move=(0,-.028,-.034),hips=-12,spine=5,bend=8,neck=-8,head=(-2,10,4),ears=24,splay=.4,feet={'FL':(.022,0,.095,-10),'FR':(.022,0,.085,-10),'BL':(.016,0,.070,0),'BR':(.016,0,.060,0)},hock=24,tail=(-30,-10,4,8,10),sway=wag(.25,16))),(13,P(neck=2,head=(4,-18,10),tail=calm)),(16,P(neck=2,head=(4,18,-10),tail=calm)),(19,P(tail=calm))],loop=False)
     r.save()
 
 
@@ -242,6 +252,13 @@ def monkey():
             z,y,u=stride(t+{'L':.0,'R':.46}[s],.44,.055,.38);h[s]=(.012,H[1]+y,H[2]+z,u*40);z,y,u=stride(t+{'L':.52,'R':.98}[s],.44,.055,.38);f[s]=(.012,F[1]+y,F[2]+z,u*40)
         keys.append((i*12/8,P(hands=h,feet=f,move=(0,-.020+.014*math.sin(t*T*2),0),hips=8*math.cos(t*T),spine=-8*math.cos(t*T),neck=4,head=(-2,0,0),tail=(-26,-16,0,12,18),sway=(14*math.sin(t*T),20*math.sin(t*T-.5),22*math.sin(t*T-1),18*math.sin(t*T-1.5),12*math.sin(t*T-2)))))
     r.clip('rail',12,keys,pace=.44/(.38*12/24))
+    # Frightened out of its skin, and off.
+    yikes=lambda h,a,j:up((.120,.560+a,.060,-150),(.120,.560-a,.060,-150),x=-16,jaw=j,move=(0,.030+h,.070),hips=-70,chest=-8,feet={'L':(.090,.038+h*.7,-.020,h*200,24),'R':(.090,.038+h*.7,-.020,h*200,24)},tail=(80,-30,-24,-10,6),elbow=(1,.2,-.4))
+    r.clip('fright',14,[(0,yikes(0,0,10)),(3,yikes(.070,.03,34)),(7,yikes(.085,-.03,36)),(10,yikes(.040,.03,34)),(13,P(jaw=20,move=(0,-.040,0),tail=(-50,-20,0,8,10)))],loop=False)
+    go('bolt',9,{'BL':.02,'BR':.08,'FL':.50,'FR':.56},.66,.095,.27,lambda t:dict(move=(0,.010+.034*math.sin(t*T+.6),0),hips=24*math.cos(t*T+.3),spine=-26*math.cos(t*T+.3),chest=-12*math.cos(t*T+.3),neck=-2+10*math.cos(t*T),head=(-6,14*math.sin(t*T),0),jaw=26,tail=(-70,-24,-4,8,14),sway=wag(t,10)))
+    # Which way up is it?
+    woozy=lambda a,h=0:sit({'L':(.110,.036,.060,0),'R':(.110,.036,.060,0)},16*math.cos(a),-6+10*math.sin(a),16*math.sin(a),lean=5*math.sin(a),jaw=8)
+    r.clip('dazed',30,[(i*5,woozy(i*T/3)) for i in range(5)]+[(25,sit({'L':(.050,.330,.130,-60),'R':(.050,.330,.130,-60)},0,10)),(29,P(move=(0,-.030,0)))],loop=False)
     # Rolled up, for going head over heels.
     ball=dict(move=(0,-.020,0),hips=-26,spine=34,chest=36,neck=34,head=(26,0,0),hands={'L':(.050,.130,.060,30),'R':(.050,.130,.060,30)},feet={'L':(.052,.120,.020,20),'R':(.052,.120,.020,20)},tail=(60,34,34,34,30))
     r.clip('tuck',8,[(0,P(**ball)),(4,P(**{**ball,'head':(30,0,0)}))])

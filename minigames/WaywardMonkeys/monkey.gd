@@ -1,9 +1,10 @@
 extends CharacterBody3D
 ## The monkey you are. This is how it gets about on its feet. tricks.gd is what it does with its
-## hands, and eye.gd is how you see it.
+## hands, fright.gd is what it does without being asked, and eye.gd is how you see it.
 ## The numbers at the top are the feel of it. Metres and seconds.
 const Creature=preload("res://runtime/animals/creature.gd")
 const Tricks=preload("res://tricks.gd")
+const Fright=preload("res://fright.gd")
 const WALK:=1.65
 const RUN:=4.9
 const PICK_UP:=26.       # how fast it gets going
@@ -26,6 +27,9 @@ const PEOPLE:=2          # the layer they are on
 var g
 var body:=Creature.new()
 var tricks:=Tricks.new()
+var scare:=Fright.new()
+var kind:="macaque"
+var got:={}              # what it has on, as it was before: id -> {"asset","variant","state"}
 var shape:=CapsuleShape3D.new()
 var squat:=CapsuleShape3D.new()   # and flat out
 var solid_:=CollisionShape3D.new()
@@ -76,6 +80,16 @@ func setup(game,at:Vector2,facing:float):
 	safe=position
 	shown=global_transform
 	tricks.setup(self)
+	scare.setup(self)
+
+# --- What a hunter needs to know. See runtime/animals/hunter.gd.
+
+func heart()->Vector3:return tricks.heart()
+func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing"]
+func clear(from:Vector3,to:Vector3)->bool:return tricks.ray(from,to).is_empty()
+func watching(a)->bool:return g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.15) and clear(g.cam.global_position,a.global_position+Vector3.UP*.25)
+func frighten(a):scare.frighten(a)
+func tumble(a,way:Vector3)->bool:return scare.tumble(a,way)
 
 func tall(yes:bool):
 	solid_.shape=shape if yes else squat
@@ -107,7 +121,12 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	off+=dt
 	landed+=dt
 	push=push.limit_length()
-	help_yourself()
+	var will:=scare.tick(dt,push,run,grab,scramble)
+	push=will[0]
+	run=will[1]
+	grab=will[2]
+	scramble=will[3]
+	if scare.butter<=0.:help_yourself()
 	if tricks.tick(dt,push,run,grab,scramble):
 		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
 		body.advance(dt)
@@ -115,9 +134,9 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		return
 	var floor_:=standing
 	if floor_:off=0.
-	var want:=push.limit_length()*(RUN if run else WALK)*(.5 if wet else 1.)
+	var want:=push.limit_length()*(RUN if run else WALK)*scare.haste()*(.5 if wet else 1.)
 	var flat:=Vector2(velocity.x,velocity.z)
-	if floor_ or wet:flat=flat.move_toward(want,dt*(PICK_UP if want else STOP))
+	if floor_ or wet:flat=flat.move_toward(want,dt*(PICK_UP if want else 5. if scare.helpless() else STOP))
 	elif want:flat=flat.move_toward(want.normalized()*maxf(want.length(),flat.length()),dt*STEER)
 	else:flat=flat.move_toward(Vector2.ZERO,dt*DRAG)
 	velocity.x=flat.x
@@ -161,6 +180,7 @@ func help_yourself():
 		var o=g.world.objects.get(id)
 		if o==null or not Creature.clothes().has(o.f.get("model","")) or o.node.global_position.distance_to(heart)>GRAB:continue
 		if body.wear(o.f.model,true):
+			got[o.f.model]={"asset":o.f.model,"variant":o.f.get("variant",""),"state":o.f.get("state","")}
 			g.world.remove_prop(o)
 			g.solid.forget(id)
 			idle=""
@@ -272,20 +292,22 @@ func pose(dt:float,want:Vector2):
 	var n:=tilt.rotated(Vector3.UP,-rotation.y)
 	lean=lerpf(lean,clampf(-round_*pace*.011,-.32,.32) if floor_ else 0.,minf(1.,dt*8.))
 	climbed=move_toward(climbed,0.,dt*(1.2+absf(climbed)*9.))
-	var roll:=tricks.somersault(dt)
+	var roll:float=-scare.turned if scare.stage=="tumble" else tricks.somersault(dt)
 	var lying:=Basis.from_euler(Vector3(atan2(n.z,n.y)+(0. if floor_ else clampf(-velocity.y*.022,-.12,.34)),0.,-atan2(n.x,n.y)+lean))
 	if roll:lying=Basis(Vector3.RIGHT,-roll)
 	var middle:=Vector3.UP*.2 if roll else Vector3.ZERO
 	show_at(global_transform*Transform3D(lying,Vector3(0,climbed,0)+middle-lying*middle),dt)
 	var real:=Vector2(get_real_velocity().x,get_real_velocity().z).length() if is_on_floor() and not wet else pace
 	still=0. if real>.12 or not floor_ or want else still+dt
-	if not floor_:
+	if scare.stage=="tumble":body.play("tuck",1.,.06)
+	elif scare.helpless():pass
+	elif not floor_:
 		if roll:body.play("tuck",1.,.08)
 		elif body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
 	elif landed<.16 and real<2.6:pass
 	elif real>.12:
 		idle=""
-		var clip:="run" if real>2.9 else "trot" if real>.75 else "walk"
+		var clip:="bolt" if scare.stage and real>2.9 else "run" if real>2.9 else "trot" if real>.75 else "walk"
 		body.play(clip,clampf(real/Creature.moves("macaque")[clip].pace,.5,2.3),.12)
 	elif still>.3 and body.unsettled() or body.clip=="shades_on" and not body.ended:
 		# Now, how do I look?

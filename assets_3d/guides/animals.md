@@ -63,6 +63,26 @@ Each kind is a file in [animals](../animals). A project can have its own version
 | `calls` | What it says when it says `hello` or is `happy`, `cross` or `fed` |
 | `body` `family` `sticker` | Which model it uses, `four legs`, `birds` or `monkeys`, and its sticker |
 
+## Hunting
+
+An animal with `hunts` in its file goes after whatever kinds are listed in `what`. The cat hunts macaques. So far that means the player in [Wayward Monkeys](../../minigames/WaywardMonkeys/README.md), and never the wild ones in the sandbox.
+
+1. Anything that comes within `hiss` metres is arched and hissed at. `chase` times in a hundred it then goes after it, and otherwise it has made its point. Asleep, it only notices something very close, or running.
+2. Something further off may be crept up on. It freezes while it is being watched, and wiggles before it goes.
+3. It dashes, and pounces from close by. It jumps at where the other one is heading and cannot change its mind in the air, so turning or jumping at that moment beats it.
+4. If it misses it has another go, up to `tries`. Then it washes, as if that were the plan.
+5. It cannot follow anything up a tree or into water. It sits underneath and complains.
+
+| Setting | Meaning |
+|---|---|
+| `sees` `eager` | How far it notices one, and how likely it is to start creeping up, each second |
+| `hiss` `safe` | How near is too near, and how far away counts as got away |
+| `creep` `dash` `burst` | Metres a second creeping and dashing, and how many seconds it can keep that up |
+| `spring` `pounce` `leap` `aim` | How near it creeps, how near it jumps from, the furthest it can jump, and how far out it can be, in metres |
+| `chase` `tries` `sulk` | How often a hiss turns into a chase, how many goes, and seconds before it is interested again |
+
+It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, `sit` and `groom`. To give it something to hunt, add it to `animals.quarry`. What that has to be able to answer is at the top of [hunter.gd](../runtime/animals/hunter.gd).
+
 ## Adding one
 
 Bodies are not made from kits. [animals.py](../source/generators/animals.py) shapes each from soft blobs on a skeleton and paints its coats. [animal_motion.py](../source/generators/animal_motion.py) moves it, with its paws kept on the ground.
@@ -71,7 +91,7 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
-The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor.
+The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat.
 
 **Things to wear** are in [wear.json](../animals/wear.json), named after the object they come from. Each says how it is made, facing +Z, and for each kind of animal which bone it sits on and where. `wear(id)` in [creature.gd](../runtime/animals/creature.gd) puts it on, `wear(id,true)` only pushes it up out of the way until `settle()`, and `bare(id)` takes it off. `shades_on` puts sunglasses on properly at the frame called `on`. `cool` is sitting about in them, and looks over the top: `slip` in a clip is how far down the nose they are.
 
@@ -81,7 +101,7 @@ Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its varia
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `creature.gd` for its body and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `creature.gd` for its body and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh

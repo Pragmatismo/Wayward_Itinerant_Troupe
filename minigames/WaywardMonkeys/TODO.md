@@ -82,8 +82,10 @@ Start to finish, however rough.
 
 ## 5. The cat
 
-- [ ] Stalk, pounce, tumble, and lose interest
-- [ ] Panic: double speed, red tint, a bit of steering, up a tree to safety
+- [x] Hiss, stalk, dash, pounce, tumble, and lose interest
+- [x] Panic: red tint, a bit of steering, up a tree to safety. It bolts at 1.4 times its run
+- [ ] Drop the loot when caught. Sunglasses do already
+- [ ] Get the odds right with the numbers in `cat.json`. Steering, it catches you about one time in six
 - [ ] A simpler version for the sandbox, where the cat sees off a monkey that gets inside. Very rare
 
 ## 6. A whole game

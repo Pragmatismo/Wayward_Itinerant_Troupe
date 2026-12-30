@@ -42,6 +42,12 @@ func steer(dt:float):
 	var stick:Vector2=g.Controls.look()
 	if stick:turn(-stick*stick.length()*STICK*dt)
 	var m=g.monkey
+	# Running for its life, it looks where it is going whether you like it or not.
+	if m.scare.stage=="bolt":
+		if told>.3 and m.pace>1.:
+			var round_:=wrapf(atan2(m.velocity.x,m.velocity.z)+PI-yaw,-PI,PI)
+			yaw=wrapf(yaw+clampf(round_*7.,-4.6,4.6)*dt,-PI,PI)
+		return
 	if told<1.1 or m.pace<.8 or m.tricks.doing=="scramble" or m.tricks.doing=="swing":return
 	# Not when it is coming straight at the camera, or it would chase its own tail.
 	var off:=wrapf(atan2(m.velocity.x,m.velocity.z)+PI-yaw,-PI,PI)
@@ -74,7 +80,7 @@ func follow(dt:float):
 	out=lerpf(out,room,1. if dt>=1. else minf(1.,dt*(22. if room<out else 4.)))
 	g.cam.position=at+way.z*minf(out,room)
 	g.cam.basis=way
-	g.cam.fov=lerpf(g.cam.fov,lerpf(WIDE,FAST,clampf((m.pace-2.)/2.6,0.,1.)),minf(1.,dt*5.))
+	g.cam.fov=lerpf(g.cam.fov,lerpf(WIDE,FAST,clampf((m.pace-2.)/2.6,0.,1.))+6.*m.scare.fear,minf(1.,dt*5.))
 
 # Which way the monkey would turn its head to see what you are looking at.
 func glance(m)->Vector2:

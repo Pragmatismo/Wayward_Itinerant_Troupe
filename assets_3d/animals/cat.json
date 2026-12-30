@@ -88,5 +88,22 @@
   ]
  },
  "shown_as": "a cat",
- "sticker": "cat"
+ "sticker": "cat",
+ "hunts": {
+  "what": ["macaque"],
+  "sees": 9,
+  "eager": 0.1,
+  "hiss": 2.2,
+  "safe": 7,
+  "creep": 0.7,
+  "spring": 3.3,
+  "chase": 65,
+  "dash": 9.8,
+  "burst": 1.8,
+  "pounce": 1.75,
+  "leap": 4.2,
+  "aim": 0.65,
+  "tries": 2,
+  "sulk": 25
+ }
 }

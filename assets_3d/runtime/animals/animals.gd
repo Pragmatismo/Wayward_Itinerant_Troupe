@@ -25,6 +25,7 @@ var serial:=1
 var still:={}            # person -> {"at","for","pace"}
 var faith:={}            # "who/person" -> how far it trusts them, -1 to 1
 var watching:={}         # animal -> who or where it is looking
+var quarry:=[]           # what there is to hunt that is not one of these. See hunter.gd
 var carried:={}          # animal -> what it has made off with
 var thrown:=[]           # things in the air
 var food:=[]             # scraps put down for animals
@@ -778,7 +779,7 @@ func shoo(p,a):
 	later.append([g.behaviour.elapsed+.5,func():if is_instance_valid(a) and a in list and a.here.distance_to(p.here)<6.:a.flee(p)])
 
 func stroke(p,a)->bool:
-	if not is_instance_valid(a) or a.here.distance_to(p.here)>1.5 or a.aloft():return false
+	if not is_instance_valid(a) or a.here.distance_to(p.here)>1.5 or a.aloft() or a.hunting():return false
 	turn_to(p,a)
 	if not gesture(p,"stroke_the_cat"):return false
 	a.clear()
@@ -826,7 +827,7 @@ func step(p)->bool:
 	var c:Dictionary=p.mind.creature
 	var a=c.who
 	var over:bool=not is_instance_valid(a) or a not in list or g.behaviour.elapsed>c.until or p.mind.has("shift") or p.mind.needs.has("toilet")
-	if over or c.stage=="done" or a.going or a.now.get("do","")=="fly":
+	if over or c.stage=="done" or a.going or a.hunting() or a.now.get("do","")=="fly":
 		p.mind.erase("creature")
 		p.stride=1.
 		if not over and c.stage=="go" and p.mind:g.behaviour.log_event(p,"It didn't wait for them")

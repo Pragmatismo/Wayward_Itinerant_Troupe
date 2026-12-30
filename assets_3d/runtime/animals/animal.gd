@@ -2,6 +2,7 @@ extends Node3D
 ## One animal. It has a short list of things to do next, a picture of who is about, and a nose
 ## for trouble. Everything it decides comes from the numbers in its species file.
 const Creature=preload("res://runtime/animals/creature.gd")
+const Hunter=preload("res://runtime/animals/hunter.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
 const TRAVEL=["walk","trot","run","fly","glide","hover","climb","leap"]
 var herd                 # animals.gd
@@ -29,6 +30,7 @@ var met:={}               # person -> when it last went over for a look
 var looking:=0.          # seconds left of whoever it is looking at
 var chaser=null          # somebody sent to see it off
 var tired:=0.
+var hunt=null            # hunter.gd, if it is that sort of animal
 var words:=""
 var words_left:=0.
 var tag:=Label3D.new()
@@ -38,6 +40,7 @@ var here:Vector2:
 func trait_(key:String)->float:return traits.get(key,def.get(key,0.))
 func flies()->bool:return def.has("fly")
 func climbs()->bool:return def.has("climbs")
+func hunting()->bool:return hunt!=null and hunt.doing!=""
 func busy()->bool:return now.get("do","") in ["go","climb","hop","fly"]
 func name_()->String:return title if title else def.shown_as
 func size_()->float:return def.get("size",1.)*traits.get("size",1.)
@@ -55,6 +58,9 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
 	if not body.setup(def.body,coat if coat else Creature.model(def.body).coats.pick_random()):return false
+	if def.has("hunts"):
+		hunt=Hunter.new()
+		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	tag.pixel_size=.0026
@@ -220,10 +226,13 @@ func tick(dt:float,draw:bool):
 	senses-=dt
 	hunger=minf(1.,hunger+dt*.0012)
 	tired=maxf(0.,tired-dt*.4) if chaser==null else tired+dt
-	if senses<=0.:
+	var hunting_:bool=hunt!=null and hunt.tick(dt)
+	if hunting_:pass
+	elif senses<=0.:
 		senses=.22+randf()*.08
 		if not going or not now.get("last",false):look_about()
-	if now.is_empty():
+	if hunting_:pass
+	elif now.is_empty():
 		if todo:start(todo.pop_front())
 		else:
 			cooldown-=dt
@@ -231,13 +240,13 @@ func tick(dt:float,draw:bool):
 				cooldown=.4
 				if herd.may_think():herd.decide(self)
 			if now.is_empty() and todo.is_empty() and (body.ended or body.clip in TRAVEL):body.play("stand",1.,.3)
-	if now:carry_on(dt)
+	if now and not hunting_:carry_on(dt)
 	looking-=dt
 	if looking<=0.:herd.watching.erase(self)
 	var who=herd.watching.get(self)
 	body.gaze=Vector2.ZERO
 	if is_instance_valid(who):
-		var to:Vector3=body.to_local((who.global_position if who is Node3D else who)+Vector3.UP*1.4)
+		var to:Vector3=body.to_local(who.heart() if who is Node3D and who.has_method("heart") else (who.global_position if who is Node3D else who)+Vector3.UP*1.4)
 		var turn:=atan2(to.x,to.z)
 		if absf(turn)<1.9:body.gaze=Vector2(clampf(turn,-1.25,1.25),clampf(atan2(to.y-.35,Vector2(to.x,to.z).length()),-.5,.7))
 	else:herd.watching.erase(self)

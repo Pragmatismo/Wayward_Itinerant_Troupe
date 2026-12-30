@@ -74,6 +74,8 @@ func run(m):
 func playground():
 	var m=g.monkey
 	expect(g.people.is_empty() and g.player==null,"Nobody here")
+	# The cat has its turn later.
+	g.animals.quarry=[]
 	expect(g.world.objects.values().any(func(o):return o.f.id=="added0"),"What the level adds is there")
 	await put(83,20.5,270)
 	expect(m.standing and m.body.clip=="stand","Stands on the grass "+m.body.clip)
@@ -123,6 +125,7 @@ func playground():
 		return m.here.x<79.4,700) and low[0]<.2,"Goes under three tables in a row, %.1f %.2f"%[m.here.x,low[0]])
 	expect(not g.spacing.walkable(g.world.routes,Vector2(83,15.2)),"Where nobody else can")
 	await tricks()
+	await cat()
 	# --- A bit late and a bit early both count.
 	await put(83,20.5,270)
 	var before:int=m.jumps
@@ -179,6 +182,170 @@ func playground():
 func one(model:String,which:=0):
 	var all:Array=g.world.objects.values().filter(func(o):return o.f.get("model","")==model)
 	return all[which] if which<all.size() else null
+
+# The cat, sitting there, and the monkey this far off to one side of it.
+func meet(at_:Vector2,off:Vector2):
+	var c=g.animals.list.filter(func(a):return a.kind=="cat")[0]
+	g.animals.quarry=[]
+	c.hunt.stop(0.)
+	c.clear()
+	var at:Vector2=g.world.routes.safe(at_)
+	c.global_position=g.world.ground(at)
+	c.alarm=0.
+	c.body.play("sit")
+	c.rest("sit",90.)
+	var q:Vector2=g.world.routes.safe(at+off)
+	var way:=at-q
+	g.monkey.scare.relax()
+	g.monkey.scare.spare=0.
+	await put(q.x,q.y,rad_to_deg(atan2(way.x,way.y)))
+	g.animals.quarry=[g.monkey]
+	return c
+
+func cat():
+	var m=g.monkey
+	var S=m.scare
+	var c=g.animals.list.filter(func(a):return a.kind=="cat")
+	if not expect(c.size()==1 and c[0].hunt!=null,"There is a cat"):return
+	c=c[0]
+	var H=c.hunt
+	var was:Dictionary=H.d
+	H.d=was.duplicate()
+	H.d.eager=0.
+	# --- Too near.
+	H.d.chase=0
+	await meet(Vector2(78,21),Vector2(5,0))
+	await frames(60)
+	expect(H.doing=="" and S.stage=="","Nothing happens at a distance")
+	press("forward")
+	expect(await until(func():return S.stage=="fright",300) and H.doing=="hiss" and m.here.distance_to(c.here)<=H.d.hiss+.1,"Hisses at %.1f m"%m.here.distance_to(c.here))
+	press("forward",false)
+	expect(await until(func():return S.stage=="bolt",60),"Off it goes, by itself")
+	var fast:=[0.]
+	expect(await until(func():
+		fast[0]=maxf(fast[0],m.pace)
+		return S.stage=="",420),"Until it is over")
+	expect(m.here.distance_to(c.here)>H.d.safe*.95 or S.up_high(c),"A safe distance away, %.1f"%m.here.distance_to(c.here))
+	expect(fast[0]>m.RUN*1.25,"Faster than it can usually run, %.1f"%fast[0])
+	expect(not S.hold_on or m.tricks.doing=="scramble","And you have it back")
+	# --- You have some say in it.
+	var ends:=[]
+	for turn in ["left","right"]:
+		seed(9)
+		await meet(Vector2(78,21),Vector2(4,0))
+		press("forward")
+		await until(func():return S.stage=="bolt",300)
+		press("forward",false)
+		press(turn)
+		var from:Vector2=m.here
+		await frames(40)
+		ends.append(m.here-from)
+		press(turn,false)
+	expect(ends[0].distance_to(ends[1])>.8,"It can be steered, %.1f m between them"%ends[0].distance_to(ends[1]))
+	# --- Caught.
+	H.d.chase=100
+	H.d.aim=0.
+	var dashed:int=H.count.dash
+	var caught:=false
+	for i in 6:
+		await meet(Vector2(80,12) if i%2 else Vector2(78,21),Vector2(4,1.5))
+		if m.body.worn.is_empty():
+			m.body.wear("sunglasses")
+			m.got.sunglasses={"asset":"sunglasses","variant":g.World.Cat.entries.sunglasses.variants.keys()[0],"state":"Default"}
+		press("forward")
+		await until(func():return S.stage!="",300)
+		press("forward",false)
+		if await until(func():return S.stage=="tumble" or S.stage=="",500) and S.stage=="tumble":
+			caught=true
+			break
+	expect(H.count.dash>dashed and H.count.pounce>0,"Dashes and pounces")
+	if expect(caught,"Lands on it in the end"):
+		expect(m.body.worn.is_empty(),"Off come the sunglasses")
+		expect(H.doing=="won","The cat is pleased")
+		await frames(70)
+		var there=one("sunglasses")
+		expect(there!=null and there.at.distance_to(m.here)<4.,"They are on the ground")
+		expect(await until(func():return S.stage=="",700),"And it gets away")
+		expect(await until(func():return H.doing=="",900) and c.now.get("do","")!="hunt","The cat goes back to being a cat")
+	# --- Up a tree.
+	H.d.chase=100
+	var tree=null
+	for o in g.world.objects.values():if o.f.get("model","")=="resort_tree" and o.f.variant=="Date palm · tall":tree=o if tree==null else tree
+	await meet(tree.at+Vector2(4.4,0),Vector2(-1.9,0))
+	await until(func():return S.stage=="bolt",60)
+	var up:=await until(func():
+		var to:Vector2=(tree.at-m.here).normalized().rotated(g.eye.yaw)
+		for a in ["forward","back","left","right"]:press(a,false)
+		if to.y<-.4:press("forward")
+		elif to.y>.4:press("back")
+		if to.x<-.4:press("left")
+		elif to.x>.4:press("right")
+		return m.tricks.doing=="scramble" or S.stage in ["","tumble"],300)
+	for a in ["forward","back","left","right"]:press(a,false)
+	if expect(up and m.tricks.doing=="scramble","Straight up a tree"):
+		expect(await until(func():return S.stage=="",400) and S.up_high(c),"Safe up there, %.1f"%m.position.y)
+		await frames(90)
+		expect(m.tricks.doing=="scramble" and m.position.y>1.3,"And holds on without being told")
+		press("jump")
+		await frames(4)
+		press("jump",false)
+		expect(m.tricks.doing!="scramble","Until you jump off")
+	# --- Creeping up. It keeps still when it is looked at.
+	H.d.eager=99.
+	await meet(Vector2(78,21),Vector2(6.5,0))
+	expect(await until(func():return H.doing=="stalk",60),"Takes an interest")
+	var from:Vector2=c.here
+	await frames(60)
+	expect(c.here.distance_to(from)<.05 and c.body.clip=="lurk","Not moving. Not a cat")
+	g.eye.yaw+=PI
+	g.eye.told=0.
+	expect(await until(func():
+		g.eye.told=0.
+		return c.here.distance_to(from)>.8,400),"Closer when you look away")
+	expect(await until(func():
+		g.eye.told=0.
+		return H.doing=="wiggle",900),"Gets ready")
+	expect(await until(func():return H.doing=="dash",120) and S.stage!="","And here it comes")
+	# --- Past it while it is asleep.
+	H.d.eager=0.
+	await meet(Vector2(78,21),Vector2(1.8,0))
+	expect(await until(func():return S.stage!="",60),"Awake, this is too near")
+	g.animals.quarry=[]
+	H.stop(0.)
+	S.relax()
+	c.clear()
+	c.body.play("sleep")
+	c.rest("sleep",90.)
+	await frames(20)
+	g.animals.quarry=[m]
+	m.velocity=Vector3.ZERO
+	m.position=g.world.ground(c.here+Vector2(1.4,0))
+	await frames(60)
+	expect(H.doing=="" and S.stage=="","Asleep, it is not")
+	# --- And a lot of it, with somebody hitting every button.
+	H.d=was
+	var bad:={"under":0,"through":0,"long":0,"off":0}
+	for i in 24:
+		await meet([Vector2(86,30),Vector2(80,12),Vector2(76,29),Vector2(84,43),Vector2(78,21),Vector2(95,20)][i%6],Vector2.RIGHT.rotated(randf()*TAU)*randf_range(1.,3.))
+		was_=Vector3.ZERO
+		var t:=0
+		for k in 420:
+			if k%20==0:for a in ["forward","back","left","right","run","grab","scramble"]:press(a,randf()<.3)
+			if k%47==0:m.ask()
+			await get_tree().physics_frame
+			bad.through+=int(through())
+			bad.under+=int(m.position.y<m.bottom()-.17)
+			t+=int(S.stage!="")
+			var sink:float=c.global_position.y-g.world.ground(c.here).y
+			bad.off+=int(sink<-.12 or not c.global_position.is_finite())
+		bad.long+=int(t>=419)
+	expect(bad.through==0 and bad.under<12 and bad.off==0 and bad.long<4,"Holds together %s"%bad)
+	print("INFO cat ",H.count," ",S.count)
+	for a in ["forward","back","left","right","run","grab","scramble","jump"]:press(a,false)
+	g.animals.quarry=[]
+	H.stop(0.)
+	S.relax()
+	await frames(5)
 
 # Off at a run, and what is held down on the way.
 func charge(x:float,z:float,facing:float,holding:Array,wait:=0):

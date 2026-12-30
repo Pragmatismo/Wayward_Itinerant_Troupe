@@ -39,6 +39,7 @@ func arrive():
 	monkey=Monkey.new()
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
+	animals.quarry=[monkey]
 	solid.follow(monkey.here,1.,true)
 	eye.setup(self)
 	menu=Menu.new()

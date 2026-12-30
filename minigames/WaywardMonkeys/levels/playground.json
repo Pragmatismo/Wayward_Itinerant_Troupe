@@ -41,6 +41,7 @@
    {"model": "workout_bars", "variant": "Timber", "at": [86.6, 47.6]},
    {"model": "washing_line", "variant": "Beach towels", "at": [91.6, 47.4], "turn": 90},
    {"model": "sunglasses", "at": [75.4, 35.9], "up": 0.78, "turn": 30},
+   {"model": "cat_basket", "variant": "Brown tabby", "name": "Sir Nigel", "at": [86.4, 33.6]},
    {"model": "sitting_shed", "variant": "Lagoon", "at": [77.0, 32.0], "turn": 90}
   ]
  }
