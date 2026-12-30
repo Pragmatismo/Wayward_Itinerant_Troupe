@@ -2,7 +2,7 @@
 ;
 ; A # line starts a list and each line under it is one thing somebody might say. Just add lines.
 ;
-;   saw stroked fed photo frightened robbed shooed         any animal
+;   saw stroked fed photo frightened robbed hat shooed         any animal
 ;   saw/<species>                                          only that one, from the animals folder
 ;
 ; Each follows "I met a monkey." so call it "it", or say {beast} for the whole thing.
@@ -60,6 +60,14 @@ It had it out of my hand before I'd finished offering.
 I'd only had one bite. I was saving the middle.
 I shouted. It looked back and ate faster.
 It took what it wanted and left. I've had relationships like that.
+
+# hat
+It was on my shoulders before I knew it. It was very light, and very sure of itself.
+It put my hat on. It looked better in it. Nobody's said so, but nobody's denied it either.
+We came to an arrangement. I'd rather not say how many peanuts.
+I've been mugged by professionals, and it was nothing like as polished.
+It threw it back when it had finished. I caught it. I wish somebody had seen that.
+woman, married | It's the first time in years anybody's run off with something of mine.
 
 # shooed
 I told it to go, and it went, eventually, for its own reasons.

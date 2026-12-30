@@ -38,7 +38,7 @@ It counts towards their mood and their [review](reviews.md), goes in the filofax
 
 ## Trouble
 
-Monkeys carry off small loose props and throw them, eat any food they find, and pull rubbish out of bins. Gulls clear up dropped food and take it out of people's hands. Whatever is thrown lands somewhere people can reach.
+Monkeys carry off small loose props and throw them, eat any food they find, and pull rubbish out of bins. **Monkeys also take hats.** Somebody standing or sitting still out of doors has one up on their shoulders and off again with whatever is on their head, staff included. The monkey wears it, just out of reach. Its owner throws it a peanut from their pocket, it eats that and throws the hat back, unless it holds out for another. A few people lose their temper and chase it instead, and it drops the hat for them to fetch. After three peanuts they let it keep it until it is bored. The player is left alone, but a peanut from the player does just as well. Gulls clear up dropped food and take it out of people's hands. Whatever is thrown lands somewhere people can reach.
 
 If a visitor has made a nuisance of itself, whoever is bothered by it calls for [maintenance](maintenance.md). He drops what he is doing, or comes up in the lift, and chases it until it leaves. He never catches it. It counts as a reactive job in the staff figures. This is the *Chase off an animal* task, so any job can be given it. Pets, and animals inside their own area, are left alone.
 
@@ -58,6 +58,7 @@ Each kind is a file in [animals](../animals). A project can have its own version
 | `walk` `run` `fly` `climbs` `jumps` | Metres a second, and how high it can jump in metres. Leave out `fly` or `climbs` if it cannot |
 | `nearest` `stroke` `indoors` | How close it comes to somebody it likes, whether it can be stroked, whether it goes inside |
 | `eats` `steals` | Props or tags. `steals` is `food`, `small` or both |
+| `snatches` | What it takes off people: `head` for hats, and `face` for glasses |
 | `nuisance` | How much people mind it before it has done anything |
 | `habits` | What it does with its time, and how much of it |
 | `calls` | What it says when it says `hello` or is `happy`, `cross` or `fed` |
@@ -109,19 +110,20 @@ Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its varia
 | `things` | The ones with their own place: `slot`, and for each kind of animal which bone, where and how it is turned |
 | `plays` | The clip for what it does with it, sat down: `eat`, `drink`, `read`, `hug`, `comb`, `lipstick`, `mirror`, `selfie`, `show`, `cool`. By tag, or on one thing |
 | `minds` | By tag, how much its owner wants it back, 0 to 1. A croissant is hardly anything. A phone, a comb or a lipstick is war |
+| `worn` | What somebody has on that comes off, and which prop it becomes. Hats are under `head` in [undressing.json](../clothing/undressing.json) |
 | `biggest` `mouthful` `thin` | Too big to take at all, too big for its mouth, and thin enough for it whatever the length |
 
-In [creature.gd](../runtime/animals/creature.gd), `carry(what,from)` puts something wherever it goes, travelling there from `from`, and answers with the slot. `loads` is what it has and `let_go(slot)` gives it back. `loosely(slot)` pushes glasses up out of the way until `settle()`, and `shades_on` puts them on properly at the frame called `on`. `Creature.way(what)` and `Creature.minded(id)` can be asked without a monkey. Capes are [cape.gd](../runtime/animals/cape.gd).
+In [creature.gd](../runtime/animals/creature.gd), `carry(what,from)` puts something wherever it goes, travelling there from `from`, and answers with the slot. `loads` is what it has and `let_go(slot)` gives it back. `loosely(slot)` pushes glasses up out of the way until `settle()`, and `shades_on` puts them on properly at the frame called `on`. `Creature.way(what)` and `Creature.minded(id)` can be asked without a monkey. Capes are [cape.gd](../runtime/animals/cape.gd). Give `what` a `mesh` and that is what is carried, which is how a stolen hat is the one its owner had on, colours and all. `animals.lay(what,at)` puts anything back on the ground and tells the owner where it is.
 
 The food and belongings made to be stolen are in `loot.py`: croissant, doughnut, baguette, grapes, handbag, purse, pearls, tiara, phone, headphones, room key and rubber duck.
 
 ## Everybody else and a monkey
 
-`monkey_people.py` makes what people do when one is too close: on their head, between their legs, held at arm's length, carried out and thrown gently through a window. `monkey_lunge` and `monkey_reach_up` have `hits`, the frames their hands close, and `monkey_toss` has `release`. Only the [monkey game](../../minigames/WaywardMonkeys/README.md) uses them so far.
+`monkey_people.py` makes what people do when one is too close: on their head, between their legs, held at arm's length, carried out and thrown gently through a window, and `put_on_hat`, for getting one back. `monkey_lunge` and `monkey_reach_up` have `hits`, the frames their hands close, and `monkey_toss` has `release`. Most are only used by the [monkey game](../../minigames/WaywardMonkeys/README.md) so far.
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `creature.gd` for its body and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `hats.gd` for things taken off people, `creature.gd` for its body and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh

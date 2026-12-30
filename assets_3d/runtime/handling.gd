@@ -133,7 +133,7 @@ static func look(p,r:Dictionary)->String:
 	var item=p.outfit[r.layer][r.slot]
 	var text:=JSON.stringify(item)
 	for id in r.get("looks",{}):
-		if text.contains('"id":"%s"'%id):return r.looks[id]
+		if text.contains('"id":"%s"'%id) or text.contains('"shape":"%s"'%id):return r.looks[id]
 	return r.get("default","")
 
 static func take_off(p,key:String)->void:

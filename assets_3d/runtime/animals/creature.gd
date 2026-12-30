@@ -334,6 +334,9 @@ func joint(id:String)->Vector3:
 func carry(what:Dictionary,from=null)->String:
 	var w:=way(what)
 	if w.is_empty() or loads.has(w.slot) or not kind=="macaque":return ""
+	if what.has("mesh"):
+		w=w.duplicate()
+		w.mesh=what.mesh
 	var n:MeshInstance3D
 	if w.cape:
 		n=Cape.new()

@@ -690,6 +690,25 @@ func folks():
 		await frames(3)
 		expect(not L.on(p).filter(func(r):return r.kind=="worn").is_empty(),"On again")
 		await until(func():return p.driver==null,900)
+	# --- Every hat there is, off somebody's head and on to its own.
+	p=dummy(spot)
+	aside(p)
+	await until(func():return p.driver==null,300)
+	var bare_:Dictionary=p.outfit
+	for hat in g.outfits.outer_pool.head:
+		var look:Dictionary=bare_.duplicate()
+		look.outer=look.get("outer",{}).duplicate()
+		look.outer.head=[hat,0]
+		g.outfits.dress(p,look)
+		var row:Array=L.on(p).filter(func(r):return r.kind=="worn" and r.what.slot=="head")
+		if not expect(row.size()==1,"%s can be had"%hat.name):continue
+		var worn:Dictionary=row[0].what
+		g.animals.hats.undress(p,worn)
+		expect(m.body.carry(worn)=="head" and not p.outfit.outer.has("head"),"%s goes on its head"%hat.name)
+		L.order.append("head")
+		L.give_all_back()
+		expect(p.outfit.outer.head==look.outer.head,"%s goes back"%hat.name)
+	g.outfits.dress(p,bare_)
 	# --- Out of the window.
 	p=dummy(Vector2(65.6,22.4),"grab")
 	aside(p)

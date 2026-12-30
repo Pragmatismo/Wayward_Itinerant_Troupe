@@ -5402,6 +5402,71 @@ func animal_checks():
 		var it:Dictionary={"asset":row[0],"variant":g.World.Cat.entries[row[0]].variants.keys()[0],"state":""}
 		expect(thief.body.carry(it)==row[1] and thief.body.loads.has(row[1]),"Carries a %s its own way"%row[0])
 		expect(thief.body.let_go(row[1]).asset==row[0] and thief.body.loads.is_empty(),"And lets it go")
+	# --- The hat off somebody's head, and what they will give for it.
+	var hats=A.hats
+	A.clear()
+	expect(g.outfits.outer_pool.get("head",[]).size()>6,"Plenty of hats")
+	var rules_:Dictionary=preload("res://runtime/handling.gd").rules(g.base).head.looks
+	for hat_ in g.outfits.outer_pool.head:expect(g.World.Cat.entries.hat.variants.has(rules_.get(hat_.id,"")),"%s comes off as something"%hat_.name)
+	var toff=g.people.filter(func(q):return q!=g.player and q.mind and q.outfit and not q.mind.has("shift"))
+	if toff.is_empty():
+		g.behaviour.spawn("","","",Vector2(-3,-3))
+		await wait_until(func():return g.people.any(func(q):return q!=g.player and q.mind and q.outfit and not q.mind.has("shift")),300)
+		toff=g.people.filter(func(q):return q!=g.player and q.mind and q.outfit and not q.mind.has("shift"))
+	if expect(not toff.is_empty(),"Somebody in a hat"):
+		var gent=toff[0]
+		var told:String=gent.orders
+		var ways:Dictionary=gent.mind.traits.duplicate()
+		gent.direct("Explore")
+		var topped:Dictionary=gent.outfit.duplicate()
+		topped.outer=topped.outer.duplicate()
+		topped.outer.head=[g.outfits.attached_ids.topper,0]
+		var swap:=func(at:Vector2):
+			if gent.job:gent.job.finish()
+			gent.halt()
+			gent.action={}
+			gent.mind.needs.clear()
+			gent.mind.erase("creature")
+			gent.position=g.world.ground(at)
+			gent.cooldown=4.
+			g.outfits.dress(gent,topped)
+		swap.call(Vector2(-4,-4))
+		gent.mind.traits.temper=0
+		gent.mind.traits.pleasant=100
+		var dandy=A.add("macaque",Vector2(-1,-4))
+		dandy.traits.mischief=0.
+		# Nobody stands still to order.
+		for go in 5:
+			dandy.clear()
+			dandy.position=g.world.ground(Vector2(-1,-4))
+			swap.call(Vector2(-4,-4))
+			hats.snatch(dandy,gent,"head")
+			if await wait_until(func():return hats.count.taken>0,400):break
+		if expect(hats.count.taken>0,"Up on somebody's shoulders for their hat"):
+			expect(not gent.outfit.outer.has("head") and dandy.body.loads.has("head") and dandy.body.loads.head.way.mesh==hats.on(dandy).mesh,"It is wearing the very one")
+			expect(await wait_until(func():return hats.count.offers>0,1500),"A peanut is offered")
+			expect(await wait_until(func():return gent.outfit.outer.has("head"),6000),"And they get it back")
+			expect(hats.lost.is_empty() and not dandy.body.loads.has("head") and gent.held.is_empty(),"And that is the end of it")
+			expect(gent.outfit.outer.head==topped.outer.head,"The same hat")
+		# Frightened off, it drops it, and they pick it up.
+		A.clear()
+		swap.call(Vector2(-4,-4))
+		var rogue=A.add("macaque",Vector2(-1,-4))
+		hats.off(rogue,gent,"head")
+		expect(rogue.body.loads.has("head"),"Away with it again")
+		rogue.flee(null)
+		expect(hats.lost.has(gent) and hats.lost[gent].o!=null,"Drops it when it is frightened")
+		expect(await wait_until(func():
+			gent.mind.needs.clear()
+			return gent.outfit.outer.has("head"),6000) and hats.count.found==1,"Picked up, dusted off and put on")
+		await wait_until(func():return gent.action.is_empty(),300)
+		gent.direct(told)
+		gent.mind.traits=ways
+		gent.mind.erase("creature")
+		g.register.of(gent).erase("beast")
+		A.faith.clear()
+		A.count.fed=0
+		A.clear()
 	# --- Being nice to them.
 	A.clear()
 	var cat=A.add("cat",Vector2(1,0),"Ginger","Biscuit")

@@ -123,6 +123,49 @@ func dress(p,recipe):
 	p.outfit=recipe
 	render(p)
 
+# The hat somebody has on, as a thing by itself: upright, on the ground, the size of the others.
+var loose={}
+func loose_hat(p):
+	var choice=p.outfit.outer.head
+	var b=p.body
+	var design=p.identity.get("appearance",b.Appearance.preset(p.identity.model))
+	var id=JSON.stringify(design).sha256_text()+choice[0].id+str(choice[1])
+	if loose.has(id):return loose[id]
+	var made=fitted[id] if fitted.has(id) else Outer.new().make(b,design,choice[0],choice[1])
+	var unit:float=b.spec.scale
+	var out:=ArrayMesh.new()
+	for s in made.get_surface_count():
+		var from=made.surface_get_arrays(s)
+		var points:PackedVector3Array=from[Mesh.ARRAY_VERTEX]
+		var order:PackedInt32Array=from[Mesh.ARRAY_INDEX] if from[Mesh.ARRAY_INDEX] else PackedInt32Array(range(points.size()))
+		# A mask and ties stay where they are.
+		var keep:=PackedInt32Array()
+		for i in range(0,order.size(),3):
+			if points[order[i]].y>1.69*unit and points[order[i+1]].y>1.69*unit and points[order[i+2]].y>1.69*unit:keep.append_array([order[i],order[i+1],order[i+2]])
+		if keep.is_empty():continue
+		var low:=INF
+		for i in keep:low=minf(low,points[i].y)
+		# Only the corners that are left, one after another.
+		var a:=[]
+		a.resize(Mesh.ARRAY_MAX)
+		var there:=PackedVector3Array()
+		var way:=PackedVector3Array()
+		var paint:=PackedColorArray()
+		var uv:=PackedVector2Array()
+		for i in keep:
+			there.append((points[i]/unit-Vector3(0,low/unit,-.006))*.9)
+			way.append(from[Mesh.ARRAY_NORMAL][i])
+			if from[Mesh.ARRAY_COLOR]:paint.append(from[Mesh.ARRAY_COLOR][i])
+			if from[Mesh.ARRAY_TEX_UV]:uv.append(from[Mesh.ARRAY_TEX_UV][i])
+		a[Mesh.ARRAY_VERTEX]=there
+		a[Mesh.ARRAY_NORMAL]=way
+		if paint:a[Mesh.ARRAY_COLOR]=paint
+		if uv:a[Mesh.ARRAY_TEX_UV]=uv
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+		out.surface_set_material(out.get_surface_count()-1,made.surface_get_material(s))
+	loose[id]=out
+	return out
+
 func render(p):
 	for layer in p.layers:layer.free()
 	p.layers.clear()

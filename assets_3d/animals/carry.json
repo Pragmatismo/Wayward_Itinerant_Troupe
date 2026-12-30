@@ -1,5 +1,5 @@
 {
- "about": "How a monkey carries things. Anything small enough not listed here goes in its mouth, or under an arm if it is too big for that, so most things need no entry. slot is where it goes: eyes, head, neck, back, wrist, mouth, arm or tail, one of each, or nothing for what is left alone. bone, at and turn are where it sits from that joint, in metres and degrees, and size how much smaller it is made. A cape is cloth that hangs off the shoulders. from is how far up something on the tail hangs from. plays is what it does with it, sat down. eyes also have up, where they wait before they are put on properly, and slip.",
+ "about": "How a monkey carries things. Anything small enough not listed here goes in its mouth, or under an arm if it is too big for that, so most things need no entry. slot is where it goes: eyes, head, neck, back, wrist, mouth, arm or tail, one of each, or nothing for what is left alone. bone, at and turn are where it sits from that joint, in metres and degrees, and size how much smaller it is made. A cape is cloth that hangs off the shoulders. from is how far up something on the tail hangs from. plays is what it does with it, sat down. worn is what somebody has on that comes off, and as what. Hats are in clothing/undressing.json. eyes also have up, where they wait before they are put on properly, and slip.",
  "biggest": 0.5,
  "mouthful": 0.3,
  "thin": 0.13,
@@ -13,6 +13,15 @@
   ["paper", "read"],
   ["toy", "hug"],
   ["prize", "hug"]],
+ "worn": {
+  "sun_aviator": ["sunglasses"],
+  "sun_cat": ["beach_shades", "Red"],
+  "sun_way": ["beach_shades", "Navy"],
+  "opt_round": ["beach_shades", "Gold"],
+  "opt_square": ["sunglasses"],
+  "opt_oval": ["beach_shades", "Teal"],
+  "pearls": ["pearl_necklace", "Ivory"]
+ },
  "minds_about": "How much people want something back, by its tags. The first that fits. 0 is let it have it, and 1 is run after it.",
  "minds": [
   ["valuable", 1.0],

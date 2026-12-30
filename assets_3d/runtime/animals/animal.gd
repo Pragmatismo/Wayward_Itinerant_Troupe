@@ -116,7 +116,7 @@ func look_about():
 		alarm=maxf(0.,alarm-.06)
 		return
 	# Nothing puts it off its lunch.
-	if now.get("daring",false):return
+	if (now if now else todo[0] if todo else {}).get("daring",false):return
 	alarm=minf(1.,alarm+most*.5+.1)
 	if now.get("scared",false) and now.do in ["go","fly","climb","hop"]:return
 	if now.get("bold",false) and worst!=chaser and most<.8:return
@@ -183,8 +183,15 @@ func walk_to(to:Vector2,run:=false,more:={})->bool:
 	return true
 
 func rest(clip:String,seconds:float,more:={}):todo.append({"do":"rest","clip":clip if body.has_clip(clip) else "stand","left":seconds}.merged(more))
+# The same, from somewhere it has not got to yet.
+func walk_to_from(from:Vector2,to:Vector2,run:=false,more:={})->bool:
+	var path:PackedVector2Array=herd.way(self,from,to)
+	if path.is_empty():return false
+	todo.append({"do":"go","path":path,"at":0,"run":run}.merged(more))
+	return true
+
 func act(clip:String,then:=Callable(),more:={}):todo.append({"do":"act","clip":clip,"then":then}.merged(more))
-func call_(then:Callable):todo.append({"do":"then","then":then})
+func call_(then:Callable,more:={}):todo.append({"do":"then","then":then}.merged(more))
 
 func hop(to:Vector3,more:={}):todo.append({"do":"hop","to":to}.merged(more))
 
@@ -417,4 +424,16 @@ func drop_it():
 	if what.is_empty():return
 	herd.carried.erase(self)
 	empty_hands()
+	if what.get("kept",{}):herd.put_back(what.kept,global_position)
 	if not what.get("gone",false):herd.put_back(what,global_position)
+
+# That is the last of whatever it was eating. It keeps its hat on.
+func finish():
+	var what:=holding()
+	if what.is_empty():return
+	var kept:Dictionary=what.get("kept",{})
+	herd.carried.erase(self)
+	for slot in body.loads.keys():if not kept or not is_same(body.loads[slot].what,kept):body.let_go(slot)
+	if kept:herd.carried[self]=kept
+	var n=body.drop()
+	if n:n.queue_free()

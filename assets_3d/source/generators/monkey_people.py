@@ -57,5 +57,18 @@ def catching():
     pat=lambda i:P({'L':(.17,.94+.05*(i%2),.12),'R':(-.17,.94+.05*((i+1)%2),.12)},spine=10,head=(24,14*(-1)**i,0))
     clip('monkey_where','Pat your pockets',104,[(8,P(tips={'L':(.05,1.66,.10,60),'R':(-.05,1.66,.10,60)},head=(6,0,0))),(18,P(tips={'L':(.05,1.80,.0,64),'R':(-.05,1.80,.0,64)},head=(8,0,0)))]+[(28+i*6,pat(i)) for i in range(6)]+[(70,P({'L':(.40,1.10,.24),'R':(-.40,1.10,.24)},spine=-2,head=(0,34,0))),(86,P({'L':(.40,1.10,.24),'R':(-.40,1.10,.24)},spine=-2,head=(0,-34,0)))])
 
+def hat_back():
+    """Catch it, have a look inside, and on it goes: taking one off, the other way round."""
+    off=json.loads((ROOT/'animations/default/prop/take_off_hat.caj').read_text());last=58
+    back=lambda rows:sorted([last-r[0],*r[1:]] for r in rows if r[0]<=last)
+    tracks={j:back(r) for j,r in off['tracks'].items()}
+    for j,r in tracks.items():
+        if r[0][0]:r.insert(0,[0,*r[0][1:]])
+    hat=dict(off['props'][0],keys=back(off['props'][0]['keys']),as_held=True,own_grip=True)
+    if hat['keys'][0][0]:hat['keys'].insert(0,[0,*hat['keys'][0][1:]])
+    new=dict(off,name='Put your hat back on',frames=last+1,tracks=tracks,props=[hat],on=last-1);new.pop('after',None)
+    (ROOT/'animations/default/prop/put_on_hat.caj').write_text(json.dumps(new)+'\n')
+
 if __name__=='__main__':
+    hat_back()
     legs();climbed();startled();catching()

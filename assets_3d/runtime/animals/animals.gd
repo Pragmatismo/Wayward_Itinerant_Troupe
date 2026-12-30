@@ -3,6 +3,7 @@ extends RefCounted
 ## in over the edge of the map and go again. Also what people make of them. See guides/animals.md.
 const Animal=preload("res://runtime/animals/animal.gd")
 const Creature=preload("res://runtime/animals/creature.gd")
+const Hats=preload("res://runtime/animals/hats.gd")
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const World=preload("res://world_data.gd")
@@ -20,6 +21,7 @@ const DONE=["And stay out!","Every time.","I'm too old for this.","It'll be back
 var g
 var voice=preload("res://runtime/guests/voice.gd").new()
 var species:={}
+var hats:=Hats.new()      # what comes off people
 var list:=[]
 var serial:=1
 var still:={}            # person -> {"at","for","pace"}
@@ -41,6 +43,7 @@ var count:={"visits":0,"left":0,"stolen":0,"thrown":0,"fed":0,"stroked":0,"photo
 
 func setup(game):
 	g=game
+	hats.setup(self)
 	Creature.root=g.base.path_join("animals")
 	voice.read(g.base.path_join("people/voices/animals.txt"))
 	species.clear()
@@ -57,6 +60,7 @@ func clear():
 	for c in calls:stand_down(c)
 	for x in [list,thrown,food,calls,later]:x.clear()
 	for x in [still,watching,carried,due]:x.clear()
+	hats.clear()
 
 func leave_floor():
 	for a in carried.keys():if is_instance_valid(a):a.drop_it()
@@ -377,6 +381,7 @@ func decide(a):
 		if id==a.get_meta("last",""):v*=.35
 		odds[id]=maxf(0.,v)
 	if food.any(func(f):return edible(f.asset,a) and f.pos.distance_to(a.global_position)<14.):odds.raid=900.
+	elif a.def.has("snatches") and odds.get("raid",0.)>0. and hats.tempting(a):odds.raid=odds.raid*3.+12.
 	if a.home.has("at"):
 		odds.home=70. if night else 16.
 	var pick:=weighted(odds)
@@ -486,6 +491,8 @@ func raid(a):
 	if a.def.family=="monkeys":
 		for o in g.mess.bins:
 			if is_instance_valid(o.node) and o.at.distance_to(a.here)<16. and allowed(a,o.at) and g.mess.state.fill.get(o.f.id,0)>0:near.append([o.at.distance_to(a.here)+7.,"bin",o])
+	# A hat is a great temptation to anything with hands.
+	for t in hats.tempting(a):near.append([t[0].here.distance_to(a.here)*.5+randf()*12.-a.trait_("mischief")*.03,"hat",t])
 	near.sort_custom(func(x,y):return x[0]<y[0])
 	for x in near.slice(0,3):
 		if call(x[1],a,x[2]):return
@@ -504,6 +511,8 @@ func reach(a,at:Vector3)->bool:
 	if up>.75 or a.def.family=="four legs" and up>.3:a.hop(at+Vector3(randf_range(-.08,.08),0,randf_range(-.08,.08)))
 	return true
 
+func hat(a,t:Array)->bool:return hats.snatch(a,t[0],t[1])
+
 func scrap(a,f:Dictionary)->bool:
 	if not reach(a,f.pos):return false
 	f.who=a
@@ -518,10 +527,13 @@ func scrap(a,f:Dictionary)->bool:
 				food.erase(f)
 				var n:Node3D=f.node
 				if is_instance_valid(n):n.queue_free()
-				a.take(picture(f.asset),{"asset":f.asset,"gone":true})
-				a.rest("eat",randf_range(4.,8.))
+				# What it had already stays where it is.
+				var kept:Dictionary=a.holding()
+				if kept and kept.has("kept"):kept=kept.kept
+				a.take(picture(f.asset),{"asset":f.asset,"gone":true,"kept":kept} if kept else {"asset":f.asset,"gone":true})
+				a.rest("eat",randf_range(4.,8.),{"bold":true})
 				a.call_(func():
-					a.drop_it()
+					a.finish()
 					fed(a,f)))
 		else:
 			a.rest("peck" if a.def.family=="birds" else "eat",2.6)
@@ -538,6 +550,7 @@ func fed(a,f:Dictionary):
 	count.fed+=1
 	var p=f.get("by")
 	if not is_instance_valid(p):return
+	hats.paid(a,p)
 	warm(a,p,.24)
 	remember(p,a,"fed")
 	if p.mind and p!=g.player:g.feelings.moment(p,"positive","fed "+a.name_(),"",topic(a))
@@ -563,9 +576,10 @@ func prop(a,o)->bool:
 		var high:bool=o.node.global_position.y-a.global_position.y>.3
 		var grab:=func():
 			if not g.world.objects.has(o.f.id):return
-			var what:={"asset":o.f.model,"variant":o.f.variant,"state":o.f.state,"name":o.f.name}
+			var what:=thing(o)
 			g.world.remove_prop(o)
-			a.take(picture(what.asset,what.variant,what.state),what)
+			a.take(likeness(what),what)
+			hats.taken(a,what)
 			a.pest=minf(1.,a.pest+.4)
 			count.stolen+=1
 			g.note("%s has made off with %s"%[a.name_().capitalize(),"the "+str(what.name).to_lower()])
@@ -613,7 +627,7 @@ func throw_it(a):
 	var to:Vector2=g.world.routes.safe(a.here+way_*randf_range(2.5,5.5))
 	a.pest=minf(1.,a.pest+.25)
 	count.thrown+=1
-	toss(picture(what.asset,what.get("variant",""),what.get("state","")),a.body.joint("hand_R"),g.world.ground(to),1.1,func():
+	toss(likeness(what),a.body.joint("hand_R"),g.world.ground(to),1.1,func():
 		put_back(what,g.world.ground(to))
 		# It is only ever a surprise.
 		for p in about(g.world.ground(to),1.6):
@@ -664,10 +678,34 @@ func picture(asset:String,variant:="",state:="")->MeshInstance3D:
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
+# The very one, if it came off somebody.
+func likeness(what:Dictionary)->MeshInstance3D:
+	var n:=picture(what.asset,what.get("variant",""),what.get("state",""))
+	if what.has("mesh"):n.mesh=what.mesh
+	return n
+
+# What a prop is, as something to make off with.
+static func thing(o)->Dictionary:
+	if o.node.has_meta("what"):return o.node.get_meta("what").duplicate()
+	return {"asset":o.f.model,"variant":o.f.get("variant",""),"state":o.f.get("state",""),"name":o.f.get("name","")}
+
 func put_back(what:Dictionary,at:Vector3):
-	if Cat.entries.get(what.asset,{}).is_empty():return
-	var q:Vector2=g.world.routes.safe(Vector2(at.x,at.z))
-	g.world.drop({"asset":what.asset,"variant":what.get("variant",""),"state":what.get("state","")},g.world.ground(q))
+	lay(what,g.world.ground(g.world.routes.safe(Vector2(at.x,at.z))))
+
+# On the ground just here. Its owner will want it, unless told otherwise.
+func lay(what:Dictionary,at:Vector3,wanted:=true):
+	var kit:Dictionary=Cat.entries.get(what.asset,{})
+	if kit.is_empty():return null
+	var variant:String=what.get("variant","")
+	if not kit.variants.has(variant):variant=kit.variants.keys()[0]
+	var state:String=what.get("state","")
+	var o=g.world.drop({"asset":what.asset,"variant":variant,"state":state if kit.variants[variant].has(state) else kit.variants[variant].keys()[0]},at)
+	if o and what.has("of"):
+		if what.has("mesh"):o.node.mesh=what.mesh
+		var whose:=what.duplicate()
+		o.node.set_meta("what",whose)
+		if wanted and is_instance_valid(what.of) and what.of!=g.player:hats.dropped(whose,o)
+	return o
 
 func toss(node:Node3D,from:Vector3,to:Vector3,high:float,then:=Callable()):
 	g.world.add_child(node)
@@ -677,7 +715,7 @@ func toss(node:Node3D,from:Vector3,to:Vector3,high:float,then:=Callable()):
 # --- People -----------------------------------------------------------------
 
 # Something to tell somebody about. The best of the day is kept, and it is stale by tomorrow.
-const BEST=["saw","shooed","photo","fed","frightened","stroked","robbed"]
+const BEST=["saw","shooed","photo","fed","frightened","stroked","robbed","hat"]
 func remember(p,a,did:String):
 	if p==g.player or not p.mind:return
 	var r:Dictionary=g.register.of(p)
@@ -828,6 +866,7 @@ func snap(p,a)->bool:
 
 # Somebody free, who has taken an interest. True while that is what they are doing.
 func step(p)->bool:
+	if hats.step(p):return true
 	if not p.mind.has("creature"):return false
 	var c:Dictionary=p.mind.creature
 	var a=c.who
@@ -1016,6 +1055,7 @@ func tick(dt:float):
 	if wait>0.:return
 	wait=.35
 	chase(.35)
+	hats.tick()
 	notice_in-=.35
 	if notice_in<=0.:
 		notice_in=.7

@@ -94,7 +94,7 @@ func seek()->Dictionary:
 			var at:Vector3=o.node.global_transform*o.node.mesh.get_aabb().get_center()
 			var far:=at.distance_to(h)
 			if far>REACH or far>=most:continue
-			var what:={"asset":model,"variant":o.f.get("variant",""),"state":o.f.get("state","")}
+			var what:Dictionary=g.animals.thing(o)
 			if not fits(what) or not clear(at):continue
 			most=far
 			best={"what":what,"at":at,"from":o.node.global_transform,"kind":"prop","o":o}
@@ -137,16 +137,7 @@ func on(p)->Array:
 		var what:={"asset":p.held.asset,"variant":p.held.get("variant",""),"state":p.held.get("state","")}
 		var hand:Vector3=p.body.rig.global_transform*p.body.rig.get_bone_global_pose(p.body.rig.find_bone("hand_R")).origin
 		if fits(what):out.append({"what":what,"at":hand,"from":Transform3D(Basis(),hand),"kind":"hand","who":p})
-	if p.preview or not p.outfit:return out
-	var top:Vector3=m.people.head(p)
-	for part in ["outer","extras"]:
-		for slot in p.outfit.get(part,{}):
-			var item=p.outfit[part][slot]
-			var id:String=item[0].id if item is Array and item and item[0] is Dictionary else item.get("id","") if item is Dictionary else str(item)
-			var gives:Array=rules.get("worn",{}).get(id,[])
-			if gives.is_empty():continue
-			var at:Vector3=top+Vector3.UP*({"head":.16,"face":.06}.get(slot,-.12))
-			out.append({"what":{"asset":gives[0],"variant":gives[1] if gives.size()>1 else "","state":"","part":part,"slot":slot,"item":item,"of":p},"at":at,"from":Transform3D(p.global_basis,at),"kind":"worn","who":p})
+	out.append_array(g.animals.hats.wearing(p))
 	return out
 
 # --- Taking it --------------------------------------------------------------
@@ -184,7 +175,7 @@ func take(t:Dictionary)->bool:
 			if owner_.mind:
 				if owner_.mind.get("meal","")==what.asset:owner_.mind.meal=""
 				if owner_.mind.get("drink","")==what.asset:owner_.mind.drink=""
-		"worn":undress(owner_,what)
+		"worn":g.animals.hats.undress(owner_,what)
 	m.body.carry(what,t.from)
 	if slot=="eyes":m.body.loosely(slot)
 	order.append(slot)
@@ -195,20 +186,6 @@ func take(t:Dictionary)->bool:
 	if g.menu:g.menu.tell("home","Take it home to the tree · hold F to put it down",5.)
 	if g.folk and not what.get("stash",false):g.folk.stolen(what,t.at,owner_,t.kind)
 	return true
-
-func undress(p,what:Dictionary):
-	var now:Dictionary=p.outfit.duplicate()
-	now[what.part]=now[what.part].duplicate()
-	now[what.part].erase(what.slot)
-	g.outfits.dress(p,now)
-
-func dress(what:Dictionary):
-	var p=what.of
-	if not is_instance_valid(p) or not p.outfit:return
-	var now:Dictionary=p.outfit.duplicate()
-	now[what.part]=now.get(what.part,{}).duplicate()
-	now[what.part][what.slot]=what.item
-	g.outfits.dress(p,now)
 
 # --- Losing it --------------------------------------------------------------
 
@@ -222,12 +199,10 @@ func put_down(slot:String,way:=Vector3.ZERO):
 	count.dropped+=1
 	if way==Vector3.ZERO:way=Vector3(sin(m.rotation.y),0,cos(m.rotation.y))*.35
 	var at:Vector3=g.world.ground(g.world.routes.safe(m.here+Vector2(way.x,way.z)))
-	g.animals.toss(g.animals.picture(what.asset,what.get("variant",""),what.get("state","")),m.heart(),at,.4,func():place(what,at))
+	g.animals.toss(g.animals.likeness(what),m.heart(),at,.4,func():place(what,at))
 
-func place(what:Dictionary,at:Vector3,turn:=0.):
-	if World.Cat.entries.get(what.asset,{}).is_empty():return null
-	var state:String=what.get("state","")
-	var o=g.world.drop({"asset":what.asset,"variant":what.get("variant",""),"state":state},at)
+func place(what:Dictionary,at:Vector3,turn:=0.,wanted:=true):
+	var o=g.animals.lay(what,at,wanted)
 	if o:
 		o.node.rotation.y=deg_to_rad(turn)
 		o.f.rotation=turn
@@ -242,7 +217,7 @@ func scatter_all(way:Vector3)->int:
 # Back where it came from, or on to whoever it came off.
 func give_back(what:Dictionary):
 	count.lost+=1
-	if what.has("of"):dress(what)
+	if what.has("of"):g.animals.hats.dress(what)
 	elif what.has("home"):place(what,what.home,what.get("turn",0.))
 
 func give_all_back():
@@ -284,8 +259,8 @@ func stash(slot:String):
 	var n:int=count.home
 	var a:float=n*2.4
 	var at:Vector3=g.world.ground(nest+Vector2(cos(a),sin(a))*(.35+.11*sqrt(n)))
-	g.animals.toss(g.animals.picture(what.asset,what.get("variant",""),what.get("state","")),m.heart(),at,.5,func():
-		var o=place(what,at,randf()*360.)
+	g.animals.toss(g.animals.likeness(what),m.heart(),at,.5,func():
+		var o=place(what,at,randf()*360.,false)
 		if o:hoard.append(o.f.id))
 	var words:Dictionary=rules.get("praise",{})
 	var line:String=words.get(what.asset,words.get("any",[""]).pick_random() if words.get("any",[]) else "")

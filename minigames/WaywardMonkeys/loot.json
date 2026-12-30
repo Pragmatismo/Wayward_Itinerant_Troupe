@@ -1,5 +1,5 @@
 {
- "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar. out is how many before it is picked clean, and refill how many seconds that lasts. worn is what comes off somebody's head or face. praise is said over the heap at home.",
+ "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar. out is how many before it is picked clean, and refill how many seconds that lasts. praise is said over the heap at home.",
  "out": 5,
  "refill": 90,
  "strew": [
@@ -20,17 +20,6 @@
   "vending_snacks": [["snack", "Crisps"], ["snack", "Chocolate bar"]],
   "beach_kitchen": [["doughnut", "Vanilla"], ["baguette"], ["ice_cream"]],
   "vegetable_crate": [["apple"], ["orange"]]
- },
- "worn": {
-  "straw": ["hat", "Sun hat"],
-  "cap": ["hat", "Baseball cap"],
-  "sun_aviator": ["sunglasses"],
-  "sun_cat": ["beach_shades", "Red"],
-  "sun_way": ["beach_shades", "Navy"],
-  "opt_round": ["beach_shades", "Gold"],
-  "opt_square": ["sunglasses"],
-  "opt_oval": ["beach_shades", "Teal"],
-  "pearls": ["pearl_necklace", "Ivory"]
  },
  "praise": {
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
