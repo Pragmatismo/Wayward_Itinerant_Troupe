@@ -44,9 +44,12 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 - [ ] Get the feel of those right, with the numbers at the top of `monkey.gd` and `tricks.gd`
 - [x] Scramble up trees, fences, walls and furniture, and over the top. Roofs are floors
 - [x] Run along rails, fences and the backs of things
-- [x] Grab an edge or a bar, swing, and fly off
-- [x] Go under things
-- [ ] Scurry: lower and quicker, for tighter gaps (?)
+- [x] Under or over anything in the way, one button each, without losing speed. The choice will matter more once the cat is waiting underneath or the net is coming down on top
+- [x] Hang on and wait when not running, for getting into position
+- [x] Slide flat out through gaps too low to stand in
+- [ ] Slide with nothing in the way, to dodge a net (?)
+- [x] Things to swing on, for any map: outdoor shower, fingerpost, clothes stall, washing line, workout bars
+- [ ] More of them (?): hanging baskets on brackets, shop signs, strings of lights between posts, ceiling fans, chandeliers, a trapeze
 - [x] Spring off walls
 - [ ] Change direction in the air
 - [ ] Use the tail for swinging (?)
@@ -68,6 +71,7 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 
 Start to finish, however rough.
 
+- [x] Sunglasses: helps itself to them and puts them on
 - [ ] Pick up, carry and drop. Carrying makes you easier to spot and changes how you move (?)
 - [ ] Being noticed: who can see you, how sharp they are, hiding, keeping still (?)
 - [ ] The alarm, spreading from person to person by sight and shouting

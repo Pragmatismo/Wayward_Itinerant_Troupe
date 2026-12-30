@@ -1,7 +1,10 @@
 extends RefCounted
-## Everything the monkey does with its hands: scrambling up things, swinging from them, pulling
-## itself over the top, and running along anything thin. monkey.gd is feet on the ground.
-## Where there is to hold on comes from runtime/holds.gd. Metres and seconds.
+## Everything the monkey does with its hands. One button is for going over things: up the side,
+## onto the top, onto a bar to stand on it. The other is for going under them: a grab, a swing
+## and away the other side without losing any speed, or flat out along the floor where it is low.
+## At a walk the same grab hangs on instead. Anything thin can be run along by landing on it.
+## monkey.gd is feet on the ground. Where there is to hold on comes from runtime/holds.gd.
+## Metres and seconds.
 ##
 ## doing is "" when none of this is happening.
 
@@ -12,10 +15,26 @@ const OVER:=.36          # how near a wall has to be
 const BREATH:=1.75       # seconds up something rough before it starts to slip
 const KICK:=3.6          # jumping off a wall, outwards
 const KICK_UP:=5.0       # and upwards
+const DUCK:=1.4          # how fast it pushes itself back down off a ceiling
 # --- Pulling itself up
-const HIGHEST:=.86       # the highest edge it can get over, from its feet
+const HIGHEST:=1.02      # the highest edge it can get over, from its feet
 const PULL:=.24
-# --- Swinging (hold grab)
+const VAULT:=2.1         # the hop off a bar it is only passing over
+const KEEP:=.96          # what is left of a run after going over something
+# --- Under and away (grab, running)
+const QUICK:=2.4         # any slower than this and it hangs on instead
+const AHEAD:=.62         # how far in front of its hands it can reach
+const HASTE:=.055        # and seconds further when it is going fast
+const WHIP:=6.6          # radians a second, at least
+const FAR_ON:=.95        # lets go by itself this far through, in radians
+const FAR_UNDER:=.5      # or this far when there is something overhead
+const DASH:=1.28         # how much faster it comes out of a good one
+const HOP:=3.9           # and how much higher
+const LONGEST:=7.2
+const LANES:=[0.,.1,-.1,.2,-.2,.31,-.31,.42,-.42]   # to one side, if there is a leg in the way
+const SLIDE:=.42         # seconds flat out on the floor, or as long as it is too low to stand
+const FLAT:=.235         # how tall it is then
+# --- Hanging on and swinging (grab, not running)
 const REACH:=.7          # how near its hands have to be
 const HANG:=Vector3(0,.74,.05)   # where its hands are, from its feet
 const HEAVY:=17.         # what pulls a swing back down
@@ -57,12 +76,20 @@ var next:={}             # a rail to land on when it gets to the top
 var low:=0.
 var flip:=0.             # turns left to do in the air
 var turned:=0.
-var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0}
+var quick:=false         # under and away, not hanging about
+var limit:=0.            # where a quick one ends
+var entry:=0.            # how fast it came in
+var spent:=false         # one press is one grab
+var came:=Vector3.ZERO    # where it last had its feet to itself
+var shy:=0.              # leaves everything alone for this long
+var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0,"under":0,"slide":0}
 
 func setup(monkey):
 	m=monkey
 	g=m.g
 	holds=g.solid.holds
+
+func flat_out()->Vector3:return Vector3(m.velocity.x,0,m.velocity.z)
 
 func ray(a:Vector3,b:Vector3)->Dictionary:
 	return g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,g.Solid.MASK))
@@ -73,6 +100,7 @@ func clear(p:Vector3)->bool:
 	return ray(chest,p.move_toward(chest,.05)+Vector3.UP*.03).is_empty()
 
 func begin(what:String):
+	if doing=="":came=m.position
 	doing=what
 	since=0.
 	flip=0.
@@ -84,6 +112,7 @@ func begin(what:String):
 	m.asked=0.
 
 func done(carry:=Vector3.ZERO):
+	if doing=="slide":m.tall(true)
 	if hold.has("in") and doing=="rail":m.position+=hold.in*.22
 	last=hold if hold else null
 	doing=""
@@ -97,20 +126,64 @@ func done(carry:=Vector3.ZERO):
 func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
 	since+=dt
 	let+=dt
+	if not grab:spent=false
 	if m.standing:breath=minf(BREATH,breath+dt*6.)
+	shy-=dt
+	var place:Vector3=m.position
+	var middle:=heart()
+	var was:=doing
+	var face:=wall
 	match doing:
 		"scramble":climb(dt,push,run,scramble)
 		"pull_up":pull(dt,push,run)
-		"swing":swing(dt,push,grab)
-		"rail":rail(dt,push,run)
+		"swing":
+			if quick:whip(dt,push,grab)
+			else:swing(dt,push,run,grab,scramble)
+		"rail":rail(dt,push,run,scramble)
+		"slide":skid(dt,push,grab)
+	if was and was!="slide":
+		blocked(place,middle,was,face)
+		if doing=="" and not fits(m.position):settle(middle)
 	if doing:return true
-	return start(push,grab,scramble)
+	if shy>0. or not start(push,run,grab,scramble):return false
+	blocked(place,middle,"")
+	return true
+
+# Let go of with no room for it there. Somewhere next to that, on the same side of everything.
+func settle(middle:Vector3):
+	for far in [0.,.03,.07,.12,.2,.3,.42]:
+		for y in [.06,.14,-.08,.26,-.2]:
+			for i in (8 if far else 1):
+				var p:Vector3=m.position+Vector3(sin(i*TAU/8)*far,y,cos(i*TAU/8)*far)
+				if fits(p) and ray(middle,p+Vector3.UP*.2).is_empty():
+					m.position=p
+					return
+	m.position=came
+	m.velocity=Vector3.ZERO
+
+# Whatever it is doing, never through a wall. It lets go instead.
+func blocked(place:Vector3,middle:Vector3,was:String,face:=Vector3.ZERO):
+	var now:=heart()
+	if middle.distance_to(now)<.0005:return
+	var hit:=place_ray(middle,now)
+	if hit.is_empty() or was=="scramble" and doing==was and round_corner(middle,face,now,wall):return
+	# Upside down, its feet may be anywhere.
+	m.position=middle-Vector3.UP*.2 if was=="swing" else place
+	if doing:done(hit.normal*1.4)
+	else:m.velocity=hit.normal*1.4
+	m.standing=false
+	shy=.35
 
 # Is there anything here to get hold of?
-func start(push:Vector2,grab:bool,scramble:bool)->bool:
-	if grab and catch():return true
-	if scramble and (wall_near(push)):return true
-	if not m.standing and not m.wet and m.velocity.y<1.2 and land():return true
+func start(push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
+	if scramble and wall_near(push):return true
+	if grab and not m.wet:
+		var d:=flat_out()
+		if run and d.length()>QUICK:
+			if not spent and under(d.normalized()) or duck(d.normalized()):return true
+			slip(d.normalized())
+		elif not spent and catch():return true
+	if (spent or not grab) and not m.standing and not m.wet and m.velocity.y<1.2 and land():return true
 	return false
 
 # --- Scrambling -------------------------------------------------------------
@@ -181,6 +254,10 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 				at=hit.position
 				kind=holds.grip(hit)
 				step=Vector3.ZERO
+			elif hit.normal.y<-.5:
+				# A ceiling. Down it comes again.
+				step=Vector3.ZERO
+				move=-up*DUCK
 			else:
 				step-=step.project(hit.normal)
 				move-=move.project(hit.normal)*.8
@@ -236,32 +313,55 @@ func kick(push:Vector2):
 
 # Is there a top to this, near enough to get over? d is towards it.
 func over(d:Vector3)->bool:
+	var pace:=maxf(0.,flat_out().dot(d))
+	# Whatever is overhead is the end of it.
+	var chest:Vector3=m.position+Vector3.UP*.18
+	var lid:=ray(chest,chest+Vector3.UP*(HIGHEST+.2))
+	var high:=minf(HIGHEST,lid.position.y-m.position.y-.12 if lid else INF)
+	if high<.2:return false
 	var best={}
-	for far in [.17,.25,.33]:
-		var a:Vector3=m.position+d*far+Vector3.UP*(HIGHEST+.02)
-		var hit:=ray(a,a+Vector3.DOWN*(HIGHEST-.13))
+	for far in [.17,.25,.33,.42,.52]:
+		if far>.34 and pace<QUICK:break
+		var a:Vector3=m.position+d*far+Vector3.UP*(high+.02)
+		# Nothing between here and there.
+		if ray(Vector3(m.position.x,a.y,m.position.z),a):break
+		var hit:=ray(a,a+Vector3.DOWN*(high-.13))
 		if hit and hit.normal.y>.7:
-			# Nothing between here and there.
-			var eye:Vector3=m.position+Vector3.UP*(hit.position.y-m.position.y+.1)
-			if ray(eye,Vector3(hit.position.x,eye.y,hit.position.z)):continue
 			best=hit
 			break
 	next={}
 	if best.is_empty() or not fits(best.position):
 		# Too thin to stand on, but not too thin for a monkey.
-		for r in holds.near(m.position+d*.2+Vector3.UP*.5,.5,true):
+		best={}
+		for r in holds.near(m.position+d*(.2+pace*.03)+Vector3.UP*.5,.62,true):
 			var y:float=r[2].y-m.position.y
-			if y<.16 or y>HIGHEST or (r[2]-m.position).dot(d)<.02 or not clear(r[2]):continue
+			var in_front:float=(r[2]-m.position).dot(d)
+			if r[1]==last and let<.5 or y<(.16 if m.standing else -.05) or y>high or in_front<(.02 if m.standing else -.2) or not clear(r[2]) or not perch(r[2]):continue
 			next=r[1]
 			best={"position":r[2]}
 			break
 		if next.is_empty():return false
 	elif best.position.y-m.position.y<.17:return false
+	up_to(best.position,d,pace)
+	return true
+
+func up_to(where:Vector3,d:Vector3,pace:float):
 	from=m.position
-	to=best.position+Vector3.UP*.01
+	to=where+Vector3.UP*.01
 	fwd=d
 	begin("pull_up")
-	return true
+	entry=pace
+
+# Room to stand on top of something thin.
+func perch(p:Vector3)->bool:return ray(p+Vector3.UP*.05,p+Vector3.UP*.4).is_empty()
+
+func place_ray(a:Vector3,b:Vector3)->Dictionary:
+	return g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,g.Solid.PLACE))
+
+# Climbing round an outside corner cuts it a little. That is not the same as going through a wall.
+func round_corner(a:Vector3,out:Vector3,b:Vector3,then:Vector3)->bool:
+	var wide:=[a,a+out*.16,b+then*.16,b]
+	return range(3).all(func(i):return place_ray(wide[i],wide[i+1]).is_empty())
 
 func fits(p:Vector3)->bool:
 	var q:=PhysicsShapeQueryParameters3D.new()
@@ -271,10 +371,11 @@ func fits(p:Vector3)->bool:
 	return g.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
 
 func pull(dt:float,push:Vector2,run:bool):
-	var t:=clampf(since/(PULL*clampf((to.y-from.y)/.6,.75,1.3)),0.,1.)
+	var long:=PULL*clampf((to.y-from.y)/.6,.6,1.35)*(.8 if entry>QUICK else 1.)
+	var t:=clampf(since/long,0.,1.)
 	# Up first, and then over.
 	var y:=lerpf(from.y,to.y+sin(t*PI)*.05,1.-pow(1.-t,3.))
-	var f:=smoothstep(.45,1.,t)
+	var f:=smoothstep(.2,1.,t)
 	m.position=Vector3(lerpf(from.x,to.x,f),y,lerpf(from.z,to.z,f))
 	m.rotation.y=lerp_angle(m.rotation.y,atan2(fwd.x,fwd.z),minf(1.,dt*18.))
 	m.body.play("pull_up",0.,.06)
@@ -285,13 +386,202 @@ func pull(dt:float,push:Vector2,run:bool):
 	var p:=Vector3(push.x,0,push.y)
 	hold={}
 	last=null
+	# Straight on over at whatever speed it came.
+	var v:=p*maxf(entry*KEEP,m.RUN*.75 if run else m.WALK) if p.length()>.2 else fwd*entry*.4
+	if on and run and v.length()>QUICK and absf(v.normalized().dot((on.b-on.a).normalized()))<ALONG:
+		# Across it at a run: one foot on it and over.
+		hold=on
+		done(v+Vector3.UP*VAULT)
+		m.leap(false)
+		return
 	if on:
 		doing=""
-		ride(on,on.a.distance_to(to),p*(m.RUN if run else m.WALK))
+		ride(on,on.a.distance_to(to),v)
 		return
-	done(p*(m.RUN*.75 if run else m.WALK))
+	done(v)
 	m.standing=true
 	m.off=0.
+
+# --- Under and away ---------------------------------------------------------
+
+# Something in front with a way through underneath. d is the way it is going, and it goes on
+# going that way.
+func under(d:Vector3)->bool:
+	var pace:=flat_out().length()
+	var reach:=AHEAD+pace*HASTE
+	var best=null
+	var most:=INF
+	for r in holds.near(hands()+d*reach*.5,reach):
+		var h:Dictionary=r[1]
+		if h==last and let<.5:continue
+		var along:Vector3=(h.b-h.a)
+		var long:=along.length()
+		along/=long
+		var across:=Vector3(along.z,0,-along.x).normalized()
+		# It has to cross it, not run along it.
+		if absf(d.dot(across))<.42:continue
+		# Where it will cross.
+		var s:float=(h.a-m.position).dot(across)/d.dot(across)
+		var x:float=(m.position+d*s-h.a).dot(Vector3(along.x,0,along.z).normalized())
+		if s<-.08 or s>reach or x<-.25 or x>long+.25:continue
+		var y:float=h.a.y+along.y*x-m.position.y
+		# Already over it is not too late: down behind it and round.
+		if y<(.42 if m.standing else -.55) or y>.52+REACH or s>most-.02 or y<.04 and s>.3:continue
+		# The straightest way that goes somewhere, or failing that the straightest.
+		var second=null
+		for side in LANES:
+			var w:=clampf(x+side,.05,maxf(.05,long-.05))
+			if side!=0. and absf(w-x-side)>.02:continue
+			var q:Vector3=h.a+along*w
+			if not clear(q):continue
+			var way_through=path(q,h,d)
+			if way_through==null:continue
+			if second==null or way_through[3]:second=[h,w,way_through]
+			if way_through[3]:break
+		if second:
+			most=s
+			best=second
+	if best==null:return false
+	hold=best[0]
+	u=best[1]
+	way=(hold.b-hold.a).normalized()
+	fwd=d
+	limit=best[2][0]
+	low=best[2][1]
+	angle=best[2][2]
+	entry=pace
+	spin=maxf(WHIP,pace/PIVOT)
+	slide=0.
+	begin("swing")
+	quick=true
+	count.under+=1
+	spent=true
+	return true
+
+# [where it lets go, how much it has to tuck its legs up, where it starts, whether it is a clear run after that], or null if there is no way.
+func path(q:Vector3,h:Dictionary,d:Vector3):
+	var by:Vector3=q+(h.out*.05 if h.out else Vector3.ZERO)-Vector3.UP*.02
+	var floor_:=ray(by-Vector3.UP*.16,by+Vector3.DOWN*1.6)
+	var room:float=by.y-floor_.position.y if floor_ else 9.
+	if room<.56:return null
+	var tuck:=clampf((.95-room)/.35,0.,1.)
+	var overhead:=not ray(q+d*.3-Vector3.UP*.1,q+d*.3+Vector3.UP*.9).is_empty() or not ray(q+d*.12-Vector3.UP*.1,q+d*.12+Vector3.UP*.9).is_empty()
+	var end:=FAR_UNDER if overhead else FAR_ON
+	var rel:Vector3=m.position+Vector3.UP*.14-q
+	var a:=clampf(atan2(minf(-.02,rel.dot(d)),-rel.y),-2.3 if h.rail else -1.35,0.)
+	var first:=a
+	while a<end:
+		var b:=minf(end,a+.3)
+		for long in [.3,PIVOT-tuck*.24]:
+			if ray(by+arc(d,a)*long,by+arc(d,b)*long):return null
+		a=b
+	# And somewhere to go when it gets there.
+	var out:=by+arc(d,end)*.5
+	if ray(out,out+d*.34):return null
+	return [end,tuck,first,ray(out-Vector3.UP*.1,out-Vector3.UP*.1+d*1.3).is_empty()]
+
+static func arc(d:Vector3,a:float)->Vector3:return -Vector3.UP*cos(a)+d*sin(a)
+
+func whip(dt:float,push:Vector2,grab:bool):
+	spin=maxf(3.,spin-HEAVY*.45/PIVOT*sin(angle)*dt)
+	angle=minf(limit,angle+spin*dt)
+	hung(dt)
+	if angle>=limit or not grab or m.asked>0.:away_with_it(push)
+
+func away_with_it(push:Vector2):
+	var jump:bool=m.asked>0.
+	var top:Vector3=hold.a+way*u
+	# All of it if it holds on to the end, less if it lets go early.
+	var good:=clampf((angle+.35)/(limit+.35),0.,1.)
+	var open:=limit>FAR_UNDER+.01
+	var on:=clampf(maxf(entry,m.RUN)*lerpf(1.,DASH if open else 1.08,good),0.,LONGEST)
+	var up:=lerpf(.3,HOP,good*good) if open else 0.
+	if jump and open:up+=1.3
+	# A little steering on the way out.
+	var p:=Vector3(push.x,0,push.y)
+	var d:=fwd
+	if p.length()>.3 and p.normalized().dot(fwd)>.3:d=fwd.slerp(p.normalized(),.35).normalized()
+	var spot:=top+arc(fwd,angle)*.46-Vector3.UP*.18
+	for try_ in [spot,spot-Vector3.UP*.1,spot-Vector3.UP*.2,spot+fwd*.1-Vector3.UP*.1,top-Vector3.UP*.6,top-Vector3.UP*.7]:
+		spot=try_
+		if fits(spot):break
+	m.position=spot
+	var high:=up>3.4
+	var tight:=not fits(spot)
+	quick=false
+	done(d*on+Vector3.UP*up)
+	if tight:
+		flat_on(d,on)
+		return
+	m.leap(false)
+	if high:
+		flip=-TAU
+		turned=0.
+
+# Past a table leg rather than into it.
+func slip(d:Vector3):
+	if not m.standing or fits_along(d*.55,false):return
+	var side:=d.cross(Vector3.UP)
+	for lane in LANES.slice(1):
+		if not fits_along(side*lane,false) or not fits_along(d*.7,false,side*lane):continue
+		m.position+=side*clampf(lane,-.075,.075)
+		return
+
+# Too low to swing under, but not too low to go under.
+func duck(d:Vector3)->bool:
+	if m.position.y-m.bottom()>.12 and not m.standing:return false
+	if m.velocity.y>.5 or fits_along(d*.5,false):return false
+	var side:=d.cross(Vector3.UP)
+	for lane in LANES:
+		if fits_along(side*lane,true) and fits_along(d*.85,true,side*lane):
+			m.position+=side*lane
+			spent=true
+			flat_on(d,maxf(flat_out().length(),m.RUN))
+			return true
+	return false
+
+# Could it go this way, standing up or flat out?
+func fits_along(by:Vector3,down:bool,start_:=Vector3.ZERO)->bool:
+	var q:=PhysicsShapeQueryParameters3D.new()
+	q.shape=m.squat if down else m.shape
+	q.transform=Transform3D(Basis(),m.position+start_+Vector3.UP*((FLAT if down else m.TALL)*.5+.03))
+	q.motion=by
+	q.collision_mask=g.Solid.MASK
+	var space:PhysicsDirectSpaceState3D=g.get_world_3d().direct_space_state
+	if space.intersect_shape(q,1):return false
+	return by==Vector3.ZERO or space.cast_motion(q)[0]>.98
+
+func flat_on(d:Vector3,pace:float):
+	hold={}
+	begin("slide")
+	m.tall(false)
+	fwd=d
+	speed=pace
+
+func skid(dt:float,push:Vector2,grab:bool):
+	var p:=Vector3(push.x,0,push.y)
+	var room:=fits(m.position)
+	if m.asked>0. and room:
+		done(fwd*speed)
+		m.leap()
+		return
+	speed=move_toward(speed,1.5,dt*(3. if since<SLIDE else 9.))
+	if speed<2. and p.length()>.2:fwd=fwd.slerp(p.normalized(),minf(1.,dt*8.)).normalized() if fwd.dot(p)>-.8 else p.normalized()
+	var v:=fwd*(speed if speed>2. or p.length()>.2 else 0.)
+	m.velocity=Vector3(v.x,maxf(-9.,m.velocity.y-m.FALL*dt),v.z)
+	m.floor_snap_length=.14
+	m.move_and_slide()
+	var real:=Vector2(m.get_real_velocity().x,m.get_real_velocity().z).length()
+	if real<speed*.4:speed=maxf(1.5,real)
+	if m.position.y<m.bottom():m.position.y=m.bottom()
+	m.rotation.y=lerp_angle(m.rotation.y,atan2(fwd.x,fwd.z),minf(1.,dt*16.))
+	m.body.play("slide",clampf(real/2.6,.0,2.),.08)
+	m.show_at(Transform3D(Basis(Vector3.UP,m.rotation.y),m.position),dt)
+	if room and (since>SLIDE or since>.12 and not grab or speed<=1.5):
+		var on:bool=m.is_on_floor()
+		done(fwd*real)
+		m.standing=on
+		m.off=0. if on else 9.
 
 # --- Swinging ---------------------------------------------------------------
 
@@ -307,8 +597,11 @@ func catch()->bool:
 		var p:Vector3=r[2]
 		if last==h and let<.4 or p.y<m.position.y+(.34 if not m.standing else .5) or not clear(p):continue
 		# Room underneath to swing in.
-		var under:Vector3=p+(h.out*.12 if h.out else Vector3.ZERO)-Vector3.UP*.03
-		if ray(under,under+Vector3.DOWN*.66):continue
+		var below:Vector3=p+(h.out*.12 if h.out else Vector3.ZERO)-Vector3.UP*.03
+		if ray(below-Vector3.UP*.15,below+Vector3.DOWN*.66):continue
+		# A fence is not something to dangle in the middle of.
+		var aside:Vector3=(h.b-h.a).cross(Vector3.UP).normalized()*.3
+		if h.rail and [.2,.45].any(func(y):return not ray(p-Vector3.UP*y+aside,p-Vector3.UP*y-aside).is_empty()):continue
 		var ahead:float=(p-m.position).normalized().dot(flat.normalized()) if flat.length()>.5 else 0.
 		var score:float=r[0]-ahead*.25
 		if score<most:
@@ -330,14 +623,33 @@ func catch()->bool:
 	var along:=fwd*cos(angle)+Vector3.UP*sin(angle)
 	spin=clampf((flat.dot(fwd)*cos(angle)*1.05+minf(v.y,0.)*sin(angle)*.9+absf(minf(0.,v.y))*.25*signf(flat.dot(fwd)+.001))/PIVOT,-FASTEST,FASTEST)
 	slide=0. if hold.get("ring") else flat.dot(way)
-	var floor_:=ray(p0+(hold.out*.12 if hold.out else Vector3.ZERO)-Vector3.UP*.03,p0+Vector3.DOWN*1.6)
+	var floor_:=ray(p0+(hold.out*.12 if hold.out else Vector3.ZERO)-Vector3.UP*.18,p0+Vector3.DOWN*1.6)
 	low=clampf((.95-(p0.y-floor_.position.y))/.35,0.,1.) if floor_ else 0.
 	begin("swing")
+	quick=false
+	spent=true
 	return true
 
-func swing(dt:float,push:Vector2,grab:bool):
+func swing(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool):
 	var p:=Vector3(push.x,0,push.y)
 	if not grab or m.asked>0.:return fling(p,m.asked>0.)
+	if scramble and on_top():return
+	# Away it goes, from hanging.
+	if run and p.length()>.3 and since>.12:
+		var d:=p.normalized()
+		var over_:=Vector3(way.z,0,-way.x).normalized()
+		if absf(d.dot(over_))>.42:
+			var through=path(hold.a+way*u,hold,d)
+			if through!=null:
+				fwd=d
+				limit=through[0]
+				low=through[1]
+				angle=minf(angle if fwd.dot(d)>0. else -angle,0.)
+				spin=WHIP
+				entry=m.RUN*.85
+				quick=true
+				count.under+=1
+				return hung(dt)
 	var on:=p.dot(fwd)
 	var pump:=0.
 	# Pushing helps while it is going that way, or has nearly stopped.
@@ -363,7 +675,35 @@ func swing(dt:float,push:Vector2,grab:bool):
 		angle=before
 		spin*=-.3
 		out=-Vector3.UP*cos(angle)+fwd*sin(angle)
-	var y:=-out
+	hung(dt)
+
+# Pulls itself up from hanging, to stand on it.
+func on_top()->bool:
+	var top:Vector3=hold.a+way*u
+	var h:=hold
+	var d:=fwd
+	if h.rail:
+		if not perch(top):return false
+		next=h
+	else:
+		d=-h.out
+		var hit:Dictionary={}
+		for far in [.14,.2,.3]:
+			var a:Vector3=top+d*far
+			hit=ray(a+Vector3.UP*.3,a-Vector3.UP*.1)
+			if hit and hit.normal.y>.6 and fits(hit.position) and not ray(top+h.out*.06,top+h.out*.06+Vector3.UP*.35):break
+			hit={}
+		if not hit:return false
+		next={}
+		top=hit.position
+	m.position=m.shown.origin
+	hold={}
+	up_to(top,d,0.)
+	return true
+
+func hung(dt:float):
+	var top:Vector3=hold.a+way*u
+	var y:=-arc(fwd,angle)
 	var z:=fwd*cos(angle)+Vector3.UP*sin(angle)
 	var basis:=Basis(y.cross(z),y,z)
 	var root:=top-basis*HANG
@@ -372,7 +712,7 @@ func swing(dt:float,push:Vector2,grab:bool):
 	m.rotation.y=atan2(fwd.x,fwd.z)
 	if absf(spin)<.5 and absf(angle)<.12 and absf(slide)<.1:m.body.play("hang",1.,.3)
 	else:
-		m.body.play("swing",0.,.14)
+		m.body.play("swing",0.,.06 if quick else .14)
 		m.body.clock=lerpf(clampf(10.+clampf(angle*.8+spin*.10,-1.,1.)*10.,0.,20.),18.,low)
 	m.show_at(Transform3D(basis,root),dt)
 
@@ -433,11 +773,11 @@ func ride(h:Dictionary,where:float,v:Vector3):
 	way=(h.b-h.a).normalized()
 	speed=v.dot(way)
 	# Keeps the pace it landed with, whichever way it was mostly going.
-	if v.length()>1.:speed=signf(speed)*lerpf(absf(speed),v.length(),.7)
+	if v.length()>1. and absf(speed)>ALONG*v.length():speed=signf(speed)*lerpf(absf(speed),v.length(),.7)
 	away=0.
 	begin("rail")
 
-func rail(dt:float,push:Vector2,run:bool):
+func rail(dt:float,push:Vector2,run:bool,scramble:bool):
 	if m.asked>0.:
 		var off:=Vector3(push.x,0,push.y)
 		var v:=way*speed
@@ -448,10 +788,11 @@ func rail(dt:float,push:Vector2,run:bool):
 	var p:=Vector3(push.x,0,push.y)
 	var on:=p.dot(way)
 	if p.length()>.35 and absf(on)<.40*p.length():
-		away+=dt
+		# Holding on to go over things holds on to this too, unless it is only passing over.
+		away=0. if scramble and not run else away+dt
 		speed=move_toward(speed,0.,dt*6.)
 		if away>TURN_OFF:
-			done(p*m.WALK*1.1)
+			done(p*(m.RUN*.9 if run else m.WALK*1.1))
 			return
 	else:
 		away=0.
@@ -515,11 +856,13 @@ func heart()->Vector3:
 		"scramble":return at+wall*.1
 		"swing":return m.shown*Vector3(0,.36,0)
 		"pull_up":return m.position+Vector3.UP*.3
+		"slide":return m.position+Vector3.UP*.12
 	return m.position+Vector3.UP*(.2+m.climbed)
 
 # Where to look at it from.
 func focus()->Vector3:
 	match doing:
 		"scramble":return at+wall*.1+Vector3.UP*.08
-		"swing":return hold.a+way*u-Vector3.UP*.42
+		"swing":return m.shown*Vector3(0,.42,0) if quick else hold.a+way*u-Vector3.UP*.42
+		"slide":return m.position+Vector3.UP*.26
 	return m.position+Vector3.UP*.36

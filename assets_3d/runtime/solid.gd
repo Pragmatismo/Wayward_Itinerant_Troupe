@@ -49,7 +49,8 @@ static func shape(look:String)->Shape3D:
 	var mesh:Mesh
 	if keys.size()==3:
 		var all:Array=Cat.entries[keys[0]].variants[keys[1]][keys[2]]
-		var hard:=all.filter(func(row):return not (row[0] is String and row[0] in SOFT))
+		# So does washing.
+		var hard:=all.filter(func(row):return not (row[0] is String and (row[0] in SOFT or row[0]=="cloth" and row[12].get("lie","")=="hung")))
 		mesh=Cat.mesh(look) if hard.size()==all.size() else Kit.build(hard) if hard else null
 	else:mesh=Cat.mesh(look)
 	var s:ConcavePolygonShape3D=mesh.create_trimesh_shape() if mesh and mesh.get_surface_count() else null

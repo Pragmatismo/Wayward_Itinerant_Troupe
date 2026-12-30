@@ -72,7 +72,7 @@ func grip(hit:Dictionary)->int:
 
 static func thing(id:String)->int:
 	var kit:Dictionary=Cat.entries.get(id,{})
-	if kit.has("grip"):return {"none":NONE,"easy":EASY}.get(kit.grip,ROUGH)
+	if kit.has("climb"):return {"none":NONE,"easy":EASY}.get(kit.climb,ROUGH)
 	return level([id,kit.get("category","")+"/"],rules.get("things",{}))
 
 # --- Holds near somewhere ---------------------------------------------------

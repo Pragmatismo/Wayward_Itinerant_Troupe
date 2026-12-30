@@ -71,7 +71,9 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
-The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front.
+The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor.
+
+**Things to wear** are in [wear.json](../animals/wear.json), named after the object they come from. Each says how it is made, facing +Z, and for each kind of animal which bone it sits on and where. `wear(id)` in [creature.gd](../runtime/animals/creature.gd) puts it on, `wear(id,true)` only pushes it up out of the way until `settle()`, and `bare(id)` takes it off. `shades_on` puts sunglasses on properly at the frame called `on`. `cool` is sitting about in them, and looks over the top: `slip` in a clip is how far down the nose they are.
 
 Each needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 

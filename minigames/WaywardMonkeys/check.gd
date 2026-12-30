@@ -19,6 +19,25 @@ func until(test:Callable,most:=600)->bool:
 		if test.call():return true
 	return false
 
+# It has not just gone through a wall, a floor or a ceiling.
+var was_:=Vector3.ZERO
+var did:=""
+var face:=Vector3.ZERO
+func through()->bool:
+	var now:Vector3=g.monkey.tricks.heart()
+	var from:=was_
+	was_=now
+	var before:=did
+	var wall:=face
+	face=g.monkey.tricks.wall
+	did="%s %s %s fits %s"%[g.monkey.tricks.doing,g.monkey.position,g.monkey.velocity,g.monkey.tricks.fits(g.monkey.position)]
+	if from==Vector3.ZERO or from.distance_to(now)>1. or from.is_equal_approx(now):return false
+	var hit:Dictionary=g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,now,g.Solid.PLACE))
+	# Climbing round a corner cuts it.
+	if hit and g.monkey.tricks.doing=="scramble" and g.monkey.tricks.round_corner(from,wall,now,face):return false
+	if hit:print("INFO through ",from," ",now," was ",before," now ",did," ",hit.collider.get_meta_list()," ",hit.normal)
+	return not hit.is_empty()
+
 func put(x:float,z:float,facing:float):
 	for a in ["forward","back","left","right","run","jump","grab","scramble"]:Input.action_release(a)
 	var m=g.monkey
@@ -133,7 +152,8 @@ func playground():
 		expect(saw[0] and out,"Goes in under the jetty %.1f m out and comes out the other side %s"%[far,m.position])
 	# --- It stays in the world whatever is pressed, and so does the camera.
 	await put(89.2,22.9,262)
-	var bad:={"lost":0,"under":0,"blind":0}
+	var bad:={"lost":0,"under":0,"blind":0,"through":0}
+	was_=Vector3.ZERO
 	var been:={}
 	for i in 7200:
 		if i%23==0:
@@ -142,6 +162,7 @@ func playground():
 			g.eye.turn(Vector2(randf_range(-.6,.6),randf_range(-.2,.2)))
 		await get_tree().physics_frame
 		been[Vector2i(m.here/4.)]=true
+		bad.through+=int(through())
 		if not g.world.world_box.grow(41.).has_point(m.here) or not m.position.is_finite():bad.lost+=1
 		if m.position.y<m.bottom()-.17:
 			bad.under+=1
@@ -150,7 +171,7 @@ func playground():
 		if g.get_world_3d().direct_space_state.intersect_ray(ray):
 			bad.blind+=1
 			print("INFO blind ",m.position," ",m.tricks.doing," ",g.eye.at," ",g.cam.position)
-	expect(bad.lost==0 and bad.under<30 and bad.blind<8,"Two minutes of anything at all %s, over %d places"%[bad,been.size()])
+	expect(bad.lost==0 and bad.under<30 and bad.blind<8 and bad.through==0,"Two minutes of anything at all %s, over %d places"%[bad,been.size()])
 	print("INFO ",m.tricks.count)
 	expect(g.solid.made.size()<400,"Only what is near is solid %d"%g.solid.made.size())
 
@@ -293,6 +314,58 @@ func tricks():
 	press("scramble")
 	expect(await until(func():return m.standing and m.position.y>2.5,200),"And onto the roof %s"%m.position)
 	for a in ["scramble","forward","run"]:press(a,false)
+	# --- A table in the way. Left goes under it and right goes over it, and neither slows it down.
+	for way in ["grab","scramble"]:
+		await charge(83.,18.4,180.,["run",way])
+		var seen:={"low":9.,"high":0.,"slow":9.}
+		await until(func():
+			if m.position.z<16.1 and m.position.z>14.3:
+				seen.low=minf(seen.low,m.position.y)
+				seen.high=maxf(seen.high,m.position.y)
+				if T.doing!="pull_up":seen.slow=minf(seen.slow,m.pace)
+			return m.position.z<14.2,200)
+		expect(m.position.z<14.2 and (seen.high<.45 if way=="grab" else seen.high>.7) and seen.slow>2.8,"%s a table %s"%["Under" if way=="grab" else "Over",seen])
+		for a in [way,"run","forward"]:press(a,false)
+	# At a walk the same button hangs on, and the other gets up from there to stand on it.
+	var bars=one("workout_bars")
+	var at:Vector3=bars.node.global_position
+	await put(at.x,at.z+.45,180.)
+	press("jump")
+	press("grab")
+	expect(await until(func():return T.doing=="swing",60) and not T.quick,"Hangs on to a bar")
+	press("jump",false)
+	await frames(200)
+	expect(T.doing=="swing","And stays there")
+	press("scramble")
+	expect(await until(func():return T.doing=="rail",60) and m.position.y>1.7,"Gets up to stand on it %.2f"%m.position.y)
+	press("grab",false)
+	press("scramble",false)
+	await frames(60)
+	expect(T.doing=="rail","And stands there")
+	# --- Along a bench, swing from the shower, and on to the back of the next bench.
+	var tap=one("outdoor_shower").node.global_position
+	await put(tap.x-3.8,tap.z+.5,90.)
+	m.position.y=1.05
+	press("forward")
+	press("run")
+	await until(func():return m.position.x>tap.x-2.25,90)
+	press("jump")
+	press("grab")
+	expect(await until(func():return T.quick,90),"Swings from the shower")
+	expect(await until(func():return T.doing=="",60) and m.pace>5. and m.velocity.y>1.,"And lets go by itself, faster than it came %.1f"%m.pace)
+	expect(await until(func():return T.doing=="rail",120) and m.position.x>tap.x+2.4,"Lands on the next bench %s"%m.position)
+	for a in ["jump","grab","forward","run"]:press(a,false)
+	# --- Sunglasses.
+	var shades=one("sunglasses")
+	expect(shades!=null and m.body.worn.is_empty(),"There is a pair of sunglasses")
+	if shades:
+		await put(shades.at.x-.25,shades.at.y,90.)
+		m.position.y=.9
+		await until(func():return not m.body.worn.is_empty(),30)
+		expect(m.body.worn.has("sunglasses") and one("sunglasses")==null,"Helps itself to them")
+		expect(await until(func():return m.body.clip=="shades_on",200),"Puts them on")
+		expect(await until(func():return not m.body.unsettled(),90),"Properly")
+		expect(await until(func():return m.body.clip=="cool",500),"And looks pleased about it")
 	# --- Not through a wall to something on the other side.
 	await put(84.2,40.2,90.)
 	m.position.y=1.4
@@ -307,13 +380,17 @@ func hotel():
 	await put(info[0],info[1],90)
 	var t:=Time.get_ticks_msec()
 	var peak:=0
+	var holes:=0
+	was_=Vector3.ZERO
 	for i in 5400:
 		if i%40==0:
 			for a in ["forward","left","right","run","grab","scramble"]:press(a,randf()<(.85 if a in ["forward","run"] else .35 if a in ["grab","scramble"] else .2))
 			press("jump",randf()<.3)
 		await get_tree().physics_frame
 		peak=maxi(peak,g.people.size())
+		holes+=int(through())
 	print("INFO ",peak," people, ",snappedf((Time.get_ticks_msec()-t)/5400.,.1)," ms a step, ",g.solid.made.size()," solid things, ",g.behaviour.elapsed," s")
+	expect(holes==0,"Not through walls or ceilings, %d"%holes)
 	expect(m.position.is_finite() and m.position.y>m.bottom()-.1,"Still somewhere sensible %s"%m.position)
 	for a in ["forward","left","right","run","jump","grab","scramble"]:press(a,false)
 	await main.start("playground")

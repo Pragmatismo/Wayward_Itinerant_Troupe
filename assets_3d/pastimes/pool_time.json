@@ -18,6 +18,7 @@
   "modesty": -0.4
  },
  "things": {
+  "outdoor_shower": 18,
   "sunbathing": 80,
   "swimming": 40,
   "diving": 30,

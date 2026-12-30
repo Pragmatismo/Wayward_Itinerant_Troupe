@@ -104,7 +104,7 @@ def tidy_tags(key,category,tags):
         tags=[t for t in tags if t not in out]+rule.get('add','').split()
     return list(dict.fromkeys(tags))
 
-def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None,interactive=False,pick_up=None,home=None):
+def asset(key,title,category,tags,make,variants=('Default',),states=('Default',),placement='object',texture=None,icon=None,moving_parts=None,walk_boxes=None,uses=None,grip=None,interactive=False,pick_up=None,home=None,climb=None):
     folder=root/category
     folder.mkdir(parents=True,exist_ok=True)
     data=dict(id=key,title=title,category=category,tags=tidy_tags(key,category,tags.split()),placement=placement,variants={})
@@ -121,6 +121,7 @@ def asset(key,title,category,tags,make,variants=('Default',),states=('Default',)
         data['texture']=texture
     if uses: data['uses']=uses
     if grip: data['grip']=grip
+    if climb: data['climb']=climb
     if interactive: data['interactive']=True
     if pick_up: data['pick_up']=pick_up
     if home: data['home']=home

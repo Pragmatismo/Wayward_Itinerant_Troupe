@@ -8,6 +8,8 @@
 | Edge | Any other top with an open side and nothing on it there: a table, a counter, the rim of a parasol, the edge of a roof |
 | Scramble | Any side that is not slippery |
 
+People can walk round and under all of it. The [outdoor shower, fingerpost, clothes stall, washing line and workout bars](../source/generators/seaside.py) were made with this in mind: arms and rails between 1.4 and 2.2 m up, about 1 to 2 m from something to jump off, and nothing in the way underneath.
+
 Each part of a model is taken as its box, or as a disc or cone for `round` and `cone`. Boards in a line are joined into one. Balls and loose shapes are left out.
 
 ## What is slippery
@@ -20,7 +22,7 @@ Everything is `rough` unless something says otherwise. [grip.json](../grip.json)
 | `rough` | Wood, brick, stone, most furniture. Up it for as long as the breath lasts |
 | `none` | Tiles, paint, steel, glass, appliances, vehicles. Slides off |
 
-To settle one model, put `"grip":"easy"`, `"rough"` or `"none"` at the top of its kit, through its generator. Doors and windows in a wall are always slippery. An open window can be climbed through.
+To settle one model, put `"climb":"easy"`, `"rough"` or `"none"` at the top of its kit, with `climb=` in its generator. Doors and windows in a wall are always slippery. An open window can be climbed through.
 
 ## Using it
 

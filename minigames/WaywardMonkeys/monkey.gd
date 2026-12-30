@@ -21,11 +21,14 @@ const STEP:=.21          # goes up this without being asked
 const TOP:=24.
 const WIDE:=.115
 const TALL:=.36
+const GRAB:=.5          # helps itself to anything this near
 const PEOPLE:=2          # the layer they are on
 var g
 var body:=Creature.new()
 var tricks:=Tricks.new()
 var shape:=CapsuleShape3D.new()
+var squat:=CapsuleShape3D.new()   # and flat out
+var solid_:=CollisionShape3D.new()
 var shown:=Transform3D()  # where its body was drawn last
 var catching_up:=Transform3D()   # from one way of moving into another
 var easing:=0.
@@ -58,12 +61,12 @@ func setup(game,at:Vector2,facing:float):
 	floor_max_angle=deg_to_rad(50.)
 	floor_snap_length=.14
 	safe_margin=.008
-	var c:=CollisionShape3D.new()
 	shape.radius=WIDE
 	shape.height=TALL
-	c.shape=shape
-	c.position.y=TALL*.5
-	add_child(c)
+	squat.radius=WIDE
+	squat.height=Tricks.FLAT
+	add_child(solid_)
+	tall(true)
 	add_child(body)
 	body.setup("macaque","Brown")
 	body.play("stand")
@@ -73,6 +76,10 @@ func setup(game,at:Vector2,facing:float):
 	safe=position
 	shown=global_transform
 	tricks.setup(self)
+
+func tall(yes:bool):
+	solid_.shape=shape if yes else squat
+	solid_.position.y=solid_.shape.height*.5
 
 # The jump button, down and up.
 func ask():
@@ -100,6 +107,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	off+=dt
 	landed+=dt
 	push=push.limit_length()
+	help_yourself()
 	if tricks.tick(dt,push,run,grab,scramble):
 		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
 		body.advance(dt)
@@ -145,6 +153,18 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		position=safe+Vector3.UP*.1
 		velocity=Vector3.ZERO
 	pose(dt,want)
+
+# Anything it can put on, it does, on the way past.
+func help_yourself():
+	var heart:=tricks.heart()
+	for id in g.solid.made:
+		var o=g.world.objects.get(id)
+		if o==null or not Creature.clothes().has(o.f.get("model","")) or o.node.global_position.distance_to(heart)>GRAB:continue
+		if body.wear(o.f.model,true):
+			g.world.remove_prop(o)
+			g.solid.forget(id)
+			idle=""
+			return
 
 # Kerbs, stairs and the feet of things.
 func step_up(ahead:Vector3):
@@ -267,10 +287,14 @@ func pose(dt:float,want:Vector2):
 		idle=""
 		var clip:="run" if real>2.9 else "trot" if real>.75 else "walk"
 		body.play(clip,clampf(real/Creature.moves("macaque")[clip].pace,.5,2.3),.12)
-	elif still>7.:
+	elif still>.3 and body.unsettled() or body.clip=="shades_on" and not body.ended:
+		# Now, how do I look?
+		body.play("shades_on",1.,.2)
+		if body.clip=="shades_on" and body.clock>=Creature.moves("macaque").shades_on.on:body.settle()
+	elif still>7. or still>2.2 and idle=="" and body.worn:
 		# Left to itself.
 		if idle=="" or fmod(still,9.)<dt:
-			idle=["sit","scratch","look_out","sit"].pick_random()
+			idle=["cool","cool","sit","look_out"].pick_random() if body.worn and idle else "cool" if body.worn else ["sit","scratch","look_out","sit"].pick_random()
 			body.play(idle,1.,.45)
 	elif body.clip!="land" or body.ended:body.play("stand",1.,.16)
 	body.gaze=body.gaze.lerp(g.eye.glance(self) if still>.5 else Vector2(clampf(round_*.1,-.7,.7),0.),minf(1.,dt*5.))

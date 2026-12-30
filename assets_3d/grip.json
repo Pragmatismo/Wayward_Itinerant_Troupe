@@ -1,5 +1,5 @@
 {
- "about": "What small hands and claws can scramble up. easy: hang on all day. rough: up it for as long as the breath lasts. none: slides straight off. Anything not mentioned is rough. A kit can say for itself with \"grip\":\"easy\", \"rough\" or \"none\". See guides/holds.md.",
+ "about": "What small hands and claws can scramble up. easy: hang on all day. rough: up it for as long as the breath lasts. none: slides straight off. Anything not mentioned is rough. A kit can say for itself with \"climb\":\"easy\", \"rough\" or \"none\". See guides/holds.md.",
  "walls": {
   "easy": ["Bamboo", "hedge", "green", "Tropical", "Flowering", "Clean", "Dirty", "Black plastic coated"],
   "none": ["tile", "marble", "laminate", "steel", "glazed", "seafoam", "wallpaper", "Disco", "paint", "dado", "stripe", "dots"]

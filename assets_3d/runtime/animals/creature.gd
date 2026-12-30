@@ -22,6 +22,7 @@ var blink:=2.            # seconds to the next one
 var lids:=false
 var ended:=false
 var held:Node3D
+var worn:={}                   # what it has on -> {"node","on","up","slip","down"}
 var look:=Vector2.ZERO         # how far round and up the head has turned
 var gaze:=Vector2.ZERO
 var pose_now:={}
@@ -38,6 +39,16 @@ static func moves(id:String)->Dictionary:
 		var d=Layers.json(path) if Layers.has(path) else null
 		motions[id]=d if d is Dictionary else {}
 	return motions[id]
+
+static var closet:={}
+# Everything there is to put on.
+static func clothes()->Dictionary:
+	if closet.is_empty():
+		var d=Layers.json(root.path_join("wear.json"))
+		if d is Dictionary:
+			for k in d:
+				if d[k] is Dictionary:closet[k]=d[k]
+	return closet
 
 static func raw(text:String)->PackedByteArray:return Marshalls.base64_to_raw(text)
 
@@ -206,11 +217,44 @@ func advance(dt:float,draw:=true):
 		rig.set_bone_pose_position(i,rig.get_bone_rest(i).origin+move)
 		rig.set_bone_pose_scale(i,Vector3.ONE*maxf(.001,size))
 	pose_now=now
+	for id in worn:
+		worn[id].on=move_toward(worn[id].on,worn[id].want,dt*7.)
+		set_wear(id,sample(c.slip,clock,c.frames,false)[0]*blend if c.has("slip") else 0.)
 
 # Where a joint is just now, in the world.
 func joint(id:String)->Vector3:
 	var b:=rig.find_bone(id)
 	return rig.global_transform*rig.get_bone_global_pose(b).origin if b>=0 else global_position+Vector3.UP*.2
+
+# Puts something on, or only pushed up out of the way until settle() sees to it.
+func wear(id:String,up:=false)->bool:
+	var d:Dictionary=clothes().get(id,{})
+	if worn.has(id) or not d.has(kind):return false
+	var a:=BoneAttachment3D.new()
+	a.bone_name=d[kind].bone
+	rig.add_child(a)
+	var n:=MeshInstance3D.new()
+	n.mesh=preload("res://kit_mesh.gd").build(d.parts)
+	a.add_child(n)
+	worn[id]={"node":n,"on":0. if up else 1.,"want":0. if up else 1.}
+	set_wear(id,0.)
+	return true
+
+func settle():for w in worn.values():w.want=1.
+func unsettled()->bool:return worn.values().any(func(w):return w.want<1.)
+
+func bare(id:String):
+	if not worn.has(id):return
+	worn[id].node.get_parent().queue_free()
+	worn.erase(id)
+
+# slip is how far down the nose.
+func set_wear(id:String,slip:float):
+	var d:Dictionary=clothes()[id][kind]
+	var w:Dictionary=worn[id]
+	var off:float=1.-w.on
+	var at:=Vector3(d.at[0],d.at[1],d.at[2]).lerp(Vector3(d.up[0],d.up[1],d.up[2]),off)+Vector3(d.slip[0],d.slip[1],d.slip[2])*slip
+	w.node.transform=Transform3D(Basis(Vector3.RIGHT,deg_to_rad(d.up[3]*off+d.slip[3]*slip)),at)
 
 # Something in the hand, the mouth or the beak.
 func hold(node:Node3D,bone:="",at:=Transform3D()):

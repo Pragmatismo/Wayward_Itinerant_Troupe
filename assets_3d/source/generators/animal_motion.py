@@ -195,6 +195,21 @@ def monkey():
         return P(move=(0,-.105,0),hands=h,feet=f,neck=0,head=(4,8*math.sin(t*T),0),tail=(-30,-20,-10,0,10),sway=wag(t,8))
     r.clip('climb',18,[(i*2.25,grip(i)) for i in range(8)],pace=.17/(.6*18/24))
     r.clip('leap',22,[(0,P()),(5,P(move=(0,-.070,-.02),hips=-10,chest=10,neck=-8)),(10,P(move=(0,.040,.03),hips=-18,neck=10,hands={'L':(.060,.150,.260,40),'R':(.060,.150,.260,40)},feet={'L':(.050,.080,-.260,60),'R':(.050,.080,-.260,60)},tail=(0,0,0,0,0))),(15,P(move=(0,.020,0),hips=10,hands={'L':(.060,.040,.200,10),'R':(.060,.040,.200,10)},feet={'L':(.060,.120,-.10,30),'R':(.060,.120,-.10,30)},tail=(-20,0,0,0,0))),(21,P())],loop=False)
+    # Sunglasses: out of the hands and on to the nose, a push with one finger, and a look round to see who saw.
+    def touch(pose,off,palm=-60,s=1):
+        # Where a hand has to be for its fingers to be at this spot on the face. off is from the middle of the eyes.
+        pose();q=r.P['head']+r.R['head']@np.array((off[0]*s,.0435+off[1],.061+off[2]));return (q[0]*s,q[1],q[2],palm)
+    def both(off,palm=-60,**k):
+        f=lambda h=None:up(*([h['L'],h['R']] if h else []),**k);return f({'L':touch(f,off,palm),'R':touch(f,off,palm,-1)})
+    def one(off,palm=-60,**k):
+        f=lambda h=None:up(*([(.075,.250,.070,20),h] if h else []),**k);return f(touch(f,off,palm,-1))
+    top_=(.050,.040,.030);arm=(.056,.000,.022);bridge=(-.004,-.006,.036)
+    r.clip('shades_on',54,[(0,up((.050,.330,.150,-20),(.050,.330,.150,-20),x=12)),(8,both(top_,x=14)),(12,both(top_,x=14)),(17,both(arm,x=2)),(20,both(arm,x=-2)),(27,one((.004,-.004,.052),-70,x=-4)),(31,one(bridge,-70,x=-14)),(38,up(x=-10,y=-30,z=-6)),(47,up(x=-8,y=28,z=8)),(53,up())],loop=False,on=12)
+    lazy={'L':(.074,.120,.105,30),'R':(.074,.120,.105,30)};back=dict(hips=-78,spine=2,chest=4,neck=22,move=(0,-.176,.030))
+    def pull(y,x,z,off):
+        f=lambda h=None:sit({**lazy,**({'R':h} if h else {})},y,x,z,**back);return f(touch(f,off,-60,-1))
+    held_=(.046,-.004,.030);down_=(.046,-.020,.036)
+    r.clip('cool',200,[(0,sit(lazy,0,2,0,**back)),(12,sit(lazy,-6,8,-5,**back)),(24,sit(lazy,-10,2,0,**back)),(36,sit(lazy,-6,8,5,**back)),(48,sit(lazy,0,2,0,**back)),(70,sit(lazy,26,0,6,**back)),(100,sit(lazy,30,4,8,**back)),(112,pull(24,8,4,held_)),(120,pull(24,16,4,down_)),(146,pull(-16,16,-4,down_)),(154,pull(-12,4,-2,held_)),(170,sit(lazy,-4,0,0,**back))],slip=[[0,0],[113,0],[120,1],[146,1],[153,0]])
     # A jump in three parts, for somebody who does not know how far it is until they get there.
     reach=lambda h,f,**k:dict(hands={'L':h,'R':h},feet={'L':f,'R':f},**k)
     r.clip('rise',9,[(0,P(**reach((.058,.040,.110,0),(.055,.038,-.170,30),move=(0,-.050,.01),hips=-8,chest=6,neck=-6,tail=(-6,10,14,8,4)))),(3,P(**reach((.055,.190,.250,30),(.050,.050,-.290,64),move=(0,.040,.03),hips=-20,chest=4,neck=8,head=(6,0,0),tail=(-20,-10,0,6,8)))),(8,P(**reach((.062,.180,.235,20),(.055,.095,-.230,54),move=(0,.040,.02),hips=-14,neck=6,head=(2,0,0),tail=(-34,-16,4,14,16))))],loop=False)
@@ -230,6 +245,8 @@ def monkey():
     # Rolled up, for going head over heels.
     ball=dict(move=(0,-.020,0),hips=-26,spine=34,chest=36,neck=34,head=(26,0,0),hands={'L':(.050,.130,.060,30),'R':(.050,.130,.060,30)},feet={'L':(.052,.120,.020,20),'R':(.052,.120,.020,20)},tail=(60,34,34,34,30))
     r.clip('tuck',8,[(0,P(**ball)),(4,P(**{**ball,'head':(30,0,0)}))])
+    # Flat out along the floor, hands first.
+    r.clip('slide',10,[(i*2.5,P(move=(.003*math.sin(i*T/4),-.158+.003*math.cos(i*T/4),0),hips=0,spine=2,chest=4,neck=26,head=(-30,0,0),tail=(-2,-4,-2,2,4),sway=wag(i/4,7),hands={'L':(.062,.034+.010*max(0,math.sin(i*T/4)),.262,6),'R':(.062,.034+.010*max(0,-math.sin(i*T/4)),.262,6)},feet={'L':(.080,.036,-.275+.012*math.sin(i*T/4),58),'R':(.080,.036,-.275-.012*math.sin(i*T/4),58)})) for i in range(4)])
     r.save()
 
 

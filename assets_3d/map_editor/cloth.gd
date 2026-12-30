@@ -263,6 +263,8 @@ static func add(mesh:ArrayMesh,p:Array,texture:Texture2D):
 	var span:float=size.y*[1.,.5,.25][int(ceil(fold))]
 	var start:=Vector3(p[2],p[3]-p[6]*.5+.004,p[4])-yaw.z*span*.5
 	var rows:=sheet(start,yaw.z,yaw.x*size.x*.5,Vector3.UP,size.y,fold)
+	# On a hanger or a line, facing +Z.
+	if o.get("lie","")=="hung":rows=sheet(Vector3(p[2],p[3]+size.y*.5,p[4]),Vector3.DOWN,yaw.x*size.x*.5,yaw.z,size.y,0.)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,build(rows[0],rows[1],size.x,o.get("crease",0),o.get("rumple",0),false,o.get("rect",[]),o.get("cut",false)))
 	mesh.surface_set_material(mesh.get_surface_count()-1,material(p,texture))
 
