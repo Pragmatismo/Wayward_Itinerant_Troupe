@@ -1,5 +1,5 @@
 {
- "about": "Who minds about the monkey. A key under people is a job, or somebody's name. guards is what is in the rooms they look after, and works is what else they need for their job. seeks means they go looking anywhere. run is metres a second, and the monkey does 4.9. quick is how fast they swing, lead how well they guess where it is going, dives and peers how often in a hundredth and a whole, waits how long they stand under a tree. animals changes what is in an animal's own file, only for this game.",
+ "about": "Who minds about the monkey. A key under people is a job, or somebody's name. guards is what is in the rooms they look after, and works is what else they need for their job. seeks means they go looking anywhere. run is metres a second, and the monkey does 4.9. sprint is what they get up to in a straight line, and wind how many seconds of that they have in them. quick is how fast they swing, lead how well they guess where it is going, dives and peers how often in a hundredth and a whole, waits how long they stand under a tree. animals changes what is in an animal's own file, only for this game.",
  "safe": 7,
  "word": 1.2,
  "words": {
@@ -9,7 +9,7 @@
  "people": {
   "chef": {
    "guards": ["four_hob_range", "prep_bench", "washup_sink", "hood_dishwasher"],
-   "run": 4.35, "quick": 1.0, "lead": 0.85, "dives": 70, "peers": 0.35, "loses": 4, "waits": 16, "looks": 1, "sulk": 2, "near": 18,
+   "run": 4.35, "sprint": 6.4, "gathers": 0.8, "wind": 3.5, "quick": 1.0, "lead": 0.85, "dives": 70, "peers": 0.35, "loses": 4, "waits": 16, "looks": 1, "sulk": 2, "near": 18,
    "says": {
     "start": ["NOT IN MY KITCHEN!", "OUT! OUT! OUT!", "Is that a MONKEY?", "There is FOOD in here!"],
     "chase": ["Come here, you little garnish!", "Mind the soufflé!", "I have knives! I will not use them! But I HAVE them!", "This is a HYGIENE matter!", "Not the good pans!"],
@@ -28,7 +28,7 @@
   "waiter": {
    "guards": ["restaurant_table_2", "restaurant_table_4"],
    "works": ["four_hob_range", "prep_bench"],
-   "run": 4.15, "quick": 1.05, "lead": 0.7, "dives": 45, "peers": 0.4, "loses": 4, "waits": 12, "looks": 1, "sulk": 2, "near": 18,
+   "run": 4.15, "sprint": 6.5, "gathers": 0.8, "wind": 4, "quick": 1.05, "lead": 0.7, "dives": 45, "peers": 0.4, "loses": 4, "waits": 12, "looks": 1, "sulk": 2, "near": 18,
    "says": {
     "start": ["Do you have a RESERVATION?", "Not near the buffet!", "We have a dress code!", "MONKEY! …Please remain seated, everybody."],
     "chase": ["Excuse me! Excuse ME!", "Mind your backs, please!", "Sir! Madam! Monkey!", "The kitchen is closed to you!", "Do NOT touch the bread rolls!"],
@@ -46,7 +46,7 @@
   },
   "maintenance": {
    "seeks": {"sees": 13, "hears": 55, "sharp": 1.0, "side": 0.1},
-   "run": 4.25, "quick": 0.95, "lead": 0.9, "dives": 30, "peers": 0.25, "loses": 2.8, "waits": 20, "looks": 3, "sulk": 25,
+   "run": 4.25, "sprint": 6.3, "gathers": 0.8, "wind": 5, "quick": 0.95, "lead": 0.9, "dives": 30, "peers": 0.25, "loses": 2.8, "waits": 20, "looks": 3, "sulk": 25,
    "says": {
     "start": ["Right. You.", "Oi! OI!", "There's that monkey."],
     "called": ["Hold on! I'm coming!", "On my way! Don't touch it!", "Keep it talking!"],

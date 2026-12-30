@@ -13,6 +13,7 @@ const TURN:=9.
 const ARMS:=1.62         # the hoop comes down this far in front of them
 const NET:=.40           # near enough to the middle of the hoop to be in it
 const FEET:=.95          # nearer than this, they mop round their own feet with it
+const THROW:=1.2         # this much faster still, for the last bit
 const TALLEST:=2.5       # nobody can reach any higher, even jumping
 # How each swing goes: the clip, when it stops following you, how far the hoop is from them, and
 # how much further they can throw themselves.
@@ -37,6 +38,11 @@ var clock:=0.
 var old:=[]              # how they were standing when the last clip ended
 var easing:=0.
 var speed:=0.
+# Long legs. In a straight line people get faster and faster, and end up faster than any monkey.
+# What they cannot do at that speed is turn, or keep it up.
+var gait:=0.             # 0 to 1, how far into their stride they are
+var wind:=1.             # and how much puff is left
+var carried:=0.          # how fast they were going when they made a grab for it
 var facing:=Vector2.DOWN
 var path:=PackedVector2Array()
 var step:=0
@@ -327,7 +333,7 @@ func slow(dt:float):
 	go(ahead()*speed,dt)
 
 # Straight there if there is nothing in the way, and otherwise by the route anybody would take.
-func run_to(at:Vector2,fast:float,dt:float)->bool:
+func run_to(at:Vector2,fast:float,dt:float,hot:=false)->bool:
 	plan-=dt
 	if plan<=0. or step>=path.size():
 		plan=.22
@@ -345,9 +351,12 @@ func run_to(at:Vector2,fast:float,dt:float)->bool:
 		return false
 	g.world.open_route(p.here,path,step)
 	var way:Vector2=path[step]-p.here
-	face(way,dt,12.)
-	speed=move_toward(speed,fast,dt*PICK_UP)
-	go(way.normalized()*speed,dt)
+	if hot:fast=stretch(way,fast,dt)
+	else:gait=maxf(0.,gait-dt*2.)
+	# Flat out, they go where they are facing, and come round in a curve.
+	face(way,dt,lerpf(12.,float(d.get("turns",3.2)),gait))
+	speed=move_toward(speed,fast,dt*(PICK_UP if speed>fast else lerpf(PICK_UP,3.2,gait)))
+	go((way.normalized().lerp(ahead(),gait)).normalized()*speed,dt)
 	if stuck>.7:
 		stuck=0.
 		plan=0.
@@ -356,11 +365,22 @@ func run_to(at:Vector2,fast:float,dt:float)->bool:
 		if q.distance_to(p.here)<1.2:p.position=g.world.ground(q)+Vector3.UP*.02
 	return true
 
+# How fast they can go now, given which way they have to go next.
+func stretch(way:Vector2,fast:float,dt:float)->float:
+	var top:=maxf(fast,float(d.get("sprint",0.)))
+	if top<=fast:return fast
+	var straight:=ahead().dot(way.normalized())
+	if wind<=0. or straight<.90 or stuck>.1:gait=maxf(0.,gait-dt*(2.2 if straight>.6 else 5.))
+	elif speed>fast*.85:gait=minf(1.,gait+dt/float(d.get("gathers",1.)))
+	wind=clampf(wind-dt*gait/float(d.get("wind",4.)),-.35,1.) if gait>.5 else minf(1.,wind+dt*.16)
+	# Hands on knees, nearly.
+	return lerpf(fast*(.82 if wind<=0. else 1.),top,gait)
+
 func stride():
 	if speed>2.:play("net_run",1.)
 	elif speed>.25:play("net_walk",1.)
 	else:play("net_ready",1.)
-	if key=="net_run":clip.rate=clampf(speed/3.8,.6,1.5)
+	if key=="net_run":clip.rate=clampf(speed/3.8,.6,1.75)
 	elif key=="net_walk":clip.rate=clampf(speed/1.5,.6,1.6)
 
 # --- One thing after another ------------------------------------------------
@@ -388,7 +408,7 @@ func chase(dt:float):
 		speed=move_toward(speed,0.,dt*STOP)
 		face(m.here-p.here,dt)
 		go(-ahead()*.6,dt)
-	else:run_to(m.here if shut<.5 else last,d.run,dt)
+	else:run_to(m.here if shut<.5 else last,d.run,dt,far>1.2)
 	stride()
 	if rest>0. or shut>.15 or m.wet and far>2.4:return
 	var in_front:=ahead().dot((m.here-p.here).normalized())
@@ -407,15 +427,30 @@ func choose(far:float,high:float)->String:
 	var s:Dictionary=SWINGS[what]
 	var m=quarry()
 	var flat:=Vector2(m.velocity.x,m.velocity.z)
+	if gait>.4 and m.pace>2.:
+		# At a run it is a matter of timing. Not until this one would get there.
+		if high<.8 and can_reach("dive",flat) and not can_reach(what,flat) and randf()<d.get("dives",0.)*.0008:return "dive"
+		return what if can_reach(what,flat) else ""
 	# Where it will be by then.
 	var then:float=p.here.distance_to(m.here+flat*.45)
 	if then<s.reach+s.lunge*.8 and far<3.4:return what
-	if high<.8 and far>2.3 and then<3.7 and speed>2.5 and randf()<d.get("dives",0.)*.02:return "dive"
+	# Everything they have, but only once they have worked up to it, or it has stopped.
+	if high<.8 and far>1.9 and then<3.3 and speed>2.5 and (gait>.6 or m.pace<2.) and randf()<d.get("dives",0.)*.02:return "dive"
 	return ""
+
+# Would the hoop and the monkey be in the same place at the end of it, going as they both are?
+func can_reach(what:String,flat:Vector2)->bool:
+	var s:Dictionary=SWINGS[what]
+	var fps:float=FPS*d.get("quick",1.)
+	var pace_:=speed*gait
+	var meet:float=(20. if what=="dive" else posse.clip(p,s.clip).hits[0]+2.)/fps
+	var off:float=s.aim/fps
+	return p.here.distance_to(quarry().here+flat*meet)<s.reach+pace_*.95*off+(pace_+THROW)*(meet-off)+.05
 
 func wind_up(what:String):
 	swing=what
 	aimed=false
+	carried=speed*gait
 	hoop_was=Vector3.INF
 	count.swing+=1
 	play(SWINGS[what].clip,d.get("quick",1.),.10)
@@ -426,25 +461,30 @@ func strike(dt:float):
 	var s:Dictionary=SWINGS[swing]
 	var m=quarry()
 	var hits:Array=clip.hits
+	# On the run it all has to come together a good deal sooner.
+	var ends:float=20. if swing=="dive" and carried>2. else hits[0]+2. if carried>2. else hits[1]-(8. if swing=="dive" else 3.)
 	if not aimed:
 		# Still following it round.
 		var left:float=(hits[0]+2.-clock)/(clip.fps*clip.rate)
 		var flat:=Vector2(m.velocity.x,m.velocity.z)
-		var at:Vector2=m.here+flat*maxf(0.,left)*d.get("lead",.8)
+		var at:Vector2=m.here+flat*maxf(0.,left)*(1. if carried>2. else float(d.get("lead",.8)))
 		face(at-p.here,dt,11. if swing!="feet" else 22.)
-		speed=move_toward(speed,1.6,dt*STOP)
+		speed=move_toward(speed,maxf(1.6,carried*.95),dt*STOP)
 		go(ahead()*speed,dt)
 		if clock>=s.aim:
 			aimed=true
 			var room:float=p.here.distance_to(at)-s.reach
-			lunge=clampf(room,-.75 if swing!="feet" else -.45,s.lunge)
-	elif clock<hits[1]-(8. if swing=="dive" else 3.):
+			lunge=clampf(room,-.75 if swing!="feet" else -.45,s.lunge if carried<=2. else (carried+THROW)*(ends-s.aim)/(clip.fps*clip.rate))
+			gait=0.
+	elif clock<ends:
 		# And now they are committed.
-		var time:float=(hits[1]-s.aim-(8. if swing=="dive" else 3.))/(clip.fps*clip.rate)
+		var time:float=(ends-s.aim)/(clip.fps*clip.rate)
 		go(ahead()*lunge/time,dt)
 	else:
+		# And however long it takes to stop.
 		speed=0.
-		go(Vector2.ZERO,dt)
+		carried=move_toward(carried,0.,dt*16.)
+		go(ahead()*carried,dt)
 	if swing in ["slam","dive"] and clock<hits[0]+2.:
 		var out:float=SWINGS[swing].reach
 		shadow(p.here+ahead()*(out+(maxf(0.,p.here.distance_to(m.here)-out) if not aimed else maxf(0.,lunge*(1.-clampf((clock-s.aim)/6.,0.,1.))))),clampf(clock/(hits[0]+2.),0.,1.))

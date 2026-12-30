@@ -1,4 +1,4 @@
-# Wayward Monkeys: the plan
+# Wayward Monkeys: Macaque Masquerade
 
 Third person 3D. Sneak in, scope out a route, grab something, and then the hard part: getting out with it. Part stealth, part chase, with a lot of monkey parkour.
 
@@ -11,7 +11,8 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 - **Getting in** is stealth. Guests react as their temperament has it: some freeze so as not to scare you, some point and laugh, some scream or shoo.
 - **Grabbing something** sets it off. "HEY! That monkey stole my lipstick!" Everybody who saw or heard turns hostile, some more than others, and word spreads from them.
 - **Getting out** is the chase. Over things, under things, up trees, away.
-- **No time limit.** The longer you linger, the more they close in and corner you.
+- **A clock that counts up.** Nobody has to hurry. Fast times win better medals and a wilder dance at the end.
+- **People are faster in a straight line.** Getting away is over, under, round and up, never just running.
 
 | Who catches you | What happens |
 |---|---|
@@ -20,11 +21,34 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 | The maintenance man | The net. He puts you back over the fence and keeps the loot. He looks for you anywhere |
 | The chef and the waiters | The net, but only in their own rooms. Out of the room, they forget you |
 
+## The shape of it
+
+There is a monkey party, the **Macaque Masquerade**, in the trees by the beach. You turn up with nothing on and your rival is magnificent.
+
+- **A map is a world**, with its own party. The hotel is the first.
+- **A world is a run of stages**, each harder. The party starts, you need a hat, you get one, you dance, and your rival has outdone you. Off you go again.
+- **A stage** is a list of what to wear and what to bring, and where to run back to. Easy ones want one thing. Later ones want several, from further in. Food goes last, in your mouth.
+- **Outfits do not have to make sense.** As many hats as you can, all at once. Sets that belong together are worth more.
+- **You choose the order**, and whether to run back and leave something safe at the party or risk it all in one go. Running back costs time.
+- **Bronze, silver, gold, diamond**, for time. Each has its own dance, from polite to everybody losing their minds.
+- **The last stage of a world** is an outfit nobody could beat. You win, you dance with the one you came to impress, and it all plays back. Then the next world.
+- **Free roam** is the whole hotel and no list.
+
+In this order, because each depends on the one before:
+
+1. **Getting away is fun.** Sprinting people, and the moves that beat them. Until this is right, nothing else can be judged
+2. **One stage, start to finish**, however rough: party, list, clock, out, back, dance, medal
+3. **The rest of the first world**
+4. Making it beautiful, and more worlds
+
 ## Decide
+
+- [ ] What a net costs: only what you are wearing, or the whole stage. What is safe at the party stays safe (?)
+- [ ] Names, looks and manners for the rival and the one you want to impress
 
 - [ ] The monkeys' characters, after running about as one for a while
 - [ ] How monkeys talk to each other: stickers only, words, or something else (?)
-- [ ] Who we are stealing for: a mate to impress, the troop, or both (?)
+- [x] Who we are stealing for: somebody to impress, with a rival to outdo, in front of everybody
 - [x] Home is the old olive tree in the middle of the trees by the beach
 - [ ] Whether home is inside the grounds, or whether we also come in over a fence. The Forest edge has the chain-link one (?)
 - [ ] What makes people ignore you one time and mind the next. For now it is who they are, what you have taken, and how you are seen
@@ -81,6 +105,7 @@ Start to finish, however rough.
 - [ ] The alarm, spreading from person to person by sight and shouting. So far one shout and whoever hears it
 - [x] Guests who chase you for their things, and some who throw you out
 - [x] People near by who join in, more of them for better things
+- [x] People sprint in a straight line, and cannot turn
 - [x] Climbed on, they freeze, and then throw you off or carry you out
 - [ ] Tune how many do what, in `folk.json`, once it has been played
 - [x] The net, for anybody who is given one: chasing, scooping, slamming, diving, missing and catching
@@ -104,10 +129,13 @@ Start to finish, however rough.
 ## 6. A whole game
 
 - [ ] Start screen, pause, settings and saving
-- [ ] Missions as files: time of day, who is about, what to take, the way out and the scenes. A new one should need no new code
+- [ ] Stages as files: time of day, who is about, what to take, the way out and the scenes. A new one should need no new code
 - [ ] Story scenes and dialogue, acted out in the real hotel
-- [ ] The nest: a heap builds up under the tree while you play. Keep it between runs. Also where you choose a mission (?)
-- [ ] Guests' reviews as the score at the end of a level (?)
+- [ ] A picture and a few words before each stage: what you need, and where it might be
+- [ ] The clock, medals, best times, and a table of them
+- [ ] The dances, one for each medal, with the other monkeys in what they came in
+- [ ] Several hats at once, in a stack that sways
+- [ ] Tell which things make a look, and what odd mixtures are called
 - [ ] Sound and music (?). There is none anywhere yet
 
 ## Levels

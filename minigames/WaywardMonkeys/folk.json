@@ -1,7 +1,8 @@
 {
- "about": "What people without a net make of the monkey, only in this game. A nature is what somebody is like, always the same for the same person. base is how common it is, and traits how much each point of theirs above or below fifty adds. guests is true for what nobody does at work. within is how near it has to be. distracted is how often anybody takes no notice. chase is how many seconds they keep it up. fond is how pleasant and adventurous somebody has to be, on average, to enjoy one on their head. help is who joins in when somebody shouts: how far off they hear it, how many at most for how much it is wanted back (minds in carry.json), and how likely each nature is.",
+ "about": "What people without a net make of the monkey, only in this game. A nature is what somebody is like, always the same for the same person. base is how common it is, and traits how much each point of theirs above or below fifty adds. guests is true for what nobody does at work. within is how near it has to be. distracted is how often anybody takes no notice. chase is how many seconds they keep it up. sprint is how fast people end up in a straight line, in metres a second, from the least to the most energetic, how many seconds they take to get there, and how sharply they can turn once they have. The monkey does 4.9. fond is how pleasant and adventurous somebody has to be, on average, to enjoy one on their head. help is who joins in when somebody shouts: how far off they hear it, how many at most for how much it is wanted back (minds in carry.json), and how likely each nature is.",
  "distracted": 0.22,
- "chase": {"robbed": 9, "grab": 7, "help": 7},
+ "chase": {"robbed": 12, "grab": 8, "help": 9},
+ "sprint": {"slowest": 5.2, "fastest": 6.3, "gathers": 0.9, "turns": 3.2},
  "fond": 62,
  "help": {"hears": 11, "most": [[0.5, 1], [0.7, 2], [0.85, 3], [0.95, 5]],
   "natures": {"grab": 1.0, "shoo": 0.85, "laugh": 0.4, "aww": 0.3, "photo": 0.3, "ignore": 0.3, "freeze": 0.1, "scream": 0.1}},

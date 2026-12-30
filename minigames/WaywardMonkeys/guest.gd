@@ -44,20 +44,20 @@ func begin(id:String,more:={})->bool:
 		"robbed":
 			what=more.what
 			until=g.behaviour.elapsed+folk.rules.get("chase",{}).get("robbed",9.)
-			d={"run":randf_range(3.55,4.05)}
+			d=legs(3.55,4.05)
 			play("monkey_where",2.4,.12)
 			start("pat")
 		"help":
 			what=more.what
 			whose=more.whose
 			until=g.behaviour.elapsed+folk.rules.get("chase",{}).get("help",7.)
-			d={"run":randf_range(3.3,4.)}
+			d=legs(3.3,4.)
 			if randf()<.75:folk.say(p,"help",2.,what)
 			play("point_out",1.6,.12)
 			start("pat")
 		"grab":
 			until=g.behaviour.elapsed+folk.rules.get("chase",{}).get("grab",4.5)
-			d={"run":3.3}
+			d=legs(3.3,3.5)
 			folk.say(p,"grab",1.8)
 			start("after")
 		"climbed":
@@ -79,6 +79,15 @@ func begin(id:String,more:={})->bool:
 func give_way()->bool:
 	hand_back()
 	return false
+
+# What they were like at school sports day. The lively ones can really go.
+func legs(slow_:float,fast:float)->Dictionary:
+	var r:Dictionary=folk.rules.get("sprint",{})
+	var t:Dictionary=p.mind.get("traits",{}) if p.mind else {}
+	var fit:=clampf(float(t.get("energy",50))*.01+randf_range(-.15,.15),0.,1.)
+	gait=0.
+	wind=1.
+	return {"run":lerpf(slow_,fast,fit),"sprint":lerpf(r.get("slowest",5.),r.get("fastest",6.2),fit),"wind":lerpf(2.6,5.5,fit),"gathers":r.get("gathers",1.),"turns":r.get("turns",3.2)}
 
 # --- Making a fuss ----------------------------------------------------------
 
@@ -107,7 +116,7 @@ func pace_():
 	var what_:="run" if speed>2.2 else "walk" if speed>.2 else "idle"
 	if key!=what_:
 		play(what_,1.,.14)
-	clip.rate=clampf(speed/(3.8 if what_=="run" else 1.55),.5,1.5) if what_!="idle" else 1.
+	clip.rate=clampf(speed/(3.8 if what_=="run" else 1.55),.5,1.75) if what_!="idle" else 1.
 
 func play(id:String,rate:=1.,ease_:=.14):
 	if id in ["run","walk","idle"]:
@@ -144,13 +153,14 @@ func after(dt:float):
 		speed=move_toward(speed,0.,dt*STOP)
 		face(m.here-p.here,dt)
 		go(Vector2.ZERO,dt)
-	else:run_to(m.here if shut<.5 else last,d.run,dt)
+	else:run_to(m.here if shut<.5 else last,d.run,dt,true)
 	pace_()
 	if rest>0. or shut>.2 or far>1.7:return
 	var high:=height()
 	if high>2.2 or ahead().dot((m.here-p.here).normalized())<.5 and far>.6:return
 	play("monkey_lunge" if high<.5 else "monkey_reach_over" if high<1.32 else "monkey_reach_up",1.25,.08)
 	aimed=false
+	carried=speed*gait
 	start("reach")
 
 func reach(dt:float):
@@ -158,8 +168,12 @@ func reach(dt:float):
 	var hits:Array=clip.hits
 	if clock<hits[0]:
 		face(m.here+Vector2(m.velocity.x,m.velocity.z)*.18-p.here,dt,12.)
-		go(ahead()*clampf((gap()-.78)*4.,0.,2.8),dt)
-	else:go(ahead()*(1.2 if clock<hits[1] and gap()>.8 else 0.),dt)
+		go(ahead()*clampf((gap()-.78)*6.,0.,maxf(2.8,carried+.6)),dt)
+	else:
+		# Still going, for as long as their legs can keep up with the rest of them.
+		gait=0.
+		carried=move_toward(carried,0.,dt*7.)
+		go(ahead()*(maxf(1.2,carried) if clock<hits[1] and gap()>.7 else carried*.5),dt)
 	if clock>=hits[0] and clock<=hits[1]:
 		var rig:Skeleton3D=p.body.rig
 		var a:Vector3=rig.global_transform*rig.get_bone_global_pose(rig.find_bone("hand_L")).origin

@@ -709,6 +709,20 @@ func folks():
 	await frames(240)
 	press("forward",false)
 	expect(m.freed==not_yet,"Leaning on something is not being stuck")
+	# --- Long legs: faster and faster in a straight line, no good at corners, and out of puff in the end.
+	p=dummy(spot)
+	aside(p)
+	var racer=F.Guest.new()
+	racer.setup(g.posse,p,{"run":3.8,"sprint":6.,"gathers":1.,"wind":3.,"turns":3.},"guest")
+	racer.folk=F
+	racer.speed=4.
+	var onward:Vector2=racer.ahead()
+	for i in 80:racer.stretch(onward,3.8,1./60.)
+	expect(racer.stretch(onward,3.8,1./60.)>m.RUN+.8,"Faster than a monkey, given a clear run")
+	for i in 20:racer.stretch(onward.rotated(1.2),3.8,1./60.)
+	expect(racer.stretch(onward.rotated(1.2),3.8,1./60.)<m.RUN,"Not round a corner")
+	for i in 420:racer.stretch(onward,3.8,1./60.)
+	expect(racer.wind<=.4,"And not for ever")
 	# --- Every hat there is, off somebody's head and on to its own.
 	p=dummy(spot)
 	aside(p)
