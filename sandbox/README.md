@@ -295,6 +295,8 @@ Run `godot --headless --path sandbox -- --check --guest-monitor` to test counts 
 
 ### Housekeeping
 
+On a fine day people open windows, and shut them in the evening or when it rains. Look at one and press Space to do it yourself. Test with `--check --airing`.
+
 Staff put their own plates, wrappers and cans in the nearest bin when they finish eating, unless they are rushed or fed up. Guests do it with cans, bottles and wrappers if a bin is near enough for them to bother. Give them a bin within reach. Test with `--check --tidy`.
 
 In the map editor, open People and create a unique person or group member.

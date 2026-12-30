@@ -6,7 +6,13 @@ extends RefCounted
 ##    "edges":{"West":{"landscape":"Forest"}},            how the new edges look
 ##    "people":false,                                     leave the people behind
 ##    "add":[{"model":"hay_bales","at":[80,12],"turn":30}],   only here
+##    "rooms":[{"name":"Kitchen","box":[74,20,82,27],"wall":"Tiles","outside":"Coastal limestone",
+##              "floor":"kitchen_quarry","fittings":[["North","Garden casement",3.5,{"open":true}]]}],
 ##    "leave_out":["model or object id"]}
+##
+## A room is four walls and a ceiling. A fitting is the side, what it is, and how far along that
+## side its middle is, from the west or north end. "share":["West"] leaves out a wall the room next
+## door already has.
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const W=Plan.WorldData
@@ -23,6 +29,7 @@ static func make(whole:Dictionary,cut:Dictionary)->Dictionary:
 	if not cut.get("people",true):
 		doc.features=doc.features.filter(func(f):return f.kind!="Person")
 		doc.people={}
+	for i in cut.get("rooms",[]).size():room(doc,cut.rooms[i],i)
 	for i in cut.get("add",[]).size():
 		var a:Dictionary=cut.add[i]
 		if not Cat.entries.has(a.model):
@@ -38,6 +45,35 @@ static func make(whole:Dictionary,cut:Dictionary)->Dictionary:
 		push_error("That cut does not leave a map that works.")
 		return {}
 	return doc
+
+static func room(doc:Dictionary,r:Dictionary,n:int):
+	var a:=Vector2(r.box[0],r.box[1])
+	var b:=Vector2(r.box[2],r.box[3])
+	var region:=Plan.feature("Region",[a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)])
+	region.merge({"id":"room%d"%n,"name":r.name},true)
+	doc.features.append(region)
+	for x in range(int(a.x),int(b.x)):
+		for y in range(int(a.y),int(b.y)):
+			var key:=Plan.cell_key(Vector2i(x,y))
+			doc.get("natural_water",{}).erase(key)
+			doc.floor_tiles[key]=r.get("floor","floor_tile_clean")
+			if not doc.has("ceilings"):doc.ceilings={}
+			doc.ceilings[key]=r.get("ceiling","Plaster@2650")
+	# Laid flat, whatever the ground was doing.
+	for x in range(int(a.x),int(b.x)+1):for y in range(int(a.y),int(b.y)+1):doc.get("heights",{}).erase(Plan.cell_key(Vector2i(x,y)))
+	var sides:={"North":[a,Vector2(b.x,a.y),"A"],"South":[Vector2(a.x,b.y),b,"B"],"West":[a,Vector2(a.x,b.y),"B"],"East":[Vector2(b.x,a.y),b,"A"]}
+	for side in sides:
+		if side in r.get("share",[]):continue
+		var w:=Plan.feature("Wall",[sides[side][0],sides[side][1]])
+		w.id="room%d%s"%[n,side]
+		for face in ["A","B"]:w.faces[face].base=r.get("wall","Unfinished") if face==sides[side][2] else r.get("outside",r.get("wall","Unfinished"))
+		for i in r.get("fittings",[]).size():
+			var it:Array=r.fittings[i]
+			if it[0]!=side:continue
+			var f:={"id":"room%dfit%d"%[n,i],"asset":it[1],"u":float(it[2]),"side":sides[side][2],"open":false,"flip":false,"y":Plan.Walls.ITEMS[it[1]][3]}
+			if it.size()>3:f.merge(it[3],true)
+			w.inserts.append(f)
+		doc.features.append(w)
 
 static func trim(doc:Dictionary,area:Rect2):
 	# Only what fits. A map cannot have things hanging over its edge.

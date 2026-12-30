@@ -30,6 +30,7 @@ var usage=preload("res://runtime/usage.gd").new()
 var mischief=preload("res://runtime/mischief.gd").new()
 var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
+var airing=preload("res://runtime/airing.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
 var telly=preload("res://runtime/telly.gd").new()
 var traffic=preload("res://runtime/traffic.gd").new()
@@ -80,6 +81,7 @@ func start(folder,cfg):
 	mischief.setup(self)
 	romance.setup(self)
 	tidy.g=self
+	airing.g=self
 	animals.setup(self)
 	shop.setup(self)
 	kitchen.setup(self)
@@ -427,6 +429,7 @@ func travel(id,lift:=false):
 	kitchen.floor_changed()
 	pastimes.floor_changed()
 	animals.floor_changed()
+	airing.enter()
 	commute.floor_changed()
 	if settled:shifts.enter(self)
 	free_at=spawn_point
@@ -656,7 +659,7 @@ func close_by():
 		out.append(["Take lift","lift",null])
 		if player.mind:out.append(["Go to bed","bed",null])
 	var door=world.nearest_opening(player.here)
-	if door:out.append([("Close " if door.open else "Open ")+("curtains" if door.has("curtain") else "door"),"door",door])
+	if door:out.append([("Close " if door.open else "Open ")+("curtains" if door.has("curtain") else "window" if door.has("panes") else "door"),"door",door])
 	for o in active_objects:
 		if Gear.at(self,o) or buggy.KINDS.has(o.f.model):continue
 		# On long fixtures the usable point can be well away from the pivot.
@@ -961,7 +964,7 @@ func click(request):
 			pickup(o)
 			return
 	if obj.has_meta("door_frame"):
-		for d in world.doors+world.curtains:
+		for d in world.doors+world.openings:
 			if d.frame==obj.get_meta("door_frame") and actor.here.distance_to(to)<2:
 				world.toggle(d,not d.open)
 				return

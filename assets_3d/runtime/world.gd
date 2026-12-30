@@ -93,8 +93,11 @@ func load_plan(doc,delta,focus):
 				var tr=panel.body.global_transform
 				obstacles.append({"swing":true,"center":Vector2(tr.origin.x,tr.origin.z),"size":Vector2(panel.width,.05),"yaw":tr.basis.get_euler().y})
 		pose_door(d,float(d.open))
-	for d in curtains:
+	for d in openings:
 		d.id=d.frame.get_meta("fitting_id")
+		# Which way is out is usually plain. Otherwise it is up to whoever drew the map.
+		if d.has("panes") and not d.settled:
+			d.reverse_swing=daylight.sheltered(d.frame.to_global(Vector3(0,0,-.6))) and not daylight.sheltered(d.frame.to_global(Vector3(0,0,.6)))
 		d.open=changes.doors.get(d.id,d.open)
 		pose_door(d,float(d.open))
 	for f in doc.features:
@@ -253,15 +256,15 @@ func nearest_door(p,limit:=1.7):
 			limit=dist
 	return found
 
-# What a person at p could open or close by hand: a door or a pair of curtains.
+# What a person at p could open or close by hand: a door, a window or a pair of curtains.
 func nearest_opening(p,limit:=1.7):
 	var found=nearest_door(p,limit)
 	if found:limit=p.distance_to(Vector2(found.frame.global_position.x,found.frame.global_position.z))
-	for d in curtains:
+	for d in openings:
 		# A wide window can be reached anywhere along it.
 		var at=d.frame.to_local(Vector3(p.x,d.frame.global_position.y,p.y))
 		var dist=Vector2(maxf(0.,absf(at.x)-d.width*.5),at.z).length()
-		if at.z>0. and dist<limit:
+		if (at.z>0. or d.has("panes")) and dist<limit:
 			found=d
 			limit=dist
 	return found
@@ -295,8 +298,10 @@ func tick(dt):
 		if d.amount!=float(d.open):
 			door_revision+=1
 			pose_door(d,move_toward(d.amount,float(d.open),dt*(d.get("pull",1.28) if d.has("shutter") else 3.5)))
-	for d in curtains:
-		if d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*1.1))
+	for d in openings:
+		# Somebody has to get their hands to it first.
+		if d.get("wait",0.)>0.:d.wait-=dt
+		elif d.amount!=float(d.open):pose_door(d,move_toward(d.amount,float(d.open),dt*1.1))
 
 func cutaway(from,to,enabled):
 	for mesh in hidden:mesh.show()

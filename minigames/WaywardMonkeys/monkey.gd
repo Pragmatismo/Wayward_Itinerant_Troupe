@@ -90,6 +90,7 @@ func clear(from:Vector3,to:Vector3)->bool:return tricks.ray(from,to).is_empty()
 func watching(a)->bool:return g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.15) and clear(g.cam.global_position,a.global_position+Vector3.UP*.25)
 func frighten(a):scare.frighten(a)
 func tumble(a,way:Vector3)->bool:return scare.tumble(a,way)
+func net(k)->bool:return scare.net(k)
 
 func tall(yes:bool):
 	solid_.shape=shape if yes else squat
@@ -120,6 +121,10 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	asked-=dt
 	off+=dt
 	landed+=dt
+	if scare.stage=="netted":
+		scare.bagged(dt)
+		body.advance(dt)
+		return
 	push=push.limit_length()
 	var will:=scare.tick(dt,push,run,grab,scramble)
 	push=will[0]
@@ -180,7 +185,7 @@ func help_yourself():
 		var o=g.world.objects.get(id)
 		if o==null or not Creature.clothes().has(o.f.get("model","")) or o.node.global_position.distance_to(heart)>GRAB:continue
 		if body.wear(o.f.model,true):
-			got[o.f.model]={"asset":o.f.model,"variant":o.f.get("variant",""),"state":o.f.get("state","")}
+			got[o.f.model]={"asset":o.f.model,"variant":o.f.get("variant",""),"state":o.f.get("state",""),"at":o.node.global_position}
 			g.world.remove_prop(o)
 			g.solid.forget(id)
 			idle=""

@@ -8,6 +8,29 @@ parts=[]
 palette=dict(oak='a67d53',bronze='94734b',cream='ebe1bb',ink='254853',mint='84aba0',glass='93c8cd',paper='efe1b9',coral='ca7655',sun='edbd66',pine='656f55')
 def box(name,x,y,z,w,h,d,mat,angle=0):
     parts.append((name,x,y,z,w,h,d,mat,angle))
+# The parts of a window that open: name -> hinge, how far it turns in degrees or slides, and the
+# box it fills when shut. Positive X on the left hinge opens away from the room. The runtime reads these.
+sashes={}
+def sash(k,hinge,turn=(0,0,0),slide=(0,0,0),pane=None):sashes['Sash%d'%k]=(hinge,turn,slide,pane)
+def light(k,x0,x1,y0,y1,mat,hang,z=0,bars=(),posts=(),swing=97,head=0):
+    """One opening light between those edges. hang is L, R or T for the side its hinge is on, or up to slide."""
+    name='Sash%d'%k;hx,hy={'L':(x0,0),'R':(x1,0),'T':(0,y1),'up':(0,0)}[hang];w,h,t=x1-x0,y1-y0,.046
+    def part(what,x,y,w,h,d,m,dz=0):box(name+what,x-hx,y-hy,dz,w,h,d,m)
+    cx,cy=(x0+x1)/2,(y0+y1)/2
+    part('Glass',cx,cy,w-t*2+.01,h-t*2+.01,.01,'glass')
+    for q in (-1,1):
+        part('Stile',cx+q*(w-t)/2,cy,t,h,.052,mat)
+        part('Rail',cx,cy+q*(h-t)/2,w-t*2,t,.052,mat)
+    for y in bars:part('Bar',cx,y,w-t*2,.022,.04,mat)
+    for x in posts:part('Post',x,cy,.022,h-t*2,.04,mat)
+    if hang in 'LR':
+        edge=x1-t/2 if hang=='L' else x0+t/2
+        part('Catch',edge,cy-.06,.022,.10,.018,'bronze',.034);part('Handle',edge,cy-.10,.016,.018,.05,'brass',.052)
+    elif hang=='T':part('Handle',cx,y0+t/2,.10,.018,.04,'brass',.044)
+    else:
+        for q in (-1,1):part('Lift',cx+q*w*.24,y0+t/2,.07,.018,.03,'brass',.040)
+    turn={'L':(0,swing,0),'R':(0,-swing,0),'T':(82,0,0),'up':(0,0,0)}[hang]
+    sash(k,(hx,hy,z),turn,(0,head-y1,0) if hang=='up' else (0,0,0),(cx-hx,cy-hy,w,h))
 def save(name, hinge=None):
     lines=['[gd_scene format=3]','']
     for mat in sorted(set(p[-2] for p in parts)):
@@ -21,11 +44,16 @@ def save(name, hinge=None):
     lines += [f'[node name="{name}" type="Node3D"]','']
     if hinge is not None:
         lines += ['[node name="Leaf" type="Node3D" parent="."]',f'position = Vector3({hinge}, 0, 0)','']
+    v=lambda q:'Vector3('+', '.join('%g'%n for n in q)+')'
+    for key,(at,turn,slide,pane) in sashes.items():
+        x,y,w,h=pane
+        lines += [f'[node name="{key}" type="Node3D" parent="."]',f'position = {v(at)}',f'metadata/turn = {v(turn)}',f'metadata/slide = {v(slide)}',f'metadata/pane = Rect2({x:g}, {y:g}, {w:g}, {h:g})','']
     for i,(desc,x,y,z,w,h,d,mat,angle) in enumerate(parts):
-        parent = 'Leaf' if desc.startswith('Leaf') else '.'
+        parent = 'Leaf' if desc.startswith('Leaf') else desc[:5] if desc[:5] in sashes else '.'
         lines += [f'[node name="{desc}{i}" type="MeshInstance3D" parent="{parent}"]',f'position = Vector3({x}, {y}, {z})',f'rotation = Vector3(0, 0, {angle})',f'mesh = SubResource("p{i}")','']
     (root/(name+'.tscn')).write_text('\n'.join(lines))
-    parts.clear()
+    parts.clear();sashes.clear()
+palette.update(brass='cba667')
 for name,mat,w,h,is_window in [('oak_passage','oak',1,2.17,False),('service_door','mint',1.08,2.2,False),('timber_casement','oak',1.24,1.04,True),('clerestory','cream',1.5,.52,True),('louvre_door','cream',.94,2.12,False),('sash_window','mint',.83,1.32,True)]:
     for sign in [-1,1]:
         box('Jamb',sign*(w/2-.0275),h/2,0,.055,h,.22,mat)
@@ -34,13 +62,17 @@ for name,mat,w,h,is_window in [('oak_passage','oak',1,2.17,False),('service_door
     for face in [-1,1]:box('HeadTrim',0,h-.015,face*.117,w+.06,.072,.018,mat)
     if is_window:
         box('Sill',0,.028,0,w+.08,.056,.29,mat)
-        box('Glass',0,h/2,0,w-.11,h-.11,.008,'glass')
-        for i in ([0] if name=='timber_casement' else [-.25,.25]):
-            box('Mullion',w*i,h/2,0,.03,h-.08,.05,mat)
+        x,low,high=w/2-.055,.056,h-.064
         if name=='sash_window':
-            for y in [.36,.68,.99]:box('Crossbar',0,y,0,w-.11,.03,.055,mat)
-        if name=='timber_casement':box('Rail',0,h*.64,0,w-.11,.025,.05,mat)
-        box('Latch',.041,.12,.037,.062,.018,.025,'bronze')
+            # The top half stays put and the bottom half slides up behind it.
+            mid=.68
+            box('Glass',0,(mid+high)/2,-.026,w-.11,high-mid,.008,'glass')
+            for i in (-.25,.25):box('Mullion',w*i,(mid+high)/2,-.026,.03,high-mid,.036,mat)
+            for y in (mid,.99):box('Crossbar',0,y,-.026,w-.11,.03,.045,mat)
+            light(0,-x,x,low,mid+.02,mat,'up',z=.030,head=high,bars=(.36,),posts=(-w*.25,w*.25))
+        elif name=='timber_casement':
+            for k,(a,b,side) in enumerate(((-x,0,'L'),(0,x,'R'))):light(k,a,b,low,high,mat,side,bars=(h*.64,))
+        else:light(0,-x,x,low,high,mat,'T',posts=(-w*.25,w*.25))
     else:
         span=w-.118
         height=h-.073
@@ -107,9 +139,23 @@ palette.update(teal='265758', brass='cba667', ivory='e2d8bb', walnut='774332')
 icons=root.parents[2]/'map_editor/object_icons'
 
 
-def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False):
-    # Keep the glass continuous behind the muntins so both sides tint equally.
-    box('Glass',0,height/2,0,width-.11,height-.11,.012,'glass')
+def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False, opens=None):
+    """opens is above or below for the pair of lights in the middle that open, on that side of any transom."""
+    if opens:
+        # They meet at the centre upright, which goes with them.
+        inner=[x for x in uprights if x];x=max(inner)-.023 if inner else width/2-.067;edge=.067
+        low,high=(edge,transom-.0245) if transom and opens=='below' else (transom+.0245 if transom else edge,height-edge)
+        if inner:
+            for side in [-1,1]:box('Glass',side*(x+.023+width/2-.055)/2,height/2,0,width/2-.055-x-.023,height-.11,.012,'glass')
+        if transom:
+            a,b=(transom,height-.055) if opens=='below' else (.055,transom)
+            box('Glass',0,(a+b)/2,0,x*2+.02,b-a,.012,'glass')
+            box('Mullion',0,(a+b)/2,0,.046,b-a,.097,finish)
+        for k,(a,b,side) in enumerate(((-x,0,'L'),(0,x,'R'))):light(k,a,b,max(low,.05) if ledge else low,high,finish,side)
+        uprights=inner
+    else:
+        # Keep the glass continuous behind the muntins so both sides tint equally.
+        box('Glass',0,height/2,0,width-.11,height-.11,.012,'glass')
     for side in [-1,1]:
         box('Jamb',side*(width/2-.0275),height/2,0,.055,height,.205,finish)
         box('Rail',0,height/2+side*(height/2-.0275),0,width-.11,.055,.205,finish)
@@ -123,7 +169,7 @@ def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False
         box('Transom',0,transom,0,width-.11,.049,.112,finish)
     if ledge:
         box('StoneSill',0,.024,0,width,.048,.31,'ivory')
-        for side in ([-1,1] if uprights else []):
+        for side in ([-1,1] if uprights and not opens else []):
             box('LatchBase',side*.021,.54,.058,.038,.081,.029,'bronze')
             box('Latch',side*.052,.54,.079,.082,.018,.026,'brass')
     else:
@@ -148,8 +194,8 @@ def hotel_window(key, width, height, finish, uprights, transom=None, ledge=False
 
 hotel_window('hotel_front_pane',1.2,2.22,'teal',[])
 hotel_window('hotel_front_bay',2.4,2.22,'teal',[-.64,.64],1.89)
-hotel_window('hotel_garden_window',1.6,1.44,'ivory',[0],1.08,True)
-hotel_window('hotel_lounge_window',2.0,1.32,'walnut',[-.52,0,.52],ledge=True)
+hotel_window('hotel_garden_window',1.6,1.44,'ivory',[0],1.08,True,'below')
+hotel_window('hotel_lounge_window',2.0,1.32,'walnut',[-.52,0,.52],ledge=True,opens='below')
 
 # Insulated cold-store door. All moving parts share the standard Leaf pivot.
 palette.update(stainless='a3aba8', seal='344447', frost='d6e0db', cold='316889', release='77b35d')
@@ -180,8 +226,8 @@ save('freezer_door',-span/2)
 
 # Broad raised-sill windows. Only put a latch where there's a centre stile.
 palette.update(graphite='374851', nickel='859ba0')
-hotel_window('wide_oak',2.7,1.86,'oak',[-.68,0,.68],1.43,True)
-hotel_window('wide_metal',3,1.94,'graphite',[-.75,0,.75],.63,True)
+hotel_window('wide_oak',2.7,1.86,'oak',[-.68,0,.68],1.43,True,'below')
+hotel_window('wide_metal',3,1.94,'graphite',[-.75,0,.75],.63,True,'above')
 hotel_window('panoramic',3.6,1.94,'nickel',[],ledge=True)
 
 for shop in [True,False]:

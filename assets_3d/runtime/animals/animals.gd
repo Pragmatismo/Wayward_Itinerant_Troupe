@@ -29,6 +29,7 @@ var quarry:=[]           # what there is to hunt that is not one of these. See h
 var carried:={}          # animal -> what it has made off with
 var thrown:=[]           # things in the air
 var food:=[]             # scraps put down for animals
+var temper:={}           # kind -> what a game changes in its species file
 var calls:=[]            # nuisances somebody has been sent for
 var later:=[]            # [when, what]
 var shelves:={}          # model -> flat places on top of it

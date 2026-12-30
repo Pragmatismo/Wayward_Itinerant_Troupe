@@ -49,6 +49,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `skin.py` | The skin maps. It leaves the bodies alone |
 | `stickers.py` | Stickers. The drawings are also in `sticker_talk.py` and `sticker_more.py` |
 | `housekeeping.py` | Trolley, mops and cleaning motions |
+| `catch_net.py` | The monkey net, and everything somebody does with it |
 | `tidy_tags.py` | Corrects search tags in finished kits. `--check` only reports |
 | `courtyard.py` `staff_surfaces.py` `staff_quarters.py` `people.py` | The original `.glb` floors, fences and staff rooms, and the two bodies. These need [Blender](#blender). `people_lod.mjs` adds the bodies' three levels of detail |
 
@@ -71,6 +72,10 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 **A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that.
 
 **A curtain.** `wall_kit/curtains.gd` builds them. A fabric is one line in `STYLES`. A size goes in `ITEMS`, `CURTAINS` and the Windows group in `catalog.gd`, with its picture at the end of `wall_kit.py`. A name starting with "Tall" gets curtains to the floor.
+
+**A window that opens.** Give `hotel_window()` or `light()` in `wall_kit.py` an opening light and add its title to `OPENING` in `catalog.gd`. Each light says how far it turns or slides and what it covers when it is shut. `wall_kit/windows.gd` moves them, so nothing else is needed.
+
+**Something swung with two hands.** Write where the thing goes and let the hands follow: key it on the `stage` with both grips at 1. `swing()` in `catch_net.py` takes the right hand, the way the pole points and the way the hoop faces.
 
 **A wall finish.** Patterns are in `wall_kit/finish.gdshader`, measured in metres from the start of the wall. Opening sizes and mounting heights are in the kit's catalogue. An optional fifth field gives different sizes by variant.
 

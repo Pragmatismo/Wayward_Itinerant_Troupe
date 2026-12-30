@@ -436,6 +436,12 @@ def dinner():
     clip('peer_in','Have a closer look',112,[(18,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=30,fwd=-.06,head=(-6,0,0))),(38,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=34,fwd=-.07,head=(-8,20,8))),(58,P({'L':(.10,.92,-.14),'R':(-.10,.92,-.14)},spine=34,fwd=-.07,head=(-8,-20,-8))),(76,P({'R':(-.14,1.18,.46),'L':(.10,.92,-.14)},spine=26,fwd=-.05,head=(-4,0,0))),(94,P(tips={'R':(-.02,1.475,.125)},head=(4,0,6)))])
     clip('test_the_water','Test the water',112,[(20,P({'R':(-.12,.34,.40),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-4,0,0))),(30,P({'R':(-.02,.32,.44),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(40,P({'R':(-.18,.32,.42),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(50,P({'R':(-.04,.33,.44),'L':(.14,.62,.14)},spine=48,crouch=.36,fwd=-.10,feet={'L':(.12,0,.12),'R':(-.12,0,-.06)},head=(-2,0,0))),(74,P({'R':(-.18,1.12,.28)},head=(14,0,0))),(80,P({'R':(-.22,1.16,.24)},head=(10,0,0))),(86,P({'R':(-.18,1.12,.28)},head=(10,0,0))),(98,P(HIPS,head=(0,0,6)))])
 
+def windows():
+    """Both sides of it at once. The game swings the window as the hands go out, .55 seconds in."""
+    on=P({'L':(.10,1.20,.40),'R':(-.10,1.20,.40)},head=(4,0,0),spine=5);out=P({'L':(.40,1.24,.50),'R':(-.40,1.24,.50)},spine=16,fwd=.05,head=(-4,0,0))
+    clip('open_window','Open a window',64,[(10,on),(13,on),(24,out),(34,P({'L':(.40,1.22,.44),'R':(-.40,1.22,.44)},spine=8,chest=-6,head=(-10,0,0))),(48,P(HIPS,spine=-6,chest=-4,head=(-8,0,0)))])
+    clip('shut_window','Shut a window',56,[(10,out),(13,out),(25,on),(31,P({'L':(.06,1.12,.38),'R':(-.06,1.18,.38)},head=(12,0,0),spine=6)),(40,P({'L':(.06,1.12,.38),'R':(-.06,1.10,.38)},head=(12,0,0),spine=6))])
+
 def road():
     """Out of the way of something on wheels. The game moves them sideways during the leap."""
     floor=lambda p,y,hands,**k:pose([0,y,0],0,pitch=p,legs={'L':(0,3,k.pop('kl',8),-50),'R':(0,3,k.pop('kr',18),-50)},hands=hands,**k)
@@ -452,5 +458,5 @@ def road():
         +[(94+i*5,fist(i)) for i in range(5)]+[(124+i*6,dust(i)) for i in range(3)],personal_space={'length':.8,'radius':.5})
 
 if __name__=='__main__':
-    road();changing();anywhere();beach();garden();exercise();evening();games();dinner()
+    windows();road();changing();anywhere();beach();garden();exercise();evening();games();dinner()
     print(len(DONE),'clips')

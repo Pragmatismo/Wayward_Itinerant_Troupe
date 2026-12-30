@@ -47,6 +47,9 @@ var mind={}
 var role=""
 var styles=[]
 var job
+# Something a game has put in charge of them. It needs drive(pawn,seconds), which is true for as
+# long as it is moving and posing them itself.
+var driver=null
 var cooldown=0.
 var orders="Stay"
 var target
@@ -429,6 +432,7 @@ func advance(dt,input,run,look):
 		leaf_time-=dt
 		if leaf_time<=0 or self==game.player or not moving():release_leaf()
 	if job and job.phase!="approach":return
+	if driver!=null and driver.drive(self,dt):return
 	if swim.gear and swim.carried(self,dt):return
 	if game.romance.hands.led(self):
 		if not moving():

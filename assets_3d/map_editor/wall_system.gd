@@ -2,6 +2,7 @@ extends RefCounted
 
 const Catalog=preload("res://wall_kit/catalog.gd")
 const Curtains=preload("res://wall_kit/curtains.gd")
+const Windows=preload("res://wall_kit/windows.gd")
 const Shutter=preload("res://wall_kit/shutter.gd")
 const Boundaries=preload("res://wall_kit/boundaries.gd")
 const HEIGHTS=Catalog.HEIGHTS
@@ -405,6 +406,7 @@ static func fitting_model(view,f:Dictionary,it:Dictionary)->Node3D:
 			if frame is MeshInstance3D:
 				frame.position.z*=f.width/.2
 				frame.scale.z=f.width/.2
+	if it.asset in Catalog.OPENING:Windows.pose(node,float(it.open),it.get("reverse_swing",false))
 	return node
 
 static func render_insert(view,f:Dictionary,it:Dictionary):
@@ -415,7 +417,10 @@ static func render_insert(view,f:Dictionary,it:Dictionary):
 	if it.asset in GROUPS.Doors:
 		view.register_door(node,it,dim)
 	if it.asset in Catalog.CURTAINS and not view.editing:
-		view.curtains.append(Curtains.register(node,it,dim))
+		view.openings.append(Curtains.register(node,it,dim))
+	if it.asset in Catalog.OPENING and not view.editing:
+		view.openings.append(Windows.register(node,it,dim))
+		view.pose_door(view.openings[-1],float(it.open))
 	if mounted:
 		var depth:=.27 if it.asset=="Empty bookshelf" else (.13 if it.asset=="Coat hooks" else .035)
 		if node is MeshInstance3D:

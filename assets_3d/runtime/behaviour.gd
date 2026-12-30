@@ -560,9 +560,9 @@ func sequence_for(p,o,need):
 		if not rule:return []
 		if rule.has("extra"):return data.services[o.f.model][need].duplicate()
 	if need=="toilet":return []
-	if need=="hunger" and g.kitchen.serves(o):return ["take_plate"]
 	var doc=g.graph_for(p,o)
 	if not doc:return []
+	if need=="hunger" and g.kitchen.serves(o) and doc.actions.has("take_plate"):return ["take_plate"]
 	var keys=data.services[o.f.model][need]
 	if o.f.model=="microwave":return keys.duplicate()
 	for key in keys:
@@ -669,7 +669,7 @@ func dry_off(p):
 
 func decide(p):
 	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p) or g.romance.holds(p):return
-	if g.tidy.step(p) or g.shop.step(p) or g.animals.step(p):return
+	if g.tidy.step(p) or g.shop.step(p) or g.animals.step(p) or g.airing.step(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)
 		return

@@ -1087,6 +1087,13 @@ func wall_fittings(f:Dictionary):
 				refresh())
 			button(property_box,"Close curtains" if it.open else "Open curtains",func():it.open=not it.open;changed();refresh())
 			button(property_box,"Hang on the other side",func():it.side="B" if it.side=="A" else "A";changed();refresh())
+		if it.asset in Walls.Catalog.OPENING:
+			button(property_box,"Close window" if it.open else "Open window",func():it.open=not it.open;changed();refresh())
+			if it.asset!="Sash window":
+				button(property_box,"Open inwards" if not it.get("reverse_swing",false) else "Open outwards",func():
+					it.reverse_swing=not it.get("reverse_swing",false)
+					changed()
+					refresh())
 		if it.asset in Walls.GROUPS.Doors:
 			button(property_box,"Close door" if it.open else "Open door",func():it.open=not it.open;changed();refresh())
 			if it.asset not in Walls.Catalog.SHUTTERS and it.asset!="Elevator doors" and not it.asset.ends_with("double doors"):button(property_box,"Swap hinge side",func():it.flip=not it.flip;changed();refresh())

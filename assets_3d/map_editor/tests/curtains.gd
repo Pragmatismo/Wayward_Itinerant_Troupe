@@ -83,9 +83,9 @@ func run():
 	app.open_preview()
 	var view=app.preview
 	view.walk(true)
-	check(view.curtains.size()==7 and view.doors.is_empty(),"Curtains are not doors")
+	check(view.openings.size()==7 and view.doors.is_empty(),"Curtains are not doors")
 	for i in [1,2,3]:
-		var set:Dictionary=view.curtains[i]
+		var set:Dictionary=view.openings[i]
 		var it:Dictionary=wall.inserts[i]
 		var side:float=1. if it.side=="A" else -1.
 		view.walker.position=Vector3(it.u+.3,0,1.5*side)

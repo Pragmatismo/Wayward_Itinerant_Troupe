@@ -50,6 +50,8 @@ const STYLES={
 	"Sage dado":["e6dfc8","849e90",3], "Marina stripe":["ded4af","7d9e9a",4], "Terracotta dots":["ebd7b6","b87768",5], "Tiles":["e1e3d8","a2aaa4",7], "Dirty tiles":["c9c7b4","787765",8], "Blue pool tile":["418ead","d5d8c8",6], "Coral paint":["c88070","aa665b",0]}
 # Asset ID, rough opening width and height, default sill / mounting height.
 const CURTAINS=["Tall window with curtains · 1 m","Tall window with curtains · 2 m","Tall window with curtains · 3 m","Tall window with curtains · 4 m","Window with curtains · 1 m","Window with curtains · 1.5 m","Window with curtains · 2 m"]
+# These open, and the rest are fixed. How is in windows.gd.
+const OPENING=["Timber casement","High ribbon window","Sash window","Garden casement","Lounge window","Wide window · Oak","Wide window · Metal"]
 const SHUTTERS=["Shop roller shutter","Garage roller shutter"]
 const ITEMS={
 	"Spa sign":["spa_sign",1.2,.42,1.8],

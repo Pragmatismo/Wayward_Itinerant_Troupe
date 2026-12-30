@@ -1,0 +1,522 @@
+extends RefCounted
+## One person who is after the monkey with a net. They run it down, swing at where it is about to
+## be and look foolish when they miss. Who does this, and where, is in posse.gd. Their numbers are
+## in chasers.json. The clips are made by assets_3d/source/generators/catch_net.py.
+##
+## doing is "" when they are getting on with their day, and otherwise one of the functions here.
+## Metres and seconds. While it is not "" nothing else in the game moves them.
+const FPS:=24.
+const PICK_UP:=9.        # how fast they get going
+const STOP:=16.
+const TURN:=9.
+const ARMS:=1.62         # the hoop comes down this far in front of them
+const NET:=.40           # near enough to the middle of the hoop to be in it
+const TALLEST:=2.5       # nobody can reach any higher, even jumping
+# How each swing goes: the clip, when it stops following you, how far the hoop is from them, and
+# how much further they can throw themselves.
+const SWINGS:={
+	"slam":{"clip":"net_slam","aim":11,"reach":1.60,"lunge":1.1},
+	"scoop":{"clip":"net_scoop","aim":9,"reach":1.58,"lunge":1.2},
+	"swipe":{"clip":"net_swipe","aim":9,"reach":1.55,"lunge":1.0},
+	"high":{"clip":"net_high","aim":9,"reach":1.25,"lunge":.8},
+	"dive":{"clip":"net_dive","aim":7,"reach":1.92,"lunge":2.1}}
+const Net=preload("res://net.gd")
+var g
+var posse
+var p                    # the person
+var d:={}                # what chasers.json says about them, and under what
+var rule:=""
+var doing:=""
+var since:=0.
+var clip:={}
+var key:=""
+var clock:=0.
+var old:=[]              # how they were standing when the last clip ended
+var easing:=0.
+var speed:=0.
+var facing:=Vector2.DOWN
+var path:=PackedVector2Array()
+var step:=0
+var plan:=0.
+var rest:=0.             # before the next swing
+var swing:=""
+var lunge:=0.
+var aimed:=false
+var hoop_was:=Vector3.INF
+var bag                  # net.gd
+var shut:=0.             # nothing seen of it for this long
+var last:=Vector2.ZERO   # where it was seen last
+var beats:=0             # places looked in since
+var stuck:=0.
+var talk:=0.
+var bored:=-INF         # not interested again before this
+var doubt:=0.            # has it seen something? 0 to 1
+var misses:=0
+var pole:=Transform3D()
+var target:MeshInstance3D  # where it is about to come down
+var count:={"grab":0,"swing":0,"miss":0,"clonk":0,"got":0,"stop":0}
+
+func setup(who,p_,data:Dictionary,id:String):
+	posse=who
+	g=who.g
+	p=p_
+	d=data
+	rule=id
+
+func here()->Vector2:return p.here
+func quarry():return posse.m
+func gap()->float:return p.here.distance_to(quarry().here)
+func height()->float:return quarry().heart().y-g.world.ground(p.here).y
+func eye()->Vector3:return p.global_position+Vector3.UP*1.55
+func busy()->bool:return doing!=""
+
+func sees()->bool:
+	return posse.clear(eye(),quarry().heart())
+
+func say(kind:String,seconds:=1.8):
+	var list:Array=d.get("says",{}).get(kind,[])
+	if list.is_empty():return
+	g.speech.say(p,list.pick_random(),seconds)
+	talk=randf_range(2.6,5.)
+
+# --- Starting and stopping --------------------------------------------------
+
+# Whatever they were doing, they are not doing it now.
+func take_over()->bool:
+	if p.floor_id!=g.map_id or not p.visible or p.asleep or p.swim.phase or g.commute.holds(p) or g.trips.has(p):return false
+	if p.job:p.job.finish()
+	if p.job:return false
+	if p.order:g.orders.cancel(p.order)
+	if p.chat!=null:p.chat.leave(p)
+	g.maintenance.cancel(p)
+	g.airing.drop(p)
+	p.mind.erase("flow")
+	p.mind.erase("chasing")
+	p.action={}
+	p.gesture={}
+	p.direct("Delivery")
+	p.driver=self
+	p.hand.hide()
+	return true
+
+func hand_back():
+	doing=""
+	put_down()
+	if not is_instance_valid(p):return
+	p.driver=null
+	p.gait=""
+	p.body.origin.position=Vector3.ZERO
+	p.velocity=Vector3.ZERO
+	if p.orders=="Delivery":p.direct("Explore")
+	p.cooldown=.6
+	p.mind.why="Getting back to work"
+	p.animate(0.,0.)
+
+func put_down():
+	if is_instance_valid(bag):bag.queue_free()
+	bag=null
+	if is_instance_valid(target):target.queue_free()
+	target=null
+
+func start(what:String):
+	doing=what
+	since=0.
+
+# There is a monkey.
+func alert()->bool:
+	if busy():
+		if doing in ["stay_out","away","search","called"]:
+			start("chase")
+			shut=0.
+			last=quarry().here
+			return true
+		return false
+	if not take_over():return false
+	count.grab+=1
+	misses=0
+	shut=0.
+	beats=0
+	last=quarry().here
+	p.mind.why="Monkey!"
+	g.behaviour.log_event(p,"Went after a monkey")
+	say("start",1.6)
+	play("net_grab",d.get("startled",1.25),0.)
+	start("grab")
+	return true
+
+# Somebody else is shouting about one.
+func called(at:Vector2)->bool:
+	if busy() or not take_over():return false
+	last=at
+	beats=0
+	misses=0
+	p.mind.why="Somebody shouted monkey"
+	say("called",2.)
+	play("net_grab",1.2,0.)
+	start("grab")
+	shut=9.
+	return true
+
+# --- What they look like ----------------------------------------------------
+
+func play(what:String,rate:=1.,ease_:=.14):
+	if key==what and clip.get("loop",false):return
+	if clip and ease_>0.:
+		old.clear()
+		var rig:Skeleton3D=p.body.rig
+		for i in rig.get_bone_count():old.append([rig.get_bone_pose_rotation(i),rig.get_bone_pose_position(i)])
+		easing=ease_
+	key=what
+	clip=posse.clip(p,what).duplicate()
+	clip.rate=rate
+	clip.ease=maxf(ease_,.01)
+	clock=0.
+
+func over()->bool:return clip.is_empty() or not clip.get("loop",false) and clock>=clip.frames-1.
+
+func draw(dt:float):
+	if clip.is_empty():return
+	clock+=dt*clip.fps*clip.rate
+	var f:float=fmod(clock,clip.frames) if clip.get("loop",false) else minf(clock,clip.frames-1.)
+	p.pending_pose=null
+	p.body.pose(clip,f)
+	if easing>0.:
+		easing-=dt
+		var w:=clampf(easing/clip.ease,0.,1.)
+		w=w*w*(3.-2.*w)
+		var rig:Skeleton3D=p.body.rig
+		for i in old.size():
+			rig.set_bone_pose_rotation(i,rig.get_bone_pose_rotation(i).slerp(old[i][0],w))
+			rig.set_bone_pose_position(i,rig.get_bone_pose_position(i).lerp(old[i][1],w))
+	hold(dt)
+
+func hold(dt:float):
+	if p.body.items.is_empty():return
+	pole=p.body.items[0].global_transform
+	# Not out from behind their back yet, or put away again.
+	if pole.origin.y<p.global_position.y-3.:return put_down()
+	if bag==null:
+		bag=Net.new()
+		g.add_child(bag)
+		bag.setup(g)
+	bag.follow(pole,dt)
+
+# The shadow of a net, growing. Half a second is plenty if you are looking down.
+func shadow(at:Vector2,how:float):
+	if target==null:
+		target=MeshInstance3D.new()
+		var ring:=TorusMesh.new()
+		ring.inner_radius=.27
+		ring.outer_radius=.33
+		ring.rings=28
+		ring.ring_segments=4
+		var ink:=StandardMaterial3D.new()
+		ink.albedo_color=Color(.30,.04,.02,.75)
+		ink.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		ink.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		ring.material=ink
+		target.mesh=ring
+		target.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.add_child(target)
+	target.show()
+	target.scale=Vector3(1.9-.9*how,.05,1.9-.9*how)
+	target.global_position=g.world.ground(at)+Vector3.UP*.02
+
+func hoop()->Vector3:return pole*Vector3(0,Net.MIDDLE,0)
+
+# --- Every step, instead of whatever else they would be doing ------------------
+
+func drive(_who,dt:float)->bool:
+	if doing=="":return false
+	since+=dt
+	rest-=dt
+	if target!=null:target.hide()
+	talk-=dt
+	shut=0. if sees() else shut+dt
+	if shut==0.:last=quarry().here
+	call(doing,dt)
+	if doing=="":return true
+	if g.cam.global_position.distance_squared_to(p.global_position)<2500.:draw(dt)
+	else:clock+=dt*clip.get("fps",FPS)*clip.get("rate",1.)
+	return true
+
+# Along the ground, sliding along whatever is in the way.
+func go(v:Vector2,dt:float):
+	p.velocity=Vector3(v.x,p.velocity.y-18.*dt,v.y)
+	p.move_and_slide()
+	if p.is_on_floor():p.velocity.y=0.
+	p.settled_at=Vector3.INF
+	var real:=Vector2(p.get_real_velocity().x,p.get_real_velocity().z).length()
+	stuck=stuck+dt if v.length()>1. and real<v.length()*.25 else maxf(0.,stuck-dt*2.)
+
+func face(way:Vector2,dt:float,how:=TURN):
+	if way.length()<.01:return
+	facing=way.normalized()
+	p.rotation.y=lerp_angle(p.rotation.y,atan2(way.x,way.y),minf(1.,dt*how))
+
+func ahead()->Vector2:return Vector2(sin(p.rotation.y),cos(p.rotation.y))
+
+func slow(dt:float):
+	speed=move_toward(speed,0.,dt*STOP)
+	go(ahead()*speed,dt)
+
+# Straight there if there is nothing in the way, and otherwise by the route anybody would take.
+func run_to(at:Vector2,fast:float,dt:float)->bool:
+	plan-=dt
+	if plan<=0. or step>=path.size():
+		plan=.22
+		var routes=g.world.routes
+		if p.here.distance_to(at)<9. and g.spacing.clear_line(routes,p.here,at):path=PackedVector2Array([at])
+		else:
+			path=routes.route(p.here,at,1.4)
+			if path.is_empty():path=routes.route(p.here,routes.safe(at),2.)
+			if path.size()>1:plan=.4
+		step=0
+	while step<path.size() and p.here.distance_to(path[step])<.16:step+=1
+	if step>=path.size():
+		speed=move_toward(speed,0.,dt*STOP)
+		go(ahead()*speed,dt)
+		return false
+	g.world.open_route(p.here,path,step)
+	var way:Vector2=path[step]-p.here
+	face(way,dt,12.)
+	speed=move_toward(speed,fast,dt*PICK_UP)
+	go(way.normalized()*speed,dt)
+	if stuck>.7:
+		stuck=0.
+		plan=0.
+		# Wedged. Edge back to somewhere there is room.
+		var q:Vector2=g.world.routes.safe(p.here)
+		if q.distance_to(p.here)<1.2:p.position=g.world.ground(q)+Vector3.UP*.02
+	return true
+
+func stride():
+	if speed>2.:play("net_run",1.)
+	elif speed>.25:play("net_walk",1.)
+	else:play("net_ready",1.)
+	if key=="net_run":clip.rate=clampf(speed/3.8,.6,1.5)
+	elif key=="net_walk":clip.rate=clampf(speed/1.5,.6,1.6)
+
+# --- One thing after another ------------------------------------------------
+
+func grab(dt:float):
+	slow(dt)
+	face(quarry().here-p.here if shut<5. else last-p.here,dt,8.)
+	if over():start("chase" if shut<5. else "called_")
+
+func chase(dt:float):
+	if posse.over(self):return stop_here()
+	if shut>d.get("loses",2.6):
+		beats=0
+		return start("search")
+	var m=quarry()
+	var high:=height()
+	var far:=gap()
+	if high>TALLEST and far<2.2 and m.resting():return start("treed")
+	if talk<=0.:say("chase")
+	# Not right on top of it, or there is no room to swing.
+	var close:float=.9 if high<1.6 else .7
+	if far<close:
+		speed=move_toward(speed,0.,dt*STOP)
+		face(m.here-p.here,dt)
+		go(-ahead()*.6,dt)
+	else:run_to(m.here if shut<.5 else last,d.run,dt)
+	stride()
+	if rest>0. or shut>.15 or m.wet and far>2.4:return
+	var in_front:=ahead().dot((m.here-p.here).normalized())
+	if in_front<.6:return
+	var what:=choose(far,high)
+	if what:wind_up(what)
+
+# Which swing would get it from here, if any.
+func choose(far:float,high:float)->String:
+	if high>TALLEST:return ""
+	var can:=[]
+	if high>1.35:can=["high"]
+	elif high>.6:can=["swipe","slam","swipe"]
+	else:can=["scoop","slam","scoop"]
+	var what:String=can.pick_random()
+	var s:Dictionary=SWINGS[what]
+	var m=quarry()
+	var flat:=Vector2(m.velocity.x,m.velocity.z)
+	# Where it will be by then.
+	var then:float=p.here.distance_to(m.here+flat*.45)
+	if then<s.reach+s.lunge*.8 and far<3.4:return what
+	if high<.8 and far>2.3 and then<3.7 and speed>2.5 and randf()<d.get("dives",0.)*.02:return "dive"
+	return ""
+
+func wind_up(what:String):
+	swing=what
+	aimed=false
+	hoop_was=Vector3.INF
+	count.swing+=1
+	play(SWINGS[what].clip,d.get("quick",1.),.10)
+	if what=="dive" or randf()<.4:say("swing",1.1)
+	start("strike")
+
+func strike(dt:float):
+	var s:Dictionary=SWINGS[swing]
+	var m=quarry()
+	var hits:Array=clip.hits
+	if not aimed:
+		# Still following it round.
+		var left:float=(hits[0]+2.-clock)/(clip.fps*clip.rate)
+		var flat:=Vector2(m.velocity.x,m.velocity.z)
+		var at:Vector2=m.here+flat*maxf(0.,left)*d.get("lead",.8)
+		face(at-p.here,dt,11.)
+		speed=move_toward(speed,1.6,dt*STOP)
+		go(ahead()*speed,dt)
+		if clock>=s.aim:
+			aimed=true
+			var room:float=p.here.distance_to(at)-s.reach
+			lunge=clampf(room,-.75,s.lunge)
+	elif clock<hits[1]-(8. if swing=="dive" else 3.):
+		# And now they are committed.
+		var time:float=(hits[1]-s.aim-(8. if swing=="dive" else 3.))/(clip.fps*clip.rate)
+		go(ahead()*lunge/time,dt)
+	else:
+		speed=0.
+		go(Vector2.ZERO,dt)
+	if swing in ["slam","dive"] and clock<hits[0]+2.:
+		var out:float=SWINGS[swing].reach
+		shadow(p.here+ahead()*(out+(maxf(0.,p.here.distance_to(m.here)-out) if not aimed else maxf(0.,lunge*(1.-clampf((clock-s.aim)/6.,0.,1.))))),clampf(clock/(hits[0]+2.),0.,1.))
+	if clock>=hits[0] and clock<=hits[1]:
+		if feel():return
+	if over():
+		count.miss+=1
+		misses+=1
+		rest=randf_range(.15,.55)
+		speed=0.
+		if randf()<d.get("peers",.35) and gap()>1.6:
+			play("net_empty",1.25,.2)
+			say("miss")
+			start("empty")
+		else:start("chase")
+
+# Is it in there? The hoop is wherever the last pose left it, so what you see is what you get.
+func feel()->bool:
+	var now:=hoop()
+	var from:=hoop_was if hoop_was.is_finite() else now
+	hoop_was=now
+	if now.distance_to(from)>1.5:from=now
+	var m=quarry()
+	var heart:Vector3=m.heart()
+	var bag_:=now-pole.basis.orthonormalized().z*.16
+	for q in [Geometry3D.get_closest_point_to_segment(heart,from,now),Geometry3D.get_closest_point_to_segment(heart,now,bag_)]:
+		if q.distance_to(heart)<NET and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.net(self):
+			count.got+=1
+			posse.got(self)
+			return true
+	# A table does not go into a net.
+	if from!=now and now.y>g.world.ground(Vector2(now.x,now.z)).y+.22:
+		var hit:Dictionary=posse.ray(from,now)
+		if hit and absf(hit.normal.dot((now-from).normalized()))>.5:
+			count.clonk+=1
+			g.speech.say(p,["CLONK","CLANG","DONK"].pick_random(),1.)
+			start("clonk")
+			return true
+	return false
+
+# Rings right up to the elbows.
+func clonk(dt:float):
+	clip.rate=0.
+	speed=0.
+	go(-ahead()*(.8 if since<.12 else 0.),dt)
+	p.body.origin.position.x=sin(since*90.)*.012*maxf(0.,1.-since*2.)
+	if since>.5:
+		p.body.origin.position=Vector3.ZERO
+		rest=.4
+		misses+=1
+		play("net_ready",1.,.35)
+		start("chase")
+
+func empty(dt:float):
+	slow(dt)
+	if posse.over(self):return stop_here()
+	if over() or gap()<1.5 and since>.8:start("chase")
+
+# It is up there, and they are down here.
+func treed(dt:float):
+	if posse.over(self):return stop_here()
+	var m=quarry()
+	slow(dt)
+	face(m.here-p.here,dt,6.)
+	if gap()>2.6 or height()<TALLEST-.1:return start("chase")
+	if talk<=0.:say("treed",2.2)
+	if key not in ["net_poke","net_shake","net_ready"] or over():play(["net_poke","net_poke","net_shake"].pick_random())
+	# It is not coming down, and there is dinner to think about.
+	if since>d.get("waits",14.):
+		say("bored",2.4)
+		give_up()
+
+func search(dt:float):
+	if posse.over(self):return stop_here()
+	if shut<.1 and gap()<d.get("sees",12.):
+		say("found",1.2)
+		return start("chase")
+	if key=="net_search" and not over():
+		slow(dt)
+		return
+	if key=="net_search":
+		beats+=1
+		if beats>=int(d.get("looks",1)):
+			say("lost",2.4)
+			return give_up()
+		# Somewhere near by that they have not looked.
+		for i in 12:
+			var q:Vector2=g.world.routes.safe(last+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,7.))
+			if posse.allowed(self,q):
+				last=q
+				break
+		play("net_ready",1.,.2)
+	if since>12. or p.here.distance_to(last)<.7 or not run_to(last,d.run*(.9 if beats==0 else .5),dt):
+		since=0.
+		play("net_search",1.15,.2)
+		return
+	stride()
+
+# On the way to where the shouting is.
+func called_(dt:float):
+	if posse.over(self):return stop_here()
+	if shut<.1 and gap()<d.get("sees",12.):
+		say("start",1.6)
+		return start("chase")
+	if since>30. or p.here.distance_to(last)<1.2 or not run_to(last,d.run*.95,dt):
+		beats=0
+		return start("search")
+	stride()
+
+# As far as they go. And stay out!
+func stop_here():
+	count.stop+=1
+	say("out",2.6)
+	play("net_shake",1.1,.2)
+	start("stay_out")
+
+func give_up():
+	bored=g.behaviour.elapsed+d.get("sulk",12.)
+	play("net_away",1.1,.2)
+	start("away")
+
+func stay_out(dt:float):
+	slow(dt)
+	face(quarry().here-p.here,dt,7.)
+	if not posse.over(self) and shut<1.:return start("chase")
+	if over():
+		play("net_away",1.1,.2)
+		start("away")
+
+func away(dt:float):
+	slow(dt)
+	if over():hand_back()
+
+# Look at that. Look at it! It is in the net!
+func triumph(dt:float):
+	slow(dt)
+	if bag!=null:bag.full=move_toward(bag.full,1.,dt*7.)
+
+# Somebody else got it.
+func applaud(dt:float):
+	slow(dt)
+	face(quarry().here-p.here,dt,5.)
+	if since<.1:play("net_ready",1.,.2)

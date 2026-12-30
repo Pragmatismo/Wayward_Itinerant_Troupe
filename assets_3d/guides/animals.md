@@ -80,6 +80,9 @@ An animal with `hunts` in its file goes after whatever kinds are listed in `what
 | `creep` `dash` `burst` | Metres a second creeping and dashing, and how many seconds it can keep that up |
 | `spring` `pounce` `leap` `aim` | How near it creeps, how near it jumps from, the furthest it can jump, and how far out it can be, in metres |
 | `chase` `tries` `sulk` | How often a hiss turns into a chase, how many goes, and seconds before it is interested again |
+| `territory` | Metres from its basket that it counts as its own. Leave it out and it has none |
+
+A game can make one fiercer without changing it anywhere else. Put what is different in `animals.temper` before `start()`, such as `{"cat":{"hunts":{"territory":9,"chase":95}}}`. Those numbers only count on its own ground. Once whatever it is after has left, it goes and sits down.
 
 It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, `sit` and `groom`. To give it something to hunt, add it to `animals.quarry`. What that has to be able to answer is at the top of [hunter.gd](../runtime/animals/hunter.gd).
 

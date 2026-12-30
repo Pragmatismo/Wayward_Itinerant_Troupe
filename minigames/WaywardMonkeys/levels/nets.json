@@ -1,0 +1,65 @@
+{
+ "title": "Mind the nets",
+ "about": "The playground with a kitchen in it. A chef and two waiters who do not want you there, a caretaker looking for you, and a cat with a patch of her own.",
+ "project": "Sunward",
+ "map": "hotel",
+ "people": true,
+ "guests": false,
+ "time": 11.0,
+ "start": [89.2, 22.9],
+ "face": 262,
+ "safe": 5,
+ "hire": [
+  {"job": "chef"},
+  {"job": "waiter", "count": 2},
+  {"job": "maintenance", "at": [74.5, 38.0]}
+ ],
+ "cut": {
+  "area": [62, 4, 106, 50],
+  "people": false,
+  "rooms": [
+   {"name": "Kitchen", "box": [64, 12, 72, 20], "wall": "Tiles", "outside": "Coastal limestone", "floor": "kitchen_quarry", "fittings": [
+    ["North", "Garden casement", 4.0, {"open": true}],
+    ["East", "Lounge window", 2.0, {"open": true}],
+    ["East", "Painted service door", 6.2, {"open": true}],
+    ["West", "Garden casement", 4.0, {"open": true}]]},
+   {"name": "Dining room", "box": [64, 20, 72, 29], "share": ["North"], "wall": "Walnut wainscot", "outside": "Coastal limestone", "floor": "harbour_plaid", "fittings": [
+    ["East", "Garden casement", 2.0, {"open": true}],
+    ["East", "Restaurant double doors", 5.0, {"open": true}],
+    ["East", "Garden casement", 7.6],
+    ["South", "Lounge window", 4.0, {"open": true}]]}
+  ],
+  "add": [
+   {"model": "four_hob_range", "at": [65.2, 12.5]},
+   {"model": "four_hob_range", "at": [66.2, 12.5]},
+   {"model": "prep_bench", "variant": "Standard", "at": [70.6, 12.55]},
+   {"model": "prep_bench", "variant": "Long", "at": [68.0, 16.4]},
+   {"model": "washup_sink", "at": [64.5, 18.2], "turn": 90},
+   {"model": "kitchen_rack", "variant": "Wide", "at": [71.4, 16.2], "turn": 270},
+   {"model": "vegetable_crate", "at": [67.4, 16.4], "up": 0.9},
+   {"model": "restaurant_table_4", "variant": "Set", "at": [66.0, 23.0]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [65.6, 22.2]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [66.4, 22.2]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [65.6, 23.8], "turn": 180},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [66.4, 23.8], "turn": 180},
+   {"model": "restaurant_table_4", "variant": "Set", "at": [69.4, 26.0]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [69.0, 25.2]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [69.8, 25.2]},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [69.0, 26.8], "turn": 180},
+   {"model": "restaurant_chair", "variant": "Peacock", "at": [69.8, 26.8], "turn": 180},
+   {"model": "restaurant_table_2", "variant": "Set", "at": [66.0, 27.2]},
+   {"model": "buffet_table", "state": "Dinner", "at": [69.6, 20.7]},
+   {"model": "sunglasses", "at": [66.0, 23.0], "up": 0.76, "turn": 30},
+   {"model": "garden_bench", "variant": "Teak", "at": [75.0, 14.2], "turn": 90},
+   {"model": "clothes_stall", "variant": "Coral stripe", "at": [80.6, 30.2], "turn": 90},
+   {"model": "crowd_barrier", "variant": "Red", "at": [77.6, 22.0]},
+   {"model": "crowd_barrier", "variant": "Steel", "at": [77.6, 24.4]},
+   {"model": "picnic_table", "variant": "Teak and teal", "state": "Up", "at": [79.0, 27.0], "turn": 15},
+   {"model": "hay_bales", "variant": "Stack", "at": [77.4, 18.0]},
+   {"model": "outdoor_shower", "variant": "Teak · four heads", "at": [78.0, 45.5]},
+   {"model": "workout_bars", "variant": "Timber", "at": [84.6, 46.6]},
+   {"model": "cat_basket", "variant": "Brown tabby", "name": "Lady Wilhelmina", "at": [86.4, 33.6]},
+   {"model": "sitting_shed", "variant": "Lagoon", "at": [75.0, 34.0], "turn": 90}
+  ]
+ }
+}

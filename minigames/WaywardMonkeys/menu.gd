@@ -23,7 +23,7 @@ func setup(game):
 		var b:=button(col,row[1].title,func():g.main.start(row[0]))
 		b.tooltip_text=row[1].get("about","")
 	button(col,"Leave",func():g.get_tree().quit())
-	label(col,"WASD to move · Shift to run · Space to jump, longer for higher\nRight button to go over things: up walls, onto tables, onto a bar to stand on it\nLeft button to go under them: running, it swings you through and away. Walking, it hangs on\nLand along anything thin to run on it\nMind the cat. Steer for a tree, or turn as it leaps\nMouse to look · wheel for nearer and further · Esc for this\nOn a controller: sticks, A to jump, X or right trigger to run, left shoulder to grab, right to scramble",15)
+	label(col,"WASD to move · Shift to run · Space to jump, longer for higher\nRight button to go over things: up walls, onto tables, onto a bar to stand on it\nLeft button to go under them: running, it swings you through and away. Walking, it hangs on\nLand along anything thin to run on it\nMind the cat. Steer for a tree, or turn as it leaps\nMind the nets. Turn or jump as they swing, and get out of the room\nAn open window is a way in. Doors are not for monkeys\nMouse to look · wheel for nearer and further · Esc for this\nOn a controller: sticks, A to jump, X or right trigger to run, left shoulder to grab, right to scramble",15)
 	hide()
 	hint.text="WASD to move · Shift to run · Space to jump · Right button for over · Left button for under · Esc for the menu"
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)

@@ -17,7 +17,8 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 |---|---|
 | A guest | They bump you or grab the item. You lose it, and can try for it again |
 | The cat | You are tumbled and drop the loot. Instinct takes over and you bolt at double speed with a red tint, away from the cat, but can still steer a bit. Reach a tree and you are safe |
-| The maintenance man | The net. He puts you back over the fence and keeps the loot |
+| The maintenance man | The net. He puts you back over the fence and keeps the loot. He looks for you anywhere |
+| The chef and the waiters | The net, but only in their own rooms. Out of the room, they forget you |
 
 ## Decide
 
@@ -26,7 +27,7 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 - [ ] Who we are stealing for: a mate to impress, the troop, or both (?)
 - [x] Home is the old olive tree in the middle of the trees by the beach
 - [ ] Whether home is inside the grounds, or whether we also come in over a fence. The Forest edge has the chain-link one (?)
-- [ ] After the net: back to the fence to try again, or start the mission over (?)
+- [x] After the net the run is over, and you are back at the tree
 
 ## 1. Groundwork, in the shared code
 
@@ -62,7 +63,8 @@ One monkey, some furniture, a few trees and a fence. **Do not go on until runnin
 ## 3. Loose in the hotel
 
 - [x] Start in the grounds as the monkey, with everybody going about their day. **The hotel** on the menu
-- [ ] Doors: they open for people, and not for monkeys. Follow somebody through, or find a window (?)
+- [x] Doors open for people, and not for monkeys. Follow somebody through, or find a window. People shut doors behind them more when there is a monkey about
+- [x] Windows that open, and that people open and shut
 - [ ] Levels made only for this game, if some places want it
 - [ ] Speech bubbles when people talk nearby
 - [ ] Guests react to the player as they do to any other monkey
@@ -76,7 +78,11 @@ Start to finish, however rough.
 - [ ] Being noticed: who can see you, how sharp they are, hiding, keeping still (?)
 - [ ] The alarm, spreading from person to person by sight and shouting
 - [ ] Guests who bump and grab
-- [ ] Maintenance man: his net, chasing, cornering, catching, and putting you over the fence
+- [x] The net, for anybody who is given one: chasing, scooping, slamming, diving, missing and catching
+- [x] Maintenance man: looks for you, comes when called, searches when he loses you
+- [x] Chef and waiters: the kitchen and dining room are theirs
+- [ ] Stealing something sets everybody off, cat included. `alarm()` in `posse.gd` is where to start
+- [ ] Wriggling out of a net, once (?)
 - [ ] Closing in: more people looking, and exits getting covered, the longer you stay
 - [ ] Getting away with it
 
@@ -85,8 +91,10 @@ Start to finish, however rough.
 - [x] Hiss, stalk, dash, pounce, tumble, and lose interest
 - [x] Panic: red tint, a bit of steering, up a tree to safety. It bolts at 1.4 times its run
 - [ ] Drop the loot when caught. Sunglasses do already
-- [ ] Get the odds right with the numbers in `cat.json`. Steering, it catches you about one time in six
-- [ ] A simpler version for the sandbox, where the cat sees off a monkey that gets inside. Very rare
+- [x] A territory round its basket, where it is fiercer
+- [ ] Get the odds right with the numbers in `cat.json`, and for this game in `chasers.json`
+- [ ] Cats and monkeys who are friends (?)
+- [ ] A simpler version for the sandbox, where the cat sees off a monkey that gets inside. Very rare. Maybe the net too, much watered down
 
 ## 6. A whole game
 
@@ -112,6 +120,6 @@ The same place at another time of day is another level. Later ones are in the mi
 
 ## Rules for building it
 
-- Anything another game could use goes in `assets_3d`: animations, cat and maintenance man behaviour, props. Only what is purely this game stays here.
+- Anything another game could use goes in `assets_3d`: animations, the cat, windows, props. People chasing you with nets is only this game's. Only what is purely this game stays here.
 - Take control of somebody only while they are needed, then hand them back to their day.
 - Set a level up and let it unfold. No scripted guests outside story scenes.

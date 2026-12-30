@@ -17,6 +17,8 @@ const FREEZE:=2.4        # keeps still this long when it is being looked at
 var a
 var g
 var d:={}
+var mild:={}             # how it is anywhere else
+var fierce:={}           # and on its own ground
 var prey=null
 var doing:=""
 var since:=0.
@@ -41,9 +43,14 @@ var count:={"hiss":0,"stalk":0,"dash":0,"pounce":0,"caught":0,"treed":0}
 func setup(animal):
 	a=animal
 	g=a.g
-	d=a.def.hunts
+	mild=a.def.hunts
+	fierce=mild.merged(a.herd.temper.get(a.kind,{}).get("hunts",{}),true)
+	d=mild
 
 # --- What it can tell -------------------------------------------------------
+
+# Round the place it calls home, if it has one and minds about it.
+func own(q:Vector2)->bool:return a.home.has("at") and q.distance_to(a.home.at)<fierce.get("territory",0.)
 
 func gap()->float:return prey.here.distance_to(a.here)
 func eye()->Vector3:return a.global_position+Vector3.UP*.26
@@ -63,6 +70,10 @@ func tick(dt:float)->bool:
 	if not is_instance_valid(prey) or prey not in a.herd.quarry or a.going or a.chaser!=null:
 		stop(0.)
 		return false
+	# Off its patch, and that is all it wanted.
+	if is_same(d,fierce) and not own(prey.here) and gap()>d.hiss and doing in ["stalk","dash","skid","treed"]:
+		d=mild
+		start("puffed")
 	since+=dt
 	whole+=dt
 	look-=dt
@@ -78,7 +89,8 @@ func notice()->bool:
 	if a.going or a.chaser!=null or a.alarm>.6 or a.now.get("do","") in ["hop","climb","fly"]:return false
 	dozing=a.body.clip=="sleep"
 	for q in a.herd.quarry:
-		if not is_instance_valid(q) or q.kind not in d.what:continue
+		if not is_instance_valid(q) or q.kind not in mild.what:continue
+		d=fierce if own(q.here) else mild
 		var far:float=q.here.distance_to(a.here)
 		if far>d.sees:continue
 		# Fast asleep, you can get past if you do not run.

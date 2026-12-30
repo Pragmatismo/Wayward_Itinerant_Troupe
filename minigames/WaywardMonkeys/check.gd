@@ -1,6 +1,7 @@
 extends Node
 ## Headless tests.  godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
-## With --level=hotel it leaves the monkey loose in the hotel for a while instead.
+## With --level=hotel it leaves the monkey loose in the hotel for a while instead, and with
+## --level=nets it goes where it is not wanted.
 var main
 var g
 var failed:=0
@@ -32,6 +33,8 @@ func through()->bool:
 	face=g.monkey.tricks.wall
 	did="%s %s %s fits %s"%[g.monkey.tricks.doing,g.monkey.position,g.monkey.velocity,g.monkey.tricks.fits(g.monkey.position)]
 	if from==Vector3.ZERO or from.distance_to(now)>1. or from.is_equal_approx(now):return false
+	# It is not the monkey that decides where a net goes.
+	if g.monkey.scare.stage=="netted":return false
 	var hit:Dictionary=g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,now,g.Solid.PLACE))
 	# Climbing round a corner cuts it.
 	if hit and g.monkey.tricks.doing=="scramble" and g.monkey.tricks.round_corner(from,wall,now,face):return false
@@ -65,7 +68,8 @@ func run(m):
 	g.menu.hint.hide()
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4)
 	var whole:=FileAccess.get_md5(g.config.maps[g.map_id].path)
-	if g.level.get("people",true):await hotel()
+	if g.level.has("rooms") or not g.level.get("guests",true):await nets()
+	elif g.level.get("people",true):await hotel()
 	else:await playground()
 	expect(FileAccess.get_md5(g.config.maps[g.map_id].path)==whole,"The map is as it was")
 	print("Monkey failures ",failed)
@@ -210,8 +214,13 @@ func cat():
 	c=c[0]
 	var H=c.hunt
 	var was:Dictionary=H.d
+	# On its own patch it is fiercer than it is anywhere else.
+	expect(H.own(c.home.at+Vector2(5,0)) and not H.own(c.home.at+Vector2(12,0)) and H.fierce.hiss>H.mild.hiss and H.mild.hiss==c.def.hunts.hiss,"A patch of its own round the basket")
+	var tempers:=[H.mild,H.fierce]
 	H.d=was.duplicate()
 	H.d.eager=0.
+	H.mild=H.d
+	H.fierce={}
 	# --- Too near.
 	H.d.chase=0
 	await meet(Vector2(78,21),Vector2(5,0))
@@ -264,7 +273,7 @@ func cat():
 		expect(H.doing=="won","The cat is pleased")
 		await frames(70)
 		var there=one("sunglasses")
-		expect(there!=null and there.at.distance_to(m.here)<4.,"They are on the ground")
+		expect(there!=null and there.at.distance_to(m.here)<4.,"They are on the ground %s, it is at %s and %s"%[there.at if there else null,m.here,S.stage])
 		expect(await until(func():return S.stage=="",700),"And it gets away")
 		expect(await until(func():return H.doing=="",900) and c.now.get("do","")!="hunt","The cat goes back to being a cat")
 	# --- Up a tree.
@@ -324,6 +333,8 @@ func cat():
 	expect(H.doing=="" and S.stage=="","Asleep, it is not")
 	# --- And a lot of it, with somebody hitting every button.
 	H.d=was
+	H.mild=tempers[0]
+	H.fierce=tempers[1]
 	var bad:={"under":0,"through":0,"long":0,"off":0}
 	for i in 24:
 		await meet([Vector2(86,30),Vector2(80,12),Vector2(76,29),Vector2(84,43),Vector2(78,21),Vector2(95,20)][i%6],Vector2.RIGHT.rotated(randf()*TAU)*randf_range(1.,3.))
@@ -538,6 +549,136 @@ func tricks():
 	m.position.y=1.4
 	await frames(1)
 	expect(not T.clear(Vector3(84.76,2.1,40.2)),"Nothing is in reach through a wall")
+
+# Everybody back to what they were doing.
+func calm():
+	await until(func():return g.posse.winner==null,600)
+	await put(89.2,22.9,262)
+	await until(func():return g.posse.keepers.values().all(func(k):return not k.busy()),1800)
+	for k in g.posse.keepers.values():
+		k.bored=-INF
+		k.doubt=0.
+	g.posse.heard.clear()
+	g.monkey.scare.lucky=0.
+
+func who(rule:String):
+	for k in g.posse.keepers.values():if k.rule==rule:return k
+	return null
+
+func nets():
+	var m=g.monkey
+	var posse=g.posse
+	g.animals.quarry=[]
+	await frames(120)
+	var kinds:Array=posse.keepers.values().map(func(k):return k.rule)
+	kinds.sort()
+	expect(kinds==["chef","maintenance","waiter","waiter"],"Everybody the level asks for %s"%[kinds])
+	expect(posse.rooms.chef.size()==1 and posse.inside("chef",Vector2(68,16)) and not posse.inside("chef",Vector2(68,24)) and posse.inside("waiter",Vector2(68,24)),"Each has a room, found by what is in it")
+	# --- Windows. Shut, it is a wall. Open, it is a way in.
+	var win=null
+	for d in g.world.openings:if d.has("panes") and d.frame.position.distance_to(Vector3(72,d.frame.position.y,14))<.1:win=d
+	expect(win!=null and g.airing.side(win)!=0,"There is a window, and it knows which side is out")
+	for open in [false,true]:
+		await calm()
+		g.airing.fresh.erase(win.id)
+		g.world.toggle(win,open)
+		await frames(90)
+		expect(is_equal_approx(win.amount,float(open)),"It %s"%("opens" if open else "shuts"))
+		await charge(75.8,14.,270.,["run"])
+		await until(func():return m.here.x<73.9,120)
+		press("jump")
+		await until(func():return m.here.x<71.2,70)
+		expect((m.here.x<71.4)==open,"A jump at %s window gets to %.1f"%["an open" if open else "a shut",m.here.x])
+		for a in ["jump","forward","run"]:press(a,false)
+	# --- In the kitchen, and out again.
+	var chef=who("chef")
+	await calm()
+	expect(chef.p.mind.has("shift") and chef.p.orders=="Explore" and chef.p.driver==null,"The chef is just a chef")
+	await put(71.2,18.2,90)
+	expect(chef.busy() and chef.p.driver==chef,"Until there is a monkey in the kitchen")
+	expect(await until(func():return chef.bag!=null,120),"And out comes a net")
+	await put(77.,18.2,90)
+	expect(await until(func():return chef.doing=="stay_out",200),"Out of the kitchen is far enough %s"%chef.doing)
+	expect(posse.inside("chef",chef.p.here,1.2),"And they do not follow %s"%chef.p.here)
+	await put(89.2,22.9,262)
+	expect(await until(func():return not chef.busy(),600) and chef.bag==null and chef.p.driver==null and chef.p.orders=="Explore","Then it never happened")
+	expect(await until(func():return chef.p.job or chef.p.moving() or chef.p.action,1500),"And there is dinner to get on with")
+	# --- Asking for it.
+	await calm()
+	for k in posse.keepers.values():if k!=chef:k.bored=INF
+	await put(70.,18.,200)
+	expect(await until(func():return m.scare.stage=="netted",1500),"Sat in the kitchen, it ends up in a net")
+	expect(posse.winner==chef and posse.count.caught==1,"The chef's")
+	await frames(60)
+	expect(m.heart().distance_to(chef.bag.inside())<.35,"Really in it, %.2f"%m.heart().distance_to(chef.bag.inside()))
+	expect(posse.card.visible and posse.small.text.length()>10 and not "{" in posse.small.text,"And says so: "+posse.small.text)
+	expect(await until(func():return posse.winner==null,600) and m.here.distance_to(posse.home)<1.5 and m.scare.stage=="","Then it is back under its tree %s"%m.here)
+	press("forward")
+	await frames(40)
+	expect(m.pace>1.,"And can run about again")
+	press("forward",false)
+	# --- Nobody can swing a net through a table.
+	await calm()
+	g.solid.follow(Vector2(68.,16.4),1.,true)
+	await frames(3)
+	var low:Vector3=g.world.ground(Vector2(68.,16.4))+Vector3.UP*.25
+	expect(posse.clear(low,low+Vector3.RIGHT*.3) and not posse.clear(low,low+Vector3.UP*1.2),"Under a bench is under cover")
+	# --- Somebody who goes looking.
+	await calm()
+	var man=who("maintenance")
+	man.bored=-INF
+	await until(func():return not man.p.job and not man.p.action,900)
+	var front:Vector2=g.world.routes.safe(man.p.here+man.ahead()*4.)
+	await put(front.x,front.y,0)
+	expect(await until(func():return man.busy(),300),"The caretaker sees it for himself")
+	await put(89.2,22.9,262)
+	expect(await until(func():return not man.busy(),2400),"And gives up when it is home")
+	var near:Vector2=g.world.routes.safe(posse.home+Vector2(-4.,0.))
+	man.p.halt()
+	man.p.position=g.world.ground(near)
+	man.p.rotation.y=PI*.5
+	man.bored=-INF
+	await frames(200)
+	expect(not man.busy(),"Its own tree is left alone")
+	# --- Up out of the way.
+	await calm()
+	for k in posse.keepers.values():if k!=man:k.bored=INF
+	man.p.position=g.world.ground(g.world.routes.safe(Vector2(77.4,34.)))
+	await put(75.,34.,90)
+	m.position.y=3.4
+	await frames(30)
+	man.last=m.here
+	expect(m.resting() and m.position.y>1.8,"Up on the shed %.1f"%m.position.y)
+	man.alert()
+	expect(await until(func():return man.doing in ["treed","strike"],900),"Which is a problem for him %s"%man.doing)
+	if man.height()>man.TALLEST:expect(await until(func():return not man.busy(),2400),"In the end he has better things to do")
+	print("INFO nets ",posse.count," ",posse.keepers.values().map(func(k):return [k.rule,k.count]))
+	# --- And loose in there, for as long as it lasts.
+	for k in posse.keepers.values():k.bored=-INF
+	await calm()
+	was_=Vector3.ZERO
+	var holes:=0
+	for i in 4800:
+		if i%600==0 and posse.winner==null:
+			var q:Vector2=[Vector2(70,18),Vector2(68,25),Vector2(66,14.5),Vector2(74,20)][i/600%4]
+			m.position=g.world.ground(q)+Vector3.UP*.05
+			m.tricks.done()
+			g.solid.follow(m.here,1.,true)
+			was_=Vector3.ZERO
+		if i%40==0:
+			for a in ["forward","left","right","run","grab","scramble"]:press(a,randf()<(.85 if a in ["forward","run"] else .35 if a in ["grab","scramble"] else .2))
+			press("jump",randf()<.3)
+		await get_tree().physics_frame
+		holes+=int(through())
+		for k in posse.keepers.values():
+			if not k.p.position.is_finite() or k.p.position.y<g.world.ground(k.p.here).y-.4:
+				expect(false,"%s has gone through the floor %s"%[k.rule,k.p.position])
+				return
+	for a in ["forward","left","right","run","jump","grab","scramble"]:press(a,false)
+	expect(holes==0,"Not through walls or ceilings, %d"%holes)
+	print("INFO loose ",posse.count," ",posse.keepers.values().map(func(k):return [k.rule,k.count]))
+	await calm()
+	expect(posse.keepers.values().all(func(k):return not k.busy() and k.bag==null and k.p.driver==null),"And they all go back to work")
 
 func hotel():
 	var m=g.monkey

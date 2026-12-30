@@ -27,6 +27,7 @@ var total:=0.
 var calm:=0.
 var spare:=0.
 var butter:=0.
+var lucky:=0.            # nobody can catch it for this long
 var heading:=Vector2.ZERO
 var think:=0.
 var stuck:=0.
@@ -37,7 +38,8 @@ var fear:=0.             # 0 to 1, for how red everything is
 var veil:=ColorRect.new()
 var tag:=Label3D.new()
 var words:=0.
-var count:={"frights":0,"tumbles":0,"dropped":0}
+var keeper=null          # who has it in their net
+var count:={"frights":0,"tumbles":0,"dropped":0,"netted":0}
 
 func setup(monkey):
 	m=monkey
@@ -77,7 +79,7 @@ func to(what:String):
 	since=0.
 
 func frighten(a):
-	if stage and stage!="bolt":return
+	if stage and stage!="bolt" or lucky>0.:return
 	by=a
 	if stage=="bolt":
 		total=minf(total,LONGEST*.4)
@@ -99,7 +101,7 @@ func frighten(a):
 
 # Landed on. True if it counts.
 func tumble(a,way:Vector3)->bool:
-	if spare>0. or stage=="tumble":return false
+	if spare>0. or lucky>0. or stage in ["tumble","netted"]:return false
 	by=a
 	count.tumbles+=1
 	var middle:Vector3=m.tricks.heart()
@@ -118,6 +120,49 @@ func tumble(a,way:Vector3)->bool:
 	drop_everything(way)
 	return true
 
+# In somebody's net, and that is that. True if it counts.
+func net(k)->bool:
+	if stage=="netted" or lucky>0.:return false
+	keeper=k
+	count.netted+=1
+	if m.tricks.doing:m.tricks.done()
+	hold_on=false
+	m.velocity=Vector3.ZERO
+	m.standing=false
+	m.jumping=false
+	say()
+	to("netted")
+	return true
+
+# Going wherever the net goes, and not quietly.
+func bagged(dt:float):
+	since+=dt
+	words-=dt
+	tag.visible=words>0.
+	fear=move_toward(fear,.16,dt*1.6)
+	veil.visible=fear>.01
+	veil.material.set_shader_parameter("fear",fear)
+	if keeper.bag==null:return
+	m.position=m.position.lerp(keeper.bag.inside()-Vector3.UP*.17,minf(1.,dt*26.))
+	m.velocity=Vector3.ZERO
+	var kick:=maxf(.25,1.-since*.16)
+	m.rotation.y+=sin(since*7.)*3.2*kick*dt
+	m.body.play("tuck" if fmod(since,1.7)<.9 else "fright",1.5,.12)
+	var lying:=Basis.from_euler(Vector3(.55+sin(since*11.)*.30*kick,0,sin(since*8.3)*.45*kick))
+	var middle:=Vector3.UP*.17
+	m.show_at(m.global_transform*Transform3D(lying,middle-lying*middle),dt)
+	m.shade.hide()
+	if since>1.2 and words<-1.2 and randf()<dt*1.5:say()
+
+# Out of the bag, and somewhere else.
+func let_out():
+	keeper=null
+	fear=0.
+	lucky=2.
+	spare=0.
+	butter=0.
+	relax()
+
 func drop_everything(way:Vector3):
 	butter=ROLL+DAZE+BUTTER
 	for id in m.body.worn.keys():
@@ -130,7 +175,7 @@ func drop_everything(way:Vector3):
 		count.dropped+=1
 
 # Is it anybody's idea but its own just now?
-func helpless()->bool:return stage in ["fright","tumble","dazed"]
+func helpless()->bool:return stage in ["fright","tumble","dazed","netted"]
 func haste()->float:return BOLT if stage=="bolt" else 1.
 
 # What you asked for goes in, and what it is going to do about it comes out.
@@ -138,6 +183,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 	since+=dt
 	spare-=dt
 	butter-=dt
+	lucky-=dt
 	words-=dt
 	tag.visible=words>0.
 	fear=move_toward(fear,1. if stage else 0.,dt*(6. if stage else 1.6))

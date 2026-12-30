@@ -1029,6 +1029,9 @@ func run(game):
 	if "--shop" in OS.get_cmdline_user_args():
 		await shop_checks()
 		return
+	if "--airing" in OS.get_cmdline_user_args():
+		await airing_checks()
+		return
 	if "--tidy" in OS.get_cmdline_user_args():
 		await tidy_checks()
 		return
@@ -1681,7 +1684,7 @@ func world_checks():
 		var query=PhysicsRayQueryParameters3D.create(origin,origin+dir*30,1)
 		var hit=map.get_world_3d().direct_space_state.intersect_ray(query)
 		expect(hit and absf(origin.distance_to(hit.position)-(12. if dir.x else 9.))<.15,"boundary collision "+str(dir))
-	expect(map.curtains.size()==1 and map.doors.is_empty(),"curtains kept apart from doors")
+	expect(map.openings.size()==1 and map.doors.is_empty(),"curtains kept apart from doors")
 	var drapes=map.nearest_opening(Vector2(7.2,-4))
 	expect(drapes and drapes.has("curtain") and not map.nearest_opening(Vector2(7.2,-6)),"curtains reached from inside only")
 	map.toggle(drapes,true)
@@ -2822,6 +2825,40 @@ func shelf_checks():
 		S.tick(.1)
 	expect(S.left(o)>=3,"Filled up %d"%S.left(o))
 	print("Shelf failures ",failed)
+	get_tree().quit(int(failed>0))
+
+func airing_checks():
+	g.clock_rate=0
+	g.minutes=11.*60.
+	g.set_weather(0)
+	lawn([],16,func(doc):
+		load("res://runtime/cut.gd").room(doc,{"name":"Parlour","box":[-4,-3,4,3],"fittings":[["North","Garden casement",1.6],["North","Sash window",3.6],["North","Lounge window",6.],["South","Oak passage",4.,{"open":true}]]},0))
+	await get_tree().physics_frame
+	var A=g.airing
+	A.enter()
+	expect(A.fresh.size()==3 and A.fresh.values().all(func(s):return s==1),"The room side of each window")
+	var d=g.world.openings[0]
+	for q in g.world.openings:
+		A.opener[q.id]=q==d
+		g.world.toggle(q,false)
+	var p=g.behaviour.spawn()
+	g.jump_to(Vector2(0,0),p)
+	p.direct("Explore")
+	for sky in [0,3]:
+		g.set_weather(sky)
+		var ok=await wait_until(func():
+			p.mind.needs.clear()
+			p.mind.events.clear()
+			if not p.moving() and not p.action and not p.job and not p.mind.has("airing"):
+				g.jump_to(Vector2(0,0),p)
+				p.cooldown=0.
+			return d.open==(sky==0),6000)
+		expect(ok,"Somebody opens it on a fine day" if sky==0 else "And shuts it when it pours")
+		expect(p.action.get("name","")==("Open a window" if sky==0 else "Shut a window"),"With their hands %s"%p.action.get("name",""))
+		expect(await wait_until(func():return d.amount==float(d.open),200),"All the way")
+	expect(g.world.openings.all(func(q):return not q.open),"The rest are left as they were")
+	expect(g.world.routes.route(Vector2(-2,-2),Vector2(-2,-5)).size()>10,"And people still use the door")
+	print("Airing failures ",failed)
 	get_tree().quit(int(failed>0))
 
 func tidy_checks():

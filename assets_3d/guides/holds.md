@@ -22,7 +22,7 @@ Everything is `rough` unless something says otherwise. [grip.json](../grip.json)
 | `rough` | Wood, brick, stone, most furniture. Up it for as long as the breath lasts |
 | `none` | Tiles, paint, steel, glass, appliances, vehicles. Slides off |
 
-To settle one model, put `"climb":"easy"`, `"rough"` or `"none"` at the top of its kit, with `climb=` in its generator. Doors and windows in a wall are always slippery. An open window can be climbed through.
+To settle one model, put `"climb":"easy"`, `"rough"` or `"none"` at the top of its kit, with `climb=` in its generator. Doors and windows in a wall are always slippery. An open window can be jumped through, and its sill is something to hold on to.
 
 ## Using it
 

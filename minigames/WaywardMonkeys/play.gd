@@ -7,12 +7,14 @@ const Monkey=preload("res://monkey.gd")
 const Eye=preload("res://eye.gd")
 const Controls=preload("res://controls.gd")
 const Menu=preload("res://menu.gd")
+const Posse=preload("res://posse.gd")
 var main
 var level:Dictionary
 var solid:=Solid.new()
 var monkey
 var eye:=Eye.new()
 var menu
+var posse:=Posse.new()
 var screen:=CanvasLayer.new()
 
 func begin(m,l:Dictionary,cfg:Dictionary):
@@ -20,12 +22,15 @@ func begin(m,l:Dictionary,cfg:Dictionary):
 	level=l
 	minutes=float(level.get("time",10.))*60.
 	Controls.setup()
+	animals.temper=Posse.read().get("animals",{})
 	start(main.base,cfg)
 
 func read_map(id)->Dictionary:
 	var cut:Dictionary=level.get("cut",{}).duplicate()
-	cut.people=level.get("people",true)
-	return Cut.make(super(id),cut)
+	cut.people=cut.get("people",level.get("people",true))
+	var doc:=Cut.make(super(id),cut)
+	if level.get("people",true):Posse.prepare(doc,level)
+	return doc
 
 func arrive():
 	mode=2
@@ -35,11 +40,14 @@ func arrive():
 	add_child(screen)
 	screen.add_child(speech)
 	if level.get("people",true):settle()
+	# Nobody new turns up unless the level wants a hotel full.
+	if not level.get("guests",true):bookings.busy=0
 	solid.enter(world)
 	monkey=Monkey.new()
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
 	animals.quarry=[monkey]
+	posse.setup(self)
 	solid.follow(monkey.here,1.,true)
 	eye.setup(self)
 	menu=Menu.new()
@@ -49,7 +57,9 @@ func arrive():
 func _physics_process(dt):
 	if not monkey or menu.visible:return
 	advance_clock(dt)
-	if level.get("people",true):live(dt)
+	if level.get("people",true):
+		posse.tick(dt)
+		live(dt)
 	else:quiet(dt)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)

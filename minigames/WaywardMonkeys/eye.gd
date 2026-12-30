@@ -42,6 +42,11 @@ func steer(dt:float):
 	var stick:Vector2=g.Controls.look()
 	if stick:turn(-stick*stick.length()*STICK*dt)
 	var m=g.monkey
+	# A good look at how it all ended.
+	if m.scare.stage=="netted":
+		yaw=wrapf(yaw+dt*.35,-PI,PI)
+		pitch=lerpf(pitch,-.12,minf(1.,dt*2.))
+		return
 	# Running for its life, it looks where it is going whether you like it or not.
 	if m.scare.stage=="bolt":
 		if told>.3 and m.pace>1.:
@@ -70,11 +75,12 @@ func follow(dt:float):
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=ball
 	query.transform=Transform3D(Basis(),at)
-	query.motion=way.z*far
 	query.collision_mask=g.Solid.MASK
-	var room:float=far*space.cast_motion(query)[0]
+	var most:=far if m.scare.stage!="netted" else maxf(far,2.7)
+	query.motion=way.z*most
+	var room:float=most*space.cast_motion(query)[0]
 	# The ball does not notice what it is already touching, so feel with a finger as well.
-	var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at+way.z*(far+.1),g.Solid.MASK))
+	var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at+way.z*(most+.1),g.Solid.MASK))
 	if hit:room=minf(room,at.distance_to(hit.position)-.08)
 	room=maxf(room,minf(.05,at.distance_to(hit.position)*.5) if hit else .28)
 	out=lerpf(out,room,1. if dt>=1. else minf(1.,dt*(22. if room<out else 4.)))

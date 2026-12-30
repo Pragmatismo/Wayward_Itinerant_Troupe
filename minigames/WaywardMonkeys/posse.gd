@@ -1,0 +1,304 @@
+extends RefCounted
+## Who minds about the monkey, and what they do about it. Some people guard a room: set foot in it
+## and they are after you, and once you are out of it you never existed. Others go looking. Anybody
+## can be either, by job or by name, in chasers.json. keeper.gd is one of them on the hunt.
+##
+## A level can hire people it needs, for a map that has none of its own yet.
+const Keeper=preload("res://keeper.gd")
+const Signs=preload("res://signs.gd")
+const Plan=preload("res://plan.gd")
+const Cat=preload("res://catalog.gd")
+const EDGE:=.45          # a toe over the line does not count as leaving
+const ALOFT:=2.55        # up on the roof is not in the room
+const LINGER:=[5.,16.]   # how long people leave a door open behind them
+const WARY:=30.          # and for how long they do not, with a monkey about
+var g
+var m
+var rules:={}
+var keepers:={}          # person -> keeper.gd, for everybody who minds
+var rooms:={}            # key in chasers.json -> polygons
+var home:=Vector2.ZERO
+var safe:=7.             # nobody goes this near its tree
+var clips:={}
+var outside:=0.
+var wait:=0.
+var heard:=[]            # [when, where]
+var wary:=-INF           # somebody saw a monkey
+var propped:={}          # doors the map leaves open
+var winner=null          # who caught it
+var since:=0.
+var signs:=Signs.new()
+var card:=Control.new()
+var cover:=ColorRect.new()
+var big:=Label.new()
+var small:=Label.new()
+var count:={"caught":0,"entered":0,"alarms":0}
+
+static func read()->Dictionary:
+	var data=JSON.parse_string(FileAccess.get_file_as_string("res://chasers.json"))
+	if not data is Dictionary:
+		push_error("chasers.json cannot be read")
+		return {}
+	return data
+
+# --- Rooms ------------------------------------------------------------------
+
+# The rooms with enough of those things in them. No names, so it does not matter what they are called.
+static func rooms_with(doc:Dictionary,models:Array,least:=2)->Array:
+	var seen:={}
+	for f in doc.features:
+		if f.kind!="Object" or f.get("model","") not in models:continue
+		var at:=Plan.regions_at(doc.features,Plan.points(f)[0])
+		if at:seen[at[0].id]=seen.get(at[0].id,0)+1
+	return doc.features.filter(func(f):return f.kind=="Region" and seen.get(f.id,0)>=least).map(func(f):return PackedVector2Array(Plan.points(f)))
+
+# Work out which rooms anybody hired is going to need, before the map is built.
+static func prepare(doc:Dictionary,level:Dictionary):
+	var known:Dictionary=read().get("people",{})
+	for h in level.get("hire",[]):
+		if doc.get("people",{}).values().any(func(r):return r.get("job","")==h.job):continue
+		var d:Dictionary=known.get(h.job,{})
+		var tiles:={}
+		for row in [[d.get("works",[]),"1"],[d.get("guards",[]),"2"]]:
+			for room in rooms_with(doc,row[0]):
+				var box:=Rect2(room[0],Vector2.ZERO)
+				for q in room:box=box.expand(q)
+				for x in range(floori(box.position.x),ceili(box.end.x)):
+					for y in range(floori(box.position.y),ceili(box.end.y)):
+						if Geometry2D.is_point_in_polygon(Vector2(x,y)+Vector2.ONE*.5,room):tiles[Plan.cell_key(Vector2i(x,y))]=row[1]
+		if tiles.is_empty() and d.get("guards",[]):
+			push_warning("There is nowhere for a %s to work"%h.job)
+			continue
+		if tiles:
+			if not doc.has("overlays"):doc.overlays={}
+			doc.overlays["Hired "+h.job]={"floor_tiles":tiles,"job":h.job,"team_id":"hired_"+h.job}
+
+func hire():
+	for h in g.level.get("hire",[]):
+		if g.world.plan.get("people",{}).values().any(func(r):return r.get("job","")==h.job):continue
+		var area:Dictionary=g.world.plan.get("overlays",{}).get("Hired "+h.job,{})
+		if area.is_empty() and rules.people.get(h.job,{}).get("guards",[]):continue
+		for i in int(h.get("count",1)):
+			var at=null
+			for k in 60:
+				var q:Vector2
+				if h.has("at"):q=Vector2(h.at[0],h.at[1])+Vector2.RIGHT.rotated(randf()*TAU)*randf()*k*.05
+				else:q=Vector2(Plan.cell_at(area.floor_tiles.keys().filter(func(c):return area.floor_tiles[c]=="2").pick_random()))+Vector2(randf(),randf())
+				if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and g.spacing.vacant(g,q,[]):
+					at=q
+					break
+			if at==null:continue
+			var p=g.behaviour.spawn("",h.job,"hired_"+h.job if area else "",at)
+			if p==null:continue
+			var r:Dictionary=g.register.of(p)
+			# Here for as long as the level is.
+			if r:r.hired=true
+
+# --- Setting up -------------------------------------------------------------
+
+func setup(game):
+	g=game
+	m=g.monkey
+	rules=read()
+	home=Vector2(g.level.start[0],g.level.start[1])
+	safe=float(g.level.get("safe",rules.get("safe",7.)))
+	for id in rules.get("people",{}):
+		var d:Dictionary=rules.people[id]
+		if d.has("guards"):rooms[id]=rooms_with(g.world.plan,d.guards)
+	for q in g.world.doors:if q.open:propped[q.id]=true
+	ending()
+	if g.level.get("people",true):hire()
+
+func ending():
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	cover.color=Color("15201a")
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	cover.modulate.a=0.
+	card.add_child(cover)
+	for row in [[big,76,-208.],[small,26,-104.]]:
+		var l:Label=row[0]
+		l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		l.offset_left=-600
+		l.offset_right=600
+		l.offset_top=row[2]
+		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size",row[1])
+		l.add_theme_color_override("font_color",Color("fff1d0"))
+		l.add_theme_color_override("font_outline_color",Color("3a1410"))
+		l.add_theme_constant_override("outline_size",16 if l==big else 9)
+		card.add_child(l)
+	card.hide()
+	signs.setup(g)
+	g.screen.add_child(signs)
+	g.screen.add_child(card)
+
+# --- What anybody can tell --------------------------------------------------
+
+func ray(a:Vector3,b:Vector3,what:int=-1)->Dictionary:
+	return g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,g.Solid.MASK if what<0 else what))
+func clear(a:Vector3,b:Vector3)->bool:return ray(a,b).is_empty()
+func walled(a:Vector3,b:Vector3)->bool:return not ray(a,b,g.Solid.PLACE).is_empty()
+
+func clip(p,id:String)->Dictionary:
+	if not clips.has(id):
+		var c:Dictionary=g.clip(p.styles,"prop",id).duplicate(true)
+		for q in c.get("props",[]):if q.asset=="catch_net":q.state="No bag"
+		clips[id]=c
+	return clips[id]
+
+func rule(p)->String:
+	var known:Dictionary=rules.get("people",{})
+	if known.has(p.identity.name):return p.identity.name
+	return p.mind.shift.job.id if p.mind and p.mind.has("shift") and known.has(p.mind.shift.job.id) else ""
+
+func inside(id:String,q:Vector2,edge:=0.)->bool:
+	for room in rooms.get(id,[]):
+		if Geometry2D.is_point_in_polygon(q,room):return true
+		if edge>0.:
+			for i in room.size():
+				if Geometry2D.get_closest_point_to_segment(q,room[i],room[(i+1)%room.size()]).distance_to(q)<edge:return true
+	return false
+
+func at_home()->bool:return m.here.distance_to(home)<safe
+func aloft()->bool:return m.position.y-g.world.ground(m.here).y>ALOFT
+
+# Is it none of their business any more?
+func over(k)->bool:
+	if winner!=null:return k!=winner
+	if k.d.has("seeks"):return at_home()
+	return not inside(k.rule,m.here,EDGE) or aloft()
+
+func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seeks") else inside(k.rule,q)
+
+# --- Every step -------------------------------------------------------------
+
+func tick(dt:float):
+	if winner!=null:return finale(dt)
+	manners()
+	wait-=dt
+	for h in heard.duplicate():
+		if g.behaviour.elapsed<h[0]:continue
+		heard.erase(h)
+		for k in keepers.values():
+			if k.d.has("seeks") and not k.busy() and not at_home() and k.here().distance_to(h[1])<k.d.seeks.get("hears",40.):k.called(h[1])
+	if wait>0.:return
+	wait=.1
+	muster()
+	if m.scare.lucky>0.:return
+	for k in keepers.values():
+		if k.busy():
+			# Somebody else may be nearer the door it came back in by.
+			if k.doing in ["stay_out","away"] and not over(k) and k.d.has("guards"):k.alert()
+			continue
+		if g.behaviour.elapsed<k.bored and not (k.gap()<3.5 and k.height()<1.5):continue
+		if k.d.has("guards"):
+			if inside(k.rule,m.here) and not aloft() and k.gap()<k.d.get("near",16.) and k.alert():
+				count.entered+=1
+				alarm(m.here)
+		elif spots(k):
+			if k.alert():alarm(m.here)
+
+# Everybody on duty who has something to say about monkeys.
+func muster():
+	for p in keepers.keys():
+		var k=keepers[p]
+		if not is_instance_valid(p) or not p.mind or not k.busy() and (rule(p)!=k.rule or p.floor_id!=g.map_id):
+			k.put_down()
+			keepers.erase(p)
+	for p in g.people:
+		if keepers.has(p) or p.floor_id!=g.map_id or not p.visible:continue
+		var id:=rule(p)
+		if not id:continue
+		var k:=Keeper.new()
+		k.setup(self,p,rules.people[id],id)
+		keepers[p]=k
+
+# Something moved. The nearer it is and the faster it goes, the sooner they are sure.
+func spots(k)->bool:
+	var s:Dictionary=k.d.seeks
+	var far:float=k.gap()
+	var seen:=false
+	if not at_home() and far<s.get("sees",12.) and k.p.visible and not k.p.asleep:
+		var way:Vector2=(m.here-k.p.here).normalized()
+		if (far<2.6 or k.ahead().dot(way)>s.get("side",.1)) and k.sees():seen=true
+	k.doubt=clampf(k.doubt+(.1*(.7+m.pace*.35)*s.get("sharp",1.)*(2.-far/s.get("sees",12.)) if seen else -.05),0.,1.)
+	return k.doubt>=1.
+
+func alarm(at:Vector2):
+	wary=g.behaviour.elapsed
+	count.alarms+=1
+	heard.append([g.behaviour.elapsed+rules.get("word",1.2),at])
+
+# People mostly leave doors open for a while. Not with a monkey about.
+func manners():
+	var jumpy:bool=g.behaviour.elapsed-wary<WARY
+	for d in g.world.doors:
+		if d.get("cubicle",false) or d.get("sliding",false) or d.get("locked",false):continue
+		if not d.open:
+			d.erase("lingered")
+			if propped.has(d.id) and not jumpy and randf()<.0006:g.world.toggle(d,true)
+		elif d.has("auto_close"):
+			if d.auto_close<1. and not d.has("lingered"):
+				d.lingered=true
+				if not jumpy and randf()<.55:d.auto_close=randf_range(LINGER[0],LINGER[1])
+			elif jumpy and d.auto_close>1.3:d.auto_close=1.
+		elif jumpy and propped.has(d.id):
+			var at:Vector2=Vector2(d.frame.global_position.x,d.frame.global_position.z)
+			if at.distance_to(m.here)<14. and g.local_cast().any(func(p):return p.moving() and p.here.distance_to(at)<1.1):d.auto_close=1.2
+
+# --- The end of it ----------------------------------------------------------
+
+func got(k):
+	winner=k
+	since=0.
+	count.caught+=1
+	k.swing=""
+	k.speed=0.
+	k.play("net_got",1.,.12)
+	k.start("triumph")
+	k.say("got",3.4)
+	for o in keepers.values():
+		if o!=k and o.busy():
+			o.start("applaud")
+			if o.gap()<9. and randf()<.7:o.say("hurrah",2.6)
+	big.text=rules.get("words",{}).get("caught","CAUGHT!")
+	var lines:Array=k.d.get("ends",rules.get("words",{}).get("ends",["Out you go."]))
+	small.text=lines.pick_random().replace("{name}",k.p.identity.name)
+	card.modulate.a=0.
+	card.show()
+
+func finale(dt:float):
+	since+=dt
+	card.modulate.a=clampf((since-.9)*2.5,0.,1.) if since<5.2 else clampf(1.-(since-5.6)*2.,0.,1.)
+	cover.modulate.a=clampf((since-3.6)*1.8,0.,1.)
+	if since>4.6 and m.scare.stage=="netted":start_again()
+	if since>6.2:
+		card.hide()
+		cover.modulate.a=0.
+		winner=null
+
+# Back to the tree with nothing. What it had is where it was before.
+func start_again():
+	for k in keepers.values():
+		if k.busy():k.hand_back()
+		k.doubt=0.
+		k.bored=g.behaviour.elapsed+6.
+	for id in m.body.worn.keys():
+		m.body.bare(id)
+		if m.got.has(id):g.animals.put_back(m.got[id],m.got[id].at)
+	m.got.clear()
+	heard.clear()
+	m.position=g.world.ground(home)+Vector3.UP*.05
+	m.safe=m.position
+	m.velocity=Vector3.ZERO
+	m.rotation.y=deg_to_rad(g.level.get("face",0.))
+	m.easing=0.
+	m.shown=m.global_transform
+	m.scare.let_out()
+	m.body.play("stand",1.,.0)
+	g.solid.follow(m.here,1.,true)
+	g.eye.yaw=m.rotation.y+PI
+	g.eye.pitch=-.22
+	g.eye.at=m.position+Vector3.UP*g.eye.HIGH

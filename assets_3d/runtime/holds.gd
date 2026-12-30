@@ -34,6 +34,7 @@ func enter(s):
 	walls()
 	roofs()
 	fences()
+	sills()
 
 # --- What will take a claw --------------------------------------------------
 
@@ -97,7 +98,7 @@ func near(at:Vector3,reach:float,rails_only:=false)->Array:
 
 static func look(list:Array,at:Vector3,reach:float,rails_only:bool,out:Array):
 	for h in list:
-		if rails_only and not h.rail:continue
+		if rails_only and not h.rail or h.has("window") and h.window.amount<.6:continue
 		var q:=Geometry3D.get_closest_point_to_segment(at,h.a,h.b)
 		var d:=q.distance_to(at)
 		if d<=reach:out.append([d,h,q,h.a.distance_to(q)])
@@ -191,6 +192,23 @@ func walled(q:Vector2,h:float)->bool:
 		if f.kind!="Wall" or absf(f.height-h)>.12:return false
 		var p:=Plan.points(f)
 		return Geometry2D.get_closest_point_to_segment(q,p[0],p[1]).distance_to(q)<.22)
+
+# The bottom of every window that opens, for as long as it is open.
+func sills():
+	for d in world.openings:
+		if not d.has("panes"):continue
+		var t:Transform3D=d.frame.global_transform
+		var half:float=d.width*.5-.12
+		var deep:=0.
+		var y:=INF
+		for body in d.panes:
+			var box:Rect2=body.get_parent().get_meta("pane")
+			y=minf(y,body.get_parent().get_meta("at").y+box.position.y-box.size.y*.5)
+			half=minf(half,maxf(absf(body.get_parent().get_meta("at").x),box.size.x*.5))
+		for part in d.frame.get_children():
+			if part is MeshInstance3D and part.position.y<.1:deep=maxf(deep,part.mesh.size.z*part.scale.z*.5)
+		for s in [1.,-1.]:
+			add({"a":t*Vector3(-half,y,deep*s),"b":t*Vector3(half,y,deep*s),"rail":false,"out":(t.basis*Vector3(0,0,s)).normalized(),"window":d})
 
 # Round the edge of the world. Somebody up there is let down on the inside.
 func fences():

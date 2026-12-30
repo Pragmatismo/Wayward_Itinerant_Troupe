@@ -1,0 +1,70 @@
+{
+ "about": "Who minds about the monkey. A key under people is a job, or somebody's name. guards is what is in the rooms they look after, and works is what else they need for their job. seeks means they go looking anywhere. run is metres a second, and the monkey does 4.9. quick is how fast they swing, lead how well they guess where it is going, dives and peers how often in a hundredth and a whole, waits how long they stand under a tree. animals changes what is in an animal's own file, only for this game.",
+ "safe": 7,
+ "word": 1.2,
+ "words": {
+  "caught": "CAUGHT!",
+  "ends": ["Carried out at arm's length.", "Out over the fence. Again."]
+ },
+ "people": {
+  "chef": {
+   "guards": ["four_hob_range", "prep_bench", "washup_sink", "hood_dishwasher"],
+   "run": 4.35, "quick": 1.0, "lead": 0.85, "dives": 70, "peers": 0.35, "loses": 4, "waits": 16, "looks": 1, "sulk": 2, "near": 18,
+   "says": {
+    "start": ["NOT IN MY KITCHEN!", "OUT! OUT! OUT!", "Is that a MONKEY?", "There is FOOD in here!"],
+    "chase": ["Come here, you little garnish!", "Mind the soufflé!", "I have knives! I will not use them! But I HAVE them!", "This is a HYGIENE matter!", "Not the good pans!"],
+    "swing": ["HYAH!", "Got y—", "En garde!", "Voilà!"],
+    "miss": ["It was IN there.", "…Nothing. Not even a hair.", "I am an ARTIST. I should not have to do this."],
+    "treed": ["Come down and face me!", "You cannot stay up there. That is where I dry the herbs!", "I can wait. The stock needs four hours."],
+    "bored": ["My sauce! My SAUCE!", "Fine. Live up there. Pay rent."],
+    "found": ["AHA!"],
+    "lost": ["If I find ONE hair in the bouillabaisse…", "Hm. Gone. Good."],
+    "out": ["And STAY out!", "Tell your FRIENDS!", "This kitchen has a STAR. Nearly!"],
+    "got": ["HA! Table for one!", "Forty years I have trained for this!", "And THAT is how you fold in a monkey!"],
+    "hurrah": ["Bravo! Bravo!", "At last!"]
+   },
+   "ends": ["{name} has put you out with the vegetable peelings.", "Escorted from the kitchen, over the stockpots, by {name}.", "{name} would like it known that the soup was unaffected."]
+  },
+  "waiter": {
+   "guards": ["restaurant_table_2", "restaurant_table_4"],
+   "works": ["four_hob_range", "prep_bench"],
+   "run": 4.15, "quick": 1.05, "lead": 0.7, "dives": 45, "peers": 0.4, "loses": 4, "waits": 12, "looks": 1, "sulk": 2, "near": 18,
+   "says": {
+    "start": ["Do you have a RESERVATION?", "Not near the buffet!", "We have a dress code!", "MONKEY! …Please remain seated, everybody."],
+    "chase": ["Excuse me! Excuse ME!", "Mind your backs, please!", "Sir! Madam! Monkey!", "The kitchen is closed to you!", "Do NOT touch the bread rolls!"],
+    "swing": ["Your bill!", "Allow me!", "And there we are!"],
+    "miss": ["I do beg your pardon. I thought I had it.", "Compliments of the house, apparently."],
+    "treed": ["We do not seat guests up there.", "I shall be right here. With the wine list."],
+    "bored": ["Somebody has asked for the mustard.", "I'm not paid for heights."],
+    "found": ["There you are!"],
+    "lost": ["Lovely. It has paid and left.", "Nothing to see. Do try the fish."],
+    "out": ["We hope you have NOT enjoyed your visit!", "Thank you! Do not come again!", "And no, we do not do takeaway!"],
+    "got": ["One monkey. Will there be anything else?", "Your table is ready.", "Ladies and gentlemen, I thank you."],
+    "hurrah": ["Oh, very good!", "A round of applause, please!"]
+   },
+   "ends": ["{name} has shown you to the door.", "{name} removed you from the left, as is correct.", "You have been cleared away by {name}."]
+  },
+  "maintenance": {
+   "seeks": {"sees": 13, "hears": 55, "sharp": 1.0, "side": 0.1},
+   "run": 4.25, "quick": 0.95, "lead": 0.9, "dives": 30, "peers": 0.25, "loses": 2.8, "waits": 20, "looks": 3, "sulk": 25,
+   "says": {
+    "start": ["Right. You.", "Oi! OI!", "There's that monkey."],
+    "called": ["Hold on! I'm coming!", "On my way! Don't touch it!", "Keep it talking!"],
+    "chase": ["I've unblocked worse than you!", "Come 'ere!", "Thirty years I've had this knee!", "I know where you live! It's a tree!", "That's hotel property!"],
+    "swing": ["Hup!", "Gotcha!", "'Ave it!"],
+    "miss": ["That's not a monkey, that's a leaf.", "I had it. I felt it."],
+    "treed": ["I've got a ladder, you know. Somewhere.", "You'll get hungry before I do.", "I'm not climbing that. It's not in my job description."],
+    "bored": ["Got a boiler to see to. This isn't over.", "Knock-off time comes to us all."],
+    "found": ["There you are, sunshine!", "Knew it."],
+    "lost": ["Where's it gone?", "Must've gone back up its tree.", "Could've sworn it went this way."],
+    "out": ["That's right! Back up your tree!", "I'll be 'ere tomorrow and all!"],
+    "got": ["Got you, you hairy little plumber.", "In the net! IN THE NET!", "One for the logbook."],
+    "hurrah": ["That's how it's done!", "Lovely bit of netting, that."]
+   },
+   "ends": ["{name} has put you back over the fence.", "{name} carried you out and wrote it in the logbook.", "Filed under Pests, Returned, by {name}."]
+  }
+ },
+ "animals": {
+  "cat": {"hunts": {"territory": 9, "hiss": 2.9, "sees": 10, "eager": 0.3, "chase": 95, "tries": 3, "sulk": 9, "aim": 0.5}}
+ }
+}

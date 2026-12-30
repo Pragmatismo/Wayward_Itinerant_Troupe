@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="bronze"]
-albedo_color = Color(0.2961382707983211, 0.1714411007328226, 0.07036009569659588, 1)
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.5972017883637634, 0.38132601143253014, 0.13563332965520566, 1)
 roughness = 0.65
 
 [sub_resource type="StandardMaterial3D" id="glass"]
@@ -56,33 +56,71 @@ size = Vector3(0.9099999999999999, 0.056, 0.29)
 
 [sub_resource type="BoxMesh" id="p10"]
 material = SubResource("glass")
-size = Vector3(0.72, 1.21, 0.008)
+size = Vector3(0.72, 0.576, 0.008)
 
 [sub_resource type="BoxMesh" id="p11"]
 material = SubResource("mint")
-size = Vector3(0.03, 1.24, 0.05)
+size = Vector3(0.03, 0.576, 0.036)
 
 [sub_resource type="BoxMesh" id="p12"]
 material = SubResource("mint")
-size = Vector3(0.03, 1.24, 0.05)
+size = Vector3(0.03, 0.576, 0.036)
 
 [sub_resource type="BoxMesh" id="p13"]
 material = SubResource("mint")
-size = Vector3(0.72, 0.03, 0.055)
+size = Vector3(0.72, 0.03, 0.045)
 
 [sub_resource type="BoxMesh" id="p14"]
 material = SubResource("mint")
-size = Vector3(0.72, 0.03, 0.055)
+size = Vector3(0.72, 0.03, 0.045)
 
 [sub_resource type="BoxMesh" id="p15"]
-material = SubResource("mint")
-size = Vector3(0.72, 0.03, 0.055)
+material = SubResource("glass")
+size = Vector3(0.638, 0.562, 0.01)
 
 [sub_resource type="BoxMesh" id="p16"]
-material = SubResource("bronze")
-size = Vector3(0.062, 0.018, 0.025)
+material = SubResource("mint")
+size = Vector3(0.046, 0.644, 0.052)
+
+[sub_resource type="BoxMesh" id="p17"]
+material = SubResource("mint")
+size = Vector3(0.628, 0.046, 0.052)
+
+[sub_resource type="BoxMesh" id="p18"]
+material = SubResource("mint")
+size = Vector3(0.046, 0.644, 0.052)
+
+[sub_resource type="BoxMesh" id="p19"]
+material = SubResource("mint")
+size = Vector3(0.628, 0.046, 0.052)
+
+[sub_resource type="BoxMesh" id="p20"]
+material = SubResource("mint")
+size = Vector3(0.628, 0.022, 0.04)
+
+[sub_resource type="BoxMesh" id="p21"]
+material = SubResource("mint")
+size = Vector3(0.022, 0.552, 0.04)
+
+[sub_resource type="BoxMesh" id="p22"]
+material = SubResource("mint")
+size = Vector3(0.022, 0.552, 0.04)
+
+[sub_resource type="BoxMesh" id="p23"]
+material = SubResource("brass")
+size = Vector3(0.07, 0.018, 0.03)
+
+[sub_resource type="BoxMesh" id="p24"]
+material = SubResource("brass")
+size = Vector3(0.07, 0.018, 0.03)
 
 [node name="sash_window" type="Node3D"]
+
+[node name="Sash0" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.03)
+metadata/turn = Vector3(0, 0, 0)
+metadata/slide = Vector3(0, 0.556, 0)
+metadata/pane = Rect2(0, 0.378, 0.72, 0.644)
 
 [node name="Jamb0" type="MeshInstance3D" parent="."]
 position = Vector3(-0.38749999999999996, 0.66, 0)
@@ -135,36 +173,76 @@ rotation = Vector3(0, 0, 0)
 mesh = SubResource("p9")
 
 [node name="Glass10" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.66, 0)
+position = Vector3(0, 0.968, -0.026)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p10")
 
 [node name="Mullion11" type="MeshInstance3D" parent="."]
-position = Vector3(-0.2075, 0.66, 0)
+position = Vector3(-0.2075, 0.968, -0.026)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p11")
 
 [node name="Mullion12" type="MeshInstance3D" parent="."]
-position = Vector3(0.2075, 0.66, 0)
+position = Vector3(0.2075, 0.968, -0.026)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p12")
 
 [node name="Crossbar13" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.36, 0)
+position = Vector3(0, 0.68, -0.026)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p13")
 
 [node name="Crossbar14" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.68, 0)
+position = Vector3(0, 0.99, -0.026)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p14")
 
-[node name="Crossbar15" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.99, 0)
+[node name="Sash0Glass15" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.0, 0.37800000000000006, 0)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p15")
 
-[node name="Latch16" type="MeshInstance3D" parent="."]
-position = Vector3(0.041, 0.12, 0.037)
+[node name="Sash0Stile16" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(-0.33699999999999997, 0.37800000000000006, 0)
 rotation = Vector3(0, 0, 0)
 mesh = SubResource("p16")
+
+[node name="Sash0Rail17" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.0, 0.07900000000000007, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p17")
+
+[node name="Sash0Stile18" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.33699999999999997, 0.37800000000000006, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p18")
+
+[node name="Sash0Rail19" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.0, 0.677, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p19")
+
+[node name="Sash0Bar20" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.0, 0.36, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p20")
+
+[node name="Sash0Post21" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(-0.2075, 0.37800000000000006, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p21")
+
+[node name="Sash0Post22" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.2075, 0.37800000000000006, 0)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p22")
+
+[node name="Sash0Lift23" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(-0.17279999999999998, 0.079, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p23")
+
+[node name="Sash0Lift24" type="MeshInstance3D" parent="Sash0"]
+position = Vector3(0.17279999999999998, 0.079, 0.04)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("p24")

@@ -431,6 +431,7 @@ func decide():
 			var duration=game.massage_duration if appointment and repeatable(action) else 0.
 			if lasting:duration=lasting.pop_front()
 			if choose(action,duration):return
+			if not doc.actions.has(action):continue
 			# Leave out what cannot be done just now, as long as it would have ended up back here.
 			var step=Graph.beat(doc,"actions",action,variant)
 			if not game.pastimes.at_it(leader) or step.get("from","")!=key or step.to!=key:break

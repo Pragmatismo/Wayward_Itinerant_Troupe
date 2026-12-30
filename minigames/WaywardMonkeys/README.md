@@ -2,7 +2,7 @@
 
 You are a small monkey. There is a hotel. Get in, steal something, and get out with it.
 
-So far you can run about, climb and swing. There is nothing to steal yet but a pair of sunglasses, and nobody minds you except the cat. [The plan](TODO.md).
+So far you can run about, climb, swing and get chased. There is nothing to steal yet but a pair of sunglasses. [The plan](TODO.md).
 
 Import `project.godot` in this folder and press F5. It starts in the playground, under the old olive tree by the beach.
 
@@ -24,6 +24,11 @@ Import `project.godot` in this folder and press F5. It starts in the playground,
 - **Scrambling** is the same button held against a wall. Push towards the wall to go up, sideways to go along and away to come down. Wood and brick use up your breath and you start to slip. Trees and trellis do not. Tiles, paint and glass are no good. Jump to spring off.
 - One leads to another: jump at a wall with some speed and it takes you further up it. In the playground, run along a bench, swing from the shower and land on the next bench.
 - **The cat.** Go near it and it hisses, and instinct takes over. The monkey runs by itself until it is well away, faster than it can usually go. You can still steer a bit and jump. Push towards a tree and it goes up it, and stays there safe until you jump down. If the cat comes after you, turn or jump just as it leaps. If it lands on you, you go head over heels and drop whatever you had. Asleep, it can be crept past. It might also creep up on you, but not while you are looking.
+- **On its own ground the cat is worse.** Round its basket it hisses sooner and nearly always gives chase. Leave and it sits down.
+- **The nets.** Set foot in the kitchen and the chef drops everything, whips out a net and comes after you. The waiters are the same about the dining room. Get out of the room and you never existed. The caretaker is different: he looks for you anywhere, comes when somebody shouts, and keeps looking for a while when he loses you. None of them comes near your own tree.
+- **Getting away from a net.** They aim at where you are going, and then they cannot change their minds. Turn or jump once it is on its way. A dark ring shows where a big one will land. Under a table is safe from anything coming down. Two and a half metres up is out of reach. A `!` at the edge of the screen is somebody you cannot see, and it goes red as they swing.
+- **Caught** is the end of that run. You are back at the tree with nothing.
+- **Windows and doors.** Doors open for people and not for you, though people often leave them open for a while, unless there has been a monkey about. A window that is open can be jumped through. Take off about two metres away.
 - **Sunglasses.** Go near a pair and you have them. Stand still for a moment to put them on properly.
 
 ## Where things are
@@ -32,12 +37,17 @@ Import `project.godot` in this folder and press F5. It starts in the playground,
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
+- **posse.gd** is who minds about you, where, and what happens when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** points at whoever is behind you.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead. It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
+
+A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `guests` set to false keeps everybody else away. **Mind the nets** is a small level for trying all this out.
 
 A level's `cut` is explained at the top of [cut.gd](../../assets_3d/runtime/cut.gd). To rearrange the playground, change `add` in [playground.json](levels/playground.json): `at` is x and z in metres on the hotel map.
 
 ```sh
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=hotel
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=nets
 ```
