@@ -14,6 +14,8 @@ const NEAR=14.
 const FAR=20.
 const BIGGEST=16.        # nothing in the library reaches further than this from its middle
 const EACH=3             # made in one step
+const BLOCK=.9           # a solid block at least this big every way has a middle to be in
+const DEEP=.1            # and this far in is in it
 # Leaves give way, water parts, and print is only on the surface.
 const SOFT=["crown","leaf","lash","lettering","print","floor_print","printed_ball","spa_water","mud","neon","broadcast"]
 # A part can also say what it is made of, thirteenth in its row. canvas is stretched tight, and
@@ -21,6 +23,7 @@ const SOFT=["crown","leaf","lash","lettering","print","floor_print","printed_bal
 const LOOSE="loose"
 const KINDS=["","canvas","line"]
 static var shapes:={}    # look -> a shape for each of those, or null
+static var lumps:={}     # look -> its big solid blocks
 static var sizes:={}     # look -> the furthest any of it is from the middle
 var world
 var holds=preload("res://runtime/holds.gd").new()   # and where to grab it
@@ -143,3 +146,31 @@ func make(id):
 func forget(id):
 	for body in made[id].all:if is_instance_valid(body):body.queue_free()
 	made.erase(id)
+
+# The big solid blocks a model is made of: [the way into it, half its size, whether it is round].
+static func blocks(look:String)->Array:
+	if lumps.has(look):return lumps[look]
+	var keys:=look.split("|")
+	var out:=[]
+	if keys.size()==3:
+		for row in Cat.entries[keys[0]].variants[keys[1]][keys[2]]:
+			if row[0] is not String or row[0] not in ["box","padded","wall","round","gable"] or stuff(row)==LOOSE:continue
+			var half:=Vector3(row[5],row[6],row[7])*.5
+			if minf(half.x,minf(half.y,half.z))*2.<BLOCK:continue
+			out.append([Transform3D(Kit.facing(row),Vector3(row[2],row[3],row[4])).affine_inverse(),half,row[0]])
+	lumps[look]=out
+	return out
+
+# In the middle of something with no inside to it, such as a house that is only a front.
+func within(p:Vector3,deep:=DEEP)->bool:
+	for m in made.values():
+		if blocks(m.look).is_empty() or m.at.origin.distance_to(p)>size(m.look):continue
+		var at:Vector3=m.at.affine_inverse()*p
+		for b in blocks(m.look):
+			var q:Vector3=b[0]*at
+			var far:Vector3=b[1]-Vector3.ONE*deep
+			if absf(q.x)>far.x or absf(q.y)>far.y or absf(q.z)>far.z:continue
+			if b[2]=="round" and Vector2(q.x/far.x,q.z/far.z).length()>1.:continue
+			if b[2]=="gable" and absf(q.x)/b[1].x+(q.y+b[1].y)/(b[1].y*2.)>.9:continue
+			return true
+	return false

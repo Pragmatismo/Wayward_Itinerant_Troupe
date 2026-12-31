@@ -225,6 +225,14 @@ def firework(take):
             k=int(RATE*mine.uniform(.28,1.9));l=int(.012*RATE);out[k:k+l]+=(mine.standard_normal(l)*np.linspace(1,0,l)**2*mine.uniform(.1,.4))[:len(out)-k]
     return out*np.clip((t[-1]-t)*4,0,1)*.8
 
+def bell():
+    """One stroke of a bell half a metre across. The hum is an octave down and goes on longest."""
+    n=int(4.5*RATE);t=np.arange(n)/RATE;out=np.zeros(n)
+    for much,times,dies in ((.32,.5,.75),(.55,1.,1.3),(.42,1.19,1.7),(.24,1.5,2.4),(.36,2.,2.6),(.16,2.52,4.),(.14,3.01,5.),(.10,4.1,7.),(.06,5.4,10.)):
+        for off in (-.0011,.0011):out+=.5*much*np.sin(2*np.pi*523*times*(1+off)*t)*np.exp(-t*dies)
+    hit=np.random.default_rng(7).standard_normal(n)*np.exp(-t*130)*.25
+    return (out+hit)*np.clip(t*900,0,1)*np.clip((t[-1]-t)*2,0,1)*.55
+
 def master(x,level):
     x=np.stack([band(x[:,c],28) for c in (0,1)],1);x=np.tanh(x*level*1.15)/1.05;return x
 def save(name,x):
@@ -239,4 +247,5 @@ if __name__=='__main__':
     for who in VOICES:
         for take in range(3):y=chatter(who,take);save('%s_%d'%(who,take+1),master(np.stack([y,y],1),1.2))
     for kind in ('gasp','cheer','polite','tada'):save(kind,master(crowd(kind),1.3))
+    y=bell();save('bell',master(np.stack([y,y],1),1.))
     for take,name in enumerate(('bang_1','bang_2','whistle')):y=firework(take);save(name,master(np.stack([y,y],1),1.))

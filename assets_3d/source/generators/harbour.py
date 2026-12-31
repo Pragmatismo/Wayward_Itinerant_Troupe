@@ -550,7 +550,7 @@ def tower(v,s):
         for i in range(4):part((i-1.5)*.42,y,q*(w/2-.10),.09,.62,.09,STONE);part(q*(w/2-.10),y,(i-1.5)*.42,.09,.62,.09,STONE)
     part(0,y+2.05,0,w-.5,.16,.16,WOOD)
     rows=[[0,0,0,.46,.46,'a9823c'],[.05,0,0,.45,.45,'c49a48'],[.14,0,0,.37,.37,'c49a48'],[.50,0,0,.27,.27,'c49a48'],[.70,0,0,.21,.21,'c49a48'],[.80,0,0,.06,.06,'a9823c']]
-    parts.append(['loft','c49a48',0,y+1.18,0,1,1,1,0,.35,0,0,dict(rows=rows,n=24,exact=True)]);part(0,y+1.06,0,.13,.16,.13,IRON,'ball');stem((0,y+1.2,0),(0,y+1.8,0),.02,IRON)
+    parts.append(['loft','c49a48',0,y+1.18,0,1,1,1,0,.35,0,0,dict(rows=rows,n=24,exact=True,word='bell')]);part(0,y+1.06,0,.13,.16,.13,IRON,'ball');parts[-1].extend([.6,0,0,'bell']);stem((0,y+1.2,0),(0,y+1.8,0),.02,IRON)
     y+=2.35;part(0,y,0,w+.46,.17,w+.46,STONE);y+=.17
     for i in range(5):walling(0,y+i*.36,0,(w+.12)*(1-i/5.4),.37,(w+.12)*(1-i/5.4),PANTILE if v!='Stone' else SLATE)
     part(0,y+1.75,0,.10,.75,.10,IRON);part(0,y+2.05,0,.55,.05,.05,BRASS);part(.24,y+2.0,0,.20,.15,.03,BRASS,'padded')

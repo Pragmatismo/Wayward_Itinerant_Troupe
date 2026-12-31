@@ -82,6 +82,7 @@ The grounds of a country house, on the morning of a garden party. It is a place 
 | Canvas | Off the marquee, the pavilions and the parasols, and from there on to the lantern lines |
 | Hedges | Up any side of the maze and along the top of it |
 | House | Drainpipes and creepers to a flat roof that runs the whole length |
+| Stables | Along the ridge and up the clock tower to the bell |
 
 Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
 
@@ -120,7 +121,8 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbo
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
-- **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
+- **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
+- **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
 - **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. It also has what makes the cat fiercer here.

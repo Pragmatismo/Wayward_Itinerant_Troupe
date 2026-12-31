@@ -172,6 +172,8 @@ func blocked(place:Vector3,middle:Vector3,was:String,face:=Vector3.ZERO):
 	var now:=heart()
 	if middle.distance_to(now)<.0005:return
 	var hit:=place_ray(middle,now)
+	# Nor into the side of something that is only a front.
+	if hit.is_empty() and was=="swing" and g.solid.within(now,.05) and not g.solid.within(middle,.05):hit={"normal":(middle-now).normalized()}
 	if hit.is_empty() or was=="scramble" and doing==was and round_corner(middle,face,now,wall):return
 	# Upside down, its feet may be anywhere.
 	m.position=middle-Vector3.UP*.2 if was=="swing" else place
@@ -229,6 +231,7 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 	if not scramble:
 		last=null
 		return done(wall*.5)
+	var held:=[at,wall,kind]
 	var up:=(Vector3.UP-wall*wall.y).normalized()
 	var side:=up.cross(wall).normalized()
 	var p:=Vector3(push.x,0,push.y)
@@ -292,6 +295,16 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 				last=null
 				return done(move*.5+wall*.3)
 	if kind==holds.ROUGH and into>.1:better(side)
+	# Round the edge of a window frame there may be nothing but the wall it is set in. It stays put.
+	if g.solid.within(at+wall*m.WIDE,.02):
+		if g.solid.within(held[0]+held[1]*m.WIDE,.02):
+			last=null
+			shy=.3
+			return done(held[1]*.8)
+		at=held[0]
+		wall=held[1]
+		kind=held[2]
+		move=Vector3.ZERO
 	m.position=at+wall*m.WIDE-Vector3.UP*.19
 	if m.position.y<m.bottom()-.03:
 		m.position.y=m.bottom()+.02
@@ -412,7 +425,7 @@ func up_to(where:Vector3,d:Vector3,pace:float):
 	entry=pace
 
 # Room to stand on top of something thin.
-func perch(p:Vector3)->bool:return ray(p+Vector3.UP*.05,p+Vector3.UP*.4).is_empty()
+func perch(p:Vector3)->bool:return ray(p+Vector3.UP*.05,p+Vector3.UP*.4).is_empty() and not g.solid.within(p+Vector3.UP*.1,.02)
 
 func place_ray(a:Vector3,b:Vector3)->Dictionary:
 	return g.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a,b,g.Solid.PLACE))
@@ -427,7 +440,7 @@ func fits(p:Vector3)->bool:
 	q.shape=m.shape
 	q.transform=Transform3D(Basis(),p+Vector3.UP*(m.TALL*.5+.03))
 	q.collision_mask=g.Solid.MASK
-	return g.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty()
+	return g.get_world_3d().direct_space_state.intersect_shape(q,1).is_empty() and not g.solid.within(p+Vector3.UP*.2,.02)
 
 func pull(dt:float,push:Vector2,run:bool):
 	if m.asked>0.:hop=true
@@ -571,6 +584,7 @@ func away_with_it(push:Vector2):
 	for try_ in [spot,spot-Vector3.UP*.1,spot-Vector3.UP*.2,spot+fwd*.1-Vector3.UP*.1,top-Vector3.UP*.6,top-Vector3.UP*.7]:
 		spot=try_
 		if fits(spot):break
+	if g.solid.within(spot+Vector3.UP*.2,.02):spot=m.position
 	m.position=spot
 	var high:=up>3.4
 	var tight:=not fits(spot)
@@ -881,6 +895,12 @@ func rail(dt:float,push:Vector2,run:bool,scramble:bool):
 		u-=speed*dt
 		speed=0.
 		spot=hold.a+way*u
+		# Up whatever it is, if that is what is wanted.
+		if scramble and on*ahead.dot(way)>.3 and absf(bump.normal.y)<.6 and holds.grip(bump)!=holds.NONE:
+			m.position=spot
+			done()
+			wall_near(push)
+			return
 	m.position=spot
 	m.velocity=way*speed
 	if absf(speed)>.25:m.rotation.y=lerp_angle(m.rotation.y,atan2(way.x*signf(speed),way.z*signf(speed)),minf(1.,dt*16.))

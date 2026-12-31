@@ -152,6 +152,7 @@ func press():
 	if near:
 		take(near)
 		pressed=-1.
+	elif g.bells and g.bells.pull(m.heart()):pressed=-1.
 
 func release():pressed=-1.
 
@@ -242,6 +243,13 @@ func tick(dt:float):
 		look=.08
 		near=seek() if m.scare.butter<=0. and not m.scare.helpless() else {}
 		tag.visible=not near.is_empty()
+		if near.is_empty() and g.bells and m.scare.butter<=0. and not m.scare.helpless():
+			var bell:Dictionary=g.bells.near(m.heart())
+			if bell:
+				tag.text="Ring it"
+				tag.global_position=bell.at+Vector3.UP*.1
+				tag.show()
+				if g.menu:g.menu.tell("bell","F to ring it",4.,2)
 	if near:
 		tag.text=title(near.what)
 		if g.menu:g.menu.tell("take","F to take it",4.,3 if count.taken==0 else 1)
@@ -291,6 +299,16 @@ func clear_up():
 	laid.clear()
 
 # --- What people leave lying about ------------------------------------------
+
+# Whatever belongs on something in particular, in its place.
+func fit_out():
+	var all:Dictionary=rules.get("fitted",{})
+	for o in g.world.objects.values():
+		if o.prop or not is_instance_valid(o.node):continue
+		var model:String=o.f.get("model","")
+		for row in all.get(model+"|"+o.f.get("variant",""),all.get(model,[])):
+			var what:Array=row[0].split("|")
+			if World.Cat.entries.has(what[0]):place({"asset":what[0],"variant":what[1] if what.size()>1 else "","state":"","laid":true},o.node.global_transform*Vector3(row[1],row[2],row[3]),o.f.get("rotation",0.),false)
 
 # Puts things on tables, desks and sunbeds, the sort of thing somebody would. Nothing is saved.
 func strew():

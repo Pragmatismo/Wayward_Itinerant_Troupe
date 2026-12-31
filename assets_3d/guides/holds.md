@@ -37,6 +37,7 @@ To settle one model, put `"climb":"easy"`, `"rough"` or `"none"` at the top of i
 `solid.gd` makes the shapes and owns the holds, as `solid.holds`. Only what is near the player is there, measured from the outside of a thing and not its middle, so a house counts. A body has the meta `canvas` or `line` if that is what it is, and lines are on the layer `FINE`. The holds on big models are worked out in the background as a map opens.
 
 - `near(at, reach, rails_only)` gives `[distance, hold, nearest point, how far along]` for each, nearest first. A hold has ends `a` and `b`, `rail`, `out` for the open side of an edge, `ring` for part of a round rim, and `in` for the safe side of a fence at the edge of the world.
+- `within(at)` says whether somewhere is in the middle of something solid, such as a house that is only a front. It goes by the blocks a kit is made of that are 0.9 m or more every way.
 - `grip(hit)` takes what a ray found and gives `NONE`, `ROUGH` or `EASY`.
 
 Ceilings are solid from above as well as below, so a roof is a floor for whoever gets up there.

@@ -136,6 +136,12 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			"lash","bow":preload("res://flex.gd").add(mesh,part)
 	return mesh
 
+# Which way round a box or a cylinder is. Prints and cloth are laid flat as well, above.
+static func facing(part:Array)->Basis:
+	var tilt:=deg_to_rad(part[10]) if part.size()>10 else 0.
+	var pitch:=deg_to_rad(part[11]) if part.size()>11 else 0.
+	return Basis(Vector3.UP,deg_to_rad(part[8]))*Basis(Vector3.BACK,tilt)*Basis(Vector3.RIGHT,pitch)
+
 # The same finishes the walls of a room have. Studio has none, and shows the plain colour.
 static func plaster(style:String)->Material:
 	if not ResourceLoader.exists("res://wall_system.gd"):return null

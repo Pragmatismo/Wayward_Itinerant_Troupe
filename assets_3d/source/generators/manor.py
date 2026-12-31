@@ -72,6 +72,11 @@ def shell(w,d,h,floors,finish=ASHLAR,quoins=True,rail=True,openings=lambda i:Non
             for i in range(n):balustrade(w/n,(i+.5-n/2)*w/n,h+.02,q*(d/2-.12),0)
             balustrade(d-.5,q*(w/2-.12),h+.02,0,90)
 
+def bell(x,top,z,k,c=GOLD):
+    """k across, hanging from top. Anything with a part marked bell can be rung."""
+    d=shade(c,.8);loft([[0,0,0,.50*k,.50*k,d],[.06*k,0,0,.49*k,.49*k],[.18*k,0,0,.39*k,.39*k],[.60*k,0,0,.29*k,.29*k],[.80*k,0,0,.22*k,.22*k],[.92*k,0,0,.07*k,.07*k,d],[1.02*k,0,0,.05*k,.05*k,d]],x,top-1.02*k,z,c,20,.35,word='bell')
+    ball(x,top-1.02*k,z,.17*k,.20*k,.17*k,IRON);parts[-1].extend([.6,0,0,'bell'])
+
 def urn(x,y,z,k=1.,fill=None,c=PALE):
     box(x,y,z,.40*k,.10*k,.40*k,c);turn([[.10,.13],[.14,.16],[.20,.07],[.30,.075],[.36,.17],[.48,.27],[.60,.29],[.72,.24],[.78,.26],[.82,.33],[.86,.34],[.87,.29],[.80,.24]] if k==1 else [[a*k,b*k] for a,b in ((.10,.13),(.14,.16),(.20,.07),(.30,.075),(.36,.17),(.48,.27),(.60,.29),(.72,.24),(.78,.26),(.82,.33),(.86,.34),(.87,.29),(.80,.24))],x,y,z,c)
     if fill is None:return
@@ -119,9 +124,10 @@ def house(v,s):
             for q in (-1,1):box(x+q*1.24,0,d/2+.02,.20,2.9,.16,PALE);stem((x+q*1.0,.2,d/2+.085),(x+q*.15,2.6,d/2+.085),.035,'3b5a4d')
         for x in (-1.5,1.5):sash(x,1.1,d/2,.85,1.45)
         H0=h;h+=1.15;walling(0,H0,0,2.0,h+2.1-H0,2.0,BRICK);box(0,h+2.1,0,2.3,.14,2.3,PALE)
-        part(0,h+.95,1.00,1.10,1.10,.14,WHITE,'ball');h+=.4;stem((0,h+1.10,1.10),(0,h+1.44,1.10),.022,IRON);stem((0,h+1.10,1.10),(.22,h+1.00,1.10),.022,IRON);h-=.4
-        for i in range(4):a=math.radians(45+90*i);stem((.62*math.cos(a)*1.2,h+2.24,.62*math.sin(a)*1.2),(.62*math.cos(a)*1.2,h+3.1,.62*math.sin(a)*1.2),.05,WHITE)
-        part(0,h+3.1,0,2.1,1.1,2.1,'6f9a8c','cone');stem((0,h+4.1,0),(0,h+4.9,0),.02,IRON);box(.12,h+4.72,0,.5,.12,.02,GOLD);ball(0,h+2.6,0,.40,.44,.40,GOLD)
+        parts.append(['round',WHITE,0,h+1.5,1.01,1.1,.12,1.1,0,.8,0,90]);h+=.4;stem((0,h+1.10,1.10),(0,h+1.44,1.10),.022,IRON);stem((0,h+1.10,1.10),(.22,h+1.00,1.10),.022,IRON);h-=.4
+        for i in range(4):a=math.radians(45+90*i);stem((.62*math.cos(a)*1.2,h+2.24,.62*math.sin(a)*1.2),(.62*math.cos(a)*1.2,h+3.6,.62*math.sin(a)*1.2),.05,WHITE)
+        box(0,h+3.42,0,1.5,.10,.10,WHITE);bell(0,h+3.42,0,.62)
+        part(0,h+3.55,0,2.1,1.1,2.1,'6f9a8c','cone');stem((0,h+4.55,0),(0,h+5.35,0),.02,IRON);box(.12,h+5.17,0,.5,.12,.02,GOLD)
         return
     w,d,h=9.,8.,7.2;shell(w,d,h,2)
     n=3

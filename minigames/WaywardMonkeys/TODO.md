@@ -154,7 +154,8 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] A first layout to run about in
 - [ ] Move things until the routes are right, by playing it
 - [x] Odds and ends: shop signs, posters, geraniums, a statue, a cannon, nests
-- [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going, a bell that makes everybody look up
+- [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going
+- [x] A bell to ring in the bell tower. Everybody looks up to see what time it is
 - [ ] Boats that rock
 - [x] Stallholders with brooms, each minding their own stall. Fishermen with landing nets on the quay
 - [x] Harbour cats with a patch each
@@ -178,6 +179,9 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 - [x] The gardener's corner: greenhouse, wheelbarrow, hose
 - [x] A first layout to run about in, with a maze and a hollow oak to live in
 - [ ] Move things until the routes are right, by playing it
+- [x] A bell in the clock tower over the stables, to ring
+- [x] Flags on the cars, to steal
+- [ ] **Ring the bell and tea is early.** Whoever is serving comes out at a run with everything, whether it is ready or not. The marquee fills up and the kitchen door is left open. It works once or twice before the butler goes up to see to it
 - [ ] Rain that comes on properly, for the cloudburst. Puddles, and umbrellas
 - [ ] A croquet ball that rolls when it is hit, and trips people up
 

@@ -7,6 +7,7 @@ const Creature=preload("res://runtime/animals/creature.gd")
 const FAR:=11.
 const CLOSE:=1.3         # nearer than this, there is a monkey whatever is in the sky
 const GAZE:=2.2          # seconds of looking up at one bang
+const USED_TO:=40.       # seconds before the same bell is worth looking up for again
 const ROUND:=.1
 const SECRET:=1.25       # this far up, nobody thinks to look
 var g
@@ -18,6 +19,7 @@ var calm:={}             # person -> not bothered again before this
 var nature_:={}
 var wait:=0.
 var seen:=0.             # the surest anybody is, for the eye on the screen
+var tolled:=-INF         # when a bell last made anybody look
 var wow:=0.              # seconds that everybody goes on looking up
 var up:={}               # person -> how far back their head is, and what it was before
 var spotted:=0.          # seconds since somebody last had a proper look
@@ -54,8 +56,18 @@ func sight(p)->float:
 # --- A bang ------------------------------------------------------------------
 
 func bang(at:Vector3):
-	wow=GAZE
 	g.menu.tell("bang","Everybody looks up at the bangs. That is the moment.",5.)
+	stare()
+
+# Nobody expects a bell. Straight after, they do.
+func bell(_at:Vector3):
+	if g.behaviour.elapsed-tolled<USED_TO:return
+	tolled=g.behaviour.elapsed
+	g.menu.tell("tolled","Everybody looks up to see what time it is",4.)
+	stare()
+
+func stare():
+	wow=GAZE
 	for p in g.people:
 		if not is_instance_valid(p) or not p.visible or p.asleep or p.position.distance_to(m.position)>32.:continue
 		if not up.has(p):up[p]={"how":0.,"set":Quaternion.IDENTITY,"was":Quaternion.IDENTITY,"bone":p.body.rig.find_bone("head")}

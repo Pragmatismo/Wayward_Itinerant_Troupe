@@ -158,6 +158,49 @@ func ridge(h:Dictionary)->Dictionary:
 		if r.rail and r.a.distance_to(r.b)>2.5 and (best.is_empty() or r.a.y>best.a.y):best=r
 	return {"a":on(h,best.a),"b":on(h,best.b)} if best and best.a.y>4. else {}
 
+# Up at the front of a house and on top of it, trying everything at once.
+func inside_out(kind:String,goes:int):
+	var into:=0
+	var those:=all(kind)
+	var before:int=m.freed
+	for go_ in goes:
+		var o:Dictionary=those[go_%those.size()]
+		var b:AABB=o.node.mesh.get_aabb()
+		var high:=go_%2==0
+		await put(on(o,Vector3(randf_range(b.position.x,b.end.x),b.end.y+.2 if high else 1.,b.end.z+(-randf()*3. if high else .8))),o.node.position,10)
+		if g.solid.within(m.heart()):continue
+		for i in 600:
+			if i%17==0:
+				for a in ["forward","back","left","right","run","grab","scramble"]:c.press(a,randf()<(.75 if a in ["forward","run"] else .55 if a in ["grab","scramble"] else .25))
+				c.press("jump",randf()<.35)
+				g.eye.turn(Vector2(randf_range(-.8,.8),randf_range(-.2,.2)))
+			await c.get_tree().physics_frame
+			into+=int(m.sunk==3)
+	c.expect(into==0,"Never inside a %s, however hard it tries. %d times, and let out %d"%[kind.replace("_"," "),into,m.freed-before])
+	# And if it ever were.
+	var o:Dictionary=those[0]
+	await put(on(o,Vector3(0,.1,o.node.mesh.get_aabb().end.z+1.2)),o.node.position,30)
+	m.position=on(o,Vector3(0,2.,0))
+	c.expect(await c.until(func():return not g.solid.within(m.heart()) and m.tricks.fits(m.position),90),"Put back outside %s"%m.position)
+
+# Every bell there is, by hand and by running into it.
+func bells():
+	c.expect(g.bells.list.size()>0,"There is something to ring")
+	for b in g.bells.list:
+		var n:int=g.bells.count
+		var side:Vector3=b.at+Vector3(0,-b.box.size.y*.5-.25,b.box.size.z*.5+.3)
+		var floor_:Dictionary=m.tricks.ray(side+Vector3.UP*.2,side+Vector3.DOWN*2.)
+		await put(floor_.position+Vector3.UP*.05 if floor_ else side,b.at,12)
+		if g.bells.near(m.heart()).is_empty():m.position=side
+		m.loot.press()
+		m.loot.release()
+		c.expect(g.bells.count==n+1 and b.node!=null,"Rings at a pull %s"%b.at)
+		await c.until(func():return b.tolls>=3,240)
+		c.expect(b.tolls>=3 and b.o.node.mesh!=b.was,"And again, more quietly")
+		m.position=b.at+Vector3(0,-.2,b.box.size.z*.5+.75)
+		m.velocity=Vector3(0,1.5,-5.)
+		c.expect(await c.until(func():return g.bells.count==n+2,30),"Rings when it is run into")
+
 # Anything at all, from all over the place.
 func loose():
 	var bad:={"lost":0,"under":0,"through":0,"inside":0,"stuck":0}
@@ -181,6 +224,7 @@ func loose():
 			steps+=1
 			been[Vector2i(m.here/3.)]=true
 			bad.through+=int(c.through())
+			bad.inside+=int(m.sunk==3)
 			if not g.world.world_box.has_point(m.here) or not m.position.is_finite():bad.lost+=1
 			if m.position.y<m.bottom()-.17:
 				bad.under+=1
@@ -191,7 +235,9 @@ func loose():
 				bad.stuck+=1
 				print("INFO stuck ",m.position," ",m.tricks.doing," ",m.velocity)
 	print("INFO loose ",snappedf(float(Time.get_ticks_msec()-time)/steps,.01)," ms a step, ",g.solid.made.size()," solid things, ",been.size()," places, let out ",m.freed)
-	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.stuck==0,"Anything at all, all over the place %s"%bad)
+	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.inside==0 and bad.stuck==0,"Anything at all, all over the place %s"%bad)
+	await inside_out("harbour_house",16)
+	await bells()
 	await birds()
 
 # --- What comes down out of the sky -----------------------------------------

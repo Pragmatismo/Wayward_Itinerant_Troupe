@@ -19,7 +19,7 @@ def swag(x,y,z,w,c,n=5,yaw=0,dip=.16):
     onto(f,(x,y,z),yaw)
 
 def wheel(x,y,z,across,wide,c,deep=None):
-    parts.append(['round',c,x,y-wide/2,z,across,wide,deep or across,0,.6,0,90])
+    parts.append(['round',c,x,y-wide/2,z,across,wide,deep or across,0,.6,90,0])
 
 def rope(a,b,r=.008):stem(a,b,r,'d9cfb8');parts[-1].extend([0,'line'])
 
@@ -110,22 +110,25 @@ def flowers(x,y,z,k=1.):
     turn([[0,.05*k],[.04*k,.07*k],[.12*k,.06*k],[.16*k,.075*k]],x,y,z,SILVER,14);rng=random.Random(9)
     for i in range(20):
         a=i*2.4;r=.115*math.sqrt((i+.5)/20)*k;part(x+r*1.3*math.cos(a),y+(.17+.10*(1-r/.13/k))*k,z+r*1.3*math.sin(a),.065*k,.055*k,.065*k,('e58aa6','f7e4e0','c93a5a','6f9a5c','f3d8a0')[i%5],'crown')
+OFF=.115  # what shows of the legs, so that it looks worth trying
+def leg(x,z,h):
+    box(x,.13,z,.075,h-.13,.075,'6f4528');drum(x,.03,z,.062,.10,'6f4528');ball(x,.03,z,.075,.06,.075,GOLD)
 def cloth(w,d,h,c=IVORY,edge=GOLD,round_=False):
     if round_:
         drum(0,h-.03,0,w,.034,c);n=26
-        for i in range(n):a=math.tau*i/n;r=w/2+.012+.014*(i%2);loose(r*math.cos(a),0,r*math.sin(a),math.tau*r/n+.012,h-.01,.014,shade(c,.96+.04*(i%2)));parts[-1][8]=90-math.degrees(a);loose(r*1.01*math.cos(a),.04,r*1.01*math.sin(a),math.tau*r/n+.012,.03,.016,edge);parts[-1][8]=90-math.degrees(a)
+        for i in range(n):a=math.tau*i/n;r=w/2+.012+.014*(i%2);loose(r*math.cos(a),OFF,r*math.sin(a),math.tau*r/n+.012,h-.01-OFF,.014,shade(c,.96+.04*(i%2)));parts[-1][8]=90-math.degrees(a);loose(r*1.01*math.cos(a),OFF+.03,r*1.01*math.sin(a),math.tau*r/n+.012,.03,.016,edge);parts[-1][8]=90-math.degrees(a)
         return
     box(0,h-.03,0,w,.034,d,c)
     for q in (-1,1):
         n=round(w/.16)
-        for i in range(n):loose((i+.5-n/2)*w/n,0,q*(d/2+.010+.014*(i%2)),w/n+.012,h-.005,.014,shade(c,.96+.04*(i%2)));loose((i+.5-n/2)*w/n,.04,q*(d/2+.014+.014*(i%2)),w/n+.012,.03,.016,edge)
+        for i in range(n):loose((i+.5-n/2)*w/n,OFF,q*(d/2+.010+.014*(i%2)),w/n+.012,h-.005-OFF,.014,shade(c,.96+.04*(i%2)));loose((i+.5-n/2)*w/n,OFF+.03,q*(d/2+.014+.014*(i%2)),w/n+.012,.03,.016,edge)
         m=round(d/.16)
-        for i in range(m):loose(q*(w/2+.010+.014*(i%2)),0,(i+.5-m/2)*d/m,.014,h-.005,d/m+.012,shade(c,.96+.04*(i%2)));loose(q*(w/2+.014+.014*(i%2)),.04,(i+.5-m/2)*d/m,.016,.03,d/m+.012,edge)
+        for i in range(m):loose(q*(w/2+.010+.014*(i%2)),OFF,(i+.5-m/2)*d/m,.014,h-.005-OFF,d/m+.012,shade(c,.96+.04*(i%2)));loose(q*(w/2+.014+.014*(i%2)),OFF+.03,(i+.5-m/2)*d/m,.016,.03,d/m+.012,edge)
 
 def long_table(v,s):
     W,D,H=3.,.95,.78
-    for x in (-1.3,1.3):
-        for z in (-.34,.34):box(x,0,z,.05,H-.03,.05,TEAK)
+    for x in (-1.44,0,1.44):
+        for z in (-.42,.42):leg(x,z,H-.03)
     cloth(W,D,H,IVORY if v=='Ivory' else SAGE)
     if s=='Bare':return
     if s=='Tea':
@@ -159,7 +162,8 @@ def long_table(v,s):
         ball(0,y+.05,0,.10,.10,.10,'d9617f');flowers(-1.1,H,0);flowers(1.1,H,0)
 
 def round_table(v,s):
-    drum(0,0,0,.5,.05,IRON);drum(0,.05,0,.08,.68,IRON);cloth(1.25,1.25,.76,IVORY if v=='Ivory' else BLUSH,GOLD,True)
+    for i in range(4):a=math.tau*(i+.5)/4;leg(.56*math.cos(a),.56*math.sin(a),.73)
+    cloth(1.25,1.25,.76,IVORY if v=='Ivory' else BLUSH,GOLD,True)
     if s=='Set for tea':
         flowers(0,.76,0,.85)
         for i in range(4):a=math.tau*(i+.5)/4;cup(.44*math.cos(a),.76,.44*math.sin(a));turn([[0,.05],[.01,.08],[.014,.08]],.42*math.cos(a+.5),.76,.42*math.sin(a+.5),CHINA,14)
@@ -187,6 +191,13 @@ def mallets(v,s):
         x=-.27+.18*i;k=len(parts);drum(0,.0,0,.026,.86,'d9b27a');box(0,-.09,0,.075,.09,.24,TEAK);drum(0,.62,0,.034,.18,c);place(k,(x,.16,.08),turned(-8,0,0));ball(x,.21,-.10,.09,.09,.09,c)
 
 # ------------------------------------------------------------------ on the drive
+def car_flag(v,s):
+    """Stands on its own stick. The other end goes in a wing of a limousine, or in a monkey."""
+    c,d={'Her ladyship’s':('8f2f35',GOLD),'The mayor’s':('274b7a','f1ecdf'),'Somebody foreign':('3f8a5c','e9c14a')}[v]
+    drum(0,0,0,.014,.44,SILVER);ball(0,.45,0,.030,.030,.030,GOLD)
+    for i in range(5):
+        k=len(parts);box(0,-.075,0,.007,.15-.006*i,.052,c);box(0,-.012,0,.009,.030,.052,d);place(k,(.010*math.sin(i*1.5),.345-.004*i,-.03-.048*i),turned(0,14*math.cos(i*1.5)))
+
 def limousine(v,s):
     """As long as a bus and about as easy to park."""
     c,d={'Black and silver':('24262c','c9ced2'),'Cream and burgundy':('efe3c6','6e1f2c')}[v]
@@ -195,7 +206,7 @@ def limousine(v,s):
     parts.append(['loft',d,0,0,0,1,1,1,0,.28,0,0,dict(rows=[[.92,0,1.55,.42,1.25,d],[1.12,0,1.50,.40,1.24,d],[1.20,0,1.46,.30,1.16,d],[1.21,0,1.46,.01,.01,d]],n=30,exact=True,corner=5)])
     k([[.92,0,-.95,.78,1.62],[1.30,0,-1.00,.75,1.52,GLASS],[1.62,0,-1.08,.70,1.36,GLASS],[1.66,0,-1.08,.72,1.40],[1.76,0,-1.10,.62,1.22],[1.79,0,-1.10,.01,.01]])
     for q in (-1,1):
-        for z in (.42,-.42,-1.25,-2.18):box(q*.735,.94,z,.045,.72,.09,c)
+        for z in (-.42,-1.25):box(q*.725,.94,z,.045,.66,.09,c)
         for z in (1.92,-1.92):
             two=v!='Black and silver';wheel(q*.73,.50,z,.88,.30,d if two else c,1.16)
             for wide,across,col in ((.20,.72,'1d1e21'),(.23,.46,d if two else SILVER),(.25,.14,SILVER)):wheel(q*.80,.36,z,across,wide,col)
@@ -205,8 +216,8 @@ def limousine(v,s):
     for i in range(9):box((i-4)*.062,.50,2.835,.022,.58,.02,'8d9398')
     part(0,1.12,2.78,.72,.16,.14,SILVER,'ball');ball(0,1.24,2.80,.05,.10,.12,SILVER);[ball(q*.05,1.27,2.77,.09,.03,.05,SILVER) for q in (-1,1)]
     box(0,.30,2.90,1.70,.11,.09,SILVER);box(0,.30,-2.88,1.70,.11,.09,SILVER);box(0,.52,-2.80,.46,.12,.04,'efe9da')
-    # A flag, which means that somebody is in it.
-    stem((-.62,.95,2.4),(-.62,1.35,2.4),.008,SILVER);box(-.62,1.22,2.27,.008,.13,.24,'8f2f35')
+    # Somewhere to put a flag, for when somebody is in it.
+    for q in (-1,1):drum(q*.66,.90,2.10,.035,.055,SILVER)
 
 # ------------------------------------------------------------------ the gardener's
 def barrow(v,s):
@@ -288,6 +299,7 @@ if __name__=='__main__':
     asset('croquet_peg','Croquet peg','equipment/croquet',T+'croquet game sport',peg)
     asset('croquet_stand','Croquet mallets','equipment/croquet',T+'croquet game sport mallet ball',mallets,climb='rough')
     asset('limousine','Limousine','vehicles/cars','outdoor vehicle car road posh wedding mayor',limousine,variants=('Black and silver','Cream and burgundy'))
+    asset('car_flag','Little flag off a car','props/souvenirs','outdoor flag pennant car official souvenir garden party',car_flag,variants=('Her ladyship’s','The mayor’s','Somebody foreign'))
     asset('wheelbarrow','Wheelbarrow','equipment/gardening',T+'gardener barrow soil spade',barrow,states=('Full','Empty'),climb='rough')
     asset('hose_reel','Hose on a reel','equipment/gardening',T+'gardener water hose',hose,climb='rough')
     asset('glasshouse','Greenhouse','landscaping/structures',T+'gardener glass tomatoes',glasshouse,climb='rough',walk_boxes=[[0,q*1.25,5.,.7,1.9] for q in (-1,1)]+[[-2.5,0,.2,3.,1.9]]+[[2.5,z*1.0,.2,1.,1.9] for z in (-1,1)])

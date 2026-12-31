@@ -1,5 +1,5 @@
 {
- "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar, and so can what it comes off. out is how many before it is picked clean, and refill how many seconds that lasts. praise is said over the heap at home.",
+ "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar, and so can what it comes off. out is how many before it is picked clean, and refill how many seconds that lasts. fitted is what belongs in a certain place on something, in metres from its middle: a flag on a car. praise is said over the heap at home.",
  "out": 5,
  "refill": 90,
  "strew": [
@@ -15,6 +15,10 @@
   {"on": ["barrel", "timber_stack"], "odds": 0.4, "most": 1, "things": ["hat|Flat cap", "neckerchief|Navy", "spyglass|Brass and leather", "ship_in_bottle", "fresh_fish"]},
   {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
  ],
+ "fitted": {
+  "limousine|Black and silver": [["car_flag|Her ladyship’s", 0.66, 0.94, 2.1], ["car_flag|Her ladyship’s", -0.66, 0.94, 2.1]],
+  "limousine|Cream and burgundy": [["car_flag|The mayor’s", 0.66, 0.94, 2.1], ["car_flag|The mayor’s", -0.66, 0.94, 2.1]]
+ },
  "displays": {
   "buffet_table": [["croissant", "Butter"], ["apple"], ["doughnut", "Strawberry"], ["grapes", "Green"], ["baguette"], ["banana"]],
   "fruit_bowl": [["apple"], ["banana"], ["orange"], ["grapes", "Black"]],
@@ -32,6 +36,7 @@
  },
  "praise": {
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
+  "car_flag": "You are now an embassy.",
   "medals": "For courage. Yours, now.",
   "neckerchief": "You could rob a coach in that.",
   "anchor_pendant": "It goes with everything damp.",

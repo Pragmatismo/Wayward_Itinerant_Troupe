@@ -3,6 +3,7 @@ extends "res://runtime/sandbox.gd"
 ## sandbox. There is no person being played, only this.
 const Glow=preload("res://glow.gd")
 const Fireworks=preload("res://runtime/fireworks.gd")
+const Bells=preload("res://bells.gd")
 const Solid=preload("res://runtime/solid.gd")
 const Cut=preload("res://runtime/cut.gd")
 const Monkey=preload("res://monkey.gd")
@@ -23,6 +24,7 @@ var posse:=Posse.new()
 var folk=null
 var stage=null           # what it has been sent for, if it has
 var nest=null            # where it is going with it all
+var bells=null           # anything with a bell in it
 var rockets=null         # fireworks, if there are any
 var lamps=null           # the street lamps, where a level wants them
 var screen:=CanvasLayer.new()
@@ -164,6 +166,11 @@ func move_in():
 		folk=Folk.new()
 		folk.setup(self)
 		if level.get("strew",true):monkey.loot.strew()
+	monkey.loot.fit_out()
+	bells=Bells.new()
+	add_child(bells)
+	bells.setup(self)
+	if folk:bells.rung.connect(folk.bell)
 	posse.setup(self)
 	solid.follow(monkey.here,1.,true)
 	eye=Eye.new()
@@ -184,6 +191,8 @@ func move_out():
 	animals.quarry=[]
 	for a in animals.list:
 		if a.hunt and a.hunt.doing:a.hunt.stop(0.)
+	bells.free()
+	bells=null
 	monkey.loot.tag.free()
 	monkey.free()
 	monkey=null
@@ -206,6 +215,7 @@ func _physics_process(dt):
 		folk.look_up(dt)
 	else:quiet(dt)
 	if rockets:rockets.tick(dt)
+	bells.tick(dt,monkey)
 	if lamps:lamps.street(monkey.position,1.-world.daylight.sky.get_shader_parameter("daylight"),dt,people)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)

@@ -63,6 +63,9 @@ var flaps:=0             # times it has changed its mind there
 var doing_:=""
 var again:=0             # and lately, so that each time it goes further
 var popped:=-INF
+var outside:=Vector3.ZERO # where it was when it was last not in the middle of anything
+var sunk:=0              # how many looks running it has been
+var peek:=0.
 var freed:=0             # times it has had to be let out
 var wet:=false
 var standing:=false
@@ -96,6 +99,7 @@ func setup(game,at:Vector2,facing:float):
 	rotation.y=facing
 	safe=position
 	roomy=position
+	outside=position
 	anchor=position
 	shown=global_transform
 	tricks.setup(self)
@@ -169,6 +173,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	grab=will[2]
 	scramble=will[3]
 	loot.tick(dt)
+	buried(dt)
 	wedged(dt,push,push!=Vector2.ZERO or asked>0. or grab or scramble)
 	if tricks.tick(dt,push,run,grab,scramble):
 		body.gaze=body.gaze.lerp(Vector2.ZERO,minf(1.,dt*5.))
@@ -239,6 +244,30 @@ func bounce()->bool:
 	return false
 
 # --- Stuck ------------------------------------------------------------------
+
+# Through the side of something that is only a front, such as a house, and in the middle of it.
+# A swing or a climb may clip the edge of one for a moment. Longer than that, and it is back
+# where it last was outside.
+func buried(dt:float):
+	peek-=dt
+	if peek>0.:return
+	peek=.1
+	if not g.solid.within(heart()):
+		sunk=0
+		if tricks.doing in ["","scramble","rail"] and tricks.fits(position):outside=position
+		return
+	sunk+=1
+	if sunk<4:return
+	sunk=0
+	freed+=1
+	if tricks.doing:tricks.done()
+	tricks.shy=.5
+	if g.solid.within(outside+Vector3.UP*.2):outside=roomy if not g.solid.within(roomy+Vector3.UP*.2) else g.world.ground(Vector2(g.level.start[0],g.level.start[1]))+Vector3.UP*.05
+	position=outside
+	anchor=position
+	velocity=Vector3.ZERO
+	standing=false
+	jumping=false
 
 const JAMMED:=.35        # this long with no way out and it is let out
 const POCKET:=1.2        # and this long in somewhere it fits but cannot leave

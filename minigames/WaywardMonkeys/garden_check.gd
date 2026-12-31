@@ -124,6 +124,21 @@ func test(check):
 			edge.append(p+d)
 			free=free or to.distance_to(from)>24.
 	expect.call(free,"There is a way into the maze, and out of it")
+	# --- A flag, off a car.
+	var car:Dictionary=all("limousine")[0]
+	var flags:Array=g.world.objects.values().filter(func(o):return o.f.get("model",o.f.get("asset",""))=="car_flag")
+	expect.call(flags.size()==all("limousine").size()*2,"Every car has its flags, %d"%flags.size())
+	await put(on(car,Vector3(1.25,.1,2.1)),on(car,Vector3(0,.1,2.1)))
+	c.press("scramble")
+	await go(on(car,Vector3(.3,.1,2.1)),["scramble"],func():return m.loot.near.get("what",{}).get("asset","")=="car_flag",120)
+	m.loot.press()
+	m.loot.release()
+	expect.call(m.loot.holding().any(func(w):return w.asset=="car_flag"),"Has a flag off a car %s"%[m.loot.holding()])
+	for slot in m.loot.order.duplicate():m.loot.put_down(slot)
+	# --- Up the clock tower, off the roof.
+	var tower:Dictionary=all("manor_house","Stables, with a clock")[0]
+	await put(on(tower,Vector3(-2.2,6.6,.1)),on(tower,Vector3(0,6.6,.1)),30)
+	expect.call(await go(on(tower,Vector3(0,6.,.1)),["scramble"],func():return m.standing and m.position.y>on(tower,Vector3(0,7.6,0)).y,500),"Up the clock tower %s"%[tower.node.global_transform.affine_inverse()*m.position])
 	# --- Being a statue.
 	var plinth:Dictionary=all("garden_statue","Nobody")[0]
 	await put(on(plinth,Vector3(0,1.4,0)),on(plinth,Vector3(0,1,5)),60)
@@ -131,4 +146,6 @@ func test(check):
 	print("INFO ",m.tricks.count," bounces ",m.bounces," let out ",m.freed)
 	await loose()
 
+# No houses from the harbour here, and nothing with wings yet.
+func inside_out(kind:String,goes:int):await super("manor_house",goes*2)
 func birds():pass
