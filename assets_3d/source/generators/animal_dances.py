@@ -196,6 +196,20 @@ def dances(r,turn,stride):
         s=cos(b,2,-.06);g=snap(sin(b,8),2.5);return on(.45+.10*drop(b),.006*s,-2*s,0,{'L':(.012,.272,.118,-10,-60),'R':(.012,.262,.124,-10,-60)},f,bow=26,nod=2,look=26*g,tip=5*g,wag=6*s,tail=(20,-24,-14,-4,4),jaw=0,elbow=(.5,-1,-.4))
     walk('shuffle',8,.120,.018,shuffle,duty=.66)
 
+    fists={'L':(.100,.215,-.030,30),'R':(.100,.215,-.030,30)}
+    def stomp(b,f):
+        # Every step of it meant. Arms straight down, chin out, and down comes the foot.
+        s=cos(b,2,-.06);d=drop(b,3)
+        return on(.06+.62*d,.016*s,-6*s,16*s,{'L':(.104,.222+.03*max(0,-s),.020-.095*s,34),'R':(.104,.222+.03*max(0,s),.020+.095*s,34)},f,bow=20+7*d,nod=-6+15*d,tip=4*s,wag=26*sin(b,2),tail=(30,-26,-6,8,16),jaw=4+9*d,elbow=(1,-.6,-.3))
+    walk('stomp',8,.285,.095,stomp,duty=.52)
+    # One foot, once, to show that it could.
+    lifted={'R':(.060,.150,.010,-10,16)}
+    once('stamp',2,[(0,on(.1,hands=fists)),(.5,on(.05,-.020,7,-8,fists,lifted,nod=-14,jaw=10)),(1,on(.55,0,0,6,fists,bow=20,nod=14,jaw=20)),(1.25,on(.3,0,0,4,fists,bow=14,nod=6,jaw=12)),(2,on(.12,hands=fists,bow=8,jaw=4))])
+    # Might one have the pleasure. One paw up to her and the other behind its back.
+    def offer(b):
+        d=drop(b,2);s=sin(b,8);return on(.14+.10*d,-.012+.006*s,3,-8,{'R':(.060,.500+.010*s,.215,-70,20),'L':(-.020,.250,-.085,30)},{'R':(.058,.038,.040,0,8)},bow=10,nod=-34,tip=8*s,wag=12*sin(b,4),jaw=4,tail=(70,-6,-22,-20,-8))
+    jig('offer',8,offer,1)
+
     # Here it is, then. Turns to face them, and there it stands.
     hipped=lambda k,arm,**e:on(.12,.034*k,-11*k,6*k,{('R' if k>0 else 'L'):HIP,('L' if k>0 else 'R'):arm},{('L' if k>0 else 'R'):(.090,.038,-.020,0,34)},**{**dict(tip=11*k,wag=22*k,tail=(80,-4,-24,-26,-12)),**e})
     high=(.120,.640,.060,-150)
@@ -227,6 +241,8 @@ def dances(r,turn,stride):
     jig('perch',8,lambda b:perch(edge,b,x=4*drop(b),y=18*sin(b,8),z=7*sin(b,4),kick=1.1,jaw=4,lean=3*sin(b,4)),1)
     jig('adore',8,lambda b:perch(heart,b,x=-6+2*drop(b),z=12*snap(sin(b,4),1.4),y=5*sin(b,4),kick=1.,jaw=9,lean=5*sin(b,4)),2,shut=[[10,40],[58,88]])
     jig('perch_wild',4,lambda b:perch({'L':(.100+.05*cos(b,2),.500,.050,-150),'R':(.100-.05*cos(b,2),.500,.050,-150)},b*2,x=-10+8*drop(b),z=12*cos(b,2),kick=1.3,jaw=20,lean=7*cos(b,2)),3)
+    # Down comes a paw to be taken.
+    jig('perch_reach',8,lambda b:perch({'L':(.105,.045,.020,10),'R':(.085,.120-.012*drop(b),.295,60)},b,x=22,z=8*snap(sin(b,8),1.5),kick=.6,jaw=6,spine=20,chest=24),1)
     # The back of a paw to its brow. It is all too much.
     f0=perch(lap,0);f1=lambda b:perch({'L':(.105,.045,-.010,10),'R':(.020,.395,.090,-60,-70)},b,x=-26,z=-12,y=-10,jaw=6,chest=2,spine=0,kick=.3)
     once('swoon',8,[(0,f0),(1,f1(0)),(3,f1(1)),(5,f1(0)),(6.5,perch(heart,0,x=2,z=6)),(8,f0)])

@@ -1164,6 +1164,7 @@ func masquerade():
 		await frames(300)
 		if turn[1]==3:
 			expect(g.tunes.playing=="after" and g.guests.all(func(r):return r.how==3),"And everybody goes wild")
+			expect(not g.rival.visible or g.rival.clip=="stomp","Montague does not stay for it")
 			expect(g.guests.filter(func(r):return r.part=="hang" and r.position.y>g.floor_+.3).size()>=2,"Up in the boughs too")
 			var ones:Array=g.guests.filter(func(r):return r.body.clip.begins_with("dance_") and r.body.moves("macaque")[r.body.clip].loop).map(func(r):return fposmod(r.body.clock,12.))
 			expect(ones.size()>6 and ones.all(func(v):return absf(wrapf(v-ones[0],-6.,6.))<.8),"%d of them in time %s"%[ones.size(),g.guests.map(func(r):return [r.body.clip,snappedf(fposmod(r.body.clock,12.),.1),r.body.rate])])
@@ -1214,7 +1215,24 @@ func masquerade():
 	await until(func():return g.hint.text!="",1200)
 	var was:float=g.minutes
 	g.nudge()
+	expect(await until(func():return g.hero.clip=="offer" and g.lady.clip=="perch_reach",900),"He very nearly asks her to dance")
 	expect(await until(func():return g.n==1 and g.board.words.has("rows"),2400) and g.minutes>was+5.,"Later on, and he is back in something better")
+	expect(g.rival.visible and g.rival.position.distance_to(g.at(g.MARK.rival))<.05 and g.rival.body.loads.size()==saga.stages[1].rival.wears.size(),"There he stands, in %d things"%g.rival.body.loads.size())
+	went.clear()
+	g.main=Door.new(main,went)
+	await until(func():return g.hint.text!="",300)
+	g.nudge()
+	expect(g.hero.clip=="run" and await until(func():return went==[["stage",1]],200),"And one more key sets off")
+	# In a hurry again, from the medal to the door.
+	await main.party({"kind":"debrief","stage":1,"seconds":60.,"wearing":[]})
+	g=main.game
+	went.clear()
+	g.main=Door.new(main,went)
+	for i in 30:
+		await frames(4)
+		if went or g.closing:break
+		g.nudge()
+	expect(await until(func():return went==[["stage",2]],200) and g.rival.visible,"Straight through that as well %s"%[went])
 
 # Says where the party would have gone, and does not go.
 class Door:

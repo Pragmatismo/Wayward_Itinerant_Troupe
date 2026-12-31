@@ -24,6 +24,15 @@
   "bronze": [["lady", "It has a certain… tide mark."], ["lady", "You smell of the sea. The part near the fish."]],
   "none": [["lady", "Oh. Marmaduke. We had thrown you a lifebelt."], ["lady", "We very nearly sailed. We cannot, but we very nearly did."]]
  },
+ "asks": "Marigold. Might I have the…",
+ "spotted": [
+  "Aye aye! I mean, I should love… oh, look. What is Mr Montague wearing now?",
+  "Give me your paw, and mind the rope… oh my. Mr Montague has found something else.",
+  "Quickly, while Papa is not looking… oh. But whatever is Mr Montague wearing?",
+  "You may have this… goodness. Is that a cape, Marmaduke, or a sail?",
+  "Now, before anybody can… no. He has brought a ship, Marmaduke.",
+  "Shall we? Nobody can possibly… oh. Mr Montague. The same again?"
+ ],
  "grumbles": [
   "In my day one was flogged for that.",
   "I have seen better on a buoy.",

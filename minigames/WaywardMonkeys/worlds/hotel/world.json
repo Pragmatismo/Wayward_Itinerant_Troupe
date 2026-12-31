@@ -22,6 +22,15 @@
   "bronze": [["lady", "It suits you. In its way."], ["lady", "You came. That is the main thing."]],
   "none": [["lady", "Oh. Marmaduke. We had rather given you up."], ["lady", "Better late, my dear. I suppose."]]
  },
+ "asks": "Marigold. Might I have the…",
+ "spotted": [
+  "Oh! Well, I… oh, look. What is Mr Montague wearing now?",
+  "I thought you would never… goodness. Whatever has Mr Montague got on?",
+  "Yes! That is, I should be… is that Mr Montague? In that?",
+  "I should be simply… oh, do look. He has gone and changed again.",
+  "At last. I… no. Surely not. Not another one, Mr Montague.",
+  "Do let us, before Mr Montague… oh. He is wearing the same thing."
+ ],
  "grumbles": ["One has seen better.", "How… rustic.", "Hm.", "I taught him that.", "It is a little loud, is it not?"],
  "finery": ["flower_crown|Daisy", "flower_crown|Hibiscus", "bow_tie|Spotted", "hat|Bucket hat", "beach_shades|Mint", "hat|Sun hat", "bow_tie|Black", "sunglasses", "hat|Panama", "beach_shades|Red", "pearl_necklace|Rose", "hat|Fedora", "bow_tie|Burgundy", "towel|Beach sunburst", "hat|Beanie", "handbag|Tan", "opera_cape|Emerald", "bow_tie|Gold", "opera_cape|Midnight", "handbag|Scarlet", "monocle", "tiara|Sapphires", "opera_cape|Crimson"],
  "finale": {

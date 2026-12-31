@@ -207,6 +207,7 @@ func take_out(p):
 	g.romance.gone(p)
 	if p.chat:p.chat.leave(p)
 	if p.job:p.job.finish()
+	g.orders.forget(p)
 	if g.chosen==p:g.chosen=null
 	if g.watching==p:g.watching=null
 	g.outfits.pending.erase(p)

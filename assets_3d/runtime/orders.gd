@@ -298,6 +298,15 @@ func cancel(t,timeout=false):
 				if other.f.model==t.counter.f.model:p.mind.avoid[other.f.id]=g.behaviour.elapsed+45.
 	record(p,"Waited too long · trying elsewhere" if timeout else "Order cancelled")
 
+# Whoever this is has gone. Nothing here may go on waiting for them.
+func forget(p):
+	if incoming.has(p):cancel(incoming[p])
+	incoming.erase(p)
+	for t in tickets.values():
+		if is_same(t.server,p):interrupted(t)
+		if is_same(t.buyer,p):release(t)
+	p.order={}
+
 func interrupted(t):
 	if not is_same(tickets.get(t.counter.f.id),t):return
 	clear_carry(t)

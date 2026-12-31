@@ -22,9 +22,11 @@ const SHOTS:={
 	"start":[Vector3(1.9,1.75,5.6),Vector3(0,.70,0),63.],
 	"lady":[Vector3(-.62,1.50,1.75),Vector3(.02,1.50,0),46.],
 	"rival":[Vector3(.35,.62,3.3),Vector3(1.0,.40,1.3),46.],
+	"ask":[Vector3(1.35,.80,3.25),Vector3(-.17,.88,.35),55.],
 	"couple":[Vector3(.55,.72,2.75),Vector3(0,.42,1.05),50.]}
 const MARK:={"hero":Vector3(-1.02,0,1.32),"rival":Vector3(1.02,0,1.32)}
-const WING:={"hero":Vector3(-3.0,0,1.05),"rival":Vector3(3.0,0,1.05)}
+const WING:={"hero":Vector3(-3.0,0,1.05),"rival":Vector3(3.6,0,1.05)}
+const ASK:=Vector3(-.62,0,.88) # under where Marigold sits, to ask her to dance
 # Where the ones with nothing to sit on go, best first.
 const RING:=[Vector3(-1.52,0,.10),Vector3(1.52,0,.10),Vector3(-1.38,0,-.50),Vector3(1.38,0,-.50),Vector3(-1.98,0,-.32),Vector3(1.98,0,-.32),Vector3(-2.45,0,-.02),Vector3(2.45,0,-.02),Vector3(-1.62,0,-1.15),Vector3(1.62,0,-1.15),Vector3(-2.3,0,-1.5),Vector3(2.3,0,-1.5),Vector3(-2.9,0,-1.7),Vector3(2.9,0,-1.7)]
 const FRONT_Z:=.78       # and where they cross over
@@ -407,13 +409,21 @@ func enter_rival():
 	hush()
 	pin([])
 	board.write({"title":"Mr %s"%rival_name(),"small":"has arrived"})
-	rival.wear(saga.stages[n].rival.wears)
-	rival.position=at(WING.rival)
+	come_in("strut")
 	stare(rival)
 	hero.look=rival
 	hero.turn=towards(MARK.hero,MARK.rival+Vector3(0,0,1.))
 	hero.do("applaud",.3)
-	rival.go(at(MARK.rival),"strut",func():
+
+# As far as his place, and there he is, and there is the next list. The rest is only talk, so a
+# button sets off from here on.
+func come_in(walk:String,from:Vector3=WING.rival):
+	rival.wear(saga.stages[n].rival.wears)
+	rival.position=at(from)
+	rival.show()
+	rival.look=null
+	rival.due=0.
+	rival.go(at(MARK.rival),walk,func():
 		rival.turn=towards(MARK.rival,Vector3(-.3,0,3.6))
 		rival.do("ta_da")
 		tunes.effect("tada",.7)
@@ -421,26 +431,32 @@ func enter_rival():
 			tunes.effect("gasp",.8)
 			lady.do("swoon")
 			hero.do("gasp"))
+		on(2.,func():
+			list()
+			ready())
 		on(5.,func():
 			rival.do("preen")
-			say("rival",saga.stages[n].rival.get("says",""))
-			list())
-		on(9.5,func():
 			mood(1)
 			lady.do("pine")
-			hero.do("sulk")
-			converse(saga.stages[n].get("lines",[]),ready)))
+			banter()))
 	then_press(func():
 		cues.clear()
 		hush()
-		rival.to=Vector3.INF
-		rival.then=Callable()
-		rival.position=at(MARK.rival)
+		for row in [[rival,MARK.rival],[hero,MARK.hero]]:
+			row[0].to=Vector3.INF
+			row[0].then=Callable()
+			row[0].position=at(row[1])
 		rival.turn=towards(MARK.rival,Vector3(-.3,0,3.6))
 		rival.do("preen")
+		hero.turn=towards(MARK.hero,Vector3(0,0,.4))
+		lady.do("pine")
+		frame("wide",3.)
 		mood(1)
 		list()
-		ready())
+		ready()
+		on(2.,banter))
+
+func banter():converse([["rival",saga.stages[n].rival.get("says","")]]+saga.stages[n].get("lines",[]),Callable(),true)
 
 func rival_name()->String:return saga.world.cast.rival.name
 
@@ -531,10 +547,10 @@ func verdict():
 	if joy>0:
 		tunes.effect("cheer",.5+.25*joy)
 		petals(40*joy*joy)
+		# Struck dumb, but not for long, and he is not staying for the dancing.
 		rival.do("gasp",.05)
-		on(5.,func():
-			rival.do("sulk",.3)
-			rival.look=null)
+		on(2.5,func():rival.do("stamp",.1))
+		on(4.,storm_off.bind("stomp"))
 		lady.do(["","adore","adore","perch_wild"][joy],.1)
 		hero.how=joy
 		hero.look=null
@@ -549,11 +565,15 @@ func verdict():
 		rival.do("preen")
 		rival.look=null
 		lady.do("swoon")
-		on(8.,func():lady.do("pine",.3))
+		on(8.,func():
+			lady.do("pine",.3)
+			storm_off("strut"))
 		on(4.,func():hero.do("applaud",.3))
 	var praise:Array=saga.world.says[medal if medal else "none"]
-	on(5.,func():converse([saga.stages[n].get("says",{}).get(medal,praise.pick_random())],func():
-		if saga.world.get("grumbles",[]) and joy>0:say("rival",saga.world.grumbles.pick_random()),true))
+	var talk:Array=[saga.stages[n].get("says",{}).get(medal,praise.pick_random())]
+	# He has the last word on his way out, and then she can say what she thinks.
+	if joy>0 and saga.world.get("grumbles",[]):talk.push_front(["rival",saga.world.grumbles.pick_random()])
+	on(4.5,func():converse(talk,Callable(),true))
 	then_press(after_that)
 	on(8.,func():then_press(after_that,"Space to go on" if n+1<saga.stages.size() else "Space for the final dance"))
 
@@ -567,13 +587,16 @@ func after_that():
 	press=Callable()
 	cues.clear()
 	hush()
-	if n+1>=saga.stages.size():return finale()
 	n+=1
 	hint.text=""
 	break_up()
 	crossing={}
 	next_turn=INF
 	hero.due=INF
+	if rival.visible and not rival.walking():storm_off("stomp" if Saga.joy(medal)>0 else "strut")
+	if n>=saga.stages.size():
+		n-=1
+		return ask(finale)
 	# The evening gets on.
 	var from:float=minutes
 	var to:float=saga.stages[n].get("party",18.)*60.
@@ -581,21 +604,72 @@ func after_that():
 	t.tween_method(func(m:float):
 		seek(m)
 		light_up(),from,maxf(from,to),4.)
+	ask(back_again)
+
+# Out at the side, and out of sight.
+func storm_off(walk:String):
 	rival.look=null
-	rival.go(at(WING.rival),"stroll")
-	on(bar(7.),func():
-		tunes.strike_up("before")
-		mood(1)
-		hero.turn=towards(MARK.hero,Vector3(0,0,.4))
-		enter_rival())
+	rival.due=INF
+	rival.go(at(WING.rival),walk,func():rival.hide())
+
+# The evening could end here, very nicely. It never does.
+func ask(then_:Callable):
+	mood(1)
+	stare(hero)
+	hero.look=lady
+	frame("ask",6.)
+	board.write({})
+	hero.go(at(ASK),"stroll",func():
+		hero.turn=towards(ASK,seat)
+		hero.do("offer",.3)
+		say("hero",saga.world.get("asks",""))
+		on(1.,func():
+			lady.turn=lerp_angle(out,towards(seat,ASK),.45)
+			lady.do("perch_reach",.4))
+		on(6.,then_))
+	then_press(func():
+		cues.clear()
+		hush()
+		hero.to=Vector3.INF
+		hero.then=Callable()
+		then_.call())
+
+# What she sees over his shoulder.
+func spotted(i:int):
+	var list_:Array=saga.world.get("spotted",[])
+	if i<list_.size():say("lady",list_[i])
+	stare(rival)
+	hero.look=rival
+	lady.turn=out
+	lady.do("perch",.3)
+	hero.do("gasp",.2)
+	on(3.,func():
+		hero.go(at(MARK.hero),"stroll",func():
+			hero.turn=towards(MARK.hero,MARK.rival+Vector3(0,0,1.))
+			hero.do("sulk",.3)))
+
+func back_again():
+	tunes.strike_up("before")
+	board.write({"title":"Mr %s"%rival_name(),"small":"has changed"})
+	# He is well on his way by the time anybody is looking.
+	come_in("strut",Vector3(2.9,0,1.05))
+	frame("wide",5.)
+	spotted(n-1)
 
 # He has nothing left to put on.
 func finale():
-	hint.text=""
-	break_up()
-	next_turn=INF
-	hero.due=INF
+	tunes.strike_up("before")
+	frame("wide",5.)
+	rival.position=at(WING.rival)
+	rival.show()
+	rival.look=null
+	rival.go(at(MARK.rival),"stroll",give_up)
+	spotted(n)
+	press=Callable()
+
+func give_up():
 	hero.do("pose",.3)
+	hero.due=INF
 	stare(rival)
 	rival.look=null
 	rival.turn=towards(MARK.rival,Vector3(-.3,0,3.6))

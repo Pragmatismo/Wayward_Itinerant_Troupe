@@ -4,7 +4,7 @@ You are a small monkey. There is a hotel, and then a harbour. Get in, steal some
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
 Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the harbour and the practice levels.
 
@@ -77,7 +77,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbo
 
 | | |
 |---|---|
-| `world.json` | Who the three are and what coats they have, what Marigold says at the very beginning, what gets said by medal, what the crowd might turn up in, the music, and what every stage starts from |
+| `world.json` | Who the three are and what coats they have, what Marigold says at the very beginning, what gets said by medal, what the crowd might turn up in, what he `asks` her and what she has `spotted` over his shoulder before each stage and before the end, the music, and what every stage starts from |
 | `stages/` | One file each, played in the order of their names. Add a file and there is another stage |
 | `party.map` | Where the party is |
 

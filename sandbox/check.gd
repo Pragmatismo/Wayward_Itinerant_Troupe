@@ -4774,7 +4774,12 @@ func reviews_check():
 	var gone=guests[2]
 	V.stay(gone).minutes=600.
 	V.stay(gone).mood=600.*70.
-	R.goodbye(R.actor(gone),gone)
+	# On the way to a counter at the time, which must not be left waiting for them.
+	var walker=R.actor(gone)
+	g.orders.incoming[walker]={"buyer":walker,"counter":g.active_objects[0],"left":60.,"retry":9.}
+	walker.order=g.orders.incoming[walker]
+	R.goodbye(walker,gone)
+	expect(g.orders.incoming.is_empty() or not g.orders.incoming.has(walker),"Nobody goes on expecting them")
 	expect(gone.get("wrote_last",false) and gone.where=="left","Asked on the way out")
 	g.ui.open_reviews()
 	await get_tree().process_frame
