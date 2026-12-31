@@ -110,7 +110,7 @@ func show_next():
 func fill_up():
 	while coming:show_next()
 	# Nobody new turns up unless the level wants a hotel full.
-	if not level.get("guests",true):bookings.busy=0
+	if not level.get("people",true) or not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
 	for id in level.get("doing",{}):pastimes.under_way(id,float(level.doing[id]))
 

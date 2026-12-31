@@ -70,6 +70,11 @@ func launch(after:=0.):
 	var at:=place+Vector3(randf_range(-wide,wide),randf_range(high[0],high[1]),randf_range(-wide,wide)*.4)
 	due.append([after+UP,at,Color(COLOURS.pick_random())])
 	if randf()<.6:noise("whistle",.5)
+	var t:=create_tween()
+	t.tween_interval(maxf(.001,after))
+	t.tween_callback(rise.bind(at))
+
+func rise(at:Vector3):
 	var trail:=sparks(26,.55,Color("ffd9a0"),.16)
 	trail.one_shot=false
 	trail.explosiveness=0.
@@ -78,10 +83,7 @@ func launch(after:=0.):
 	trail.initial_velocity_min=1.
 	trail.initial_velocity_max=2.5
 	trail.position=Vector3(at.x,place.y,at.z)
-	trail.emitting=false
 	var t:=trail.create_tween()
-	t.tween_interval(maxf(.001,after))
-	t.tween_callback(func():trail.emitting=true)
 	t.tween_property(trail,"position",at,UP).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(func():trail.emitting=false)
 	t.tween_interval(.7)
