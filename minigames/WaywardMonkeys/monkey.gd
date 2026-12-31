@@ -22,6 +22,10 @@ const LATE:=.11          # still counts as a jump this long after running off an
 const EARLY:=.14         # and this long before landing
 const STEP:=.21          # goes up this without being asked
 const TOP:=24.
+const SPRING:=.62        # how much of a fall something stretched tight gives back
+const SPRUNG:=4.4        # and what holding the jump button adds to it
+const HIGHEST:=8.7       # a second, and no more than that however long it goes on
+const THROWN:=.55        # a sloping one throws it outwards
 const WIDE:=.115
 const TALL:=.36
 const PEOPLE:=2          # the layer they are on
@@ -63,6 +67,7 @@ var freed:=0             # times it has had to be let out
 var wet:=false
 var standing:=false
 var jumps:=0
+var bounces:=0
 var shade:=MeshInstance3D.new()   # where it is going to come down
 var here:Vector2:
 	get:return Vector2(global_position.x,global_position.z)
@@ -184,6 +189,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	floor_snap_length=0. if velocity.y>0. else .14
 	move_and_slide()
 	standing=is_on_floor()
+	if standing and not floor_ and hard>2. and bounce():return pose(dt,want)
 	water()
 	if standing:
 		if not floor_ and off>=LATE:
@@ -197,6 +203,27 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 		position=safe+Vector3.UP*.1
 		velocity=Vector3.ZERO
 	pose(dt,want)
+
+# Off an awning, or anything else made of canvas, and up again.
+func bounce()->bool:
+	for i in get_slide_collision_count():
+		var c:=get_slide_collision(i)
+		var on=c.get_collider()
+		if not is_instance_valid(on) or not on.has_meta("canvas") or c.get_normal().y<.5:continue
+		var up:=hard*SPRING+(SPRUNG if held or asked>0. else 0.)
+		if up<2.4:return false
+		up=minf(up,HIGHEST)
+		var out:=c.get_normal()
+		velocity=Vector3(velocity.x+out.x*up*THROWN,up,velocity.z+out.z*up*THROWN)
+		hard=0.
+		bounces+=1
+		standing=false
+		jumping=true
+		asked=0.
+		off=LATE
+		body.play("rise",1.1,.03,true)
+		return true
+	return false
 
 # --- Stuck ------------------------------------------------------------------
 

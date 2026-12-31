@@ -10,6 +10,14 @@
 
 People can walk round and under all of it. The [outdoor shower, fingerpost, clothes stall, washing line and workout bars](../source/generators/seaside.py) were made with this in mind: arms and rails between 1.4 and 2.2 m up, about 1 to 2 m from something to jump off, and nothing in the way underneath.
 
+| What it is made of | How a part says so, thirteenth in its row |
+|---|---|
+| `canvas` | Stretched tight. Whatever lands on it can go up again. It has edges to hang from but is never a rail |
+| `line` | A rope or a wire. As solid as anything, but a camera can look past it |
+| `loose` | Hung up, and gives way. There is nothing there to hold |
+
+The [harbour](../source/generators/harbour.py) uses all three.
+
 Each part of a model is taken as its box, or as a disc or cone for `round` and `cone`. Boards in a line are joined into one. Balls and loose shapes are left out.
 
 ## What is slippery
@@ -26,7 +34,7 @@ To settle one model, put `"climb":"easy"`, `"rough"` or `"none"` at the top of i
 
 ## Using it
 
-`solid.gd` makes the shapes and owns the holds, as `solid.holds`. Only what is near the player is there.
+`solid.gd` makes the shapes and owns the holds, as `solid.holds`. Only what is near the player is there, measured from the outside of a thing and not its middle, so a house counts. A body has the meta `canvas` or `line` if that is what it is, and lines are on the layer `FINE`. The holds on big models are worked out in the background as a map opens.
 
 - `near(at, reach, rails_only)` gives `[distance, hold, nearest point, how far along]` for each, nearest first. A hold has ends `a` and `b`, `rail`, `out` for the open side of an edge, `ring` for part of a round rim, and `in` for the safe side of a fence at the edge of the world.
 - `grip(hit)` takes what a ray found and gives `NONE`, `ROUGH` or `EASY`.

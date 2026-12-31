@@ -48,7 +48,7 @@ In this order, because each depends on the one before:
 - [x] What a net costs: whatever you are carrying, and the time it takes to go back for it. What is home stays home
 - [x] The three of them: Marmaduke, Marigold and Montague. Short, formal and terribly well brought up
 - [x] How they talk: squeaks, with subtitles
-- [ ] What the second world is
+- [x] What the second world is: the Old Harbour, on market day
 - [ ] More to tell Marmaduke apart from any other brown monkey (?)
 - [x] Who we are stealing for: somebody to impress, with a rival to outdo, in front of everybody
 - [x] Home is the old olive tree in the middle of the trees by the beach
@@ -144,6 +144,25 @@ Start to finish, however rough.
 - [ ] Tell which things make a look, and what odd mixtures are called
 - [x] Something to dance to at the party. To be replaced with proper music at the same speed
 - [ ] Sound and music in the hotel (?)
+
+## 7. The Old Harbour
+
+A tall, cramped, noisy little port, the same years as the hotel. Six stages through one day: the boats landing at dawn, the market opening, the midday crush, siesta, the evening procession and the fireworks. The party is the Captain's Ball, on the deck of Papa's boat, and Montague comes as an admiral.
+
+- [x] Houses, arches, steps, quays, boats, stalls, awnings, lines and roofs, for any map
+- [x] Canvas that bounces, ropes to run along, and getting round ledges and eaves
+- [x] A first layout to run about in
+- [ ] Move things until the routes are right, by playing it
+- [ ] More odds and ends: shop signs, posters, pots, cats' corners
+- [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going, a bell that makes everybody look up
+- [ ] Boats that rock
+- [ ] Stallholders with brooms, each minding their own stall. Fishermen with landing nets on the quay
+- [ ] A dog on a long rope. Harbour cats with a patch each, who can be bribed with fish
+- [ ] Gulls that steal the hat off your head
+- [ ] Naval clothes: captain's hat, gold braid, medals, spyglass. The last hat is on the ferry captain
+- [ ] People living there, and their day
+- [ ] The Captain's Ball
+- [ ] The six stages. At the fireworks everybody looks up at each bang
 
 ## Levels
 

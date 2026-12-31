@@ -35,6 +35,7 @@ func enter(s):
 	roofs()
 	fences()
 	sills()
+	prepare()
 
 # --- What will take a claw --------------------------------------------------
 
@@ -86,7 +87,7 @@ func near(at:Vector3,reach:float,rails_only:=false)->Array:
 		for z in [-1,0,1]:look(fixed.get(c+Vector2i(x,z),[]),at,reach,rails_only,out)
 	for id in solid.made:
 		var m:Dictionary=solid.made[id]
-		if m.body==null or m.at.origin.distance_squared_to(at)>30.:continue
+		if m.body==null or m.at.origin.distance_to(at)>reach+solid.size(m.look):continue
 		if m.get("holds_at")!=m.at:
 			m.holds_at=m.at
 			m.holds=[]
@@ -239,19 +240,48 @@ func fences():
 # --- One model --------------------------------------------------------------
 
 static func of(look_:String)->Array:
-	if known.has(look_):return known[look_]
+	if not known.has(look_):known[look_]=work(look_)
+	return known[look_]
+
+# A whole street of houses is a lot of ledges, so they are worked out while something else goes on.
+const BIG:=60
+var busy:=-1
+var asked:=[]
+var got:=[]
+
+func prepare():
+	var looks:={}
+	for id in world.objects:
+		var look_:=Cat.appearance(world.objects[id].f)
+		var keys:=look_.split("|")
+		if keys.size()==3 and not known.has(look_) and Cat.entries[keys[0]].variants[keys[1]][keys[2]].size()>=BIG:looks[look_]=true
+	if looks.is_empty() or busy>=0:return
+	asked=looks.keys()
+	got.resize(asked.size())
+	busy=WorkerThreadPool.add_group_task(func(i):got[i]=work(asked[i]),asked.size(),-1,false,"Holds")
+
+func collect():
+	if busy<0 or not WorkerThreadPool.is_group_task_completed(busy):return
+	WorkerThreadPool.wait_for_group_task_completion(busy)
+	busy=-1
+	for i in asked.size():known[asked[i]]=got[i]
+
+func _notification(what):
+	if what==NOTIFICATION_PREDELETE and busy>=0:WorkerThreadPool.wait_for_group_task_completion(busy)
+
+static func work(look_:String)->Array:
 	var keys:=look_.split("|")
 	var out:=[]
-	known[look_]=out
 	if keys.size()!=3 or not Cat.entries.has(keys[0]):return out
 	var parts:=[]
 	for row in Cat.entries[keys[0]].variants[keys[1]][keys[2]]:
-		if not row[0] is String or row[0] not in ["box","padded","round","cone","pillow","quarter"]:continue
+		if not row[0] is String or row[0] not in ["box","padded","round","cone","pillow","quarter","wall"] or row.size()>12 and row[12] is String and row[12]=="loose":continue
 		var spin:=Basis(Vector3.UP,deg_to_rad(row[8] if row.size()>8 else 0.))*Basis(Vector3.BACK,deg_to_rad(row[10] if row.size()>10 else 0.))*Basis(Vector3.RIGHT,deg_to_rad(row[11] if row.size()>11 else 0.))
 		var half:=Vector3(row[5],row[6],row[7]).abs()*.5
-		parts.append({"at":Vector3(row[2],row[3],row[4]),"spin":spin,"back":spin.inverse(),"half":half,"disc":row[0] in ["round","cone"],"cone":row[0]=="cone","far":half.length()})
+		parts.append({"at":Vector3(row[2],row[3],row[4]),"spin":spin,"back":spin.inverse(),"half":half,"canvas":row.size()>12 and row[12] is String and row[12]=="canvas","disc":row[0] in ["round","cone"],"cone":row[0]=="cone","far":half.length()})
+	var close:=[]
 	var full:=func(q:Vector3)->bool:
-		for p in parts:
+		for p in close:
 			var d:Vector3=q-p.at
 			if d.length_squared()>p.far*p.far:continue
 			d=p.back*d
@@ -264,11 +294,12 @@ static func of(look_:String)->Array:
 		return false
 	for p in parts:
 		var up:=-1
-		for i in 3:if absf(p.spin[i].y)>.9:up=i
+		for i in 3:if absf(p.spin[i].y)>.77:up=i
 		if up<0:continue
 		var top:Vector3=p.at+p.spin[up]*signf(p.spin[up].y)*p.half[up]
 		if top.y<.2:continue
 		if p.cone:continue
+		close.assign(parts.filter(func(o):return o.at.distance_to(p.at)<o.far+p.far+.3))
 		if p.disc and up==1:
 			# A round top. Its rim is a ring of short edges.
 			if p.half.x<.17:continue
@@ -293,7 +324,7 @@ static func of(look_:String)->Array:
 				free.append(ok>=2)
 			# Room for somebody on top of it.
 			var clear:=[-.5,0.,.5].filter(func(u):return not full.call(top+way*p.half[l]*u+Vector3.UP*.2)).size()>=2
-			if free[0] and free[1] and p.half[w]*2.<=THIN and p.half[l]>p.half[w]:
+			if free[0] and free[1] and p.half[w]*2.<=THIN and p.half[l]>p.half[w] and not p.canvas:
 				if not clear:continue
 				out.append({"a":top-way*p.half[l],"b":top+way*p.half[l],"rail":true,"out":Vector3.ZERO})
 			else:

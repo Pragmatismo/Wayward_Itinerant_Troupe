@@ -4,6 +4,13 @@ uniform int pattern = 0;
 uniform vec4 base : source_color = vec4(0.71,0.69,0.65,1.0);
 uniform vec4 accent : source_color = vec4(0.45,0.56,0.49,1.0);
 uniform bool face = true;
+float grain(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
+float cloud(vec2 q){
+	vec2 i=floor(q);
+	vec2 f=fract(q);
+	f=f*f*(3.-2.*f);
+	return mix(mix(grain(i),grain(i+vec2(1.,0.)),f.x),mix(grain(i+vec2(0.,1.)),grain(i+vec2(1.,1.)),f.x),f.y);
+}
 void fragment(){
 	vec2 p=UV;
 	vec3 col=base.rgb;
@@ -260,6 +267,85 @@ void fragment(){
 		float end_=abs(fract((p.x+shift)/2.4+.5)-.5)*2.4;
 		col=mix(accent.rgb*.62,col,smoothstep(.003,.009+length(fwidth(p))*.6,seam)*.75+.25);
 		col*=1.-.42*near_*(1.-smoothstep(.002,.005,end_));
+	}
+	// Years of limewash, one coat over another, with the wall showing through where it has gone.
+	if(face && pattern==31){
+		float wide=cloud(p*.9)*.6+cloud(p*2.3+7.)*.4;
+		float fine=cloud(p*9.)*.6+cloud(p*23.)*.4;
+		col=base.rgb*(.90+.17*wide+.06*fine);
+		col=mix(col,vec3(dot(col,vec3(.33)))*1.12,.10*cloud(p*vec2(3.1,.5)+3.));
+		float gone=smoothstep(.775,.805,wide+.10*fine);
+		vec2 q=vec2(p.x/.25+.5*mod(floor(p.y/.085),2.),p.y/.085);
+		vec2 edge=.5-abs(fract(q)-.5);
+		vec3 under=mix(accent.rgb*.72,accent.rgb*(.88+.24*grain(floor(q))),smoothstep(.02,.10+fwidth(q.x),min(edge.x*3.,edge.y)));
+		col=mix(col,under,gone);
+		col*=1.-.22*smoothstep(.735,.775,wide+.10*fine)*(1.-gone);
+		// Damp comes up from the ground.
+		float damp=smoothstep(.75,.0,p.y-.45*cloud(p*vec2(1.7,.1)));
+		col=mix(col,col*vec3(.66,.70,.66),damp*.7);
+	}
+	// Whatever stones came to hand, with plenty of mortar.
+	if(face && pattern==32){
+		vec2 q=p/vec2(.34,.23);
+		vec2 cell=floor(q);
+		float near_=9.;
+		float next_=9.;
+		vec2 which=cell;
+		for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+			vec2 c=cell+vec2(float(i),float(j));
+			vec2 at=c+vec2(.5)+(vec2(grain(c),grain(c+31.7))-.5)*.62;
+			vec2 d=abs(q-at);
+			float r=pow(pow(d.x,3.)+pow(d.y,3.),.3333);
+			if(r<near_){next_=near_;near_=r;which=c;}
+			else if(r<next_)next_=r;
+		}
+		float tone=grain(which+5.);
+		vec3 stone=base.rgb*(.74+.42*tone)*(.94+.12*cloud(p*14.));
+		stone=mix(stone,stone*vec3(1.08,.97,.84),grain(which+17.));
+		float seam=next_-near_;
+		float blur=fwidth(q.x)*.7;
+		col=mix(accent.rgb*(.92+.16*cloud(p*30.)),stone,smoothstep(.05,.13+blur,seam));
+		col*=mix(1.,.80+.20*smoothstep(.05,.30,seam),1.-smoothstep(.1,.5,blur));
+	}
+	// Big squared blocks. Below nought is a harbour wall, and the tide has been at it.
+	if(face && pattern==33){
+		vec2 q=p/vec2(.95,.40);
+		q.x+=.5*mod(floor(q.y),2.)+.13*grain(vec2(floor(q.y),3.));
+		vec2 edge=(.5-abs(fract(q)-.5))*vec2(.95,.40);
+		float seam=min(edge.x,edge.y);
+		float tone=grain(floor(q));
+		col=base.rgb*(.80+.28*tone)*(.93+.14*cloud(p*11.));
+		col*=1.+.10*(grain(floor(p*70.))-.5);
+		col=mix(accent.rgb*.8,col,smoothstep(.006,.020+length(fwidth(p))*.5,seam));
+		float wet=smoothstep(-.35,-.95,p.y+.18*cloud(p*vec2(2.,1.)));
+		col=mix(col,col*vec3(.44,.56,.42),wet*.85);
+		col=mix(col,vec3(.13,.21,.12),smoothstep(-.8,-1.1,p.y+.22*cloud(p*4.))*.75);
+	}
+	// Half-round roof tiles. Down the slope is +y.
+	if(face && pattern==34){
+		vec2 q=p/vec2(.21,.36);
+		vec2 id=floor(q);
+		float u=fract(q.x);
+		float v=fract(q.y);
+		float far=smoothstep(.05,.16,length(fwidth(p)));
+		float roll=sin(u*6.2832);
+		float lit=mix(.80+.26*roll+.10*sin(u*12.566+1.),.86,far);
+		float tone=grain(id+vec2(.0,3.));
+		col=base.rgb*(.74+.44*tone)*lit;
+		col=mix(col,vec3(.72,.62,.42),.25*smoothstep(.62,.8,cloud(p*1.6)));
+		col=mix(col,accent.rgb*.7,(1.-far)*(1.-smoothstep(.0,.10,v)));
+		col*=mix(1.,.90+.14*v,1.-far);
+		col=mix(col,accent.rgb*.55,(1.-far)*(1.-smoothstep(.02,.06,abs(u-.78))));
+	}
+	if(face && pattern==35){
+		vec2 q=p/vec2(.30,.20);
+		q.x+=.5*mod(floor(q.y),2.);
+		float tone=grain(floor(q));
+		float far=smoothstep(.04,.14,length(fwidth(p)));
+		vec2 at=fract(q);
+		col=base.rgb*(.78+.40*tone)*(.95+.10*cloud(p*vec2(20.,5.)));
+		float seam=min(min(at.x,1.-at.x)*.30,at.y*.20);
+		col=mix(col,accent.rgb*.6,(1.-far)*(1.-smoothstep(.004,.014,seam)));
 	}
 	float fleck=fract(sin(dot(floor(p*160.),vec2(31.7,13.4)))*253.7);
 	ALBEDO=col*(1.+(fleck-.5)*.065/(1.+length(fwidth(p))*160.));

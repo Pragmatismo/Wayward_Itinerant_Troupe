@@ -17,6 +17,7 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var atlas:bool=printed and part.size()>13 and part[12]=="atlas"
 		if atlas:batch_key+=str(part.slice(13))
 		batch_key+=effect
+		if part[0] in ["wall","gable"]:batch_key="wall"+str(part[12])
 		if not batches.has(batch_key):
 			var builder:=SurfaceTool.new()
 			builder.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -59,7 +60,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
 				if part.size()>14 and part[14]=="screen":
 					mat.set_meta("cell",Vector3(rect[2],rect[3],0))
-			if marble:
+			if part[0] in ["wall","gable"] and plaster(part[12]):builder.set_material(plaster(part[12]))
+			elif marble:
 				var stone:=ShaderMaterial.new()
 				stone.shader=preload("res://marble.gdshader")
 				builder.set_material(stone)
@@ -77,6 +79,9 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				if part[0]=="floor_print":
 					dims=Vector3(dims.x,dims.z,1)
 					pitch=-PI/2
+			"wall","gable":
+				shape=slab(dims,Vector3(part[2],part[3],part[4]),0. if part[0]=="gable" else 1.)
+				dims=Vector3.ONE
 			"quarter":shape=quarter()
 			"pillow":shape=preload("res://bedding.gd").pillow()
 			"padded":
@@ -123,6 +128,34 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 			"loft":preload("res://loft.gd").add(mesh,part)
 			"lash","bow":preload("res://flex.gd").add(mesh,part)
 	return mesh
+
+# The same finishes the walls of a room have. Studio has none, and shows the plain colour.
+static func plaster(style:String)->Material:
+	if not ResourceLoader.exists("res://wall_system.gd"):return null
+	return load("res://wall_system.gd").material(style,true)
+
+# A box measured in metres all over, so that a finish runs on from one to the next. On the upright
+# sides v is how high it is in the model. On top it is how far forward. peak is how wide the top is:
+# at nought it comes to a ridge along Z, for the end of a house.
+static func slab(dims:Vector3,at:Vector3,peak:=1.)->ArrayMesh:
+	var st:=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for n:Vector3 in [Vector3.RIGHT,Vector3.LEFT,Vector3.UP,Vector3.DOWN,Vector3.BACK,Vector3.FORWARD]:
+		if n==Vector3.UP and peak==0.:continue
+		var u:=Vector3.RIGHT if absf(n.y)>.5 else Vector3.UP.cross(n)
+		var v:=Vector3.BACK if absf(n.y)>.5 else Vector3.UP
+		var corners:=[]
+		for q:Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+			var c:Vector3=(n+u*q.x+v*q.y)*.5
+			corners.append(Vector3(c.x*(peak if c.y>0. else 1.),c.y,c.z)*dims)
+		if u.cross(v).dot(n)>0.:corners.reverse()
+		var way:Vector3=Vector3(n.x*dims.y,dims.x*.5,0).normalized() if peak==0. and absf(n.x)>.5 else n
+		for i in [0,1,2,0,2,3]:
+			var p:Vector3=corners[i]
+			st.set_normal(way)
+			st.set_uv(Vector2(p.dot(u)+at.dot(u),p.dot(v)+(at.y if absf(n.y)<.5 else 0.)))
+			st.add_vertex(p)
+	return st.commit()
 
 # Six rounded faces. Stretch the flat centre while retaining a uniform edge radius.
 static func cushion(dims:Vector3)->Mesh:

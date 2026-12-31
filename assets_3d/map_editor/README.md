@@ -177,6 +177,22 @@ Search for **Picture frame** under **Object library**. Choose a frame and print,
 - **Hammock between two trees** is one object, trees included. **Outdoor bin** fills up and is emptied by the cleaner like any other.
 - **Wall → Wall items** has a **Spa sign** and **Toilets this way**. Choose left, right or straight on under its variant.
 
+### An old harbour
+
+Search **#harbour** in Object library. Everything can be moved and turned like anything else.
+
+- **Harbour house** is a whole house, in twelve designs. Only the outside is there. It has a footing below ground, so it can stand on a slope. Stand them side by side with the edges just touching. **Fisherman's cottage** is the low one, and **Roof terrace** has a flat roof to put things on.
+- For a house with a room in it, draw real walls and a ceiling at 3.2 m, 6 × 6 m or 8 × 6 m, and put **Upstairs floor with roof** on top at an elevation of 3.2.
+- **Wall → Finishes → Harbour** has six colours of limewash, rubble, granite, pantiles, slates and tarred boards to match.
+- **Balcony**, **Shop awning**, **Drainpipe**, **Creeper on a trellis** and **Street lamp · On a wall** hang on a wall that is at their back. They are made at the right height for the first floor, so leave the elevation at that of the ground and only raise it for the next floor up, 2.8 m at a time.
+- **Line across a street** is 4.7 m up, from 3 to 8 m long, with washing, sheets, bunting, lanterns or nothing on it. **Pole for a line** holds up an end where there is no house. **Arch over an alley** leaves 2.5 m to walk through.
+- **Terrace wall** holds up ground that is 3 m or 1.5 m higher than what is in front of it, and **Stone steps** go up to it. Set the ground with **Landscaping** first. The steps want a ramp under them, 6.8 m long for 3 m and 3.4 m for 1.5 m.
+- **Quay wall** goes along the edge of level ground, on the row of tiles where it drops away to the water. The sea is at its front. **Quay corner** fills in where two runs meet. The water is painted 1.2 m below, and boats float with their elevation at the level of the water.
+- Paint water right up to an edge that has **Ocean** scenery and the open sea takes the same level.
+- **Market stall** and **Covered market**, **Fishing boat**, **Rowing boat**, **Quay crane**, **Harbour light**, **Bell tower**, **Chapel** and **Boat shed** are each one object. The stall can be packed up and the shed shut under their state.
+
+[The Old Harbour](../../minigames/WaywardMonkeys/README.md#the-old-harbour) is an example of all of it.
+
 ### Landscaping
 
 Use **Set height** to drag a level terrace across one-metre grid corners. **Raise** and **Lower** apply one step per stroke. **Ramp** starts at the first corner’s current elevation and reaches the chosen end height where you release. The width controls how many corners are painted across the stroke. **Reset** returns them to zero. Undo reverses the entire stroke. Ground and painted tiles share the same straight slopes. Ordinary wall runs still use the original zero-level plane.

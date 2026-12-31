@@ -81,6 +81,7 @@ var quick:=false         # under and away, not hanging about
 var limit:=0.            # where a quick one ends
 var hop:=false           # a jump asked for while it was climbing over
 var entry:=0.            # how fast it came in
+var bulge:=Vector3.ZERO  # how far out it has to swing on the way up
 var spent:=false         # one press is one grab
 var came:=Vector3.ZERO    # where it last had its feet to itself
 var shy:=0.              # leaves everything alone for this long
@@ -246,7 +247,7 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 	var step:=move*dt
 	# Something in the way: a corner, the ground, or the underneath of a roof.
 	if step.length()>.0001:
-		var mid:=at+wall*.06
+		var mid:=at+wall*.085
 		var room:=.2 if step.dot(up)>0. else .17 if step.dot(up)<-.0001 else .13
 		var hit:=ray(mid,mid+step.normalized()*(room+step.length()))
 		if hit:
@@ -261,13 +262,14 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 				kind=holds.grip(hit)
 				step=Vector3.ZERO
 			elif hit.normal.y<-.5:
+				if into>.05 and lip(flat):return
 				# A ceiling. Down it comes again.
 				step=Vector3.ZERO
 				move=-up*DUCK
 			else:
 				step-=step.project(hit.normal)
 				move-=move.project(hit.normal)*.8
-	if into>.05 and not tired and over(-flat):return
+	if into>.05 and not tired and not further(up) and over(-flat):return
 	var new:=at+step
 	var touch:=ray(new+wall*.2,new-wall*.22)
 	if touch and absf(touch.normal.y)<.72 and holds.grip(touch)!=holds.NONE:
@@ -289,6 +291,7 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 			if not still_ or holds.grip(still_)==holds.NONE:
 				last=null
 				return done(move*.5+wall*.3)
+	if kind==holds.ROUGH and into>.1:better(side)
 	m.position=at+wall*m.WIDE-Vector3.UP*.19
 	if m.position.y<m.bottom()-.03:
 		m.position.y=m.bottom()+.02
@@ -304,6 +307,42 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 	if pace>.25 and not tired:m.body.play("scramble",up_or_down*clampf(pace/m.Creature.moves("macaque").scramble.pace,.6,2.6),.08)
 	else:m.body.play("cling",1.,.14)
 	m.show_at(Transform3D(Basis(wall.cross(z),wall,z),at),dt)
+
+# Good climbing goes on above, so whatever sticks out beside it is no reason to stop.
+func further(up:Vector3)->bool:
+	if kind!=holds.EASY:return false
+	var hit:=ray(at+up*.6+wall*.12,at+up*.6-wall*.15)
+	return not hit.is_empty() and holds.grip(hit)==holds.EASY
+
+# Something sticks out overhead. Up and round the edge of it, if there is a top to it: a ledge,
+# the eaves of a house. out is away from the wall.
+func lip(out:Vector3)->bool:
+	for r in holds.near(at+Vector3.UP*.32+out*.2,.55):
+		var h:Dictionary=r[1]
+		var y:float=r[2].y-m.position.y
+		if h.rail or Vector3(h.out.x,0,h.out.z).normalized().dot(out)<.7 or y<.2 or y>HIGHEST:continue
+		var clear_:Vector3=r[2]+out*.16
+		if ray(at+out*.1,clear_-Vector3.UP*.1) or ray(clear_-Vector3.UP*.1,clear_+Vector3.UP*.3):continue
+		for far in [.2,.13,.07,.03]:
+			var a:Vector3=r[2]-out*far
+			var hit:=ray(a+Vector3.UP*.34,a-Vector3.UP*.1)
+			if not hit or hit.normal.y<.6 or not fits(hit.position):continue
+			var way_out:=maxf(0.,(clear_-at).dot(out))
+			up_to(hit.position,-out,0.)
+			bulge=out*way_out
+			next={}
+			return true
+	return false
+
+# A drainpipe or a creeper within arm's length is worth reaching for.
+func better(side:Vector3):
+	for s in [.13,-.13,.25,-.25]:
+		var hit:=ray(at+side*s+wall*.28,at+side*s-wall*.12)
+		if hit and hit.normal.dot(wall)>.7 and holds.grip(hit)==holds.EASY:
+			at=hit.position
+			wall=hit.normal
+			kind=holds.EASY
+			return
 
 # Off the wall, away from it unless told otherwise. Pushing at something it could nearly see over
 # the top of, it goes over the top. With run held it lands running.
@@ -369,6 +408,7 @@ func up_to(where:Vector3,d:Vector3,pace:float):
 	fwd=d
 	begin("pull_up")
 	hop=false
+	bulge=Vector3.ZERO
 	entry=pace
 
 # Room to stand on top of something thin.
@@ -391,12 +431,12 @@ func fits(p:Vector3)->bool:
 
 func pull(dt:float,push:Vector2,run:bool):
 	if m.asked>0.:hop=true
-	var long:=PULL*clampf((to.y-from.y)/.6,.6,1.35)*(.8 if entry>QUICK else 1.)
+	var long:=PULL*clampf((to.y-from.y)/.6,.6,1.35)*(.8 if entry>QUICK else 1.5 if bulge else 1.)
 	var t:=clampf(since/long,0.,1.)
 	# Up first, and then over.
 	var y:=lerpf(from.y,to.y+sin(t*PI)*.05,1.-pow(1.-t,3.))
 	var f:=smoothstep(.2,1.,t)
-	m.position=Vector3(lerpf(from.x,to.x,f),y,lerpf(from.z,to.z,f))
+	m.position=Vector3(lerpf(from.x,to.x,f),y,lerpf(from.z,to.z,f))+bulge*sin(t*PI)
 	m.rotation.y=lerp_angle(m.rotation.y,atan2(fwd.x,fwd.z),minf(1.,dt*18.))
 	m.body.play("pull_up",0.,.06)
 	m.body.clock=t*10.

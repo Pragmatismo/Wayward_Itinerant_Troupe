@@ -1,0 +1,11 @@
+{
+ "title": "The Old Harbour",
+ "about": "An old fishing port on market day, with nobody in it yet. Stalls to bounce off, washing to run along, and boats.",
+ "project": "Sunward",
+ "map": "harbour",
+ "file": "res://worlds/harbour/harbour.map",
+ "people": false,
+ "time": 10.0,
+ "start": [-1.5, 5.6],
+ "face": 180
+}

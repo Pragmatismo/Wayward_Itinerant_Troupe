@@ -3,6 +3,7 @@ import json
 import base64
 import io
 import math
+import re
 from PIL import Image
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]/'library'
@@ -25,7 +26,7 @@ def thumbnail(recipe):
                 if len(row)>11 and row[11]==90:solid.append(['round',b[5],row[2]+across,row[3]-deep,row[4]+y,a[3]+b[3],b[0]-a[0],a[4]+b[4],0,.7,0,90])
                 else:solid.append(['round',b[5],row[2]+across,row[3]+y,row[4]+deep,a[3]+b[3],b[0]-a[0],a[4]+b[4],row[8]])
     for shape,c,x,y,z,w,h,d,yaw,*options in solid:
-        shape={'cloth':'padded','pillow':'padded','broadcast':'box','spa_water':'round','mud':'round','quilt':'padded'}.get(shape,shape)
+        shape={'cloth':'padded','pillow':'padded','broadcast':'box','spa_water':'round','mud':'round','quilt':'padded','wall':'box'}.get(shape,shape)
         a=math.radians(yaw)
         tilt=math.radians(options[1]) if len(options)>1 else 0
         pitch=math.radians(options[2]) if len(options)>2 else 0
@@ -46,6 +47,8 @@ def thumbnail(recipe):
                               point(-.59*arch,t-.5,.5*arch)])
         elif shape=='quarter':
             rings=[[point(0,y,0)]+[point(math.cos(i*math.pi/48),y,math.sin(i*math.pi/48)) for i in range(25)] for y in [-.5,.5]]
+        elif shape=='gable':
+            rings=[[point(i,-.5,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]],[point(0,.5,k) for k in (-.5,-.5,.5,.5)]]
         elif shape in ['box','padded']:
             rings=[[point(i,j,k) for i,k in [(-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5)]] for j in [-.5,.5]]
         else:
@@ -153,6 +156,15 @@ def place(first, at=(0,0,0), turn=((1,0,0),(0,1,0),(0,0,1))):
         row[8]=round(math.degrees(yaw),3)
         extra=[row[9] if len(row)>9 else .72,round(math.degrees(tilt),3),round(math.degrees(pitch),3)]
         row[9:12]=extra
+
+
+FINISHES=dict(re.findall('"([^"]+)":\\["([0-9a-f]{6})"',(root/'architecture/wall_kit/catalog.gd').read_text()))
+
+def walling(x,y,z,w,h,d,style,yaw=0,roll=0,pitch=0,shape='wall'):
+    """A box with one of the wall finishes on it, by name, so a model can match a real wall.
+    shape='gable' brings the top to a ridge along Z."""
+    part(x,y,z,w,h,d,FINISHES[style],shape,yaw)
+    parts[-1].extend([.84,roll,pitch,style])
 
 
 def stem(start, end, radius, colour):

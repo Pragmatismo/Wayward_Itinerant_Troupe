@@ -35,6 +35,7 @@ func category(id:String)->String:
 	if kind=="Wall":
 		if id.begins_with("Disco"):return "Dance floor"
 		if id.begins_with("Spa"):return "Spa"
+		if id.begins_with("Harbour"):return "Harbour"
 		match Walls.STYLES[id][2]:
 			2,4,5,15,16,19,20,21:return "Wallpaper"
 			3,17,18:return "Wainscot & panels"

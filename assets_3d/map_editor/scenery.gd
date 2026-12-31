@@ -12,6 +12,7 @@ var root:Node3D
 var span:float
 var trees:={}
 var corridors:Array[Vector2]=[]
+var sea_at:=-.15
 
 func triangle(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 	var n:=(c-a).cross(b-a).normalized()
@@ -46,20 +47,46 @@ func ridge(distance:float,size:float,height:float,color:Color):
 		mound(x,distance,size*rng.randf_range(1.1,1.8),rng.randf_range(.45,1.3)*height,color)
 		x+=size
 
-func ocean(view,density:float):
-	strip(0,0,.85,-.24,Color("ddc593"))
-	strip(.85,-.24,7,-.24,Color("3ca7ad"))
-	strip(7,-.24,300,-.24,Color("205777"))
+# The sea is as high as any water painted along that edge, so a harbour runs out into it.
+static func sea(water:Dictionary,r:Rect2,side:int)->float:
+	var level:=-INF
+	for u in int(W.length(r,side)):
+		var c:=Vector2i((W.point(r,side,u+.5)-OUT[side]*.5).floor())
+		level=maxf(level,water.get("%d,%d"%[c.x,c.y],-INF))
+	return level if level>-INF else -.15
+
+func ocean(view,density:float,level:float):
+	var bed:=level-.09
+	var low:=level<-.3
+	if not low:strip(0,0,.85,bed,Color("ddc593"))
+	strip(0. if low else .85,bed,7,bed,Color("2b6f86") if low else Color("3ca7ad"))
+	strip(7,bed,300,bed,Color("205777"))
+	# Lower than the land either side of it, which ends in a cliff.
+	if low:
+		for x in [0.,span]:
+			var out:=-300. if x==0. else 300.
+			var was:=Vector3(x,-.008,0)
+			for i in range(1,25):
+				var t:=pow(i/24.,2.2)
+				var now:=Vector3(x+out*t,-.008,-300.*t)
+				triangle(was,now,Vector3(was.x,bed-.1,was.z),Color("8b8069").darkened(rng.randf()*.2))
+				triangle(now,Vector3(now.x,bed-.1,now.z),Vector3(was.x,bed-.1,was.z),Color("8b8069").darkened(rng.randf()*.2))
+				was=now
+				# Rocks along the top of it, bigger further out.
+				if t<.004:continue
+				var r:=1.6+t*34.
+				mound(now.x+out*.004,-now.z+r*.35,r,r*rng.randf_range(.6,1.5),Color("7d7a70").darkened(rng.randf()*.25),bed)
 	var water:=SurfaceTool.new()
 	water.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var a:=Vector3(-.6,-.15,-.6)
-	var b:=Vector3(span+.6,-.15,-.6)
-	var c:=Vector3(span+300,-.15,-300)
-	var e:=Vector3(-300,-.15,-300)
+	var near_:=0. if low else .6
+	var a:=Vector3(-near_,level,-near_)
+	var b:=Vector3(span+near_,level,-near_)
+	var c:=Vector3(span+300,level,-300)
+	var e:=Vector3(-300,level,-300)
 	for p in [a,c,b,a,e,c]:
 		water.set_normal(Vector3.UP)
 		water.set_uv(Vector2(p.x,p.z)*.45)
-		water.set_uv2(Vector2(minf(-p.z*.13,2.),0))
+		water.set_uv2(Vector2(minf(-p.z*.13,2.) if near_ else 2.,0))
 		water.add_vertex(p)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://water.gdshader")
@@ -69,18 +96,28 @@ func ocean(view,density:float):
 	node.mesh=water.commit()
 	node.material_override=mat
 	root.add_child(node)
-	boats(density,32.)
+	boats(density,32.,level+.33)
 
-func boats(density:float,near_distance:float):
+func boats(density:float,near_distance:float,afloat:=.18):
 	for i in mini(14,ceili((span+30)*density/25.)):
 		var d:=rng.randf_range(near_distance,near_distance+46.)
 		var x:=rng.randf_range(-d*.68,span+d*.68)
 		if clearance(x)<2.5:continue
-		var p:=Vector3(x,.18,-d)
+		var p:=Vector3(x,afloat,-d)
 		triangle(p+Vector3(-2,0,0),p+Vector3(2,0,0),p-Vector3.UP*.55,Color("733d31"))
 		triangle(p,p+Vector3(-1.5,0,0),p+Vector3.UP*4.,Color("fff3ce"))
 		triangle(p+Vector3.RIGHT*.1,p+Vector3(1.15,0,0),p+Vector3(.1,3,0),Color("e27747"))
 		mound(x*1.4,130,17,rng.randf_range(4,11),Color("547979"))
+
+# Where the ground is not level with what is outside it, a bank down to that or up to it.
+func bank(view,start:Vector2,along:Vector2,outside:float,tint:Color):
+	for u in int(span):
+		var a:float=view.terrain.height(view.terrain.heights,start+along*u)
+		var b:float=view.terrain.height(view.terrain.heights,start+along*(u+1))
+		if absf(a-outside)<.05 and absf(b-outside)<.05:continue
+		var shade:=tint.darkened(rng.randf()*.16)
+		triangle(Vector3(u,a,0),Vector3(u+1,b,0),Vector3(u+1,outside,-.02),shade)
+		triangle(Vector3(u,a,0),Vector3(u+1,outside,-.02),Vector3(u,outside,-.02),shade)
 
 func landscape(view,e:Dictionary,side:int):
 	var density:float=e.density*.01
@@ -104,7 +141,7 @@ func landscape(view,e:Dictionary,side:int):
 		boats(density,57.)
 		return
 	if kind=="Ocean":
-		ocean(view,density)
+		ocean(view,density,sea_at)
 		return
 	var tint:=Color({"Mountains":"827f68","Forest":"49693d","Savanna":"c2a65f","Grassland":"89a452"}[kind])
 	strip(0,-.008,300,-.008,tint)
@@ -281,7 +318,9 @@ func build(view,w:Dictionary):
 			gates.append({"x":x,"jetty":true})
 			corridors.append(Vector2(x,Jetty.HEAD.x))
 			Jetty.build(view,jetty)
+		sea_at=sea(view.terrain.water,r,i)
 		landscape(view,e,i)
+		if e.landscape!="Beach" and view.terrain.heights:bank(view,start,along,sea_at-.09 if e.landscape=="Ocean" and sea_at<-.3 else -.008,Color("8b8880") if e.landscape=="Ocean" else Color("7d735c"))
 		gates.sort_custom(func(a,b):return a.x<b.x)
 		var last:=0.
 		for entry in gates:

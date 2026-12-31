@@ -325,11 +325,12 @@ static func content_bounds(doc:Dictionary,fallback:=Vector2.ZERO)->Rect2:
 	for f in doc.features:
 		r=r.merge(footprint(f)) if found else footprint(f)
 		found=true
-	for key in doc.get("heights",{}).keys()+doc.get("natural_water",{}).keys():
-		var vertex:=Rect2(Vector2(cell_at(key))-Vector2.ONE,Vector2(2,2))
+	# The ground can be any height right up to the edge. The scenery makes up the difference.
+	for key in doc.get("heights",{}):
+		var vertex:=Rect2(Vector2(cell_at(key)),Vector2.ZERO)
 		r=r.merge(vertex) if found else vertex
 		found=true
-	var keys:Array=doc.floor_tiles.keys()+doc.get("ceilings",{}).keys()
+	var keys:Array=doc.floor_tiles.keys()+doc.get("ceilings",{}).keys()+doc.get("natural_water",{}).keys()
 	for layer in doc.get("overlays",{}).values():keys.append_array(layer.floor_tiles.keys())
 	for key in keys:
 		var tile:=Rect2(Vector2(cell_at(key)),Vector2.ONE)

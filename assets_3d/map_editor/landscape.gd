@@ -78,6 +78,10 @@ func _init(doc:Dictionary):
 		var c:=Plan.cell_at(key)
 		for offset in [Vector2i.ZERO,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.ONE]:
 			cells[c-offset]=[]
+	# The last corners are on the edge of the world, and there is only scenery past that.
+	if Plan.WorldData.active(doc):
+		var box:=Plan.WorldData.box(doc.world)
+		for c in cells.keys():if not box.has_point(Vector2(c)+Vector2(.5,.5)):cells.erase(c)
 	for f in doc.features:
 		if f.kind!="Pool":continue
 		var p:=Plan.points(f)

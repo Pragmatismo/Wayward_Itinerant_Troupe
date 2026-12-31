@@ -38,6 +38,7 @@ def picnic(v,s):
     part(0,0,0,.37,.036,.37,'34484a','round')
     radius,edge=(1.22,2.01) if s=='Up' else (.207,1.256)
     part(0,edge,0,radius*2,2.412-edge,radius*2,canvas,'cone')
+    if s=='Up':parts[-1].extend([.72,0,0,'canvas'])
     part(0,edge-.065,0,radius*2,.065,radius*2,canvas,'round')
     part(0,edge-.072,0,radius*2+.004,.017,radius*2+.004,IVORY,'round')
     for i in range(8):

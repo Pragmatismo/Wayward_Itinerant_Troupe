@@ -6,7 +6,7 @@ You are a small monkey. There is a hotel. Get in, steal something, and get out w
 
 Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel and the practice levels.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the practice levels and [the Old Harbour](#the-old-harbour).
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -25,6 +25,10 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 - **Under**, not running: you hang on. Push to swing, move along it hand over hand, wait. Press Over to climb up and stand on it, let go to drop, or start running with a direction to fling yourself off.
 - **Over**: up the side and onto the top. Something thin you cross in one hop when you are running, and stand on when you are not.
 - **Scrambling** is the same button held against a wall. Push towards the wall to go up, sideways to go along and away to come down. Wood and brick use up your breath and you start to slip. Trees and trellis do not. Tiles, paint and glass are no good. Jump to spring off.
+- **Ledges and eaves.** Keep going up at something that sticks out and it goes round the edge and on to the top. Every ledge is somewhere to get its breath back.
+- **Drainpipes and creepers** can be gone up all day. Anywhere near one, it reaches for it.
+- **Awnings.** Anything made of canvas bounces: shop awnings, stalls, parasols. Hold jump and you go higher each time. A sloping one throws you outwards.
+- **Ropes and washing lines** are for running along, like anything else thin.
 - **Never stuck.** Wedged between branches or inside something, it is let out after a moment, to the nearest place with room, and never through a wall.
 - One leads to another: jump at a wall with some speed and it takes you further up it. In the playground, run along a bench, swing from the shower and land on the next bench.
 - **The cat.** Go near it and it hisses, and instinct takes over. The monkey runs by itself until it is well away, faster than it can usually go. You can still steer a bit and jump. Push towards a tree and it goes up it, and stays there safe until you jump down. If the cat comes after you, turn or jump just as it leaps. If it lands on you, you go head over heels and drop whatever you had. Asleep, it can be crept past. It might also creep up on you, but not while you are looking.
@@ -40,6 +44,21 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 - **Being seen.** The eye at the top opens as somebody becomes sure of you. Movement gives you away, and so does carrying something that is not yours. Keep behind people. Up high, or under something, and still, you are as good as invisible, and the eye has a leaf over it. The top of an arcade machine is ideal while you wait for somebody to open the door.
 - **What they make of you.** Everybody is the same person every time: some coo, some take pictures, laugh, freeze or do not care. Some scream or stamp, which gives you a jolt but nothing like the cat. A few pick you up, carry you to the nearest open window and throw you out of it, quite gently. Out of doors they throw you away from the building. A table is not out of their reach, but the top of a cupboard is. Keep pressing jump to wriggle free. They keep anything that was somebody's.
 - **People are furniture.** Over takes you up somebody and on to their shoulders, and jump springs you off, high and running. Under, at a run, takes you between their legs. A few enjoy it. Everybody else freezes for a second while it sinks in, and then up go their hands: they throw you off, or lift you down and carry you out. That second is long enough to have their glasses and go.
+
+## The Old Harbour
+
+A fishing port on market day, and the place for the second world. So far it is somewhere to run about in, with nobody there. Open `worlds/harbour/harbour.map` in the map editor to move things about. Nearly everything is one object, houses included, and carries its handholds with it.
+
+| Way across | |
+|---|---|
+| Under | Beneath the stalls, the handcarts and the boats on trestles, through the boat shed and the arches |
+| Street | The market square, the quays, the street and the steps up to the church |
+| Awnings | A bounce off a stall reaches a balcony, and one off a shop reaches the eaves of a low house |
+| Lines | Washing, bunting and lanterns between the houses and the poles, about 4.7 m up |
+| Roofs | Up a drainpipe or a creeper, and round the town by the ridges. The bell tower has a ledge every 3 m |
+| Water | Boat to boat by the rails, the rigging and the poles they hold their nets out on. Steps, tyres and the slipway get you out again |
+
+The tavern in the north east corner and the net store in the north west have real rooms. The rest are only outsides.
 
 ## Making a stage
 
@@ -83,6 +102,8 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 
+A level can have a `file`, a map of this game's own, such as [harbour.json](levels/harbour.json). `project` is still where its people and rules come from.
+
 A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
 
 A level's `cut` is explained at the top of [cut.gd](../../assets_3d/runtime/cut.gd). To rearrange the playground, change `add` in [playground.json](levels/playground.json): `at` is x and z in metres on the hotel map.
@@ -92,6 +113,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=hotel
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=nets
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=thieves
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 ```

@@ -166,7 +166,7 @@ def stall(v,s):
         x=-(WIDE+.16)/2+w*(i+.5);c=stripe if i%2==0 else pale
         for k in (1,-1):
             slope=math.hypot(DEEP/2+.16,.30)
-            part(x,2.40-.009,k*(DEEP/2+.16)/2,w+.001,.018,slope,c);parts[-1].extend([.85,0,k*math.degrees(math.atan2(.30,DEEP/2+.16))])
+            part(x,2.40-.009,k*(DEEP/2+.16)/2,w+.001,.018,slope,c);parts[-1].extend([.85,0,k*math.degrees(math.atan2(.30,DEEP/2+.16)),'canvas'])
             part(x,2.10,k*(DEEP/2+.157),w+.001,.15,.014,c,'padded')
     part(0,2.115,DEEP/2+.178,1.02,.17,.018,DARK,'padded')
     part(0,2.123,DEEP/2+.1885,1.0,.154,.001,'ffffff','print');parts[-1].extend([.8,0,0,'atlas',board])

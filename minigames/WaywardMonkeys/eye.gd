@@ -8,6 +8,7 @@ const FAST:=71.
 const ROUND:=.13         # keeps this far from things
 const MOUSE:=.0026
 const STICK:=Vector2(3.1,2.1)
+const SEES:=16|32        # solid.gd's THINGS and PLACE. It looks straight past a rope
 var g
 var yaw:=0.
 var pitch:=-.22
@@ -75,12 +76,12 @@ func follow(dt:float):
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=ball
 	query.transform=Transform3D(Basis(),at)
-	query.collision_mask=g.Solid.MASK
+	query.collision_mask=SEES
 	var most:=far if m.scare.stage not in ["netted","held"] else maxf(far,2.7)
 	query.motion=way.z*most
 	var room:float=most*space.cast_motion(query)[0]
 	# The ball does not notice what it is already touching, so feel with a finger as well.
-	var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at+way.z*(most+.1),g.Solid.MASK))
+	var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(at,at+way.z*(most+.1),SEES))
 	if hit:room=minf(room,at.distance_to(hit.position)-.08)
 	room=maxf(room,minf(.05,at.distance_to(hit.position)*.5) if hit else .28)
 	out=lerpf(out,room,1. if dt>=1. else minf(1.,dt*(22. if room<out else 4.)))

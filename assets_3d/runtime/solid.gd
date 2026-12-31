@@ -8,13 +8,20 @@ const Cat=preload("res://catalog.gd")
 const Kit=preload("res://kit_mesh.gd")
 const THINGS=16          # furniture, trees and props
 const PLACE=32           # ground, walls, doors, roofs, fences and the edge of the world
-const MASK=THINGS|PLACE
+const FINE=64            # ropes and wires. As solid as anything, but a camera can see past them
+const MASK=THINGS|PLACE|FINE
 const NEAR=14.
 const FAR=20.
+const BIGGEST=16.        # nothing in the library reaches further than this from its middle
 const EACH=3             # made in one step
 # Leaves give way, water parts, and print is only on the surface.
 const SOFT=["crown","leaf","lash","lettering","print","floor_print","printed_ball","spa_water","mud","neon","broadcast"]
-static var shapes:={}
+# A part can also say what it is made of, thirteenth in its row. canvas is stretched tight, and
+# whatever lands on it goes up again. line is a rope or a wire. loose is hung up and gives way.
+const LOOSE="loose"
+const KINDS=["","canvas","line"]
+static var shapes:={}    # look -> a shape for each of those, or null
+static var sizes:={}     # look -> the furthest any of it is from the middle
 var world
 var holds=preload("res://runtime/holds.gd").new()   # and where to grab it
 var made:={}             # object id -> {"body","look","at"}
@@ -52,40 +59,62 @@ func roof():
 		up.collision_mask=0
 		world.add_child(up)
 
-# The hard parts of something, or null if a monkey could walk straight through it.
-static func shape(look:String)->Shape3D:
+static func stuff(row:Array)->String:
+	return row[12] if row.size()>12 and row[12] is String else ""
+
+# The hard parts of something by what they are made of. None at all if a monkey could walk
+# straight through it.
+static func shape(look:String)->Array:
 	if shapes.has(look):return shapes[look]
 	var keys:=look.split("|")
-	var mesh:Mesh
+	var out:=[null,null,null]
 	if keys.size()==3:
 		var all:Array=Cat.entries[keys[0]].variants[keys[1]][keys[2]]
-		# So does washing.
-		var hard:=all.filter(func(row):return not (row[0] is String and (row[0] in SOFT or row[0]=="cloth" and row[12].get("lie","")=="hung")))
-		mesh=Cat.mesh(look) if hard.size()==all.size() else Kit.build(hard) if hard else null
-	else:mesh=Cat.mesh(look)
+		var piles:=[[],[],[]]
+		for row in all:
+			# So does washing.
+			if row[0] is String and (row[0] in SOFT or stuff(row)==LOOSE or row[0]=="cloth" and row[12].get("lie","")=="hung"):continue
+			piles[maxi(0,KINDS.find(stuff(row)))].append(row)
+		for i in 3:
+			if piles[i]:out[i]=moulded(Cat.mesh(look) if piles[i].size()==all.size() else Kit.build(piles[i]))
+	else:out[0]=moulded(Cat.mesh(look))
+	shapes[look]=out
+	return out
+
+static func moulded(mesh:Mesh)->Shape3D:
 	var s:ConcavePolygonShape3D=mesh.create_trimesh_shape() if mesh and mesh.get_surface_count() else null
 	if s:s.backface_collision=true
-	shapes[look]=s
 	return s
+
+# A house is near when its front door is, not when the middle of it is.
+static func size(look:String)->float:
+	if not sizes.has(look):
+		var m:=Cat.mesh(look)
+		var box:=m.get_aabb() if m else AABB()
+		sizes[look]=maxf(box.position.length(),box.end.length())
+	return sizes[look]
 
 # Keep up with wherever they have got to. all makes everything near at once.
 func follow(at:Vector2,dt:=1.,all:=false):
 	wait-=dt
 	if wait>0. and not all:return
 	wait=.1
+	holds.collect()
 	for id in made.keys():
 		var m:Dictionary=made[id]
 		var o=world.objects.get(id)
-		if o==null or not is_instance_valid(o.node) or o.at.distance_to(at)>FAR or m.look!=Cat.appearance(o.f):forget(id)
+		if o==null or not is_instance_valid(o.node) or o.at.distance_to(at)>FAR+size(m.look) or m.look!=Cat.appearance(o.f):forget(id)
 		elif m.at!=o.node.global_transform:
 			m.at=o.node.global_transform
-			if m.body:m.body.global_transform=m.at
+			for body in m.all:body.global_transform=m.at
 	var todo:=[]
 	for id in world.objects:
 		var o:Dictionary=world.objects[id]
 		if made.has(id) or not is_instance_valid(o.node):continue
-		var d:float=o.at.distance_squared_to(at)
-		if d<NEAR*NEAR:todo.append([d,id])
+		var d:float=o.at.distance_to(at)
+		if d>NEAR+BIGGEST:continue
+		d-=size(Cat.appearance(o.f))
+		if d<NEAR:todo.append([d,id])
 	if not all and todo.size()>EACH:
 		todo.sort_custom(func(a,b):return a[0]<b[0])
 		todo.resize(EACH)
@@ -94,20 +123,23 @@ func follow(at:Vector2,dt:=1.,all:=false):
 func make(id):
 	var o:Dictionary=world.objects[id]
 	var look:=Cat.appearance(o.f)
-	var s:=shape(look)
-	var body:StaticBody3D
-	if s:
-		body=StaticBody3D.new()
+	var all:=[]
+	var kinds:=shape(look)
+	for i in 3:
+		if kinds[i]==null:continue
+		var body:=StaticBody3D.new()
 		var c:=CollisionShape3D.new()
-		c.shape=s
+		c.shape=kinds[i]
 		body.add_child(c)
-		body.collision_layer=THINGS
+		body.collision_layer=FINE if KINDS[i]=="line" else THINGS
 		body.collision_mask=0
 		body.set_meta("thing",id)
+		if KINDS[i]:body.set_meta(KINDS[i],true)
 		world.add_child(body)
 		body.global_transform=o.node.global_transform
-	made[id]={"body":body,"look":look,"at":o.node.global_transform}
+		all.append(body)
+	made[id]={"body":all[0] if all else null,"all":all,"look":look,"at":o.node.global_transform}
 
 func forget(id):
-	if is_instance_valid(made[id].body):made[id].body.queue_free()
+	for body in made[id].all:if is_instance_valid(body):body.queue_free()
 	made.erase(id)
