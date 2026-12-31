@@ -193,6 +193,20 @@ Search **#harbour** in Object library. Everything can be moved and turned like a
 
 [The Old Harbour](../../minigames/WaywardMonkeys/README.md#the-old-harbour) is an example of all of it.
 
+### A country house and its garden
+
+Search **#country house** for the building and its stone, **#topiary**, **#garden party** or **#croquet**.
+
+- **Country house** comes in blocks. Stand **Wing** and **Wing with a bay** beside **The middle, with a portico**, edges touching. The roofs are flat and can be walked on. **Orangery** is open at the front and both ends.
+- **Terrace with a balustrade** holds up ground 1.2 m higher than what is in front of it. Set its elevation to that of the lower ground. Its paving covers the edge of the ground behind. **Garden steps** want a ramp 4 m long.
+- For a maze, draw **Hedge · tall** with the wall tool, with paths 3 m from middle to middle. **Hedge archway** stands in a gap 1.6 m wide, and the balls and urns go on corners.
+- **Knot garden, a quarter** is 5 m square. Turn four of them so that the cut corners meet round something.
+- **Garden bridge** is flat and 6 m long, for water a little narrower than that.
+- **Garden statue · Nobody** is a plinth with nobody on it.
+- **Fine lawn** comes in two shades. Lay them in turn, two tiles wide, for mown bands.
+
+[Crumpington Hall](../../minigames/WaywardMonkeys/README.md#crumpington-hall) is an example of all of it.
+
 ### Landscaping
 
 Use **Set height** to drag a level terrace across one-metre grid corners. **Raise** and **Lower** apply one step per stroke. **Ramp** starts at the first corner’s current elevation and reaches the chosen end height where you release. The width controls how many corners are painted across the stroke. **Reset** returns them to zero. Undo reverses the entire stroke. Ground and painted tiles share the same straight slopes. Ordinary wall runs still use the original zero-level plane.

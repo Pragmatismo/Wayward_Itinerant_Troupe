@@ -323,7 +323,32 @@ def weave(width,base,z,rows,back):
             box(i*width/14,base+.024,z+.027*(rows-1)/2,.012,.006,rows*.027,'956036')
 
 
+def rod(x,y,z,w,h,d,c):
+    box(x,y,z,w,h,d,c,'round')
+
+
+def gilt(v):
+    # Gold and ivory, for sitting on in a hat.
+    g='cfa650'
+    for sign in sides:
+        x=.255*sign
+        for z in sides:
+            rod(x,0,.215*z,.034,.96 if z<0 else .62,.034,g)
+            for y in ((.18,.80) if z<0 else (.18,)):
+                box(x,y,.215*z,.044,.020,.044,g)
+        pad(x,.612,0,.046,.034,.48,g)
+        pad(x,.385,0,.030,.050,.44,g)
+        pad(0,.385,.215*sign,.50,.050,.030,g)
+    pad(0,.425,.006,.50,.085,.44,'f3ead6')
+    pad(0,.93,-.215,.56,.045,.036,g)
+    pad(0,.60,-.215,.50,.028,.026,g)
+    for i in range(7):
+        box((i-3)*.066,.50,-.215,.016,.44,.016,g)
+
+
 def chair(v,s):
+    if v=='Gilt':
+        return gilt(v)
     wicker=v=='Rattan'
     c='865331' if wicker else wood
     for sign in sides:
@@ -385,6 +410,6 @@ def lounger(v,s):
 
 
 asset('outdoor_chair','Outdoor chair','furniture/seating','outdoor garden pool patio chair rattan wood terrace',
-      chair,variants=('Rattan','Wood'))
+      chair,variants=('Rattan','Wood','Gilt'))
 asset('sun_lounger','Sun lounger','furniture/seating','outdoor garden pool sun beach lounger sunbed deckchair',
       lounger,variants=('Striped sling','Teak slats','Resort cushion'))

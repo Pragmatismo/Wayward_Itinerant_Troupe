@@ -4,6 +4,7 @@ extends RefCounted
 var c      # check.gd
 var g
 var m
+var highs:=["market_hall","chapel","harbour_light","boat_shed","quay_crane","fishing_boat","bell_tower"]  # to be let go from the top of
 
 # Where something is on a model that is out there, in the world.
 func on(o:Dictionary,p:Vector3)->Vector3:return o.node.global_transform*p
@@ -161,7 +162,7 @@ func ridge(h:Dictionary)->Dictionary:
 func loose():
 	var bad:={"lost":0,"under":0,"through":0,"inside":0,"stuck":0}
 	var starts:=[g.world.ground(Vector2(g.level.start[0],g.level.start[1]))]
-	for k in ["market_hall","chapel","harbour_light","boat_shed","quay_crane","fishing_boat","bell_tower"]:
+	for k in highs:
 		for o in all(k).slice(0,1):starts.append(on(o,Vector3(0,o.node.mesh.get_aabb().end.y+.3,0)))
 	var time:=Time.get_ticks_msec()
 	var been:={}
@@ -190,7 +191,7 @@ func loose():
 				bad.stuck+=1
 				print("INFO stuck ",m.position," ",m.tricks.doing," ",m.velocity)
 	print("INFO loose ",snappedf(float(Time.get_ticks_msec()-time)/steps,.01)," ms a step, ",g.solid.made.size()," solid things, ",been.size()," places, let out ",m.freed)
-	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.stuck==0,"Anything at all, all over the harbour %s"%bad)
+	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.stuck==0,"Anything at all, all over the place %s"%bad)
 	await birds()
 
 # --- What comes down out of the sky -----------------------------------------

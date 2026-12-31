@@ -71,6 +71,20 @@ Up high is not safe here. Nobody can be up there for long without the gulls noti
 
 The tavern in the north east corner and the net store in the north west have real rooms. The rest are only outsides.
 
+## Crumpington Hall
+
+The grounds of a country house, on the morning of a garden party. It is a place to run about in, with nobody there. [The plan](TODO.md#8-the-garden-party) has who is coming. Open `worlds/garden/garden.map` in the map editor to move things about.
+
+| Way across | |
+|---|---|
+| Under | The long tables and the round ones, straight through the cloth |
+| Lawn | Open, and in full view of the house |
+| Canvas | Off the marquee, the pavilions and the parasols, and from there on to the lantern lines |
+| Hedges | Up any side of the maze and along the top of it |
+| House | Drainpipes and creepers to a flat roof that runs the whole length |
+
+Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
+
 ## Making a stage
 
 A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbour](worlds/harbour) comes `after` it. The harbour's folder is also its project: its map, its timetable and what sort of people come.
@@ -125,6 +139,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=nets
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=thieves
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour --empty
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=garden --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

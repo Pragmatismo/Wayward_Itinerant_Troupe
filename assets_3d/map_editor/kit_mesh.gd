@@ -13,6 +13,8 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 		var batch_key:=colour+str(roughness)+(str(part[0]) if printed or part[0] in ["lamp","bulb"] else "")
 		var marble:bool=part.size()>12 and part[12]=="marble"
 		if marble:batch_key+="marble"
+		var clipped:bool=part.size()>12 and part[12] is String and part[12]=="clipped"
+		if clipped:batch_key+="clipped"
 		var effect:String=part[12] if part.size()>12 and part[12] in ["chase","slide"] else ""
 		var atlas:bool=printed and part.size()>13 and part[12]=="atlas"
 		if atlas:batch_key+=str(part.slice(13))
@@ -61,6 +63,11 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				if part.size()>14 and part[14]=="screen":
 					mat.set_meta("cell",Vector3(rect[2],rect[3],0))
 			if part[0] in ["wall","gable"] and plaster(part[12]):builder.set_material(plaster(part[12]))
+			elif clipped:
+				var yew:=ShaderMaterial.new()
+				yew.shader=preload("res://clipped.gdshader")
+				yew.set_shader_parameter("leaf",Color(colour))
+				builder.set_material(yew)
 			elif marble:
 				var stone:=ShaderMaterial.new()
 				stone.shader=preload("res://marble.gdshader")

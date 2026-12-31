@@ -166,6 +166,67 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] The six stages. At the fireworks everybody looks up at each bang
 - [ ] Get the medal times right, by playing it
 
+## 8. The Garden Party
+
+Lady Crumpington is giving a garden party, and everybody who is anybody has come, along with the mayor. The hotel is about getting in and the harbour is about going up. Here it is nearly all open lawn, so it is about **hiding in plain sight**: under a tablecloth, over a hedge, or up on a plinth with one arm out.
+
+### The place
+
+- [x] The hall, orangery, stables, terrace, statues, fountain, temple, bridge and gates, for any map
+- [x] Topiary to climb: ten animals, chess pieces and shapes, knot gardens, and arches for a hedge
+- [x] Marquee, pavilions and parasols that bounce, long tables to hide under, bandstand, croquet, gilt chairs, limousines
+- [x] The gardener's corner: greenhouse, wheelbarrow, hose
+- [x] A first layout to run about in, with a maze and a hollow oak to live in
+- [ ] Move things until the routes are right, by playing it
+- [ ] Rain that comes on properly, for the cloudburst. Puddles, and umbrellas
+- [ ] A croquet ball that rolls when it is hit, and trips people up
+
+### Hiding
+
+- [ ] Stand still on an empty plinth and pass for a statue. Works best from a distance, and not at all in a pink hat
+- [ ] Under a cloth nobody can see you, but a corgi can smell you. The cloth twitches if you move
+- [ ] In among the topiary, still, beside another monkey made of yew
+
+### Who minds
+
+| | What they do | What to do about it |
+|---|---|---|
+| **The corgis** | Four or five of them, very low and extremely cute, all belonging to her ladyship. They follow where you have been, not where you are, in a line, and bark when they find you. They cannot jump, or climb, or go up steps with any dignity | Get up on something. Cross water. Drop a sausage roll, and they forget all about it. They sulk if you go without leaving one |
+| **The peacocks** | They do not chase. Come too close and up goes the tail, and then the scream, and every head on the lawn turns to look | Go round. Or set one off on purpose at the other end of the garden |
+| **The head gardener** | Minds his beds and his hedges. Tread on a flower and he is after you with the hose, which knocks you off whatever you are on and washes off anything loose | Keep to the grass. Stand on the hose |
+| **The butler** | Never runs. Never hurries. Is there when you turn round, with a silver tray, and takes back what you have as if you had offered it | He uses doors and paths, so he can be got lost in the maze. Never look at him and he gets nearer |
+| Waiters, the chauffeur | Mind the marquee and the cars | |
+
+### Who comes
+
+- [ ] **Her ladyship**, a tiara and a great deal of front. The corgis go where she goes
+- [ ] **The mayor**, in a chain so big that he has to lean back
+- [ ] The vicar, who does not wish to be any trouble. The colonel, asleep. The lady novelist, taking notes. The judge of the roses, who has been offered things. The bank manager and the bank manager's friend. Two old ladies who have come every year and were never invited
+- [ ] The string quartet, the caterers, and the young people behind the bandstand
+- [ ] What they do all day: tea, croquet, gossip by the urns, admiring a rose, a walk round the lake, getting lost in the maze, speeches, dancing on the terrace. Each goes in as a pastime, so any map with the furniture has them
+
+### To steal
+
+- [ ] Enormous hats and fascinators, pearls, a parasol, an ear trumpet, a monocle, a fox fur that looks back, long gloves, a rosette, a croquet mallet
+- [ ] A cake that has to be carried without dropping it. Running is what drops it
+- [ ] **The tiara and the mayor's chain**, off the people who are wearing them
+
+### The six stages
+
+1. **The marquee goes up.** Early, with only caterers, gardeners and the corgis' breakfast. A flower for the buttonhole and something for the head
+2. **The guests arrive.** Cars up the drive and hats getting out of them. The first enormous hat
+3. **Croquet and the roses.** The judging. A mallet, and a rosette that somebody else won. The gardener is at his worst
+4. **Tea.** Everybody is sitting down, so everywhere is watched. Pearls, a parasol, and the cake
+5. **The cloudburst.** Everybody runs for the marquee and stays there, and what you need is in there with them. The lawn is empty, and the corgis hate the wet
+6. **The ball.** Lanterns, the terrace and dancing. The tiara and the chain, both, with the whole county after you
+
+### The party
+
+- [ ] In the orangery, after dark. Montague arrives as Lord Montague of somewhere that changes, and turns out to be the under-gardener
+- [ ] Medal times, by playing it
+
+**After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
+
 ## Levels
 
 Places to send somebody, for lists that have not been written yet. Roughly in order of difficulty.

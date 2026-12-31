@@ -1,0 +1,17 @@
+{
+  "about": "When things open and who comes. crowd is which groups in characters/groups people belong to here, and how much of each. The rest is as in minigames/Sunward/schedule.json.",
+  "setup": 30,
+  "guests": {
+    "limit": 60,
+    "occupancy": 60,
+    "crowd": {
+      "Guest": 100
+    }
+  },
+  "places": {},
+  "teams": {},
+  "events": [],
+  "weather": {
+    "forecast": true
+  }
+}

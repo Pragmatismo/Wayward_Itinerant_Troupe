@@ -1,0 +1,19 @@
+{
+  "title": "CRUMPINGTON HALL",
+  "notes": "The grounds of a country house, got ready for a garden party.",
+  "start": "garden",
+  "maps": {
+    "garden": {
+      "name": "Crumpington Hall",
+      "file": "garden.map",
+      "spawn": [
+        0,
+        22.6
+      ]
+    }
+  },
+  "lift": "The way home",
+  "player_group": "Guest",
+  "states": {},
+  "changes": []
+}
