@@ -247,6 +247,16 @@ static func of(look_:String)->Array:
 const BIG:=60
 var busy:=-1
 var asked:=[]
+# The game is closing. Nothing can close while any of this is going on, so the rest is dropped.
+static var closing:=false
+static var at_work:=[]   # every one of those, wherever it was started
+static func finish(job:int):
+	if job not in at_work:return
+	at_work.erase(job)
+	WorkerThreadPool.wait_for_group_task_completion(job)
+static func drop_everything():
+	closing=true
+	for job in at_work.duplicate():finish(job)
 var got:=[]
 
 func prepare():
@@ -258,16 +268,17 @@ func prepare():
 	if looks.is_empty() or busy>=0:return
 	asked=looks.keys()
 	got.resize(asked.size())
-	busy=WorkerThreadPool.add_group_task(func(i):got[i]=work(asked[i]),asked.size(),-1,false,"Holds")
+	busy=WorkerThreadPool.add_group_task(func(i):got[i]=[] if closing else work(asked[i]),asked.size(),-1,false,"Holds")
+	at_work.append(busy)
 
 func collect():
 	if busy<0 or not WorkerThreadPool.is_group_task_completed(busy):return
-	WorkerThreadPool.wait_for_group_task_completion(busy)
+	finish(busy)
 	busy=-1
 	for i in asked.size():known[asked[i]]=got[i]
 
 func _notification(what):
-	if what==NOTIFICATION_PREDELETE and busy>=0:WorkerThreadPool.wait_for_group_task_completion(busy)
+	if what==NOTIFICATION_PREDELETE and busy>=0:finish(busy)
 
 static func work(look_:String)->Array:
 	var keys:=look_.split("|")

@@ -1223,6 +1223,19 @@ func masquerade():
 	await until(func():return g.hint.text!="",300)
 	g.nudge()
 	expect(g.hero.clip=="run" and await until(func():return went==[["stage",1]],200),"And one more key sets off")
+	# A key while somebody is on the way across the front.
+	await main.party({"kind":"debrief","stage":0,"seconds":1.,"wearing":[]})
+	g=main.game
+	g.nudge()
+	await until(func():return g.hint.text!="",900)
+	g.break_up()
+	g.cross_over()
+	var over=g.crossing.get("who")
+	if expect(over!=null,"Somebody comes to the front"):
+		await frames(70)
+		g.nudge()
+		expect(g.crossing.is_empty() and not over.walking(),"Called back half way over")
+		expect(await until(func():return over.position.distance_to(over.spot)<.02 and not over.hopping,300),"And goes back to its place")
 	# In a hurry again, from the medal to the door.
 	await main.party({"kind":"debrief","stage":1,"seconds":60.,"wearing":[]})
 	g=main.game

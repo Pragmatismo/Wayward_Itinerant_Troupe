@@ -333,9 +333,12 @@ func cross_over():
 		r.body.clock=0.
 		crossing.going=tunes.beat)
 
+# Over, or called back half way.
 func crossed():
+	if crossing.is_empty():return
 	var r=crossing.who
 	crossing={}
+	r.to=Vector3.INF
 	r.turn=r.home_turn
 	r.hop(r.spot,3.,.22,func():r.due=0.)
 
@@ -590,7 +593,7 @@ func after_that():
 	n+=1
 	hint.text=""
 	break_up()
-	crossing={}
+	crossed()
 	next_turn=INF
 	hero.due=INF
 	if rival.visible and not rival.walking():storm_off("stomp" if Saga.joy(medal)>0 else "strut")

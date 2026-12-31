@@ -17,7 +17,7 @@ static func file()->String:return "user://runtime-%s.zip"%OS.get_process_id()
 
 # Call when the game closes.
 static func tidy():
-	if ResourceLoader.exists("res://appearance.gd"):load("res://appearance.gd").drop_everything()
+	for path in ["res://appearance.gd","res://runtime/holds.gd"]:if ResourceLoader.exists(path):load(path).drop_everything()
 	if FileAccess.file_exists(file()):DirAccess.remove_absolute(file())
 
 static func pack(zip:ZIPPacker,base:String,own:String,dir:String,files,prefix:="")->bool:
