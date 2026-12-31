@@ -2,7 +2,7 @@
 ;
 ; A # line starts a list and each line under it is one thing somebody might say. Just add lines.
 ;
-;   saw stroked fed photo frightened robbed hat shooed         any animal
+;   saw stroked played fed photo frightened robbed hat shooed         any animal
 ;   saw/<species>                                          only that one, from the animals folder
 ;
 ; Each follows "I met a monkey." so call it "it", or say {beast} for the whole thing.
@@ -30,6 +30,32 @@ It came over the fence like it had a booking.
 It sat down and scratched, and honestly I thought, good for you.
 woman, married | It had better posture than my husband.
 It was going through things in a very organised way.
+
+# saw/corgi
+It ran past, and its legs were a blur, and it wasn't going very fast.
+It has no legs. It doesn't seem to have noticed.
+It sat on my foot. I missed breakfast. I'd do it again.
+It looked up at me as if I'd just come back from the war.
+
+# saw/peacock
+It put the whole thing up right in front of me. I didn't know where to look, so I looked.
+All that, and then it screamed in my face.
+It shook it at me. I've been married twice and nobody's made that kind of effort.
+woman | He got it all out and she carried on eating. We've all been there.
+
+# saw/peahen
+She couldn't have been less impressed with him. I felt for them both.
+It had the look of somebody who does all the driving.
+
+# played
+I threw it, it came back with it, and I threw it again. Best hour of my year.
+It gave me the ball back absolutely sopping. I was touched.
+I pretended to throw it once. Its little face. I've not forgiven myself.
+It would have gone on all day. I would have, too, but for my shoulder.
+
+# stroked/corgi
+It went over on its back like a dropped loaf.
+I found the spot, and one leg started going on its own.
 
 # stroked
 It leant on me. With its whole weight. Nobody's done that for years.

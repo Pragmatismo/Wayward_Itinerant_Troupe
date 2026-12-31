@@ -10,6 +10,8 @@
   "snake": {"word": "snake", "kind": "animal", "likes": {"adventure": 9, "pleasant": -3}},
   "snail": {"word": "snail", "kind": "animal", "likes": {"energy": -6, "patience": 5}},
   "pig": {"word": "pig", "kind": "animal", "likes": {"pleasant": 2}},
+  "corgi": {"word": "corgi", "kind": "animal", "likes": {"pleasant": 2}},
+  "peacock": {"word": "peacock", "kind": "animal", "likes": {"pleasant": 2}},
   "seagull": {"word": "seagull", "kind": "animal", "likes": {"pleasant": 2}},
   "octopus": {"word": "octopus", "kind": "animal", "likes": {"pleasant": 2}},
   "flamingo": {"word": "flamingo", "kind": "animal", "likes": {"pleasant": 2}},

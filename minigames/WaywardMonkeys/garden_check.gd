@@ -143,8 +143,63 @@ func test(check):
 	var plinth:Dictionary=all("garden_statue","Nobody")[0]
 	await put(on(plinth,Vector3(0,1.4,0)),on(plinth,Vector3(0,1,5)),60)
 	expect.call(m.standing and m.position.y>on(plinth,Vector3(0,1.05,0)).y,"Stands where a statue ought to be")
+	await residents()
 	print("INFO ",m.tricks.count," bounces ",m.bounces," let out ",m.freed)
 	await loose()
+
+# --- Those who live here. The rest of the time they are kept out of it.
+func residents():
+	var A=g.animals
+	# Nobody who is only visiting.
+	A.due.clear()
+	for a in A.list.duplicate():if not a.home.has("id"):A.remove(a)
+	var dogs:Array=A.list.filter(func(a):return a.kind=="corgi")
+	c.expect(dogs.size()==all("corgi_bed").size() and dogs.size()>1,"A corgi for every bed, %d"%dogs.size())
+	c.expect(A.list.filter(func(a):return a.kind=="peacock").size()==all("peacock_perch").size(),"And a peacock for every perch")
+	A.quarry=[m]
+	var home:Vector3=g.world.ground(Vector2(-8,4))
+	var alarms:int=g.posse.count.alarms
+	# Past a peacock at a run.
+	var cock=A.list.filter(func(a):return a.kind=="peacock")[0]
+	cock.clear()
+	cock.global_position=home+Vector3(5,0,0)
+	cock.told=-INF
+	A.noises.last.clear()
+	await put(home+Vector3(8.5,.1,.5),home,5)
+	c.press("run")
+	var screamed:=await go(home+Vector3(-3,0,.5),[],func():return g.posse.count.alarms>alarms,200)
+	c.press("run",false)
+	c.expect(screamed,"The peacock gives it away")
+	# Something to follow, and somebody to follow it.
+	var dog=dogs[0]
+	for a in A.list:
+		if a!=dog:
+			a.clear()
+			a.set_process(false)
+			if a.hunt:a.hunt.full=INF
+			a.told=INF
+	# Whatever it was in the middle of, and nothing to eat within reach.
+	dog.hunt.stop(0.)
+	for o in g.world.objects.values():if o.prop and A.edible(o.f.model,dog):g.world.remove_prop(o)
+	dog.clear()
+	dog.hunt.full=-INF
+	dog.hunt.bored=-INF
+	A.scent.clear()
+	m.scare.spare=0.
+	await put(home+Vector3(0,.1,0),home+Vector3(-5,0,0),20)
+	await go(home+Vector3(-5,0,-1),[],func():return m.position.distance_to(home+Vector3(-5,0,-1))<.6,300)
+	dog.global_position=home+Vector3(1,0,.4)
+	dog.rotation.y=PI*.5
+	c.expect(await c.until(func():return dog.hunting(),400),"A corgi gets the scent %s of %d, %s %s %.1f, %s"%[dog.now,A.scent.get(m,[]).size(),dog.body.clip,dog.alarm,dog.hunt.bored-g.behaviour.elapsed,dog.global_position-m.position])
+	c.expect(await c.until(func():return m.scare.count.tumbles>0,900),"And the monkey gets the corgi %s %s %.2f m, %s"%[dog.hunt.doing,dog.hunt.count,dog.here.distance_to(m.here),m.scare.stage])
+	# Bought off.
+	dog.hunt.stop(0.)
+	dog.hunt.bored=-INF
+	await c.until(func():return m.standing and m.scare.stage=="",600)
+	var before:int=dog.hunt.count.bribed
+	A.lay({"asset":"sausage_roll","variant":"","state":""},g.world.ground(dog.here+Vector2(1.5,1.5)),false)
+	c.expect(await c.until(func():return dog.hunt.count.bribed>before,900),"Unless there is a sausage roll")
+	A.quarry=[]
 
 # No houses from the harbour here, and nothing with wings yet.
 func inside_out(kind:String,goes:int):await super("manor_house",goes*2)

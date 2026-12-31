@@ -1041,6 +1041,9 @@ func run(game):
 	if "--traffic" in OS.get_cmdline_user_args():
 		await traffic_checks()
 		return
+	if "--pets" in OS.get_cmdline_user_args():
+		await load("res://pets_check.gd").new().test(self)
+		return
 	if "--animals" in OS.get_cmdline_user_args():
 		await animal_checks()
 		return
@@ -5302,7 +5305,7 @@ func animal_checks():
 		var d=A.species[id]
 		expect(d.has("walk") and d.has("habits") and d.group[0]<=d.group[1],"Species "+id)
 		for clip in d.habits:
-			if clip not in ["wander","perch","visit","raid","soar","call","look_out"]:expect(A.moves(d.body).has(clip),"%s can %s"%[id,clip])
+			if clip not in ["wander","perch","visit","raid","soar","call","look_out"] and clip not in A.Company.MINE:expect(A.moves(d.body).has(clip),"%s can %s"%[id,clip])
 	var bench=thing("hay_bales",g.World.Cat.entries.hay_bales.variants.keys()[0],Vector2(8,8))
 	var basket=thing("cat_basket","Grey",Vector2(12,-12))
 	var land=func(doc):

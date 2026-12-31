@@ -1,16 +1,16 @@
 # Animals
 
-Cats, gulls and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
+Cats, corgis, gulls, peacocks and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
 
 ## Three ways to have one
 
 | | How | What happens |
 |---|---|---|
-| **A pet** | Place a **Cat basket** from Furniture → Beds | A cat comes with it, in the basket's coat. Rename the basket and that is the cat's name. It sleeps there, comes back to it, and is friendlier than a stray |
+| **A pet** | Place a **Cat basket** or a **Corgi bed** from Furniture → Beds, or a **Peacock perch** or **Peahen nest** from Landscaping → Structures | One comes with it, in the coat the variant is named after. Rename the bed and that is its name. It sleeps there, comes back to it, and is friendlier than a stray |
 | **Living wild** | **Overlays → Animal areas**, choose which and how many, and paint | They live inside the area and never leave it. Paint a wood and you have a monkey walk |
 | **Visiting** | Nothing. They come over any edge with their sort of scenery | A few call in during the day, stay an hour or three and go home the way they came |
 
-Macaques come from a Forest edge, gulls from Beach or Ocean, and stray cats from Grassland or Savanna. **Wild visitors**, at the bottom of the **World** tab, sets how often each one comes and which edges it uses. How it gets in depends on the edge's barrier: monkeys climb a fence, cats slip through and gulls fly over. Visitors stay away in the rain and from maps marked `staff_only`.
+Macaques come from a Forest edge, gulls from Beach or Ocean, stray cats from Grassland or Savanna, and now and then a peacock or a hen from Grassland. Corgis always belong to somebody. **Wild visitors**, at the bottom of the **World** tab, sets how often each one comes and which edges it uses. How it gets in depends on the edge's barrier: monkeys climb a fence, cats slip through and gulls fly over. Visitors stay away in the rain and from maps marked `staff_only`.
 
 **F2 → Sandbox → Animals** lists who is about, finds them, and calls one in.
 
@@ -24,17 +24,41 @@ An animal keeps some distance from people. How much depends on how timid it is a
 
 It lasts until the game is closed.
 
-Pressing **E** near one offers **Stroke** (cats only), **Throw a peanut** and **Shoo**.
+Pressing **E** near one offers **Stroke** (cats and corgis), **Throw the ball** (corgis), a peanut or a biscuit, and **Shoo**.
 
 ## People
 
 Whether somebody is charmed, bothered or frightened comes from their traits, how cute, majestic and scary the animal is, and what it has been up to. About one guest in nine cannot be doing with a particular kind at all.
 
-- **Charmed** guests go for a look, take a photograph, stroke a cat or throw a peanut.
+- **Charmed** guests go for a look, take a photograph, stroke a cat, throw a peanut, or throw a ball for a corgi until one of them has had enough.
 - **Bothered** ones wave it away.
 - **Frightened** ones move off smartly.
 
 It counts towards their mood and their [review](reviews.md), goes in the filofax, and gets told to other people. What they say is in [animals.txt](../people/voices/animals.txt), under *wildlife* in [talk.txt](../people/voices/talk.txt), and under *animal* in [reviews.txt](../people/voices/reviews.txt).
+
+## Company
+
+What they do about one another, and about people they like, is in [company.gd](../runtime/animals/company.gd). Each is a habit, so any animal with the clips for it can be given it in its file.
+
+| Habit | |
+|---|---|
+| `follow` | Trots along at the heels of whoever it thinks most of, and sits down when they stop |
+| `romp` | Finds another of its own kind, bows, and one chases the other |
+| `zoom` | Flat out in no direction for no reason |
+| `chase` | Goes barking after anything in `chases`, by kind or family. Birds take off. Cats do not, and it regrets it |
+| `beg` | Sits up beside somebody who is eating. They may give in |
+| `bowl` | Eats or drinks from any kit with `feeds`, such as a dog bowl. Cats use them too |
+| `toy` | Takes one of its `toys` off somewhere and chews it. It leaves it where it finishes |
+| `roll` | Over on its back |
+| `show` | Puts its tail up for whoever is in `fancies`, or failing that whoever is there. People stop and take photographs. Hens find something on the ground |
+
+`fetches` is what it brings back when thrown, and `treat` is what people throw it to eat. A bird with `bluff` puts its tail up at somebody too close instead of moving, that often from 0 to 1. `sheds` is something it leaves about after a preen, how often, and the most there may be on one floor.
+
+## Noises
+
+`sounds` in a species file says which recordings go with which clip. `far` is how many metres off it can be heard, `loud` is 0 to 1, and `rest` is the fewest seconds between two. `says` in the clip has the frames. Anything heard from 14 m or more makes people look round. **F2 → Sandbox → Animals → Barking and screaming** turns them down or off.
+
+The recordings are made by [animal_sounds.py](../source/generators/animal_sounds.py) and are in [animals/sounds](../animals/sounds). A project can have its own of the same name. Connect to `animals.cried(animal, far, about)` to do something about a noise. `about` is what it is barking at, if that is something it is after.
 
 ## Trouble
 
@@ -108,6 +132,28 @@ A game can make one fiercer without changing it anywhere else. Put what is diffe
 
 It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, `sit` and `groom`. To give it something to hunt, add it to `animals.quarry`. What that has to be able to answer is at the top of [hunter.gd](../runtime/animals/hunter.gd).
 
+## Following a scent
+
+An animal with `tracks` in its file does not need to see anything. Whatever is in `animals.quarry` leaves a trail that lasts a minute, and a corgi that crosses it puts its nose down and goes along it, round every corner. Several of them go in a line. The code is [tracker.gd](../runtime/animals/tracker.gd).
+
+1. At the end of the trail, or if it sees what it is after, it stops and tells everybody.
+2. Then it runs after it. It is quick but it cannot climb and can hardly jump. If it catches up it knocks it over and is very pleased.
+3. Something up a tree is barked at from underneath, by all of them. Something hiding under a table is not seen, but it is smelt.
+4. Anything in its `eats` lying on the ground puts all of that out of its mind.
+
+| Setting | Meaning |
+|---|---|
+| `sees` `nose` `eager` | How far it notices something, how near it has to pass to a trail, and how likely it is to care |
+| `trail` `dash` `burst` `grab` | Metres a second with its nose down and flat out, how many seconds of that, and how near is caught |
+| `stays` `sulk` | Seconds under a tree, and before it is interested again |
+| `supper` `full` | How far it notices food, and seconds of not caring about anything afterwards |
+
+It needs `track`, `sniff`, `bark`, `dash`, `bay`, `jump_up`, `wag` and `eat`.
+
+## Telling tales
+
+A bird with `tells` does not chase anything. If something in the quarry comes within `near` metres it screams and puts its tail up, and everybody knows. Going slowly gets you closer, and running gets you heard from further off. `every` is how many seconds before it will do it again.
+
 ## Swooping
 
 A bird with `swoops` in its file is after what `what` is wearing or carrying. Gulls take hats, food and small things, and pelicans take whatever fits. Like the cat, they only mind the player in the monkey game.
@@ -134,15 +180,17 @@ A bird's `home` can be up on something: a [gull nest](../source/generators/harbo
 
 Bodies are not made from kits. [animals.py](../source/generators/animals.py) shapes each from soft blobs on a skeleton and paints its coats. [animal_motion.py](../source/generators/animal_motion.py) moves it, with its paws kept on the ground.
 
-- **Another cat, dog or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
+- **Another dog** starts from [corgi.py](../source/generators/corgi.py), which is a body and its clips in one file. The tongue is a joint made too small to see until it is wanted.
+- **Another cat or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
 - **Another bird** starts from `gull()`, or `pelican()` for a big one. `Bird` handles walking, flight and the folded wings.
+- **Anything with a tail to open** starts from [peafowl.py](../source/generators/peafowl.py). Every feather is on its own joint, and `fan` is how far up and how far out they are.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
 The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat, `ride` is sat on somebody's shoulders and `dangle` is being held out by somebody else.
 
 **Any animal** needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 
-Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) does.
+Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) and [pets.py](../source/generators/pets.py) do. `up` is how high off the floor it lies in it.
 
 ## What a monkey carries, and how
 
@@ -166,18 +214,23 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things on foot and `swooper.gd` from the air, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh
 python3 assets_3d/source/generators/animals.py
 python3 assets_3d/source/generators/animal_motion.py
+python3 assets_3d/source/generators/corgi.py
+python3 assets_3d/source/generators/peafowl.py
+python3 assets_3d/source/generators/animal_sounds.py
 python3 assets_3d/source/generators/animal_people.py
 python3 assets_3d/source/generators/monkey_people.py
 python3 assets_3d/source/generators/loot.py
 python3 assets_3d/source/generators/party.py
 python3 assets_3d/source/generators/pet_beds.py
+python3 assets_3d/source/generators/pets.py
 godot --headless --path sandbox --fixed-fps 60 -- --check --animals
+godot --headless --path sandbox --fixed-fps 60 -- --check --pets
 ```
 
 The first two need numpy, scipy and scikit-image.

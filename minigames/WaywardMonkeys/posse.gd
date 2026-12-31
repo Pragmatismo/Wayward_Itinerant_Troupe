@@ -310,6 +310,14 @@ func spots(k)->bool:
 	k.doubt=clampf(k.doubt+(.1*rate*s.get("sharp",1.) if rate>0. else -.04),0.,1.)
 	return k.doubt>=1.
 
+# An animal has made a great deal of noise about it. Anybody looking for a monkey now knows where.
+func tattled(a,_far:float,about):
+	if about!=m or m.scare.lucky>0. or at_home():return
+	alarm(m.here)
+	if not g.menu:return
+	if a.def.has("tells"):g.menu.tell("peacock","The %s has given you away! Go round them, and go slowly"%a.def.name.to_lower(),4.5,3)
+	elif a.def.has("tracks"):g.menu.tell("corgi","A %s has your scent! Get up on something, or drop it something to eat"%a.def.name.to_lower(),4.5,3)
+
 func alarm(at:Vector2):
 	wary=g.behaviour.elapsed
 	count.alarms+=1

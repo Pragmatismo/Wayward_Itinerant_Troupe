@@ -111,6 +111,8 @@ func setup(game,at:Vector2,facing:float):
 
 func heart()->Vector3:return tricks.heart()
 func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person"]
+# Under something, and keeping still. It stops them seeing it. It does not stop them smelling it.
+func hidden()->bool:return pace<.35 and standing and not tricks.ray(heart()+Vector3.UP*.1,heart()+Vector3.UP*.95).is_empty()
 func clear(from:Vector3,to:Vector3)->bool:return tricks.ray(from,to).is_empty()
 func watching(a)->bool:return g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.15) and clear(g.cam.global_position,a.global_position+Vector3.UP*.25)
 func frighten(a):scare.frighten(a)

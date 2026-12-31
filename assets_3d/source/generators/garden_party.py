@@ -19,7 +19,7 @@ def swag(x,y,z,w,c,n=5,yaw=0,dip=.16):
     onto(f,(x,y,z),yaw)
 
 def wheel(x,y,z,across,wide,c,deep=None):
-    parts.append(['round',c,x,y-wide/2,z,across,wide,deep or across,0,.6,90,0])
+    parts.append(["round",c,x,y,z,across,wide,deep or across,0,.6,90,0])
 
 def rope(a,b,r=.008):stem(a,b,r,'d9cfb8');parts[-1].extend([0,'line'])
 

@@ -1,6 +1,6 @@
 {
  "title": "Crumpington Hall",
- "about": "Her ladyship's garden, the morning before the party. A maze, a lake, a great deal of topiary and nobody up yet.",
+ "about": "Her ladyship's garden, the morning before the party. A maze, a lake, a great deal of topiary, and nobody up yet but the corgis and the peacocks.",
  "project": "res://worlds/garden",
  "map": "garden",
  "people": false,
@@ -10,5 +10,6 @@
   0,
   22.8
  ],
- "face": 180
+ "face": 180,
+ "strew": true
 }

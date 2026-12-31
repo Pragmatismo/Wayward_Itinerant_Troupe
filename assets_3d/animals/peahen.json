@@ -1,0 +1,113 @@
+{
+ "name": "Peahen",
+ "plural": "Peahens",
+ "about": "Does the actual work. Pecks about while somebody makes an exhibition of himself behind her. Comes with a nest.",
+ "body": "peahen",
+ "family": "birds",
+ "cute": 54,
+ "majestic": 34,
+ "scary": 4,
+ "timid": 34,
+ "friendly": 16,
+ "mischief": 10,
+ "vary": 12,
+ "size": 1.0,
+ "tall": 1.1,
+ "walk": 0.5,
+ "run": 2.0,
+ "fly": 5.2,
+ "jumps": 6.0,
+ "nearest": 1.4,
+ "indoors": false,
+ "stroke": false,
+ "nuisance": 4,
+ "habitat": [
+  "Grassland"
+ ],
+ "cross": "fly",
+ "group": [
+  1,
+  2
+ ],
+ "visits": 0.3,
+ "stay": [
+  60,
+  160
+ ],
+ "hours": [
+  300,
+  1230
+ ],
+ "eats": [
+  "peanut",
+  "leftover",
+  "snack",
+  "grapes",
+  "bread"
+ ],
+ "steals": [],
+ "habits": {
+  "wander": 34,
+  "stand": 16,
+  "peck": 40,
+  "preen": 14,
+  "sit": 16,
+  "sleep": 6,
+  "fuss": 5,
+  "call": 2,
+  "perch": 8,
+  "visit": 6
+ },
+ "names": [
+  "Maud",
+  "Prudence",
+  "Mrs Percival",
+  "Ethel",
+  "Constance"
+ ],
+ "calls": {
+  "hello": [
+   "Kok."
+  ],
+  "happy": [
+   "Kok kok kok."
+  ],
+  "cross": [
+   "Kak-kak-kak!"
+  ],
+  "fed": [
+   "Kok."
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "peahen"
+   ],
+   "far": 16,
+   "rest": 2
+  },
+  "fuss": {
+   "play": [
+    "peahen"
+   ],
+   "far": 14,
+   "rest": 1.6
+  }
+ },
+ "tells": {
+  "what": [
+   "macaque"
+  ],
+  "near": 2.4,
+  "every": 20
+ },
+ "shown_as": "a peahen",
+ "sticker": "peacock",
+ "takes": {
+  "fuss": [
+   1.5,
+   3
+  ]
+ }
+}

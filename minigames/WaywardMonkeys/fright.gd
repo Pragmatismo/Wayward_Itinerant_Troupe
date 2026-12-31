@@ -319,7 +319,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 		"dazed":
 			m.asked=0.
 			if since>DAZE:
-				if far()<hunter().get("safe",7.):to("bolt")
+				if hunter() and far()<hunter().get("safe",7.):to("bolt")
 				else:relax()
 			return [Vector2.ZERO,false,false,false]
 	return bolt(dt,push,grab)

@@ -3,6 +3,8 @@
  "out": 5,
  "refill": 90,
  "strew": [
+  {"on": ["long_tea_table"], "odds": 0.8, "most": 2, "things": ["sausage_roll", "sausage_roll", "doughnut", "grapes", "purse"]},
+  {"on": ["round_tea_table"], "odds": 0.4, "most": 1, "things": ["sausage_roll", "purse", "pearl_necklace", "sunglasses"]},
   {"on": ["restaurant_table_2", "restaurant_table_4"], "odds": 0.75, "most": 2, "things": ["croissant", "croissant|Chocolate", "baguette", "dining_fork", "purse", "mobile_phone", "room_key", "grapes", "beach_shades"]},
   {"on": ["sun_lounger", "garden_bench", "court_bench", "outdoor_chair"], "odds": 0.45, "most": 1, "things": ["sunglasses", "beach_shades", "sun_lotion", "book", "magazine", "mobile_phone", "hat|Sun hat", "hat|Panama", "headphones", "handbag"]},
   {"on": ["picnic_table", "bar_table"], "odds": 0.5, "most": 2, "things": ["doughnut", "ice_cream", "island_postcard", "snap_camera", "sunglasses", "drink_can", "snack", "purse", "hat|Baseball cap", "grapes"]},
@@ -36,6 +38,8 @@
  },
  "praise": {
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
+  "peacock_feather": "He will want to know about that.",
+  "squeaky_monkey": "A distant cousin.",
   "car_flag": "You are now an embassy.",
   "medals": "For courage. Yours, now.",
   "neckerchief": "You could rob a coach in that.",

@@ -41,8 +41,8 @@ func begin(m,l:Dictionary,cfg:Dictionary):
 	minutes=float(level.get("time",10.))*60.
 	Controls.setup()
 	animals.temper=Posse.read().get("animals",{})
-	# Birds this level has that leave a monkey alone.
-	for kind in level.get("calm",[]):animals.temper[kind]={"swoops":{"eager":0,"tempted":0}}
+	# Animals this level has that leave a monkey alone.
+	for kind in level.get("calm",[]):animals.temper[kind]={"swoops":{"eager":0,"tempted":0},"tracks":{"what":[]},"tells":{"what":[]}}
 	start(main.base,cfg)
 
 func read_map(id)->Dictionary:
@@ -166,12 +166,14 @@ func move_in():
 		folk=Folk.new()
 		folk.setup(self)
 		if level.get("strew",true):monkey.loot.strew()
+	if not folk and level.get("strew",false):monkey.loot.strew()
 	monkey.loot.fit_out()
 	bells=Bells.new()
 	add_child(bells)
 	bells.setup(self)
 	if folk:bells.rung.connect(folk.bell)
 	posse.setup(self)
+	animals.cried.connect(posse.tattled)
 	solid.follow(monkey.here,1.,true)
 	eye=Eye.new()
 	eye.setup(self)
@@ -186,6 +188,7 @@ func move_in():
 
 func move_out():
 	if monkey==null:return
+	animals.cried.disconnect(posse.tattled)
 	posse.dismiss()
 	monkey.loot.clear_up()
 	animals.quarry=[]

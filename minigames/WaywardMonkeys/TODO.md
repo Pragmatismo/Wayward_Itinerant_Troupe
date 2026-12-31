@@ -201,6 +201,11 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 | **The butler** | Never runs. Never hurries. Is there when you turn round, with a silver tray, and takes back what you have as if you had offered it | He uses doors and paths, so he can be got lost in the maze. Never look at him and he gets nearer |
 | Waiters, the chauffeur | Mind the marquee and the cars | |
 
+- [x] Corgis that follow a scent, bark, sit under whatever you are up, and can be bought with a sausage roll
+- [x] Peacocks that scream and give you away, a feather to steal, and hens who take no notice
+- [ ] The gardener and the butler
+- [ ] The corgis go where her ladyship goes. They will follow anybody they like, so she only has to be the one they like best
+
 ### Who comes
 
 - [ ] **Her ladyship**, a tiara and a great deal of front. The corgis go where she goes

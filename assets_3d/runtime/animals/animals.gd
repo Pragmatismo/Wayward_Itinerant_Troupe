@@ -1,10 +1,13 @@
 extends RefCounted
+signal cried(a,far,about) # one of them has made a noise worth looking round for
 ## Every animal on this floor: pets with a home, residents of a painted area, and visitors who come
 ## in over the edge of the map and go again. Also what people make of them. See guides/animals.md.
 const Animal=preload("res://runtime/animals/animal.gd")
 const Creature=preload("res://runtime/animals/creature.gd")
 const Hats=preload("res://runtime/animals/hats.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
+const Noises=preload("res://runtime/animals/noise.gd")
+const Company=preload("res://runtime/animals/company.gd")
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const World=preload("res://world_data.gd")
@@ -23,6 +26,10 @@ var g
 var voice=preload("res://runtime/guests/voice.gd").new()
 var species:={}
 var hats:=Hats.new()      # what comes off people
+var noises:=Noises.new()
+var company:=Company.new()
+var scent:={}            # quarry -> [[where, when]], for anything with a nose
+var sniffing:=0.
 var list:=[]
 var serial:=1
 var still:={}            # person -> {"at","for","pace"}
@@ -45,6 +52,8 @@ var count:={"visits":0,"left":0,"stolen":0,"thrown":0,"fed":0,"stroked":0,"photo
 func setup(game):
 	g=game
 	hats.setup(self)
+	noises.h=self
+	company.setup(self)
 	Creature.root=g.base.path_join("animals")
 	voice.read(g.base.path_join("people/voices/animals.txt"))
 	species.clear()
@@ -63,7 +72,8 @@ func clear():
 	for t in thrown+food:if is_instance_valid(t.node):t.node.queue_free()
 	for c in calls:stand_down(c)
 	for x in [list,thrown,food,calls,later]:x.clear()
-	for x in [still,watching,carried,due]:x.clear()
+	for x in [still,watching,carried,due,scent,noises.last]:x.clear()
+	company.clear()
 	hats.clear()
 
 func leave_floor():
@@ -89,11 +99,11 @@ func floor_changed():
 			var flier:bool=species[lives.species].has("fly")
 			var a=add(lives.species,o.at if flier else o.at+Vector2(0,.6),o.f.variant if o.f.variant in Creature.model(species[lives.species].body).get("coats",[]) else "",called)
 			if a==null:continue
-			a.home={"at":o.at,"node":o.node,"id":o.f.id}
+			a.home={"at":o.at,"node":o.node,"id":o.f.id}.merged({"up":lives.up} if lives.has("up") else {})
 			if flier:
 				# Up there, not under it.
 				a.global_position=doorstep(o.node)
-				a.rest("sit" if randf()<.5 else "stand",randf_range(4.,30.),{"up":true})
+				a.rest("roost" if a.body.has_clip("roost") else "sit" if randf()<.5 else "stand",randf_range(4.,30.),{"up":true})
 				continue
 			a.traits.friendly=minf(100.,a.traits.friendly+22.)
 			a.traits.timid=maxf(0.,a.traits.timid-16.)
@@ -234,6 +244,7 @@ func gone(a):
 
 func remove(a):
 	list.erase(a)
+	noises.forget(a)
 	watching.erase(a)
 	carried.erase(a)
 	if is_instance_valid(a):
@@ -394,6 +405,8 @@ func decide(a):
 			"visit":v*=pull(a)
 			"raid":v*=(.25+a.hunger*1.3)*(.4+a.trait_("mischief")*.012)
 			"wander":v*=.2 if night else 1.
+			"call","howl","bark":v*=.1 if night else 1.
+		if id in Company.MINE:v*=company.odds(id,a)*(.15 if night else 1.)
 		if g.weather>0 and id in ["lie","groom","soar"]:v*=.3
 		if a.def.get("nudge","")==id:v*=2.
 		if id==a.get_meta("last",""):v*=.35
@@ -409,13 +422,13 @@ func decide(a):
 		if pick=="home":
 			var step:=doorstep(a.home.node)
 			if a.global_position.distance_to(step)>.3:a.fly_to(step)
-			return a.rest("sleep" if night else ["sit","preen","stand"].pick_random(),randf_range(20.,70.),{"up":true})
+			return a.rest("sleep" if night and not a.body.has_clip("roost") else ["roost","roost","preen"].pick_random() if a.body.has_clip("roost") else ["sit","preen","stand"].pick_random(),randf_range(20.,70.),{"up":true})
 		return a.fly_to(landing(a,(a.home.at if a.home.has("at") and randf()<.4 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(4.,14.)))
 	match pick:
 		"wander":a.walk_to(stand(a,(a.home.at if a.home.has("at") and randf()<.5 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,11.)))
 		"home":
 			if a.here.distance_to(a.home.at)>.8:a.walk_to(stand(a,a.home.at))
-			if is_instance_valid(a.home.get("node")):a.hop(a.home.node.global_transform*Vector3(0,a.home.node.mesh.get_aabb().size.y*.34,0))
+			if is_instance_valid(a.home.get("node")):a.hop(a.home.node.global_transform*Vector3(0,a.home.get("up",a.home.node.mesh.get_aabb().size.y*.34),0))
 			a.rest("sleep" if night or randf()<.5 else "lie",randf_range(60.,200.) if night else randf_range(25.,80.),{"up":true})
 			a.call_(a.get_down)
 		"perch":
@@ -429,10 +442,14 @@ func decide(a):
 		"visit":go_and_see(a)
 		"raid":raid(a)
 		"call","screech":
-			a.rest(pick,2.6)
+			a.rest(pick,maxf(2.6,moves(a.def.body)[pick].frames/24.-.05))
 			a.say("happy")
 		"stretch":a.act("stretch")
-		_:a.rest(pick,randf_range(30.,90.) if pick=="sleep" else randf_range(6.,24.))
+		_:
+			if pick in Company.MINE:return company.do(pick,a)
+			var long:Array=a.def.get("takes",{}).get(pick,[30.,90.] if pick=="sleep" else [6.,24.])
+			a.rest(pick,randf_range(long[0],long[1]))
+			if pick=="preen":a.call_(company.shed.bind(a))
 
 static func weighted(odds:Dictionary)->String:
 	var all:=0.
@@ -477,7 +494,7 @@ func go_and_see(a):
 		var d:float=a.here.distance_to(best.here)
 		var pose:String="stand"
 		if a.def.get("stroke",false) and d<.75 and a.trait_("friendly")>25.:
-			pose=["rub","rub","sit","flop"].pick_random()
+			pose=a.def.get("greets",["rub","rub","sit","flop"]).pick_random()
 			a.say("happy" if randf()<.5 else "hello")
 			if best!=g.player:charm(best,a,true)
 		elif a.def.family=="monkeys":
@@ -740,7 +757,7 @@ func toss(node:Node3D,from:Vector3,to:Vector3,high:float,then:=Callable()):
 # --- People -----------------------------------------------------------------
 
 # Something to tell somebody about. The best of the day is kept, and it is stale by tomorrow.
-const BEST=["saw","shooed","photo","fed","frightened","stroked","robbed","hat"]
+const BEST=["saw","shooed","photo","fed","frightened","stroked","played","robbed","hat"]
 func remember(p,a,did:String):
 	if p==g.player or not p.mind:return
 	var r:Dictionary=g.register.of(p)
@@ -802,7 +819,8 @@ func charm(p,a,close:=false):
 	var t:Dictionary=p.mind.get("traits",{})
 	var odds:={"look":25.,"photo":22.+t.get("adventure",50)*.2}
 	if a.def.get("stroke",false):odds.stroke=60. if close else 34.+a.trait_("friendly")*.3
-	if a.def.eats.has("peanut") or a.kind=="gull" and t.get("fun",50)>55:odds.feed=34.+t.get("pleasant",50)*.25
+	if a.def.has("fetches") and not a.aloft():odds.fetch=30.+t.get("fun",50)*.4
+	if a.def.eats.has(a.def.get("treat","peanut")) or a.kind=="gull" and t.get("fun",50)>55:odds.feed=34.+t.get("pleasant",50)*.25
 	p.mind.creature={"who":a,"want":weighted(odds),"until":g.behaviour.elapsed+110.,"stage":"go","tries":0}
 
 func scare(p,a):
@@ -870,16 +888,17 @@ func feed(p,a)->bool:
 	if not gesture(p,"throw_a_peanut"):return false
 	var short:Vector2=a.here+(p.here-a.here).normalized()*minf(.7,a.here.distance_to(p.here)*.3)
 	var to:Vector3=g.world.ground(g.world.routes.safe(short))
+	var treat:String=a.def.get("treat","peanut")
 	later.append([g.behaviour.elapsed+.85,func():
 		if not is_instance_valid(p):return
-		toss(picture("peanut"),p.position+p.basis.z*.4+Vector3.UP*1.25,to,.8,func():
-			var n:=picture("peanut")
+		toss(picture(treat),p.position+p.basis.z*.4+Vector3.UP*1.25,to,.8,func():
+			var n:=picture(treat)
 			g.world.add_child(n)
 			n.position=to
-			food.append({"node":n,"pos":to,"asset":"peanut","by":p,"until":g.behaviour.elapsed+90.})
+			food.append({"node":n,"pos":to,"asset":treat,"by":p,"until":g.behaviour.elapsed+90.})
 			if is_instance_valid(a) and a in list and not a.now.get("scared",false):
 				a.clear()
-				if not edible("peanut",a) or not scrap(a,food[-1]):a.cooldown=0.)])
+				if not edible(treat,a) or not scrap(a,food[-1]):a.cooldown=0.)])
 	return true
 
 func snap(p,a)->bool:
@@ -896,6 +915,14 @@ func step(p)->bool:
 	var c:Dictionary=p.mind.creature
 	var a=c.who
 	var over:bool=not is_instance_valid(a) or a not in list or g.behaviour.elapsed>c.until or p.mind.has("shift") or p.mind.needs.has("toilet")
+	if c.stage=="fetch":
+		# As long as there is a ball somewhere.
+		if not over and g.behaviour.elapsed<c.since+45. and (company.playing(a) or g.behaviour.elapsed<c.since+3. or not p.action.is_empty()):
+			p.cooldown=.3
+			if company.playing(a):c.since=maxf(c.since,g.behaviour.elapsed-20.)
+			if p.action.is_empty():turn_to(p,a)
+			return true
+		c.stage="done"
 	if over or c.stage=="done" or a.going or a.hunting() or a.now.get("do","")=="fly":
 		p.mind.erase("creature")
 		p.stride=1.
@@ -904,7 +931,7 @@ func step(p)->bool:
 	# Whatever they were in the middle of comes first.
 	if not idle(p):return false
 	p.cooldown=.25
-	var near:float={"stroke":.85,"feed":4.4,"photo":5.,"look":3.4}[c.want]
+	var near:float={"stroke":.85,"feed":4.4,"photo":5.,"look":3.4,"fetch":4.5}[c.want]
 	near=maxf(near,0. if c.want=="stroke" else a.room_for(p)*1.05)
 	var d:float=p.here.distance_to(a.here)
 	if d>near+.35 or c.want=="stroke" and a.aloft():
@@ -928,11 +955,15 @@ func step(p)->bool:
 	match c.want:
 		"stroke":stroke(p,a)
 		"feed":feed(p,a)
+		"fetch":
+			if company.fetch(p,a):
+				c.stage="fetch"
+				c.since=g.behaviour.elapsed
 		"photo":snap(p,a)
 		_:
 			turn_to(p,a)
 			gesture(p,["admire_view","point_out","peer_in"].pick_random())
-	p.mind.why={"stroke":"Stroking ","feed":"Feeding ","photo":"Taking a picture of ","look":"Watching "}[c.want]+a.name_()
+	p.mind.why={"stroke":"Stroking ","feed":"Feeding ","photo":"Taking a picture of ","look":"Watching ","fetch":"Playing with "}[c.want]+a.name_()
 	g.behaviour.log_event(p,p.mind.why)
 	return true
 
@@ -1068,6 +1099,8 @@ func tick(dt:float):
 			later.remove_at(i)
 			do.call()
 	airborne(dt)
+	company.tick()
+	smell(dt)
 	thoughts=2
 	var eye:Vector3=g.cam.global_position
 	# They belong to the map, and go with it.
@@ -1103,6 +1136,27 @@ func tick(dt:float):
 		if not g.schedule.within(g.minutes,d.hours[0],d.hours[1]) or g.weather>=2 or chance(id)<=0. or list.filter(func(a):return a.kind==id and a.visitor).size()>=d.group[1]*2:continue
 		visit(id)
 
+# --- Heard and smelt --------------------------------------------------------
+
+# Everybody that way looks round. about is whatever set it off.
+func heard(a,far:float,about_=null):
+	for p in about(a.global_position,far*.7):
+		if p!=g.player and p.mind and not p.asleep and randf()<.8:p.mind.gaze={"at":a.here,"until":g.minutes+1.2}
+	cried.emit(a,far,about_)
+
+const FRESH:=60.         # seconds that anybody can still tell
+# Where whatever is being hunted has been, a step at a time.
+func smell(dt:float):
+	if quarry.is_empty():return
+	sniffing-=dt
+	if sniffing>0.:return
+	sniffing=.2
+	for q in quarry:
+		if not is_instance_valid(q) or q.wet:continue
+		var been:Array=scent.get_or_add(q,[])
+		if q.global_position.y-g.world.ground(q.here).y<.9 and (been.is_empty() or been[-1][0].distance_to(q.here)>.45):been.append([q.here,g.behaviour.elapsed])
+		while been and g.behaviour.elapsed-been[0][1]>FRESH:been.pop_front()
+
 # --- The player -------------------------------------------------------------
 
 func offers(p)->Array:
@@ -1112,7 +1166,8 @@ func offers(p)->Array:
 		var d:float=a.here.distance_to(p.here)
 		if d>6. or a.now.get("do","")=="fly":continue
 		if a.def.get("stroke",false) and d<1.5 and not a.aloft():out.append(["Stroke "+a.name_(),"animal",a,"stroke"])
-		if d<5.5:out.append(["Throw "+a.name_()+" a peanut","animal",a,"feed"])
+		if a.def.has("fetches") and d<5.5 and not a.aloft() and not company.playing(a):out.append(["Throw the ball for "+a.name_(),"animal",a,"fetch"])
+		if d<5.5:out.append(["Throw %s a %s"%[a.name_(),Cat.entries.get(a.def.get("treat","peanut"),{}).get("title","peanut").to_lower()],"animal",a,"feed"])
 		out.append(["Shoo "+a.name_()+" away","animal",a,"shoo"])
 	return out.slice(0,6)
 
@@ -1121,4 +1176,5 @@ func answer(p,a,what:String):
 	match what:
 		"stroke":stroke(p,a)
 		"feed":feed(p,a)
+		"fetch":company.fetch(p,a)
 		"shoo":shoo(p,a)

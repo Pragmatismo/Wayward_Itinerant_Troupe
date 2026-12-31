@@ -4,6 +4,7 @@ extends Node3D
 const Creature=preload("res://runtime/animals/creature.gd")
 const Hunter=preload("res://runtime/animals/hunter.gd")
 const Swooper=preload("res://runtime/animals/swooper.gd")
+const Tracker=preload("res://runtime/animals/tracker.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
 const TRAVEL=["walk","trot","run","fly","glide","hover","climb","leap"]
@@ -33,6 +34,9 @@ var looking:=0.          # seconds left of whoever it is looking at
 var chaser=null          # somebody sent to see it off
 var tired:=0.
 var hunt=null            # hunter.gd or swooper.gd, if it is that sort of animal
+var heard_of:=""         # the clip it was in the middle of a moment ago
+var told:=-INF           # when it last gave somebody away
+var watchful:=0.
 var words:=""
 var words_left:=0.
 var tag:=Label3D.new()
@@ -60,8 +64,8 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
 	if not body.setup(def.body,coat if coat else Creature.model(def.body).coats.pick_random()):return false
-	if def.has("hunts") or def.has("swoops"):
-		hunt=Hunter.new() if def.has("hunts") else Swooper.new()
+	if def.has("hunts") or def.has("swoops") or def.has("tracks"):
+		hunt=Hunter.new() if def.has("hunts") else Swooper.new() if def.has("swoops") else Tracker.new()
 		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -73,7 +77,13 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	tag.position.y=def.get("tall",.62 if def.family!="birds" else .5)
 	tag.hide()
 	body.play("stand")
+	body.advance(0.)
 	return true
+
+# Makes whatever noise goes with a clip, without doing the clip. about is what set it off.
+func noise(clip:String,about=null):
+	var d:Dictionary=def.get("sounds",{}).get(clip,{})
+	if d:herd.noises.make(self,d,about)
 
 func say(mood:String):
 	var lines:Array=def.get("calls",{}).get(mood,[])
@@ -124,6 +134,11 @@ func look_about():
 	if now.get("bold",false) and worst!=chaser and most<.8:return
 	if most>1.-WARY or worst==chaser or herd.still.get(worst,{}).get("pace",0.)>2.3:flee(worst)
 	elif not busy() and not now.get("wary",false):
+		# Or makes itself look a great deal bigger.
+		if def.has("bluff") and not aloft() and randf()<def.bluff:
+			clear()
+			herd.company.show(self,worst,true)
+			return
 		# Keeps an eye on them and edges off.
 		var away:Vector2=(here-worst.here).normalized()
 		var to:Vector2=herd.stand(self,here+away.rotated(randf_range(-.7,.7))*randf_range(1.2,2.6))
@@ -149,6 +164,7 @@ func flee(from):
 	if from!=null:away=(here-from.here).normalized() if here!=from.here else away
 	if from==chaser and from!=null or herd.still.get(from,{}).get("pace",0.)>2.3:herd.scorn(self,from,.12 if from==chaser else .05)
 	if randf()<.45:say("cross")
+	if randf()<def.get("screams",0.):noise("call",from)
 	if flies():
 		var spot=herd.landing(self,here+away*randf_range(12.,22.),true)
 		return fly_to(spot,{"scared":true})
@@ -215,7 +231,7 @@ func climb_onto(spot:Dictionary,run:=false):
 	if flies():return fly_to(spot.top,more)
 	if foot.distance_to(here)>.4 and not walk_to(foot,run,more):return
 	hop(spot.top,more)
-	todo.append({"do":"rest","clip":["sit","look_out","lie","stand"].filter(func(c):return body.has_clip(c)).pick_random(),"left":randf_range(14.,50.) if not run else randf_range(8.,20.),"up":true})
+	todo.append({"do":"rest","clip":(["roost"] if body.has_clip("roost") else ["sit","look_out","lie","stand"]).filter(func(c):return body.has_clip(c)).pick_random(),"left":randf_range(14.,50.) if not run else randf_range(8.,20.),"up":true})
 	call_(get_down)
 
 func aloft()->bool:return global_position.y-g.world.ground(here).y>.28
@@ -234,6 +250,7 @@ func tick(dt:float,draw:bool):
 	words_left=maxf(0.,words_left-dt)
 	tag.visible=words_left>0.
 	senses-=dt
+	if def.has("tells") and herd.quarry and hunt==null:watch(dt)
 	hunger=minf(1.,hunger+dt*.0012)
 	tired=maxf(0.,tired-dt*.4) if chaser==null else tired+dt
 	var hunting_:bool=hunt!=null and hunt.tick(dt)
@@ -260,7 +277,11 @@ func tick(dt:float,draw:bool):
 		var turn:=atan2(to.x,to.z)
 		if absf(turn)<1.9:body.gaze=Vector2(clampf(turn,-1.25,1.25),clampf(atan2(to.y-.35,Vector2(to.x,to.z).length()),-.5,.7))
 	else:herd.watching.erase(self)
+	var was:=body.clock
+	var clip:=body.clip
 	body.advance(dt,draw)
+	if def.has("sounds"):herd.noises.follow(self,was if clip==heard_of else -.01,body.clock)
+	heard_of=clip
 
 func start(step:Dictionary):
 	now=step
@@ -282,6 +303,24 @@ func start(step:Dictionary):
 			if is_equal_approx(step.to.y,g.world.ground(Vector2(step.to.x,step.to.z)).y) and not step.has("last"):step.to=g.world.ground(Vector2(step.to.x,step.to.z))
 		"climb":body.play("climb",1.,.2)
 
+# Anything in the quarry that comes too near. See tells in guides/animals.md.
+func watch(dt:float):
+	watchful-=dt
+	if watchful>0.:return
+	watchful=.18
+	var d:Dictionary=def.tells.merged(herd.temper.get(kind,{}).get("tells",{}),true)
+	if g.behaviour.elapsed-told<d.get("every",16.) or going or now.get("do","") in ["fly","hop","climb"]:return
+	var dozing:=body.clip=="sleep"
+	for q in herd.quarry:
+		if not is_instance_valid(q) or q.kind not in d.what:continue
+		# Slowly, it might not mind.
+		var pace:=Vector2(q.velocity.x,q.velocity.z).length()
+		var near:float=d.near*(.55 if pace<1.2 else 1. if pace<4. else 1.5)*(.4 if dozing else 1.)
+		if q.global_position.distance_to(global_position)>near or not q.clear(global_position+Vector3.UP*.6*size_(),q.heart()):continue
+		told=g.behaviour.elapsed
+		herd.company.tell(self,q)
+		return
+
 func done():now={}
 
 func face(way:Vector2,dt:float,quick:=9.):
@@ -294,6 +333,7 @@ func carry_on(dt:float):
 		"rest":
 			now.left-=dt
 			if now.has("look") and is_instance_valid(now.look):face(now.look.here-here,dt,4.)
+			if now.has("towards"):face(now.towards-here,dt,4.)
 			# Side on, to have its back stroked.
 			if now.has("side") and is_instance_valid(now.side):face(-Vector2(now.side.here-here).orthogonal(),dt,6.)
 			if now.left<=0.:done()
@@ -411,8 +451,9 @@ func take(node:Node3D,what:Dictionary):
 		node.queue_free()
 		herd.carried[self]=what
 		return
+	var jaw:Array=def.get("jaw",[0,-.012,.04])
 	var hand:="hand_R" if def.family=="monkeys" else "beak" if def.family=="birds" else "jaw"
-	body.hold(node,hand,Transform3D(Basis(),{"hand_R":Vector3(0,-.03,.045),"beak":Vector3(0,-.012,.05),"jaw":Vector3(0,-.012,.04)}[hand]))
+	body.hold(node,hand,Transform3D(Basis(),{"hand_R":Vector3(0,-.03,.045),"beak":Vector3(0,-.012,.05),"jaw":Vector3(jaw[0],jaw[1],jaw[2])}[hand]))
 	node.scale=Vector3.ONE/size_()
 	herd.carried[self]=what
 

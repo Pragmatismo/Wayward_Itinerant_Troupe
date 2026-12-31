@@ -24,9 +24,10 @@ class Rig:
     def __init__(self,key):
         d=json.loads((OUT/'models'/(key+'.json')).read_text());self.key=key;self.names=[b[0] for b in d['bones']];self.up={b[0]:b[1] for b in d['bones']};self.at={b[0]:np.array(b[2:]) for b in d['bones']};self.clips={}
     def start(self,turns,move=(0,0,0),sizes=None):
-        """turns: {joint: (x,y,z)} inside the joint above it. move shifts the whole body."""
+        """turns: {joint: (x,y,z), or a matrix} inside the joint above it. move shifts the whole body."""
         self.R={};self.P={};self.L={};self.size=dict(sizes or {});self.move=np.array(move,float);self.turns=turns
-        for n in self.names:self.place(n,turn(*turns.get(n,(0,0,0))))
+        for n in self.names:
+            v=turns.get(n,(0,0,0));self.place(n,v if isinstance(v,np.ndarray) else turn(*v))
         return self
     def place(self,n,local):
         u=self.up[n];self.L[n]=local

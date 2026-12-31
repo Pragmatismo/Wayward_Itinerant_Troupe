@@ -157,7 +157,7 @@ class Animal:
                     # Lids match the skin nearest the eyes.
                     eyes=np.concatenate([e['p'] for e in self.extras if isinstance(e['colour'],dict) and 'iris' in e['colour']]);near=np.argsort(np.linalg.norm(k['p'][:,None]-np.stack([eyes[:len(eyes)//2].mean(0),eyes[len(eyes)//2:].mean(0)])[None],axis=2).min(1))[:60]
                     doc.setdefault('lids',{})[name]=''.join('%02x'%int(v*255) for v in c[0][near].mean(0))
-                mesh['c'][name]=enc(np.round(np.concatenate(c)*255),'u1')
+                mesh['c'][name]=enc(np.round(np.clip(np.concatenate(c),0,1)*255),'u1')
             doc['meshes'].append(mesh);print(self.key,'level',level,len(p),'points',len(f),'faces')
         doc['coats']=list(coats)
         OUT.joinpath('models').mkdir(parents=True,exist_ok=True);(OUT/'models'/(self.key+'.json')).write_text(json.dumps(doc)+'\n')

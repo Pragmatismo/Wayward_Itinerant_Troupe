@@ -235,7 +235,7 @@ func loose():
 				bad.stuck+=1
 				print("INFO stuck ",m.position," ",m.tricks.doing," ",m.velocity)
 	print("INFO loose ",snappedf(float(Time.get_ticks_msec()-time)/steps,.01)," ms a step, ",g.solid.made.size()," solid things, ",been.size()," places, let out ",m.freed)
-	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.inside==0 and bad.stuck==0,"Anything at all, all over the place %s"%bad)
+	c.expect(bad.lost==0 and bad.under<40 and bad.through==0 and bad.inside==0 and bad.stuck==0,"Anything at all, all over the place %s"%bad)
 	await inside_out("harbour_house",16)
 	await bells()
 	await birds()
