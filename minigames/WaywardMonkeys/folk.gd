@@ -5,6 +5,8 @@ extends RefCounted
 const Guest=preload("res://guest.gd")
 const Creature=preload("res://runtime/animals/creature.gd")
 const FAR:=11.
+const CLOSE:=1.3         # nearer than this, there is a monkey whatever is in the sky
+const GAZE:=2.2          # seconds of looking up at one bang
 const ROUND:=.1
 const SECRET:=1.25       # this far up, nobody thinks to look
 var g
@@ -16,6 +18,8 @@ var calm:={}             # person -> not bothered again before this
 var nature_:={}
 var wait:=0.
 var seen:=0.             # the surest anybody is, for the eye on the screen
+var wow:=0.              # seconds that everybody goes on looking up
+var up:={}               # person -> how far back their head is, and what it was before
 var spotted:=0.          # seconds since somebody last had a proper look
 var count:={"noticed":0,"stolen":0,"minded":0,"returned":0,"grabbed":0,"thrown":0,"wriggled":0,"pushed":0,"helped":0,"kinds":{}}
 
@@ -32,7 +36,7 @@ func setup(game):
 func sight(p)->float:
 	var by:Vector2=m.here-p.here
 	var far:=by.length()
-	if far>FAR or not p.visible or p.asleep or m.scare.lucky>0.:return 0.
+	if far>FAR or not p.visible or p.asleep or m.scare.lucky>0. or wow>0. and far>CLOSE:return 0.
 	var fast:float=m.pace
 	var turned:=Vector2(sin(p.rotation.y),cos(p.rotation.y)).dot(by/maxf(far,.01))
 	# Behind them it has to be close, and in a hurry.
@@ -46,6 +50,35 @@ func sight(p)->float:
 	if m.loot.guilt()>.5:rate*=1.5
 	if p.chat!=null or p.job:rate*=.5
 	return rate
+
+# --- A bang ------------------------------------------------------------------
+
+func bang(at:Vector3):
+	wow=GAZE
+	g.menu.tell("bang","Everybody looks up at the bangs. That is the moment.",5.)
+	for p in g.people:
+		if not is_instance_valid(p) or not p.visible or p.asleep or p.position.distance_to(m.position)>32.:continue
+		if not up.has(p):up[p]={"how":0.,"set":Quaternion.IDENTITY,"was":Quaternion.IDENTITY,"bone":p.body.rig.find_bone("head")}
+
+# Heads back, whatever the rest of them is doing.
+func look_up(dt:float):
+	wow=maxf(0.,wow-dt)
+	for p in up.keys():
+		var u:Dictionary=up[p]
+		if not is_instance_valid(p) or u.bone<0:
+			up.erase(p)
+			continue
+		u.how=move_toward(u.how,1. if wow>0. else 0.,dt*(4. if wow>0. else 1.4))
+		var rig:Skeleton3D=p.body.rig
+		var now:=rig.get_bone_pose_rotation(u.bone)
+		# Not posed again since, so that is still ours.
+		if now.is_equal_approx(u.set):now=u.was
+		u.was=now
+		u.set=now*Quaternion(Vector3.RIGHT,-.62*smoothstep(0.,1.,u.how))
+		rig.set_bone_pose_rotation(u.bone,u.set)
+		if u.how<=0. and wow<=0.:
+			rig.set_bone_pose_rotation(u.bone,u.was)
+			up.erase(p)
 
 # Up on something, or under something, and keeping still.
 func hidden()->bool:

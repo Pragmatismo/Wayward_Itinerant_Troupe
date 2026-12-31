@@ -4,6 +4,7 @@
  "project": "res://worlds/harbour",
  "map": "harbour",
  "people": true,
+ "lamps": true,
  "guests": 36,
  "time": 10.0,
  "start": [

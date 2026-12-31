@@ -26,9 +26,11 @@ Work, bed, a trip, an event, an inked plan or being played by you ends it at onc
 
 In the sandbox **F2 → Pastimes** lists what is going on where. Click somebody first to send them to one, whatever the hour.
 
+`pastimes.under_way(id, share)` starts some of whoever is staying in the middle of one, for a place that has been going a while before anybody looked.
+
 ## Clothes and modesty
 
-`wear` is a wardrobe group: swimming, relaxing, formal, sports, wet-weather or sleeping. Everybody finds something of their own. `uniform` asks for exact pieces instead, as a job does. `keep_on` leaves them in it afterwards.
+`wear` is a wardrobe group: swimming, relaxing, formal, sports, wet-weather or sleeping. Everybody finds something of their own. `uniform` asks for exact pieces instead, as a job does. `keep_on` leaves them in it afterwards. `brings` is a list of things to have in one hand the whole time, as the lantern walk does. It has to be something [pawn.gd](../runtime/pawn.gd) knows how to carry.
 
 Where they change depends on their **Modesty**. The brazen do it under a towel where they stand. Others walk to somewhere private, and the more prudish they are the further they will go and the more private it must be. Paint the **Private** layer to say where that is. With none painted, toilets and showers will do. If nowhere is near enough they go up in the lift. Nobody is ever seen without something on.
 

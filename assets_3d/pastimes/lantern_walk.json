@@ -1,0 +1,53 @@
+{
+ "id": "lantern_walk",
+ "name": "The lantern walk",
+ "description": "All the way round with a light on a stick. Nobody knows who started it.",
+ "icon": "candle",
+ "wear": "",
+ "minutes": [
+  40,
+  100
+ ],
+ "when": "evening",
+ "place": [
+  "harbour"
+ ],
+ "suits": {
+  "sociability": 0.4,
+  "pleasant": 0.4,
+  "fun": 0.2
+ },
+ "things": {
+  "beach_food": 10
+ },
+ "tasks": {
+  "ln_round": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 100
+  },
+  "ln_boats": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "hb_smell": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  }
+ },
+ "most": 6,
+ "share": 90,
+ "at_least": 8,
+ "brings": [
+  "walking_lantern|Moon",
+  "walking_lantern|Fish",
+  "walking_lantern|Star"
+ ]
+}

@@ -61,7 +61,7 @@ There is also `strut`, `stroll` and `shuffle` for walking on two legs in three s
 
 A new dance is a function from the beat to a pose, and one call to `jig`. The sandbox and the monkey game both find it by its name starting with `dance_`.
 
-A kit can say where a monkey would sit on it, hang off it or play it, with `"troupe":{"seat":[[x,y,z]],"hang":[...],"drum":[...]}`. [party.py](../source/generators/party.py) has the ones made for this, along with lanterns, torches, a sign board and something to wear: bow tie, monocle, opera cape and flower crown.
+A kit can say where a monkey would sit on it, hang off it or play it, with `"troupe":{"seat":[[x,y,z]],"hang":[...],"drum":[...]}`. [party.py](../source/generators/party.py) has the ones made for this, along with lanterns, torches, a sign board and something to wear: bow tie, monocle, opera cape and flower crown. [ball_ship.py](../source/generators/ball_ship.py) is the deck of a boat with all that built in.
 
 ## Changing one
 

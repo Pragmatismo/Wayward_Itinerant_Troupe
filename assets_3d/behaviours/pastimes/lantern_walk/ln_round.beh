@@ -1,0 +1,44 @@
+{
+ "id": "ln_round",
+ "name": "Round the harbour with everybody",
+ "need": "pastime",
+ "counts": "harbour",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Off we go",
+   "arg": "@harbour 4",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Look at them all",
+   "arg": "admire_view|deep_breath look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "And on",
+   "arg": "@harbour 4",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

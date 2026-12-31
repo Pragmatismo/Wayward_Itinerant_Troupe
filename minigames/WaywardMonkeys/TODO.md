@@ -160,10 +160,11 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] Harbour cats with a patch each
 - [ ] Bribing them with fish. A dog on a long rope
 - [x] Gulls that steal the hat off your head, and a pelican
-- [ ] Naval clothes: captain's hat, gold braid, medals, spyglass. The last hat is on the ferry captain
+- [x] Naval clothes: captain's hat, gold braid, medals, spyglass. The last hat is on the ferry captain
 - [x] People: stallholders, fishermen, sailors ashore, locals and tourists, and things for them to do
-- [ ] The Captain's Ball
-- [ ] The six stages. At the fireworks everybody looks up at each bang
+- [x] The Captain's Ball
+- [x] The six stages. At the fireworks everybody looks up at each bang
+- [ ] Get the medal times right, by playing it
 
 ## Levels
 

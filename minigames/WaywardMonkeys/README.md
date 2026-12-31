@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, and then a harbour. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the practice levels and [the Old Harbour](#the-old-harbour).
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the harbour and the practice levels.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -47,7 +47,7 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 
 ## The Old Harbour
 
-A fishing port on market day, and the place for the second world. Open `worlds/harbour/harbour.map` in the map editor to move things about. Nearly everything is one object, houses included, and carries its handholds with it.
+A fishing port on market day. Open `worlds/harbour/harbour.map` in the map editor to move things about. Nearly everything is one object, houses included, and carries its handholds with it.
 
 | Way across | |
 |---|---|
@@ -58,11 +58,22 @@ A fishing port on market day, and the place for the second world. Open `worlds/h
 | Roofs | Up a drainpipe or a creeper, and round the town by the ridges. The bell tower has a ledge every 3 m |
 | Water | Boat to boat by the rails, the rigging and the poles they hold their nets out on. Steps, tyres and the slipway get you out again |
 
+Home is the boat shed in the south west corner, by the slipway. The six stages are one day there, from the boats coming in to the fireworks. Washing comes straight off the line, if you can get to it. After dark the lamps come on. On the lantern walk half the town goes round and round with a light on a stick, and when a firework goes off everybody looks up at it, which is a very good moment to have somebody's hat.
+
+Up high is not safe here. Nobody can be up there for long without the gulls noticing, more so in a hat. Listen for them, watch for the shadow, and step aside at the last moment. What a gull takes is on its nest, up on a chimney.
+
+| Who minds | |
+|---|---|
+| Stallholders | Only about their own stall, with a broom. Sit on it and you are swept off. Take something and they come after it, but not far |
+| Fishermen | On the quay, with a landing net, once you have something that is not yours |
+| Harbour master | Anywhere, if you are up to something |
+| Two cats, the gulls and a pelican | On their own behalf |
+
 The tavern in the north east corner and the net store in the north west have real rooms. The rest are only outsides.
 
 ## Making a stage
 
-A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
+A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbour](worlds/harbour) comes `after` it. The harbour's folder is also its project: its map, its timetable and what sort of people come.
 
 | | |
 |---|---|
@@ -79,32 +90,23 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the hotel: time, how many `guests`, who to `hire` |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often |
 
-**The party map** is an ordinary one. Open `worlds/hotel/party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
+**The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 
 **The music** is in `worlds/music`: `before` and `after` go round and round, and `drop` is four bars in between, with a beat and a half of silence just before the end. Put other `.ogg` files there and name them in `world.json` with their `bpm`, and everybody dances at that speed. These were made by [party_music.py](../../assets_3d/source/generators/party_music.py), squeaks and all.
 
 ## Where things are
 
-- **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns and **front.gd** the title and the menus.
+- **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns, and the street lamps where a level has `lamps`, and **front.gd** the title and the menus.
 - **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage: a gold tick for what you have on, a green one for what is home. **nest.gd** is the lanterns, the music and the light at the tree. The light comes on when there is nothing left to fetch.
-- **The hotel is put up once**, before the title, and then kept. While there is a party on it sleeps, with everybody in it holding still, and the guests the next stage needs check in one at a time. `put_to_bed()` and `wake()` in **play.gd**, `expect()` in **main.gd**. The next stage is later the same day, or the next one if it has to be.
+- **The place is put up once**, before the title, and then kept until you go to another. Whoever a stage has no use for goes home. While there is a party on it sleeps, with everybody in it holding still, and the guests the next stage needs check in one at a time. `put_to_bed()` and `wake()` in **play.gd**, `expect()` in **main.gd**. The next stage is later the same day, or the next one if it has to be.
 
 - **levels/** has one file each: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
-Up high is not safe here. Nobody can be up there for long without the gulls noticing, more so in a hat. Listen for them, watch for the shadow, and step aside at the last moment. What a gull takes is on its nest, up on a chimney.
-
-| Who minds | |
-|---|---|
-| Stallholders | Only about their own stall, with a broom. Sit on it and you are swept off. Take something and they come after it, but not far |
-| Fishermen | On the quay, with a landing net, once you have something that is not yours |
-| Harbour master | Anywhere, if you are up to something |
-| Two cats, the gulls and a pelican | On their own behalf |
-
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
-- **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is left lying about on which furniture and what a shelf gives. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
+- **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
 - **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. It also has what makes the cat fiercer here.
@@ -122,9 +124,10 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=hotel
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=nets
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=thieves
-godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1
 ```
 
-The last two go to every party there is, and check that everything on a stage's list can be found. To look at one thing, `--party=prep --stage=3`, `--party=debrief --stage=3 --seconds=90` or just `--stage=3` goes straight there.
+`--world=harbour` goes with `--party` and `--stage`. Those go to every party there is, and check that everything on a stage's list can be found. To look at one thing, `--party=prep --stage=3`, `--party=debrief --stage=3 --seconds=90` or just `--stage=3` goes straight there.

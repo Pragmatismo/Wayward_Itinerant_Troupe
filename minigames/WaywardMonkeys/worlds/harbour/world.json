@@ -1,0 +1,81 @@
+{
+ "about": "The second world. Everything in it means what it does in the hotel's. after is the world it comes after, home what the way home is called, and invite what the board says under the title.",
+ "title": "The Old Harbour",
+ "after": "hotel",
+ "invite": "aboard Papa's boat, at sunset",
+ "music": {"bpm": 140, "before": "before.ogg", "drop": "drop.ogg", "after": "after.ogg"},
+ "cast": {
+  "hero": {"name": "Marmaduke", "coat": "Brown"},
+  "rival": {"name": "Montague", "coat": "Grey"},
+  "lady": {"name": "Marigold", "coat": "Golden", "wears": ["hat|Sailor's white hat", "neckerchief|Red spotted"]}
+ },
+ "crowd": 7,
+ "plea": [
+  ["lady", "Marmaduke! You found the boat. It is Papa's Captain's Ball, and nobody may come aboard underdressed."],
+  ["hero", "I had a hat. There was a gull."],
+  ["lady", "Montague has told Papa he was an admiral. Papa has not asked of what."],
+  ["lady", "If you are not the smartest monkey on this deck I shall be waltzed by the Navy."],
+  ["lady", "So do hurry, my dear. And do look up."]
+ ],
+ "says": {
+  "diamond": [["lady", "Marmaduke! Permission to come aboard. Granted. Granted!"], ["lady", "I have gone quite unsteady, and we are tied up."]],
+  "gold": [["lady", "Marmaduke. You look positively seaworthy."], ["lady", "Papa saluted. He does not salute."]],
+  "silver": [["lady", "Very shipshape, my dear."], ["lady", "How dashing. A little damp, and how dashing."]],
+  "bronze": [["lady", "It has a certain… tide mark."], ["lady", "You smell of the sea. The part near the fish."]],
+  "none": [["lady", "Oh. Marmaduke. We had thrown you a lifebelt."], ["lady", "We very nearly sailed. We cannot, but we very nearly did."]]
+ },
+ "grumbles": [
+  "In my day one was flogged for that.",
+  "I have seen better on a buoy.",
+  "That is not regulation.",
+  "Hm. Civilian.",
+  "I was at sea, you know. Twice."
+ ],
+ "finery": [
+  "neckerchief|Red spotted",
+  "neckerchief|Navy",
+  "hat|Flat cap",
+  "hat|Sailor's cap",
+  "hat|Headscarf",
+  "eye_patch",
+  "hat|Sou'wester",
+  "hat|Sailor's white hat",
+  "anchor_pendant|Silver",
+  "neckerchief|Black silk",
+  "hat|Boater",
+  "beach_shades|Red",
+  "spyglass|Brass and leather",
+  "towel|Beach sunburst",
+  "medals|One",
+  "anchor_pendant|Gold",
+  "opera_cape|Midnight",
+  "handbag|Navy",
+  "monocle",
+  "hat|Captain's cap",
+  "medals|Three",
+  "opera_cape|Crimson"
+ ],
+ "finale": {
+  "rival": "It was a pedalo. I was in charge of a pedalo.",
+  "lines": [["lady", "Marmaduke. Shall we go once round the mast?"], ["hero", "I should like to go round it until morning."]],
+  "board": {"title": "THE FINAL DANCE", "small": "Captain Marmaduke and Miss Marigold"},
+  "end": {"title": "THE END", "small": "of this one, too"}
+ },
+ "level": {
+  "project": "res://worlds/harbour",
+  "map": "harbour",
+  "people": true,
+  "guests": 28,
+  "time": 8.0,
+  "start": [-25.2, 22.9],
+  "face": 126,
+  "home": "the boat shed",
+  "lamps": true,
+  "away": 9,
+  "hire": [
+   {"job": "stallholder", "group": "Local", "count": 13, "at": [[-14, -2.4], [8, -2], [-4, -1]]},
+   {"job": "fisher", "group": "Local", "count": 5, "at": [[-9, 7.4], [18, 8], [-23, 15]]},
+   {"job": "bartender", "group": "Local", "count": 4, "at": [[24, -7], [11, 2], [-23, 1], [25, -5]]}
+  ]
+ }
+}

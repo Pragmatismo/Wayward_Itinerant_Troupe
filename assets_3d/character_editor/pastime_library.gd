@@ -2,14 +2,14 @@ extends "res://job_library.gd"
 ## A pastime is a job for somebody on holiday: what to wear, where to be, what to do there and
 ## roughly how long for. The rules are looser than work. See guides/pastimes.md.
 const PARTS=["Arrive","Main","Easy","Leave"]
-const OWN=["description","icon","wear","minutes","when","fair","most","suits","place","ground","at_least","styles","keep_on","share"]
+const OWN=["description","icon","wear","minutes","when","fair","most","suits","place","ground","at_least","styles","keep_on","share","brings"]
 const LISTS=["tasks","things","uniform","equipment"]
 const WEAR={"":"Whatever they have on","swimming":"Swimwear","relaxing":"Something comfortable","formal":"Something smart","sports":"Sports kit","wet-weather":"Rainwear","sleeping":"Nightwear"}
 const TIMES=["morning","midday","afternoon","evening","night"]
 
 static func blank(d:Dictionary)->Dictionary:
 	return {"id":d.id,"name":d.get("name","New pastime"),"description":"","icon":"compass","need":"pastime","wear":"","minutes":[45,120],"when":"","fair":false,"most":4,
-		"suits":{},"place":[],"ground":"","at_least":1,"styles":[],"keep_on":false,"share":70,"tasks":{},"things":{},"uniform":{},"equipment":{},"staff":false,"interval":[2,8]}
+		"suits":{},"place":[],"ground":"","at_least":1,"styles":[],"keep_on":false,"share":70,"brings":[],"tasks":{},"things":{},"uniform":{},"equipment":{},"staff":false,"interval":[2,8]}
 
 # With everything it takes from its parents filled in.
 static func whole(book:Dictionary,d:Dictionary)->Dictionary:

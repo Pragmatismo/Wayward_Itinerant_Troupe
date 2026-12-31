@@ -1,0 +1,19 @@
+{
+ "title": "The Boats Come In",
+ "hint": "Fishermen mind about other people's things. Nobody minds about a hat.",
+ "party": 17.5,
+ "wants": [{"name": "Something for the head", "show": "hat|Flat cap", "slot": "head"}],
+ "medals": {"diamond": 45, "gold": 75, "silver": 125, "bronze": 210},
+ "rival": {"wears": ["medals|One"], "says": "For gallantry. I would rather not say whose."},
+ "lines": [["lady", "Gosh, Montague. Is it a real one?"], ["hero", "It is chocolate. I can smell it from here."]],
+ "put": [{"on": ["garden_bench", "bar_table", "barrel"], "odds": 0.4, "most": 1, "things": ["hat|Flat cap", "hat|Sou'wester", "hat|Sailor's cap"]}],
+ "level": {
+  "time": 7.0,
+  "guests": 18,
+  "hire": [
+   {"job": "stallholder", "group": "Local", "count": 6, "at": [[-14, -2.4], [8, -2], [-4, -1]]},
+   {"job": "fisher", "group": "Local", "count": 5, "at": [[-9, 7.4], [18, 8], [-23, 15]]},
+   {"job": "bartender", "group": "Local", "count": 2, "at": [[24, -7], [11, 2], [-23, 1], [25, -5]]}
+  ]
+ }
+}

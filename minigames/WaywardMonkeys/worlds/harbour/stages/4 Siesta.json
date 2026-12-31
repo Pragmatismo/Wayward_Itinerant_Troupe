@@ -1,0 +1,31 @@
+{
+ "title": "Siesta",
+ "hint": "Hardly anybody about, so whoever is will see you. The cats do not take siestas.",
+ "party": 18.4,
+ "wants": [
+  {"name": "Something round the neck", "show": "neckerchief|Red spotted", "slot": "neck"},
+  {"name": "A cape, or washing", "show": "garment|Striped T-shirt", "slot": "back"},
+  {"name": "Something for the eyes", "show": "eye_patch", "slot": "eyes"}
+ ],
+ "medals": {"diamond": 105, "gold": 160, "silver": 250, "bronze": 410},
+ "rival": {"wears": ["medals|Three", "hat|Bicorne", "monocle"], "says": "Admiral. It is mostly the hat."},
+ "lines": [["lady", "Oh, Montague. It has a point at both ends."], ["hero", "So does the conversation."]],
+ "put": [
+  {
+   "on": ["garden_bench", "bar_table", "barrel"],
+   "odds": 0.6,
+   "most": 1,
+   "things": ["neckerchief|Navy", "neckerchief|Red spotted", "anchor_pendant|Silver"]
+  },
+  {"on": ["bar_table", "garden_bench"], "odds": 0.6, "most": 1, "things": ["sunglasses", "beach_shades|Gold", "eye_patch", "towel|Beach palms"]}
+ ],
+ "level": {
+  "time": 14.6,
+  "guests": 13,
+  "hire": [
+   {"job": "stallholder", "group": "Local", "count": 7, "at": [[-14, -2.4], [8, -2], [-4, -1]]},
+   {"job": "fisher", "group": "Local", "count": 2, "at": [[-9, 7.4], [18, 8], [-23, 15]]},
+   {"job": "bartender", "group": "Local", "count": 2, "at": [[24, -7], [11, 2], [-23, 1], [25, -5]]}
+  ]
+ }
+}

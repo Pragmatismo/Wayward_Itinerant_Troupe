@@ -127,7 +127,8 @@ func seek()->Dictionary:
 
 # What a fixture has out for the taking.
 func display(o)->Array:
-	var list:Array=rules.get("displays",{}).get(o.f.model,[])
+	var all:Dictionary=rules.get("displays",{})
+	var list:Array=all.get(o.f.model,all.get(o.f.model+"|"+o.f.get("variant","").get_slice(" · ",0),[]))
 	if list.is_empty() and g.shop.sells(o):list=g.shop.goods(o)
 	var e:Array=emptied.get(o.f.id,[0,-INF])
 	return [] if e[0]>=int(rules.get("out",5)) and g.behaviour.elapsed-e[1]<float(rules.get("refill",90)) else list
@@ -186,7 +187,7 @@ func take(t:Dictionary)->bool:
 	count.taken+=1
 	if t.kind in ["hand","worn"]:count.snatched+=1
 	near={}
-	if g.menu:g.menu.tell("home","Take it home to the tree · hold F to put it down",5.)
+	if g.menu:g.menu.tell("home","Take it home to %s · hold F to put it down"%g.level.get("home","the tree"),5.)
 	if is_instance_valid(owner_):what.owner=owner_
 	if g.folk and not what.get("stash",false):g.folk.stolen(what,t.at,owner_,t.kind)
 	return true

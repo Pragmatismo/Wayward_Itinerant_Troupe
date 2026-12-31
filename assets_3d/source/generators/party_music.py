@@ -211,6 +211,20 @@ def crowd(kind):
         for i,n in enumerate((69,73,76,81)):s.put(marimba(n,1.),i*.125,.5,0,.4);s.put(pluck(n,.5,1.),i*.125,.3,0,.3)
     return s.mix()
 
+# --- Fireworks ----------------------------------------------------------------
+def firework(take):
+    """A bang a little way off, and its echo off the houses. The second one crackles, the third is the whistle going up."""
+    mine=np.random.default_rng(40+take);n=int((2.6 if take<2 else 1.5)*RATE);t=np.arange(n)/RATE
+    if take==2:
+        f=700+1500*np.clip(t/1.25,0,1)**.7;out=np.sin(2*np.pi*np.cumsum(f)/RATE+1.5*np.sin(2*np.pi*31*t))*np.clip(t*30,0,1)*np.exp(-t*1.4)*np.clip((1.3-t)*8,0,1)*.16
+        return out+band(mine.standard_normal(n),900)*np.exp(-t*2)*.05
+    noise=mine.standard_normal(n);dull=np.convolve(noise,np.ones(90)/90,'same')*6;out=dull*np.exp(-t*7)+np.sin(2*np.pi*(52*t+6*np.exp(-t*18)))*np.exp(-t*9)*1.1+noise*np.exp(-t*60)*.35
+    for gap,much in ((.19,.32),(.37,.20),(.66,.10)):k=int(gap*RATE);out[k:]+=dull[:-k]*np.exp(-t[:-k]*5)*much
+    if take==1:
+        for i in range(90):
+            k=int(RATE*mine.uniform(.28,1.9));l=int(.012*RATE);out[k:k+l]+=(mine.standard_normal(l)*np.linspace(1,0,l)**2*mine.uniform(.1,.4))[:len(out)-k]
+    return out*np.clip((t[-1]-t)*4,0,1)*.8
+
 def master(x,level):
     x=np.stack([band(x[:,c],28) for c in (0,1)],1);x=np.tanh(x*level*1.15)/1.05;return x
 def save(name,x):
@@ -225,3 +239,4 @@ if __name__=='__main__':
     for who in VOICES:
         for take in range(3):y=chatter(who,take);save('%s_%d'%(who,take+1),master(np.stack([y,y],1),1.2))
     for kind in ('gasp','cheer','polite','tada'):save(kind,master(crowd(kind),1.3))
+    for take,name in enumerate(('bang_1','bang_2','whistle')):y=firework(take);save(name,master(np.stack([y,y],1),1.))

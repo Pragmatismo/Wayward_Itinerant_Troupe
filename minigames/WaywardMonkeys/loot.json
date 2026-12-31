@@ -1,5 +1,5 @@
 {
- "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar. out is how many before it is picked clean, and refill how many seconds that lasts. praise is said over the heap at home.",
+ "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar, and so can what it comes off. out is how many before it is picked clean, and refill how many seconds that lasts. praise is said over the heap at home.",
  "out": 5,
  "refill": 90,
  "strew": [
@@ -12,6 +12,7 @@
   {"on": ["bar_counter", "bar_corner"], "odds": 0.6, "most": 2, "things": ["wine_glass", "purse", "pearl_necklace", "island_beer", "mobile_phone", "lipstick"]},
   {"on": ["bedside"], "odds": 1.0, "most": 2, "things": ["wrist_watch", "tiara", "book", "pearl_necklace"]},
   {"on": ["prep_bench"], "odds": 0.6, "most": 2, "things": ["baguette", "apple", "orange", "banana", "croissant", "mixing_bowl"]},
+  {"on": ["barrel", "timber_stack"], "odds": 0.4, "most": 1, "things": ["hat|Flat cap", "neckerchief|Navy", "spyglass|Brass and leather", "ship_in_bottle", "fresh_fish"]},
   {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
  ],
  "displays": {
@@ -19,10 +20,28 @@
   "fruit_bowl": [["apple"], ["banana"], ["orange"], ["grapes", "Black"]],
   "vending_snacks": [["snack", "Crisps"], ["snack", "Chocolate bar"]],
   "beach_kitchen": [["doughnut", "Vanilla"], ["baguette"], ["ice_cream"]],
-  "vegetable_crate": [["apple"], ["orange"]]
+  "vegetable_crate": [["apple"], ["orange"]],
+  "fish_boxes": [["fresh_fish", "Mackerel"], ["fresh_fish", "Red mullet"], ["fresh_fish", "Sea bass"]],
+  "lobster_pots": [["lobster", "Blue"]],
+  "fish_line": [["fresh_fish", "Sea bass"], ["fresh_fish", "Mackerel"]],
+  "fish_fryer": [["fish_parcel", "Mackerel"]],
+  "street_line|Washing": [["garment", "Striped T-shirt"], ["garment", "Vest"], ["garment", "Blouse"], ["garment", "Boxer shorts"], ["garment", "Summer dress"]],
+  "street_line|Sheets and towels": [["towel", "Beach sunburst"], ["towel", "Beach palms"]],
+  "washing_line|Beach towels": [["towel", "Beach palms"], ["towel", "Beach sunburst"]],
+  "washing_line|Holiday washing": [["garment", "Hawaiian shirt"], ["garment", "Shorts"], ["garment", "Knitted jumper"]]
  },
  "praise": {
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
+  "medals": "For courage. Yours, now.",
+  "neckerchief": "You could rob a coach in that.",
+  "anchor_pendant": "It goes with everything damp.",
+  "eye_patch": "Arr. As they say.",
+  "spyglass": "You can see the party from here.",
+  "ship_in_bottle": "How did they get it in? How will you get it out?",
+  "fresh_fish": "It looked at you first.",
+  "fish_parcel": "Yesterday's news. Today's fish.",
+  "lobster": "Mind the ends.",
+  "garment": "It was nearly dry.",
   "croissant": "Still warm.",
   "baguette": "It got stuck in two doorways.",
   "lipstick": "That is your colour.",

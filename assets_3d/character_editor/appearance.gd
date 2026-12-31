@@ -429,6 +429,13 @@ static func cast(parts:Array,moulded:Array,d,scale_m,level):
 static var forms={}      # model -> [scale, {level: surfaces}], for whoever has been seen already
 static var waiting={}    # design -> {level: [task, where it leaves the answer]}
 
+# The game is closing. Whatever is still being made is dropped, since nothing can close until it is.
+static var closing:=false
+static func drop_everything():
+	closing=true
+	for key in waiting:for row in waiting[key].values():WorkerThreadPool.wait_for_task_completion(row[0])
+	waiting.clear()
+
 # Get a start on some bodies that will be wanted shortly. apply() picks them up.
 static func prepare(designs:Array):
 	for d in designs:
@@ -443,6 +450,7 @@ static func prepare(designs:Array):
 			var parts=form[1][level]
 			var scale_m=form[0]
 			waiting[key][level]=[WorkerThreadPool.add_task(func():
+				if closing:return
 				out[0]=mould(parts,own,scale_m)
 				if level=="high":out.append(skin_of(out[0],scale_m*own.height))),out]
 

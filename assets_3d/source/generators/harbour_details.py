@@ -302,6 +302,23 @@ def plate_of(v):
         for i in range(5):part(-.07+.03*i,y+.045,-.03+.02*(i%3),.02,.008,.02,'4f9a45','crown')
 
 
+def walking_lantern(v,s):
+    """For an evening walk with everybody else's. Held by the bottom of the stick."""
+    stem((0,-.12,0),(0,.92,0),.011,'c9a96a')
+    for i in range(4):part(0,.08+i*.21,0,.030,.012,.030,'a88746','round')
+    y=.98
+    if v=='Moon':
+        part(0,y-.14,0,.30,.28,.30,'ffe9b0','bulb')
+        for k in (-.12,.12):part(0,y+k-.012,0,.17,.026,.17,'8a6a3c','round')
+        for k in (-.06,0,.06):part(0,y+k,0,.302-abs(k)*.35,.004,.302-abs(k)*.35,'d9b56a','round')
+    elif v=='Fish':
+        part(0,y-.10,0,.13,.20,.40,'ff9d5c','bulb');part(0,y-.085,-.235,.030,.17,.13,'ffcf7a','bulb');part(0,y+.075,.01,.022,.08,.18,'ffcf7a','bulb')
+        for q in (-1,1):part(q*.056,y+.015,.115,.030,.036,.036,'fff6e0','ball');part(q*.068,y+.022,.120,.014,.020,.020,'25282a','ball')
+    else:
+        part(0,y-.095,0,.19,.19,.12,'fff0b8','bulb')
+        for i in range(5):
+            a=math.radians(90+72*i);first=len(parts);part(0,-.02,0,.105,.17,.075,'ffd35c','cone');place(first,(.075*math.cos(a),y+.075*math.sin(a),0),turned(0,0,72*i))
+
 if __name__=='__main__':
     H='outdoor harbour port fishing sea ';E='equipment/harbour';F='architecture/harbour'
     asset('fish_fryer','Fish fryer','equipment/retail','outdoor harbour beach food counter fish chips fried snack hut stall kitchen',fryer,variants=('Blue stripe','Red stripe'),texture=encoded(fryer_art()),walk_boxes=[[0,0,W,.70,1.05]],climb='rough')
@@ -324,3 +341,4 @@ if __name__=='__main__':
         parts.clear();parts.extend(json.loads(json.dumps(crockery)));plate_of(v)
         kit['variants'][v]={'Default':parts.copy()};kit['icons'][v]=thumbnail(parts)
     path.write_text(json.dumps(kit,separators=(',',':'))+'\n')
+    asset('walking_lantern','Lantern on a stick','props/personal','evening walk festival harbour light lantern procession outdoor',walking_lantern,variants=('Moon','Fish','Star'),grip=[0,.1,0,0,0,0])

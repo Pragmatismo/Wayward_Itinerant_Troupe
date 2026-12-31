@@ -1,0 +1,34 @@
+{
+ "id": "ln_boats",
+ "name": "Show the boats",
+ "need": "pastime",
+ "counts": "harbour",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "To the edge",
+   "arg": "@harbour 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Good night, boats",
+   "arg": "wave_out_to_sea|admire_view look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

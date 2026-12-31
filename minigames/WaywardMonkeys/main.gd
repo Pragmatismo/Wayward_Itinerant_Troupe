@@ -8,12 +8,13 @@ extends Node
 ##   godot --path minigames/WaywardMonkeys -- --level=harbour --empty   the same, with nobody there
 ##   godot --path minigames/WaywardMonkeys -- --stage=2          straight into the second stage
 ##   godot --path minigames/WaywardMonkeys -- --party=prep --stage=2
+##   godot --path minigames/WaywardMonkeys -- --world=harbour --stage=2   any of those, somewhere else
 ##   godot --path minigames/WaywardMonkeys -- --party=debrief --stage=2 --seconds=80
 var base:=ProjectSettings.globalize_path("res://").path_join("../../assets_3d").simplify_path()
 var Files
 var Mount
 var game
-var house=null           # the hotel, kept from one stage to the next
+var house=null           # the hotel, or wherever it is, kept from one stage to the next
 var cover:ColorRect
 var words:Label
 var saga                 # saga.gd
@@ -50,36 +51,58 @@ func _ready():
 	cover.add_child(words)
 	if not prepare():return failed("The shared scripts could not be loaded.")
 	saga=load("res://saga.gd").new()
-	saga.open(saga.names()[0])
 	var said:={}
 	for arg in OS.get_cmdline_user_args():
 		var b:PackedStringArray=arg.trim_prefix("--").split("=")
 		said[b[0]]=b[1] if b.size()>1 else ""
 	var checking:=said.has("check")
+	saga.open(said.get("world",saga.names()[0] if checking or said.has("stage") or said.has("party") else saga.last()))
 	var n:=clampi(int(said.get("stage","1"))-1,0,saga.stages.size()-1)
 	if said.has("party"):
 		var wearing:Array=saga.stages[n].wants.map(func(w):return saga.named(w.show))
 		await party({"kind":said.party,"stage":n,"seconds":float(said.get("seconds",saga.stages[n].medals.gold)),"wearing":wearing})
 	elif said.has("stage"):await stage(n)
 	elif said.has("level") or checking:await start(said.get("level","playground"))
-	else:
-		# Put the hotel up first, so that nobody has to wait for it later.
-		words.text="Wayward Monkeys"
-		await get_tree().process_frame
-		await get_tree().process_frame
-		house=open(saga.level(mini(saga.reached(),saga.stages.size()-1)),true)
-		await party({"kind":"title"})
+	else:await visit(saga.id,"Wayward Monkeys")
 	if game and checking:
 		var checks=load("res://check.gd").new()
 		add_child(checks)
 		checks.run(self)
+
+# Off to one of the worlds, and the title over its party. The place itself is put up first, so that
+# nobody has to wait for it later.
+func visit(id:String,sign:=""):
+	var there:bool=id==saga.id and house!=null
+	if id!=saga.id:
+		saga=load("res://saga.gd").new()
+		saga.open(id)
+	saga.remember()
+	if not there:
+		words.text=sign if sign else saga.world.title
+		cover.show()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		put_away()
+		if house:house.free()
+		house=open(saga.level(mini(saga.reached(),saga.stages.size()-1)),true)
+	await party({"kind":"title"})
+
+# When there is no more to do here: the next world, if it has not been begun.
+func onward():
+	var all:Array=saga.names()
+	var i:int=all.find(saga.id)+1
+	if i>0 and i<all.size():
+		var next=load("res://saga.gd").new()
+		next.open(all[i])
+		if next.reached()==0:return await visit(all[i])
+	await party({"kind":"title"})
 
 # Everything shared, once, before anything that needs it is read.
 func prepare()->bool:
 	if FileAccess.file_exists("res://runtime/sandbox.gd"):return true
 	for dir in DirAccess.get_directories_at("res://worlds"):
 		var w=JSON.parse_string(FileAccess.get_file_as_string("res://worlds/%s/world.json"%dir)) if FileAccess.file_exists("res://worlds/%s/world.json"%dir) else null
-		if w is Dictionary:return Mount.all(base,home_of(w.level))
+		if w is Dictionary and not w.has("after"):return Mount.all(base,home_of(w.level))
 	return Mount.all(base)
 
 # A project beside the library, by its name, or one of this game's own worlds.
@@ -112,6 +135,8 @@ func run(level:Dictionary):
 	put_away()
 	if house and house.suits(level):
 		game=house
+		# Something else may have been looked at since.
+		load("res://layers.gd").use(home_of(level))
 		house.wake(level)
 	else:
 		game=open(level)

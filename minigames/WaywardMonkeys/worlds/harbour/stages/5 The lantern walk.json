@@ -1,0 +1,27 @@
+{
+ "title": "The Lantern Walk",
+ "hint": "All of them, round and round the harbour, with a light. And one harbour master.",
+ "party": 18.85,
+ "wants": [
+  {"name": "Medals. Anybody's", "show": "medals|Three", "asset": ["medals"]},
+  {"name": "A cape, or washing", "show": "garment|Striped T-shirt", "slot": "back"},
+  {"name": "Something for the head", "show": "hat|Flat cap", "slot": "head"}
+ ],
+ "medals": {"diamond": 115, "gold": 175, "silver": 275, "bronze": 440},
+ "rival": {"wears": ["medals|Three", "hat|Bicorne", "monocle", "opera_cape|Midnight"], "says": "It is for signalling. This means yes."},
+ "lines": [["lady", "And what does no look like?"], ["rival", "I have never needed it."], ["hero", "I am going to need some medals."]],
+ "put": [
+  {"on": ["bar_table", "bar_counter", "garden_bench"], "odds": 0.5, "most": 1, "things": ["medals|Three", "medals|One"]},
+  {"on": ["bar_table"], "odds": 0.3, "most": 1, "things": ["towel|Beach sunburst"]}
+ ],
+ "level": {
+  "time": 19.2,
+  "guests": 46, "doing": {"lantern_walk": 0.75},
+  "hire": [
+   {"job": "stallholder", "group": "Local", "count": 9, "at": [[-14, -2.4], [8, -2], [-4, -1]]},
+   {"job": "fisher", "group": "Local", "count": 4, "at": [[-9, 7.4], [18, 8], [-23, 15]]},
+   {"job": "bartender", "group": "Local", "count": 4, "at": [[24, -7], [11, 2], [-23, 1], [25, -5]]},
+   {"job": "harbour_master", "group": "Local", "at": [0, 3]}
+  ]
+ }
+}

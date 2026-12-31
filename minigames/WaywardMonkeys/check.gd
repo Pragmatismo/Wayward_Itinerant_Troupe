@@ -1225,6 +1225,7 @@ class Door:
 		went=list_
 	func stage(n:int):went.append(["stage",n])
 	func party(scene:Dictionary):went.append(["party",scene.kind])
+	func onward():went.append(["party","title"])
 
 # What there is of something on this map just now, one way or another.
 func about_(want:Dictionary)->Array:

@@ -31,6 +31,10 @@ I've got the lotion. You've got the back.
 # off/harbour_walk
 Once round, and then we'll sit down.
 Don't lean on anything. It'll be wet or it'll be fish.
+# off/lantern_walk
+Mine's the fish. Don't argue, mine's the fish.
+Nobody run. It's a light on a stick, not a race.
+You hold it up. That's all there is to it.
 # off/market_morning
 We're only looking.
 Bring a bag. Bring two bags.
@@ -134,6 +138,9 @@ fell asleep on a towel and woke up a different colour
 # memory good/harbour_walk
 We went right round the harbour. I've got nineteen photographs of the same boat.
 A man was mending a net. I watched him for twenty minutes. I felt very calm.
+# memory good/lantern_walk
+Everybody went round the harbour with a light. Nobody said why. I'd do it again tomorrow.
+I carried a paper fish through a town in the dark and I have never felt so important.
 # memory good/market_morning
 I got a jug for next to nothing. I don't know where it's going to go.
 I said "no, thank you" to a man with a fish and he gave me a look I'll keep.

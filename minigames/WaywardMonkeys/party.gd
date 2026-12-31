@@ -12,7 +12,6 @@ extends "res://play.gd"
 const Saga=preload("res://saga.gd")
 const Tunes=preload("res://tunes.gd")
 const Board=preload("res://board.gd")
-const Glow=preload("res://glow.gd")
 const Reveller=preload("res://reveller.gd")
 const Front=preload("res://front.gd")
 const Plan=preload("res://plan.gd")
@@ -365,7 +364,7 @@ func then_press(what:Callable,text:=""):
 
 func begin_title():
 	tunes.strike_up("before")
-	board.write({"title":"You are invited","small":"at sunset, in the trees"})
+	board.write({"title":"You are invited","small":saga.world.get("invite","")})
 	rival.position=at(MARK.rival)
 	rival.wear(saga.stages[0].rival.wears)
 	rival.do("preen")
@@ -649,7 +648,7 @@ func finale():
 		petals(260)
 		tunes.effect("cheer",.8)
 		next_turn=tunes.beat+8.
-		then_press(func():curtain(func():main.party({"kind":"title"})),"Space, when you can bear to"))
+		then_press(func():curtain(func():main.onward()),"Space, when you can bear to"))
 
 # --- Talking ----------------------------------------------------------------
 

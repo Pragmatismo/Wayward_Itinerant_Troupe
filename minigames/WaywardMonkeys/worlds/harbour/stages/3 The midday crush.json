@@ -1,0 +1,15 @@
+{
+ "title": "The Midday Crush",
+ "hint": "The fish is on the stalls and in the boxes along the quay. So are the people who mind.",
+ "party": 18.1,
+ "wants": [
+  {"name": "Something for the head", "show": "hat|Flat cap", "slot": "head"},
+  {"name": "Something for the eyes", "show": "eye_patch", "slot": "eyes"},
+  {"name": "A fish, or thereabouts", "show": "fresh_fish|Mackerel", "asset": ["fresh_fish", "fish_parcel", "lobster"]}
+ ],
+ "medals": {"diamond": 100, "gold": 155, "silver": 245, "bronze": 400},
+ "rival": {"wears": ["medals|Three", "hat|Boater", "monocle"], "says": "The other two came in the post."},
+ "lines": [["lady", "Three, Montague! Were you very brave?"], ["rival", "I was very nearby."], ["hero", "I shall bring her a fish."]],
+ "put": [{"on": ["bar_table", "garden_bench"], "odds": 0.4, "most": 1, "things": ["sunglasses", "beach_shades|Red", "eye_patch"]}],
+ "level": {"time": 12.2, "guests": 44, "doing": {"market_morning": 0.45, "harbour_walk": 0.25}}
+}

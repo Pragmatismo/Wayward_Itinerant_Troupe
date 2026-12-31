@@ -1,0 +1,22 @@
+{
+ "title": "Market Day",
+ "hint": "Do not sit on the stalls. They have brooms, and they have been waiting.",
+ "party": 17.85,
+ "wants": [
+  {"name": "Something for the head", "show": "hat|Flat cap", "slot": "head"},
+  {"name": "Something round the neck", "show": "neckerchief|Red spotted", "slot": "neck"}
+ ],
+ "medals": {"diamond": 75, "gold": 115, "silver": 185, "bronze": 300},
+ "rival": {"wears": ["medals|One", "hat|Boater"], "says": "One wears it at an angle. The angle is a secret."},
+ "lines": [["lady", "Is it a hat for boating, Montague?"], ["hero", "It is a hat for being pushed in."]],
+ "put": [
+  {
+   "on": ["garden_bench", "bar_table", "barrel"],
+   "odds": 0.4,
+   "most": 1,
+   "things": ["neckerchief|Red spotted", "neckerchief|Navy", "neckerchief|Black silk", "anchor_pendant|Silver"]
+  },
+  {"on": ["bar_counter"], "odds": 1.0, "most": 1, "things": ["anchor_pendant|Gold"]}
+ ],
+ "level": {"time": 9.5, "guests": 30, "doing": {"market_morning": 0.55, "harbour_walk": 0.2}}
+}

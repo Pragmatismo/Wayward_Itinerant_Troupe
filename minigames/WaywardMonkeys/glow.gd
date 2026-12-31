@@ -20,6 +20,10 @@ static func disc()->Texture2D:
 	g.gradient.colors=PackedColorArray([Color(1,1,1,1),Color(1,1,1,.55),Color(1,1,1,.14),Color(1,1,1,0)])
 	return g
 
+# Out in the street the night is painted over everything, so there it takes more to show.
+var strong:=1.
+var big:=1.
+
 func setup(world):
 	var tex:=disc()
 	var kinds:={}
@@ -36,34 +40,89 @@ func setup(world):
 			middle+=at/bulbs.size()
 			tone+=Color(p[1])/bulbs.size()
 			if flame and p!=bulbs[0]:continue
-			if not kinds.has(p[1]):
-				var m:=StandardMaterial3D.new()
-				m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-				m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
-				m.billboard_mode=BaseMaterial3D.BILLBOARD_ENABLED
-				m.albedo_texture=tex
-				m.albedo_color=Color(p[1])
-				m.disable_receive_shadows=true
-				m.no_depth_test=false
-				kinds[p[1]]=m
-				halos.append([m,Color(p[1])])
-			var q:=MeshInstance3D.new()
-			var quad:=QuadMesh.new()
-			quad.size=Vector2.ONE*clampf(p[5]*(5.5 if flame else 3.6),.16,1.)
-			q.mesh=quad
-			q.material_override=kinds[p[1]]
-			q.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(q)
-			q.global_position=at
+			if not kinds.has(p[1]):kinds[p[1]]=[]
+			kinds[p[1]].append(Transform3D(Basis.from_scale(Vector3.ONE*clampf(p[5]*(5.5 if flame else 3.6),.16,1.)*big),at))
 		var l:=OmniLight3D.new()
 		l.light_color=tone.lerp(Color("ffb870"),.45)
-		l.omni_range=4.6 if bulbs.size()>1 and not flame else 3.4
+		# Further, for one up on a post.
+		l.omni_range=maxf(4.6 if bulbs.size()>1 and not flame else 3.4,(middle.y-world.ground(Vector2(middle.x,middle.z)).y)*2.3)
 		l.omni_attenuation=1.1
 		l.shadow_enabled=false
 		add_child(l)
 		l.global_position=middle
 		lamps.append([l,1.5 if bulbs.size()>1 and not flame else 1.15,flame,randf()*9.])
+
+	for ink in kinds:
+		var m:=glare(tex)
+		m.albedo_color=Color(ink)
+		halos.append([m,Color(ink)])
+		var many:=MultiMesh.new()
+		many.transform_format=MultiMesh.TRANSFORM_3D
+		many.mesh=QuadMesh.new()
+		many.instance_count=kinds[ink].size()
+		for i in kinds[ink].size():many.set_instance_transform(i,kinds[ink][i])
+		var q:=MultiMeshInstance3D.new()
+		q.multimesh=many
+		q.material_override=m
+		q.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(q)
+
+func glare(tex:Texture2D)->StandardMaterial3D:
+	var m:=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode=BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale=true
+	m.albedo_texture=tex
+	m.disable_receive_shadows=true
+	if strong>1.:
+		# In front of the lamp it belongs to.
+		m.use_z_clip_scale=true
+		m.z_clip_scale=.975
+	return m
+
+# A whole town of them: only the nearest few light anything up, and none of them by day.
+const NEAREST:=8
+var wait:=0.
+func street(from:Vector3,how:float,dt:float,people:=[]):
+	visible=how>.05
+	if not visible:return
+	if absf(how-night)>.01:dark(how)
+	carried(people)
+	wait-=dt
+	if wait<=0.:
+		wait=.4
+		lamps.sort_custom(func(a,b):return a[0].position.distance_squared_to(from)<b[0].position.distance_squared_to(from))
+		for i in lamps.size():lamps[i][0].visible=i<NEAREST
+	tick(dt)
+
+# And whatever people are walking about with that has a light in it.
+var hands:MultiMeshInstance3D
+var where:={}
+func carried(people:Array):
+	if hands==null:
+		hands=MultiMeshInstance3D.new()
+		hands.multimesh=MultiMesh.new()
+		hands.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		hands.multimesh.mesh=QuadMesh.new()
+		hands.multimesh.instance_count=64
+		var m:StandardMaterial3D=glare(disc())
+		m.albedo_color=Color(1.,.62,.28)
+		hands.material_override=m
+		hands.custom_aabb=AABB(Vector3.ONE*-200.,Vector3.ONE*400.)
+		add_child(hands)
+	var n:=0
+	for p in people:
+		if n>=64 or not is_instance_valid(p) or not p.visible or not p.held or p.body.items.is_empty():continue
+		var key:String=p.held.asset+"|"+p.held.get("variant","")
+		if not where.has(key):
+			var bulbs:Array=Cat.entries.get(p.held.asset,{}).get("variants",{}).get(p.held.get("variant",""),{}).get(p.held.get("state",""),[]).filter(func(q):return q[0]=="bulb")
+			where[key]=null if bulbs.is_empty() else Vector3(bulbs[0][2],bulbs[0][3],bulbs[0][4])
+		if where[key]==null:continue
+		hands.multimesh.set_instance_transform(n,Transform3D(Basis.from_scale(Vector3.ONE*1.5),p.body.items[0].global_transform*where[key]))
+		n+=1
+	hands.multimesh.visible_instance_count=n
 
 func bonfire(at:Vector3):
 	fire.light_color=Color("ffd9ad")
@@ -74,10 +133,10 @@ func bonfire(at:Vector3):
 
 func dark(how:float):
 	night=how
-	for h in halos:h[0].albedo_color=h[1]*(.22+.50*how)
+	for h in halos:h[0].albedo_color=h[1]*(.22+.50*how)*lerpf(1.,1.45,clampf(strong-1.,0.,1.))
 
 func tick(dt:float):
 	time+=dt
 	fire.light_energy=(.30+.25*maxf(0.,night))*(1.+.07*sin(time*7.)+.05*sin(time*16.3))
 	for row in lamps:
-		row[0].light_energy=row[1]*(.25+.95*maxf(0.,night))*(1.+(.14*sin(time*11.+row[3])+.10*sin(time*23.7+row[3]*2.)) if row[2] else 1.)
+		row[0].light_energy=strong*row[1]*(.25+.95*maxf(0.,night))*(1.+(.14*sin(time*11.+row[3])+.10*sin(time*23.7+row[3]*2.)) if row[2] else 1.)

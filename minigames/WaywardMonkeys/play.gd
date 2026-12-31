@@ -1,6 +1,8 @@
 extends "res://runtime/sandbox.gd"
 ## The living hotel, with a monkey in it. Everybody goes about their day as they do in the
 ## sandbox. There is no person being played, only this.
+const Glow=preload("res://glow.gd")
+const Fireworks=preload("res://runtime/fireworks.gd")
 const Solid=preload("res://runtime/solid.gd")
 const Cut=preload("res://runtime/cut.gd")
 const Monkey=preload("res://monkey.gd")
@@ -21,6 +23,8 @@ var posse:=Posse.new()
 var folk=null
 var stage=null           # what it has been sent for, if it has
 var nest=null            # where it is going with it all
+var rockets=null         # fireworks, if there are any
+var lamps=null           # the street lamps, where a level wants them
 var screen:=CanvasLayer.new()
 var asleep:=false
 var coming:=[]           # parties on their way in
@@ -55,6 +59,12 @@ func arrive():
 	screen.add_child(speech)
 	if level.get("people",true):settle()
 	solid.enter(world)
+	if level.get("lamps",false):
+		lamps=Glow.new()
+		lamps.strong=9.
+		lamps.big=2.4
+		add_child(lamps)
+		lamps.setup(world)
 	if asleep:return doze()
 	fill_up()
 	move_in()
@@ -102,6 +112,7 @@ func fill_up():
 	# Nobody new turns up unless the level wants a hotel full.
 	if not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
+	for id in level.get("doing",{}):pastimes.under_way(id,float(level.doing[id]))
 
 # Later the same day, or else tomorrow.
 func wake(l:Dictionary):
@@ -114,8 +125,29 @@ func wake(l:Dictionary):
 	var t:=float(level.get("time",10.))*60.
 	minutes=floorf(minutes/1440.)*1440.+t+(1440. if t<fposmod(minutes,1440.)-1. else 0.)
 	update_light()
+	thin_out()
 	fill_up()
 	move_in()
+
+# Fewer people about than last time: the rest have gone home.
+func thin_out():
+	var wanted_:={}
+	for h in level.get("hire",[]):wanted_[h.job]=wanted_.get(h.job,0)+int(h.get("count",1))
+	for p in people.duplicate():
+		var r:Dictionary=register.of(p) if p.mind else {}
+		if not r.get("hired",false) or not p.mind.has("shift"):continue
+		var job:String=p.mind.shift.job.id
+		if hired.get(job,0)<=wanted_.get(job,0):continue
+		hired[job]-=1
+		register.goodbye(p,r)
+	if not level.get("guests") is float:return
+	var parties:Array=bookings.staying().filter(func(q):return q.members.all(func(r):return register.actor(r)!=player and not r.get("hired",false)))
+	parties.shuffle()
+	var many:int=bookings.heads(parties)
+	while many>int(level.guests)+3 and parties:
+		var q:Dictionary=parties.pop_back()
+		many-=q.members.size()
+		for r in q.members:register.goodbye(register.actor(r),r)
 
 # The monkey, and everything that comes with it.
 func move_in():
@@ -139,6 +171,7 @@ func move_in():
 	menu=Menu.new()
 	screen.add_child(menu)
 	menu.setup(self)
+	if level.has("fireworks"):light_the_fuse(level.fireworks)
 	if stage:
 		nest=Nest.new()
 		add_child(nest)
@@ -156,6 +189,8 @@ func move_out():
 	monkey=null
 	if nest:nest.free()
 	nest=null
+	if rockets:rockets.free()
+	rockets=null
 	folk=null
 	stage=null
 	menu=null
@@ -168,7 +203,10 @@ func _physics_process(dt):
 		posse.tick(dt)
 		folk.tick(dt)
 		live(dt)
+		folk.look_up(dt)
 	else:quiet(dt)
+	if rockets:rockets.tick(dt)
+	if lamps:lamps.street(monkey.position,1.-world.daylight.sky.get_shader_parameter("daylight"),dt,people)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)
 	var push:=Controls.push()
@@ -182,6 +220,17 @@ func _physics_process(dt):
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)
 	appear(dt)
+
+# And everybody looks at them. Nobody looks at a monkey.
+func light_the_fuse(f:Dictionary):
+	rockets=Fireworks.new()
+	add_child(rockets)
+	var noise:={"whistle":[],"bangs":[]}
+	for row in [["whistle","whistle"],["bang_1","bangs"],["bang_2","bangs"]]:
+		var s=preload("res://tunes.gd").read("res://worlds/music/%s.ogg"%row[0])
+		if s:noise[row[1]].append(s)
+	rockets.setup(world.ground(Vector2(f.at[0],f.at[1])),f,noise)
+	if folk:rockets.bang.connect(folk.bang)
 
 # Nobody but the animals.
 func quiet(dt:float):

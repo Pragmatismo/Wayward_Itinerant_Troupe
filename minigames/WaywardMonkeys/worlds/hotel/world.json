@@ -1,6 +1,7 @@
 {
  "about": "The first world. cast is who they are and what coat they have. crowd is how many come to the party just to dance. says is for any stage that has nothing of its own to say, by medal, and none is slower than bronze. A line is who says it and what. finery is what the crowd might turn up in, plainest first, and they get further down it with every stage. level is what every stage starts from: any of it can be changed in a stage's own file. away is how near to the tree nobody leaves anything lying about, in metres.",
  "title": "The Sunward Hotel",
+ "invite": "at sunset, in the trees",
  "music": {"bpm": 140, "before": "before.ogg", "drop": "drop.ogg", "after": "after.ogg"},
  "cast": {
   "hero": {"name": "Marmaduke", "coat": "Brown"},

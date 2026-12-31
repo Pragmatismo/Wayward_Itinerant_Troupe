@@ -1,0 +1,31 @@
+{
+ "title": "Fireworks",
+ "hint": "The captain is wearing his hat. He has never once taken it off. He does look up, though.",
+ "party": 20.4,
+ "wants": [
+  {"name": "The captain's own hat", "show": "hat|Captain's cap", "asset": ["hat"], "variant": ["Captain's cap"]},
+  {"name": "Medals. Anybody's", "show": "medals|Three", "asset": ["medals"]},
+  {"name": "A spyglass", "show": "spyglass|Brass and navy", "asset": ["spyglass"]},
+  {"name": "A cape, or washing", "show": "garment|Striped T-shirt", "slot": "back"},
+  {"name": "A fish, or thereabouts", "show": "fresh_fish|Mackerel", "asset": ["fresh_fish", "fish_parcel", "lobster"]}
+ ],
+ "medals": {"diamond": 200, "gold": 300, "silver": 450, "bronze": 700},
+ "rival": {"wears": ["medals|Three", "hat|Bicorne", "monocle", "opera_cape|Crimson", "handbag|Navy", "ship_in_bottle"], "says": "My flagship. She is resting."},
+ "lines": [["lady", "Papa says whoever has the captain's hat is the captain."], ["rival", "It is only a hat."], ["hero", "Marigold. It is never only a hat."]],
+ "put": [
+  {"on": ["bar_table", "bar_counter", "garden_bench"], "odds": 0.5, "most": 1, "things": ["medals|Three", "medals|One"]},
+  {"on": ["barrel", "garden_bench"], "odds": 0.5, "most": 1, "things": ["spyglass|Brass and navy", "spyglass|Brass and leather"]}
+ ],
+ "level": {
+  "time": 21.6,
+  "guests": 48,
+  "fireworks": {"at": [2, 40], "every": [5.5, 10], "high": [17, 27], "wide": 15},
+  "hire": [
+   {"job": "stallholder", "group": "Local", "count": 5, "at": [[-14, -2.4], [8, -2], [-4, -1]]},
+   {"job": "fisher", "group": "Local", "count": 4, "at": [[-9, 7.4], [18, 8], [-23, 15]]},
+   {"job": "bartender", "group": "Local", "count": 4, "at": [[24, -7], [11, 2], [-23, 1], [25, -5]]},
+   {"job": "harbour_master", "group": "Local", "at": [0, 3]},
+   {"job": "ferry_captain", "group": "Local", "at": [9.5, 6.6]}
+  ]
+ }
+}

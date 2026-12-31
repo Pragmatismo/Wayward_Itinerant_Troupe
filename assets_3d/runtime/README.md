@@ -22,6 +22,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **repairs.gd** is people with a toolbox: what they look at, where the box is, and the lift. **telly.gd** is televisions, who can see one and watching it. [Maintenance and televisions](../guides/maintenance.md).
 - **airing.gd** has whoever is near open a window on a fine day, and shut it in the evening or the rain. The same windows are opened each time, a little under half of them.
 - **animals/** is pets, wild animals and visitors: how each one thinks, who it trusts, what it steals, what people make of it, and calling maintenance. [Animals](../guides/animals.md).
+- **fireworks.gd** is fireworks, for any scene. It says when each one goes off.
 - **mount.gd** makes all of this available inside a Godot project without copying it. **cut.gd** takes part of a map as it loads, and **solid.gd** gives furniture its real shape for anybody small enough to go under it. **holds.gd** finds what they can [climb, run along or swing from](../guides/holds.md). [Building another game](../guides/projects.md#building-another-game).
 - **traffic.gd** keeps people out from under things on wheels, the player's buggy included. They wait for one to pass, run if they are in front of it, and dive if it is too late to run. Taxis, cars and bikes brake for people as well. Test with `--check --traffic`.
 - **shop.gd** is the hotel shop: customers, the queue, the till, stock and the shutters, and market stalls. [The hotel shop](../guides/shop.md).

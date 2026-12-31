@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ## The files are in assets_3d/pastimes. Zones come from the overlays in the map editor. Without
 ## any paint, a pastime finds the places that have what it needs. Nothing here names a map.
+const Attach=preload("res://attachments.gd")
 const Files=preload("res://pastime_library.gd")
 const Lib=preload("res://brochure/activity_library.gd")
 const Plan=preload("res://plan.gd")
@@ -317,6 +318,24 @@ func begin(p,d:Dictionary,s:Dictionary,mates:=[],for_minutes:=0.,why:="")->Dicti
 		say(party,"off")
 	return party
 
+# In the middle of it already, for a place that has been going a while before anybody looked.
+# share is how many of the parties staying, 0 to 1. Whatever they would carry is in their hands.
+func under_way(id:String,share:float):
+	for group in g.bookings.staying():
+		var who:Array=group.members.map(func(r):return g.register.actor(r)).filter(func(p):return is_instance_valid(p) and p!=g.player and p.mind and can(p) and not p.mind.has("shift"))
+		if who.is_empty() or randf()>=share:continue
+		var pick:=choose(who[0],g.register.of(who[0]),g.minutes,600.,id)
+		if pick.is_empty():return
+		var party:=begin(who[0],pick[0],pick[1],who.slice(1),randf_range(45.,100.))
+		if party.is_empty():continue
+		party.arrived=g.minutes
+		party.next=g.minutes+randf_range(CHECK[0],CHECK[1])
+		for p in party.people:
+			var s:Dictionary=p.mind.pastime
+			s.stage="on"
+			s.arrived=g.minutes
+			bring(p,s,pick[0])
+
 # Whoever would come along. Two people in love always ask each other.
 func company(p,d:Dictionary,s:Dictionary,room:float)->Array:
 	var out:=[]
@@ -449,6 +468,7 @@ func step(p)->bool:
 			if inside(party.site,p.here)>0 or s.tries>7:
 				s.stage="on"
 				s.arrived=g.minutes
+				bring(p,s,d)
 				if party.arrived<0.:
 					party.arrived=g.minutes
 					party.next=g.minutes+randf_range(CHECK[0],CHECK[1])
@@ -1172,12 +1192,21 @@ func leaving(party:Dictionary,why:String,who:Array):
 		if s.stage!="pack":release(p,why)
 
 # That is that. Back into their own clothes, somewhere suitable, and a bit of a wander.
+# Something to have in a hand the whole time, if there is one free.
+func bring(p,s:Dictionary,d:Dictionary):
+	if not d.get("brings") or p.held:return
+	var what:PackedStringArray=d.brings.pick_random().split("|")
+	s.brought=Attach.create([what[0],what[0],what[1],"Default"])
+	p.bag.append(s.brought)
+	p.equip(s.brought)
+
 func release(p,why:String):
 	var s:=of(p)
 	if s.is_empty():return
 	var party:Dictionary=s.party
 	var d:Dictionary=party.def
 	clear_spot(p,s,why in ["rain","storm","plan","called"])
+	if s.has("brought") and is_same(p.held,s.brought):p.remove_held()
 	p.mind.erase("pastime")
 	party.people.erase(p)
 	if party.people.is_empty():parties.erase(party)

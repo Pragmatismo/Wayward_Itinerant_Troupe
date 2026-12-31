@@ -225,6 +225,9 @@ def harbour():
     chain(H,'hb_wave','Wave at a boat',walk('To the edge','@harbour',1,no='end'),act('Ahoy','wave_out_to_sea','look'),act('It is empty','sulk|belly_laugh','mate'),counts='harbour')
     chain(H,'hb_sketch','Draw the harbour',walk('Find a subject','@harbour',1,no='end'),act('Do a little drawing','sketch','look'),maybe('Another boat?',55,'patience'),act('Boats are harder than they look','sketch','look'),counts='harbour')
     chain(H,'hb_smell','Say something about the smell',act('Is that the fish?','deep_breath|point_out','mate'),counts='harbour')
+    L='lantern_walk'
+    chain(L,'ln_round','Round the harbour with everybody',walk('Off we go','@harbour',4,no='end'),act('Look at them all','admire_view|deep_breath','look'),walk('And on','@harbour',4),counts='harbour',company=True)
+    chain(L,'ln_boats','Show the boats',walk('To the edge','@harbour',1,no='end'),act('Good night, boats','wave_out_to_sea|admire_view','look'),counts='harbour')
     M='market_morning'
     chain(M,'mk_look','Go along the stalls',walk('Start here','@market',2,no='end'),act('Hm','weigh_it_up|peer_in','look'),counts='market',company=True)
     chain(M,'mk_smell','Smell the fruit',walk('Follow your nose','@market',1,no='end'),act('Ripe','smell_the_flowers|peer_in','look'),act('Needs a day or two','weigh_it_up|point_out','mate'),counts='market')
@@ -297,6 +300,10 @@ def files():
         {'garden_seats':38,'treats':25,'bar_tables':18,'beach_food':25},
         {'Arrive':{'hb_round':60},'Main':{'hb_boats':100,'hb_photo':70,'hb_peer':60,'hb_gulls':65,'hb_round':60,'hb_wave':35,'hb_sketch':35,'pt_ice_cream':40},'Easy':{'pt_sit':90,'hb_smell':25,'pt_people':35,'pt_snaps_together':35,'pt_look_at_that':25,'pt_breathe':25,'pt_wander':25},'Leave':{'pt_snap':35}},
         {'pleasant':.4,'adventure':.4,'patience':.3},fair=True,most=6,share=75,at_least=5)
+    pastime('lantern_walk','The lantern walk','All the way round with a light on a stick. Nobody knows who started it.','candle','',(40,100),'evening',['harbour'],
+        {'beach_food':10},
+        {'Arrive':{'ln_round':100},'Main':{'ln_round':100,'ln_boats':25},'Easy':{'hb_smell':10,'pt_look_at_that':25}},
+        {'sociability':.4,'pleasant':.4,'fun':.2},most=6,share=90,at_least=8,brings=['walking_lantern|Moon','walking_lantern|Fish','walking_lantern|Star'])
     pastime('market_morning','Round the market','Prodding things, mostly, and coming home with a jug.','shopping','',(30,120),'morning midday afternoon',['market'],
         {'market':90,'gifts':45,'treats':25,'beach_food':25},
         {'Arrive':{'mk_look':75},'Main':{'mk_look':60,'mk_smell':50,'mk_show':25,'mk_gossip':45,'pt_ice_cream':20},'Easy':{'mk_change':25,'mk_wait':40,'pt_people':35,'pt_look_at_that':20,'pt_sit':35,'pt_wander':20},'Leave':{'mk_show':50}},

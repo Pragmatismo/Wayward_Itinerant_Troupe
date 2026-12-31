@@ -2,7 +2,7 @@ extends RefCounted
 ## The story, as files. worlds/<world>/world.json has who is in it, the music and what gets said
 ## at any party. worlds/<world>/stages has one file for each stage, played in the order of their
 ## names. worlds/<world>/party.map is where the party is, and opens in the map editor.
-## Also how well you have done so far.
+## A world with "after" in it comes after the one that names. Also how well you have done so far.
 const WORLDS:="res://worlds"
 const MEDALS:=["diamond","gold","silver","bronze"]
 const FILE:="user://masquerade.cfg"
@@ -15,8 +15,32 @@ var keep:=true
 
 static func names()->Array:
 	var out:=[]
-	for dir in DirAccess.get_directories_at(WORLDS):if FileAccess.file_exists("%s/%s/world.json"%[WORLDS,dir]):out.append(dir)
+	var left:={}
+	for dir in DirAccess.get_directories_at(WORLDS):if FileAccess.file_exists("%s/%s/world.json"%[WORLDS,dir]):left[dir]=json("%s/%s/world.json"%[WORLDS,dir])
+	while left:
+		var now:=left.keys().filter(func(id):return not left.has(left[id].get("after","")))
+		if now.is_empty():now=left.keys()
+		for id in now:
+			out.append(id)
+			left.erase(id)
 	return out
+
+# What each world is called, in order.
+static func titles()->Array:return names().map(func(id):return [id,json("%s/%s/world.json"%[WORLDS,id]).title])
+
+# Where it was last time.
+static func last()->String:
+	var file:=ConfigFile.new()
+	var all:=names()
+	var id:String=file.get_value("front","world","") if file.load(FILE)==OK else ""
+	return id if id in all else all[0]
+
+func remember():
+	if not keep:return
+	var file:=ConfigFile.new()
+	file.load(FILE)
+	file.set_value("front","world",id)
+	file.save(FILE)
 
 static func json(path:String)->Dictionary:
 	var d=JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -40,7 +64,7 @@ func open(name:String):
 
 func folder(name:String)->String:return "%s/%s/%s"%[WORLDS,id,name]
 
-# The hotel to run about in for this stage: what the world always has, and what this stage changes.
+# The place to run about in for this stage: what the world always has, and what this stage changes.
 func level(n:int)->Dictionary:
 	var l:Dictionary=world.get("level",{}).duplicate(true)
 	l.merge(stages[n].get("level",{}),true)
