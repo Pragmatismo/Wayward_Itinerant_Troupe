@@ -123,6 +123,45 @@ func tumble(a,way:Vector3)->bool:
 	drop_everything(way)
 	return true
 
+# Hit by something coming down out of the sky. Off its feet, and off whatever it was standing on.
+# Gives back what it lost if the bird has hold of something, and null if it does not count.
+func struck(a,way:Vector3,wants:bool):
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return null
+	count.struck=count.get("struck",0)+1
+	var flat:=Vector3(way.x,0,way.z)
+	flat=flat.normalized() if flat.length()>.05 else Vector3(sin(m.rotation.y),0,cos(m.rotation.y))
+	var got:={}
+	if m.loot.order:
+		# Supper first, then a hat, then whatever comes away.
+		var slots:Array=m.loot.order.duplicate()
+		var rank:=func(s):return 0 if g.animals.edible(m.body.loads[s].what.asset,a) else 1 if s=="head" else 2+slots.find(s)
+		slots.sort_custom(func(p,q):return rank.call(p)<rank.call(q))
+		if wants:got=m.loot.let_go(slots[0])
+		elif randf()<.5:m.loot.put_down(slots[0],flat*.8)
+	var middle:Vector3=m.tricks.heart()
+	if m.tricks.doing:m.tricks.done()
+	if not m.tricks.fits(m.position):m.tricks.settle(middle)
+	thrown(flat*float(a.def.get("swoops",{}).get("shove",4.))+Vector3.UP*2.3)
+	spare=SPARE
+	butter=.6
+	return got
+
+# Sent flying by a broom. Whatever came off their stall they have back, and something else may
+# come loose. True if it counts.
+func batted(k,way:Vector2)->bool:
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return false
+	count.batted=count.get("batted",0)+1
+	var own:Dictionary=k.posse.stall(k)
+	for slot in m.loot.order.duplicate():
+		if own and m.body.loads[slot].what.get("shop","")==own.f.id:m.loot.let_go(slot)
+	if m.loot.order and randf()<.3:m.loot.put_down(m.loot.order[-1],Vector3(way.x,0,way.y)*.7)
+	var middle:Vector3=m.tricks.heart()
+	if m.tricks.doing:m.tricks.done()
+	if not m.tricks.fits(m.position):m.tricks.settle(middle)
+	thrown(Vector3(way.x*5.4,2.9,way.y*5.4))
+	butter=.5
+	return true
+
 # In somebody's net. True if it counts.
 func net(k)->bool:
 	if stage in ["netted","held"] or lucky>0.:return false

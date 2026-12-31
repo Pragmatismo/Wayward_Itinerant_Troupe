@@ -52,6 +52,8 @@ func test(check):
 	g=c.g
 	m=g.monkey
 	var expect:Callable=c.expect
+	# The birds have their turn at the end.
+	g.animals.quarry=[]
 	await put(g.world.ground(Vector2(g.level.start[0],g.level.start[1]))+Vector3.UP*.1,Vector3.ZERO,40)
 	expect.call(m.standing and m.position.y>-.1,"Stands on the quay")
 	# --- Awnings and stalls.
@@ -189,3 +191,87 @@ func loose():
 				print("INFO stuck ",m.position," ",m.tricks.doing," ",m.velocity)
 	print("INFO loose ",snappedf(float(Time.get_ticks_msec()-time)/steps,.01)," ms a step, ",g.solid.made.size()," solid things, ",been.size()," places, let out ",m.freed)
 	c.expect(bad.lost==0 and bad.under<20 and bad.through==0 and bad.stuck==0,"Anything at all, all over the harbour %s"%bad)
+	await birds()
+
+# --- What comes down out of the sky -----------------------------------------
+func birds():
+	var expect:Callable=c.expect
+	var A=g.animals
+	var S=m.scare
+	var nests:Array=all("gull_nest")
+	expect.call(nests and A.list.filter(func(a):return a.kind=="gull").size()>=nests.size() and A.list.any(func(a):return a.kind=="pelican"),"Gulls on their nests, and a pelican")
+	var place:=Vector3.INF
+	for i in 60:
+		var q:Vector2=g.world.routes.safe(Vector2(randf_range(-12.,12.),randf_range(3.,8.)))
+		if open(g.world.ground(q)+Vector3.UP*.4):
+			place=g.world.ground(q)+Vector3.UP*.1
+			break
+	for kind in ["gull","pelican"]:
+		A.quarry=[]
+		var a=A.list.filter(func(x):return x.kind==kind)[0]
+		var H=a.hunt
+		for x in A.list:
+			if x.hunt:x.hunt.stop(400.)
+		H.d=H.d.duplicate()
+		H.d.grips=100
+		await put(place,place+Vector3.BACK,60)
+		S.spare=0.
+		S.lucky=0.
+		m.loot.nest=Vector2(500,500)
+		g.posse.home=Vector2(500,500)
+		m.body.carry({"asset":"hat","variant":"Sailor's cap","state":"Tidy"},m.global_transform)
+		m.loot.order=["head"]
+		expect.call(m.tempting(a)>.8,"A hat is worth having")
+		a.clear()
+		a.global_position=place+Vector3(9.,5.,0.)
+		H.bored=0.
+		H.goes=0
+		H.prey=m
+		A.quarry=[m]
+		H.start("rise")
+		var from:=[0.]
+		expect.call(await c.until(func():return H.doing=="circle",600),kind+" goes up and round")
+		expect.call(await c.until(func():return H.doing=="stoop",900) and H.mark.visible,"And comes down, with a shadow")
+		expect.call(await c.until(func():return S.stage=="thrown",400) and H.count.hit==1,"Knocks it over %s"%[H.count])
+		expect.call(H.count.took==1 and a.holding().get("asset","")=="hat" and m.loot.order.is_empty(),"And has the hat")
+		expect.call(await c.until(func():return H.doing=="",2400) and a.holding().is_empty(),"Takes it home")
+		var hats:Array=g.world.objects.values().filter(func(o):return o.f.model=="hat")
+		expect.call(hats.size()==1 and hats[0].node.global_position.y>g.world.ground(hats[0].at).y+1.,"And leaves it up there, %.1f m up"%(hats[0].node.global_position.y-g.world.ground(hats[0].at).y if hats else 0.))
+		for o in hats:
+			if g.solid.made.has(o.f.id):g.solid.forget(o.f.id)
+			g.world.remove_prop(o)
+		await c.until(func():return S.stage=="" and m.standing,300)
+		# With something over its head it is left alone.
+		var cover:Dictionary=all("market_stall","Open")[0]
+		await put(on(cover,Vector3(0,.05,.1)),on(cover,Vector3(0,0,3.)),30)
+		S.spare=0.
+		S.lucky=0.
+		expect.call(m.under(6.) and not H.open(m),"Not under a stall")
+		# And it can be dodged.
+		var hits:=0
+		for go in 6:
+			await put(place,place+Vector3.RIGHT,20)
+			S.spare=0.
+			S.lucky=0.
+			A.quarry=[m]
+			a.clear()
+			a.global_position=place+Vector3(0,6.5,-9.)
+			a.rotation.y=0.
+			H.prey=m
+			H.speed=6.
+			H.goes=9
+			var was:int=H.count.hit
+			H.start("stoop")
+			c.press("forward")
+			c.press("run")
+			await c.until(func():return H.fixed or H.doing!="stoop",300)
+			# Off to one side.
+			c.press("forward",false)
+			c.press("left" if go%2 else "right")
+			await c.until(func():return H.doing!="stoop",300)
+			for k in ["forward","left","right","run"]:c.press(k,false)
+			hits+=H.count.hit-was
+			await c.until(func():return S.stage=="" and m.standing,300)
+			H.stop(400.)
+		print("INFO ",kind," hit ",hits," of 6 who turned at the last moment ",H.count)
+		expect.call(hits<=3,"Can be dodged")

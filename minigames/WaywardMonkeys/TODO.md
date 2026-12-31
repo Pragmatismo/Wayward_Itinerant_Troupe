@@ -156,9 +156,10 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] Odds and ends: shop signs, posters, geraniums, a statue, a cannon, nests
 - [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going, a bell that makes everybody look up
 - [ ] Boats that rock
-- [ ] Stallholders with brooms, each minding their own stall. Fishermen with landing nets on the quay
-- [ ] A dog on a long rope. Harbour cats with a patch each, who can be bribed with fish
-- [ ] Gulls that steal the hat off your head
+- [x] Stallholders with brooms, each minding their own stall. Fishermen with landing nets on the quay
+- [x] Harbour cats with a patch each
+- [ ] Bribing them with fish. A dog on a long rope
+- [x] Gulls that steal the hat off your head, and a pelican
 - [ ] Naval clothes: captain's hat, gold braid, medals, spyglass. The last hat is on the ferry captain
 - [x] People: stallholders, fishermen, sailors ashore, locals and tourists, and things for them to do
 - [ ] The Captain's Ball

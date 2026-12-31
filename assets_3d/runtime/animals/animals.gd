@@ -56,7 +56,10 @@ func setup(game):
 func moves(id:String)->Dictionary:return Creature.moves(id)
 
 func clear():
-	for a in list:if is_instance_valid(a):a.queue_free()
+	for a in list:
+		if not is_instance_valid(a):continue
+		if a.hunt!=null and a.hunt.has_method("forget"):a.hunt.forget()
+		a.queue_free()
 	for t in thrown+food:if is_instance_valid(t.node):t.node.queue_free()
 	for c in calls:stand_down(c)
 	for x in [list,thrown,food,calls,later]:x.clear()
@@ -66,6 +69,11 @@ func clear():
 func leave_floor():
 	for a in carried.keys():if is_instance_valid(a):a.drop_it()
 	clear()
+
+# On top of whatever a bird lives on.
+static func doorstep(node:Node3D)->Vector3:
+	var box:AABB=node.mesh.get_aabb()
+	return node.global_transform*Vector3(box.get_center().x*.3,box.end.y-.03,box.get_center().z*.3)
 
 func outside()->bool:return not g.config.maps[g.map_id].get("staff_only",false)
 
@@ -78,9 +86,15 @@ func floor_changed():
 			seed(hash(o.f.id))
 			var called:String=o.f.name if o.f.name!=Cat.entries[o.f.model].title else species[lives.species].names.pick_random() if species[lives.species].names else ""
 			randomize()
-			var a=add(lives.species,o.at+Vector2(0,.6),o.f.variant,called)
+			var flier:bool=species[lives.species].has("fly")
+			var a=add(lives.species,o.at if flier else o.at+Vector2(0,.6),o.f.variant if o.f.variant in Creature.model(species[lives.species].body).get("coats",[]) else "",called)
 			if a==null:continue
 			a.home={"at":o.at,"node":o.node,"id":o.f.id}
+			if flier:
+				# Up there, not under it.
+				a.global_position=doorstep(o.node)
+				a.rest("sit" if randf()<.5 else "stand",randf_range(4.,30.),{"up":true})
+				continue
 			a.traits.friendly=minf(100.,a.traits.friendly+22.)
 			a.traits.timid=maxf(0.,a.traits.timid-16.)
 	# Painted areas keep whoever lives there in.
@@ -222,7 +236,9 @@ func remove(a):
 	list.erase(a)
 	watching.erase(a)
 	carried.erase(a)
-	if is_instance_valid(a):a.queue_free()
+	if is_instance_valid(a):
+		if a.hunt!=null and a.hunt.has_method("forget"):a.hunt.forget()
+		a.queue_free()
 
 # --- Where they can be ------------------------------------------------------
 
@@ -388,6 +404,13 @@ func decide(a):
 		odds.home=70. if night else 16.
 	var pick:=weighted(odds)
 	a.set_meta("last",pick)
+	# Nobody walks off a roof who can fly off one.
+	if a.flies() and pick in ["wander","visit","raid","home"] and (a.global_position.y-g.world.ground(a.here).y>1. or pick=="home" and is_instance_valid(a.home.get("node"))):
+		if pick=="home":
+			var step:=doorstep(a.home.node)
+			if a.global_position.distance_to(step)>.3:a.fly_to(step)
+			return a.rest("sleep" if night else ["sit","preen","stand"].pick_random(),randf_range(20.,70.),{"up":true})
+		return a.fly_to(landing(a,(a.home.at if a.home.has("at") and randf()<.4 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(4.,14.)))
 	match pick:
 		"wander":a.walk_to(stand(a,(a.home.at if a.home.has("at") and randf()<.5 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,11.)))
 		"home":

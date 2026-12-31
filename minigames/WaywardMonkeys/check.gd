@@ -75,7 +75,7 @@ func run(m):
 	elif g.level.has("visitors"):await folks()
 	elif not g.level.get("guests",true):await nets()
 	elif g.level.get("people",true):await hotel()
-	elif g.level.has("file"):await preload("res://port_check.gd").new().test(self)
+	elif g.world.objects.values().any(func(o):return o.f.model=="quay_wall"):await preload("res://port_check.gd").new().test(self)
 	else:await playground()
 	expect(FileAccess.get_md5(map)==whole,"The map is as it was")
 	print("Monkey failures ",failed)

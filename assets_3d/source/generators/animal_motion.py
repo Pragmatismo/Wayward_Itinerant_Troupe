@@ -354,6 +354,50 @@ def gull():
     r.clip('glide',96,[(0,glide(0,0)),(24,glide(3,1.5)),(48,glide(0,-1)),(72,glide(-3,1.5))],pace=6)
     r.clip('hover',9,[(i*9/8,flap(i/8,52,16,body=(-34,0,0),neck=(56,0,0),head=(-6,0,0),tuck=.35,tail=20)) for i in range(8)])
     r.clip('leap',12,[(0,P(move=(0,-.03,0),body=(-10,0,0))),(3,P(move=(0,.03,0),body=(-22,0,0),wing=(62,0,10,0,10))),(7,P(move=(0,.05,0),body=(-20,0,0),wing=(-30,4,-10,4,-10))),(11,flap(.2))],loop=False)
+    # Elbows in and down it comes. Then feet first, wings up, with an open mind and an open beak.
+    fall=lambda z:P(**{**air,'body':(4,0,z)},wing=(20,34,-34,-62,-12,0,-8))
+    r.clip('stoop',24,[(0,fall(0)),(8,fall(5)),(16,fall(-5))],pace=11)
+    r.clip('strike',12,[(0,P(body=(-30,0,0),neck=(50,0,0),head=(10,0,0),beak=26,wing=(58,-6,14,4,10),feet={'L':(-.01,.02,.09,-40),'R':(-.01,.02,.09,-40)})),(4,P(body=(-20,0,0),neck=(74,0,0),head=(22,0,0),beak=6,wing=(-20,2,-8,8,-14),feet={'L':(-.01,.0,.06,-20),'R':(-.01,.0,.06,-20)})),(11,flap(.3))],loop=False)
     r.save()
 
-if __name__=='__main__':cat();monkey();gull()
+def pelican():
+    r=Bird('pelican');P=r.pose;T=math.tau
+    # The bill rests on the chest unless there is something to see.
+    calm=dict(neck=(-4,0,0),head=(32,0,0))
+    r.clip('stand',170,[(0,P(**calm)),(30,P(neck=(-4,8,0),head=(30,26,0))),(70,P(neck=(-4,10,0),head=(28,34,4))),(100,P(neck=(-2,-8,0),head=(26,-24,0))),(140,P(neck=(-4,-8,0),head=(30,-30,-4)))])
+    keys=[]
+    for i in range(8):
+        t=i/8;f={}
+        for s,o in (('L',0),('R',.5)):
+            z,y,u=stride(t+o,.24,.060,.6);f[s]=(-.022,y,z,u*46)
+        keys.append((i*3,P(move=(.030*math.sin(t*T),.006*math.cos(t*T*2),0),body=(0,7*math.sin(t*T),-9*math.sin(t*T)),neck=(-2+3*math.cos(t*T*2),0,6*math.sin(t*T)),head=(30-3*math.cos(t*T*2),-6*math.sin(t*T),0),feet=f)))
+    r.clip('walk',24,keys,pace=.24/(.6*24/24))
+    keys=[]
+    for i in range(8):
+        t=i/8;f={}
+        for s,o in (('L',0),('R',.5)):
+            z,y,u=stride(t+o,.38,.085,.5);f[s]=(-.020,y,z,u*55)
+        keys.append((i*1.75,P(move=(.022*math.sin(t*T),.010*math.cos(t*T*2),0),body=(-6,6*math.sin(t*T),-7*math.sin(t*T)),neck=(16,0,0),head=(4,0,0),beak=8+6*math.cos(t*T*2),feet=f,wing=(26+20*math.sin(t*T*2),10,-30,-70,-20))))
+    r.clip('run',14,keys,pace=.38/(.5*14/24))
+    r.clip('peck',60,[(0,P(body=(10,0,0),neck=(30,0,0),head=(30,0,0))),(12,P(body=(26,0,0),neck=(66,0,0),head=(20,0,0),beak=26,tail=-10)),(20,P(body=(26,0,0),neck=(66,0,0),head=(20,0,0),beak=2,tail=-10)),(32,P(body=(0,0,0),neck=(-14,0,0),head=(-40,0,0),beak=16)),(38,P(body=(0,0,0),neck=(-16,0,0),head=(-46,0,0),beak=4)),(46,P(**calm))])
+    r.clip('call',72,[(0,P(neck=(-10,0,0),head=(-20,0,0),beak=10)),(14,P(neck=(-18,0,0),head=(-52,0,0),beak=44)),(24,P(neck=(-18,6,0),head=(-54,8,0),beak=36)),(34,P(neck=(-18,-6,0),head=(-52,-8,0),beak=46)),(44,P(neck=(-14,0,0),head=(-30,0,0),beak=6)),(52,P(neck=(-4,0,0),head=(10,14,0),beak=18)),(58,P(neck=(-4,0,0),head=(14,-14,0),beak=2)),(64,P(neck=(-4,0,0),head=(20,10,0),beak=12))])
+    r.clip('preen',110,[(0,P(neck=(16,50,0),head=(60,40,0)))]+[(10+i*9,P(neck=(20+4*(i%2),54,0),head=(66+8*(i%2),44,8*(i%2)),beak=12*(i%2),fold=(0,-5,5))) for i in range(9)]+[(98,P(neck=(6,20,0),head=(30,10,0)))])
+    low=dict(move=(0,-.215,0),feet={'L':(0,0,.05),'R':(0,0,.05)})
+    r.clip('sit',150,[(0,P(**low,neck=(-6,0,0),head=(34,0,0))),(60,P(**low,neck=(-6,12,0),head=(32,22,0))),(110,P(**low,neck=(-6,-10,0),head=(34,-18,0)))])
+    r.clip('sleep',130,[(0,P(**low,neck=(6,56,0),head=(60,70,0))),(65,P(**{**low,'move':(0,-.211,0)},neck=(8,56,0),head=(60,70,0)))])
+    air=dict(body=(-3,0,0),neck=(-34,0,0),head=(42,0,0),tuck=1)
+    def flap(t,a=36,up=8,**k):
+        s=math.sin(t*T);c=math.cos(t*T);return P(**{**air,**k},move=(0,-.050*s,0),wing=(up+a*s,-4+6*c,-4-20*c-8*s,4+10*max(0,c),-8-24*c,-8*c,4*max(0,c)))
+    r.clip('fly',19,[(i*19/8,flap(i/8)) for i in range(8)],pace=7)
+    glide=lambda z,w:P(**{**air,'body':(-2,0,z)},wing=(7+w,-2,-6-w*.5,-3,4))
+    r.clip('glide',120,[(0,glide(0,0)),(30,glide(3,1.5)),(60,glide(0,-1)),(90,glide(-3,1.5))],pace=6)
+    r.clip('hover',14,[(i*14/8,flap(i/8,46,16,body=(-34,0,0),neck=(-6,0,0),head=(44,0,0),tuck=.3,tail=20)) for i in range(8)])
+    r.clip('leap',17,[(0,P(move=(0,-.07,0),body=(-10,0,0),neck=(6,0,0),head=(10,0,0))),(5,P(move=(0,.06,0),body=(-20,0,0),wing=(56,0,10,0,10))),(11,P(move=(0,.10,0),body=(-18,0,0),wing=(-28,4,-10,4,-10))),(16,flap(.2))],loop=False)
+    fall=lambda z,b:P(**{**air,'body':(8,0,z),'neck':(4,0,0),'head':(-4,0,0)},beak=b,wing=(16,16,-18,-26,-6))
+    r.clip('stoop',30,[(0,fall(0,30)),(10,fall(5,40)),(20,fall(-5,34))],pace=8)
+    r.clip('strike',16,[(0,P(body=(-20,0,0),neck=(28,0,0),head=(0,0,0),beak=46,wing=(50,-6,14,4,10),tuck=.4)),(6,P(body=(-10,0,0),neck=(46,0,0),head=(6,0,0),beak=4,wing=(-16,2,-8,8,-14),tuck=.6)),(15,flap(.3))],loop=False)
+    # Whatever it was, it is in the bag now.
+    r.clip('gulp',52,[(0,P(body=(4,0,0),neck=(8,0,0),head=(8,0,0),beak=20)),(6,P(move=(0,-.03,.05),body=(22,0,0),neck=(54,0,0),head=(6,0,0),beak=50)),(10,P(move=(0,-.03,.06),body=(24,0,0),neck=(58,0,0),head=(8,0,0),beak=3)),(18,P(neck=(-8,0,0),head=(-20,0,0),beak=6)),(26,P(neck=(-18,0,0),head=(-56,0,0),beak=24)),(31,P(neck=(-18,0,0),head=(-58,0,0),beak=4)),(36,P(neck=(-18,0,0),head=(-54,0,0),beak=16)),(41,P(neck=(-16,0,0),head=(-50,0,0),beak=2)),(51,P(**calm))],loop=False,release=9)
+    r.save()
+
+if __name__=='__main__':cat();monkey();gull();pelican()

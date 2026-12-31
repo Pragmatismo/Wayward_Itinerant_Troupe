@@ -18,6 +18,7 @@ var m
 var rules:={}
 var keepers:={}          # person -> keeper.gd, for everybody who minds
 var rooms:={}            # key in chasers.json -> polygons
+var patches:={}          # and the places round the things they look after
 var home:=Vector2.ZERO
 var safe:=7.             # nobody goes this near its tree
 var clips:={}
@@ -76,6 +77,18 @@ static func prepare(doc:Dictionary,level:Dictionary):
 			if not doc.has("overlays"):doc.overlays={}
 			doc.overlays["Hired "+h.job]={"floor_tiles":tiles,"job":h.job,"team_id":"hired_"+h.job}
 
+# Spots along everything of those kinds, near enough together to walk between.
+func round_things(models:Array)->Array:
+	var out:=[]
+	for o in g.world.objects.values():
+		if o.f.get("model","") not in models or not is_instance_valid(o.node):continue
+		var box:AABB=o.node.mesh.get_aabb()
+		var n:=maxi(1,ceili(box.size.x/1.6))
+		for i in n:
+			var q:Vector3=o.node.global_transform*Vector3(box.position.x+box.size.x*(i+.5)/n,0,box.get_center().z)
+			out.append(Vector2(q.x,q.z))
+	return out
+
 func hire():
 	for h in g.level.get("hire",[]):
 		if g.world.plan.get("people",{}).values().any(func(r):return r.get("job","")==h.job):continue
@@ -113,6 +126,7 @@ func setup(game):
 	for id in rules.get("people",{}):
 		var d:Dictionary=rules.people[id]
 		if d.has("guards"):rooms[id]=rooms_with(g.world.plan,d.guards)
+		if d.has("around"):patches[id]=round_things(d.around.things)
 	for q in g.world.doors:if q.open:propped[q.id]=true
 	ending()
 	if g.level.get("people",true):
@@ -168,12 +182,22 @@ func ray(a:Vector3,b:Vector3,what:int=-1)->Dictionary:
 func clear(a:Vector3,b:Vector3)->bool:return ray(a,b).is_empty()
 func walled(a:Vector3,b:Vector3)->bool:return not ray(a,b,g.Solid.PLACE).is_empty()
 
+# Everybody goes about it the same way, whatever they have in their hands.
 func clip(p,id:String)->Dictionary:
-	if not clips.has(id):
+	if id in ["run","walk","idle"]:return p.motions[id]
+	var tool:String=keepers[p].d.get("tool","") if keepers.has(p) else ""
+	var name_:=id+"|"+tool
+	if not clips.has(name_):
 		var c:Dictionary=g.clip(p.styles,"prop",id).duplicate(true)
-		for q in c.get("props",[]):if q.asset=="catch_net":q.state="No bag"
-		clips[id]=c
-	return clips[id]
+		for q in c.get("props",[]):
+			if q.asset!="catch_net":continue
+			if tool:
+				q.asset=tool
+				q.variant="Default"
+				q.state="Default"
+			else:q.state="No bag"
+		clips[name_]=c
+	return clips[name_]
 
 func rule(p)->String:
 	var known:Dictionary=rules.get("people",{})
@@ -195,13 +219,45 @@ func indoors()->bool:return g.world.plan.get("ceilings",{}).has(Plan.cell_key(Ve
 func wanted()->bool:return g.behaviour.elapsed-asked_for<LETS_BE
 func aloft()->bool:return m.position.y-g.world.ground(m.here).y>ALOFT
 
+# The stall somebody has, if they have one.
+func stall(k)->Dictionary:
+	for s in g.shop.shops:if s.has("stall") and s.who==k.p and is_instance_valid(s.stall.node):return s.stall
+	return {}
+func has_from(o:Dictionary)->bool:return not o.is_empty() and m.loot.holding().any(func(w):return w.get("shop","")==o.f.id)
+
+# Is this somewhere they look after? Rooms, the places round certain things, or the stall they have.
+func ground(k,q:Vector2,edge:=0.)->bool:
+	if k.d.has("around"):
+		var far:float=float(k.d.around.get("far",4.))+edge
+		return patches.get(k.rule,[]).any(func(at):return at.distance_squared_to(q)<far*far)
+	if k.d.has("stall"):
+		var o:=stall(k)
+		return not o.is_empty() and q.distance_to(o.at)<float(k.d.stall.far if has_from(o) else k.d.stall.near)+edge
+	return inside(k.rule,q,edge)
+
+# And do they mind just now? Some only do if it is making off with something.
+func minds(k)->bool:return not k.d.get("around",{}).get("loot",false) or m.loot.holding().any(func(w):return not w.get("stash",false))
+
 # Is it none of their business any more?
 func over(k)->bool:
 	if winner!=null:return k!=winner
 	if k.d.has("seeks"):return at_home() or not wanted()
-	return not inside(k.rule,m.here,EDGE) or aloft()
+	return at_home() or not ground(k,m.here,EDGE) or aloft() or not minds(k)
 
-func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seeks") else inside(k.rule,q)
+func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seeks") else ground(k,q)
+
+# Something has gone off a stall, and there is somebody behind it. True if they will see to it.
+func robbed(what:Dictionary)->bool:
+	for k in keepers.values():
+		if not k.d.has("stall"):continue
+		var o:=stall(k)
+		if o.is_empty() or o.f.id!=what.get("shop",""):continue
+		if k.gap()>9. or not k.busy() and g.behaviour.elapsed<k.bored-6.:return false
+		k.bored=-INF
+		if k.alert():
+			alarm(m.here)
+			return true
+	return false
 
 # --- Every step -------------------------------------------------------------
 
@@ -222,11 +278,11 @@ func tick(dt:float):
 	for k in keepers.values():
 		if k.busy():
 			# Somebody else may be nearer the door it came back in by.
-			if k.doing in ["stay_out","away"] and not over(k) and k.d.has("guards"):k.alert()
+			if k.doing in ["stay_out","away"] and not over(k) and not k.d.has("seeks"):k.alert()
 			continue
 		if g.behaviour.elapsed<k.bored and not (k.gap()<3.5 and k.height()<1.5):continue
-		if k.d.has("guards"):
-			if inside(k.rule,m.here) and not aloft() and k.gap()<k.d.get("near",16.) and k.alert():
+		if not k.d.has("seeks"):
+			if ground(k,m.here) and minds(k) and not at_home() and not aloft() and k.gap()<k.d.get("near",16.) and (k.gap()<4. or k.d.has("guards") or spots(k)) and k.alert():
 				count.entered+=1
 				alarm(m.here)
 		elif spots(k):
@@ -249,7 +305,7 @@ func muster():
 
 # Something moved. The nearer it is and the faster it goes, the sooner they are sure.
 func spots(k)->bool:
-	var s:Dictionary=k.d.seeks
+	var s:Dictionary=k.d.get("seeks",{})
 	var rate:float=g.folk.sight(k.p) if not over(k) and k.gap()<s.get("sees",12.) else 0.
 	k.doubt=clampf(k.doubt+(.1*rate*s.get("sharp",1.) if rate>0. else -.04),0.,1.)
 	return k.doubt>=1.

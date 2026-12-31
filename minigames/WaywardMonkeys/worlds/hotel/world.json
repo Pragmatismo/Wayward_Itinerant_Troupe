@@ -38,6 +38,7 @@
   "start": [89.2, 22.9],
   "face": 262,
   "away": 22,
+  "calm": ["gull"],
   "hire": [{"job": "maintenance", "at": [30, 27]}]
  }
 }

@@ -1,4 +1,4 @@
-"""The bodies of the animals: a cat, a herring gull and a small macaque. Motions are in animal_motion.py."""
+"""The bodies of the animals: a cat, a herring gull, a pelican and a small macaque. Motions are in animal_motion.py."""
 import math
 import sys
 import numpy as np
@@ -110,6 +110,59 @@ def gull():
         'Black-headed gull':dict(body='fbfaf6',back='b9c2ca',tips='202226',bill='a5342a',spot='a5342a',legs='a5342a',web='b04a3e',eyes='2a1c18'),
         'Young gull':dict(body='d9cfc0',back='a3927d',tips='2c2622',bill='4a4142',spot='2f292a',legs='d3a69a',web='d9b3a8',eyes='2a2320',speck='8c7a66')},paint,.0062,.0125)
 
+def pelican():
+    """Mostly bill. The same joints as the gull, and one more for the pouch."""
+    a=Animal('pelican')
+    a.bone('root',None,0,0,0);a.bone('body','root',0,.42,-.02);a.bone('neck','body',0,.52,.20);a.bone('head','neck',0,.86,.21);a.bone('beak','head',0,.852,.275);a.bone('pouch','beak',0,.838,.36);a.bone('tail','body',0,.44,-.31)
+    a.pair('thigh','body',.082,.34,.0,False);a.pair('shank','thigh',.082,.19,-.022);a.pair('foot','shank',.082,.022,.0)
+    a.pair('fold','body',.115,.50,.12,False);a.pair('wing','body',.10,.505,.10,False);a.pair('wrist','wing',.46,.505,.135);a.pair('tip','wrist',.86,.505,.07)
+    a.cone('body',(0,.425,.10),(0,.415,-.14),.152,.136,k=.08);a.cone('body',(0,.415,-.14),(0,.445,-.33),.112,.040,k=.08);a.ball('body',(0,.395,.10),(.142,.150,.132),k=.08)
+    a.cone('neck',(0,.47,.17),(0,.61,.262),.092,.060,k=.07);a.cone('neck',(0,.61,.262),(0,.745,.205),.058,.048,k=.05);a.cone('neck',(0,.745,.205),(0,.85,.210),.048,.044,k=.05)
+    a.ball('head',(0,.880,.232),(.054,.052,.074),tag='head',k=.05);a.ball('head',(0,.866,.292),(.036,.036,.042),tag='head',k=.03)
+    a.both(a.cone,'thigh',(.078,.34,.004),(.082,.215,-.018),.052,.024,group='thigh',k=.04)
+    a.both(a.cone,'fold',(.128,.49,.13),(.130,.46,-.12),.064,.072,group='fold',flat=(.46,1.25,1),k=.04);a.both(a.cone,'fold',(.128,.46,-.12),(.040,.465,-.43),.068,.016,group='fold',flat=(.46,1.0,1),k=.04)
+    for i in range(7):t=(i-3)*.13;a.tube('head',(.012*(i-3),.900,.180),(.018*(i-3),.880-.012*abs(i-3),.105),.010,.003,'crest',5)
+    for s in (1,-1):
+        S='L' if s>0 else 'R'
+        a.eye('head',np.array((s*.0415,.886,.262)),.0115,(s*1,.05,.35),'eyes','round',size=.92)
+        a.tube('shank_'+S,(s*.082,.215,-.020),(s*.082,.022,.0),.0125,.0110,'legs',8);f=np.array((s*.082,.010,.0));toes=[f+np.array(v) for v in ((-.060,-.004,.095),(0,-.004,.125),(.060,-.004,.095))]
+        for t in toes:a.tube('foot_'+S,f,t,.0105,.0050,'legs',6)
+        a.tube('foot_'+S,f,f+np.array((0,.002,-.040)),.0085,.0040,'legs',5);a.add('foot_'+S,[f,*toes],[(0,1,0)]*4,[[0,1,2],[0,2,3]],'web',double=True)
+        U,V=30,8;p=[];which=[[],[]];light=[[],[]];bones={k:[] for k in ('wing_'+S,'wrist_'+S,'tip_'+S)}
+        for i in range(U+1):
+            u=i/U;x=.092+1.13*u;lead=.155+.055*math.sin(min(1,u/.33)*math.pi/2)-.27*max(0,u-.42)**1.4*1.6;chord=(.345-.05*u)*(1 if u<.60 else 1-.72*((u-.60)/.40)**1.9)
+            for j in range(V+1):
+                v=j/V;finger=.055*abs(math.sin(u*math.pi*(9 if u<.7 else 15)))*(u>.06)*(1 if u<.7 else 1.9)*(j==V)
+                p.append((s*x,.505+.026*math.sin(math.pi*v)*(1-.7*u)-.012*v,lead-chord*v-finger))
+                dark=v>.52 and u>.03 or u>.66 and v>.16 or u>.88
+                which[0].append(2 if dark else 0 if v<.30 else 1);light[0].append(1 if not dark else 1+.3*math.sin(u*90)**2);which[1].append(2 if v>.58 or u>.86 else 1);light[1].append(.94)
+                k=np.clip((x-.40)/.13,0,1);m=np.clip((x-.79)/.13,0,1);bones['wing_'+S].append(1-k);bones['wrist_'+S].append(k*(1-m));bones['tip_'+S].append(k*m)
+        q=lambda i,j:i*(V+1)+j;f=[t for i in range(U) for j in range(V) for t in ([q(i,j),q(i+1,j),q(i,j+1)],[q(i+1,j),q(i+1,j+1),q(i,j+1)])]
+        p=np.array(p);bones={k:np.array(v) for k,v in bones.items()}
+        for side,(lift,normal) in enumerate(((.006,(0,1,0)),(-.006,(0,-1,0)))):
+            P=p+np.array((0,1,0))*lift*np.sin(np.linspace(0,1,V+1)*math.pi).reshape(1,-1).repeat(U+1,0).reshape(-1,1);N=[normal]*len(p)
+            a.add(bones,P,N,Animal.facing(P,N,f),dict(names=['back','body','tips'],which=np.array(which[side]),light=np.array(light[side])))
+    U=8;p=[(0,.448,-.27)]+[(.120*math.sin(t),.448,-.29-.15*math.cos(t)) for t in np.linspace(-.72,.72,U+1)];a.add('tail',p,[(0,1,0)]*len(p),Animal.facing(p,[(0,1,0)]*len(p),[[0,i+1,i+2] for i in range(U)]),'body',double=True)
+    # A lid, and a bag under it.
+    a.tube('head',(0,.872,.300),(0,.856,.500),.034,.024,'bill',12,(1,.46),.25);a.tube('head',(0,.856,.500),(0,.850,.655),.024,.019,'bill',12,(1,.42),.25);a.tube('head',(0,.850,.655),(0,.824,.690),.015,.006,'hook',9,(1,.7),.3)
+    for s in (1,-1):a.tube('beak',(s*.027,.846,.300),(s*.011,.834,.655),.0065,.0050,'bill',7,(1,1),.25)
+    U,V=14,10;p=[];n=[]
+    for i in range(U+1):
+        u=i/U;z=.285+.375*u;w=.030*(1-u)+.010*u;deep=.012+.070*math.sin(math.pi*min(1,u*1.05)**.62)
+        for j in range(V+1):
+            t=math.pi*j/V;p.append((w*math.cos(t),.846-.012*u-deep*math.sin(t),z));n.append((math.cos(t),-math.sin(t)-.2,0))
+    q=lambda i,j:i*(V+1)+j;f=[t for i in range(U) for j in range(V) for t in ([q(i,j),q(i+1,j),q(i,j+1)],[q(i+1,j),q(i+1,j+1),q(i,j+1)])]
+    a.add('pouch',p,n,Animal.facing(p,n,f),'pouch',double=True,shine=.2)
+    def paint(p,n,tag,c):
+        x,y,z=p.T;o=np.tile(rgb(c['body']),(len(p),1));f=tag=='fold';o[f]=rgb(c['back']);o=mix(o,rgb(c['tips']),f*step(-.10,-.16,z)*step(.475,.445,y-.0*z))
+        o=mix(o,rgb(c['tips']),f*step(-.27,-.30,z));o=mix(o,rgb(c['crown']),(y>.70)*step(.70,.80,y)*(tag!='fold'))
+        o=mix(o,rgb(c['skin']),(tag=='head')*step(.250,.275,z)*step(.045,.030,np.abs(y-.880)))
+        o=mix(o,rgb(c['chest']),(tag=='body')*step(.12,.20,z)*.45)
+        return o*(1+.02*noise(p,80,8)[:,None])
+    a.save({'White':dict(body='faf6f0',back='fbf8f3',tips='24252b',crown='fdf3ea',chest='f6e3b8',skin='f0b48f',bill='e9c169',hook='c8483c',pouch='f3a53c',crest='fbf3e6',legs='e88f56',web='ee9d66',eyes='7a2c1c'),
+        'Dalmatian':dict(body='dfe2e4',back='cfd5da',tips='4a4e57',crown='e9ebec',chest='ece2c8',skin='e3b6a0',bill='8f8b84',hook='d98a3a',pouch='e2552e',crest='f1f1ee',legs='55585e',web='62666c',eyes='e8dfb8'),
+        'Brown':dict(body='7d7266',back='8d8478',tips='332e2c',crown='f3e6bd',chest='5d4a3e',skin='5f5a57',bill='b8a58a',hook='d98a3a',pouch='6d4a3a',crest='7a3f26',legs='2f2d30',web='3a383c',eyes='cfe3ea')},paint,.0135,.027)
+
 # ------------------------------------------------------------------ a macaque
 def monkey():
     a=Animal('macaque')
@@ -148,5 +201,5 @@ def monkey():
 
 if __name__=='__main__':
     want=sys.argv[1:]
-    for f in (cat,gull,monkey):
+    for f in (cat,gull,pelican,monkey):
         if not want or f.__name__ in want:f()

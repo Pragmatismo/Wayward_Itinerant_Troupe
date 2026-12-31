@@ -5,6 +5,7 @@
  "map": "hotel",
  "people": false,
  "time": 10.5,
+ "calm": ["gull"],
  "start": [89.2, 22.9],
  "face": 262,
  "cut": {

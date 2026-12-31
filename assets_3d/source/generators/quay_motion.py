@@ -110,6 +110,8 @@ def coiling():
     write('animations/quay_service/object/bollard.caj',dict(format=FORMAT,asset='bollard',roles=['guest'],slots={'front':{'guest':[0,0,-.36,0]}},occupancy='single',start='standing',variants={},nodes=rest,actions={'lookout':out}))
 
 
+# Going round looking at things that are somebody else's job.
+ROUNDS={'quay_rounds':('Do the rounds','quay_crane,lobster_pots,fish_boxes,fishing_net,net_rack,market_stall,buoys,old_anchor,notice_board,fish_line',['peer_in|check_watch|weigh_it_up','point_out|check_watch|admire_view'])}
 WORK={'quay_mend':('Mend the nets','net_rack','mend,hole|tug,mend'),'quay_heap':('Go through a net','fishing_net','haul,sew*1-2'),'quay_sort':('Sort the catch','fish_boxes','count|sort,sort,wipe'),
       'quay_pots':('See to the lobster pots','lobster_pots','look,reach|look'),'quay_rope':('Coil a rope','rope_coil','coil'),'quay_look':('Look at the weather','bollard','lookout')}
 if __name__=='__main__':
@@ -118,3 +120,8 @@ if __name__=='__main__':
     for k,(name,model,arg) in WORK.items():
         d={"id":k,"name":name,"need":"quay_work","start":"work","nodes":{"work":{"op":"Use","title":name,"models":model,"arg":arg,"yes":"end","no":"end","x":40,"y":60},"end":{"op":"Finish","title":"Done","x":360,"y":60}}}
         (ROOT/('behaviours/quay_work/%s.beh'%k)).write_text(json.dumps(d,indent=2)+'\n')
+    for k,(name,models,acts) in ROUNDS.items():
+        n={"find":{"op":"Find","title":"Something to inspect","models":models,"arg":"","yes":"go","no":"end","x":40,"y":60},"go":{"op":"Move","title":"Go over","arg":"","yes":"a0","no":"end","x":350,"y":60}}
+        for i,a in enumerate(acts):n['a%d'%i]={"op":"Act","title":("Hm","That will have to go in the book")[i],"arg":a+" look","yes":'a%d'%(i+1) if i+1<len(acts) else 'end',"no":"end","x":660+310*i,"y":60}
+        n["end"]={"op":"Finish","title":"Done","x":660+310*len(acts),"y":60}
+        (ROOT/('behaviours/quay_work/%s.beh'%k)).write_text(json.dumps({"id":k,"name":name,"need":"quay_work","start":"find","nodes":n},indent=2)+'\n')

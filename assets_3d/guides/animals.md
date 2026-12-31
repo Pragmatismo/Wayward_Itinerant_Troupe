@@ -108,12 +108,34 @@ A game can make one fiercer without changing it anywhere else. Put what is diffe
 
 It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, `sit` and `groom`. To give it something to hunt, add it to `animals.quarry`. What that has to be able to answer is at the top of [hunter.gd](../runtime/animals/hunter.gd).
 
+## Swooping
+
+A bird with `swoops` in its file is after what `what` is wearing or carrying. Gulls take hats, food and small things, and pelicans take whatever fits. Like the cat, they only mind the player in the monkey game.
+
+1. It goes up and round, calling. There is a shadow on the ground where it means to hit.
+2. It comes down along a line and can only turn so fast. Nearer than `commit` metres it cannot turn at all, so a step to one side at that moment beats it.
+3. A hit knocks its victim over and `grips` times in a hundred it has something off it. A pelican may swallow it, and has to be made to give it back.
+4. It takes that home, and leaves it there for anybody who can climb.
+5. Anything with a roof, an awning or a stall over its head is left alone. Anything high up is noticed sooner.
+
+| Setting | Meaning |
+|---|---|
+| `sees` `eager` `tempted` | How far it notices one, how likely it is to go each second, and how much more for something worth having |
+| `climb` `round` `warn` | Metres it goes up, how wide it circles, and seconds of that |
+| `stoop` `turns` `commit` `wide` | Metres a second coming down, how sharply it can turn, how near is too late to, and how wide a miss still hits |
+| `shove` `grips` | How hard it knocks, and how often it gets something |
+| `tries` `sulk` | How many goes, and seconds before it is interested again |
+
+It needs `stoop` and `strike` besides what every bird has, and `gulp` if it `gulps`. The code is [swooper.gd](../runtime/animals/swooper.gd).
+
+A bird's `home` can be up on something: a [gull nest](../source/generators/harbour_details.py) or a mooring post with a pelican on it. It lives on top, flies off and comes back.
+
 ## Adding one
 
 Bodies are not made from kits. [animals.py](../source/generators/animals.py) shapes each from soft blobs on a skeleton and paints its coats. [animal_motion.py](../source/generators/animal_motion.py) moves it, with its paws kept on the ground.
 
 - **Another cat, dog or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
-- **Another bird** starts from `gull()`. `Bird` handles walking, flight and the folded wings.
+- **Another bird** starts from `gull()`, or `pelican()` for a big one. `Bird` handles walking, flight and the folded wings.
 - **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
 
 The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat, `ride` is sat on somebody's shoulders and `dangle` is being held out by somebody else.
@@ -144,7 +166,7 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things on foot and `swooper.gd` from the air, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh

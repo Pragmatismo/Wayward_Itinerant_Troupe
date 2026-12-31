@@ -6,6 +6,7 @@
  "people": true,
  "guests": false,
  "time": 11.0,
+ "calm": ["gull"],
  "start": [89.2, 22.9],
  "face": 262,
  "safe": 5,

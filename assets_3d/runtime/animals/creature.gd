@@ -30,6 +30,7 @@ var look:=Vector2.ZERO         # how far round and up the head has turned
 var gaze:=Vector2.ZERO
 var pose_now:={}
 var chatter:=0.                # 0 to 1, for a jaw that is going
+var swell:=0.                  # 0 to 1, how full a pouch is
 
 static func model(id:String)->Dictionary:
 	if not models.has(id):
@@ -305,6 +306,7 @@ func advance(dt:float,draw:=true):
 			move=old[1].lerp(move,w)
 			size=lerpf(old[2],size,w)
 		now[name_]=[rot,move,size]
+		if name_=="pouch":size*=1.+.7*swell
 		if loads:rot=burdened(name_,rot,c)
 		if name_=="neck":rot=rot*Quaternion.from_euler(Vector3(-look.y*.4,look.x*.45,0))
 		elif name_=="jaw" and chatter>0.:rot=rot*Quaternion(Vector3.RIGHT,chatter*(.14+.15*sin(Time.get_ticks_msec()*.024)))

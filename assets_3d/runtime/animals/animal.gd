@@ -3,6 +3,7 @@ extends Node3D
 ## for trouble. Everything it decides comes from the numbers in its species file.
 const Creature=preload("res://runtime/animals/creature.gd")
 const Hunter=preload("res://runtime/animals/hunter.gd")
+const Swooper=preload("res://runtime/animals/swooper.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
 const TRAVEL=["walk","trot","run","fly","glide","hover","climb","leap"]
@@ -31,7 +32,7 @@ var met:={}               # person -> when it last went over for a look
 var looking:=0.          # seconds left of whoever it is looking at
 var chaser=null          # somebody sent to see it off
 var tired:=0.
-var hunt=null            # hunter.gd, if it is that sort of animal
+var hunt=null            # hunter.gd or swooper.gd, if it is that sort of animal
 var words:=""
 var words_left:=0.
 var tag:=Label3D.new()
@@ -59,8 +60,8 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
 	if not body.setup(def.body,coat if coat else Creature.model(def.body).coats.pick_random()):return false
-	if def.has("hunts"):
-		hunt=Hunter.new()
+	if def.has("hunts") or def.has("swoops"):
+		hunt=Hunter.new() if def.has("hunts") else Swooper.new()
 		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -69,7 +70,7 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	tag.outline_size=12
 	tag.modulate=Color("fff4d6")
 	tag.outline_modulate=Color("142639")
-	tag.position.y=.62 if def.family!="birds" else .5
+	tag.position.y=def.get("tall",.62 if def.family!="birds" else .5)
 	tag.hide()
 	body.play("stand")
 	return true
@@ -222,7 +223,8 @@ func aloft()->bool:return global_position.y-g.world.ground(here).y>.28
 func get_down():
 	if not aloft():return
 	var q:Vector2=herd.stand(self,here+Vector2.RIGHT.rotated(randf()*TAU)*.7)
-	if flies():
+	if flies() and global_position.y-g.world.ground(here).y>1.2:fly_to(herd.landing(self,here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(3.,8.)))
+	elif flies():
 		todo.push_front({"do":"hop","to":g.world.ground(q)})
 	else:todo.push_front({"do":"hop","to":g.world.ground(q)})
 

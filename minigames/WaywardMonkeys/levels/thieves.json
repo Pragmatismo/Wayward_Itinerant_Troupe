@@ -7,6 +7,7 @@
  "guests": false,
  "visitors": 9,
  "time": 14.0,
+ "calm": ["gull"],
  "start": [89.2, 22.9],
  "face": 262,
  "safe": 5,

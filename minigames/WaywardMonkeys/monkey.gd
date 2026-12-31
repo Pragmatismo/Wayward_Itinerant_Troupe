@@ -113,6 +113,19 @@ func frighten(a):scare.frighten(a)
 func tumble(a,way:Vector3)->bool:return scare.tumble(a,way)
 func net(k)->bool:return scare.net(k)
 
+# And what a bird does. See runtime/animals/swooper.gd.
+func under(sky:float)->bool:return not tricks.ray(heart(),heart()+Vector3.UP*sky).is_empty()
+func tempting(a)->float:
+	if scare.lucky>0. or scare.helpless() or g.posse and g.posse.at_home():return 0.
+	var most:=0.
+	for slot in loot.order:
+		var what:Dictionary=body.loads[slot].what
+		most=maxf(most,1. if g.animals.edible(what.asset,a) else .9 if slot=="head" else .55)
+	return most
+func warned(_a,_left:float):
+	if g.menu:g.menu.tell("gull","A bird has its eye on you! Get under something, or turn when it dives",3.5,3)
+func struck(a,way:Vector3,wants:bool):return scare.struck(a,way,wants)
+
 func tall(yes:bool):
 	solid_.shape=shape if yes else squat
 	solid_.position.y=solid_.shape.height*.5

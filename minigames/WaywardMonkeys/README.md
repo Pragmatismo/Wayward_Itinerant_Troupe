@@ -47,7 +47,7 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 
 ## The Old Harbour
 
-A fishing port on market day, and the place for the second world. So far it is somewhere to run about in, with nobody there. Open `worlds/harbour/harbour.map` in the map editor to move things about. Nearly everything is one object, houses included, and carries its handholds with it.
+A fishing port on market day, and the place for the second world. Open `worlds/harbour/harbour.map` in the map editor to move things about. Nearly everything is one object, houses included, and carries its handholds with it.
 
 | Way across | |
 |---|---|
@@ -93,18 +93,27 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
 
 - **levels/** has one file each: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
+Up high is not safe here. Nobody can be up there for long without the gulls noticing, more so in a hat. Listen for them, watch for the shadow, and step aside at the last moment. What a gull takes is on its nest, up on a chimney.
+
+| Who minds | |
+|---|---|
+| Stallholders | Only about their own stall, with a broom. Sit on it and you are swept off. Take something and they come after it, but not far |
+| Fishermen | On the quay, with a landing net, once you have something that is not yours |
+| Harbour master | Anywhere, if you are up to something |
+| Two cats, the gulls and a pelican | On their own behalf |
+
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is left lying about on which furniture and what a shelf gives. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
-- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. It also has what makes the cat fiercer here.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 
 A level can have a `file`, a map of this game's own, such as [harbour.json](levels/harbour.json). `project` is still where its people and rules come from.
 
-A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `count` is how many, `at` where they start, or a list of places to share them out between, and `group` which group in `characters/groups` they are drawn from. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
+A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `count` is how many, `at` where they start, or a list of places to share them out between, and `group` which group in `characters/groups` they are drawn from. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. `calm` lists birds that leave you alone there, as the hotel's gulls do. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
 
 A level's `cut` is explained at the top of [cut.gd](../../assets_3d/runtime/cut.gd). To rearrange the playground, change `add` in [playground.json](levels/playground.json): `at` is x and z in metres on the hotel map.
 

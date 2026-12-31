@@ -49,6 +49,16 @@ def net(v,s):
     bag(rows)
 
 
+def broom(v,s):
+    """As long as the net, and held the same way, for people who only want it gone."""
+    part(0,0,0,.032,LONG,.032,WOOD,'round');part(0,.02,0,.038,.05,.038,TAPE,'round')
+    part(0,LONG-.02,0,.44,.075,.075,'8a5a33','padded')
+    for i in range(12):
+        for k in (-1,0,1):
+            x=(i-5.5)*.036;f=len(parts);part(0,0,0,.030,.27+.02*((i+k)%2),.024,('c9a04e','b98d3e','d8b261')[(i+k)%3],'padded');place(f,(x,LONG+.05,k*.020),turned(k*5,0,-x*42))
+    part(0,LONG+.10,0,.45,.020,.085,TAPE,'padded')
+
+
 # ------------------------------------------------------------------ where it goes
 def unit(v):
     n=math.sqrt(sum(q*q for q in v));return [q/n for q in v]
@@ -213,4 +223,5 @@ HIPS_L={'L':(.21,1.0,-.02)}
 
 if __name__=='__main__':
     asset('catch_net','Catching net','props/tools','net monkey animal catch pole hoop butterfly fishing trap',net,states=('Default','Flying','Full','No bag'),grip=[0,HOLD,0,0,0,0])
+    asset('broom','Stiff broom','props/tools','broom brush sweep stall market shop tool',broom,grip=[0,HOLD,0,0,0,0])
     grab();about();swings();afterwards();got_it()

@@ -269,6 +269,15 @@ def nest(v,s):
     line((cx+.2,y+.12,.12),(cx+.33,y-.20,.20),.010);pad(cx-.20,y+.12,.12,.07,.02,.16,'e86a4a',40)
     for i in range(3):ball(cx+.18-.05*i,y+.03-.15*i,.27 if y else .30,.06,.12 if y else .02,.03,'f1f0ea')
 
+def post(v,s):
+    """Three old piles and a rope. It comes with a pelican."""
+    for i,(x,z,h,t) in enumerate(((0,0,1.35,0),(.27,.12,1.05,4),(-.18,.24,.92,-5))):
+        f=len(parts);part(0,-2.2,0,.26-.02*i,2.2+h,.26-.02*i,('6b5642','5d4a38','76604a')[i],'round');part(0,h,0,.27-.02*i,.05,.27-.02*i,'8d7a62','round');part(0,-1.4,0,.275-.02*i,1.25,.275-.02*i,'3f4a3a','round');place(f,(x,0,z),turned(t,0,-t))
+    for k in range(4):
+        n=12;y=.55+.045*k
+        for i in range(n):a,b=i*math.tau/n,(i+1)*math.tau/n;line((.04+.30*math.cos(a),y,.10+.27*math.sin(a)),(.04+.30*math.cos(b),y,.10+.27*math.sin(b)),.022)
+    disc(0,1.395,0,.17,.012,'f1f0ea');ball(.10,1.30,.09,.05,.16,.03,'f1f0ea')
+
 def scales(v,s):
     """Honest, within reason."""
     stem((0,0,0),(0,2.05,0),.035,IRON);bar(0,0,0,.50,.06,.50,IRON);stem((0,2.02,0),(.55,2.02,0),.025,IRON);stem((0,1.70,0),(.35,2.02,0),.016,IRON)
@@ -306,7 +315,8 @@ if __name__=='__main__':
     asset('bait_bucket','Bucket of something',E,H+'bucket crab bait fish',bucket,variants=('Crabs','Bait'))
     asset('oil_tins','Geraniums in oil tins','decor/plants','outdoor flowers geraniums plant pots tins village',tins,variants=('One','Three','A row'))
     asset('weather_vane','Weather vane',F,'outdoor roof weather vane wind iron ship fish',vane,variants=('Ship','Fish'),climb='rough')
-    asset('gull_nest','Gulls\' nest',F,'outdoor roof nest gull seagull bird chimney sticks',nest,variants=('On a chimney','On a ledge'),climb='rough')
+    asset('gull_nest','Gulls\' nest',F,'outdoor roof nest gull seagull bird chimney sticks',nest,variants=('On a chimney','On a ledge'),climb='rough',home=dict(species='gull'))
+    asset('mooring_post','Mooring post, taken',E,H+'post pile mooring pelican bird animal',post,variants=('White','Dalmatian','Brown'),climb='rough',home=dict(species='pelican'))
     asset('fish_scales','Fish scales',E,'outdoor harbour market weighing scales fish hanging',scales,climb='rough')
     path=root/'props/food/plated_meal.kit';kit=json.loads(path.read_text())
     crockery=json.loads((root/'props/dining/dining_plate.kit').read_text())['variants']['Default']['Default']

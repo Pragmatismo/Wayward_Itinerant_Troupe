@@ -5,6 +5,7 @@ extends Node
 ##
 ##   godot --path minigames/WaywardMonkeys                       the title
 ##   godot --path minigames/WaywardMonkeys -- --level=hotel      a file from levels/, with no story
+##   godot --path minigames/WaywardMonkeys -- --level=harbour --empty   the same, with nobody there
 ##   godot --path minigames/WaywardMonkeys -- --stage=2          straight into the second stage
 ##   godot --path minigames/WaywardMonkeys -- --party=prep --stage=2
 ##   godot --path minigames/WaywardMonkeys -- --party=debrief --stage=2 --seconds=80
@@ -95,6 +96,8 @@ static func levels()->Array:
 func start(id:String):
 	var level=JSON.parse_string(FileAccess.get_file_as_string("res://levels/%s.json"%id))
 	if not level is Dictionary:return failed("There is no level called %s."%id)
+	# Only the place itself, for trying things out.
+	if "--empty" in OS.get_cmdline_user_args():level.people=false
 	await run(level)
 
 func stage(n:int):await run(saga.level(n))

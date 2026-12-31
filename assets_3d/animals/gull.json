@@ -78,6 +78,7 @@
    "Gulp."
   ]
  },
+ "swoops": {"what": ["macaque"], "sees": 26, "eager": 0.07, "tempted": 0.75, "climb": 6.5, "round": 4.5, "warn": 1.7, "stoop": 11.5, "turns": 2.4, "commit": 4.2, "wide": 0.44, "grips": 62, "shove": 3.8, "tries": 2, "sulk": 26},
  "shown_as": "a seagull",
  "sticker": "seagull"
 }

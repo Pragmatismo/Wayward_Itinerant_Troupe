@@ -173,6 +173,7 @@ func stolen(what:Dictionary,at:Vector3,owner_,how:String):
 	count.stolen+=1
 	var minds:=Creature.minded(what.asset)
 	var from:=Vector2(at.x,at.z)
+	if what.has("shop") and g.posse.robbed(what):return
 	if owner_==null:
 		# Whoever is nearest will do, if they were looking.
 		var most:=6.5

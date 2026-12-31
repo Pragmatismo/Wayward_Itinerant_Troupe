@@ -1,0 +1,87 @@
+{
+  "id": "ferry_captain",
+  "name": "Ferry captain",
+  "parent": "hospitality",
+  "description": "Stands about in a great deal of gold braid until it is time to go. It is never time to go. No zone needed.",
+  "need": "quay_work",
+  "interval": [
+    4,
+    14
+  ],
+  "styles": [
+    "quay_service"
+  ],
+  "tasks": {
+    "quay_look": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_rounds": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tailored": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tailcoat/3": true
+      }
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "captain_cap/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "riding/1": true
+      }
+    }
+  },
+  "equipment": {}
+}

@@ -119,9 +119,7 @@ func pace_():
 	clip.rate=clampf(speed/(3.8 if what_=="run" else 1.55),.5,1.75) if what_!="idle" else 1.
 
 func play(id:String,rate:=1.,ease_:=.14):
-	if id in ["run","walk","idle"]:
-		if key==id:return
-		posse.clips[id]=p.motions[id]
+	if key==id and id in ["run","walk","idle"]:return
 	super(id,rate,ease_)
 
 # --- Going after it ---------------------------------------------------------

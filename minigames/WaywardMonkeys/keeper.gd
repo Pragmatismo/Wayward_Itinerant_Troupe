@@ -267,6 +267,7 @@ func hold(dt:float):
 	pole=p.body.items[0].global_transform
 	# Not out from behind their back yet, or put away again.
 	if pole.origin.y<p.global_position.y-3.:return put_down()
+	if d.has("tool"):return
 	if bag==null:
 		bag=Net.new()
 		g.add_child(bag)
@@ -511,7 +512,9 @@ func feel()->bool:
 	var heart:Vector3=m.heart()
 	var bag_:=now-pole.basis.orthonormalized().z*.16
 	for q in [Geometry3D.get_closest_point_to_segment(heart,from,now),Geometry3D.get_closest_point_to_segment(heart,now,bag_)]:
-		if q.distance_to(heart)<NET and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.net(self):
+		if d.has("tool"):
+			if q.distance_to(heart)<NET+.06 and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.scare.batted(self,ahead()):return swept()
+		elif q.distance_to(heart)<NET and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.net(self):
 			count.got+=1
 			posse.got(self)
 			return true
@@ -524,6 +527,22 @@ func feel()->bool:
 			start("clonk")
 			return true
 	return false
+
+# With a broom there is nothing to put it in. It goes a good way, though, and what was theirs is
+# theirs again.
+func swept()->bool:
+	count.got+=1
+	misses=0
+	rest=.9
+	say("hit",1.8)
+	start("follow_through")
+	return true
+
+func follow_through(dt:float):
+	slow(dt)
+	if since<.7 and not over():return
+	if posse.over(self):stop_here()
+	else:start("chase")
 
 # Rings right up to the elbows.
 func clonk(dt:float):

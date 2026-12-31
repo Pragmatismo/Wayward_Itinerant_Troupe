@@ -6,6 +6,7 @@
  "people": true,
  "guests": 40,
  "time": 10.5,
+ "calm": ["gull"],
  "start": [89.2, 22.9],
  "face": 262,
  "hire": [{"job": "chef"}, {"job": "waiter", "count": 2}, {"job": "maintenance", "at": [30, 27]}]

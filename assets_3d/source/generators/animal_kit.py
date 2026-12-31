@@ -155,7 +155,7 @@ class Animal:
                     c.append(self.tint(e,coat))
                 if level==0:
                     # Lids match the skin nearest the eyes.
-                    eyes=np.concatenate([e['p'] for e in self.extras if isinstance(e['colour'],dict)]);near=np.argsort(np.linalg.norm(k['p'][:,None]-np.stack([eyes[:len(eyes)//2].mean(0),eyes[len(eyes)//2:].mean(0)])[None],axis=2).min(1))[:60]
+                    eyes=np.concatenate([e['p'] for e in self.extras if isinstance(e['colour'],dict) and 'iris' in e['colour']]);near=np.argsort(np.linalg.norm(k['p'][:,None]-np.stack([eyes[:len(eyes)//2].mean(0),eyes[len(eyes)//2:].mean(0)])[None],axis=2).min(1))[:60]
                     doc.setdefault('lids',{})[name]=''.join('%02x'%int(v*255) for v in c[0][near].mean(0))
                 mesh['c'][name]=enc(np.round(np.concatenate(c)*255),'u1')
             doc['meshes'].append(mesh);print(self.key,'level',level,len(p),'points',len(f),'faces')
@@ -165,6 +165,10 @@ class Animal:
     def tint(e,coat):
         c=e['colour'];m=len(e['p'])
         if isinstance(c,str):return np.tile(rgb(coat.get(c,c) if not all(x in '0123456789abcdef' for x in c) or len(c)!=6 else c),(m,1))
+        if isinstance(c,dict) and 'names' in c:
+            # Several of the coat's colours, one for each point, and how light.
+            q=np.array([rgb(coat.get(k,k)) for k in c['names']])[c['which']]*np.array(c['light'])[:,None]
+            return np.concatenate([q,q]) if len(q)*2==m else q
         if isinstance(c,dict):
             iris=rgb(coat.get(c['iris'],c['iris']));o=np.tile(rgb(c['white']),(m,1));ring=(c['out']<1)&c['front']
             o[ring]=iris*(1.18-.42*c['out'][ring][:,None]);o[(c['hole']<1)&c['front']]=rgb(c['dark']);o[c['glint']&c['front']]=1;return o

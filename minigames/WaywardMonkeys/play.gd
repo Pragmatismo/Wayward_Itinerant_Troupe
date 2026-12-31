@@ -35,6 +35,8 @@ func begin(m,l:Dictionary,cfg:Dictionary):
 	minutes=float(level.get("time",10.))*60.
 	Controls.setup()
 	animals.temper=Posse.read().get("animals",{})
+	# Birds this level has that leave a monkey alone.
+	for kind in level.get("calm",[]):animals.temper[kind]={"swoops":{"eager":0,"tempted":0}}
 	start(main.base,cfg)
 
 func read_map(id)->Dictionary:
