@@ -1257,21 +1257,61 @@ func errand():
 	await frames(60)
 	press("forward",false)
 	expect(g.stage.seconds>.8,"And then it is off")
-	# Home with something nobody asked for, then the rest of it.
+	# Home with something nobody asked for, then the first of it.
 	await put(g.posse.home.x,g.posse.home.y,262)
-	for text in ["wrist_watch"]+saga.stages[n].wants.map(func(w):return w.show):
-		expect(g.stage.over<0.,"Not done yet")
+	var give:=func(text:String):
 		var what:Dictionary=saga.named(text)
 		what.state=g.World.Cat.entries[what.asset].variants[what.variant if what.variant else g.World.Cat.entries[what.asset].variants.keys()[0]].keys()[0]
-		var slot:String=m.body.carry(what)
-		m.loot.order.append(slot)
-		await until(func():return not m.loot.has(),200)
-	expect(g.stage.got.all(func(v):return v) and g.stage.over>=0.,"All of it home")
+		m.loot.order.append(m.body.carry(what))
+	give.call("wrist_watch")
+	expect(await until(func():return not m.loot.has(),200) and g.stage.over<0. and g.stage.rows.all(func(r):return r.state==0),"A watch is no use to anybody")
+	var wants:Array=saga.stages[n].wants
+	if wants.size()>1:
+		give.call(wants[0].show)
+		expect(await until(func():return g.stage.got[0],200) and g.stage.rows[0].state==2 and not m.loot.has(),"The first thing home, and a green tick")
+	# The rest of it all at once, from out in the garden.
+	await put(g.posse.home.x-9.,g.posse.home.y+2.,262)
+	expect(not g.stage.ready_to_go(),"Not yet")
+	for w in wants.slice(1 if wants.size()>1 else 0):give.call(w.show)
+	await frames(20)
+	expect(g.stage.rows.slice(1 if wants.size()>1 else 0).all(func(r):return r.state==1),"Ticked as soon as it is on")
+	expect(g.stage.ready_to_go() and g.stage.shout.modulate.a>.1 and g.nest.beam.visible,"And a light to run to")
+	var on_:int=m.body.loads.size()
+	await put(g.posse.home.x,g.posse.home.y,262)
+	expect(await until(func():return g.stage.over>=0.,60),"All of it home")
+	expect(m.body.loads.size()==on_,"Still wearing it")
 	var wearing:Array=g.stage.outfit()
-	expect(wearing.size()>=saga.stages[n].wants.size() and wearing[0].get("wanted",false),"With something to show for it")
+	expect(wearing.size()>=wants.size() and wearing[0].get("wanted",false),"With something to show for it")
 	expect(await until(func():return main.game!=g and main.game!=null and main.game.get("tunes")!=null and not main.game.shot.is_empty(),600),"And off to the party")
+	var place=main.house
 	g=main.game
 	expect(g.scene.kind=="debrief" and g.hero.body.loads.size()==wearing.size(),"Wearing all of it, %d"%g.hero.body.loads.size())
+	# --- The hotel is still there, holding its breath.
+	expect(place!=null and place.asleep and not place.visible and place.monkey==null and place.nest==null,"The hotel waits")
+	var before:float=place.behaviour.elapsed
+	var there:int=place.people.size()
+	var next:int=(n+1)%saga.stages.size()
+	await until(func():return place.coming.is_empty(),3000)
+	expect(place.behaviour.elapsed==before,"And nothing happens in it")
+	print("INFO people ",there," -> ",place.people.size())
+	for go in 2:
+		var t:=Time.get_ticks_msec()
+		await main.stage(next)
+		print("INFO awake in ",Time.get_ticks_msec()-t," ms")
+		g=main.game
+		expect(g==place and g.visible and g.monkey!=null and g.stage.n==next,"The same hotel for the next one")
+		expect(absf(fposmod(g.minutes,1440.)-saga.level(next).time*60.)<1.,"At the right time of day")
+		expect(g.monkey.here.distance_to(g.posse.home)<1. and not g.monkey.loot.has() and g.stage.seconds==0. and g.monkey.loot.hoard.is_empty(),"With nothing on")
+		for w in saga.stages[next].wants:
+			var where:=about_(w)
+			expect(where.size()>=(1 if w.get("variant",[]) else 5),"%d of them: %s"%[where.size(),w.name])
+		var many:int=g.people.size()
+		var things:int=g.world.objects.size()
+		press("forward")
+		await frames(900)
+		press("forward",false)
+		expect(g.people.all(func(p):return is_instance_valid(p)) and g.behaviour.elapsed>before+5.,"Everybody carries on")
+		print("INFO ",many," people, ",things," things, minders ",g.posse.keepers.values().map(func(k):return k.rule))
 
 func hotel():
 	var m=g.monkey

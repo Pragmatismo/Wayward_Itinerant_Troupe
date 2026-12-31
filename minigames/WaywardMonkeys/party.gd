@@ -83,6 +83,7 @@ func arrive():
 	light_up()
 	frame("start",0.)
 	call("begin_"+scene.kind)
+	main.expect(n+1 if scene.kind=="debrief" else saga.reached() if scene.kind=="title" else n)
 
 # --- The place --------------------------------------------------------------
 

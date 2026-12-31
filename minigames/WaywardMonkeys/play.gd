@@ -10,6 +10,7 @@ const Menu=preload("res://menu.gd")
 const Posse=preload("res://posse.gd")
 const Folk=preload("res://folk.gd")
 const Errand=preload("res://errand.gd")
+const Nest=preload("res://nest.gd")
 var main
 var level:Dictionary
 var solid:=Solid.new()
@@ -19,7 +20,14 @@ var menu
 var posse:=Posse.new()
 var folk=null
 var stage=null           # what it has been sent for, if it has
+var nest=null            # where it is going with it all
 var screen:=CanvasLayer.new()
+var asleep:=false
+var coming:=[]           # parties on their way in
+var turn:=0              # whose turn it is in the first of them
+var leader=null
+var pause:=0.
+var hired:={}            # job -> how many a level has brought in
 
 func begin(m,l:Dictionary,cfg:Dictionary):
 	main=m
@@ -44,10 +52,71 @@ func arrive():
 	add_child(screen)
 	screen.add_child(speech)
 	if level.get("people",true):settle()
+	solid.enter(world)
+	if asleep:return doze()
+	fill_up()
+	move_in()
+
+# --- The same hotel, more than once ----------------------------------------------
+# It is kept while there is a party on, with everybody in it holding still, so that the next stage
+# has nothing to wait for. main.gd says when.
+
+func suits(l:Dictionary)->bool:
+	return l.project==level.project and l.map==level.map and l.get("people",true) and not l.has("cut") and not l.has("script")
+
+func doze():
+	asleep=true
+	hide()
+	screen.hide()
+	process_mode=Node.PROCESS_MODE_DISABLED
+
+func put_to_bed():
+	move_out()
+	doze()
+
+# As many as this are wanted for next time. They check in one at a time.
+func expect_guests(n:int):
+	if not asleep or coming or n<=0:return
+	coming=bookings.invite(n)
+
+func gather(dt:float):
+	if coming.is_empty():return
+	pause-=dt
+	if pause>0. or not bookings.Appearance.prepared(coming[0].members[turn].appearance):return
+	pause=.35
+	show_next()
+
+func show_next():
+	var p:Dictionary=coming[0]
+	leader=bookings.show(p.members[turn],leader)
+	turn+=1
+	if turn<p.members.size():return
+	coming.pop_front()
+	turn=0
+	leader=null
+
+func fill_up():
+	while coming:show_next()
 	# Nobody new turns up unless the level wants a hotel full.
 	if not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
-	solid.enter(world)
+
+# Later the same day, or else tomorrow.
+func wake(l:Dictionary):
+	level=l
+	asleep=false
+	process_mode=Node.PROCESS_MODE_INHERIT
+	show()
+	screen.show()
+	cam.current=true
+	var t:=float(level.get("time",10.))*60.
+	minutes=floorf(minutes/1440.)*1440.+t+(1440. if t<fposmod(minutes,1440.)-1. else 0.)
+	update_light()
+	fill_up()
+	move_in()
+
+# The monkey, and everything that comes with it.
+func move_in():
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	if level.has("stage"):
 		stage=Errand.new()
@@ -56,16 +125,39 @@ func arrive():
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
 	animals.quarry=[monkey]
+	posse=Posse.new()
 	if level.get("people",true):
 		folk=Folk.new()
 		folk.setup(self)
 		if level.get("strew",true):monkey.loot.strew()
 	posse.setup(self)
 	solid.follow(monkey.here,1.,true)
+	eye=Eye.new()
 	eye.setup(self)
 	menu=Menu.new()
 	screen.add_child(menu)
 	menu.setup(self)
+	if stage:
+		nest=Nest.new()
+		add_child(nest)
+		nest.setup(self)
+
+func move_out():
+	if monkey==null:return
+	posse.dismiss()
+	monkey.loot.clear_up()
+	animals.quarry=[]
+	for a in animals.list:
+		if a.hunt and a.hunt.doing:a.hunt.stop(0.)
+	monkey.loot.tag.free()
+	monkey.free()
+	monkey=null
+	if nest:nest.free()
+	nest=null
+	folk=null
+	stage=null
+	menu=null
+	for c in screen.get_children():if c!=speech:c.free()
 
 func _physics_process(dt):
 	if not monkey or menu.visible:return
@@ -77,8 +169,14 @@ func _physics_process(dt):
 	else:quiet(dt)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)
-	if stage:stage.tick(dt,Controls.push().length()>.2 or monkey.jumping)
-	monkey.tick(dt,Controls.push().rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
+	var push:=Controls.push()
+	if stage:
+		stage.tick(dt,push.length()>.2 or monkey.jumping)
+		nest.tick(dt,stage.ready_to_go() or stage.over>=0.)
+		if stage.over>=0.:
+			push=Vector2.ZERO
+			monkey.glad=true
+	monkey.tick(dt,push.rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)
 	appear(dt)

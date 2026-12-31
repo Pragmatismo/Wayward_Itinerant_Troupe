@@ -47,6 +47,7 @@ var hard:=0.             # how fast it was falling
 var landed:=9.
 var still:=0.
 var idle:=""
+var glad:=false           # nothing left to do but be pleased about it
 var climbed:=0.          # a step just taken, for the body to catch up with
 var tilt:=Vector3.UP
 var lean:=0.
@@ -390,6 +391,7 @@ func pose(dt:float,want:Vector2):
 		if roll:body.play("tuck",1.,.08)
 		elif body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
 	elif landed<.16 and real<2.6:pass
+	elif glad and real<1.:body.play("cheer",1.17,.15)
 	elif real>.12:
 		idle=""
 		var clip:="bolt" if scare.stage and real>2.9 else "run" if real>2.9 else "trot" if real>.75 else "walk"

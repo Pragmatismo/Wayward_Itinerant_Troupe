@@ -343,19 +343,34 @@ static func body_normals(points,normals,ids,scale_m,upper):
 	return normals
 
 static func deform(src,d,scale_m,level):
-	var mesh=ArrayMesh.new()
-	var head=-1
+	var parts=surfaces(src)
+	return cast(parts,mould(parts,d,scale_m),d,scale_m,level)
+
+# The neutral body as plain arrays, read off the mesh once.
+static var plain={}
+static func surfaces(src)->Array:
+	if plain.has(src):return plain[src]
+	var out=[]
+	for i in src.get_surface_count():
+		out.append({"arrays":src.surface_get_arrays(i),"face":src.surface_get_material(i).resource_name.begins_with("Portrait")})
+	plain[src]=out
+	return out
+
+# Everybody's shape, worked out point by point. Touches nothing but its own arrays, so it can be
+# done on any thread, and prepare() does.
+static func mould(parts:Array,d,scale_m)->Array:
+	var out=[]
 	var base=Color("b87550" if d.model=="mara" else "e1a077")
 	var hair=Color("402633" if d.model=="mara" else "70402e")
-	for i in src.get_surface_count():
-		var arrays=src.surface_get_arrays(i)
-		var points=arrays[Mesh.ARRAY_VERTEX]
-		var normals=arrays[Mesh.ARRAY_NORMAL]
+	for part in parts:
+		var arrays=part.arrays.duplicate()
+		var face=part.face
+		var points=arrays[Mesh.ARRAY_VERTEX].duplicate()
+		var normals=arrays[Mesh.ARRAY_NORMAL].duplicate()
 		var xy=PackedVector2Array()
 		xy.resize(points.size())
-		var face=src.surface_get_material(i).resource_name.begins_with("Portrait")
-		var uv=arrays[Mesh.ARRAY_TEX_UV] if face else PackedVector2Array()
-		var colors=arrays[Mesh.ARRAY_COLOR] if not face else PackedColorArray()
+		var uv=arrays[Mesh.ARRAY_TEX_UV].duplicate() if face else PackedVector2Array()
+		var colors=arrays[Mesh.ARRAY_COLOR].duplicate() if not face else PackedColorArray()
 		uv.resize(points.size())
 		colors.resize(points.size())
 		var red=base.srgb_to_linear().r
@@ -379,6 +394,17 @@ static func deform(src,d,scale_m,level):
 		arrays[Mesh.ARRAY_TEX_UV]=uv
 		arrays[Mesh.ARRAY_TEX_UV2]=xy
 		arrays[Mesh.ARRAY_COLOR]=colors
+		out.append(arrays)
+	return out
+
+# And made into something to look at.
+static func cast(parts:Array,moulded:Array,d,scale_m,level):
+	var mesh=ArrayMesh.new()
+	var head=-1
+	var base=Color("b87550" if d.model=="mara" else "e1a077")
+	for i in parts.size():
+		var face=parts[i].face
+		var arrays=moulded[i]
 		if not face and d.hairstyle!="Original":head=Cuts.replace_hair(arrays)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 		var mat=ShaderMaterial.new()
@@ -398,6 +424,51 @@ static func deform(src,d,scale_m,level):
 	if head>=0:Cuts.new().append(mesh,d.hairstyle,head,scale_m*d.height,level)
 	return mesh
 
+# --- Several people at once, on whatever threads are going spare ---------------
+
+static var forms={}      # model -> [scale, {level: surfaces}], for whoever has been seen already
+static var waiting={}    # design -> {level: [task, where it leaves the answer]}
+
+# Get a start on some bodies that will be wanted shortly. apply() picks them up.
+static func prepare(designs:Array):
+	for d in designs:
+		if not d or not forms.has(d.get("model","")):continue
+		var key=JSON.stringify(d)
+		if meshes.has(key) or waiting.has(key):continue
+		var form=forms[d.model]
+		waiting[key]={}
+		for level in form[1]:
+			var out=[null]
+			var own=d.duplicate(true)
+			var parts=form[1][level]
+			var scale_m=form[0]
+			waiting[key][level]=[WorkerThreadPool.add_task(func():
+				out[0]=mould(parts,own,scale_m)
+				if level=="high":out.append(skin_of(out[0],scale_m*own.height))),out]
+
+# Necks, wrists and ankles, as something jewellery can be laid on.
+static func skin_of(moulded:Array,scale_m:float)->TriangleMesh:
+	var faces=PackedVector3Array()
+	for arrays in moulded:
+		var points=arrays[Mesh.ARRAY_VERTEX]
+		var ids=arrays[Mesh.ARRAY_INDEX]
+		for i in range(0,ids.size(),3):
+			var a=points[ids[i]]
+			var y=a.y/scale_m
+			if y>1.6 or y>1.04 and y<1.33 or y>.24 and y<.82 or y<1.04 and y>.24 and absf(a.x)<.2*scale_m:continue
+			faces.append(a)
+			faces.append(points[ids[i+1]])
+			faces.append(points[ids[i+2]])
+	var surface=TriangleMesh.new()
+	surface.create_from_faces(faces)
+	return surface
+static var skins={}      # design -> that
+
+# Nobody is holding things up.
+static func prepared(d)->bool:
+	var key=JSON.stringify(d)
+	return not waiting.has(key) or waiting[key].values().all(func(row):return WorkerThreadPool.is_task_completed(row[0]))
+
 # Scale joint offsets and their inverse binds together, so motion translation
 # and hand contacts keep using the same world units as the original actors.
 static func apply(stage,d,shared=false):
@@ -405,8 +476,19 @@ static func apply(stage,d,shared=false):
 	var info=stage.spec
 	if not shared or not meshes.has(key):
 		var result={}
+		if shared and not forms.has(d.model):
+			var parts={}
+			for level in stage.templates:parts[level]=surfaces(stage.templates[level])
+			forms[d.model]=[stage.original_scale,parts]
+		if shared:prepare([d])
 		for level in stage.templates:
-			result[level]=deform(stage.templates[level],d,stage.original_scale,level)
+			if shared and waiting.has(key) and waiting[key].has(level):
+				var row=waiting[key][level]
+				WorkerThreadPool.wait_for_task_completion(row[0])
+				if row[1].size()>1:skins[key]=row[1][1]
+				result[level]=cast(forms[d.model][1][level],row[1][0],d,stage.original_scale,level)
+			else:result[level]=deform(stage.templates[level],d,stage.original_scale,level)
+		waiting.erase(key)
 		if shared:meshes[key]=result
 		stage.detail_meshes=result
 	else:stage.detail_meshes=meshes[key]

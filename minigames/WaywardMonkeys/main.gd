@@ -12,6 +12,7 @@ var base:=ProjectSettings.globalize_path("res://").path_join("../../assets_3d").
 var Files
 var Mount
 var game
+var house=null           # the hotel, kept from one stage to the next
 var cover:ColorRect
 var words:Label
 var saga                 # saga.gd
@@ -60,7 +61,13 @@ func _ready():
 		await party({"kind":said.party,"stage":n,"seconds":float(said.get("seconds",saga.stages[n].medals.gold)),"wearing":wearing})
 	elif said.has("stage"):await stage(n)
 	elif said.has("level") or checking:await start(said.get("level","playground"))
-	else:await party({"kind":"title"})
+	else:
+		# Put the hotel up first, so that nobody has to wait for it later.
+		words.text="Wayward Monkeys"
+		await get_tree().process_frame
+		await get_tree().process_frame
+		house=open(saga.level(mini(saga.reached(),saga.stages.size()-1)),true)
+		await party({"kind":"title"})
 	if game and checking:
 		var checks=load("res://check.gd").new()
 		add_child(checks)
@@ -95,9 +102,27 @@ func run(level:Dictionary):
 	# Let that be seen before the work starts.
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if game:
-		game.free()
-		game=null
+	put_away()
+	if house and house.suits(level):
+		game=house
+		house.wake(level)
+	else:
+		game=open(level)
+		if game==null:return
+		if game.suits(level):
+			# Only ever the one.
+			if house:house.free()
+			house=game
+	cover.hide()
+
+func put_away():
+	if game==null:return
+	if game==house:house.put_to_bed()
+	else:game.free()
+	game=null
+
+# Put up a map with everything on it. asleep leaves it dark until somebody wants it.
+func open(level:Dictionary,asleep:=false):
 	var project:String=Files.find(level.project)
 	if not project:return failed("There is no project called %s."%level.project)
 	var config:Dictionary=Files.config(project)
@@ -109,11 +134,18 @@ func run(level:Dictionary):
 	layers.use(project)
 	config.start=level.map
 	config.maps[level.map].spawn=level.start
-	game=load(level.get("script","res://play.gd")).new()
-	add_child(game)
-	game.begin(self,level,config)
-	if not game.world:return failed("That map could not be opened.")
-	cover.hide()
+	var g=load(level.get("script","res://play.gd")).new()
+	g.asleep=asleep
+	add_child(g)
+	g.begin(self,level,config)
+	if not g.world:return failed("That map could not be opened.")
+	return g
+
+# The party says which stage is next, and the hotel fills up for it meanwhile.
+func expect(n:int):
+	if house and n<saga.stages.size():house.expect_guests(int(saga.level(n).get("guests",0)))
+
+func _process(dt):if house and house.asleep:house.gather(dt)
 
 func failed(why:String):
 	push_error(why)

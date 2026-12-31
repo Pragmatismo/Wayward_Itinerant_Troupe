@@ -138,7 +138,8 @@ Start to finish, however rough.
 - [x] The dances, wilder for a better medal
 - [ ] Playing it all back at the end of a world
 - [ ] Story scenes and dialogue, acted out in the real hotel (?)
-- [ ] Keep the hotel ready behind the party, so there is less waiting between them
+- [x] Keep the hotel ready behind the party
+- [x] Plainer way home, and ticks for what is on
 - [ ] Bonus stages. Every hat at once, in a stack that sways
 - [ ] Tell which things make a look, and what odd mixtures are called
 - [x] Something to dance to at the party. To be replaced with proper music at the same speed

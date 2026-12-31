@@ -4,7 +4,7 @@ You are a small monkey. There is a hotel. Get in, steal something, and get out w
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Get it all home to the tree and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. [The plan](TODO.md).
 
 Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel and the practice levels.
 
@@ -69,7 +69,8 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
 ## Where things are
 
 - **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns and **front.gd** the title and the menus.
-- **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage.
+- **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage: a gold tick for what you have on, a green one for what is home. **nest.gd** is the lanterns, the music and the light at the tree. The light comes on when there is nothing left to fetch.
+- **The hotel is put up once**, before the title, and then kept. While there is a party on it sleeps, with everybody in it holding still, and the guests the next stage needs check in one at a time. `put_to_bed()` and `wake()` in **play.gd**, `expect()` in **main.gd**. The next stage is later the same day, or the next one if it has to be.
 
 - **levels/** has one file each: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.

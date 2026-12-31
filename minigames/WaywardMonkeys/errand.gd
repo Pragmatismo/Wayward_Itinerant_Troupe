@@ -1,13 +1,15 @@
 extends Control
 ## One stage: what is on the list, and how long it is taking. The clock counts up from the first
-## step and stops when the last thing on the list is home. What it takes home gets worn to the party.
+## step and stops when it gets back to the tree with the last thing on the list. A box is ticked in
+## gold while it has one on, and in green once one is safe on the heap. What it gets home, it wears.
 const Saga=preload("res://saga.gd")
 const Creature=preload("res://runtime/animals/creature.gd")
 var g
 var saga
 var n:=0
 var wants:=[]
-var got:=[]              # ticked
+var got:=[]              # home
+var on:=[]               # it has one on it now
 var haul:=[]             # everything on the heap, in the order it came home
 var seconds:=0.
 var running:=false
@@ -15,6 +17,9 @@ var over:=-1.            # since the last of it
 var clock:=Label.new()
 var goal:=Label.new()
 var rows:=[]
+var shout:=Label.new()   # that is the lot
+var said:=0.
+var wait:=0.
 var flash:=0.
 
 func setup(game):
@@ -32,9 +37,19 @@ func setup(game):
 	col.add_child(label(Label.new(),saga.stages[n].title,28,Color("ffd27a")))
 	for w in wants:
 		got.append(false)
-		var l:=label(Label.new(),"□  "+w.name,23,Color("fff4d6"))
-		rows.append(l)
-		col.add_child(l)
+		on.append(false)
+		var r:=Row.new()
+		label(r,w.name,23,Color("fff4d6"))
+		rows.append(r)
+		col.add_child(r)
+	label(shout,"That's the lot!  Back to the party!",38,Color("ffd27a"))
+	shout.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	shout.offset_left=-500
+	shout.offset_right=500
+	shout.offset_top=112
+	shout.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	shout.modulate.a=0.
+	add_child(shout)
 	label(clock,"0:00.0",42,Color("fff4d6"))
 	label(goal,"",19,Color("cfe0d4"))
 	for row in [[clock,14.],[goal,66.]]:
@@ -46,6 +61,38 @@ func setup(game):
 		add_child(row[0])
 	g.screen.add_child(self)
 	tell()
+
+# One line of the list, with a box in front of it.
+class Row extends Label:
+	const DONE:=Color("a8e08f")
+	const HAS:=Color("ffcf4a")
+	var state:=0             # 1 is on it, 2 is home
+	var pop:=0.
+	func _init():
+		var room:=StyleBoxEmpty.new()
+		room.content_margin_left=36
+		add_theme_stylebox_override("normal",room)
+	func put(to:int):
+		if to==state:return
+		if to>state:pop=1.
+		state=to
+		add_theme_color_override("font_color",[Color("fff4d6"),HAS,DONE][state])
+		queue_redraw()
+	func _process(dt):
+		if pop<=0.:return
+		pop=maxf(0.,pop-dt*2.5)
+		queue_redraw()
+	func _draw():
+		var at:=Vector2(13,size.y*.5+1)
+		var dark:=Color("24352b")
+		var ink:Color=[Color("fff4d6"),HAS,DONE][state]
+		draw_rect(Rect2(at-Vector2.ONE*11.,Vector2.ONE*22.),dark,false,7.)
+		draw_rect(Rect2(at-Vector2.ONE*11.,Vector2.ONE*22.),ink,false,3.)
+		if state==0:return
+		var tick:=PackedVector2Array([Vector2(-7,-1),Vector2(-1,7),Vector2(13,-13)])
+		for i in tick.size():tick[i]=at+tick[i]*(1.+pop*.7)
+		draw_polyline(tick,dark,10.,true)
+		draw_polyline(tick,ink,5.,true)
 
 static func label(l:Label,text:String,big:int,ink:Color)->Label:
 	l.text=text
@@ -70,14 +117,40 @@ func banked(what:Dictionary):
 		if got[i] or not Saga.suits(wants[i],what):continue
 		got[i]=true
 		kept.wanted=true
-		rows[i].text="✔  "+wants[i].name
-		rows[i].add_theme_color_override("font_color",Color("a8e08f"))
 		flash=1.
 		break
 	haul.append(kept)
-	if got.all(func(v):return v):
-		over=0.
-		running=false
+	if got.all(func(v):return v):finished()
+	else:look()
+
+func finished():
+	over=0.
+	running=false
+	look()
+
+# What it has on that is on the list. Things taken back off the heap were never away.
+func look():
+	var loose:Array=g.monkey.loot.holding().filter(func(w):return not w.get("stash",false))
+	for i in wants.size():
+		on[i]=false
+		if got[i]:continue
+		for w in loose:
+			if not Saga.suits(wants[i],w):continue
+			on[i]=true
+			loose.erase(w)
+			break
+	for i in rows.size():rows[i].put(2 if got[i] or over>=0. else 1 if on[i] else 0)
+
+# Everything is either home or on it.
+func ready_to_go()->bool:
+	if over>=0.:return false
+	for i in wants.size():if not got[i] and not on[i]:return false
+	return true
+
+# Back at the tree in all of it. No time to put anything down.
+func home_in_style():
+	for w in g.monkey.loot.holding():if not w.get("stash",false):banked(w)
+	if over<0.:finished()
 
 # What there is to show for it: what was asked for, and then whatever there is still room for.
 func outfit()->Array:
@@ -95,10 +168,19 @@ func outfit()->Array:
 func tick(dt:float,moving:bool):
 	if over>=0.:
 		over+=dt
+		shout.modulate.a=move_toward(shout.modulate.a,0.,dt*3.)
 		if over>1.7 and over-dt<=1.7:
 			var best:bool=saga.record(n,seconds)
 			g.main.party({"kind":"debrief","stage":n,"seconds":seconds,"wearing":outfit(),"record":best})
 		return
+	wait-=dt
+	if wait<=0.:
+		wait=.08
+		var before:=ready_to_go()
+		look()
+		if ready_to_go() and not before:said=4.5
+	said-=dt
+	shout.modulate.a=move_toward(shout.modulate.a,1. if said>0. and ready_to_go() else 0.,dt*3.)
 	if moving:running=true
 	if running:seconds+=dt
 	clock.text=Saga.clock(seconds)

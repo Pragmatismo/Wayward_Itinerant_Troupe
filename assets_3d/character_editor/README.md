@@ -316,6 +316,8 @@ The surface comes from [skin.py](../source/generators/skin.py), which draws eigh
 
 The two stylised adult templates retain their skeletons, three mesh levels and original portraits. Body volumes deform in neutral coordinates. Scale changes are applied to the skin bind transforms and the skeleton as well as vertex positions. The renderer uses neutral coordinates for procedural skin shading and markings, so arms can take different tattoos without mirrored UVs. Hit testing maps deformed triangles back to their template via barycentric coordinates. Tattoo transforms and ink settings are stored in the recipe. Each PNG placement embeds reduced PNG data (up to 252 pixels on the long side) in the character JSON, so the sandbox and other machines need no access to the original file. Share only designs you have permission to distribute. The six monochrome designs still use shared stamp IDs. Matching recipes share meshes during play. Wardrobe fittings and transient skin effects are separate from the saved base character.
 
+Working out somebody's shape is the slowest part of making them. `Appearance.prepare(designs)` gets a start on several at once, on whatever processor cores are free, and `apply()` picks each one up when it is wanted. Nothing looks any different without it.
+
 From the repository root run
 
 ```sh

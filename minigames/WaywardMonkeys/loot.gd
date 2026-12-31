@@ -18,6 +18,8 @@ var pressed:=-1.
 var unload:=0.
 var nest:=Vector2.ZERO
 var hoard:=[]            # what is at home
+var whose:={}            # and what each of them was
+var laid:=[]             # left lying about by strew()
 var emptied:={}          # fixture id -> [how many it has had, when]
 var tag:=Label3D.new()   # what you would get
 var tally:=Label.new()
@@ -162,6 +164,7 @@ func take(t:Dictionary)->bool:
 			what.home=t.o.node.global_position
 			what.turn=t.o.f.get("rotation",0.)
 			what.stash=t.o.f.id in hoard
+			what.laid=t.o.f.id in laid
 			owner_=t.o.f.get("belongs")
 			hoard.erase(t.o.f.id)
 			g.world.remove_prop(t.o)
@@ -207,6 +210,7 @@ func place(what:Dictionary,at:Vector3,turn:=0.,wanted:=true):
 	if o:
 		o.node.rotation.y=deg_to_rad(turn)
 		o.f.rotation=turn
+		if what.get("laid",false):laid.append(o.f.id)
 	return o
 
 # Everything, in every direction. How many that was.
@@ -243,7 +247,9 @@ func tick(dt:float):
 		tag.global_position=near.at+Vector3.UP*.14
 	shown-=dt
 	tally.modulate.a=move_toward(tally.modulate.a,1. if shown>0. else 0.,dt*2.)
-	if order and m.here.distance_to(nest)<HOME and m.scare.stage=="":
+	if g.stage and g.stage.ready_to_go() and m.here.distance_to(nest)<HOME and m.scare.stage=="":g.stage.home_in_style()
+	elif g.stage and g.stage.over>=0.:pass
+	elif order and m.here.distance_to(nest)<HOME and m.scare.stage=="":
 		unload+=dt
 		if unload>EACH:
 			unload=0.
@@ -262,12 +268,26 @@ func stash(slot:String):
 	var at:Vector3=g.world.ground(nest+Vector2(cos(a),sin(a))*(.35+.11*sqrt(n)))
 	g.animals.toss(g.animals.likeness(what),m.heart(),at,.5,func():
 		var o=place(what,at,randf()*360.,false)
-		if o:hoard.append(o.f.id))
+		if o:
+			hoard.append(o.f.id)
+			whose[o.f.id]=what)
 	var words:Dictionary=rules.get("praise",{})
 	var line:String=words.get(what.asset,words.get("any",[""]).pick_random() if words.get("any",[]) else "")
 	tally.text="In the nest: %d\n%s. %s"%[n,title(what),line]
 	shown=5.
 	if g.stage:g.stage.banked(what)
+
+# As if it had never been here. Everything goes back to whoever it came off, and wherever it was.
+func clear_up():
+	give_all_back()
+	for id in hoard+laid:
+		var o=g.world.objects.get(id)
+		if o==null or not is_instance_valid(o.node):continue
+		g.world.remove_prop(o)
+		if g.solid.made.has(id):g.solid.forget(id)
+		if whose.has(id) and not whose[id].get("laid",false):give_back(whose[id])
+	hoard.clear()
+	laid.clear()
 
 # --- What people leave lying about ------------------------------------------
 
@@ -295,6 +315,6 @@ func strew():
 					if [Vector3(.05,0,0),Vector3(-.05,0,0),Vector3(0,0,.05),Vector3(0,0,-.05)].any(func(by):
 						var h:Dictionary=tri.intersect_ray(q+by,Vector3.DOWN)
 						return h.is_empty() or absf(h.position.y-hit.position.y)>.02):continue
-					place({"asset":pick[0],"variant":pick[1] if pick.size()>1 else World.Cat.entries[pick[0]].variants.keys()[hers.randi()%World.Cat.entries[pick[0]].variants.size()],"state":""},o.node.global_transform*hit.position,hers.randf()*360.)
+					place({"asset":pick[0],"variant":pick[1] if pick.size()>1 else World.Cat.entries[pick[0]].variants.keys()[hers.randi()%World.Cat.entries[pick[0]].variants.size()],"state":"","laid":true},o.node.global_transform*hit.position,hers.randf()*360.)
 					break
 			break

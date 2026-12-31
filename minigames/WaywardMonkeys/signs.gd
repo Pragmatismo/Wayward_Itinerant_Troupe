@@ -2,7 +2,8 @@ extends Control
 ## Who is after you and which way they are, for anybody not on the screen. It points the way,
 ## gets bigger as they get nearer, and turns red when a net is on its way down. And an eye at the
 ## top, which opens as somebody becomes sure they have seen a monkey. Shut, with a leaf over it,
-## is hidden. While it is carrying anything, a green one points to the tree.
+## is hidden. While it is carrying anything, a green one points to the tree. When that is all it was
+## sent for it turns gold.
 const Guest=preload("res://guest.gd")
 const INK:=Color("3a1410")
 const NEAR:=Color("ffb03a")
@@ -10,6 +11,7 @@ const NOW:=Color("ff4a2e")
 const EDGE:=64.
 const PALE:=Color("fff4d6")
 const LEAF:=Color("6fae5c")
+const GOLD:=Color("ffd27a")
 var g
 var font:=ThemeDB.fallback_font
 var lid:=0.              # how far open the eye is
@@ -40,20 +42,31 @@ func edge(way:Vector2)->Vector2:
 
 func home():
 	var L=g.monkey.loot
-	if not L.has() or g.monkey.here.distance_to(L.nest)<4.:return
+	if not L.has() and not (g.stage and g.stage.ready_to_go()) or g.monkey.here.distance_to(L.nest)<4. or g.stage and g.stage.over>=0.:return
+	var now:bool=g.stage and g.stage.ready_to_go()
 	var tree:Vector3=g.world.ground(L.nest)+Vector3.UP*1.5
 	var seen_:bool=g.cam.is_position_in_frustum(tree)
 	var way:=round_(tree)
-	var at:Vector2=g.cam.unproject_position(tree)+Vector2(0,-34) if seen_ else edge(way)
+	var at:Vector2=(g.cam.unproject_position(tree)+Vector2(0,-34)).clamp(Vector2.ONE*EDGE,size-Vector2.ONE*EDGE) if seen_ else edge(way)
 	if seen_:way=Vector2.DOWN
 	var side:=way.orthogonal()
+	var tint:=GOLD if now else LEAF
+	var k:=1.45+.16*sin(Time.get_ticks_msec()*.008) if now else 1.
 	for grow in [4.,0.]:
-		var c:=INK if grow else LEAF
-		draw_circle(at,16.+grow*.8,c)
-		draw_colored_polygon(PackedVector2Array([at+way*(27.+grow*1.4),at+side*(14.+grow),at-side*(14.+grow)]),c)
+		var c:=INK if grow else tint
+		draw_circle(at,16.*k+grow*.8,c)
+		draw_colored_polygon(PackedVector2Array([at+way*(27.*k+grow*1.4),at+side*(14.*k+grow),at-side*(14.*k+grow)]),c)
 	# A little tree.
-	draw_rect(Rect2(at+Vector2(-1.8,1.),Vector2(3.6,9.)),INK)
-	draw_circle(at+Vector2(0,-3.),6.6,INK)
+	draw_rect(Rect2(at+Vector2(-1.8,1.)*k,Vector2(3.6,9.)*k),INK)
+	draw_circle(at+Vector2(0,-3.)*k,6.6*k,INK)
+	if not g.stage:return
+	# And how far.
+	var text:="%s  %d m"%["The party" if now else "Home",roundi(g.monkey.here.distance_to(L.nest))]
+	var big:=24 if now else 18
+	var wide:=font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,big).x
+	var where:=Vector2(clampf(at.x-wide*.5,16.,size.x-wide-16.),at.y-30.*k if at.y>size.y*.5 else at.y+30.*k+big*1.2)
+	draw_string_outline(font,where,text,HORIZONTAL_ALIGNMENT_LEFT,-1,big,8,INK)
+	draw_string(font,where,text,HORIZONTAL_ALIGNMENT_LEFT,-1,big,GOLD if now else PALE)
 
 func eye():
 	if there<=0.:return

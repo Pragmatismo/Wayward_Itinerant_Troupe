@@ -224,7 +224,7 @@ func accessory(p,design,key,slot,item):
 	var id=key+slot+JSON.stringify(item)
 	if not fitted.has(id):
 		var j=Jewellery.new()
-		j.fit(b,design,surfaces.get(key))
+		j.fit(b,design,surfaces.get(key,b.Appearance.skins.get(JSON.stringify(design))))
 		surfaces[key]=j.surface
 		j.wear(slot,item)
 		var piece=j.pieces[slot]

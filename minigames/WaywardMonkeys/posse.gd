@@ -57,7 +57,8 @@ static func rooms_with(doc:Dictionary,models:Array,least:=2)->Array:
 # Work out which rooms anybody hired is going to need, before the map is built.
 static func prepare(doc:Dictionary,level:Dictionary):
 	var known:Dictionary=read().get("people",{})
-	for h in level.get("hire",[]):
+	# Everybody any stage will want, since the building is only put up once.
+	for h in level.get("everybody",level.get("hire",[])):
 		if doc.get("people",{}).values().any(func(r):return r.get("job","")==h.job):continue
 		var d:Dictionary=known.get(h.job,{})
 		var tiles:={}
@@ -80,7 +81,8 @@ func hire():
 		if g.world.plan.get("people",{}).values().any(func(r):return r.get("job","")==h.job):continue
 		var area:Dictionary=g.world.plan.get("overlays",{}).get("Hired "+h.job,{})
 		if area.is_empty() and rules.people.get(h.job,{}).get("guards",[]):continue
-		for i in int(h.get("count",1)):
+		# Some of them may be here from last time.
+		for i in int(h.get("count",1))-g.hired.get(h.job,0):
 			var at=null
 			for k in 60:
 				var q:Vector2
@@ -92,6 +94,7 @@ func hire():
 			if at==null:continue
 			var p=g.behaviour.spawn("",h.job,"hired_"+h.job if area else "",at)
 			if p==null:continue
+			g.hired[h.job]=g.hired.get(h.job,0)+1
 			var r:Dictionary=g.register.of(p)
 			# Here for as long as the level is.
 			if r:r.hired=true
@@ -122,6 +125,13 @@ func visitors(n:int):
 			if not g.spacing.walkable(g.world.routes,q) or not g.available_ground(q) or not g.spacing.vacant(g,q,[]):continue
 			g.behaviour.spawn("","","",q)
 			break
+
+# Everybody goes back to what they were doing.
+func dismiss():
+	for k in keepers.values()+(g.folk.busy.values() if g.folk else []):
+		if k.busy():k.hand_back()
+		k.put_down()
+	keepers.clear()
 
 func ending():
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

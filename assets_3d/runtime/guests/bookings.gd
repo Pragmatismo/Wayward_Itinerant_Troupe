@@ -5,6 +5,7 @@ extends RefCounted
 const FIRST=9*60+15
 const LAST=20*60+30
 const GAP=16.
+const Appearance=preload("res://appearance.gd")
 var g
 var limit:=60
 var busy:=50
@@ -47,9 +48,15 @@ static func words(percent:int)->String:
 # A hotel that has been open for a while: this many staying already, down from their rooms and
 # getting on with their holidays. Parties are put near each other, and some have only just come.
 func fill(n:int):
+	var coming:=invite(n)
+	while coming:show_in(coming.pop_front())
+
+# Who that would be, on the books already. Their bodies are being got ready.
+func invite(n:int)->Array:
 	began=true
 	busy=clampi(roundi(100.*n/maxi(1,limit)),1,100)
 	var today:=floorf(g.minutes/1440.)
+	var out:=[]
 	for go in n*2:
 		var room:=n-heads(staying())
 		if room<=0:break
@@ -59,23 +66,33 @@ func fill(n:int):
 		var been:=randi_range(0,maxi(0,p.nights-1))
 		if been:p.arrived=(today-been)*1440.+randf_range(FIRST,LAST)
 		p.leaves=(today-been+p.nights)*1440.+randf_range(540.,660.)
-		var first=null
-		for r in p.members:
-			var by=null
-			if first!=null:
-				for i in 12:
-					var q:Vector2=first.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(.8,2.2)
-					if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and g.spacing.vacant(g,q,[]) and not g.world.routes.walled(first.here,q):
-						by=q
-						break
-			var who=g.behaviour.spawn("","","",by,r)
-			if who==null:
-				r.where="upstairs"
-				r.back=g.minutes+randf_range(5.,40.)
-				continue
-			who.cooldown=randf_range(0.,9.)
-			if first==null:first=who
+		out.append(p)
 	g.register.touch()
+	for p in out:Appearance.prepare(p.members.map(func(r):return r.appearance))
+	return out
+
+# Somewhere about the place, together.
+func show_in(p:Dictionary):
+	var first=null
+	for r in p.members:first=show(r,first)
+
+# One of them, near the first of their party. Gives back whoever that is.
+func show(r:Dictionary,first=null):
+	var by=null
+	if first!=null:
+		for i in 12:
+			var q:Vector2=first.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(.8,2.2)
+			if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and g.spacing.vacant(g,q,[]) and not g.world.routes.walled(first.here,q):
+				by=q
+				break
+	var who=g.behaviour.spawn("","","",by,r)
+	g.register.touch()
+	if who==null:
+		r.where="upstairs"
+		r.back=g.minutes+randf_range(5.,40.)
+		return first
+	who.cooldown=randf_range(0.,9.)
+	return who if first==null else first
 
 func tick(dt:float):
 	wait-=dt

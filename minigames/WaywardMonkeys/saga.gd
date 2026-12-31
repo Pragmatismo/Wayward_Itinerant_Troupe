@@ -47,6 +47,11 @@ func level(n:int)->Dictionary:
 	l.title=stages[n].title
 	l.stage=n
 	l.put=stages[n].get("put",[])
+	var most:={}
+	for s in stages:
+		for h in s.get("level",{}).get("hire",world.get("level",{}).get("hire",[])):
+			if not most.has(h.job) or h.get("count",1)>most[h.job].get("count",1):most[h.job]=h
+	l.everybody=most.values()
 	return l
 
 func party(scene:Dictionary)->Dictionary:
