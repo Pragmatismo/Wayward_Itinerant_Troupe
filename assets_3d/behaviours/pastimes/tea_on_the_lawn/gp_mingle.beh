@@ -1,0 +1,42 @@
+{
+ "id": "gp_mingle",
+ "name": "Mingle",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Over to them",
+   "arg": "people 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Say something charming",
+   "arg": "raise_your_hat|curtsey|bow_low mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Hear something dull",
+   "arg": "listen_through_a_trumpet|check_watch|doze_standing mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

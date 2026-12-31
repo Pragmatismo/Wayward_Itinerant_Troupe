@@ -5,10 +5,16 @@
     "limit": 60,
     "occupancy": 60,
     "crowd": {
-      "Guest": 100
+      "Gentry": 100
     }
   },
-  "places": {},
+  "places": {
+    "The bandstand": {
+      "opens": "6:00",
+      "closes": "23:59",
+      "staff": "all"
+    }
+  },
   "teams": {},
   "events": [],
   "weather": {

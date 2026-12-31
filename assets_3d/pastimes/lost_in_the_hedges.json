@@ -1,0 +1,63 @@
+{
+ "id": "lost_in_the_hedges",
+ "name": "Lost in the hedges",
+ "description": "In is easy. Everybody says so, later.",
+ "icon": "maze",
+ "wear": "",
+ "minutes": [
+  25,
+  90
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "topiary"
+ ],
+ "suits": {
+  "adventure": 0.6,
+  "fun": 0.4,
+  "patience": 0.3
+ },
+ "things": {
+  "garden_seats": 12
+ },
+ "tasks": {
+  "mz_in": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 95
+  },
+  "mz_on": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "mz_look": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "mz_call": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 45
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  },
+  "mz_out": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 80
+  }
+ },
+ "most": 4,
+ "share": 80,
+ "at_least": 4
+}

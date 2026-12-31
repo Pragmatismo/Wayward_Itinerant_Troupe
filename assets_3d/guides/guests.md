@@ -431,7 +431,7 @@ Long weekends (3 nights) mostly start on a Friday, working weeks (4 nights) on a
 
 ### Not only tourists
 
-A place can have its own mixture of people. `crowd` under `guests` in a project's `schedule.json` lists groups from `characters/groups` and how much of each: the harbour has tourists, locals and two sorts of sailor. Leave it out and everybody is drawn from the project's `player_group`.
+A place can have its own mixture of people. `crowd` under `guests` in a project's `schedule.json` lists groups from `characters/groups` and how much of each: the harbour has tourists, locals and two sorts of sailor, and Crumpington Hall has nothing but Gentry. Leave it out and everybody is drawn from the project's `player_group`.
 
 `who` in a group's file says what they have in common, besides their looks and clothes. All of it is optional: `jobs` they might have, `ages`, `parties` they come in, and a `reason` and `company` from the files below. Jobs, reasons and companies with a weight of 0 are only ever given out this way.
 

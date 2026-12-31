@@ -49,7 +49,7 @@ func wearing(p)->Array:
 			var gives:=[]
 			if part=="outer" and slot=="head":
 				var r:Dictionary=Handling.rules(g.base).head
-				gives=[r.asset,Handling.look(p,r)]
+				gives=Handling.piece(p,r)
 			else:
 				var id:String=item[0].id if item is Array and item and item[0] is Dictionary else item.get("id","") if item is Dictionary else str(item)
 				gives=table.get(id,[])

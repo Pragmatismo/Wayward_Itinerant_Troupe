@@ -12,6 +12,8 @@ Edit them in **Character Studio → People**. The bar above the pages says which
 | Relationships | Who they are to each other and how well they get on |
 | Dialogue | Things only they say |
 
+Two things go in the file by hand. `"called"` in `about` is what people call them if it is not their first name, as nobody calls a mayor Reg. Titles such as Lady, Miss and Colonel are understood without it. `"animals": {"corgi": 0.9}` is how well a kind of animal already knows them, from 0 to 1.
+
 Anything left empty is made up by the game, the same way every time, so Jin stays the same Jin.
 
 ## States

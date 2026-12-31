@@ -2,7 +2,7 @@
 
 A pastime is a job for somebody on holiday: beach time, a night at the bar, enjoying the flowers. It says what to wear, where to be, what people do there and roughly how long for. Each is one file, `assets_3d/pastimes/<id>.json`, and what people do is made of [behaviour chains](../character_editor/README.md) in `assets_3d/behaviours/pastimes`. Edit both in Character Studio under **Pastimes** and **Behaviour**. A project's own files go in its `pastimes` and `behaviours` folders and are used first.
 
-There are seventeen: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour and a morning round the market.
+There are twenty-four: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour, a morning round the market, the lantern walk, a garden party, croquet, getting lost in the hedges, the flower show, a few words and a waltz.
 
 ## Where
 
@@ -30,7 +30,7 @@ In the sandbox **F2 → Pastimes** lists what is going on where. Click somebody 
 
 ## Clothes and modesty
 
-`wear` is a wardrobe group: swimming, relaxing, formal, sports, wet-weather or sleeping. Everybody finds something of their own. `uniform` asks for exact pieces instead, as a job does. `keep_on` leaves them in it afterwards. `brings` is a list of things to have in one hand the whole time, as the lantern walk does. It has to be something [pawn.gd](../runtime/pawn.gd) knows how to carry.
+`wear` is a wardrobe group: swimming, relaxing, formal, sports, wet-weather or sleeping. Everybody finds something of their own. `uniform` asks for exact pieces instead, as a job does. `keep_on` leaves them in it afterwards. `brings` is a list of things to have in one hand the whole time, as the lantern walk does. It has to be something [pawn.gd](../runtime/pawn.gd) knows how to carry. An entry can end in a body, `lace_parasol|Blush|mara`, if it is only for one, and an empty one is nothing at all. Nobody with something in their hands is asked to dance, so leave a good many empty.
 
 Where they change depends on their **Modesty**. The brazen do it under a towel where they stand. Others walk to somewhere private, and the more prudish they are the further they will go and the more private it must be. Paint the **Private** layer to say where that is. With none painted, toilets and showers will do. If nowhere is near enough they go up in the lift. Nobody is ever seen without something on.
 
@@ -82,6 +82,17 @@ Give a chain the need `pastime`. `counts` is the activity it stands for, and `co
 Use, Activity, Spot and Share take a list of actions. `|` is a choice, `*2-3` repeats it, and whatever is needed to get from one to the next is filled in, so `sit,knit*2,stand` and `knit*2` both work. `@armchairs` in the models of a Use or Find step is anything labelled with that activity.
 
 A chain is only picked when it can be done where they are. The first step must work, and so must any later step that uses an object and goes to Finish on `no`. That way nobody flexes for a machine nobody has. Objects the chain puts down for itself (`$`) do not count.
+
+## A garden party
+
+Put down a **Long table with a cloth**, a marquee or a few round tables and people hold a garden party there: tea, champagne, being introduced, comparing hats and repeating things. Croquet needs hoops, the flower show a **Table for the flower show**, a few words a **Stand for a speech**, and the hedges any four pieces of topiary.
+
+- **The tea table feeds people.** Whatever is on it, they eat or drink it standing there. `eaten_there` in [services.json](../services.json) lists furniture like that.
+- **A waltz** needs a string quartet: up to four **Seats in a string quartet**, one of each instrument, and people with the **Musician** job. Each part of the tune is its own file in `music`, and only the ones somebody is playing are heard. [strings.gd](../runtime/strings.gd) keeps them together, and `source/generators/quartet_music.py` wrote the tune.
+- **Staff** are the **Butler**, **Footman**, **Head gardener**, **Chauffeur** and **Musician** jobs. None of them needs a zone.
+- **Guests dressed for it** come from the **Gentry** [group](guests.md#not-only-tourists).
+
+Models are made by `party_props.py`, `party_hats.py` and `garden_party.py`, and everything people do by `party_motion.py`, all in `source/generators`. `--check --party` tests the lot.
 
 ## Adding to it
 

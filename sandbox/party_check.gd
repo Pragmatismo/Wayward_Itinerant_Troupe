@@ -1,0 +1,110 @@
+extends RefCounted
+## A garden party: that everybody has something to wear, that the trays go round, that tea counts as
+## tea, and that a quartet with somebody missing is a trio.
+## godot --headless --path sandbox --fixed-fps 60 -- --check --party
+const Jobs=preload("res://job_library.gd")
+const Party=preload("res://partywear.gd")
+const Outer=preload("res://outerwear_mesh.gd")
+const Handling=preload("res://runtime/handling.gd")
+const STAFF:=["butler","footman","gardener","chauffeur","musician"]
+const FUN:=["tea_on_the_lawn","croquet_match","lost_in_the_hedges","round_the_flower_show","a_few_words","a_waltz"]
+var c
+var g
+
+func test(check):
+	c=check
+	g=c.g
+	var expect:Callable=c.expect
+	seed(9)
+	# --- Clothes: every version of each goes on both bodies, and every hat comes off as something.
+	var cloth:Dictionary=g.outfits.attached_ids
+	var bad:=[]
+	for id in Party.ALL:if not cloth.has(id):bad.append(id)
+	var bodies:=[]
+	for p in g.people:if not bodies.any(func(q):return q.identity.model==p.identity.model):bodies.append(p)
+	for p in bodies:
+		var look:Dictionary=p.identity.get("appearance",p.body.Appearance.preset(p.identity.model))
+		for id in Party.ALL:
+			for i in cloth.get(id,{"variants":[]}).variants.size():
+				var made=Outer.new().make(p.body,look,cloth[id],i)
+				if made==null or made.get_surface_count()==0 or not made.get_aabb().is_finite():bad.append("%s/%d"%[id,i])
+	expect.call(bad.is_empty() and bodies.size()==2,"All of it goes on %s"%[bad])
+	var head:Dictionary=Handling.rules(g.base).head
+	for id in Party.HATS:
+		for i in cloth[id].variants.size():
+			var was:Dictionary=g.player.outfit
+			g.player.outfit={"base":{},"outer":{"head":[cloth[id],i]},"extras":{}}
+			var piece:Array=Handling.piece(g.player,head)
+			g.player.outfit=was
+			if not g.Props.assets.get(piece[0],{}).get("variants",{}).has(piece[1]):bad.append(piece)
+	expect.call(bad.is_empty(),"Every hat comes off as a hat %s"%[bad])
+	# --- Work and play: chains, scenes, clips and things are all there.
+	var all:Dictionary=Jobs.scan(g.base+"/jobs")
+	for id in STAFF:
+		var job:Dictionary=Jobs.resolve(all,all[id])
+		for key in job.tasks:
+			if not job.tasks[key].enabled:continue
+			var chain=g.behaviour.paths.library.get(key)
+			if chain==null:
+				bad.append(key)
+				continue
+			for n in chain.nodes.values():
+				match n.op:
+					"Act":for clip in n.arg.get_slice(" ",0).split("|"):if g.clip(["default"],"prop",clip).is_empty():bad.append(clip)
+					"Use":
+						for model in n.models.split(","):
+							var doc:Dictionary=g.clip(job.styles+["default"],"object",model)
+							for word in n.arg.split(","):for k in word.get_slice("*",0).split("|"):if not doc.get("actions",{}).has(k):bad.append(model+"/"+k)
+					"Offer":if not g.Props.assets.silver_tray.variants.has(n.arg.get_slice(" ",0)):bad.append(n.arg)
+	expect.call(bad.is_empty(),"All five have what they need to do it with %s"%[bad])
+	expect.call(FUN.all(func(id):return FileAccess.file_exists(g.base+"/pastimes/%s.json"%id)),"Six new ways to spend an afternoon")
+	# --- Champagne.
+	var at:=Vector2(0,0)
+	for k in 80:
+		var q:=Vector2(randf_range(-12,12),randf_range(-12,12))
+		if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and [Vector2(2,0),Vector2(-2,0),Vector2(0,2)].all(func(d):return g.available_ground(q+d)):
+			at=q
+			break
+	var staff=g.behaviour.spawn("","footman","",at+Vector2(0,2))
+	var guests:=[]
+	for i in 2:
+		var who=g.behaviour.spawn("Group · Gentry","","",at+Vector2(i*2.4-1.2,0))
+		if who:
+			who.cooldown=INF
+			who.mind.needs.clear()
+			guests.append(who)
+	expect.call(staff!=null and guests.size()==2 and guests.all(func(q):return q.outfit.outer.has("body")),"A footman, and two people dressed for it")
+	for q in g.people:if q not in guests and q!=staff:g.rounds.offered[q]={"thirst":INF}
+	g.behaviour.flag(guests[0],"thirst")
+	g.maintenance.cancel(staff)
+	staff.mind.erase("flow")
+	var before:int=g.rounds.count.offered
+	expect.call(g.behaviour.paths.run(g.behaviour,staff,"party_champagne"),"Off with the tray")
+	expect.call(await c.wait_until(func():return staff.work_gear=="silver_tray" and staff.work_clip.props[0].variant=="Champagne",120),"Champagne on it")
+	expect.call(await c.wait_until(func():return g.rounds.count.offered>=before+2,2400),"Both are offered some %s"%[g.rounds.count])
+	expect.call(await c.wait_until(func():return staff.work_gear=="",1200),"And the tray goes back")
+	g.rounds.offered.clear()
+	# --- The end of the need, standing up at the table.
+	guests[1].action={}
+	g.behaviour.flag(guests[1],"hunger")
+	expect.call("long_tea_table" in g.behaviour.data.eaten_there and g.behaviour.data.services.long_tea_table.hunger.all(func(k):return g.clip(["default"],"object","long_tea_table").actions.has(k)),"There is something to eat on the table")
+	# --- Put down, something long lies down.
+	for row in [["croquet_mallet",true],["lace_parasol",true],["champagne_flute",false]]:
+		var kit:Dictionary=g.World.Cat.entries[row[0]]
+		var v:String=kit.variants.keys()[0]
+		var o=g.world.drop({"asset":row[0],"variant":v,"state":kit.variants[v].keys()[0]},g.world.ground(at))
+		var low:=INF
+		for corner in o.node.mesh.get_faces():low=minf(low,(o.node.transform*corner).y)
+		expect.call(absf(o.node.basis.y.y)<.9 if row[1] else o.node.basis.y.y>.99,"A dropped %s %s"%[row[0],"lies down" if row[1] else "stands"])
+		expect.call(absf(low-g.world.ground(at).y)<.02,"And not in the ground")
+		g.world.remove_prop(o)
+	# --- Music is whoever is playing.
+	var seat:={"f":c.thing("quartet_seat","Cello",at)}
+	expect.call(g.strings.TUNES.quartet_seat.values().all(func(k):return g.strings.stream(k)!=null),"All four parts are there")
+	var long:Array=g.strings.TUNES.quartet_seat.values().map(func(k):return g.strings.stream(k).get_length())
+	expect.call(long.max()-long.min()<.02,"And they are exactly as long as each other")
+	expect.call(not g.strings.playing(seat),"Nobody at the cello, no cello")
+	for q in guests+[staff]:g.people.erase(q)
+	for q in guests+[staff]:q.queue_free()
+	print("Party failures ",c.failed)
+	c.get_tree().quit(1 if c.failed else 0)

@@ -1041,6 +1041,9 @@ func run(game):
 	if "--traffic" in OS.get_cmdline_user_args():
 		await traffic_checks()
 		return
+	if "--party" in OS.get_cmdline_user_args():
+		await load("res://party_check.gd").new().test(self)
+		return
 	if "--pets" in OS.get_cmdline_user_args():
 		await load("res://pets_check.gd").new().test(self)
 		return
@@ -5417,7 +5420,9 @@ func animal_checks():
 	A.clear()
 	expect(g.outfits.outer_pool.get("head",[]).size()>6,"Plenty of hats")
 	var rules_:Dictionary=preload("res://runtime/handling.gd").rules(g.base).head.looks
-	for hat_ in g.outfits.outer_pool.head:expect(g.World.Cat.entries.hat.variants.has(rules_.get(hat_.id,"")),"%s comes off as something"%hat_.name)
+	for hat_ in g.outfits.outer_pool.head:
+		var as_:String=rules_.get(hat_.id,"")
+		expect(g.World.Cat.entries[as_.get_slice("|",0) if "|" in as_ else "hat"].variants.has(as_.get_slice("|",as_.count("|"))),"%s comes off as something"%hat_.name)
 	var toff=g.people.filter(func(q):return q!=g.player and q.mind and q.outfit and not q.mind.has("shift"))
 	if toff.is_empty():
 		g.behaviour.spawn("","","",Vector2(-3,-3))

@@ -1,0 +1,53 @@
+{
+ "id": "mz_on",
+ "name": "Get lost",
+ "need": "pastime",
+ "counts": "topiary",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Along here",
+   "arg": "@topiary 2",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "We have been here before",
+   "arg": "which_way|peer_in|check_watch look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "Then this way",
+   "arg": "@topiary 1",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Definitely before",
+   "arg": "which_way|head_in_hands mate",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

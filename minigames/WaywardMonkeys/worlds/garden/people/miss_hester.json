@@ -1,0 +1,172 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.7,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": -0.6,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Miss Hester Crabbe",
+ "model": "mara",
+ "skin": "f3d2ba",
+ "hair": "c9c4ba",
+ "hairstyle": "Salon bun",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pearls": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "grand_hat/2": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tea_dress/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/3": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 48,
+  "fun": 58,
+  "patience": 50,
+  "pleasant": 50,
+  "rules": 36,
+  "sociability": 74,
+  "spending": 4,
+  "temper": 60,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 83,
+  "says": "she",
+  "home": "The end cottage",
+  "job": "",
+  "status": "single",
+  "loves": [
+   "gardens",
+   "buffet",
+   "coffee"
+  ],
+  "hates": []
+ },
+ "story": "One of the two Miss Crabbes. They come every year. They have never been invited, and by now it would be awkward to mention it.",
+ "notes": "",
+ "lines": "# hello\nA: We come every year.\n# anything\nA: We were asked, dear. In a manner of speaking. We were asked what we were doing here.\nA: Enid carries the bag. I fill the bag.\nA: That's my third sausage roll. It's my first, if anybody comes over.\n",
+ "links": {
+  "miss_enid": {
+   "says": "sister",
+   "bond": 90,
+   "notes": ""
+  }
+ }
+}

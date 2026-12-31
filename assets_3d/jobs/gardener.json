@@ -1,0 +1,133 @@
+{
+  "id": "gardener",
+  "name": "Head gardener",
+  "parent": "hospitality",
+  "description": "Clips hedges and topiary, waters and deadheads the beds, and minds very much. Works anywhere there is something growing.",
+  "need": "garden_work",
+  "interval": [
+    3,
+    12
+  ],
+  "styles": [
+    "garden_service"
+  ],
+  "tasks": {
+    "garden_clip": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "garden_water": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "garden_deadhead": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 70,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "garden_hose": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 25,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "garden_barrow": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 30,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "garden_glare": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/5": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "straw/2": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_canvas": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "waistcoat/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "wellies/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

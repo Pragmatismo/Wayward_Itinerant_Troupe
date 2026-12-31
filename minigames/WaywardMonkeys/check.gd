@@ -74,7 +74,10 @@ func run(m):
 	elif g.stage:await errand()
 	elif g.level.has("visitors"):await folks()
 	elif not g.level.get("guests",true):await nets()
-	elif g.level.get("people",true):await hotel()
+	elif g.level.get("people",true):
+		# Before the other, which ends up somewhere else.
+		if g.level.get("hire",[]).any(func(h):return h.job=="butler"):await preload("res://manor_check.gd").new().test(self)
+		await hotel()
 	elif g.world.objects.values().any(func(o):return o.f.model=="quay_wall"):await preload("res://port_check.gd").new().test(self)
 	elif g.world.objects.values().any(func(o):return o.f.model=="marquee"):await preload("res://garden_check.gd").new().test(self)
 	else:await playground()

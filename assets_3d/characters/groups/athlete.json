@@ -59,7 +59,11 @@
           "yoga_oilskin": false,
           "yoga_rating": false,
           "yoga_rating_blue": false,
-          "yoga_canvas": false
+          "yoga_canvas": false,
+          "yoga_morning": false,
+          "yoga_flannels": false,
+          "yoga_dress": false,
+          "yoga_tweed": false
         }
       },
       "wrist_L": {

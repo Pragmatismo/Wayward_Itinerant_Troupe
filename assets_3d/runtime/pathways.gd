@@ -149,6 +149,9 @@ func tick(b,p):
 			"Stroll":
 				if g.pastimes.strolling(p,f):return
 				ok=true
+			"Offer":
+				if g.rounds.carry_on(p,f):return
+				ok=true
 		var step=f.doc.nodes[f.at]
 		if ok and step.op=="Use":
 			var item=g.world.objects.get(f.memory.get("last"))
@@ -252,6 +255,7 @@ func tick(b,p):
 					f.done=true
 					launched=true
 			"Stroll":launched=g.pastimes.stroll(p,f)
+			"Offer":launched=g.rounds.start(p,f)
 			"Spot":
 				launched=g.pastimes.at_spot(p,arg)
 				if launched:f.goal=p.job.sequence.back()

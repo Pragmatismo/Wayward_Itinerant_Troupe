@@ -60,6 +60,7 @@
       }
     }
   },
+  "eaten_there": ["long_tea_table"],
   "services": {
     "bar_counter": {
       "thirst": [
@@ -97,6 +98,7 @@
         "serve"
       ]
     },
+    "long_tea_table": {"hunger": ["cake", "sandwich"], "thirst": ["tea", "champagne"]},
     "buffet_table": {
       "hunger": [
         "take_plate",

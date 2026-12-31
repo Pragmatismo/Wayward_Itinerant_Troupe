@@ -1,0 +1,69 @@
+{
+ "id": "a_few_words",
+ "name": "A few words",
+ "description": "Somebody says them. Everybody else is very good about it.",
+ "icon": "microphone",
+ "wear": "",
+ "minutes": [
+  20,
+  60
+ ],
+ "when": "midday afternoon evening",
+ "place": [
+  "speeches"
+ ],
+ "suits": {
+  "rules": 0.4,
+  "sociability": 0.4,
+  "patience": 0.4
+ },
+ "things": {
+  "garden_seats": 10
+ },
+ "tasks": {
+  "sp_practise": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 35
+  },
+  "sp_speak": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "sp_listen": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "sp_notes": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "sp_clap": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 90
+  },
+  "gp_doze": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "gp_deaf": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "gp_sip": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 80,
+ "at_least": 1
+}

@@ -1,0 +1,24 @@
+{
+  "id": "quartet_play",
+  "name": "Play something",
+  "need": "music_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Take a seat",
+      "arg": "sit,pick_up,waltz*2-3,page,waltz*1-2,page,slow|lively,waltz*1-2,put_down,stand",
+      "models": "quartet_seat",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

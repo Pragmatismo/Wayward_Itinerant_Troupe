@@ -1,15 +1,90 @@
 {
  "title": "Crumpington Hall",
- "about": "Her ladyship's garden, the morning before the party. A maze, a lake, a great deal of topiary, and nobody up yet but the corgis and the peacocks.",
+ "about": "Her ladyship's garden party. Enormous hats, a mayor in a chain, corgis under the tablecloths, a butler who is always there when you turn round, and a gardener who minds.",
  "project": "res://worlds/garden",
  "map": "garden",
- "people": false,
+ "people": true,
  "lamps": true,
- "time": 10.0,
+ "time": 13.5,
  "start": [
   0,
   22.8
  ],
  "face": 180,
- "strew": true
+ "strew": true,
+ "guests": 24,
+ "hire": [
+  {
+   "job": "footman",
+   "group": "Local",
+   "count": 5,
+   "at": [
+    [
+     22,
+     -5
+    ],
+    [
+     -15.8,
+     -9.8
+    ],
+    [
+     15,
+     2.6
+    ],
+    [
+     8,
+     -22.6
+    ]
+   ]
+  },
+  {
+   "job": "butler",
+   "group": "Local",
+   "count": 1,
+   "at": [
+    0,
+    -19.6
+   ]
+  },
+  {
+   "job": "gardener",
+   "group": "Local",
+   "count": 1,
+   "at": [
+    -36.4,
+    -9
+   ]
+  },
+  {
+   "job": "musician",
+   "group": "Local",
+   "count": 4,
+   "at": [
+    12,
+    -22.2
+   ]
+  },
+  {
+   "job": "chauffeur",
+   "group": "Local",
+   "count": 2,
+   "at": [
+    [
+     31.2,
+     -11
+    ],
+    [
+     35.8,
+     -7
+    ]
+   ]
+  }
+ ],
+ "doing": {
+  "tea_on_the_lawn": 0.45,
+  "croquet_match": 0.12,
+  "lost_in_the_hedges": 0.1,
+  "round_the_flower_show": 0.1,
+  "a_waltz": 0.16
+ }
 }

@@ -496,6 +496,9 @@ I *finished work in June*. I've already alphabetised the shed.
 # reason/cancelled
 This *wasn't our first choice*. No offence. The first choice slid into the sea.
 We were *meant to be somewhere else*, but honestly, the towels here are better.
+# reason/garden_party
+We were *invited*. I've checked the envelope twice, and it does say us.
+I'm here for *the garden party*. I've come as a hat, with a person under it.
 # reason/exes
 This was *booked for two*. I got the holiday in the settlement.
 
@@ -659,6 +662,36 @@ I'm a *lighthouse keeper*. I've been told I'm hard to get close to. That's more 
 # job/landlady
 I run *a boarding house*. Breakfast's at eight. It's not at five past.
 I keep *a respectable house*. I've had two complaints, and they've both left.
+# job/lord
+I'm *a lord*. It's mostly roofs. You'd be amazed how much of it is roofs.
+I *sit in the Lords*. I've spoken once. I asked if anybody else could smell gas.
+# job/dowager
+I'm *a dowager*. I had a husband, and now I have opinions and a very large hat.
+I'm *a widow of some standing*. I'm also a widow of some sitting down, these days.
+# job/magistrate
+I'm *a magistrate*. I look at people over my glasses for a living. I don't need the glasses.
+I *sit on the bench*. I've never sent anybody down that I didn't rather like.
+# job/retired_colonel
+I was *a colonel*. I've been shot at on four continents, and once in a car park in Hove.
+*Retired colonel*. The moustache is my own. I have the receipt.
+# job/lady_novelist
+I *write novels*. You won't be in the next one. You might be in the one after.
+I'm *a novelist*. People tell me things. I do wish they'd stop, I'm on my ninth notebook.
+# job/bank_manager
+I *manage a bank*. I'm a great deal more fun than that. I've been told to say so.
+I'm *a bank manager*. I said no eleven times on Friday. I'd rather like to say yes to something.
+# job/rose_grower
+I'm *in roses*. I came second in 1987. I don't talk about it. Second.
+I *grow roses for showing*. It's a gentle world. There've been two arrests.
+# job/gentleman
+I don't *do* anything. I was going to, once, but it was a Tuesday.
+I'm *a gentleman of leisure*. It isn't as easy as it looks. It is quite easy.
+# job/polo
+I'm *in polo*. I can hit a ball off a moving horse. I can't boil an egg.
+I *play polo*. The horse does most of it, and between us he's the brains.
+# job/bishop
+I'm *a bishop*. I'm allowed to marry. I'm rather good at it, I've done hundreds.
+I'm *a bishop*. It's the hats, really. I came for the hats.
 # job/retired_navy
 I spent *thirty years in ships' galleys*. I've got one tattoo and one regret, and they're the same thing.
 I was a *ship's cook*. I can do a roast for two hundred in a gale. I struggle with one.

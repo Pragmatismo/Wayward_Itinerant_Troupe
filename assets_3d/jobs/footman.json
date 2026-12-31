@@ -1,0 +1,129 @@
+{
+  "id": "footman",
+  "name": "Footman",
+  "parent": "hospitality",
+  "description": "Goes round with champagne and small things on toast, puts tables straight and polishes glasses. Paint a zone to keep them in one part of the garden.",
+  "need": "party_work",
+  "interval": [
+    3,
+    12
+  ],
+  "styles": [
+    "party_service"
+  ],
+  "tasks": {
+    "party_champagne": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "party_canapes": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 90,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "party_tea": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 30,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "party_tables": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 55,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "party_glasses": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 50,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "party_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_dress": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "livery/1": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/2": true
+      }
+    }
+  },
+  "equipment": {}
+}

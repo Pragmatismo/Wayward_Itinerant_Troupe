@@ -1,0 +1,24 @@
+{
+ "id": "gp_notes",
+ "name": "Put it all in a book",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "That will do for chapter nine",
+   "arg": "take_notes mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

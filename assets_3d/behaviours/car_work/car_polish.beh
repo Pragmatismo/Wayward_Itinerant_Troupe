@@ -1,0 +1,24 @@
+{
+  "id": "car_polish",
+  "name": "Polish the car",
+  "need": "car_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Give it a polish",
+      "arg": "polish,breathe",
+      "models": "limousine",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

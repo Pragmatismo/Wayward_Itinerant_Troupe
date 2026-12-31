@@ -1,0 +1,177 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.6,
+ "jaw": 0.0,
+ "nose": 0.0,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.99,
+ "build": 0.3,
+ "butt": 0.6,
+ "chest": 0.8,
+ "name": "Dolores Love",
+ "model": "mara",
+ "skin": "c98a62",
+ "hair": "a83a24",
+ "hairstyle": "Salon waves",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "large_hoops": true
+   }
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "fox_fur": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "grand_hat/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tea_dress/3": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/4": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 80,
+  "energy": 74,
+  "fun": 92,
+  "patience": 45,
+  "pleasant": 78,
+  "rules": 14,
+  "sociability": 90,
+  "spending": 88,
+  "temper": 50,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 44,
+  "says": "she",
+  "home": "Over the bakery",
+  "job": "extra",
+  "status": "divorced",
+  "loves": [
+   "dancing",
+   "bar",
+   "shows",
+   "gifts"
+  ],
+  "hates": [
+   "quiz"
+  ]
+ },
+ "story": "The bank manager's friend. She has a laugh you can hear from the lake and she once made a bishop drop a vol-au-vent. The fur looks back at people. She has never explained it.",
+ "notes": "",
+ "lines": "# hello\nA: Hello, darling. Mind the fox, he's looking at you.\n# anything\nA: Cuthbert's ever so good with figures. He's been very good with mine.\nA: I said, is it a proper garden party, or will there be sitting down?\nA: I had a tiara once. I had to give it back, the pantomime finished.\n# flirt\nA: Is that your own moustache, or can anybody hold it?\n",
+ "links": {
+  "cuthbert_nudge": {
+   "says": "friend",
+   "bond": 95,
+   "notes": ""
+  }
+ }
+}

@@ -135,6 +135,25 @@ Market, early, before the good jugs go
 [plan]. A list. Stick to the list
 Squeeze things at the market
 
+# plan/tea_on_the_lawn
+Garden party. The big hat
+[plan]. Eat something first
+Tea on the lawn. Do not mention the drains
+# plan/croquet_match
+Croquet. Win graciously, or win
+[plan] at the usual hoop
+# plan/lost_in_the_hedges
+The maze. Tell somebody where we've gone
+[plan]. Flat shoes, sandwich
+# plan/round_the_flower_show
+Look at roses. Keep a straight face
+[plan]. Take a pencil
+# plan/a_few_words
+Speeches. Sit near the end
+[plan]. Aspirin
+# plan/a_waltz
+Waltz! Practise with the hoover
+[plan]. The shoes that don't hurt
 # plan/shopping
 Shop. Something for next door
 Souvenirs. Under ten each

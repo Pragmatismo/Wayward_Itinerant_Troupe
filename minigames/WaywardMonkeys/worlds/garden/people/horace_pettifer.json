@@ -1,0 +1,168 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": -0.2,
+ "nose": 0.8,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.97,
+ "build": 0.2,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Horace Pettifer",
+ "model": "leo",
+ "skin": "eab595",
+ "hair": "8a8378",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_tweed": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "rosette": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "panama/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "blazer/3": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 45,
+  "fun": 50,
+  "patience": 52,
+  "pleasant": 44,
+  "rules": 74,
+  "sociability": 60,
+  "spending": 22,
+  "temper": 48,
+  "tidiness": 70
+ },
+ "about": {
+  "age": 66,
+  "says": "he",
+  "home": "Rosebank",
+  "job": "rose_grower",
+  "status": "married",
+  "loves": [
+   "gardens",
+   "garden_seats",
+   "coffee"
+  ],
+  "hates": [
+   "arcade"
+  ]
+ },
+ "story": "Judge of the roses. He has been offered a ham, a weekend in Bournemouth and somebody's sister. He has given every one of them back, except the ham.",
+ "notes": "",
+ "lines": "# hello\nA: I can't be seen talking to you till after three.\n# anything\nA: I judge the bloom and not the grower. Though I do write down the grower.\nA: It's not a bribe if it's a casserole.\nA: Greenfly is nature's way of telling you that you came third.\n# moan\nA: Somebody has moved a rosette. I know, because it was me.\n",
+ "links": {}
+}

@@ -38,7 +38,11 @@
     ["Oilskin trousers","efb92a","c98f16","8f6a1c","oilskin"],
     ["Sailor's whites","f3f2ea","cfd2d2","213158","rating"],
     ["Sailor's blues","202c50","151e39","c9ced1","rating_blue"],
-    ["Rolled canvas trousers","8c7a5c","6b5b41","e3d9c0","canvas"]]},
+    ["Rolled canvas trousers","8c7a5c","6b5b41","e3d9c0","canvas"],
+    ["Morning trousers","5a5e67","2b2d35","8a8f98","morning"],
+    ["Cream flannels","ece2ca","d2c4a2","f8f2e2","flannels"],
+    ["Black dress trousers","1f1f26","121217","3a3a44","dress"],
+    ["Tweed trousers","8a7a5c","5f4f3a","6b5b41","tweed"]]},
   {"id":"swimsuit","name":"One-piece swimsuit","slot":"full","style":-0.92,"smartness":0.33,"variants":[
     ["Poolside","172f4e","26c5c0","fff0d4","panel"],
     ["Hibiscus","aa2653","fa8880","ffe483","flower"],

@@ -181,7 +181,8 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 - [ ] Move things until the routes are right, by playing it
 - [x] A bell in the clock tower over the stables, to ring
 - [x] Flags on the cars, to steal
-- [ ] **Ring the bell and tea is early.** Whoever is serving comes out at a run with everything, whether it is ready or not. The marquee fills up and the kitchen door is left open. It works once or twice before the butler goes up to see to it
+- [x] **Ring the bell and tea is early.** Whoever is serving comes out at a run with every tray they have
+- [ ] It works once or twice before the butler goes up to see to it
 - [ ] Rain that comes on properly, for the cloudburst. Puddles, and umbrellas
 - [ ] A croquet ball that rolls when it is hit, and trips people up
 
@@ -203,22 +204,24 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 
 - [x] Corgis that follow a scent, bark, sit under whatever you are up, and can be bought with a sausage roll
 - [x] Peacocks that scream and give you away, a feather to steal, and hens who take no notice
-- [ ] The gardener and the butler
-- [ ] The corgis go where her ladyship goes. They will follow anybody they like, so she only has to be the one they like best
+- [x] The gardener with his hose, the butler with his tray, and footmen who mind the tables
+- [ ] Stand on the hose
+- [x] The corgis go where her ladyship goes. They know her already, and will still follow anybody they like better
 
 ### Who comes
 
-- [ ] **Her ladyship**, a tiara and a great deal of front. The corgis go where she goes
-- [ ] **The mayor**, in a chain so big that he has to lean back
-- [ ] The vicar, who does not wish to be any trouble. The colonel, asleep. The lady novelist, taking notes. The judge of the roses, who has been offered things. The bank manager and the bank manager's friend. Two old ladies who have come every year and were never invited
-- [ ] The string quartet, the caterers, and the young people behind the bandstand
-- [ ] What they do all day: tea, croquet, gossip by the urns, admiring a rose, a walk round the lake, getting lost in the maze, speeches, dancing on the terrace. Each goes in as a pastime, so any map with the furniture has them
+- [x] **Her ladyship**, a tiara and a great deal of front. The corgis go where she goes
+- [x] **The mayor**, in a chain so big that he has to lean back
+- [x] The vicar, who does not wish to be any trouble. The colonel, asleep. The lady novelist, taking notes. The judge of the roses, who has been offered things. The bank manager and the bank manager's friend. Two old ladies who have come every year and were never invited
+- [x] The string quartet, the caterers and the chauffeurs
+- [ ] The young people behind the bandstand
+- [x] What they do all day: tea, croquet, gossip, the flower show, getting lost in the maze, speeches and waltzing on the terrace. Each goes in as a pastime, so any map with the furniture has them
 
 ### To steal
 
-- [ ] Enormous hats and fascinators, pearls, a parasol, an ear trumpet, a monocle, a fox fur that looks back, long gloves, a rosette, a croquet mallet
+- [x] Enormous hats and fascinators, pearls, a parasol, an ear trumpet, a monocle, a fox fur that looks back, a rosette, a croquet mallet, and the colonel's moustache
 - [ ] A cake that has to be carried without dropping it. Running is what drops it
-- [ ] **The tiara and the mayor's chain**, off the people who are wearing them
+- [x] **The tiara and the mayor's chain**, off the people who are wearing them
 
 ### The six stages
 

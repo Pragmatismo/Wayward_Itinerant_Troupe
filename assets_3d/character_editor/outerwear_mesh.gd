@@ -3,6 +3,7 @@ extends RefCounted
 ## and bind to the same skin as the body. No per-frame garment script.
 const A=preload("res://appearance.gd")
 const Sea=preload("res://seawear.gd")
+const Party=preload("res://partywear.gd")
 var tool=SurfaceTool.new()
 var binds={}
 var unit:float
@@ -18,13 +19,14 @@ var length_factor=1.
 var sheet:Image
 var section=0
 var shape=""
+var plain=false          # the colours are exactly what they say
 const SHIRTS=["aloha_open","aloha_buttoned","nightshirt","maid_dress"]
 const TOWELS=["towel_body","towel_waist"]
 const SHOES=["flip","clog","tennis","deck"]
 const CLINIC=["white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket"]
 const CLINIC_HATS=["scrub_cap","nurse_cap","chef_hat"]
 # Garments that carry on below the hips and follow both thighs.
-const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket","oilskin"]
+const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket","oilskin","livery","blazer","tea_dress","ball_gown","cassock","civic_robe"]
 var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
 func strip():
@@ -40,6 +42,7 @@ func strip():
 		return [[0,0,512],[1,0,150],[1,150,150]][section] if section<3 else [1,300+(section-3)%26*8,8]
 	if shape in CLINIC_HATS:return [0,section%8*64,64]
 	if shape in Sea.ALL:return Sea.strip(shape,section)
+	if shape in Party.ALL:return Party.strip(shape,section)
 	if shape=="bistro_apron":return [0,0,512] if section==0 else [1,(section-1)%16*32,32]
 	var spans=[]
 	match part:
@@ -65,7 +68,7 @@ func make(stage,d,item,variant,editable=false):
 	shape=item.get("shape",item.id)
 	var settings=item.get("settings",{}).get(str(variant),{})
 	length_factor=settings.get("length",1.)
-	if editable or settings.has("art") or shape in SHIRTS or shape in TOWELS or shape in ["nurse_dress","patient_gown"]:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
+	if editable or settings.has("art") or shape in SHIRTS or shape in TOWELS or shape in ["nurse_dress","patient_gown"] or shape in Party.PRINTED:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
 	unit=stage.spec.scale
 	shoulder=.188 if d.model=="mara" else .212
 	var skin=stage.body_mesh.skin
@@ -75,15 +78,17 @@ func make(stage,d,item,variant,editable=false):
 	main=Color(colours[1]).srgb_to_linear()
 	contrast=Color(colours[2]).srgb_to_linear()
 	trim=Color(colours[3]).srgb_to_linear()
-	if shape in Sea.ALL:
+	plain=shape in Sea.ALL or shape in Party.ALL
+	if plain:
 		# These are drawn exactly the colour they say, to match what is painted on underneath.
 		main=Color(colours[1])
 		contrast=Color(colours[2])
 		trim=Color(colours[3])
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	part=item.slot
-	match "sea" if shape in Sea.ALL else part:
+	match "sea" if shape in Sea.ALL else ("party" if shape in Party.ALL else part):
 		"sea":Sea.make(self,variant)
+		"party":Party.make(self,variant)
 		"head":
 			if shape=="bell_cap":
 				ellipse([[1.74,0,0,.125,.135,trim],[1.762,0,0,.126,.136,contrast],[1.772,0,0,.126,.136,main],[1.836,0,0,.121,.131,main],[1.846,0,0,.121,.131,contrast],[1.85,0,0,.115,.125,main],[1.85,0,0,.001,.001,main]],48)
@@ -164,7 +169,7 @@ func bind_point(p):
 	match part:
 		"body":
 			if shape in LONG and p.y<.96:
-				part="legs"
+				part="gown" if shape in Party.GOWNS else "legs"
 				bind_point(p)
 				part="body"
 				return
@@ -178,6 +183,18 @@ func bind_point(p):
 			if p.y>1.40:
 				b="chest"
 				t=smoothstep(1.40,1.505,p.y)*.83
+		"gown":
+			# To the ground: from the hips to both thighs, and from the knee down to both shins.
+			var l=smoothstep(-.20,.20,p.x)
+			if p.y>.56:
+				var a_=.86*(1.-smoothstep(.56,.97,p.y))
+				tool.set_bones(PackedInt32Array([binds.hips,binds.thigh_L,binds.thigh_R,0]))
+				tool.set_weights(PackedFloat32Array([1.-a_,a_*l,a_*(1.-l),0.]))
+			else:
+				var b_=1.-smoothstep(.40,.56,p.y)
+				tool.set_bones(PackedInt32Array([binds.thigh_L,binds.thigh_R,binds.shin_L,binds.shin_R]))
+				tool.set_weights(PackedFloat32Array([(1.-b_)*l,(1.-b_)*(1.-l),b_*l,b_*(1.-l)]))
+			return
 		"legs":
 			# Keep a continuous skirt across the two moving thighs.
 			# A towel is snug, so it follows the thighs more than a flared skirt.
@@ -217,7 +234,7 @@ func shell(rows,n,sample,closed=true):
 	for j in rows.size():
 		var y=roundi((1.-ys[j]/ys[-1])*(rect[2]-1))
 		var prev_y=roundi((1.-ys[maxi(0,j-1)]/ys[-1])*(rect[2]-1))
-		if sheet:sheet.fill_rect(Rect2i(rect[0]*512,rect[1]+y,512,prev_y-y+1),rows[j].back() if shape in Sea.ALL else rows[j].back().linear_to_srgb())
+		if sheet:sheet.fill_rect(Rect2i(rect[0]*512,rect[1]+y,512,prev_y-y+1),rows[j].back() if plain else rows[j].back().linear_to_srgb())
 		for i in n+1:
 			var p=grid[j][i]
 			var prev=n-1 if closed and i==0 else maxi(0,i-1)

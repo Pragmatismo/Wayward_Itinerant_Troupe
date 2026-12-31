@@ -1,0 +1,34 @@
+{
+ "id": "mz_look",
+ "name": "Decide what it is meant to be",
+ "need": "pastime",
+ "counts": "topiary",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "What is that?",
+   "arg": "@topiary 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "An elephant, or a teapot",
+   "arg": "weigh_it_up|take_a_photo|point_out look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

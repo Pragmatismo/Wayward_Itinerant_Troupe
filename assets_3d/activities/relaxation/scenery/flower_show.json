@@ -1,0 +1,15 @@
+{
+  "name": "The flower show",
+  "icon": "flower",
+  "sell": "Judge not. But do have a look.",
+  "place": "The flower show",
+  "also": {
+    "connection": 0.3
+  },
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon"
+}

@@ -21,6 +21,7 @@ var wait:=0.
 var seen:=0.             # the surest anybody is, for the eye on the screen
 var tolled:=-INF         # when a bell last made anybody look
 var wow:=0.              # seconds that everybody goes on looking up
+var hurried:={}          # person -> until when they are rushing about
 var up:={}               # person -> how far back their head is, and what it was before
 var spotted:=0.          # seconds since somebody last had a proper look
 var count:={"noticed":0,"stolen":0,"minded":0,"returned":0,"grabbed":0,"thrown":0,"wriggled":0,"pushed":0,"helped":0,"kinds":{}}
@@ -65,6 +66,32 @@ func bell(_at:Vector3):
 	tolled=g.behaviour.elapsed
 	g.menu.tell("tolled","Everybody looks up to see what time it is",4.)
 	stare()
+	jump_to_it()
+
+# Some people do more than look. It must be time.
+func jump_to_it():
+	var said:=false
+	for p in g.people:
+		if not is_instance_valid(p) or not p.visible or not p.mind or not p.mind.has("shift") or p.driver:continue
+		var r=rules.get("bell",{}).get(p.mind.shift.job.id)
+		if not r is Dictionary:continue
+		g.maintenance.cancel(p)
+		p.mind.erase("flow")
+		if p.job:p.job.cancel()
+		p.mind.shift.next=0.
+		p.cooldown=0.
+		p.stride=float(r.hurry)
+		hurried[p]=g.behaviour.elapsed+float(r.get("for",30.))
+		if not p.job and not p.action:g.behaviour.paths.run(g.behaviour,p,r.does.pick_random())
+		if not said or randf()<.35:
+			said=true
+			g.speech.say(p,r.says.pick_random(),2.6)
+
+func calm_down():
+	for p in hurried.keys():
+		if is_instance_valid(p) and g.behaviour.elapsed<hurried[p]:continue
+		if is_instance_valid(p):p.stride=1.
+		hurried.erase(p)
 
 func stare():
 	wow=GAZE
@@ -167,6 +194,7 @@ func tick(dt:float):
 	wait-=dt
 	if wait>0.:return
 	wait=ROUND
+	calm_down()
 	seen=0.
 	if g.posse.winner!=null:return
 	for p in g.local_cast():

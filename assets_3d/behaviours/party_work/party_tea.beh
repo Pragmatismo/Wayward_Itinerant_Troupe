@@ -1,0 +1,23 @@
+{
+  "id": "party_tea",
+  "name": "Take tea to people who cannot be bothered",
+  "need": "party_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Offer",
+      "title": "Tea?",
+      "arg": "Tea thirst 4",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

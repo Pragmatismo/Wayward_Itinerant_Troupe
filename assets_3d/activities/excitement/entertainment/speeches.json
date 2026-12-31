@@ -1,0 +1,12 @@
+{
+  "name": "A few words",
+  "icon": "microphone",
+  "sell": "It will not be a few.",
+  "place": "The speeches",
+  "feels": {
+    "energy": "restful",
+    "mood": "no effect"
+  },
+  "open": "always",
+  "when": "midday afternoon evening"
+}

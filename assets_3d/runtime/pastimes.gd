@@ -773,7 +773,7 @@ func next_stop(p,kind:String,f)->Vector2:
 					return at
 			return Vector2.INF
 		"music":
-			var players:Array=g.active_objects.filter(func(o):return o.f.model in ["jukebox","dj_console"] and (s.is_empty() or inside(s,o.at)>0))
+			var players:Array=g.active_objects.filter(func(o):return (o.f.model in ["jukebox","dj_console"] or g.strings.playing(o)) and (s.is_empty() or inside(s,o.at)>0))
 			if players.is_empty():return somewhere(p,s,p.here) if s else Vector2.INF
 			var o=players.pick_random()
 			for i in 12:
@@ -1195,8 +1195,11 @@ func leaving(party:Dictionary,why:String,who:Array):
 # Something to have in a hand the whole time, if there is one free.
 func bring(p,s:Dictionary,d:Dictionary):
 	if not d.get("brings") or p.held:return
-	var what:PackedStringArray=d.brings.pick_random().split("|")
-	s.brought=Attach.create([what[0],what[0],what[1],"Default"])
+	# A third part says whose hands it is for, and an empty one is nothing at all.
+	var some:Array=d.brings.filter(func(b):return b.get_slice_count("|")<3 or b.get_slice("|",2)==p.identity.model)
+	var what:PackedStringArray=some.pick_random().split("|") if some else PackedStringArray([""])
+	if not what[0]:return
+	s.brought=Attach.create([what[0],what[0],what[1],g.Props.assets[what[0]].variants[what[1]].keys()[0]])
 	p.bag.append(s.brought)
 	p.equip(s.brought)
 

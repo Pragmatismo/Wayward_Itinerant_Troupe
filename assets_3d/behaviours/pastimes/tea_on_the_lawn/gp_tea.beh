@@ -1,0 +1,26 @@
+{
+ "id": "gp_tea",
+ "name": "Take tea",
+ "need": "pastime",
+ "counts": "garden_party",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "A cup, and hold it properly",
+   "arg": "tea|champagne",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "long_tea_table"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

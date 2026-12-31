@@ -370,13 +370,15 @@ func landing(a,q:Vector2,far:=false)->Vector3:
 
 # Pets remember for themselves. Wild ones pass it on to the rest of their kind.
 func bond(a,p)->String:return (a.home.id if a.home.has("id") else a.kind)+"/"+str(g.register.of(p).get("id",p.get_instance_id()))
-func trust(a,p)->float:return clampf(faith.get(bond(a,p),0.),0.,1.)
+func trust(a,p)->float:return clampf(faith.get(bond(a,p),known(a,p)),0.,1.)
+# Somebody's file can say they go back a long way: "animals": {"corgi": 0.9}.
+func known(a,p)->float:return p.identity.get("appearance",{}).get("animals",{}).get(a.kind,0.) if p.get("identity") is Dictionary else 0.
 func warm(a,p,by:float):
 	var k:=bond(a,p)
-	faith[k]=minf(1.,faith.get(k,0.)+by)
+	faith[k]=minf(1.,faith.get(k,known(a,p))+by)
 func scorn(a,p,by:float):
 	var k:=bond(a,p)
-	faith[k]=maxf(-1.,faith.get(k,0.)-by)
+	faith[k]=maxf(-1.,faith.get(k,known(a,p))-by)
 
 # --- Making up its mind -----------------------------------------------------
 

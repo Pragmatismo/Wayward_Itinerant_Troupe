@@ -1,0 +1,15 @@
+{
+  "name": "The string quartet",
+  "icon": "violin",
+  "sell": "A waltz, or something very like one.",
+  "place": "The bandstand",
+  "staff": "musician",
+  "also": {
+    "connection": 0.4
+  },
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "when": "midday afternoon evening"
+}

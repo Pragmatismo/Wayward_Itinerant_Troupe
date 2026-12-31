@@ -299,7 +299,8 @@ func muster():
 		if keepers.has(p) or p.floor_id!=g.map_id or not p.visible:continue
 		var id:=rule(p)
 		if not id:continue
-		var k:=Keeper.new()
+		# Most go about it with a net. by names another way, one of this folder's scripts.
+		var k=(load("res://%s.gd"%rules.people[id].by) if rules.people[id].has("by") else Keeper).new()
 		k.setup(self,p,rules.people[id],id)
 		keepers[p]=k
 

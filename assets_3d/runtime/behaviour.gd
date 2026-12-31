@@ -338,6 +338,8 @@ func log_event(p,text):
 
 func flag(p,key):
 	if not key in NEEDS or p.mind.needs.has(key):return
+	# Nobody asks for one where there is none to be had. They go indoors, and nothing is said.
+	if key=="toilet" and services.toilet.is_empty():return
 	p.mind.needs[key]=elapsed
 	log_event(p,key.capitalize()+" started")
 
@@ -466,7 +468,10 @@ func completed(p,s,key):
 	elif key in source.get("thirst",[]) or key=="drink":
 		for prop in s.beat.get("gives",[]):p.take(prop)
 		drank(p,"Can" if model in ["vending_drinks","small_fridge"] else "",s.obj)
-	if key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
+	if key in source.get("hunger",[]) and model in data.get("eaten_there",[]):
+		# Standing up, with a napkin.
+		clear(p,"hunger")
+	elif key in source.get("hunger",[]) and key!="load" and m.needs.has("hunger") and not m.meal:
 		m.meal="plated_meal" if key=="take_plate" or "plated_meal" in s.beat.get("gives",[]) else "snack"
 		if not p.stock().has(m.meal):p.receive(m.meal)
 		g.romance.together.supper.double(p,m.meal,p.held.get("variant",""))

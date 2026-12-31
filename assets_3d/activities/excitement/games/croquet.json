@@ -1,0 +1,15 @@
+{
+  "name": "Croquet",
+  "icon": "gavel",
+  "sell": "A gentle game. Bring somebody you dislike.",
+  "place": "The croquet lawn",
+  "also": {
+    "connection": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon"
+}

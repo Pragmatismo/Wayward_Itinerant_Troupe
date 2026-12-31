@@ -1,0 +1,65 @@
+{
+ "id": "round_the_flower_show",
+ "name": "The flower show",
+ "description": "Other people's roses, and what is wrong with them.",
+ "icon": "flower",
+ "wear": "",
+ "minutes": [
+  25,
+  75
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "flower_show"
+ ],
+ "suits": {
+  "patience": 0.5,
+  "rules": 0.4,
+  "pleasant": 0.2
+ },
+ "things": {
+  "flower_show": 60,
+  "garden_seats": 15
+ },
+ "tasks": {
+  "fs_admire": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 90
+  },
+  "fs_judge": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "fs_own": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "fs_growing": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 40
+  },
+  "fs_clap": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 40
+  },
+  "gp_sip": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "gp_nose": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 70,
+ "at_least": 1
+}

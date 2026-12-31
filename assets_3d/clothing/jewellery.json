@@ -29,5 +29,11 @@
   {"slot":"high","id":"collar","name":"Gilded collar","metal":"d79636","accent":"5ac8bd","style":-0.5,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
   {"slot":"low","id":"sunburst","name":"Sun medallion","metal":"eebb53","accent":"b74929","style":0,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
   {"slot":"low","id":"crystal","name":"Sea glass drop","metal":"b1cadd","accent":"2ac2b0","style":-0.5,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
-  {"slot":"low","id":"tags","name":"Twin tags","metal":"807e7b","accent":"d9dce1","style":0.55,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1}
+  {"slot":"low","id":"tags","name":"Twin tags","metal":"807e7b","accent":"d9dce1","style":0.55,"smartness":0.55,"condition":1,"colour":1,"frequency":0.8,"polish":0.68,"size":1},
+  {"slot": "low", "id": "mayoral_chain", "name": "Chain of office", "metal": "e3ae3a", "accent": "a8283a", "style": 0.0, "smartness": 1.0, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.8, "size": 1},
+  {"slot": "low", "id": "fox_fur", "name": "Fox fur", "metal": "b5652f", "accent": "f3e6d0", "style": -0.7, "smartness": 0.9, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.2, "size": 1},
+  {"slot": "low", "id": "rosette", "name": "First prize rosette", "metal": "b3283c", "accent": "f4ead0", "style": 0, "smartness": 0.5, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.3, "size": 1},
+  {"slot": "low", "id": "medals", "name": "Medals", "metal": "d9ac3f", "accent": "f0e2b0", "style": 0.4, "smartness": 0.95, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.7, "size": 1},
+  {"slot": "face", "id": "monocle", "name": "Monocle", "metal": "d9ac3f", "accent": "dfeaf0", "style": 0.6, "smartness": 0.95, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.8, "size": 1},
+  {"slot": "face", "id": "moustache", "name": "Moustache", "metal": "d8d2c6", "accent": "d8d2c6", "style": 1.0, "smartness": 0.6, "condition": 1, "colour": 1, "frequency": 0.0, "polish": 0.15, "size": 1}
 ]

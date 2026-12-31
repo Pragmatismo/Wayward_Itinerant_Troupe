@@ -1,0 +1,24 @@
+{
+  "id": "garden_deadhead",
+  "name": "Take off the dead ones",
+  "need": "garden_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Off with their heads",
+      "arg": "deadhead,admire",
+      "models": "garden_roses,butterfly_border,geraniums,flowerbed_square,flowerbed_corner",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

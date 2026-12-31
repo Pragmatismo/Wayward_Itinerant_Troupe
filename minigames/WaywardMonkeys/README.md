@@ -73,7 +73,7 @@ The tavern in the north east corner and the net store in the north west have rea
 
 ## Crumpington Hall
 
-The grounds of a country house, on the morning of a garden party. It is a place to run about in, with nobody there but five corgis, two peacocks and their hens. The corgis follow [your scent](../../assets_3d/guides/animals.md#following-a-scent), so get up on something, or put down a sausage roll. There are some on the tables. The peacocks scream if you run past. [The plan](TODO.md#8-the-garden-party) has who is coming. Open `worlds/garden/garden.map` in the map editor to move things about.
+The grounds of a country house, in the middle of a garden party. It is a place to run about in, and there is no list yet. Everybody who is anybody has come, in a hat, and the staff mind. Her ladyship has the tiara and the corgis, and the mayor has the chain. The corgis follow [your scent](../../assets_3d/guides/animals.md#following-a-scent), so get up on something, or put down a sausage roll. There are some on the tables. The peacocks scream if you run past. [The plan](TODO.md#8-the-garden-party) has who is coming. Open `worlds/garden/garden.map` in the map editor to move things about.
 
 | Way across | |
 |---|---|
@@ -84,7 +84,15 @@ The grounds of a country house, on the morning of a garden party. It is a place 
 | House | Drainpipes and creepers to a flat roof that runs the whole length |
 | Stables | Along the ridge and up the clock tower to the bell |
 
-Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
+| Who minds | |
+|---|---|
+| The butler | Never runs. While you look at him he walks. When you do not he is nearer. Whatever you have on you goes on his tray and back to whoever had it. He keeps to the paths, so put a hedge or a roof in between |
+| The gardener | Minds his beds, hedges and topiary. From a distance he turns the hose on you, which knocks you off things and washes something loose. It comes round more slowly than you run. Close to, he has a broom |
+| The footmen | Mind the tables, once you have taken something off one. They have nets, and would rather not be seen with them |
+
+**Ring the bell** in the clock tower and everybody looks up. The footmen think it is time, and come out at a run with every tray they have.
+
+`people/` in the garden's folder has her ladyship, the mayor, the vicar, the colonel and the rest. Where they stand is on the map. Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
 
 ## Making a stage
 
@@ -123,9 +131,9 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbo
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
-- **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. **guest.gd** is one of them doing something about it.
+- **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
-- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. It also has what makes the cat fiercer here.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. `by` names a script here for somebody who has another way altogether: [butler.gd](butler.gd) and [hoser.gd](hoser.gd). It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 

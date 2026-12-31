@@ -1,0 +1,34 @@
+{
+ "id": "fs_growing",
+ "name": "Find fault with one still growing",
+ "need": "pastime",
+ "counts": "gardens",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "That one",
+   "arg": "flowers 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Greenfly",
+   "arg": "disapprove_of_a_rose|smell_the_flowers|peer_in look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

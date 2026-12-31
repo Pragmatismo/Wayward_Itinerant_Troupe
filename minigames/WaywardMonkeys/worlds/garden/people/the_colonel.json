@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.6,
+ "nose": 0.7,
+ "cheeks": 0.4,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.7,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.01,
+ "build": 0.4,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Colonel Thrupp",
+ "model": "leo",
+ "skin": "d99b7c",
+ "hair": "e6e1d6",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "moustache": true
+   }
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "medals": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "livery/4": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 66,
+  "energy": 6,
+  "fun": 44,
+  "patience": 30,
+  "pleasant": 50,
+  "rules": 80,
+  "sociability": 48,
+  "spending": 60,
+  "temper": 72,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 81,
+  "says": "he",
+  "home": "The Old Barracks",
+  "job": "retired_colonel",
+  "status": "widowed",
+  "loves": [
+   "armchairs",
+   "bar",
+   "garden_seats"
+  ],
+  "hates": [
+   "yoga",
+   "dancing"
+  ]
+ },
+ "story": "He is resting his eyes. He rested them all through the Suez business and it did him no harm. The moustache is his own, and he has the receipt.",
+ "notes": "",
+ "lines": "# hello\nA: Hm? Who goes there? Oh. You go there.\n# anything\nA: I wasn't asleep. I was listening with my eyes shut.\nA: I once held a bridge for nine days. Nobody wanted it. We gave it back.\nA: Peacocks. Same noise as my second wife's mother. Same feet.\nA: Never trust a man who's early for tea.\n",
+ "links": {}
+}

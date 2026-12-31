@@ -31,6 +31,8 @@ var mischief=preload("res://runtime/mischief.gd").new()
 var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
 var airing=preload("res://runtime/airing.gd").new()
+var rounds=preload("res://runtime/rounds.gd").new()
+var strings=preload("res://runtime/strings.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
 var telly=preload("res://runtime/telly.gd").new()
 var traffic=preload("res://runtime/traffic.gd").new()
@@ -82,6 +84,8 @@ func start(folder,cfg):
 	romance.setup(self)
 	tidy.g=self
 	airing.g=self
+	rounds.g=self
+	strings.g=self
 	animals.setup(self)
 	shop.setup(self)
 	kitchen.setup(self)
@@ -804,6 +808,7 @@ func live(dt,move:=Vector2.ZERO,run:=false):
 		trips.tick(dt*speed)
 		traffic.watch(dt*speed)
 		animals.tick(dt*speed)
+		strings.tick(dt)
 	var cast=local_cast()
 	var ticks=ceili(speed)
 	for i in ticks:

@@ -1,0 +1,60 @@
+{
+ "id": "a_waltz",
+ "name": "A waltz or two",
+ "description": "A string quartet and somebody's foot.",
+ "icon": "violin",
+ "wear": "",
+ "minutes": [
+  30,
+  120
+ ],
+ "when": "afternoon evening night",
+ "place": [
+  "quartet"
+ ],
+ "suits": {
+  "fun": 0.4,
+  "sociability": 0.4,
+  "pleasant": 0.3
+ },
+ "things": {
+  "garden_seats": 15,
+  "garden_party": 15
+ },
+ "tasks": {
+  "wz_listen": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 90
+  },
+  "wz_ask": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "wz_waltz": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "wz_sit_out": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 60
+  },
+  "wz_clap": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 90
+  },
+  "gp_sip": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 85,
+ "at_least": 3
+}

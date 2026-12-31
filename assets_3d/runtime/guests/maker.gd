@@ -1,5 +1,6 @@
 extends RefCounted
 ## Invents people and the parties they travel in. Pure data, no scene needed.
+const TITLES:=["The","Lady","Lord","Sir","Dame","Miss","Mrs","Mr","Ms","Dr","Doctor","Colonel","Captain","Major","Councillor","Reverend","Father","Professor"]
 const Layers=preload("res://layers.gd")
 const People=preload("res://people_library.gd")
 const A=preload("res://appearance.gd")
@@ -128,7 +129,9 @@ func first_name(says:String,age:int,pack:String)->String:
 
 func name_person(r:Dictionary,surname:String,called:String):
 	if called:
-		r.first=called.get_slice(" ",0)
+		var words:PackedStringArray=called.split(" ",false)
+		# Nobody calls a colonel by his first name, or an old lady by half of hers.
+		r.first=words[0] if words.size()<2 or words[0] not in TITLES else called if words.size()==2 or words[0]=="The" else words[0]+" "+words[1]
 		r.surname=called.substr(r.first.length()+1)
 		r.name=called
 		taken[r.name]=true
@@ -522,6 +525,7 @@ func own(r:Dictionary,body:Dictionary)->Dictionary:
 	var about:Dictionary=body.get("about",{})
 	r.appearance=body
 	if about.get("says"):r.says=about.says
+	if about.get("called"):r.first=about.called
 	if about.get("job") and r.kind=="staff":r.trade=about.job
 	for key in ["loves","hates"]:
 		if not about.get(key):continue

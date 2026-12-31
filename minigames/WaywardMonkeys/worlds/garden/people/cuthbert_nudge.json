@@ -1,0 +1,174 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.0,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.0,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Cuthbert Nudge",
+ "model": "leo",
+ "skin": "8d5a3c",
+ "hair": "2a2320",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_square": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bowler/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "blazer/4": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 45,
+  "fun": 40,
+  "patience": 60,
+  "pleasant": 50,
+  "rules": 84,
+  "sociability": 46,
+  "spending": 8,
+  "temper": 50,
+  "tidiness": 90
+ },
+ "about": {
+  "age": 49,
+  "says": "he",
+  "home": "Little Crumping",
+  "job": "bank_manager",
+  "status": "single",
+  "loves": [
+   "quiz",
+   "coffee",
+   "dancing"
+  ],
+  "hates": [
+   "slots"
+  ]
+ },
+ "story": "Manages the bank. He has come with a friend. He said so at the gate, to the gravel, twice.",
+ "notes": "",
+ "lines": "# hello\nA: Nudge. The bank. This is my friend. We are friends.\n# anything\nA: I turned down a man this morning who only wanted a shed. I've thought about that shed all day.\nA: Dolores says I should let my hair down. I've had a look, and it is down.\nA: I hold the note on the marquee. If it comes to it, we shall all be asked to step outside.\n",
+ "links": {
+  "dolores_love": {
+   "says": "friend",
+   "bond": 93,
+   "notes": "They are friends"
+  }
+ }
+}

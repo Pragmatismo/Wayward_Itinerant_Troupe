@@ -11,7 +11,7 @@ const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner a
 # Things two particular people do together. Nobody is ever picked for these at random.
 const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels","activity_sharing":"Sharing food"}
 # Scenes that belong to a pastime. Its chains ask for them by name.
-const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together"}
+const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together", "activity_garden_manners":"Being introduced","activity_waltz":"Waltzing"}
 # Scenes that belong to a job.
 const WORK = {"activity_repair":"Tinkering"}
 static var objects := {}

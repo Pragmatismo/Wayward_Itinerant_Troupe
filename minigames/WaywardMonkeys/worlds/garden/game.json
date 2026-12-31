@@ -1,6 +1,6 @@
 {
   "title": "CRUMPINGTON HALL",
-  "notes": "The grounds of a country house, got ready for a garden party.",
+  "notes": "A country house on the day of the garden party. Her ladyship, the mayor and the rest of the list are in people/.",
   "start": "garden",
   "maps": {
     "garden": {
@@ -13,7 +13,7 @@
     }
   },
   "lift": "The way home",
-  "player_group": "Guest",
+  "player_group": "Gentry",
   "states": {},
   "changes": []
 }

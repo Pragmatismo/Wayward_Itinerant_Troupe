@@ -1,0 +1,25 @@
+{
+ "id": "gp_hats",
+ "name": "Compare hats",
+ "need": "pastime",
+ "counts": "garden_party",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Is that a real one?",
+   "arg": "activity_garden_manners compare_hats",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

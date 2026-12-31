@@ -1,6 +1,7 @@
 extends RefCounted
 const J=preload("res://jewellery.gd")
 const G=preload("res://garment.gd")
+const Party=preload("res://partywear.gd")
 const SLOTS={
 	"tops":["Top",0,1],"full":["One-piece",0,2],"bottoms":["Bottoms",0,3],"feet":["Socks",0,5],
 	"ears":["Earrings",1,0],"high":["High neck",3,0],"face":["Face",1,1],"low":["Low neck",3,1],
@@ -23,6 +24,8 @@ static func catalogue(g,attached,jewellery):
 			if key.get_slice("_",0)!=item.slot:continue
 			var group="Watches" if item.get("shape",item.id).ends_with("_watch") else ("Bracelets" if item.slot=="wrist" else J.SLOTS[key])
 			if key=="face":group="Sunglasses" if item.get("shape",item.id).begins_with("sun_") else "Glasses"
+			# Chains of office and the like are not given out with the spectacles.
+			if item.get("shape",item.id) in Party.PIECES:group="Regalia"
 			all[key].append([group,group,item.id,item.name,item.metal])
 	return all
 

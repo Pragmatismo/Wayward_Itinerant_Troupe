@@ -1,0 +1,46 @@
+{
+ "id": "gp_scandal",
+ "name": "Repeat something shocking",
+ "need": "pastime",
+ "counts": "garden_party",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "You did not hear it from me",
+   "arg": "activity_garden_manners scandal",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Chance",
+   "title": "There is more",
+   "arg": "fun",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3",
+   "chance": 55,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s3": {
+   "op": "Share",
+   "title": "And that is not all",
+   "arg": "activity_garden_manners scandal|chink",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

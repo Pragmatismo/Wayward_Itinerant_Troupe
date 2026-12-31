@@ -256,6 +256,18 @@
     "plus"
    ],
    "weight": 0
+  },
+  "garden_party": {
+   "short": "The garden party",
+   "why": "for the garden party",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 0
   }
  }
 }

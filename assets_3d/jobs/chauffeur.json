@@ -1,0 +1,107 @@
+{
+  "id": "chauffeur",
+  "name": "Chauffeur",
+  "parent": "hospitality",
+  "description": "Polishes the car, leans on the car and waits.",
+  "need": "car_work",
+  "interval": [
+    4,
+    20
+  ],
+  "styles": [
+    "chauffeur_service"
+  ],
+  "tasks": {
+    "car_polish": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "car_lean": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "car_wait": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "captain_cap/2": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_dress": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "livery/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "riding/1": true
+      }
+    }
+  },
+  "equipment": {}
+}

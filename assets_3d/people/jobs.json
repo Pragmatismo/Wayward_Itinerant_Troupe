@@ -748,6 +748,145 @@
     78
    ],
    "weight": 0
+  },
+  "lord": {
+   "a": "a lord, though not a busy one",
+   "wage": 5,
+   "lean": {
+    "rules": 12,
+    "spending": 10,
+    "patience": -8
+   },
+   "ages": [
+    28,
+    90
+   ],
+   "weight": 0
+  },
+  "dowager": {
+   "a": "a dowager",
+   "wage": 5,
+   "lean": {
+    "rules": 18,
+    "temper": 14,
+    "pleasant": -6
+   },
+   "ages": [
+    62,
+    95
+   ],
+   "weight": 0
+  },
+  "magistrate": {
+   "a": "a magistrate",
+   "wage": 4,
+   "lean": {
+    "rules": 22,
+    "patience": -6
+   },
+   "ages": [
+    42,
+    78
+   ],
+   "weight": 0
+  },
+  "retired_colonel": {
+   "a": "a retired colonel",
+   "wage": 4,
+   "lean": {
+    "rules": 14,
+    "temper": 14,
+    "energy": -10
+   },
+   "ages": [
+    60,
+    92
+   ],
+   "weight": 0
+  },
+  "lady_novelist": {
+   "a": "a novelist",
+   "wage": 4,
+   "lean": {
+    "sociability": 12,
+    "fun": 8,
+    "pleasant": -4
+   },
+   "ages": [
+    30,
+    82
+   ],
+   "weight": 0
+  },
+  "bank_manager": {
+   "a": "a bank manager",
+   "wage": 4,
+   "lean": {
+    "rules": 18,
+    "spending": -14,
+    "tidiness": 12
+   },
+   "ages": [
+    34,
+    68
+   ],
+   "weight": 0
+  },
+  "rose_grower": {
+   "a": "in roses",
+   "wage": 3,
+   "lean": {
+    "patience": 16,
+    "temper": 10,
+    "tidiness": 8
+   },
+   "ages": [
+    40,
+    86
+   ],
+   "weight": 0
+  },
+  "gentleman": {
+   "a": "a gentleman of leisure",
+   "wage": 5,
+   "lean": {
+    "fun": 14,
+    "energy": -12,
+    "spending": 14
+   },
+   "ages": [
+    21,
+    70
+   ],
+   "weight": 0
+  },
+  "polo": {
+   "a": "in polo",
+   "wage": 5,
+   "lean": {
+    "energy": 14,
+    "adventure": 12,
+    "fun": 8
+   },
+   "ages": [
+    21,
+    46
+   ],
+   "weight": 0
+  },
+  "bishop": {
+   "a": "a bishop",
+   "wage": 4,
+   "lean": {
+    "patience": 14,
+    "rules": 10,
+    "pleasant": 10
+   },
+   "ages": [
+    48,
+    84
+   ],
+   "weight": 0
   }
  },
  "hotel": {
@@ -887,6 +1026,48 @@
    "lean": {
     "sociability": 8,
     "rules": 8
+   }
+  },
+  "butler": {
+   "a": "a butler",
+   "wage": 3,
+   "lean": {
+    "rules": 22,
+    "tidiness": 20,
+    "patience": 16
+   }
+  },
+  "footman": {
+   "a": "a footman",
+   "wage": 2,
+   "lean": {
+    "tidiness": 10,
+    "energy": 8
+   }
+  },
+  "gardener": {
+   "a": "a head gardener",
+   "wage": 2,
+   "lean": {
+    "patience": 6,
+    "temper": 20,
+    "sociability": -12
+   }
+  },
+  "chauffeur": {
+   "a": "a chauffeur",
+   "wage": 2,
+   "lean": {
+    "patience": 14,
+    "tidiness": 14
+   }
+  },
+  "musician": {
+   "a": "in a string quartet",
+   "wage": 2,
+   "lean": {
+    "patience": 10,
+    "sociability": -4
    }
   }
  }

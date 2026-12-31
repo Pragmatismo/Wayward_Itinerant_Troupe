@@ -1,0 +1,142 @@
+{
+ "id": "tea_on_the_lawn",
+ "name": "A garden party",
+ "description": "Tea, champagne, enormous hats and what everybody thinks of them.",
+ "icon": "champagne",
+ "wear": "",
+ "minutes": [
+  60,
+  240
+ ],
+ "when": "midday afternoon evening",
+ "place": [
+  "garden_party"
+ ],
+ "suits": {
+  "sociability": 0.7,
+  "spending": 0.4,
+  "rules": 0.2,
+  "energy": -0.2
+ },
+ "things": {
+  "garden_party": 70,
+  "garden_seats": 35,
+  "flower_show": 20,
+  "croquet": 14
+ },
+ "tasks": {
+  "gp_arrive": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 80
+  },
+  "gp_kiss": {
+   "enabled": true,
+   "lane": "Arrive Main Leave",
+   "weight": 60
+  },
+  "gp_table": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "gp_scandal": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "gp_hats": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "gp_health": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "gp_mingle": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "gp_parasol": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 30
+  },
+  "gp_notes": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 22
+  },
+  "gp_important": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 16
+  },
+  "gp_sip": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 90
+  },
+  "gp_tea": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "gp_warm": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "gp_nose": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "gp_deaf": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "gp_doze": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 22
+  },
+  "gp_hat": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 85,
+ "at_least": 3,
+ "brings": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "lace_parasol|Blush|mara",
+  "lace_parasol|Ivory|mara",
+  "lace_parasol|Sky|mara",
+  "lace_parasol|Lemon|mara",
+  "champagne_flute|Default"
+ ]
+}

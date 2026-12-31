@@ -57,7 +57,7 @@ func friend(a):
 		if p.asleep or p==a.scared_of and a.alarm>0. or not h.allowed(a,p.here) or p.swim.phase:continue
 		var v:float=h.trust(a,p)*2.+.6-p.here.distance_to(a.here)*.035+float(p.moving())*.2+(hash([a.id,p.get_instance_id()])%100)*.004
 		# One at somebody's heels is company. Five is a procession, which is also all right.
-		v-=.12*h.list.filter(func(b):return b!=a and b.get_meta("heel",null)==p).size()
+		v-=.12*h.list.filter(func(b):return b!=a and b.has_meta("heel") and b.get_meta("heel")==p).size()
 		if v>most:
 			most=v
 			best=p

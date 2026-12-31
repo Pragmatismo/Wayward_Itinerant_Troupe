@@ -1,0 +1,71 @@
+{
+ "id": "croquet_match",
+ "name": "Croquet",
+ "description": "A quiet game, played by people who will never forgive each other.",
+ "icon": "gavel",
+ "wear": "",
+ "minutes": [
+  40,
+  120
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "croquet"
+ ],
+ "suits": {
+  "rules": 0.4,
+  "temper": 0.3,
+  "patience": 0.3,
+  "fun": 0.2
+ },
+ "things": {
+  "croquet": 45,
+  "garden_seats": 15
+ },
+ "tasks": {
+  "cq_choose": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 85
+  },
+  "cq_play": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "cq_round": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "cq_watch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 60
+  },
+  "cq_wait": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "gp_nose": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "gp_sip": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 30
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 85,
+ "at_least": 3
+}

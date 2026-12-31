@@ -142,6 +142,12 @@ func place(f):
 	var bounds=mesh.get_aabb()
 	var center=node.transform*bounds.get_center()
 	var size=bounds.size
+	if changes.drops.has(f.id):
+		var lying:=fallen(mesh)
+		if lying!=Transform3D():
+			node.transform=node.transform*lying
+			center=node.transform*bounds.get_center()
+			size=(lying*bounds).size
 	# Only block the occupied footprint below head height. Canopies overhang
 	# several seating positions and don't need their own click target.
 	if f.get("model")=="picnic_table":
@@ -224,7 +230,8 @@ func add_block(obj,size,center,yaw,solid):
 func change(obj,value):
 	if not Cat.set_state(obj.f,value):return false
 	changes.states[obj.f.id]=value
-	obj.node.mesh=Cat.mesh(Cat.appearance(obj.f))
+	# Somebody may have been in the middle of it when it went.
+	if is_instance_valid(obj.node):obj.node.mesh=Cat.mesh(Cat.appearance(obj.f))
 	return true
 
 func remove_prop(obj):
@@ -233,6 +240,51 @@ func remove_prop(obj):
 	objects.erase(id)
 	obj.node.queue_free()
 	obj.body.queue_free()
+
+# How something long comes to rest when it is put down: a mallet or a parasol
+# has nothing to stand on, so it lies on whichever side brings it lowest.
+static var falls:={}
+static func fallen(mesh:Mesh)->Transform3D:
+	if falls.has(mesh):return falls[mesh]
+	var out:=Transform3D()
+	var box:=mesh.get_aabb()
+	if box.size.y>.45 and box.size.y>maxf(box.size.x,box.size.z):
+		var points:=mesh.get_faces()
+		var foot:=AABB()
+		var some:=false
+		for v in points:
+			if v.y<box.position.y+box.size.y*.04:
+				foot=foot.expand(v) if some else AABB(v,Vector3.ZERO)
+				some=true
+		if minf(foot.size.x,foot.size.z)<box.size.y*.15:
+			var low:=INF
+			for along in ["x","z"]:
+				var flat:=PackedVector2Array()
+				var middle:=Vector2.ZERO
+				for v in points:
+					flat.append(Vector2(v[along],v.y))
+					middle+=flat[-1]/points.size()
+				var hull:=Geometry2D.convex_hull(flat)
+				for i in hull.size()-1:
+					var way:=hull[i+1]-hull[i]
+					if way.length()<.02:continue
+					way=way.normalized()
+					# Only a side that has the weight over it.
+					var over:=way.dot(middle-hull[i])
+					if over<0. or over>way.dot(hull[i+1]-hull[i]):continue
+					var up:=way.orthogonal()
+					if up.dot(middle-hull[i])<0.:up=-up
+					var high:float=up.dot(middle-hull[i])
+					if high>=low:continue
+					low=high
+					var turn:=up.angle_to(Vector2(0,1))
+					var tip:=Basis(Vector3.BACK if along=="x" else Vector3.LEFT,turn)
+					var lies:=Transform3D(tip)*box
+					var least:=INF
+					for v in points:least=minf(least,(tip*v).y)
+					out=Transform3D(tip,Vector3(-lies.get_center().x,-least,-lies.get_center().z))
+	falls[mesh]=out
+	return out
 
 func drop(item,at):
 	var f={"model":item.asset,"id":Plan.uid(),"name":Props.assets[item.asset].title,

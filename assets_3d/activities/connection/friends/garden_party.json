@@ -1,0 +1,15 @@
+{
+  "name": "The garden party",
+  "icon": "champagne",
+  "sell": "Tea, champagne and somebody to talk about.",
+  "place": "The marquee",
+  "also": {
+    "indulgence": 0.5
+  },
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "midday afternoon evening"
+}

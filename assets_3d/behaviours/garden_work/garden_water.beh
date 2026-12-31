@@ -1,0 +1,24 @@
+{
+  "id": "garden_water",
+  "name": "Water things",
+  "need": "garden_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Water them",
+      "arg": "water",
+      "models": "garden_roses,butterfly_border,geraniums,flowerbed_square,flowerbed_corner,garden_urn,flowering_shrub",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

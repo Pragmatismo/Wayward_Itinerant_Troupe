@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.3,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.03,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.2,
+ "name": "Drusilla Vane",
+ "model": "mara",
+ "skin": "b87955",
+ "hair": "3a2320",
+ "hairstyle": "French twist",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_round": true
+   }
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pendant": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "fascinator/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tea_dress/5": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 72,
+  "energy": 45,
+  "fun": 70,
+  "patience": 62,
+  "pleasant": 40,
+  "rules": 30,
+  "sociability": 82,
+  "spending": 60,
+  "temper": 50,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 46,
+  "says": "she",
+  "home": "London, mostly",
+  "job": "lady_novelist",
+  "status": "divorced",
+  "loves": [
+   "coffee",
+   "bar",
+   "butterflies"
+  ],
+  "hates": [
+   "gym"
+  ]
+ },
+ "story": "Author of nineteen novels, in all of which somebody is pushed into an ornamental lake. She is taking notes. She has your name down already, spelt wrong, so that you cannot sue.",
+ "notes": "",
+ "lines": "# hello\nA: Say something characteristic.\n# anything\nA: Don't mind me. Carry on exactly as you were, only a little nearer the lamp.\nA: Everybody in my books is invented. Some of them were very cross about it.\nA: I've killed two vicars. In print. One of them wrote to thank me.\nA: What rhymes with \"alimony\"? It isn't for a poem.\n# gossip\nA: I shan't repeat it. I shall publish it.\n",
+ "links": {}
+}

@@ -1,0 +1,35 @@
+{
+ "id": "wz_ask",
+ "name": "Ask somebody to dance",
+ "need": "pastime",
+ "counts": "quartet",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "May I?",
+   "arg": "bow_low|curtsey mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Share",
+   "title": "Round we go",
+   "arg": "activity_waltz waltz*1-2",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

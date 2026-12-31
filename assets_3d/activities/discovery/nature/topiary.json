@@ -1,0 +1,14 @@
+{
+  "name": "Hedges and topiary",
+  "icon": "maze",
+  "sell": "In is easy.",
+  "place": "The maze",
+  "also": {
+    "relaxation": 0.4
+  },
+  "feels": {
+    "energy": "tiring",
+    "mood": "positive"
+  },
+  "open": "always"
+}

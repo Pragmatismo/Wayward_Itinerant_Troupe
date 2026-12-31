@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.5,
+ "nose": 0.6,
+ "cheeks": 0.8,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.98,
+ "build": 0.9,
+ "butt": 0.0,
+ "chest": 0.4,
+ "name": "Councillor Plimpton",
+ "model": "leo",
+ "skin": "e3a98a",
+ "hair": "7a6a5c",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "mayoral_chain": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bicorne/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "civic_robe/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 52,
+  "fun": 62,
+  "patience": 40,
+  "pleasant": 50,
+  "rules": 88,
+  "sociability": 95,
+  "spending": 72,
+  "temper": 44,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 58,
+  "says": "he",
+  "home": "Little Crumping",
+  "job": "council",
+  "status": "married",
+  "loves": [
+   "shows",
+   "bar_meals",
+   "buffet"
+  ],
+  "hates": [
+   "gym",
+   "yoga"
+  ],
+  "called": "Mr Mayor"
+ },
+ "story": "Mayor for eleven years. The chain has twenty-six links and weighs what a small child weighs, and he has learnt to lean back. He has a speech in his sleeve and another in case that one goes well.",
+ "notes": "The chain is what everybody is after in the last stage.",
+ "lines": "# hello\nA: As Mayor, may I say hello.\nA: Plimpton. You'll have seen the van.\n# anything\nA: People ask me if the chain's heavy. I say, is responsibility heavy? And then I sit down.\nA: I've opened four bridges and a carvery.\nA: I don't take it off for the bath. It isn't vanity. It's the clasp.\nA: I wasn't going to say a few words. I've been told I'm going to say a few words.\n# bye\nA: The town thanks you.\n",
+ "links": {}
+}

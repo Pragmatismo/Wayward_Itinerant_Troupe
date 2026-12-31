@@ -1,4 +1,4 @@
-"""The seventeen pastimes and the chains of behaviour that go with them.
+"""The pastimes and the chains of behaviour that go with them.
 
 A pastime is assets_3d/pastimes/<id>.json. Its chains are in behaviours/pastimes/<id>, and the ones
 several share are in behaviours/pastimes/anywhere. Both can be edited afterwards in Character Studio:
@@ -237,6 +237,58 @@ def harbour():
     chain(M,'mk_show','Show off a bargain',act('Guess how much','point_out|tall_story|fist_pump','mate'),counts='market')
 
 
+# ------------------------------------------------------------------ a garden party
+def garden_party():
+    G='tea_on_the_lawn'
+    chain(G,'gp_arrive','Be introduced',share('How do you do','activity_garden_manners how_do_you_do'),counts='garden_party',company=True)
+    chain(G,'gp_kiss','Greet somebody warmly',share('Mwah. Mwah.','activity_garden_manners air_kiss'),counts='garden_party')
+    chain(G,'gp_table','See what there is to eat',use('To the table','long_tea_table','linger,cake|sandwich|tea|champagne',**END),act('Delicious','pat_your_stomach|look_down_your_nose',''),counts='garden_party',company=True)
+    chain(G,'gp_tea','Take tea',use('A cup, and hold it properly','long_tea_table','tea|champagne',**END),counts='garden_party')
+    chain(G,'gp_sip','Stand about with a glass',act('A sip','sip_champagne|sip_tea',''),act('And look at what everybody has on','look_down_your_nose|sip_champagne|raise_your_hat','mate'))
+    chain(G,'gp_health','Drink somebody\'s health',share('Chink','activity_garden_manners chink'),counts='garden_party')
+    chain(G,'gp_scandal','Repeat something shocking',share('You did not hear it from me','activity_garden_manners scandal'),maybe('There is more',55),share('And that is not all','activity_garden_manners scandal|chink'),counts='garden_party')
+    chain(G,'gp_hats','Compare hats',share('Is that a real one?','activity_garden_manners compare_hats'),counts='garden_party')
+    chain(G,'gp_mingle','Mingle',walk('Over to them','people',1,no='end'),act('Say something charming','raise_your_hat|curtsey|bow_low','mate'),act('Hear something dull','listen_through_a_trumpet|check_watch|doze_standing','mate'))
+    chain(G,'gp_parasol','Take a turn with a parasol',walk('Somewhere to be seen','@garden_party',1),act('Twirl it','twirl_a_parasol',''),counts='garden_party')
+    chain(G,'gp_warm','Be too warm',act('Goodness','fan_yourself|mop_brow',''))
+    chain(G,'gp_deaf','Be deaf on purpose',act('Eh?','listen_through_a_trumpet','mate'))
+    chain(G,'gp_notes','Put it all in a book',act('That will do for chapter nine','take_notes','mate'))
+    chain(G,'gp_nose','Look down your nose',act('Hm','look_down_your_nose','mate'))
+    chain(G,'gp_doze','Rest your eyes',act('Only for a moment','doze_standing',''))
+    chain(G,'gp_important','Be important',act('Ahem','admire_your_own_chain|take_a_bow_to_yourself',''))
+    chain(G,'gp_hat','Hold on to your hat',act('It was that or the wind','mind_your_hat|smarten_up',''))
+    C='croquet_match'
+    chain(C,'cq_choose','Choose a mallet',use('Not that one','croquet_stand','choose',**END),counts='croquet')
+    chain(C,'cq_play','Play a shot',use('Line it up','croquet_hoop','through|hit_the_hoop|through|cheat',**END),act('Well?','polite_applause|fist_pump|look_down_your_nose','mate'),counts='croquet',company=True)
+    chain(C,'cq_round','Go round the hoops',use('The first','croquet_hoop','through|hit_the_hoop',**END),use('The next','croquet_hoop','through|hit_the_hoop|cheat',**END),maybe('Another?',55),use('And another','croquet_hoop','through|hit_the_hoop|cheat',**END),counts='croquet')
+    chain(C,'cq_watch','Watch somebody else cheat',walk('Get a good view','@croquet',1,no='end'),act('I saw that','look_down_your_nose|polite_applause|tall_story','look'),counts='croquet')
+    chain(C,'cq_wait','Wait for your turn',act('Any time you like','check_watch|sip_tea|practise_the_throw',''))
+    M='lost_in_the_hedges'
+    chain(M,'mz_in','In we go',walk('It cannot be difficult','@topiary',2,no='end'),act('Left, I think','which_way','look'),counts='topiary',company=True)
+    chain(M,'mz_on','Get lost',walk('Along here','@topiary',2,no='end'),act('We have been here before','which_way|peer_in|check_watch','look'),walk('Then this way','@topiary',1),act('Definitely before','which_way|head_in_hands','mate'),counts='topiary',company=True)
+    chain(M,'mz_call','Call over the hedge',act('Is anybody there?','call_over_the_hedge',''),act('Nobody','sulk|call_over_the_hedge|which_way',''),counts='topiary')
+    chain(M,'mz_look','Decide what it is meant to be',walk('What is that?','@topiary',1,no='end'),act('An elephant, or a teapot','weigh_it_up|take_a_photo|point_out','look'),counts='topiary')
+    chain(M,'mz_out','Out, by accident',act('I knew where I was the whole time','fist_pump|look_down_your_nose|mop_brow','mate'))
+    F='round_the_flower_show'
+    chain(F,'fs_admire','Look along the entries',use('One after the other','show_table','admire,sniff|tut',**END),counts='flower_show',company=True)
+    chain(F,'fs_judge','Judge them, unasked',use('Hm','show_table','tut,admire',**END),act('Put it in writing','take_notes','look'),counts='flower_show')
+    chain(F,'fs_own','See how your own is doing',use('Second?','show_table','sniff,tut',**END),act('Second','sulk|head_in_hands|disapprove_of_a_rose','look'),counts='flower_show')
+    chain(F,'fs_growing','Find fault with one still growing',walk('That one','flowers',1,no='end'),act('Greenfly','disapprove_of_a_rose|smell_the_flowers|peer_in','look'),counts='gardens')
+    chain(F,'fs_clap','Clap for whoever won',act('Well done, I suppose','polite_applause','mate'))
+    S='a_few_words'
+    chain(S,'sp_practise','Go over it once more',act('Unaccustomed as I am','take_a_bow_to_yourself',''))
+    chain(S,'sp_speak','Say a few words',use('Up you go','speech_stand','step_up,throat,speak,pages|throat,speak,applause,step_down',**END),act('I think that went well','admire_your_own_chain|bow_low','mate'),counts='speeches')
+    chain(S,'sp_listen','Listen, more or less',walk('Near the front, but not too near','@speeches',1,no='end'),act('Look interested','polite_applause|doze_standing|listen_through_a_trumpet','look'),act('Is it over?','polite_applause|check_watch|doze_standing','look'),counts='speeches')
+    chain(S,'sp_notes','Take it all down',walk('Within earshot','@speeches',1,no='end'),act('Word for word','take_notes','look'),counts='speeches')
+    chain(S,'sp_clap','Clap at what might be the end',act('Hear, hear','polite_applause','look'))
+    W='a_waltz'
+    chain(W,'wz_listen','Listen to the quartet',walk('Over to the music','music',1,no='end'),act('Lovely','polite_applause|tap_along|fan_yourself','look'),counts='quartet')
+    chain(W,'wz_ask','Ask somebody to dance',act('May I?','bow_low|curtsey','mate'),share('Round we go','activity_waltz waltz*1-2'),counts='quartet',company=True)
+    chain(W,'wz_waltz','Waltz',share('One two three','activity_waltz waltz|waltz|waltz_badly,waltz'),counts='quartet')
+    chain(W,'wz_sit_out','Sit one out',act('I shall sit this one out','fan_yourself|sip_champagne|look_down_your_nose',''))
+    chain(W,'wz_clap','Applaud the band',walk('Nearer','music',1),act('Bravo','polite_applause','look'))
+
+
 BOOK={}
 def pastime(id,name,description,icon,wear,minutes,when,place,things,tasks,suits,**k):
     """tasks: {part: {chain: weight}}. In Arrive and Leave the weight is how likely it is, out of 100.
@@ -319,10 +371,30 @@ def files():
     pastime('shopping','Shopping','Buying a stick of rock for everybody at home.','shopping','',(20,60),'morning midday afternoon',['gifts'],
         {'gifts':100},{'Main':{'shop_browse':80,'shop_window':40},'Easy':{'shop_change':30,'shop_bored':35,'pt_look_at_that':10},'Leave':{'shop_change':40}},
         {'spending':.9,'patience':.2},most=3,share=60,at_least=2)
+    pastime('tea_on_the_lawn','A garden party','Tea, champagne, enormous hats and what everybody thinks of them.','champagne','',(60,240),'midday afternoon evening',['garden_party'],
+        {'garden_party':70,'garden_seats':35,'flower_show':20,'croquet':14},
+        {'Arrive':{'gp_arrive':80,'gp_kiss':35},'Main':{'gp_table':100,'gp_scandal':90,'gp_hats':60,'gp_health':55,'gp_mingle':70,'gp_kiss':35,'gp_parasol':30,'gp_notes':22,'gp_important':16},'Easy':{'gp_sip':90,'gp_tea':45,'gp_warm':35,'gp_nose':40,'gp_deaf':25,'gp_doze':22,'gp_hat':25,'pt_sit':45,'pt_people':25},'Leave':{'gp_kiss':60}},
+        {'sociability':.7,'spending':.4,'rules':.2,'energy':-.2},fair=True,most=6,share=85,at_least=3,brings=['']*7+['lace_parasol|Blush|mara','lace_parasol|Ivory|mara','lace_parasol|Sky|mara','lace_parasol|Lemon|mara','champagne_flute|Default'])
+    pastime('croquet_match','Croquet','A quiet game, played by people who will never forgive each other.','gavel','',(40,120),'morning midday afternoon',['croquet'],
+        {'croquet':45,'garden_seats':15},
+        {'Arrive':{'cq_choose':85},'Main':{'cq_play':100,'cq_round':90},'Easy':{'cq_watch':60,'cq_wait':45,'gp_nose':25,'pt_sit':25},'Leave':{'gp_sip':30}},
+        {'rules':.4,'temper':.3,'patience':.3,'fun':.2},fair=True,most=4,share=85,at_least=3)
+    pastime('lost_in_the_hedges','Lost in the hedges','In is easy. Everybody says so, later.','maze','',(25,90),'morning midday afternoon evening',['topiary'],
+        {'garden_seats':12},{'Arrive':{'mz_in':95},'Main':{'mz_on':100,'mz_look':70,'mz_call':45},'Easy':{'mz_call':30,'pt_look_at_that':20,'pt_sit':15},'Leave':{'mz_out':80}},
+        {'adventure':.6,'fun':.4,'patience':.3},most=4,share=80,at_least=4)
+    pastime('round_the_flower_show','The flower show','Other people\'s roses, and what is wrong with them.','flower','',(25,75),'morning midday afternoon',['flower_show'],
+        {'flower_show':60,'garden_seats':15},{'Arrive':{'fs_admire':80},'Main':{'fs_admire':90,'fs_judge':60,'fs_own':45,'fs_growing':40},'Easy':{'fs_clap':35,'fs_growing':30,'gp_sip':25,'gp_nose':25},'Leave':{'fs_clap':40}},
+        {'patience':.5,'rules':.4,'pleasant':.2},fair=True,most=4,share=70,at_least=1)
+    pastime('a_few_words','A few words','Somebody says them. Everybody else is very good about it.','microphone','',(20,60),'midday afternoon evening',['speeches'],
+        {'garden_seats':10},{'Arrive':{'sp_practise':35},'Main':{'sp_speak':60,'sp_listen':100,'sp_notes':25},'Easy':{'sp_clap':60,'gp_doze':40,'gp_deaf':25,'gp_sip':30},'Leave':{'sp_clap':90}},
+        {'rules':.4,'sociability':.4,'patience':.4},fair=True,most=6,share=80,at_least=1)
+    pastime('a_waltz','A waltz or two','A string quartet and somebody\'s foot.','violin','',(30,120),'afternoon evening night',['quartet'],
+        {'garden_seats':15,'garden_party':15},{'Arrive':{'wz_listen':90},'Main':{'wz_ask':90,'wz_waltz':100,'wz_listen':35},'Easy':{'wz_sit_out':60,'wz_clap':40,'gp_sip':25},'Leave':{'wz_clap':90}},
+        {'fun':.4,'sociability':.4,'pleasant':.3},fair=True,most=6,share=85,at_least=3)
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

@@ -1,0 +1,24 @@
+{
+  "id": "party_glasses",
+  "name": "Polish the glasses",
+  "need": "party_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Polish a glass",
+      "arg": "polish*1-2",
+      "models": "long_tea_table",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+ "id": "gp_parasol",
+ "name": "Take a turn with a parasol",
+ "need": "pastime",
+ "counts": "garden_party",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Somewhere to be seen",
+   "arg": "@garden_party 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Twirl it",
+   "arg": "twirl_a_parasol",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

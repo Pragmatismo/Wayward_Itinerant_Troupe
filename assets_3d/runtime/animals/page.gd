@@ -52,6 +52,7 @@ func open(ui):
 		call_in.size_flags_horizontal=Control.SIZE_SHRINK_END
 		call_in.disabled=from.is_empty()
 	slide(ui,"dance",func(v):return "Dancing monkeys    %s"%("never" if v<=0. else "%d%%"%roundi(v*100.) if v<1. else "all of them, all the time"))
+	slide(ui,"music",func(v):return "String quartets    %s"%("off" if v<=0. else "%d%%"%roundi(v*100.)))
 	slide(ui,"animals",func(v):return "Barking and screaming    %s"%("off" if v<=0. else "%d%%"%roundi(v*100.)))
 	var n:Dictionary=A.count
 	if n.visits+n.stolen+n.stroked+n.fed>0:ui.label("So far: %d visits, %d strokes, %d things fed to them, %d photographs, %d things made off with and %d seen off by maintenance."%[n.visits,n.stroked,n.fed,n.photos,n.stolen+n.snatched,n.chased])

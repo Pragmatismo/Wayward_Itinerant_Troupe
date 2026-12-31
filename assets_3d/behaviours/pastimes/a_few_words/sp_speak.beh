@@ -1,0 +1,35 @@
+{
+ "id": "sp_speak",
+ "name": "Say a few words",
+ "need": "pastime",
+ "counts": "speeches",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Up you go",
+   "arg": "step_up,throat,speak,pages|throat,speak,applause,step_down",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "speech_stand"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "I think that went well",
+   "arg": "admire_your_own_chain|bow_low mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

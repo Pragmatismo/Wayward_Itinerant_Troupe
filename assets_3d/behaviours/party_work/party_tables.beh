@@ -1,0 +1,24 @@
+{
+  "id": "party_tables",
+  "name": "Put the tables straight",
+  "need": "party_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Straighten everything",
+      "arg": "straighten,smooth",
+      "models": "long_tea_table,round_tea_table",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

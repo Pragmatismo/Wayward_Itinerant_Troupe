@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.7,
+ "jaw": 0.2,
+ "nose": 0.4,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": 0.55,
+ "butt": 0.6,
+ "chest": 1.0,
+ "name": "Lady Crumpington",
+ "model": "mara",
+ "skin": "f0cdb0",
+ "hair": "d8d5cf",
+ "hairstyle": "Salon bun",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "drops": true
+   }
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pearls": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gem": true
+   }
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "worn_tiara/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "ball_gown/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/4": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 62,
+  "fun": 50,
+  "patience": 18,
+  "pleasant": 38,
+  "rules": 92,
+  "sociability": 88,
+  "spending": 90,
+  "temper": 78,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 71,
+  "says": "she",
+  "home": "Crumpington Hall",
+  "job": "dowager",
+  "status": "widowed",
+  "loves": [
+   "gardens",
+   "dancing",
+   "butterflies"
+  ],
+  "hates": [
+   "arcade",
+   "slots"
+  ]
+ },
+ "story": "She has given this party every summer since 1961, and has disliked nearly everybody who came. The tiara is insured. She is not to be told for how much. There are five corgis, and one of them is allowed to sit down before she does.",
+ "notes": "The corgis go where she goes. The tiara comes off in the last stage.",
+ "lines": "# hello\nA: How good of you to come. And in that.\nA: You found the drive, then. People do.\n# anything\nA: I'm told there are drains. I've never enquired.\nA: One doesn't have a waist at my age. One has a perimeter.\nA: My late husband planted that maze. He is not, as it turned out, in it.\nA: The corgis have a will. Everybody is in it but the vicar.\nA: If a thing cannot be said over a cucumber sandwich, it cannot be said.\n# view\nA: That is all mine as far as the trees. After that it's other people.\n",
+ "links": {
+  "the_mayor": {
+   "says": "neighbour",
+   "bond": 34,
+   "notes": "He would like the tiara near the chain"
+  },
+  "miss_hester": {
+   "says": "neighbour",
+   "bond": 22,
+   "notes": "Never invited"
+  }
+ },
+ "animals": {
+  "corgi": 0.95
+ }
+}

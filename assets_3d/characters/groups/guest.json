@@ -76,12 +76,19 @@
           "aloha_open/1": true,
           "nightshirt/0": true,
           "nightshirt/1": true,
-          "nightshirt/2": true
+          "nightshirt/2": true,
+          "tea_dress/0": true,
+          "tea_dress/1": true,
+          "tea_dress/2": true,
+          "tea_dress/3": true,
+          "tea_dress/4": true,
+          "tea_dress/5": true
         },
         "overrides": {
           "leo": {
             "group_weights": {
-              "nightshirt": 10.0
+              "nightshirt": 10.0,
+              "tea_dress": 0.0
             },
             "item_weights": {
               "nightshirt/0": 1.0,
@@ -98,6 +105,9 @@
               "aloha_open/1": 21.0
             }
           }
+        },
+        "group_weights": {
+          "tea_dress": 22.0
         }
       },
       "boots": {
@@ -148,7 +158,11 @@
           "yoga_oilskin": false,
           "yoga_rating": false,
           "yoga_rating_blue": false,
-          "yoga_canvas": false
+          "yoga_canvas": false,
+          "yoga_morning": false,
+          "yoga_flannels": false,
+          "yoga_dress": false,
+          "yoga_tweed": false
         }
       },
       "ears": {
@@ -238,7 +252,16 @@
         "groups": {
           "straw": true
         },
-        "items": {}
+        "items": {
+          "panama/0": true,
+          "panama/1": true,
+          "boater/0": true,
+          "boater/1": true
+        },
+        "group_weights": {
+          "panama": 30.0,
+          "boater": 18.0
+        }
       },
       "high": {
         "groups": {},

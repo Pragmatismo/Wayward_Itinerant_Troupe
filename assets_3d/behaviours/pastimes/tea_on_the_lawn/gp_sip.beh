@@ -1,0 +1,33 @@
+{
+ "id": "gp_sip",
+ "name": "Stand about with a glass",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "A sip",
+   "arg": "sip_champagne|sip_tea",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "And look at what everybody has on",
+   "arg": "look_down_your_nose|sip_champagne|raise_your_hat mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

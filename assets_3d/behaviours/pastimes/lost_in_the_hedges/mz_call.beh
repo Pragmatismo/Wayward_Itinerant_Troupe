@@ -1,0 +1,34 @@
+{
+ "id": "mz_call",
+ "name": "Call over the hedge",
+ "need": "pastime",
+ "counts": "topiary",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Is anybody there?",
+   "arg": "call_over_the_hedge",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Nobody",
+   "arg": "sulk|call_over_the_hedge|which_way",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

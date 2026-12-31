@@ -133,8 +133,16 @@ static func look(p,r:Dictionary)->String:
 	var item=p.outfit[r.layer][r.slot]
 	var text:=JSON.stringify(item)
 	for id in r.get("looks",{}):
-		if text.contains('"id":"%s"'%id) or text.contains('"shape":"%s"'%id):return r.looks[id]
+		if text.contains('"id":"%s"'%id) or text.contains('"shape":"%s"'%id):
+			# One version of it can have a look of its own: "grand_hat/2".
+			var one:String="%s/%s"%[id,item[1]] if item is Array and item.size()>1 else ""
+			return r.looks.get(one,r.looks[id])
 	return r.get("default","")
+
+# What it is as a thing to hold: [asset, variant]. A look such as "tiara|Rubies" is not the usual asset.
+static func piece(p,r:Dictionary)->Array:
+	var what:=look(p,r)
+	return [what.get_slice("|",0),what.get_slice("|",1)] if "|" in what else [r.asset,what]
 
 static func take_off(p,key:String)->void:
 	if p.job or p.action or p.order or p.swim.phase:return
@@ -142,10 +150,14 @@ static func take_off(p,key:String)->void:
 	var clip:Dictionary=p.game.clip(p.styles,"prop",r.clip)
 	if not clip:return
 	clip=clip.duplicate(true)
-	var variant:=look(p,r)
+	var now:=piece(p,r)
+	var kit:Dictionary=Props.assets[now[0]]
 	for prop in clip.props:
-		if prop.asset==r.asset:prop.variant=variant
-	clip.leaves=load("res://attachments.gd").create([Props.assets[r.asset].title,r.asset,variant,Props.assets[r.asset].variants[variant].keys()[0]])
+		if prop.asset==r.asset:
+			prop.asset=now[0]
+			prop.variant=now[1]
+			if not kit.variants[now[1]].has(prop.state):prop.state=kit.variants[now[1]].keys()[0]
+	clip.leaves=load("res://attachments.gd").create([kit.title,now[0],now[1],kit.variants[now[1]].keys()[0]])
 	var outfit:Dictionary=p.outfit.duplicate(true)
 	outfit[r.layer].erase(r.slot)
 	p.halt()

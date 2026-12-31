@@ -1,0 +1,23 @@
+{
+  "id": "butler_stand",
+  "name": "Be there",
+  "need": "party_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Be there",
+      "arg": "look_down_your_nose|smarten_up|bow_low",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "party_stand",
+  "name": "Stand where they were told to",
+  "need": "party_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Look as if nothing is the matter",
+      "arg": "smarten_up|doze_standing|check_watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

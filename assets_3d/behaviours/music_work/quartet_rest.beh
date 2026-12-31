@@ -1,0 +1,23 @@
+{
+  "id": "quartet_rest",
+  "name": "Have a rest from it",
+  "need": "music_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Loosen the fingers",
+      "arg": "crack_knuckles|loosen_up|check_watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

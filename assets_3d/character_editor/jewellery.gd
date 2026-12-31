@@ -2,6 +2,7 @@ extends RefCounted
 ## Each piece is one coloured mesh in the neutral axes of its joint.
 ## Measure the preview body once, then only move the rigid pieces during playback.
 const Attach=preload("res://attachments.gd")
+const Party=preload("res://partywear.gd")
 const SLOTS={
 	"ears":"Earrings", "face":"Face", "high":"High necklace", "low":"Low necklace",
 	"wrist_L":"Left wrist", "wrist_R":"Right wrist", "ring_L":"Left ring",
@@ -73,7 +74,9 @@ func wear(slot,item):
 	trim=tint(item.accent,item)
 	tool=SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	match item.slot:
+	var made:String=item.get("shape",item.id)
+	match "party" if made in Party.PIECES else item.slot:
+		"party":Party.pin(self,made)
 		"face":spectacles(item.get("shape",item.id))
 		"ears":earrings(item.get("shape",item.id))
 		"high","low":necklace(item.get("shape",item.id),ref[1])

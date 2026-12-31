@@ -1,0 +1,24 @@
+{
+  "id": "garden_clip",
+  "name": "Clip something into shape",
+  "need": "garden_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Clip it",
+      "arg": "clip,admire",
+      "models": "topiary_animal,topiary_shape,clipped_bush,privacy_bush,flowering_shrub,box_knot",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

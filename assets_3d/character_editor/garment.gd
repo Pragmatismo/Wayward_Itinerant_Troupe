@@ -261,7 +261,12 @@ static func pattern(item,back):
 			if style in ["stripe","panel"]:
 				detail+=stroke("M124 %dV%d M388 %dV%d"%[waist,end,waist,end],trim,22)
 				detail+=stroke("M144 %dV%d M368 %dV%d"%[waist,end,waist,end],pop,5)
-			if style=="tailored":
+			if style in ["tailored","flannels","dress","morning","tweed"]:
+				if style=="morning":
+					for x in range(116,402,15):detail+=stroke("M%d %dV%d"%[x,waist,end],trim,3)
+				if style=="tweed":
+					for x in range(116,402,26):detail+=stroke("M%d %dV%d"%[x,waist,end],trim,2)
+					for y in range(waist,end,26):detail+=stroke("M110 %dH402"%y,trim,2)
 				detail+=stroke("M111 311h290 M134 316l-22 68 M378 316l22 68",trim,9)
 				detail+=stroke("M183 451V913 M329 451V913",pop,3)
 				if not back:detail+=stroke("M245 300h22v16h-22Z",pop,4)
