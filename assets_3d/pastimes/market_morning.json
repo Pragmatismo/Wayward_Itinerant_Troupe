@@ -1,0 +1,87 @@
+{
+ "id": "market_morning",
+ "name": "Round the market",
+ "description": "Prodding things, mostly, and coming home with a jug.",
+ "icon": "shopping",
+ "wear": "",
+ "minutes": [
+  30,
+  120
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "market"
+ ],
+ "suits": {
+  "spending": 0.5,
+  "sociability": 0.4,
+  "fun": 0.2
+ },
+ "things": {
+  "market": 90,
+  "gifts": 45,
+  "treats": 25,
+  "beach_food": 25
+ },
+ "tasks": {
+  "mk_look": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 75
+  },
+  "mk_smell": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 50
+  },
+  "mk_show": {
+   "enabled": true,
+   "lane": "Main Leave",
+   "weight": 50
+  },
+  "mk_gossip": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 20
+  },
+  "mk_change": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "mk_wait": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_wander": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 70,
+ "at_least": 3
+}

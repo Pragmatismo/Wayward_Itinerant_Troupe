@@ -43,6 +43,21 @@
         "Veggie burger and fries": "a veggie burger and fries",
         "Corn and halloumi": "corn and halloumi"
       }
+    },
+    "fish_fryer": {
+      "label": "Fish fryers",
+      "mode": "optional",
+      "need": "hunger",
+      "request": "beach_meal",
+      "service_seconds": 12,
+      "item": "fish and chips",
+      "prop": "plated_meal",
+      "side": 1,
+      "dishes": {
+        "Fried fish in paper": "fish and chips",
+        "Grilled sardines": "grilled sardines",
+        "Cone of fries": "a cone of chips"
+      }
     }
   },
   "services": {
@@ -73,6 +88,11 @@
       ]
     },
     "beach_kitchen": {
+      "hunger": [
+        "serve"
+      ]
+    },
+    "fish_fryer": {
       "hunger": [
         "serve"
       ]

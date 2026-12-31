@@ -2,6 +2,7 @@ extends RefCounted
 ## Original procedural clothing for wayward_adult_v1. Build in neutral metres
 ## and bind to the same skin as the body. No per-frame garment script.
 const A=preload("res://appearance.gd")
+const Sea=preload("res://seawear.gd")
 var tool=SurfaceTool.new()
 var binds={}
 var unit:float
@@ -23,7 +24,7 @@ const SHOES=["flip","clog","tennis","deck"]
 const CLINIC=["white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket"]
 const CLINIC_HATS=["scrub_cap","nurse_cap","chef_hat"]
 # Garments that carry on below the hips and follow both thighs.
-const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket"]
+const LONG=["nightshirt","maid_dress","towel_body","tailcoat","white_coat","surgical_gown","nurse_dress","patient_gown","chef_jacket","oilskin"]
 var shoe_start=0
 # One unrolled strip per shell, including separate sleeves, lapels and laces.
 func strip():
@@ -38,6 +39,7 @@ func strip():
 		# Body, two sleeves, then one narrow strip for every trim.
 		return [[0,0,512],[1,0,150],[1,150,150]][section] if section<3 else [1,300+(section-3)%26*8,8]
 	if shape in CLINIC_HATS:return [0,section%8*64,64]
+	if shape in Sea.ALL:return Sea.strip(shape,section)
 	if shape=="bistro_apron":return [0,0,512] if section==0 else [1,(section-1)%16*32,32]
 	var spans=[]
 	match part:
@@ -73,9 +75,15 @@ func make(stage,d,item,variant,editable=false):
 	main=Color(colours[1]).srgb_to_linear()
 	contrast=Color(colours[2]).srgb_to_linear()
 	trim=Color(colours[3]).srgb_to_linear()
+	if shape in Sea.ALL:
+		# These are drawn exactly the colour they say, to match what is painted on underneath.
+		main=Color(colours[1])
+		contrast=Color(colours[2])
+		trim=Color(colours[3])
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	part=item.slot
-	match part:
+	match "sea" if shape in Sea.ALL else part:
+		"sea":Sea.make(self,variant)
 		"head":
 			if shape=="bell_cap":
 				ellipse([[1.74,0,0,.125,.135,trim],[1.762,0,0,.126,.136,contrast],[1.772,0,0,.126,.136,main],[1.836,0,0,.121,.131,main],[1.846,0,0,.121,.131,contrast],[1.85,0,0,.115,.125,main],[1.85,0,0,.001,.001,main]],48)
@@ -105,7 +113,7 @@ func make(stage,d,item,variant,editable=false):
 	var mat=StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.roughness=.54 if shape in ["wellies","riding"] else .87
+	mat.roughness=.54 if shape in ["wellies","riding","oilskin","souwester"] else .87
 	mat.roughness=settings.get("roughness",mat.roughness)
 	mat.metallic=settings.get("metallic",0.)
 	if settings.has("art"):sheet.load_png_from_buffer(Marshalls.base64_to_raw(settings.art))
@@ -178,6 +186,10 @@ func bind_point(p):
 			tool.set_bones(PackedInt32Array([binds.hips,binds.thigh_L,binds.thigh_R,0]))
 			tool.set_weights(PackedFloat32Array([1.-amount,amount*left,amount*(1.-left),0.]))
 			return
+		"flare":
+			a="thigh"+suffix
+			b="shin"+suffix
+			t=1.-smoothstep(.45,.55,p.y)
 		"feet":
 			a="foot"+suffix
 			if p.z>.114 and p.y<.094:
@@ -205,7 +217,7 @@ func shell(rows,n,sample,closed=true):
 	for j in rows.size():
 		var y=roundi((1.-ys[j]/ys[-1])*(rect[2]-1))
 		var prev_y=roundi((1.-ys[maxi(0,j-1)]/ys[-1])*(rect[2]-1))
-		if sheet:sheet.fill_rect(Rect2i(rect[0]*512,rect[1]+y,512,prev_y-y+1),rows[j].back().linear_to_srgb())
+		if sheet:sheet.fill_rect(Rect2i(rect[0]*512,rect[1]+y,512,prev_y-y+1),rows[j].back() if shape in Sea.ALL else rows[j].back().linear_to_srgb())
 		for i in n+1:
 			var p=grid[j][i]
 			var prev=n-1 if closed and i==0 else maxi(0,i-1)

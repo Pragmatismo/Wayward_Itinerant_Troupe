@@ -1,0 +1,24 @@
+{
+  "id": "quay_heap",
+  "name": "Go through a net",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Go through a net",
+      "models": "fishing_net",
+      "arg": "haul,sew*1-2",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

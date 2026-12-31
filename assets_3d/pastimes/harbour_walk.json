@@ -1,0 +1,112 @@
+{
+ "id": "harbour_walk",
+ "name": "A turn round the harbour",
+ "description": "Boats, nets, gulls and an opinion about each.",
+ "icon": "ship",
+ "wear": "",
+ "minutes": [
+  30,
+  150
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "harbour"
+ ],
+ "suits": {
+  "pleasant": 0.4,
+  "adventure": 0.4,
+  "patience": 0.3
+ },
+ "things": {
+  "garden_seats": 38,
+  "treats": 25,
+  "bar_tables": 18,
+  "beach_food": 25
+ },
+ "tasks": {
+  "hb_round": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 60
+  },
+  "hb_boats": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "hb_photo": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "hb_peer": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "hb_gulls": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 65
+  },
+  "hb_wave": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "hb_sketch": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 40
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 90
+  },
+  "hb_smell": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_snaps_together": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_breathe": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_wander": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 35
+  }
+ },
+ "fair": true,
+ "most": 6,
+ "share": 75,
+ "at_least": 5
+}

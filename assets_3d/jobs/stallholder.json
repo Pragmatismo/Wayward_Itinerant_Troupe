@@ -1,0 +1,149 @@
+{
+  "id": "stallholder",
+  "name": "Stallholder",
+  "parent": "hospitality",
+  "description": "Takes a market stall, one each, sets it out, minds it, serves and shouts. Nothing has to be painted: they take the nearest one nobody has. Paint a zone to keep somebody to a few of them.",
+  "need": "shop_work",
+  "interval": [
+    80,
+    200
+  ],
+  "styles": [
+    "stall_service"
+  ],
+  "tasks": {
+    "shop_serve": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "checkout"
+    },
+    "shop_watch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 70,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "shop_lean": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "shop_polish": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 90,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "shop_notes": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 40,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "stall_call": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "shop_stretch": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 20,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "optional",
+      "chance": 70,
+      "groups": {},
+      "items": {
+        "tee_stripe": true,
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "optional",
+      "chance": 70,
+      "groups": {},
+      "items": {
+        "yoga_canvas": true,
+        "yoga_plain": true
+      }
+    },
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/1": true,
+        "bistro_apron/2": true,
+        "bistro_apron/3": true,
+        "bistro_apron/4": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 80,
+      "groups": {},
+      "items": {
+        "headscarf/0": true,
+        "headscarf/1": true,
+        "headscarf/2": true,
+        "flat_cap/0": true,
+        "flat_cap/1": true,
+        "straw/0": true
+      },
+      "overrides": {
+        "mara": {
+          "group_weights": {
+            "flat_cap": 8
+          }
+        },
+        "leo": {
+          "group_weights": {
+            "headscarf": 0,
+            "straw": 30
+          }
+        }
+      }
+    },
+    "boots": {
+      "mode": "optional",
+      "chance": 60,
+      "groups": {},
+      "items": {
+        "clog/0": true,
+        "boots/0": true,
+        "wellies/0": true
+      }
+    }
+  },
+  "equipment": {
+    "market_stall": true,
+    "clothes_stall": true
+  }
+}

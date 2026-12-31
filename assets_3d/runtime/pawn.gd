@@ -170,7 +170,8 @@ func equip(p):
 # Plates and glasses are held level in front, one in each hand if there are two.
 const CARRY={"plated_meal":"plated_meal","dining_plate":"plated_meal","beer_pint":"beer_pint","drink_can":"drink_can","gift_bag":"gift_bag",
 	"island_spirits":"shop_bottle","island_beer":"shop_bottle","wine_bottle":"shop_bottle","champagne_bottle":"shop_bottle","sun_lotion":"shop_small","palm_souvenir":"shop_small","snack":"shop_small",
-	"island_postcard":"shop_card","beach_shades":"shop_shades","beach_ball":"shop_ball","groceries":"groceries"}
+	"island_postcard":"shop_card","beach_shades":"shop_shades","beach_ball":"shop_ball","groceries":"groceries",
+	"fish_parcel":"shop_small","lobster":"shop_small","vegetable":"shop_small","cheese":"shop_small","pottery":"shop_small","posy":"shop_small","apple":"shop_small","orange":"shop_small","banana":"shop_small","grapes":"shop_small","baguette":"shop_bottle"}
 # Clothes lie across both arms once somebody has folded them.
 static func carry_kind(item)->String:
 	if item.get("state","")=="Folded" and item.get("asset","") in ["garment","drying_swimwear"]:return "shop_fold"

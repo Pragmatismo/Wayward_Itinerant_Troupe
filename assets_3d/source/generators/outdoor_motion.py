@@ -214,22 +214,23 @@ def diving_board():
 
 
 # ------------------------------------------------------------------ beach kitchen
-def beach_kitchen():
+def beach_kitchen(asset='beach_kitchen',plate='Pizza slices'):
     top=1.022
     def serve(label,motion,meal,**extra):
         a=action(label,motion,top,'plated_meal:'+meal);a.update(extra);return a
     base=json.loads((ROOT/'animations/default/object/bar_counter.caj').read_text())
     idle={'standing':base['nodes']['standing']}
-    head=dict(format=FORMAT,asset='beach_kitchen',roles=['guest'],occupancy='exclusive',start='standing',variants={},grounded=True,nodes=idle)
+    head=dict(format=FORMAT,asset=asset,roles=['guest'],occupancy='exclusive',start='standing',variants={},grounded=True,nodes=idle)
     # A guest helping themselves from the front when nobody is on duty.
-    write('animations/default/object/beach_kitchen.caj',dict(head,slots={'front':{'guest':[.62,0,.92,180]}},
-        actions={'serve':serve('Help yourself','collect','Pizza slices',gives=['plated_meal'])}))
-    write('animations/bar_service/object/beach_kitchen.caj',dict(head,slots={'back':{'guest':[-.05,0,-.80,0]}},
-        actions={'take_order':action('Take the order','chat'),'bake':serve('Plate it up','stock','Pizza slices'),
-                 'serve':serve('Hand it over','handover','Pizza slices'),'wipe':action('Wipe the counter','wipe',top)}))
+    write('animations/default/object/%s.caj'%asset,dict(head,slots={'front':{'guest':[.62,0,.92,180]}},
+        actions={'serve':serve('Help yourself','collect',plate,gives=['plated_meal'])}))
+    write('animations/bar_service/object/%s.caj'%asset,dict(head,slots={'back':{'guest':[-.05,0,-.80,0]}},
+        actions={'take_order':action('Take the order','chat'),'bake':serve('Plate it up','stock',plate),
+                 'serve':serve('Hand it over','handover',plate),'wipe':action('Wipe the counter','wipe',top)}))
 
 
 if __name__=='__main__':
     for make in (mower,hammock,pool_steps,diving_board):
         d=make();write('animations/default/object/%s.caj'%d['asset'],d)
     beach_kitchen()
+    beach_kitchen('fish_fryer','Fried fish in paper')

@@ -144,7 +144,11 @@
           "yoga_breeches": false,
           "yoga_scrubs": false,
           "yoga_scrubs_blue": false,
-          "yoga_overalls": false
+          "yoga_overalls": false,
+          "yoga_oilskin": false,
+          "yoga_rating": false,
+          "yoga_rating_blue": false,
+          "yoga_canvas": false
         }
       },
       "ears": {
@@ -352,7 +356,8 @@
           "tee_scrubs": false,
           "tee_scrubs_blue": false,
           "tee_tunic": false,
-          "tee_overalls": false
+          "tee_overalls": false,
+          "tee_bib": false
         },
         "overrides": {
           "leo": {

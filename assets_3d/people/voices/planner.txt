@@ -120,6 +120,17 @@ A long lunch. Loosen belt first
 [plan]. Pudding is not optional
 Dinner. Ask what the sauce is, nod
 
+# plan/harbour_walk
+Once round the harbour. Hat
+Look at boats with an open mind
+[plan]. Don't lean on anything
+Harbour. Bring something for the gulls. Not my lunch
+
+# plan/market_morning
+Market, early, before the good jugs go
+[plan]. A list. Stick to the list
+Squeeze things at the market
+
 # plan/shopping
 Shop. Something for next door
 Souvenirs. Under ten each
@@ -238,6 +249,18 @@ Hot tub
 Hot tub. Get in slowly
 [plan]. Neutral expression
 Tub. Say hello but not too much
+
+# plan/harbour
+Look at the boats
+Harbour. Point at things
+[plan]. Wear a hat you don't like
+Watch somebody mend a net
+
+# plan/market
+Market. Just looking
+Buy one (1) jug
+[plan]. Small notes only
+Market. Do NOT get a donkey
 
 # plan/shore
 Walk on the beach. Think

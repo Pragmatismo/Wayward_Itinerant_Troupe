@@ -1,0 +1,15 @@
+{
+  "name": "Market",
+  "icon": "shopping",
+  "sell": "Squeeze a melon. Haggle for a jug.",
+  "also": {
+    "discovery": 0.5
+  },
+  "place": "The market",
+  "staff": "stallholder",
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "when": "morning midday afternoon"
+}

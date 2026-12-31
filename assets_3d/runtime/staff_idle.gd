@@ -1,7 +1,7 @@
 extends RefCounted
 ## A chair session holds a single seat through successive desk activities.
 ## All tasks use the chair's own entry, resting pose and exit.
-const VERBS=["solitaire","magazine","loiter","nails","telephone","conversation","stretch","watch","notes","lean","polish"]
+const VERBS=["solitaire","magazine","loiter","nails","telephone","conversation","stretch","watch","notes","lean","polish","call"]
 var first=""
 var until=0.
 var reception=false
@@ -78,7 +78,8 @@ func bind(g,p):
 	if shift.job.tasks.values().any(func(cfg):return cfg.lane=="Routine" and cfg.enabled and cfg.weight>0):
 		routine_due=shift.next
 	s.doc=s.doc.duplicate(true)
-	var actions=g.clip(p.styles,"object","staff_chair").get("actions",{})
+	# Nobody plays patience standing up.
+	var actions=g.clip(p.styles,"object","staff_chair").get("actions",{}) if not s.doc.get("upright",false) else {}
 	for id in actions:
 		if actions[id].get("staff_idle",false) and not s.doc.actions.has(id):
 			s.doc.actions[id]=actions[id]
@@ -164,18 +165,19 @@ func decide(s):
 			s.choose(call)
 			p.mind.why="Serving"
 			return
-	if verb in ["lean","polish"] and not till:verb="watch"
+	if verb in ["lean","polish","call"] and not till:verb="watch"
 	if serving:
 		verb="check_in"
 	elif not verb:
 		verb=next_activity(s)
-	if verb=="loiter":verb="watch"
+	if verb=="loiter" or not s.doc.actions.has(verb):verb="watch"
 	partner=neighbour(g,p) if verb=="conversation" else null
 	if verb=="conversation" and not partner:verb="watch"
 	if not s.choose(verb,INF):
 		s.cancel()
 		return
 	previous=verb
+	if verb=="call":g.shop.cry(till,p)
 	var title=s.beat.label
 	if partner:
 		title+=" · "+partner.identity.name

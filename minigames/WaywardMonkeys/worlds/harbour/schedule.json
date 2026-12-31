@@ -1,0 +1,12 @@
+{
+  "about": "When things open and who comes. crowd is which groups in characters/groups people belong to here, and how much of each. The rest is as in minigames/Sunward/schedule.json.",
+  "setup": 30,
+  "guests": { "limit": 60, "occupancy": 60, "crowd": { "Guest": 52, "Local": 28, "Sailor": 12, "Sailor in blues": 8 } },
+  "places": {
+    "The bar": { "opens": "6:00", "closes": "23:59", "staff": "all" },
+    "The market": { "opens": "6:00", "closes": "21:00", "staff": "all" }
+  },
+  "teams": {},
+  "events": [],
+  "weather": { "forecast": true }
+}

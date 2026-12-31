@@ -35,6 +35,8 @@ Run `godot --headless --path character_editor -s tests/pastimes.gd` to check the
 
 ## Clothing
 
+Three-dimensional clothes are built in [outerwear_mesh.gd](outerwear_mesh.gd), and everything for the sea in [seawear.gd](seawear.gd): sailors' caps, blouses and bell-bottoms, oilskins, sou'westers, jerseys, flat caps and headscarves. Whole outfits to try are in [outfits.json](../clothing/outfits.json). Nobody wears a new piece until their group, their job or they themselves allow it.
+
 Open **Clothing** from Studio to create and edit individual pieces. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
 
 Click the pose name to cycle through Relaxed, Arms out, Show wrists and Catwalk, or choose from the arrow menu. The catwalk uses the shared walk clip and turns at both ends. **Follow slot** zooms in and tracks the selected attachment. Right drag to orbit, middle drag to pan and scroll to zoom. Front, Side, Back and ¾ restore a full-length view.

@@ -1,0 +1,43 @@
+{
+ "id": "hb_wave",
+ "name": "Wave at a boat",
+ "need": "pastime",
+ "counts": "harbour",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "To the edge",
+   "arg": "@harbour 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Ahoy",
+   "arg": "wave_out_to_sea look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "It is empty",
+   "arg": "sulk|belly_laugh mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

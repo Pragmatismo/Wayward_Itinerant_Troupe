@@ -1,0 +1,12 @@
+{
+  "title": "THE OLD HARBOUR",
+  "notes": "A fishing port on market day.",
+  "start": "harbour",
+  "maps": {
+    "harbour": { "name": "The Old Harbour", "file": "harbour.map", "spawn": [-1.5, 5.6] }
+  },
+  "lift": "The way home",
+  "player_group": "Guest",
+  "states": {},
+  "changes": []
+}

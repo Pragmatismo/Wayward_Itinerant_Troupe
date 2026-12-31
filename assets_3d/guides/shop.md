@@ -30,6 +30,18 @@ Shelves, chillers and display stands work without a shop round them. Put a beer 
 - **Staff on duty** stick to soft drinks.
 - **They fill up again** by themselves, one item every half an hour. They are never shut.
 
+## Market stalls
+
+A stall is a shop all by itself, shelf and till in one. Put down any number of **Market stalls** or **Clothes stalls** and give people the **Stallholder** job. Nothing has to be painted: each takes the nearest one nobody has. Paint a zone to keep somebody to a few of them.
+
+- **Stallholders** stand behind their stall, set the goods straight, lean, count the takings and shout about it.
+- **Customers** look along it, pick something up, pay whoever is minding it, and wander on to the next one. The more stalls are open, the more people come.
+- **With nobody to mind it** a stall is packed up. It is set out again when somebody comes to work.
+
+`stalls` in [shop.json](../shop.json) says which models are stalls, which job minds them and how far in front to stand. The cries are the `call` lines there. Motions are in `source/generators/stall_motion.py`, and goods in `harbour_goods.py`.
+
+Cooked food comes from a counter with a server behind it instead. **Fish fryer** and **Beach kitchen counter** are both looked after by a bartender, or people help themselves.
+
 ## What happens
 
 - **Customers** look along the shelves, crouch for the bottom one, read labels, hold shirts up, try on sunglasses and peer into the beer chiller. Some choose something, carry it to the till and wait their turn. They leave with a paper bag, or with the beach ball under both arms, and put it away a little later.

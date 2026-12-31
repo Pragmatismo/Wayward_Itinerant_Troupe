@@ -358,7 +358,9 @@ func calendar(p):
 		for event in data.schedule:
 			var start=day*1440.+event[1]
 			var end=day*1440.+event[2]
-			if end>g.minutes:m.events.append([event[0],randf_range(maxf(g.minutes,start),end)])
+			# Whoever turns up halfway through breakfast has as likely as not had some.
+			var at:=randf_range(start,end)
+			if at>g.minutes:m.events.append([event[0],at])
 		m.events.sort_custom(func(a,b):return a[1]<b[1])
 	while m.events and g.minutes>=m.events[0][1]:
 		flag(p,m.events.pop_front()[0])
@@ -399,11 +401,16 @@ func update(p,dt):
 				finish_meal(p)
 				p.cooldown=1.
 
+# What is left of it. Nothing at all, of an apple.
+func leave_behind(p,meal:String,site={}):
+	var what:String=g.shop.opened(meal).get("leaves","Dirty plate")
+	if what:g.mess.consume(p,what,site)
+
 func finish_meal(p):
 	if not p.mind.meal or not p.take(p.mind.meal):
 		p.mind.meal=""
 		return
-	g.mess.consume(p,"Wrapper" if p.mind.meal=="snack" else "Dirty plate")
+	leave_behind(p,p.mind.meal)
 	p.mind.meal=""
 	p.mind.erase("bar_meal")
 	clear(p,"hunger")
@@ -445,7 +452,7 @@ func completed(p,s,key):
 	elif key=="defeat":g.feelings.moment(p,"negative","lost on "+s.obj.f.name)
 	if key in data.exercise.get(model,[]):flag(p,"thirst")
 	if key=="dine" or (key=="eat" and (model in ["restaurant_chair","bar_table"] or m.meal)):
-		g.mess.consume(p,"Wrapper" if m.meal=="snack" or "snack" in s.beat.get("consumes",[]) else "Dirty plate",s.obj)
+		leave_behind(p,"snack" if "snack" in s.beat.get("consumes",[]) else m.meal,s.obj)
 		m.erase("bar_meal")
 		m.meal=""
 		clear(p,"hunger")

@@ -86,13 +86,16 @@ func hire():
 			var at=null
 			for k in 60:
 				var q:Vector2
-				if h.has("at"):q=Vector2(h.at[0],h.at[1])+Vector2.RIGHT.rotated(randf()*TAU)*randf()*k*.05
+				if h.has("at"):
+					# One place, or several to share out.
+					var to:Array=h.at[i%h.at.size()] if h.at[0] is Array else h.at
+					q=Vector2(to[0],to[1])+Vector2.RIGHT.rotated(randf()*TAU)*randf()*k*.05
 				else:q=Vector2(Plan.cell_at(area.floor_tiles.keys().filter(func(c):return area.floor_tiles[c]=="2").pick_random()))+Vector2(randf(),randf())
 				if g.spacing.walkable(g.world.routes,q) and g.available_ground(q) and g.spacing.vacant(g,q,[]):
 					at=q
 					break
 			if at==null:continue
-			var p=g.behaviour.spawn("",h.job,"hired_"+h.job if area else "",at)
+			var p=g.behaviour.spawn("Group · "+h.group if h.has("group") else "",h.job,"hired_"+h.job if area else "",at)
 			if p==null:continue
 			g.hired[h.job]=g.hired.get(h.job,0)+1
 			var r:Dictionary=g.register.of(p)

@@ -1,0 +1,53 @@
+{
+ "id": "hb_boats",
+ "name": "Look at the boats",
+ "need": "pastime",
+ "counts": "harbour",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Down to the boats",
+   "arg": "@harbour 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "She is a beauty",
+   "arg": "admire_view|point_out look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "And that one",
+   "arg": "@harbour 1",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "You could live on that",
+   "arg": "point_out|tall_story|weigh_it_up mate",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

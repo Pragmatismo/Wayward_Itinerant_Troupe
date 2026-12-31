@@ -1,0 +1,153 @@
+{
+  "id": "fisher",
+  "name": "Fisherman",
+  "parent": "hospitality",
+  "description": "Mends nets, sorts the catch, sees to the lobster pots, coils rope and looks at the weather. Goes to whichever of those there are. Paint a zone to keep them on their own quay.",
+  "need": "quay_work",
+  "interval": [
+    6,
+    24
+  ],
+  "styles": [
+    "quay_service"
+  ],
+  "tasks": {
+    "quay_mend": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_heap": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_sort": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 90,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_pots": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 70,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_rope": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 55,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "quay_look": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_bib": true,
+        "tee_stripe": true
+      },
+      "item_weights": {
+        "tee_stripe": 45
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_oilskin": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 52,
+      "groups": {},
+      "items": {
+        "oilskin/0": true,
+        "oilskin/1": true,
+        "oilskin/2": true,
+        "gansey/0": true
+      },
+      "group_weights": {
+        "oilskin": 100,
+        "gansey": 25
+      },
+      "item_weights": {
+        "oilskin/0": 100,
+        "oilskin/1": 35,
+        "oilskin/2": 30
+      }
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 88,
+      "groups": {},
+      "items": {
+        "souwester/0": true,
+        "souwester/1": true,
+        "flat_cap/1": true,
+        "flat_cap/2": true
+      },
+      "group_weights": {
+        "souwester": 100,
+        "flat_cap": 45
+      },
+      "item_weights": {
+        "souwester/1": 25
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "wellies/0": true,
+        "wellies/1": true
+      }
+    }
+  },
+  "equipment": {
+    "net_rack": true,
+    "fishing_net": true,
+    "fish_boxes": true,
+    "lobster_pots": true,
+    "rope_coil": true,
+    "bollard": true
+  }
+}

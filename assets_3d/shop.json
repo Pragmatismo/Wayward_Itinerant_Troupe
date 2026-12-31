@@ -1,5 +1,10 @@
 {
   "about": "What the hotel shop sells, where the spares are kept and what gets said over the counter. goods: for each fixture, by variant, a list of [item, variant]. boxes: where the assistant finds more. holds is how many of a thing fit on one fixture. refill is how many minutes a shelf outside any shop takes to get one back. opened: what people have there and then, the need it sees to, what it leaves behind, whose clip to drink it with, how likely they are to open one they bought, and whether it is off limits on duty.",
+  "about_stalls": "stalls: things that are a shop all by themselves, which job runs one, how far in front of it people stand to pay, and what state it is in when it is open and shut.",
+  "stalls": {
+    "market_stall": { "job": "stallholder", "front": 1.1, "open": "Open", "shut": "Packed up" },
+    "clothes_stall": { "job": "stallholder", "front": 0.98 }
+  },
   "till": { "shop_counter": ["With register"] },
   "boxes": { "kitchen_rack": ["Wide with boxes", "Narrow with boxes"] },
   "holds": 9,
@@ -21,6 +26,18 @@
       "Bikini": [["drying_swimwear", "Bikini"]],
       "One-piece": [["drying_swimwear", "One-piece"]]
     },
+    "market_stall": {
+      "Fish": [["fish_parcel", "Mackerel"], ["fish_parcel", "Red mullet"], ["fish_parcel", "Sea bass"], ["lobster", "Blue"]],
+      "Fruit": [["apple", "Default"], ["orange", "Default"], ["banana", "Default"], ["grapes", "Black"], ["grapes", "Green"]],
+      "Vegetables": [["vegetable", "Aubergine"], ["vegetable", "Leeks"], ["vegetable", "Tomatoes"], ["vegetable", "Artichoke"]],
+      "Bread and cheese": [["baguette", "Default"], ["baguette", "Default"], ["cheese", "Wedge"], ["cheese", "Whole"]],
+      "Pots and pans": [["pottery", "Jug"], ["pottery", "Vase"], ["pottery", "Fish plate"], ["pottery", "Donkey"]],
+      "Flowers": [["posy", "Default"]]
+    },
+    "clothes_stall": {
+      "Coral stripe": [["garment", "Hawaiian shirt"], ["garment", "Summer dress"], ["garment", "Shorts"], ["garment", "Sunset T-shirt"]],
+      "Sea stripe": [["garment", "Striped T-shirt"], ["garment", "Blouse"], ["garment", "Tie-dye T-shirt"]]
+    },
     "assorted_clothes": { "Default": [["garment", "Summer dress"], ["garment", "Chinos"], ["garment", "Check shirt"], ["garment", "Blouse"], ["garment", "Pleated skirt"]] },
     "shop_chiller": { "Refrigerated": [["drink_can", "Default"]] },
     "shop_snacks": { "Snacks": [["snack", "Chocolate bar"], ["snack", "Crisps"], ["snack", "Cookies"]] },
@@ -32,10 +49,16 @@
     "drink_can": { "need": "thirst", "leaves": "Can", "like": "beer_pint", "open": 1 },
     "island_beer": { "need": "thirst", "leaves": "Bottle", "like": "beer_bottle", "open": 0.9, "strong": true },
     "island_spirits": { "need": "thirst", "leaves": "Bottle", "like": "beer_bottle", "open": 0.35, "strong": true },
-    "snack": { "need": "hunger", "leaves": "Wrapper", "open": 0.9 }
+    "snack": { "need": "hunger", "leaves": "Wrapper", "open": 0.9 },
+    "apple": { "need": "hunger", "leaves": "", "open": 0.8 },
+    "orange": { "need": "hunger", "leaves": "", "open": 0.6 },
+    "banana": { "need": "hunger", "leaves": "Wrapper", "open": 0.8 },
+    "grapes": { "need": "hunger", "leaves": "", "open": 0.8 }
   },
   "names": {
     "beach_ball": "a beach ball", "sun_lotion": "sun lotion", "palm_souvenir": "a palm tree for the mantelpiece", "island_postcard": "a postcard", "beach_shades": "sunglasses", "drink_can": "a cold can",
+    "fish_parcel": "a fish in newspaper", "lobster": "a lobster", "vegetable": "vegetables", "cheese": "a piece of cheese", "pottery": "something painted", "posy": "a bunch of flowers", "baguette": "a loaf",
+    "apple": "an apple", "orange": "an orange", "banana": "a banana", "grapes": "a bunch of grapes",
     "drying_swimwear": "swimwear", "garment": "something to wear"
   },
   "talk": {
@@ -51,6 +74,21 @@
     "drink_can": ["Straight out of the cold."],
     "island_spirits": ["It's better if you don't smell it first.", "My uncle makes that one.", "It takes varnish off, that.", "Lovely with ice. And company."],
     "island_beer": ["Brewed just up the hill.", "It bites back, that one.", "One a night, they say."],
+    "fish_parcel": ["He was swimming this morning.", "Eat it today. I mean that.", "Mind the end, it looks at you."],
+    "lobster": ["He's not dangerous. He's disappointed.", "Hold him behind the arms.", "That one bit my brother."],
+    "vegetable": ["Straight out of my own garden.", "It's meant to be that shape.", "You want to boil that."],
+    "cheese": ["It's ready. It's very ready.", "Keep it out of the wardrobe.", "Goat. You can tell, can't you?"],
+    "pottery": ["No two alike. Not on purpose.", "It leaks a bit. It's an ornament.", "The donkey's my best seller."],
+    "posy": ["Somebody's in trouble.", "She'll love those. Or he will.", "Water. Not wine."],
+    "baguette": ["Still warm. So am I.", "Don't lean on it."],
+    "apple": ["Give it a rub."], "orange": ["Sweet as anything."], "banana": ["Best eaten."], "grapes": ["One for you, one for me."],
+    "call": ["Best on the quay!", "Come and have a look!", "Don't be shy, it won't bite!", "Last few! There's always a last few!"],
+    "call fish": ["Fresh this morning! Same as yesterday!", "Mackerel! Lovely mackerel!", "Look him in the eye, madam!", "Lobsters! Slightly cross!"],
+    "call fruit": ["Ripe and ready, and so's the fruit!", "Feel the weight of that!", "Oranges! Big as your head!", "Have a squeeze, love. Of the melon."],
+    "call vegetables": ["Leeks! Get your leeks!", "Look at the size of that!", "Good firm aubergines!"],
+    "call bread and cheese": ["Hot bread! Cold cheese!", "Have a nibble, go on!", "It's supposed to smell!"],
+    "call pots and pans": ["Hand made! These hands!", "Every one a mistake, and all the better for it!", "Mind your elbows!"],
+    "call flowers": ["Say it with flowers! Say sorry with more!", "Who's the lucky lady?", "Something for the balcony!"],
     "thanks": ["Thank you.", "Cheers.", "Lovely.", "Keep the change."],
     "closing": ["Closing for a minute, everybody.", "I'm just shutting up for a bit.", "Back in five minutes. Hotel minutes."],
     "open": ["We're open.", "Right. Where were we?"],

@@ -2584,10 +2584,12 @@ func shop_checks():
 		for variant in E[model].variants:
 			var list=S.rules.goods[model].get(variant,[])
 			var o={"f":{"model":model,"variant":variant,"state":E[model].variants[variant].keys()[0]}}
-			var shop_side=g.clip(["shop_service"],"object",model)
+			# A market stall is minded by whoever has it, and never runs out for long.
+			var pitch:bool=S.rules.stalls.has(model)
+			var shop_side=g.clip(["stall_service" if pitch else "shop_service"],"object",model)
 			var guest_side=g.clip([],"object",model)
 			expect(list and list.all(func(w):return S.item(w)),model+" · "+variant+" sells something")
-			expect(shop_side.get("actions",{}).has("restock") and guest_side.get("actions",{}).has("browse") and guest_side.actions.has("take"),model+" · looks, takes and refills")
+			expect(shop_side.get("actions",{}).has("serve" if pitch else "restock") and guest_side.get("actions",{}).has("browse") and guest_side.actions.has("take"),model+" · looks, takes and refills")
 			for w in list:
 				expect(S.kind(w)!="" and g.clip([],"object","shop_counter").actions.has("pay_"+S.kind(w)) and g.clip([],"object","kitchen_rack").actions.has("take_"+S.kind(w)),"%s can be fetched, carried and paid for"%[w])
 	# A room with one way in, and that has a shutter.

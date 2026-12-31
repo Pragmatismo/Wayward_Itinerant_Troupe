@@ -216,6 +216,18 @@ static func pattern(item,back):
 					detail+=stroke("M152 154H218V216H152Z M294 154H360V216H294Z M152 170H218 M294 170H360",trim,5)
 					detail+='<rect x="300" y="128" width="54" height="17" rx="5" fill="#f3ead0"/>'+stroke("M308 137h38",trim,3)
 					detail+=stroke("M166 150V178 M176 150V178",pop,5)
+			if style=="bib":
+				# Yellow oilskin over a jersey: a bib in front, crossed braces behind.
+				detail=stroke("M0 146H109 M403 146H512","#1c2740",14)
+				for y in range(26,150,9):detail+=stroke("M0 %dH109 M403 %dH512"%[y,y],"#24324f",2)
+				if back:
+					detail+='<path fill="%s" d="M110 268Q256 250 402 268V372H110Z"/>'%trim+stroke("M166 8L322 262 M346 8L190 262",trim,24)
+					detail+=stroke("M112 268Q256 250 400 268","#b98514",5)
+				else:
+					detail+='<path fill="%s" d="M176 142H336L356 262H402V372H110V262H156Z"/>'%trim
+					detail+=stroke("M160 14L190 158 M352 14L322 158",trim,24)+stroke("M180 146H332L354 266 M180 146L158 266","#b98514",5)
+					detail+=stroke("M206 186H306V246H206Z","#b98514",5)
+					for x in [191,321]:detail+='<rect x="%d" y="140" width="22" height="20" rx="4" fill="%s"/>'%[x-11,pop]
 			if style=="sun" and not back:
 				detail='<circle cx="256" cy="144" r="54" fill="%s"/><path fill="%s" d="M202 144H310Q256 250 202 144"/>'%[trim,pop]
 				for i in 4:detail+=stroke("M196 %d q28 -12 60 0 t60 0"%(147+12*i),base,6)
@@ -243,7 +255,7 @@ static func pattern(item,back):
 		"shorts","yoga":
 			var yoga=item.family=="yoga"
 			var waist=285 if yoga else 325
-			var end=930 if yoga else (519 if style=="stripe" else 574)
+			var end=(748 if style=="canvas" else 930) if yoga else (519 if style=="stripe" else 574)
 			shape="M110 %dH402V%dH110Z"%[waist,end]
 			hem="M110 %dH402 M110 %dH402"%[waist+20,end-7]
 			if style in ["stripe","panel"]:
@@ -260,6 +272,27 @@ static func pattern(item,back):
 					detail+=stroke("M256 %dV372"%waist,pop,3)+stroke("M132 342L170 392 M380 342L342 392",trim,5)
 					# Padded knees, well used.
 					detail+='<rect x="140" y="628" width="84" height="96" rx="12" fill="%s"/><rect x="288" y="628" width="84" height="96" rx="12" fill="%s"/>'%[trim,trim]
+			if style=="oilskin":
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,6)+stroke("M110 %dH402"%(waist+14),trim,8)
+				detail+=stroke("M256 %dV470"%waist,trim,4)
+				for y in [520,610,705,790]:detail+=stroke("M130 %dq40 18 88 4 M294 %dq44 20 88 2"%[y,y+22],trim,5)
+			if style.begins_with("rating"):
+				# A flap across the front with buttons down both sides, laced up behind.
+				detail+=stroke("M110 %dH402"%(waist+16),trim,16)+stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,4)
+				detail+=stroke("M183 451V913 M329 451V913",trim,3)
+				if back:detail+=stroke("M246 288l22 12 M246 300l22 12 M246 312l22 12 M268 288l-22 12 M268 300l-22 12 M268 312l-22 12",pop,3)
+				else:
+					detail+=stroke("M188 312H324V404H188Z",trim,4)
+					for x in [200,312]:
+						for y in [324,346,368,390]:detail+='<circle cx="%d" cy="%d" r="5" fill="%s"/>'%[x,y,pop]
+			if style=="canvas":
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,5)+stroke("M110 %dH402"%(waist+16),trim,14)
+				detail+='<rect x="110" y="722" width="292" height="26" fill="%s"/>'%pop
+				if back:detail+=stroke("M146 372H222V446H146Z M290 372H366V446H290Z",trim,5)
+				else:
+					detail+=stroke("M256 %dV372"%waist,trim,4)+stroke("M132 342L170 392 M380 342L342 392",trim,5)
+					# A patch, and not the first.
+					detail+='<rect x="146" y="612" width="58" height="62" rx="5" fill="#5d7391"/>'+stroke("M146 612h58v62h-58Z",pop,3)
 			if style=="breeches":
 				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,16)
 				detail+=stroke("M110 %dH402"%(waist+22),pop,12)

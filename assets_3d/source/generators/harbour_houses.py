@@ -243,6 +243,7 @@ HOUSES={
 UPSTAIRS={
     '6 x 6 m · rose':dict(size=(6.2,6.2,1),wall='rose',paint='green',windows=3,balcony=dict(floor=0,wide=2.0),base=.12),
     '8 x 6 m · ochre':dict(size=(8.2,6.2,1),wall='ochre',paint='teal',windows=3,balcony=dict(floor=0,wide=2.4),base=.12),
+    '5 x 4 m · just a roof, white':dict(size=(5.2,4.2,0),wall='white',paint='blue',base=.12,pitch=24),
     '8 x 6 m · roof terrace':dict(size=(8.2,6.2,1),wall='white',paint='blue',windows=3,roof='flat',base=.12),
 }
 

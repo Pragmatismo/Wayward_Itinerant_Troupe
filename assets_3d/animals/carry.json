@@ -144,6 +144,12 @@
    "size": 1.0,
    "plays": "mirror"
   },
+  "medals": {"slot": "neck", "bone": "neck", "at": [0.0, -0.098, 0.066], "turn": [30, 0, 0], "size": 1.0, "plays": "mirror"},
+  "neckerchief": {"slot": "neck", "bone": "neck", "at": [0, -0.02, 0.01], "turn": [42, 0, 0], "size": 0.98, "plays": "mirror"},
+  "anchor_pendant": {"slot": "neck", "bone": "neck", "at": [0, -0.012, 0.012], "turn": [44, 0, 0], "size": 1.0, "plays": "mirror"},
+  "eye_patch": {"slot": "eyes", "macaque": {"bone": "head", "at": [0, 0.0435, 0.061], "up": [0, 0.08, 0.033, -38], "slip": [0, -0.015, 0.006, 16]}, "parts": [["ball", "1d1f27", -0.0238, 0, 0, 0.05, 0.046, 0.011, 0], ["ball", "2f323d", -0.03, 0.008, 0.005, 0.012, 0.008, 0.003, 0], ["box", "1d1f27", -0.03, 0.022, -0.006, 0.05, 0.005, 0.004, 0], ["box", "1d1f27", 0.018, 0.026, -0.004, 0.05, 0.005, 0.004, 0], ["box", "1d1f27", -0.0475, 0.01, -0.027, 0.0035, 0.0055, 0.056, 4], ["box", "1d1f27", 0.0475, 0.024, -0.027, 0.0035, 0.0055, 0.056, -4]], "plays": "cool"},
+  "spyglass": {"plays": "selfie"},
+  "ship_in_bottle": {"plays": "show"},
   "flower_crown": {
    "slot": "head",
    "bone": "head",

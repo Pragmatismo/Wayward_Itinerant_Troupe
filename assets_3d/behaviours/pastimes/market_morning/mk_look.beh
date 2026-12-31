@@ -1,0 +1,35 @@
+{
+ "id": "mk_look",
+ "name": "Go along the stalls",
+ "need": "pastime",
+ "counts": "market",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Start here",
+   "arg": "@market 2",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Hm",
+   "arg": "weigh_it_up|peer_in look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

@@ -58,6 +58,7 @@ func floor_changed():
 	sites.clear()
 	made.clear()
 	flowers.clear()
+	sights.clear()
 	changing.floor_changed()
 	if g.config.maps[g.map_id].get("staff_only",false):return
 	var layers:Dictionary=g.world.plan.get("overlays",{})
@@ -602,7 +603,9 @@ func feasible(p,s:Dictionary,id:String)->bool:
 		"Share":
 			if not beckon(p,false):return false
 		"Stroll":
-			if n.get("arg","").get_slice(" ",0) in ["shore"] and s.party.site.edge.size()<2:return false
+			var to:String=n.get("arg","").get_slice(" ",0)
+			if to=="shore" and s.party.site.edge.size()<2:return false
+			if to.begins_with("@") and sights_near(to.substr(1),s.party.site).is_empty():return false
 	return essentials(chain).all(func(at):return reachable(p,s,chain,at))
 
 func reachable(p,s:Dictionary,chain:Dictionary,at:String)->bool:
@@ -706,6 +709,7 @@ func strolling(p,f)->bool:
 
 func next_stop(p,kind:String,f)->Vector2:
 	var s:Dictionary=of(p).party.site if has(p) else {}
+	if kind.begins_with("@"):return beside(p,kind.substr(1),s,f)
 	match kind:
 		"shore":
 			var line:Array=s.get("edge",[])
@@ -764,6 +768,31 @@ func next_stop(p,kind:String,f)->Vector2:
 			f.memory.look=q.here
 			return q.here+(p.here-q.here).normalized()*1.2
 	return somewhere(p,s,p.here) if s else Vector2.INF
+
+# Up to one of the things that belong to some activity, to have a look at it. What is out on the
+# water or up on a shelf is looked at from as near as anybody can get.
+func beside(p,id:String,s:Dictionary,f)->Vector2:
+	var list:=sights_near(id,s)
+	list.shuffle()
+	list=list.slice(0,10).map(func(o):return [o.at.distance_to(p.here)+randf()*9.+(14. if o.f.id==f.memory.get("seen","") else 0.),o])
+	list.sort_custom(func(a,b):return a[0]<b[0])
+	for x in list.slice(0,5):
+		var o=x[1]
+		var far:float=maxf(o.f.get("width",.6),o.f.get("depth",.6))*.5+.7
+		for i in 6:
+			var way:Vector2=(p.here-o.at).normalized().rotated(randf_range(-.5,.5)*(1.+i*.7))
+			var spot:Vector2i=g.world.routes.nearest(o.at+way*far,3.2)
+			if spot==g.world.routes.INVALID:continue
+			var at:Vector2=(Vector2(spot)+Vector2(.5,.5))/g.world.routes.N
+			if not g.available_ground(at) or not g.spacing.vacant(g,at,[p]) or g.world.routes.walled(at,o.at):continue
+			f.memory.look=o.at
+			f.memory.seen=o.f.id
+			return at
+	return Vector2.INF
+var sights:={}
+func sights_near(id:String,s:Dictionary)->Array:
+	if not sights.has(id):sights[id]=g.world.objects.values().filter(func(o):return Lib.objects.get(o.f.get("model",""),{}).has(id))
+	return sights[id].filter(func(o):return is_instance_valid(o.node) and (s.is_empty() or inside(s,o.at)>0 or not s.key and o.at.distance_to(s.at)<s.radius+9.))
 
 # Everything in flower on this floor, and how close to stand.
 const BLOOM=["flower","flowers","rose","butterfly","wisteria"]

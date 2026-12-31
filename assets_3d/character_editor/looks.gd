@@ -5,11 +5,11 @@ const TAGS=["swimming","sleeping","relaxing","formal","working","wet-weather","s
 const DEFAULTS={
 	"swimming":["swimsuit","bikini_top","bikini_bottom","briefs"],
 	"sleeping":["nightshirt","pyjamas","cami","tank","tee","shorts","socks"],
-	"relaxing":["aloha_open","aloha_buttoned","flip","clog","tennis","deck","cami","tank","crop","halter","bandeau","tee","shorts","yoga","socks","straw","cap","varsity","denim","pleats","swing","boots"],
-	"formal":["tee_plain","socks_plain","pleats","swing","boots"],
-	"working":["tee_polo","yoga_tailored","maid_dress","maid_cap","tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies"],
+	"relaxing":["aloha_open","aloha_buttoned","flip","clog","tennis","deck","cami","tank","crop","halter","bandeau","tee","shorts","yoga","socks","straw","cap","flat_cap","headscarf","gansey","sailor_cap","gob_hat","sailor_blouse","bell_bottoms","varsity","denim","pleats","swing","boots"],
+	"formal":["tee_plain","socks_plain","pleats","swing","boots","captain_cap","sailor_cap","sailor_blouse","bell_bottoms"],
+	"working":["tee_polo","yoga_tailored","maid_dress","maid_cap","tee_plain","tee_stripe","tee_ringer","shorts_plain","yoga_plain","socks","cap","boots","wellies","tee_bib","yoga_oilskin","yoga_canvas","flat_cap","headscarf","gansey","oilskin","souwester","captain_cap"],
 	"sports":["tank","crop","tee_plain","tee_ringer","tee_stripe","shorts","yoga_plain","yoga_panel","yoga_stripe","socks","tennis","cap"],
-	"wet-weather":["tee","yoga","socks","wellies","cap","denim"]
+	"wet-weather":["tee","yoga","socks","wellies","cap","denim","oilskin","souwester"]
 }
 var file
 var tags={}

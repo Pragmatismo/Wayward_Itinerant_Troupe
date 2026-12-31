@@ -9,7 +9,8 @@
     ["Theatre scrubs green","4f9c97","3a7a76","eef4f2","scrubs"],
     ["Theatre scrubs blue","5f93c4","44719d","eef2f7","scrubs_blue"],
     ["Beautician tunic","f3dfe0","c4677a","fffaf2","tunic"],
-    ["Boiler suit top","2f5377","203a56","e3a53a","overalls"]]},
+    ["Boiler suit top","2f5377","203a56","e3a53a","overalls"],
+    ["Fisherman's bib and brace","2b3a5c","efb92a","c9ced1","bib"]]},
   {"id":"bikini_top","name":"Bikini top","slot":"tops","style":-0.95,"smartness":0.18,"variants":[
     ["Coral reef","d8475a","ffcd9b","fff3ce","dot"],
     ["Deep ocean","153452","32c3b4","efb05f","wave"],
@@ -33,7 +34,11 @@
     ["Pressed work trousers","283548","18263a","445164","tailored"], ["Riding breeches", "efe4cb", "f3b43a", "c9b48f", "breeches"],
     ["Theatre trousers green","4f9c97","3a7a76","eef4f2","scrubs"],
     ["Theatre trousers blue","5f93c4","44719d","eef2f7","scrubs_blue"],
-    ["Boiler suit trousers","2f5377","203a56","e3a53a","overalls"]]},
+    ["Boiler suit trousers","2f5377","203a56","e3a53a","overalls"],
+    ["Oilskin trousers","efb92a","c98f16","8f6a1c","oilskin"],
+    ["Sailor's whites","f3f2ea","cfd2d2","213158","rating"],
+    ["Sailor's blues","202c50","151e39","c9ced1","rating_blue"],
+    ["Rolled canvas trousers","8c7a5c","6b5b41","e3d9c0","canvas"]]},
   {"id":"swimsuit","name":"One-piece swimsuit","slot":"full","style":-0.92,"smartness":0.33,"variants":[
     ["Poolside","172f4e","26c5c0","fff0d4","panel"],
     ["Hibiscus","aa2653","fa8880","ffe483","flower"],

@@ -462,6 +462,12 @@ It was *on the back of a cereal box*. I ate forty boxes. I can't look at a raisi
 # reason/doctor
 My doctor said *sea air*. She may have just wanted me out of the surgery.
 I've been told to *avoid stress*, so I've not told anybody where I am.
+# reason/shore_leave
+We've got *shore leave* until midnight. I've been ready since Tuesday.
+I'm *ashore for two days*. The ground's not moving. I don't care for it.
+# reason/local
+I *live here*. You're on my bench, as it happens. No, stay.
+I've *never been anywhere else*. I looked at a brochure once. It was a picture of here.
 # reason/weather
 I came for *a bit of sun*. I've gone the colour of a phone box, but I came for it.
 It was *raining in {home}*, and I thought, well, it can do that without me.
@@ -634,6 +640,25 @@ I'm *between jobs*. Quite a wide between. The view's all right.
 # job/retired_post
 I'm *a retired head*. I still can't see somebody running without wanting to know why.
 I was a *head teacher* for thirty years. I can still stop a corridor with a cough.
+# job/sailor
+I'm *in the navy*. I've been round the world twice and I've mostly seen the inside of a boat.
+I'm a *sailor*. There's a girl in every port, and she's always just leaving.
+I can *tie eleven knots*, sleep in a hammock and iron a collar with a mess tin. I can't swim.
+# job/fisherman
+I *fish*. I'm up at three, I'm soaked by four, and I smell like this. I thought I'd mention it.
+I've got *a small boat* and a big hat. The fish aren't impressed by either.
+# job/net_mender
+I *mend nets*. It's holes, mainly. You'd be surprised how much of it is holes.
+I sit on the quay and *mend nets*, and people take my photograph. I've been on a jigsaw.
+# job/boat_builder
+I *build boats*. They all float. I've had one go sideways, but it floated sideways.
+I'm in *boats*. I can look at a plank and tell you what it wants to be.
+# job/lighthouse
+I *keep the lighthouse*. It's quiet work. I get a lot of moths.
+I'm a *lighthouse keeper*. I've been told I'm hard to get close to. That's more or less the idea.
+# job/landlady
+I run *a boarding house*. Breakfast's at eight. It's not at five past.
+I keep *a respectable house*. I've had two complaints, and they've both left.
 # job/retired_navy
 I spent *thirty years in ships' galleys*. I've got one tattoo and one regret, and they're the same thing.
 I was a *ship's cook*. I can do a roast for two hundred in a gale. I struggle with one.
@@ -823,6 +848,11 @@ I'm mad about *butterflies*. I know the Latin. I only use it if things are going
 # love/shore
 I'll *walk along the shore* for hours, looking down. I've found two rings and a kneecap.
 Long *walks on the beach*, yes, I know. But I actually go. In a cagoule.
+# love/harbour
+I could *look at boats* all day. I don't want one. I'd only have to paint it.
+I like *a working harbour*. There's something about a man with a rope.
+# love/market
+I never miss *a market*. I went out for an onion once and came back with a lamp.
 # love/excursions
 I like *a day out on a boat*. I'm sick every time. It doesn't put me off.
 I *love a coach trip*. A packed lunch, a bit of history, and a woman called Jean being sick.
@@ -890,6 +920,8 @@ I'm not one for *sitting in bars*. I always end up holding somebody's life story
 No *coach trips*. I was left at a cheese farm in 1986. Overnight.
 # hate/dining
 I can't bear *big group meals*. There's always one who wants to split it evenly, and he's had the lobster.
+# hate/market
+I don't like *a market*. I don't want to be shouted at about plums.
 # hate/gifts
 I won't set foot in *a gift shop*. Nobody has ever needed a donkey.
 

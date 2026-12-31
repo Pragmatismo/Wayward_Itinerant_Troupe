@@ -28,6 +28,12 @@ Lead on. Not that fast.
 Towels? Towels. Good.
 Last one in's a bank manager.
 I've got the lotion. You've got the back.
+# off/harbour_walk
+Once round, and then we'll sit down.
+Don't lean on anything. It'll be wet or it'll be fish.
+# off/market_morning
+We're only looking.
+Bring a bag. Bring two bags.
 # off/pool_time
 Shallow end first. We're not animals.
 # off/night_at_the_bar
@@ -125,6 +131,12 @@ a proper go at {pastime}
 sand between the toes and nothing to do about it
 the sea was like a warm bath, only bigger
 fell asleep on a towel and woke up a different colour
+# memory good/harbour_walk
+We went right round the harbour. I've got nineteen photographs of the same boat.
+A man was mending a net. I watched him for twenty minutes. I felt very calm.
+# memory good/market_morning
+I got a jug for next to nothing. I don't know where it's going to go.
+I said "no, thank you" to a man with a fish and he gave me a look I'll keep.
 # memory good/pool_time
 did a length without stopping, twice
 lay by the pool and thought about nothing

@@ -2,7 +2,7 @@
 
 A pastime is a job for somebody on holiday: beach time, a night at the bar, enjoying the flowers. It says what to wear, where to be, what people do there and roughly how long for. Each is one file, `assets_3d/pastimes/<id>.json`, and what people do is made of [behaviour chains](../character_editor/README.md) in `assets_3d/behaviours/pastimes`. Edit both in Character Studio under **Pastimes** and **Behaviour**. A project's own files go in its `pastimes` and `behaviours` folders and are used first.
 
-There are fifteen: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal and shopping.
+There are seventeen: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour and a morning round the market.
 
 ## Where
 
@@ -70,7 +70,7 @@ Give a chain the need `pastime`. `counts` is the activity it stands for, and `co
 | Step | Argument | |
 |---|---|---|
 | Act | `take_a_photo\|sketch look` | One of these clips from `animations/default/prop`, facing what they walked to (`look`), the water (`sea`) or their company (`mate`) |
-| Stroll | `shore 3` | Three legs of a walk: `shore`, `flowers`, `zone`, `spot` (their towel), `music`, `floor` (somewhere to dance), `people` |
+| Stroll | `shore 3` | Three legs of a walk: `shore`, `flowers`, `zone`, `spot` (their towel), `music`, `floor` (somewhere to dance), `people`. `@harbour` goes up to something labelled with that activity, to look at it. Boats are looked at from the quay |
 | Spot | `lie_down,bask*1-2` | Something on their own towel, which goes down first if need be |
 | Activity | `activity_calm sit,breathe` | A scene that needs no furniture |
 | Share | `activity_bar_fun joke\|sing` | A scene for two, with somebody they came with |

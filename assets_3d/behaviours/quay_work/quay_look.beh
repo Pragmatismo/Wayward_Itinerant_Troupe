@@ -1,0 +1,24 @@
+{
+  "id": "quay_look",
+  "name": "Look at the weather",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Look at the weather",
+      "models": "bollard",
+      "arg": "lookout",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

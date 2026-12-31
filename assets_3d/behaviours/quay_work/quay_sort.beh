@@ -1,0 +1,24 @@
+{
+  "id": "quay_sort",
+  "name": "Sort the catch",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Sort the catch",
+      "models": "fish_boxes",
+      "arg": "count|sort,sort,wipe",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "quay_pots",
+  "name": "See to the lobster pots",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "See to the lobster pots",
+      "models": "lobster_pots",
+      "arg": "look,reach|look",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

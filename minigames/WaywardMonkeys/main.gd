@@ -78,8 +78,12 @@ func prepare()->bool:
 	if FileAccess.file_exists("res://runtime/sandbox.gd"):return true
 	for dir in DirAccess.get_directories_at("res://worlds"):
 		var w=JSON.parse_string(FileAccess.get_file_as_string("res://worlds/%s/world.json"%dir)) if FileAccess.file_exists("res://worlds/%s/world.json"%dir) else null
-		if w is Dictionary:return Mount.all(base,Files.find(w.level.project))
+		if w is Dictionary:return Mount.all(base,home_of(w.level))
 	return Mount.all(base)
+
+# A project beside the library, by its name, or one of this game's own worlds.
+func home_of(level:Dictionary)->String:
+	return Files.find(ProjectSettings.globalize_path(level.project) if level.project.begins_with("res://") else level.project)
 
 static func levels()->Array:
 	var out:=[]
@@ -123,7 +127,7 @@ func put_away():
 
 # Put up a map with everything on it. asleep leaves it dark until somebody wants it.
 func open(level:Dictionary,asleep:=false):
-	var project:String=Files.find(level.project)
+	var project:String=home_of(level)
 	if not project:return failed("There is no project called %s."%level.project)
 	var config:Dictionary=Files.config(project)
 	# A map of this game's own.

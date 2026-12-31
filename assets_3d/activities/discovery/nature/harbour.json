@@ -1,0 +1,15 @@
+{
+  "name": "Boats and nets",
+  "icon": "ship",
+  "sell": "Real boats. Real rope. A real smell.",
+  "also": {
+    "relaxation": 0.5
+  },
+  "place": "The harbour",
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

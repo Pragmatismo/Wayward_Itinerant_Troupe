@@ -16,5 +16,12 @@
   "Patient": {"base":{"bottoms":"briefs_plain"},"outer":{"body":["patient_gown",0]}},
   "Beautician": {"base":{"tops":"tee_tunic","bottoms":"yoga_tailored"},"outer":{"feet":["clog",2]}},
   "Chef": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"head":["chef_hat",0],"body":["chef_jacket",0],"feet":["clog",2]}},
-  "Waiter": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"legs":["bistro_apron",0],"feet":["deck",1]}}
+  "Waiter": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"legs":["bistro_apron",0],"feet":["deck",1]}},
+  "Sailor, whites": {"base":{"tops":"tee_stripe","bottoms":"yoga_rating"},"outer":{"head":["sailor_cap",0],"body":["sailor_blouse",0],"legs":["bell_bottoms",0],"feet":["deck",1]}},
+  "Sailor, blues": {"base":{"tops":"tee_plain","bottoms":"yoga_rating_blue"},"outer":{"head":["gob_hat",0],"body":["sailor_blouse",1],"legs":["bell_bottoms",1],"feet":["deck",1]}},
+  "Fisherman, oilskins": {"base":{"tops":"tee_plain","bottoms":"yoga_oilskin"},"outer":{"head":["souwester",0],"body":["oilskin",0],"feet":["wellies",0]}},
+  "Fisherman, bib and brace": {"base":{"tops":"tee_bib","bottoms":"yoga_oilskin"},"outer":{"head":["flat_cap",2],"feet":["wellies",0]}},
+  "Harbour local": {"base":{"tops":"tee_plain","bottoms":"yoga_canvas"},"outer":{"head":["flat_cap",0],"body":["gansey",0],"feet":["boots",0]}},
+  "Stallholder": {"base":{"tops":"tee_stripe","bottoms":"yoga_canvas"},"outer":{"head":["headscarf",0],"legs":["bistro_apron",3],"feet":["clog",0]}},
+  "Captain": {"base":{"tops":"tee_plain","bottoms":"yoga_tailored"},"outer":{"head":["captain_cap",0],"body":["tailcoat",3],"feet":["riding",1]}}
 }

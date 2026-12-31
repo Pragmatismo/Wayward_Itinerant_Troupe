@@ -1,0 +1,24 @@
+{
+  "id": "quay_mend",
+  "name": "Mend the nets",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Mend the nets",
+      "models": "net_rack",
+      "arg": "mend,hole|tug,mend",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

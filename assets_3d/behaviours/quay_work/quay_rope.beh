@@ -1,0 +1,24 @@
+{
+  "id": "quay_rope",
+  "name": "Coil a rope",
+  "need": "quay_work",
+  "start": "work",
+  "nodes": {
+    "work": {
+      "op": "Use",
+      "title": "Coil a rope",
+      "models": "rope_coil",
+      "arg": "coil",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 360,
+      "y": 60
+    }
+  }
+}

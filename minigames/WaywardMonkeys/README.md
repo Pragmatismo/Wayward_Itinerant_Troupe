@@ -104,7 +104,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
 
 A level can have a `file`, a map of this game's own, such as [harbour.json](levels/harbour.json). `project` is still where its people and rules come from.
 
-A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
+A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `count` is how many, `at` where they start, or a list of places to share them out between, and `group` which group in `characters/groups` they are drawn from. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
 
 A level's `cut` is explained at the top of [cut.gd](../../assets_3d/runtime/cut.gd). To rearrange the playground, change `add` in [playground.json](levels/playground.json): `at` is x and z in metres on the hotel map.
 

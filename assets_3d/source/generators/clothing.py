@@ -226,9 +226,13 @@ def socks(v,s):
 # ------------------------------------------------------------------ hats
 HATS={'Sun hat':('e5b975','81432e'),'Panama':('f1e7cd',BLACK),'Baseball cap':(NAVY,RED),'Red cap':(RED,CREAM),'Beanie':(TEAL,GOLD),'Bucket hat':('6f7d45',CREAM),'Fedora':('5b4a42','2a2323'),'Top hat':('24222a',RED),
       # These are only worn at work. Colours are the uniforms'.
-      "Chef's hat":('f7f6f0','dcdad0'),'Bellhop pillbox':('a41232','ffca4e'),'Housekeeping cap':('faf2da','22202c'),'Theatre cap':('4f9c97','bfe0da'),"Nurse's cap":('f7f7f2','24497a')}
+      "Chef's hat":('f7f6f0','dcdad0'),'Bellhop pillbox':('a41232','ffca4e'),'Housekeeping cap':('faf2da','22202c'),'Theatre cap':('4f9c97','bfe0da'),"Nurse's cap":('f7f7f2','24497a'),
+      # By the sea.
+      "Sailor's cap":('f4f3ec','1c2849'),"Sailor's white hat":('f6f5ee','dcdad0'),"Sou'wester":('efb92a','8a5a2a'),'Flat cap':('7a6248','5b4733'),'Headscarf':('b83a3c','f4e8d2'),"Captain's cap":('f5f4ee','191b22'),'Bicorne':('1b2240','d9ac3f'),'Boater':('ecd9a4','24385a')}
+SEA=("Sailor's cap","Sailor's white hat","Sou'wester",'Flat cap','Headscarf',"Captain's cap",'Bicorne','Boater')
 def hat_(v):
     a,b=HATS[v];inner='4b3b33';ex=dict(rough=.9)
+    if v in SEA:ex['exact']=True
     if v in('Sun hat','Panama','Fedora','Top hat'):
         R,H,T={'Sun hat':(.20,.105,.085),'Panama':(.158,.110,.088),'Fedora':(.155,.112,.082),'Top hat':(.160,.190,.105)}[v];w=.098;d=.112;k=R/.16
         lift=.012 if v!='Sun hat' else -.004
@@ -245,6 +249,51 @@ def hat_(v):
         for q in(-1,1):f=len(parts);part(0,-.03,0,.014,.064,.004,b,'padded');place(f,(.022*q,.018,-.116),turned(18,0,14*q))
     elif v=="Nurse's cap":
         loft([[.0,0,0,.086,.092,inner],[.0,0,0,.092,.098,a],[.020,0,0,.095,.100,a],[.021,0,0,.0965,.1015,b],[.033,0,0,.098,.103,b],[.034,0,0,.0965,.1015,a],[.072,0,.004,.104,.108,a],[.074,0,.004,.100,.104,a],[.064,0,-.004,.060,.064,a],[.060,0,-.006,.001,.001,a]],**ex)
+    elif v=="Sailor's cap":
+        loft([[.0,0,0,.092,.102,inner],[.0,0,0,.104,.115,b],[.036,0,0,.104,.115,b],[.037,0,0,.102,.113,GOLD],[.041,0,0,.102,.113,GOLD],[.042,0,0,.100,.111,a],[.062,.004,0,.138,.146,a],[.074,.006,0,.143,.151,GOLD],[.079,.006,0,.142,.150,GOLD],[.084,.006,0,.136,.144,a],[.094,.004,0,.09,.096,a],[.097,.002,0,.001,.001,a]],**ex)
+        for q in(-1,1):
+            f=len(parts);part(0,-.120,0,.024,.124,.003,b);part(0,-.122,.0005,.024,.010,.003,GOLD);place(f,(.018*q,.024,-.117),turned(14,0,9*q))
+        for i in range(5):t=(i-2)*.13;part(.1055*math.sin(t),.012,.1165*math.cos(t),.008,.012,.002,GOLD,'box',math.degrees(t))
+    elif v=="Sailor's white hat":
+        loft([[.0,0,0,.092,.102,inner],[.0,0,0,.110,.121,a],[.034,0,0,.121,.132,a],[.068,0,0,.126,.137,a],[.071,0,0,.124,.135,a],[.066,0,0,.117,.127,b],[.026,0,0,.108,.118,b],[.030,0,0,.106,.116,a],[.064,0,0,.103,.112,a],[.088,0,0,.080,.088,a],[.099,0,0,.040,.044,a],[.101,0,0,.001,.001,a]],wave=[.008,2],**ex)
+        for y in(.022,.036,.050):
+            k=.110+.0165*y/.068+.0012;loft([[y,0,0,k,k*1.09,b],[y+.0022,0,0,k+.0006,k*1.09+.0006,b]],wave=[.008,2],**ex)
+    elif v=="Sou'wester":
+        # The brim is short in front and long behind.
+        loft([[.0,0,0,.094,.104,inner],[-.012,0,-.030,.142,.176,a],[-.010,0,-.032,.150,.186,a],[-.004,0,-.032,.150,.186,'d99c1a'],[.012,0,-.010,.116,.132,a],[.014,0,0,.107,.118,b],[.026,0,0,.107,.118,b],[.027,0,0,.106,.117,a],[.066,0,0,.097,.108,a],[.098,0,0,.070,.078,a],[.114,0,0,.034,.038,a],[.118,0,0,.001,.001,a]],rough=.45,exact=True)
+        for i in range(6):t=i*math.tau/6;stem((.108*math.sin(t),.030,.119*math.cos(t)),(.074*math.sin(t),.097,.081*math.cos(t)),.0022,'d99c1a')
+    elif v=='Flat cap':
+        loft([[.0,0,0,.092,.102,inner],[.0,0,0,.100,.112,b],[.014,0,.002,.106,.120,a],[.036,0,.010,.120,.138,a],[.052,0,.012,.120,.138,a],[.070,0,.006,.100,.116,a],[.083,0,-.004,.060,.070,a],[.087,0,-.006,.001,.001,a]],**ex)
+        f=len(parts);loft([[0,0,.0,.080,.050,b],[.003,0,.002,.090,.060,b],[.008,0,.002,.088,.058,b],[.009,0,0,.001,.001,b]],toe=.4,**ex);place(f,(0,.006,.104),turned(12))
+        part(0,.084,-.006,.016,.006,.016,b,'ball')
+        for q in(-1,1):
+            for z in(-.05,0,.05):stem((q*.030,.070 if z else .080,z*1.3),(q*.092,.052,z*1.6),.0014,b)
+    elif v=='Headscarf':
+        loft([[.0,0,0,.092,.102,inner],[-.004,0,0,.104,.115,a],[.030,0,0,.108,.119,a],[.068,0,-.003,.098,.109,a],[.098,0,-.006,.070,.079,a],[.116,0,-.008,.034,.039,a],[.119,0,-.008,.001,.001,a]],**ex)
+        for i in range(20):
+            t=i*2.399;y=.008+.0052*i;k=.111*math.sqrt(max(.05,1-(max(0,y-.02)/.108)**2));part(k*math.sin(t),y-.007,k*1.10*math.cos(t)-.003,.014,.014,.014,b,'ball')
+        part(0,-.014,-.122,.030,.026,.024,a,'ball')
+        for q in(-1,1):f=len(parts);part(0,-.070,0,.034,.074,.006,a,'padded');place(f,(.012*q,.0,-.128),turned(18,0,24*q))
+    elif v=="Captain's cap":
+        loft([[.0,0,0,.092,.102,inner],[.0,0,0,.104,.115,b],[.042,0,0,.105,.116,b],[.043,0,0,.104,.115,GOLD],[.048,0,0,.104,.115,GOLD],[.049,0,0,.103,.114,a],[.070,0,.002,.132,.142,a],[.086,0,.006,.146,.154,a],[.091,0,.006,.147,.155,GOLD],[.096,0,.006,.146,.154,GOLD],[.102,0,.004,.130,.138,a],[.108,0,.002,.070,.076,a],[.109,0,.002,.001,.001,a]],**ex)
+        f=len(parts);loft([[0,0,.0,.080,.050,b],[.003,0,.002,.094,.062,b],[.007,0,.002,.092,.060,b],[.008,0,0,.001,.001,b]],toe=.4,rough=.25,exact=True);place(f,(0,.004,.106),turned(20))
+        for i in range(9):t=(i-4)*.19;part(.098*math.sin(t),-.0125+.012*(1-math.cos(t))*3,.012+.140*math.cos(t),.015,.007,.010,GOLD,'ball',math.degrees(t))
+        for i in range(12):
+            t=(i-5.5)*.19;u=(i-4.5)*.19
+            if i<11:stem((.107*math.sin(t),.010,.118*math.cos(t)),(.107*math.sin(u),.010,.118*math.cos(u)),.003,GOLD)
+        part(0,.016,.116,.040,.044,.012,GOLD,'ball');part(0,.028,.122,.018,.020,.010,b,'ball');part(0,.054,.118,.018,.016,.010,GOLD,'ball')
+    elif v=='Bicorne':
+        # Worn across, with more gold than any sea would ask for.
+        loft([[.010,0,0,.090,.098,inner],[.0,0,0,.104,.112,a],[.004,0,0,.142,.112,a],[.022,0,0,.196,.088,a],[.040,0,0,.206,.066,a],[.075,0,0,.172,.052,a],[.110,0,0,.120,.040,a],[.135,0,0,.066,.026,a],[.143,0,0,.024,.012,a],[.145,0,0,.001,.001,a]],**ex)
+        edge=[(-.206,.036),(-.196,.052),(-.172,.078),(-.120,.113),(-.066,.139),(0,.147),(.066,.139),(.120,.113),(.172,.078),(.196,.052),(.206,.036)]
+        for p,q in zip(edge,edge[1:]):stem((p[0],p[1],0),(q[0],q[1],0),.0075,b)
+        for q in(-1,1):part(q*.204,.022,0,.024,.024,.024,b,'ball')
+        part(.052,.052,.060,.050,.050,.012,'f4f1e6','ball');part(.052,.062,.066,.030,.030,.010,'b3202c','ball');part(.052,.070,.071,.012,.012,.008,b,'ball')
+        stem((.052,.100,.052),(.052,.050,.070),.005,b);stem((.052,.050,.070),(.040,.018,.086),.004,b)
+        for i in range(5):f=len(parts);part(0,0,0,.018-.002*i,.040,.012,'f4f1e6','ball');place(f,(-.014*i-.01,.142+.010*i-.004*i*i,-.004),turned(0,0,30+12*i))
+    elif v=='Boater':
+        loft([[.004,0,0,.096,.106,inner],[.0,0,0,.150,.160,a],[.0,0,0,.166,.176,a],[.007,0,0,.166,.176,a],[.008,0,0,.106,.117,a],[.010,0,0,.107,.118,b],[.040,0,0,.106,.117,b],[.041,0,0,.104,.115,a],[.074,0,0,.103,.114,a],[.077,0,0,.100,.111,a],[.078,0,0,.001,.001,a]],**ex)
+        for y,c in((.018,RED),(.030,RED)):loft([[y,0,0,.1085,.1195,c],[y+.004,0,0,.1085,.1195,c]],**ex)
     elif 'cap' in v:
         loft([[.0,0,0,.092,.104,inner],[.0,0,0,.100,.112,a],[.012,0,0,.101,.113,a],[.055,0,-.002,.094,.104,a],[.088,0,-.006,.070,.078,a],[.104,0,-.008,.038,.042,a],[.109,0,-.008,.001,.001,a]],**ex)
         f=len(parts);loft([[0,0,.0,.062,.060,b],[.003,0,.002,.078,.074,b],[.006,0,.002,.078,.074,a],[.009,0,0,.060,.058,a],[.009,0,0,.001,.001,a]],toe=.5,**ex);place(f,(0,.004,.112),turned(9))
@@ -259,7 +308,7 @@ def hat_(v):
 def hat(v,s):
     f=len(parts);hat_(v)
     if s=='Discarded':
-        top={'Top hat':.195,'Beanie':.17,"Chef's hat":.204,'Theatre cap':.138}.get(v,.115);place(f,(0,top*.94,0),[[sum(a*b for a,b in zip(r,c)) for c in zip(*turned(168,0,9))] for r in turned(0,35)])
+        top={'Top hat':.195,'Beanie':.17,"Chef's hat":.204,'Theatre cap':.138,'Bicorne':.15,'Boater':.08,"Sailor's cap":.10,"Sailor's white hat":.105,'Flat cap':.09}.get(v,.115);place(f,(0,top*.94,0),[[sum(a*b for a,b in zip(r,c)) for c in zip(*turned(168,0,9))] for r in turned(0,35)])
 
 # ------------------------------------------------------------------ belt
 BELTS={'Brown leather':(LEATHER,BRASS),'Black leather':(BLACK,STEEL),'Canvas':('6f7d45',STEEL),'Woven stripe':(NAVY,GOLD),'Studded':(BLACK,STEEL),'White':(WHITE,GOLD)}
@@ -371,7 +420,7 @@ if __name__=='__main__':
     sk={v:Prints(['sock '+v],320) for v in art.SOCKS}
     small=[['small_inspect','Take a good look'],['small_put_down','Put it down neatly'],['small_throw','Throw it down']]
     for key,title,tags,make,table,states,pr,h in(('shoes','Pair of shoes','footwear shoe trainers boots heels sandals',shoes,SHOES,('Tidy','Discarded','Left shoe','Right shoe'),None,.07),('socks','Pair of socks','footwear sock hosiery',socks,art.SOCKS,('Discarded','Tidy','Laid out','Worn'),sk,.05),
-        ('hat','Hat','headwear cap beanie sunhat fedora',hat,HATS,('Tidy','Discarded'),None,.09),('belt','Belt','accessory leather buckle strap',belt,BELTS,('Tidy','Discarded','Hanging','Worn'),None,.03),
+        ('hat','Hat','headwear cap beanie sunhat fedora sailor captain',hat,HATS,('Tidy','Discarded'),None,.09),('belt','Belt','accessory leather buckle strap',belt,BELTS,('Tidy','Discarded','Hanging','Worn'),None,.03),
         ('wrist_watch','Wrist watch','accessory jewellery time clock',watch,WATCH,('Tidy','Discarded','Closed','Worn'),None,.012)):
         kit(key,title,tags,make,table,states,pr,pick_up=dict(low='small_pick_up',high='small_pick_up_high'),uses={v:small for v in table},grip=[0,h,0,90,0,0])
     PRINTS2={v:PRINTS['bag'] for v in BAGS};kit('laundry_bag','Laundry bag','sack washing drawstring dirty hotel',bag,BAGS,('Empty','Half full','Full','Tied'),PRINTS2,interactive=True,pick_up=ARMS,grip=[0,.60,0,90,0,0])

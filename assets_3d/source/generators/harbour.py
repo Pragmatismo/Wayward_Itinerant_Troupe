@@ -382,7 +382,7 @@ def goods(v,y):
 def stall(v,s):
     """You can go under it, over it, or by way of the roof."""
     a,b=STRIPES[GOODS[v]];X,Z=WIDE/2-.05,HALF
-    front_,back_=2.06,2.42
+    front_,back_=2.24,2.58
     for x in (-X,X):
         part(x,0,Z,.07,front_-.02,.07,WOOD);part(x,0,-Z,.07,back_+.02,.07,WOOD)
         part(x,.30,0,.05,.07,2*Z,shade(WOOD,.85))

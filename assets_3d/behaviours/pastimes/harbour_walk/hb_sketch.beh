@@ -1,0 +1,55 @@
+{
+ "id": "hb_sketch",
+ "name": "Draw the harbour",
+ "need": "pastime",
+ "counts": "harbour",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Find a subject",
+   "arg": "@harbour 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Do a little drawing",
+   "arg": "sketch look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Chance",
+   "title": "Another boat?",
+   "arg": "patience",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4",
+   "chance": 55,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Boats are harder than they look",
+   "arg": "sketch look",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

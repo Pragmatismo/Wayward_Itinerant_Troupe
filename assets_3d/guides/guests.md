@@ -429,6 +429,12 @@ Families share a surname and take their skin, nose, jaw, cheeks, eyes, height, f
 
 Long weekends (3 nights) mostly start on a Friday, working weeks (4 nights) on a Monday, and about a third stay for 7. At the end they finish what they are doing, walk to the lift and go home.
 
+### Not only tourists
+
+A place can have its own mixture of people. `crowd` under `guests` in a project's `schedule.json` lists groups from `characters/groups` and how much of each: the harbour has tourists, locals and two sorts of sailor. Leave it out and everybody is drawn from the project's `player_group`.
+
+`who` in a group's file says what they have in common, besides their looks and clothes. All of it is optional: `jobs` they might have, `ages`, `parties` they come in, and a `reason` and `company` from the files below. Jobs, reasons and companies with a weight of 0 are only ever given out this way.
+
 ### Traits
 
 Two to four traits are loud, close to 0 or 100. About half of people have a **twist**, a trait that pulls against the loudest one. The rest sit near the middle. Jobs, pasts and families tip the odds. The bio mentions every loud trait. **Modesty** decides [where people will get changed](pastimes.md#clothes-and-modesty).

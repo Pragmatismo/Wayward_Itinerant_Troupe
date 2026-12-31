@@ -66,7 +66,10 @@ func person(o:={})->Dictionary:
 		if o.get("model",""):body.model=o.model
 	var r:={"id":"p%d"%count,"kind":o.get("kind","guest"),"appearance":body,"events":[],"links":[],"loves":[],"hates":[],"secret":"","twist":"","loud":[]}
 	r.says="they" if randf()<.03 else ("she" if body.model=="mara" else "he")
-	var span:Array=o.get("age",[21,82])
+	# What a design says about everybody made from it: what they do, how old they are, where they live.
+	var who:Dictionary=spec.get("who",{}) if r.kind=="guest" else {}
+	var span:Array=o.get("age",[21,82]).duplicate()
+	if who.has("ages"):span=[clampi(span[0],who.ages[0],who.ages[1]),clampi(span[1],who.ages[0],who.ages[1])]
 	# Somebody drawn already looks a certain age. Everybody else is given a face to match.
 	if o.has("body") and not o.has("age"):
 		var years:float=20.+62.*A.looks(body).age
@@ -79,6 +82,9 @@ func person(o:={})->Dictionary:
 	name_person(r,o.get("surname",""),o.get("called",""))
 	r.home=o.get("home",home())
 	r.job=o.get("job","")
+	if not r.job and who.get("jobs"):
+		var fit:Array=who.jobs.filter(func(id):return jobs.has(id) and r.age>=jobs[id].ages[0] and r.age<=jobs[id].ages[1])
+		if fit:r.job=fit.pick_random()
 	if not r.job:r.job=work_for(r.age,o.get("wage",0),["heir"] if o.has("family") else [])
 	r.past=past_for(r,FAMILY_CLASH if o.has("family") else [])
 	r.born=randi()%12
@@ -289,6 +295,12 @@ static func word(r:Dictionary,she:String,he:String,they:String)->String:
 # --- Parties ----------------------------------------------------------------
 
 func party(template:={},limit:=4,kind:="")->Dictionary:
+	var who:Dictionary=template.get("who",{})
+	if not kind and who.get("parties"):
+		var least:={"solo":1,"couple":2,"friends":2,"plus":3,"family":2}
+		var some:={}
+		for id in who.parties:if limit>=least.get(id,1):some[id]=who.parties[id]
+		if some:kind=weighted(some)
 	if not kind:
 		var table:={"solo":26}
 		if limit>=2:table.merge({"couple":32,"friends":17})
@@ -296,7 +308,7 @@ func party(template:={},limit:=4,kind:="")->Dictionary:
 		elif limit==2:table.family=6
 		kind=weighted(table)
 	# Everybody in the party is drawn from the same design, relatives included.
-	var p:={"id":"party%d"%(count+1),"kind":kind,"members":[],"rooms":{},"template":template}
+	var p:={"id":"party%d"%(count+1),"kind":kind,"members":[],"rooms":{},"template":template,"sort":str(template.get("body",{}).get("name",""))}
 	var make:=func(o:={})->Dictionary:
 		o.template=template
 		var r:=person(o)
@@ -318,6 +330,10 @@ func party(template:={},limit:=4,kind:="")->Dictionary:
 		"family":family(make,p,mini(limit,weighted({2:30,3:38,4:32})))
 	p.erase("template")
 	travel(p)
+	if reasons.has(who.get("reason","")):
+		p.reason=who.reason
+		for r in p.members:r.reason=who.reason
+	if companies.has(who.get("company","")):p.company=who.company
 	beds(p)
 	for r in p.members:
 		r.party=p.id

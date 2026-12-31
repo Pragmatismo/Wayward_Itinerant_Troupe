@@ -232,6 +232,30 @@
    ],
    "weight": 5,
    "needs": "divorced"
+  },
+  "shore_leave": {
+   "short": "Shore leave",
+   "why": "on shore leave",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 0
+  },
+  "local": {
+   "short": "Lives here",
+   "why": "because it is home",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 0
   }
  }
 }

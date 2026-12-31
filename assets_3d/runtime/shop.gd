@@ -6,6 +6,9 @@ extends RefCounted
 ## A shop is a zone painted for a job with a "checkout" task. What it sells, where the boxes
 ## are and what gets said are in shop.json. Nothing here knows about any one map.
 ##
+## A market stall is a shop all by itself, shelf and till in one, for whoever has the job
+## stalls in shop.json asks for. They take one each. When they have gone home it is packed up.
+##
 ## The same shelves work anywhere else. Outside a shop people help themselves, unless the map
 ## says somebody has to be there.
 const Layers=preload("res://layers.gd")
@@ -27,6 +30,7 @@ var closed:={}
 var wait:=0.
 var due:={}
 var loose:=[]
+var seen_staff:=-1
 var count:={"looked":0,"helped":0,"taken":0,"sold":0,"put_back":0,"restocked":0,"shut":0,"opened":0,"bought":{}}
 
 func setup(game):
@@ -53,6 +57,8 @@ static func minds(job:Dictionary)->bool:
 		if cfg.get("request","")=="checkout" and cfg.get("enabled",false) and cfg.get("weight",0)>0:return true
 	return false
 func keeper(p)->bool:return p.mind and p.mind.has("employment") and minds(p.mind.employment.job)
+# Which job a thing like this needs, if it is a stall.
+func stall(o)->Dictionary:return rules.get("stalls",{}).get(o.f.get("model",""),{})
 func on_duty(p)->bool:return keeper(p) and p.mind.has("shift") and p.floor_id==g.map_id and p!=g.player and p.orders=="Explore"
 
 func floor_changed():
@@ -62,8 +68,49 @@ func floor_changed():
 	for key in g.world.plan.get("overlays",{}):
 		var layer:Dictionary=g.world.plan.overlays[key]
 		var id:String=layer.get("job","")
-		if id and g.shifts.definitions.has(id) and minds(Lib.resolve(g.shifts.definitions,g.shifts.definitions[id])):make(key)
+		if id and g.shifts.definitions.has(id) and minds(Lib.resolve(g.shifts.definitions,g.shifts.definitions[id])) and not rules.get("stalls",{}).values().any(func(st):return st.job==id):make(key)
+	set_out()
 	loose=g.active_objects.filter(func(o):return sells(o) and not shop_with(o))
+
+# Every stall that has somebody to run it, now or later in the day. The rest are only tables.
+func set_out():
+	var hands:Array=g.register.records.values().filter(func(r):return r.kind=="staff" and r.where!="left").map(func(r):return r.job)
+	for o in g.active_objects:
+		var st:=stall(o)
+		if st.is_empty() or st.job not in hands or shop_with(o) and shop_with(o).has("stall"):continue
+		# It may have been part of a shop before anybody was given it.
+		for s in shops:s.goods.erase(o.f.id)
+		var s:={"area":"@"+o.f.id,"key":g.map_id+"/"+o.f.id,"stall":o,"job":st.job,"who":null,"idle":0.,"tills":[],"goods":{o.f.id:o},"boxes":[],"shutters":[],"room":{},
+			"closing":false,"closed":true,"hand":null,"phase":"","step":0,"since":0.,"rest":0.,"tries":0,"order":[]}
+		s.tills.append(till(o,st.get("front",.75)))
+		shops.append(s)
+		loose.erase(o)
+		dress(s,false)
+
+# Set out or packed away, for a stall that has it both ways.
+func dress(s:Dictionary,open:bool):
+	s.closed=not open
+	var o:Dictionary=s.stall
+	var st:=stall(o)
+	var want:String=st.get("open" if open else "shut","")
+	if want in g.World.Cat.entries[o.f.model].variants[o.f.variant] and o.f.get("state","")!=want:g.world.change(o,want)
+
+# Their own, or the nearest that nobody has.
+func pitch(p)->Dictionary:
+	var best:={}
+	var least:=INF
+	for s in shops:
+		if not s.has("stall") or s.job!=p.mind.employment.job.id:continue
+		if is_same(s.who,p):return s
+		if s.who!=null and is_instance_valid(s.who) and s.who.floor_id==g.map_id and s.who.mind.has("employment"):continue
+		var area:String=p.mind.employment.area
+		if area and Plan.level(g.world.plan,area,s.stall.at)<=0:continue
+		var d:float=p.here.distance_to(s.stall.at)
+		if d<least:
+			least=d
+			best=s
+	if best:best.who=p
+	return best
 
 # --- Helping yourself -------------------------------------------------------
 
@@ -182,10 +229,10 @@ func standing(o)->Vector2:
 	var at:Vector3=o.node.transform*Vector3(0,0,.75)
 	return Vector2(at.x,at.z)
 
-func till(o)->Dictionary:
+func till(o,ahead:=.75)->Dictionary:
 	var out:Vector3=o.node.basis.z.normalized()
 	var way:=Vector2(out.x,out.z)
-	var front:Vector2=o.at+way*.75
+	var front:Vector2=o.at+way*ahead
 	return {"o":o,"front":front,"way":way,"queue":[],"keeper":null,"line":queue_line(front,way)}
 
 # Straight back from the counter for as long as there is floor, and then round the shelves.
@@ -258,6 +305,7 @@ func opening(s:Dictionary,d,inside:Callable)->Dictionary:
 
 func shop_of(p)->Dictionary:
 	if not keeper(p) or p.floor_id!=g.map_id:return {}
+	if rules.get("stalls",{}).values().any(func(st):return st.job==p.mind.employment.job.id):return pitch(p)
 	var area:String=p.mind.employment.area
 	for s in shops:if s.area==area:return s
 	# Somebody given the job without a zone minds whatever there is.
@@ -267,6 +315,7 @@ func shop_with(o)->Dictionary:
 	for s in shops:if s.goods.has(o.f.id):return s
 	return {}
 func shut(o)->bool:
+	if stall(o) and o.f.get("state","")!="" and o.f.state==stall(o).get("shut"):return true
 	for s in shops:
 		if (s.closed or s.closing) and s.goods.has(o.f.id):return true
 	return false
@@ -301,8 +350,9 @@ static func with(doc:Dictionary,what:Array)->Dictionary:
 	var sets:=[out.actions]
 	for v in out.variants.values():sets.append(v.get("actions",{}))
 	for actions in sets:
-		for a in actions.values():
-			var own:bool=a.has("gives") or a.has("consumes") or a.get("asks",false) or "Empty" in a.get("excluded_states",[])
+		for id in actions:
+			var a:Dictionary=actions[id]
+			var own:bool=id in ["inspect","hold_up"] or a.has("gives") or a.has("consumes") or a.get("asks",false) or "Empty" in a.get("excluded_states",[])
 			for key in ["gives","consumes","requires"]:a.erase(key)
 			if not own:continue
 			for p in a.get("props",{}).get("guest",[]):
@@ -329,11 +379,18 @@ func script(p,doc:Dictionary,steps:Array,lasting:=[]):
 
 # --- Customers --------------------------------------------------------------
 
+# Anywhere along it, but the middle of a stall is for whoever is paying.
+func beside(p,o)->bool:
+	if stall(o).is_empty():return g.interact(p,o,"",true)
+	var spots:Array=g.graph_for(p,o).get("slots",{}).keys().filter(func(id):return id!="front")
+	spots.shuffle()
+	return spots.any(func(id):return g.interact(p,o,id,true))
+
 # Off to look at one fixture. True if they are on their way.
 func visit(p,o,trip:={})->bool:
 	var s:=shop_with(o)
 	if s and (s.closed or s.closing):return false
-	if p.held or not g.interact(p,o,"",true):return false
+	if p.held or not beside(p,o):return false
 	var what:Array=goods(o).pick_random()
 	var doc:=with(p.job.doc,what)
 	var steps:=[]
@@ -411,9 +468,10 @@ func paid(p):
 	count.sold+=1
 	count.bought[it.asset]=count.bought.get(it.asset,0)+1
 	var r:Dictionary=g.register.of(p)
-	if r:g.register.log_event(r,"Bought %s in the shop"%named(c.what))
+	var place:="at the market" if c.shop.has("stall") else "in the shop"
+	if r:g.register.log_event(r,"Bought %s %s"%[named(c.what),place])
 	g.behaviour.log_event(p,"Bought "+named(c.what))
-	g.feelings.moment(p,"positive","bought %s in the shop"%named(c.what),"gifts")
+	g.feelings.moment(p,"positive","bought %s %s"%[named(c.what),place],"gifts")
 	say(p,"thanks",1.8)
 
 # Something in their hands that they have not paid for yet.
@@ -469,11 +527,13 @@ func drawn(p)->bool:
 	if nip(p,now):return true
 	if not m.has("window"):m.window=now+randf_range(30.,500.)
 	if now<m.window:return false
-	m.window=now+randf_range(260.,900.)*(1.3-m.get("traits",{}).get("fun",50)*.006)
-	if g.feelings.weary(m)>.6:return false
 	var open:Array=shops.filter(func(s):return s.goods and not s.closed and not s.closing and staff(s))
+	# A whole market is more of a draw than one shop.
+	m.window=now+randf_range(260.,900.)*(1.3-m.get("traits",{}).get("fun",50)*.006)/clampf(sqrt(open.size()),1.,3.5)
+	if g.feelings.weary(m)>.6:return false
 	if not open:return false
-	var s:Dictionary=open.pick_random()
+	open.sort_custom(func(a,b):return a.tills and b.tills and a.tills[0].o.at.distance_to(p.here)<b.tills[0].o.at.distance_to(p.here))
+	var s:Dictionary=open[mini(int(randf()*randf()*open.size()),open.size()-1)]
 	var list:Array=s.goods.values().filter(func(o):return g.schedule.welcome(p,o) and not g.orders.busy(o))
 	list.shuffle()
 	for o in list.slice(0,4):if visit(p,o):return true
@@ -495,6 +555,14 @@ func shopper(p)->bool:
 		others.shuffle()
 		for o in others.slice(0,3):if visit(p,o,c):return true
 		m.erase("shopping")
+		# Along to the next stall.
+		if s.has("stall") and randf()<.8:
+			var next:Array=shops.filter(func(o):return o.has("stall") and not is_same(o,s) and not o.closed and o.stall.at.distance_to(p.here)<14. and m.avoid.get(o.stall.f.id,0.)<now)
+			next.shuffle()
+			for other in next.slice(0,3):
+				if visit(p,other.stall):
+					m.avoid[s.stall.f.id]=now+80.
+					return true
 		return false
 	if s.closing or s.closed or now>c.until or s.tills.is_empty():
 		put_back(p,"the shop shut before they could pay" if s.closing or s.closed else "")
@@ -544,7 +612,7 @@ func attended(t:Dictionary)->bool:
 func till_for(p)->Dictionary:
 	if not on_duty(p):return {}
 	var s:=shop_of(p)
-	if not s or s.closed or s.closing:return {}
+	if not s or s.closed and not s.has("stall") or s.closing:return {}
 	var free:Array=s.tills.filter(func(t):return not attended(t) or t.keeper==p)
 	free.sort_custom(func(a,b):return a.queue.size()>b.queue.size())
 	return free[0] if free else {}
@@ -659,7 +727,7 @@ func locking(p)->bool:
 	if holding(p):return true
 	# Between one go at the shutters and the next.
 	var s:=shop_of(p) if on_duty(p) else {}
-	return s and s.tries%3>0 and not s.closed and staff(s,p).is_empty()
+	return s and not s.has("stall") and s.tries%3>0 and not s.closed and staff(s,p).is_empty()
 # Minutes of warning they need before an event, on top of everybody else's.
 func notice(p)->float:return 0. if holding(p).is_empty() else 26.
 
@@ -822,6 +890,26 @@ func finish(p,s:Dictionary,on:bool):
 	let_go(s,"Opened the shop" if on else "Shut the shop")
 	if on:say(p,"open")
 
+# Out it all comes when they turn up, and away it goes when they have been gone a while.
+func trade(s:Dictionary):
+	var here_:=attended(s.tills[0])
+	if here_:
+		s.idle=0.
+		if s.closed:
+			dress(s,true)
+			say(s.tills[0].keeper,"open")
+		elif staff(s) and not s.tills[0].queue and randf()<.012:cry(s.tills[0],s.tills[0].keeper)
+	elif not s.closed:
+		s.idle+=.5
+		# Off for five minutes is one thing. Off home is another.
+		if staff(s).is_empty() and s.idle>12.:dress(s,false)
+
+# What they are shouting about.
+func cry(t:Dictionary,p):
+	var o:Dictionary=t.o
+	var kind_:String=str(o.f.get("variant","")).to_lower()
+	say(p,"call "+kind_ if rules.get("talk",{}).has("call "+kind_) else "call",3.2)
+
 # --- Every so often ---------------------------------------------------------
 
 func tick(dt:float):
@@ -842,12 +930,16 @@ func tick(dt:float):
 	wait-=dt
 	if wait>0.:return
 	wait=.5
+	if rules.get("stalls",{}) and g.register.revision!=seen_staff:
+		seen_staff=g.register.revision
+		set_out()
 	for s in shops:
+		if s.has("stall"):trade(s)
 		for t in s.tills:
 			t.queue=t.queue.filter(func(p):return is_instance_valid(p) and p.floor_id==g.map_id and p.mind.has("shopping") and is_same(p.mind.shopping.till,t))
 		# Whoever was seeing to the shutters has been called away.
 		if s.hand!=null and (not is_instance_valid(s.hand) or not on_duty(s.hand)) and not s.has("work"):let_go(s)
-		if s.closed:
+		if s.closed and not s.has("stall"):
 			# The player has let themselves in, or there is nobody left to open it.
 			var up:Array=s.shutters.filter(func(w):return w.d.open)
 			if up and s.hand==null:
@@ -861,7 +953,7 @@ func tick(dt:float):
 				s.closed=false
 				closed.erase(s.key)
 	# Nobody looks after a shelf on the beach, but it does get filled.
-	for o in loose:
+	for o in loose+shops.filter(func(s):return s.has("stall")).map(func(s):return s.stall):
 		if left(o)>=holds():due.erase(o.f.id)
 		elif g.minutes>=due.get(o.f.id,INF):
 			put(o,left(o)+1)

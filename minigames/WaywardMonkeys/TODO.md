@@ -153,14 +153,14 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] Canvas that bounces, ropes to run along, and getting round ledges and eaves
 - [x] A first layout to run about in
 - [ ] Move things until the routes are right, by playing it
-- [ ] More odds and ends: shop signs, posters, pots, cats' corners
+- [x] Odds and ends: shop signs, posters, geraniums, a statue, a cannon, nests
 - [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going, a bell that makes everybody look up
 - [ ] Boats that rock
 - [ ] Stallholders with brooms, each minding their own stall. Fishermen with landing nets on the quay
 - [ ] A dog on a long rope. Harbour cats with a patch each, who can be bribed with fish
 - [ ] Gulls that steal the hat off your head
 - [ ] Naval clothes: captain's hat, gold braid, medals, spyglass. The last hat is on the ferry captain
-- [ ] People living there, and their day
+- [x] People: stallholders, fishermen, sailors ashore, locals and tourists, and things for them to do
 - [ ] The Captain's Ball
 - [ ] The six stages. At the fireworks everybody looks up at each bang
 

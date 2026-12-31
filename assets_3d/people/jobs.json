@@ -667,6 +667,87 @@
     82
    ],
    "weight": 14
+  },
+  "sailor": {
+   "a": "a sailor",
+   "wage": 2,
+   "lean": {
+    "adventure": 16,
+    "energy": 10,
+    "fun": 8
+   },
+   "ages": [
+    21,
+    48
+   ],
+   "weight": 0
+  },
+  "fisherman": {
+   "a": "in fishing",
+   "wage": 2,
+   "lean": {
+    "patience": 16,
+    "energy": 8,
+    "sociability": -6
+   },
+   "ages": [
+    21,
+    70
+   ],
+   "weight": 0
+  },
+  "net_mender": {
+   "a": "a net mender",
+   "wage": 2,
+   "lean": {
+    "patience": 18,
+    "tidiness": 8
+   },
+   "ages": [
+    30,
+    82
+   ],
+   "weight": 0
+  },
+  "boat_builder": {
+   "a": "a boat builder",
+   "wage": 3,
+   "lean": {
+    "patience": 12,
+    "tidiness": 10
+   },
+   "ages": [
+    24,
+    72
+   ],
+   "weight": 0
+  },
+  "lighthouse": {
+   "a": "a lighthouse keeper",
+   "wage": 3,
+   "lean": {
+    "patience": 18,
+    "sociability": -14
+   },
+   "ages": [
+    30,
+    74
+   ],
+   "weight": 0
+  },
+  "landlady": {
+   "a": "the landlady of a boarding house",
+   "wage": 3,
+   "lean": {
+    "rules": 16,
+    "sociability": 12,
+    "temper": 6
+   },
+   "ages": [
+    36,
+    78
+   ],
+   "weight": 0
   }
  },
  "hotel": {
@@ -768,6 +849,24 @@
    "lean": {
     "sociability": 16,
     "fun": 8,
+    "energy": 6
+   }
+  },
+  "stallholder": {
+   "a": "a stallholder",
+   "wage": 2,
+   "lines": "market_stall",
+   "lean": {
+    "sociability": 16,
+    "energy": 10
+   }
+  },
+  "fisher": {
+   "a": "in fishing",
+   "wage": 2,
+   "lines": "fisherman",
+   "lean": {
+    "patience": 14,
     "energy": 6
    }
   }

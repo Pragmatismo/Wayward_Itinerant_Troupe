@@ -14,11 +14,32 @@ var demand:=1.
 var dice:=randi()
 var wait:=0.
 var began:=false
+# Who they are, for somewhere that is not all one sort: groups in characters/groups, and how much of each.
+var crowd:={}
 
 func setup(game,data:Dictionary):
 	g=game
 	limit=int(data.get("limit",60))
 	busy=int(data.get("occupancy",0))
+	crowd=data.get("crowd",{})
+
+# The design the next party is made from. Whichever group is furthest short of its share.
+func design()->Dictionary:
+	var all:Dictionary=g.behaviour.sources
+	var usual:Dictionary=all.get(g.behaviour.default_group(),{})
+	var total:=0.
+	for id in crowd:if all.has("Group · "+id):total+=crowd[id]
+	if total<=0.:return usual
+	var here:={}
+	var n:=1
+	for p in g.register.parties.values():
+		if p.status not in ["Here","Expected"]:continue
+		here[p.get("sort","")]=here.get(p.get("sort",""),0)+p.members.size()
+		n+=p.members.size()
+	var best:={}
+	for id in crowd:
+		if all.has("Group · "+id):best[id]=maxf(.02,crowd[id]/total-here.get(id,0)/float(n)+.06)
+	return all["Group · "+g.register.maker.weighted(best)]
 
 # How many to aim for on a day. Quiet hotels have better and worse days.
 func target(day:int)->int:
@@ -60,7 +81,7 @@ func invite(n:int)->Array:
 	for go in n*2:
 		var room:=n-heads(staying())
 		if room<=0:break
-		var p:Dictionary=g.register.maker.party(g.behaviour.sources.get(g.behaviour.default_group(),{}),clampi(room,1,4))
+		var p:Dictionary=g.register.maker.party(design(),clampi(room,1,4))
 		g.register.file(p)
 		g.register.arrive(p)
 		var been:=randi_range(0,maxi(0,p.nights-1))
@@ -92,6 +113,8 @@ func show(r:Dictionary,first=null):
 		r.back=g.minutes+randf_range(5.,40.)
 		return first
 	who.cooldown=randf_range(0.,9.)
+	# They were here before anybody was looking, so plenty of them are about to get on with something.
+	if who.mind:who.mind.potter=g.minutes+randf_range(-6.,48.)
 	return who if first==null else first
 
 func tick(dt:float):
@@ -123,7 +146,7 @@ func book(day:int,need:int,booked:Array):
 		if not began or on==day and booked.size()<3 and i<6 and heads(staying())<need:at=g.minutes+randf_range(4.,10.)+booked.size()*22.
 		if not booked.any(func(p):return absf(p.due-at)<GAP):break
 	began=true
-	var p:Dictionary=g.register.maker.party(g.behaviour.sources.get(g.behaviour.default_group(),{}),clampi(need,1,4))
+	var p:Dictionary=g.register.maker.party(design(),clampi(need,1,4))
 	p.due=at
 	g.register.file(p)
 

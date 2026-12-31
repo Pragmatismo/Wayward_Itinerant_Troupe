@@ -1,11 +1,77 @@
 {
  "title": "The Old Harbour",
- "about": "An old fishing port on market day, with nobody in it yet. Stalls to bounce off, washing to run along, and boats.",
- "project": "Sunward",
+ "about": "An old fishing port on market day. Stalls to bounce off, washing to run along, boats, and everybody who lives there.",
+ "project": "res://worlds/harbour",
  "map": "harbour",
- "file": "res://worlds/harbour/harbour.map",
- "people": false,
+ "people": true,
+ "guests": 36,
  "time": 10.0,
- "start": [-1.5, 5.6],
- "face": 180
+ "start": [
+  -1.5,
+  5.6
+ ],
+ "face": 180,
+ "hire": [
+  {
+   "job": "stallholder",
+   "group": "Local",
+   "count": 13,
+   "at": [
+    [
+     -14,
+     -2.4
+    ],
+    [
+     8,
+     -2
+    ],
+    [
+     -4,
+     -1
+    ]
+   ]
+  },
+  {
+   "job": "fisher",
+   "group": "Local",
+   "count": 5,
+   "at": [
+    [
+     -9,
+     7.4
+    ],
+    [
+     18,
+     8
+    ],
+    [
+     -23,
+     15
+    ]
+   ]
+  },
+  {
+   "job": "bartender",
+   "group": "Local",
+   "count": 4,
+   "at": [
+    [
+     24,
+     -7
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     -23,
+     1
+    ],
+    [
+     25,
+     -5
+    ]
+   ]
+  }
+ ]
 }

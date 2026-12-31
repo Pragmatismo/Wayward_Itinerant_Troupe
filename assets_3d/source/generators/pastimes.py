@@ -1,4 +1,4 @@
-"""The fifteen pastimes and the chains of behaviour that go with them.
+"""The seventeen pastimes and the chains of behaviour that go with them.
 
 A pastime is assets_3d/pastimes/<id>.json. Its chains are in behaviours/pastimes/<id>, and the ones
 several share are in behaviours/pastimes/anywhere. Both can be edited afterwards in Character Studio:
@@ -214,6 +214,25 @@ def shopping():
     chain(S,'shop_change','Count your change',act('That much?','count_your_coins',''))
     chain(S,'shop_bored','Wait while somebody else shops',act('Take your time','check_watch|stretch_yawn|sulk','mate'))
 
+# ------------------------------------------------------------------ boats, nets and a market
+def harbour():
+    H='harbour_walk'
+    chain(H,'hb_boats','Look at the boats',walk('Down to the boats','@harbour',1,no='end'),act('She is a beauty','admire_view|point_out','look'),walk('And that one','@harbour',1),act('You could live on that','point_out|tall_story|weigh_it_up','mate'),counts='harbour',company=True)
+    chain(H,'hb_photo','Photograph something with a rope on it',walk('Find a good one','@harbour',1,no='end'),act('Hold it there','take_a_photo','look'),maybe('One more?',50),walk('From over here','@harbour',1),act('Click','take_a_photo','look'),counts='harbour')
+    chain(H,'hb_peer','See what is in there',walk('What is that?','@harbour',1,no='end'),act('Something moved','peer_in','look'),act('Well, I never','belly_laugh|weigh_it_up|stretch_yawn','mate'),counts='harbour')
+    chain(H,'hb_gulls','Feed the gulls',walk('To the edge','@harbour',1,no='end'),act('Here, birdies','throw_a_peanut','look'),act('That one had two','throw_a_peanut|point_out','look'),counts='harbour')
+    chain(H,'hb_round','Walk all the way round',walk('Along the quay','@harbour',3,no='end'),act('Sea air','deep_breath|admire_view','look'),counts='harbour',company=True)
+    chain(H,'hb_wave','Wave at a boat',walk('To the edge','@harbour',1,no='end'),act('Ahoy','wave_out_to_sea','look'),act('It is empty','sulk|belly_laugh','mate'),counts='harbour')
+    chain(H,'hb_sketch','Draw the harbour',walk('Find a subject','@harbour',1,no='end'),act('Do a little drawing','sketch','look'),maybe('Another boat?',55,'patience'),act('Boats are harder than they look','sketch','look'),counts='harbour')
+    chain(H,'hb_smell','Say something about the smell',act('Is that the fish?','deep_breath|point_out','mate'),counts='harbour')
+    M='market_morning'
+    chain(M,'mk_look','Go along the stalls',walk('Start here','@market',2,no='end'),act('Hm','weigh_it_up|peer_in','look'),counts='market',company=True)
+    chain(M,'mk_smell','Smell the fruit',walk('Follow your nose','@market',1,no='end'),act('Ripe','smell_the_flowers|peer_in','look'),act('Needs a day or two','weigh_it_up|point_out','mate'),counts='market')
+    chain(M,'mk_change','Count your change',act('That much?','count_your_coins',''))
+    chain(M,'mk_wait','Wait while somebody else shops',act('Take your time','check_watch|stretch_yawn|sulk','mate'))
+    chain(M,'mk_gossip','Catch up',share('You never heard it from me','activity_bar_fun gossip|joke'),counts='market')
+    chain(M,'mk_show','Show off a bargain',act('Guess how much','point_out|tall_story|fist_pump','mate'),counts='market')
+
 
 BOOK={}
 def pastime(id,name,description,icon,wear,minutes,when,place,things,tasks,suits,**k):
@@ -274,6 +293,14 @@ def files():
         {'garden_seats':55,'hammocks':40},
         {'Arrive':{'floral_wander':70},'Main':{'floral_smell':100,'floral_photo':75,'floral_butterfly':70,'floral_sketch':60,'floral_wander':70,'floral_together':60,'floral_posy':18},'Easy':{'floral_bench':100,'floral_calm':40,'floral_hammock':40,'pt_breathe':25,'pt_snaps_together':15}},
         {'pleasant':.8,'patience':.4,'energy':-.1},fair=True,most=4,share=70,at_least=4)
+    pastime('harbour_walk','A turn round the harbour','Boats, nets, gulls and an opinion about each.','ship','',(30,150),'morning midday afternoon evening',['harbour'],
+        {'garden_seats':38,'treats':25,'bar_tables':18,'beach_food':25},
+        {'Arrive':{'hb_round':60},'Main':{'hb_boats':100,'hb_photo':70,'hb_peer':60,'hb_gulls':65,'hb_round':60,'hb_wave':35,'hb_sketch':35,'pt_ice_cream':40},'Easy':{'pt_sit':90,'hb_smell':25,'pt_people':35,'pt_snaps_together':35,'pt_look_at_that':25,'pt_breathe':25,'pt_wander':25},'Leave':{'pt_snap':35}},
+        {'pleasant':.4,'adventure':.4,'patience':.3},fair=True,most=6,share=75,at_least=5)
+    pastime('market_morning','Round the market','Prodding things, mostly, and coming home with a jug.','shopping','',(30,120),'morning midday afternoon',['market'],
+        {'market':90,'gifts':45,'treats':25,'beach_food':25},
+        {'Arrive':{'mk_look':75},'Main':{'mk_look':60,'mk_smell':50,'mk_show':25,'mk_gossip':45,'pt_ice_cream':20},'Easy':{'mk_change':25,'mk_wait':40,'pt_people':35,'pt_look_at_that':20,'pt_sit':35,'pt_wander':20},'Leave':{'mk_show':50}},
+        {'spending':.5,'sociability':.4,'fun':.2},fair=True,most=6,share=70,at_least=3)
     pastime('quiet_hour','A quiet hour','A chair, a flask and being left alone.','book','',(30,120),'morning midday afternoon evening',['armchairs','garden_seats'],
         {'armchairs':25,'garden_seats':20,'hammocks':35,'coffee':25},
         {'Main':{'quiet_crossword':80,'quiet_knit':70,'quiet_postcard':60,'quiet_read':90},'Easy':{'quiet_nap':80,'quiet_hammock':50,'quiet_look':20,'pt_quiet_sit':12}},
@@ -288,7 +315,7 @@ def files():
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

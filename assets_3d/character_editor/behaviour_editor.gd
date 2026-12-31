@@ -324,7 +324,7 @@ func inspect(id):
 		c.queue_free()
 	var n=doc.nodes[id]
 	field(n,"title","STEP  ·  "+n.op,"")
-	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Scene, then what to do there","Act":"Clips, then which way to face","Stroll":"Where, and how many legs","Spot":"What to do on their own towel","Share":"Scene for two, then what to do","Place":"What to put down","Swim":"sea, pool or dive (blank = any)","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
+	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Scene, then what to do there","Act":"Clips, then which way to face","Stroll":"Where, or @ and an activity, and how many legs","Spot":"What to do on their own towel","Share":"Scene for two, then what to do","Place":"What to put down","Swim":"sea, pool or dive (blank = any)","Use":"Action IDs in order (blank = auto)","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
 	if hints.get(n.op,""):field(n,"arg",hints[n.op],"")
 	if n.op in ["Maintain","Service","Activity","Chance","Check","Use","Act","Stroll","Spot","Share","Place","Swim"]:
 		var ids=[]
