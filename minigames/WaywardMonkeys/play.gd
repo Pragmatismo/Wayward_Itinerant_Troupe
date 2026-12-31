@@ -9,6 +9,7 @@ const Controls=preload("res://controls.gd")
 const Menu=preload("res://menu.gd")
 const Posse=preload("res://posse.gd")
 const Folk=preload("res://folk.gd")
+const Errand=preload("res://errand.gd")
 var main
 var level:Dictionary
 var solid:=Solid.new()
@@ -17,6 +18,7 @@ var eye:=Eye.new()
 var menu
 var posse:=Posse.new()
 var folk=null
+var stage=null           # what it has been sent for, if it has
 var screen:=CanvasLayer.new()
 
 func begin(m,l:Dictionary,cfg:Dictionary):
@@ -46,6 +48,10 @@ func arrive():
 	if not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
 	solid.enter(world)
+	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+	if level.has("stage"):
+		stage=Errand.new()
+		stage.setup(self)
 	monkey=Monkey.new()
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
@@ -71,6 +77,7 @@ func _physics_process(dt):
 	else:quiet(dt)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)
+	if stage:stage.tick(dt,Controls.push().length()>.2 or monkey.jumping)
 	monkey.tick(dt,Controls.push().rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)

@@ -1,7 +1,8 @@
 extends Node
 ## Headless tests.  godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
 ## With --level=hotel it leaves the monkey loose in the hotel for a while instead, and with
-## --level=nets it goes where it is not wanted.
+## --level=nets it goes where it is not wanted. --party=title goes to every party there is, and
+## --stage=3 checks that what is on the third list can be found, and that taking it home counts.
 var main
 var g
 var failed:=0
@@ -65,14 +66,17 @@ func press(a:String,on:=true):
 func run(m):
 	main=m
 	g=m.game
-	g.menu.hint.hide()
+	if g.menu:g.menu.hint.hide()
 	seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 4)
-	var whole:=FileAccess.get_md5(g.config.maps[g.map_id].path)
-	if g.level.has("visitors"):await folks()
+	var map:String=g.config.maps[g.map_id].path
+	var whole:=FileAccess.get_md5(map)
+	if g.level.has("scene"):await masquerade()
+	elif g.stage:await errand()
+	elif g.level.has("visitors"):await folks()
 	elif not g.level.get("guests",true):await nets()
 	elif g.level.get("people",true):await hotel()
 	else:await playground()
-	expect(FileAccess.get_md5(g.config.maps[g.map_id].path)==whole,"The map is as it was")
+	expect(FileAccess.get_md5(map)==whole,"The map is as it was")
 	print("Monkey failures ",failed)
 	get_tree().quit(int(failed>0))
 
@@ -896,12 +900,16 @@ func folks():
 		if who_net.job:who_net.job.finish()
 		who_net.halt()
 		who_net.cooldown=60.
-		who_net.position=g.world.ground(spot)
-		await put(spot.x+.7,spot.y,270)
-		m.scare.lucky=.5
-		press("forward")
-		press("scramble")
-		expect(await until(func():return T.doing=="person",60),"Up somebody with a net")
+		# People do wander off.
+		for go in 4:
+			who_net.halt()
+			who_net.position=g.world.ground(spot)
+			await put(spot.x+.7,spot.y,270)
+			m.scare.lucky=.5
+			press("forward")
+			press("scramble")
+			if await until(func():return T.doing=="person",60):break
+		expect(T.doing=="person","Up somebody with a net")
 		expect(await until(func():return net_.doing=="mounted",30),"They drop everything")
 		expect(await until(func():return T.doing!="person",300),"And shake it off")
 		press("forward",false)
@@ -914,6 +922,7 @@ func folks():
 			who_net.rotation.y=PI*.5
 			await put(spot.x+.38,spot.y,90)
 			m.scare.lucky=0.
+			g.posse.asked_for=g.behaviour.elapsed+30.
 			net_.alert()
 			if await until(func():return m.scare.stage=="netted",260):break
 		expect(m.scare.stage=="netted","Not even under their feet, %s %s"%[net_.count,net_.swing])
@@ -1003,7 +1012,9 @@ func nets():
 	await frames(60)
 	expect(m.heart().distance_to(chef.bag.inside())<.35,"Really in it, %.2f"%m.heart().distance_to(chef.bag.inside()))
 	expect(posse.card.visible and posse.small.text.length()>10 and not "{" in posse.small.text,"And says so: "+posse.small.text)
-	expect(await until(func():return posse.winner==null,600) and m.here.distance_to(posse.home)<1.5 and m.scare.stage=="","Then it is back under its tree %s"%m.here)
+	expect(await until(func():return m.scare.stage!="netted",600) and m.here.distance_to(posse.home)<1.5,"Then it is back under its tree %s"%m.here)
+	expect(chef.doing=="put_back" and chef.p.here.distance_to(m.here)<5.,"Tipped out by whoever caught it, %.1f m away"%chef.p.here.distance_to(m.here))
+	expect(await until(func():return posse.winner==null and not chef.busy(),900) and m.scare.stage=="","Who then goes back to work")
 	press("forward")
 	await frames(40)
 	expect(m.pace>1.,"And can run about again")
@@ -1019,9 +1030,18 @@ func nets():
 	var man=who("maintenance")
 	man.bored=-INF
 	await until(func():return not man.p.job and not man.p.action,900)
-	var front:Vector2=g.world.routes.safe(man.p.here+man.ahead()*4.)
-	await put(front.x,front.y,0)
-	expect(await until(func():return man.busy(),300),"The caretaker sees it for himself")
+	await out_of_doors(man)
+	expect(not man.busy(),"A monkey in the garden is no concern of the caretaker's")
+	m.body.carry({"asset":"purse","variant":"Plum","state":"Default"})
+	m.loot.order.append("mouth")
+	expect(await until(func():return man.busy(),400),"With somebody's purse it is")
+	m.loot.let_go("mouth")
+	expect(await until(func():return not man.busy(),900),"Drop it, and he lets it be %s"%man.doing)
+	m.body.carry({"asset":"purse","variant":"Plum","state":"Default"})
+	m.loot.order.append("mouth")
+	man.bored=-INF
+	await out_of_doors(man)
+	expect(await until(func():return man.busy(),400),"He sees it for himself")
 	await put(89.2,22.9,262)
 	expect(await until(func():return not man.busy(),2400),"And gives up when it is home")
 	var near:Vector2=g.world.routes.safe(posse.home+Vector2(-4.,0.))
@@ -1039,10 +1059,15 @@ func nets():
 	m.position.y=3.4
 	await frames(30)
 	man.last=m.here
+	if not m.loot.has():
+		m.body.carry({"asset":"purse","variant":"Plum","state":"Default"})
+		m.loot.order.append("mouth")
+	g.posse.asked_for=g.behaviour.elapsed
 	expect(m.resting() and m.position.y>1.8,"Up on the shed %.1f"%m.position.y)
 	man.alert()
 	expect(await until(func():return man.doing in ["treed","strike"],900),"Which is a problem for him %s"%man.doing)
 	if man.height()>man.TALLEST:expect(await until(func():return not man.busy(),2400),"In the end he has better things to do")
+	m.loot.give_all_back()
 	print("INFO nets ",posse.count," ",posse.keepers.values().map(func(k):return [k.rule,k.count]))
 	# --- And loose in there, for as long as it lasts.
 	for k in posse.keepers.values():k.bored=-INF
@@ -1070,6 +1095,183 @@ func nets():
 	print("INFO loose ",posse.count," ",posse.keepers.values().map(func(k):return [k.rule,k.count]))
 	await calm()
 	expect(posse.keepers.values().all(func(k):return not k.busy() and k.bag==null and k.p.driver==null),"And they all go back to work")
+
+# Four metres in front of him, on the grass.
+func out_of_doors(man):
+	man.p.halt()
+	for r in 12:
+		man.p.position=g.world.ground(g.world.routes.safe(Vector2(77.4,34.)))
+		man.p.rotation.y=r*TAU/12.
+		var front:Vector2=g.world.routes.safe(man.p.here+man.ahead()*4.)
+		if g.posse.clear(man.eye(),g.world.ground(front)+Vector3.UP*.3) and front.distance_to(g.posse.home)>9.:
+			await put(front.x,front.y,0)
+			break
+	await frames(150)
+
+# --- The Macaque Masquerade ---------------------------------------------------
+
+# Every file in worlds says something that can be done.
+func stories():
+	var saga=main.saga
+	var Saga=main.saga.get_script()
+	var Way=Saga.Creature
+	var kits:Dictionary=g.World.Cat.entries
+	expect(saga.stages.size()>=6,"%d stages in %s"%[saga.stages.size(),saga.world.title])
+	for text in saga.world.finery+saga.world.cast.lady.wears:
+		var what:Dictionary=Saga.named(text)
+		expect(kits.has(what.asset) and (what.variant=="" or kits[what.asset].variants.has(what.variant)) and not Way.way(what).is_empty(),"%s can be worn"%text)
+	for key in ["before","drop","after","cheer","gasp","polite","tada","hero_1","lady_2","rival_3"]:
+		expect(g.tunes.sound(key)!=null,"There is a %s"%key)
+	expect(is_equal_approx(snappedf(g.tunes.sound("drop").get_length()*g.tunes.bpm/60.,.01),16.),"The drop is four bars")
+	for s in saga.stages:
+		var last:=0.
+		for m in ["diamond","gold","silver","bronze"]:
+			expect(s.medals[m]>last,"%s: %s is harder than the next"%[s.title,m])
+			last=s.medals[m]
+		for w in s.wants:expect(Saga.suits(w,Saga.named(w.show)),"%s: %s is what the picture shows"%[s.title,w.name])
+		var slots:={}
+		for text in s.rival.wears:
+			var way:Dictionary=Way.way(Saga.named(text))
+			expect(not way.is_empty() and not slots.has(way.get("slot","")),"%s: he can wear %s as well"%[s.title,text])
+			slots[way.get("slot","")]=true
+		var mine:={}
+		for w in s.wants:mine[Way.way(Saga.named(w.show)).slot]=true
+		expect(mine.size()==s.wants.size(),"%s: all of it can be worn at once"%s.title)
+		for row in s.get("put",[]):for model in row.on:expect(kits.has(model),"%s: there is such a thing as a %s"%[s.title,model])
+		expect(s.lines.all(func(l):return saga.world.cast.has(l[0])),"%s: only people who are there say anything"%s.title)
+	expect(saga.medal(0,1.)=="diamond" and saga.medal(0,9999.)=="" and Saga.clock(61.27)=="1:01.2","Medals and clocks")
+
+func masquerade():
+	stories()
+	var saga=main.saga
+	# --- How it goes when nobody touches anything.
+	for turn in [["diamond",3],["",0]]:
+		var n:=1
+		var seconds:float=float(saga.stages[n].medals.diamond)-1. if turn[0] else 9999.
+		await main.party({"kind":"debrief","stage":n,"seconds":seconds,"wearing":saga.stages[n].wants.map(func(w):return saga.named(w.show))})
+		g=main.game
+		expect(g.hero.body.loads.size()==saga.stages[n].wants.size() and g.rival.body.loads.size()==2,"Everybody in what they came in")
+		expect(g.guests.any(func(r):return r.part=="drum") and g.guests.any(func(r):return r.part=="seat") and g.guests.any(func(r):return r.part=="hang") and g.guests.size()>14,"%d others"%g.guests.size())
+		expect(g.board.words.title=="Hush!","Not a word until the reveal")
+		var early:=false
+		for i in 1800:
+			await get_tree().physics_frame
+			if g.board.words.has("medal"):break
+			early=early or g.tunes.playing=="after"
+		expect(g.board.words.get("medal","?")==turn[0] and not early,"The board says %s"%g.board.words.get("medal"))
+		expect(g.hero.position.distance_to(g.at(g.MARK.hero))<.05 and absf(fposmod(g.tunes.beat-g.tunes.since+.5,1.)-.5)<.1,"He is there in time for it")
+		await frames(300)
+		if turn[1]==3:
+			expect(g.tunes.playing=="after" and g.guests.all(func(r):return r.how==3),"And everybody goes wild")
+			expect(g.guests.filter(func(r):return r.part=="hang" and r.position.y>g.floor_+.3).size()>=2,"Up in the boughs too")
+			var ones:Array=g.guests.filter(func(r):return r.body.clip.begins_with("dance_") and r.body.moves("macaque")[r.body.clip].loop).map(func(r):return fposmod(r.body.clock,12.))
+			expect(ones.size()>6 and ones.all(func(v):return absf(wrapf(v-ones[0],-6.,6.))<.8),"%d of them in time %s"%[ones.size(),g.guests.map(func(r):return [r.body.clip,snappedf(fposmod(r.body.clock,12.),.1),r.body.rate])])
+			await until(func():return g.couples.size()>0 and g.couples[0].ready==2,900)
+			var c:Dictionary=g.couples[0]
+			await frames(20)
+			expect(absf(c.a.position.distance_to(c.b.position)-c.apart)<.02 and c.a.body.joint("hand_L").distance_to(c.b.body.joint("hand_R"))<.09,"Two of them hand in hand, %.2f"%c.a.body.joint("hand_L").distance_to(c.b.body.joint("hand_R")))
+			await until(func():return not g.crossing.is_empty() and g.crossing.has("going") or g.crossing.get("way","")=="strut",3000)
+			expect(not g.crossing.is_empty(),"And somebody comes across the front")
+			expect(await until(func():return g.crossing.is_empty(),1800),"And gets to the other side")
+		else:expect(g.tunes.playing=="before","And claps politely")
+	# --- In a hurry, from the plea to the door.
+	await main.party({"kind":"prep","stage":0})
+	g=main.game
+	var went:=[]
+	g.main=Door.new(main,went)
+	for i in 40:
+		await frames(6)
+		g.nudge()
+		if went:break
+		if g.closing:await frames(70)
+	expect(went==[["stage",0]],"Straight through it and off to the hotel %s"%[went])
+	# --- And at its own speed.
+	for n in [0,saga.stages.size()-1]:
+		await main.party({"kind":"prep","stage":n})
+		g=main.game
+		expect(await until(func():return g.hint.text!="",9000),"All said, and time to go: %s"%saga.stages[n].title)
+		expect(g.board.words.rows.size()==saga.stages[n].wants.size() and g.pins.size()==saga.stages[n].wants.size(),"%d on the list, with pictures"%g.pins.size())
+		expect(g.rival.body.loads.size()==saga.stages[n].rival.wears.size() and g.rival.position.distance_to(g.at(g.MARK.rival))<.05,"Montague is in his place in %d things"%g.rival.body.loads.size())
+	# --- The end of the world.
+	var last:int=saga.stages.size()-1
+	await main.party({"kind":"debrief","stage":last,"seconds":100.,"wearing":["hat|Panama","croissant"].map(func(w):return saga.named(w))})
+	g=main.game
+	g.nudge()
+	await until(func():return g.hint.text!="",1200)
+	g.nudge()
+	expect(await until(func():return not g.rival.body.loads.has("head"),1200),"Off comes his hat")
+	expect(await until(func():return g.couples.size()==1 and g.couples[0].ready==2,2400) and g.couples[0].a==g.hero and g.couples[0].b==g.lady,"The final dance")
+	expect(g.rival.how==3 and g.rival.body.clip.begins_with("dance_"),"Even he is dancing")
+	expect(await until(func():return g.hint.text!="",3000),"The end")
+	g.main=Door.new(main,went)
+	g.nudge()
+	expect(await until(func():return went.size()==2,200) and went[1][0]=="party","And round again")
+	# One key press for every stage in between.
+	await main.party({"kind":"debrief","stage":0,"seconds":60.,"wearing":[]})
+	g=main.game
+	g.nudge()
+	await until(func():return g.hint.text!="",1200)
+	var was:float=g.minutes
+	g.nudge()
+	expect(await until(func():return g.n==1 and g.board.words.has("rows"),2400) and g.minutes>was+5.,"Later on, and he is back in something better")
+
+# Says where the party would have gone, and does not go.
+class Door:
+	var saga
+	var went
+	func _init(real,list_:Array):
+		saga=real.saga
+		went=list_
+	func stage(n:int):went.append(["stage",n])
+	func party(scene:Dictionary):went.append(["party",scene.kind])
+
+# What there is of something on this map just now, one way or another.
+func about_(want:Dictionary)->Array:
+	var out:=[]
+	var Saga=main.saga.get_script()
+	for o in g.world.objects.values():
+		if o.prop and Saga.suits(want,g.animals.thing(o)):out.append(o.at)
+		for row in g.monkey.loot.display(o):
+			if Saga.suits(want,{"asset":row[0],"variant":row[1] if row.size()>1 else ""}):
+				out.append(o.at)
+				break
+	for p in g.people:for row in g.monkey.loot.on(p):if Saga.suits(want,row.what):out.append(p.here)
+	return out
+
+# In the hotel, with a list.
+func errand():
+	var m=g.monkey
+	var saga=main.saga
+	var n:int=g.stage.n
+	for w in saga.stages[n].wants:
+		var where:=about_(w)
+		var near:=INF
+		for q in where:near=minf(near,q.distance_to(g.posse.home))
+		expect(where.size()>=(1 if w.get("variant",[]) else 5),"%d of them: %s, the nearest %d m off"%[where.size(),w.name,near])
+		print("INFO ",saga.stages[n].title," | ",w.name," | ",where.size()," | nearest ",roundi(near))
+	print("INFO ",g.people.size()," people, minders ",g.posse.keepers.values().map(func(k):return k.rule))
+	g.animals.quarry=[]
+	await frames(60)
+	expect(g.stage.seconds==0. and g.stage.clock.text=="0:00.0","The clock waits for the first step")
+	press("forward")
+	await frames(60)
+	press("forward",false)
+	expect(g.stage.seconds>.8,"And then it is off")
+	# Home with something nobody asked for, then the rest of it.
+	await put(g.posse.home.x,g.posse.home.y,262)
+	for text in ["wrist_watch"]+saga.stages[n].wants.map(func(w):return w.show):
+		expect(g.stage.over<0.,"Not done yet")
+		var what:Dictionary=saga.named(text)
+		what.state=g.World.Cat.entries[what.asset].variants[what.variant if what.variant else g.World.Cat.entries[what.asset].variants.keys()[0]].keys()[0]
+		var slot:String=m.body.carry(what)
+		m.loot.order.append(slot)
+		await until(func():return not m.loot.has(),200)
+	expect(g.stage.got.all(func(v):return v) and g.stage.over>=0.,"All of it home")
+	var wearing:Array=g.stage.outfit()
+	expect(wearing.size()>=saga.stages[n].wants.size() and wearing[0].get("wanted",false),"With something to show for it")
+	expect(await until(func():return main.game!=g and main.game!=null and main.game.get("tunes")!=null and not main.game.shot.is_empty(),600),"And off to the party")
+	g=main.game
+	expect(g.scene.kind=="debrief" and g.hero.body.loads.size()==wearing.size(),"Wearing all of it, %d"%g.hero.body.loads.size())
 
 func hotel():
 	var m=g.monkey

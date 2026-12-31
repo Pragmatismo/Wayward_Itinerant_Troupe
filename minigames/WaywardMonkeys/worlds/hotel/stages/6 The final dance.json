@@ -1,0 +1,112 @@
+{
+ "title": "The Final Dance",
+ "hint": "Everything. All at once. Good luck, my dear.",
+ "party": 20.4,
+ "wants": [
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "sunglasses",
+   "slot": "eyes"
+  },
+  {
+   "name": "Something round the neck",
+   "show": "pearl_necklace|Ivory",
+   "slot": "neck"
+  },
+  {
+   "name": "A cape, or a towel",
+   "show": "towel|Beach sunburst",
+   "slot": "back"
+  },
+  {
+   "name": "A bag for the tail",
+   "show": "handbag|Scarlet",
+   "slot": "tail"
+  },
+  {
+   "name": "A little something to eat",
+   "show": "croissant",
+   "tag": "food"
+  }
+ ],
+ "medals": {
+  "diamond": 210,
+  "gold": 310,
+  "silver": 460,
+  "bronze": 720
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Gold",
+   "hat|Top hat",
+   "monocle",
+   "opera_cape|Emerald",
+   "handbag|Emerald",
+   "prize_teddy|Honey"
+  ],
+  "says": "I believe that settles it."
+ },
+ "lines": [
+  [
+   "lady",
+   "Oh, Montague. There is nowhere left to put anything."
+  ],
+  [
+   "hero",
+   "Marigold. Wait for me."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "bar_counter",
+    "salon_counter",
+    "bedside"
+   ],
+   "odds": 1.0,
+   "most": 1,
+   "things": [
+    "pearl_necklace|Ivory",
+    "belt"
+   ]
+  },
+  {
+   "on": [
+    "sun_lounger",
+    "garden_bench",
+    "lobby_coffee"
+   ],
+   "odds": 0.4,
+   "most": 1,
+   "things": [
+    "towel|Beach sunburst",
+    "handbag|Tan"
+   ]
+  }
+ ],
+ "level": {
+  "time": 17.9,
+  "guests": 48,
+  "hire": [
+   {
+    "job": "maintenance",
+    "at": [
+     30,
+     27
+    ]
+   },
+   {
+    "job": "chef"
+   },
+   {
+    "job": "waiter",
+    "count": 2
+   }
+  ]
+ }
+}

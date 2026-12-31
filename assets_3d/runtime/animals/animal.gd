@@ -3,6 +3,7 @@ extends Node3D
 ## for trouble. Everything it decides comes from the numbers in its species file.
 const Creature=preload("res://runtime/animals/creature.gd")
 const Hunter=preload("res://runtime/animals/hunter.gd")
+const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
 const TRAVEL=["walk","trot","run","fly","glide","hover","climb","leap"]
 var herd                 # animals.gd
@@ -262,7 +263,9 @@ func tick(dt:float,draw:bool):
 func start(step:Dictionary):
 	now=step
 	match step.do:
-		"rest":body.play(step.clip,1.,.45)
+		"rest":
+			if step.has("dance"):Dance.step(body,step.clip,g.behaviour.elapsed*Dance.BPM/60.)
+			else:body.play(step.clip,1.,.45)
 		"act":body.play(step.clip,1.,.16,true)
 		"hop":
 			step.from=global_position

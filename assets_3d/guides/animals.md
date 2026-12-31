@@ -42,6 +42,27 @@ Monkeys carry off small loose props and throw them, eat any food they find, and 
 
 If a visitor has made a nuisance of itself, whoever is bothered by it calls for [maintenance](maintenance.md). He drops what he is doing, or comes up in the lift, and chases it until it leaves. He never catches it. It counts as a reactive job in the staff figures. This is the *Chase off an animal* task, so any job can be given it. Pets, and animals inside their own area, are left alone.
 
+## Dancing
+
+Now and then a monkey with nothing to do gets up on its hind legs and dances, and any others near enough to see it usually join in. **F2 → Sandbox → Animals → Dancing monkeys** is how often: never, once in a hundred, which is where it starts, or all of them all the time. It is remembered between games. They face whoever is watching.
+
+The clips come from [animal_dances.py](../source/generators/animal_dances.py) and are all on one beat, twelve frames to each, so any number of different dances fit together. [dance.gd](../runtime/animals/dance.gd) picks them and starts each one wherever the music has got to: `Dance.step(body,id,beat,bpm)`.
+
+| In the clip | Meaning |
+|---|---|
+| `beats` | How long it goes round for |
+| `how` | How far gone they are: 1 polite, 2 enjoying it, 3 lost to reason |
+| `with` `apart` | The clip for a partner, facing them, and how many metres between them |
+| `goes` | It travels, by about this many metres, to its own left |
+| `hangs` | It is done off a branch, with the hands 0.725 m above the feet |
+| `shut` | Frames between which its eyes are blissfully closed. Works in any clip |
+
+There is also `strut`, `stroll` and `shuffle` for walking on two legs in three states of confidence, `ta_da`, `pose`, `preen`, `bow`, `cheer`, `applaud`, `gasp`, `sulk`, `give_in` and `hat_down` for what goes on round a dance floor, and `perch`, `pine`, `adore`, `swoon` and `perch_wild` for sitting up on something with legs over the edge. `body.chatter` moves its jaw while it talks.
+
+A new dance is a function from the beat to a pose, and one call to `jig`. The sandbox and the monkey game both find it by its name starting with `dance_`.
+
+A kit can say where a monkey would sit on it, hang off it or play it, with `"troupe":{"seat":[[x,y,z]],"hang":[...],"drum":[...]}`. [party.py](../source/generators/party.py) has the ones made for this, along with lanterns, torches, a sign board and something to wear: bow tie, monocle, opera cape and flower crown.
+
 ## Changing one
 
 Each kind is a file in [animals](../animals). A project can have its own version in its own `animals` folder.
@@ -123,7 +144,7 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `hats.gd` for things taken off people, `creature.gd` for its body and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `hunter.gd` for going after things, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh
@@ -132,6 +153,7 @@ python3 assets_3d/source/generators/animal_motion.py
 python3 assets_3d/source/generators/animal_people.py
 python3 assets_3d/source/generators/monkey_people.py
 python3 assets_3d/source/generators/loot.py
+python3 assets_3d/source/generators/party.py
 python3 assets_3d/source/generators/pet_beds.py
 godot --headless --path sandbox --fixed-fps 60 -- --check --animals
 ```

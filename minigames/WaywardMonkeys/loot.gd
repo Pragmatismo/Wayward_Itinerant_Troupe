@@ -47,7 +47,7 @@ func setup(monkey):
 	g.add_child(tag)
 	tally.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	tally.offset_left=26
-	tally.offset_top=20
+	tally.offset_top=20 if not g.stage else 300
 	tally.add_theme_font_size_override("font_size",24)
 	tally.add_theme_color_override("font_color",Color("fff4d6"))
 	tally.add_theme_color_override("font_outline_color",Color("24352b"))
@@ -267,6 +267,7 @@ func stash(slot:String):
 	var line:String=words.get(what.asset,words.get("any",[""]).pick_random() if words.get("any",[]) else "")
 	tally.text="In the nest: %d\n%s. %s"%[n,title(what),line]
 	shown=5.
+	if g.stage:g.stage.banked(what)
 
 # --- What people leave lying about ------------------------------------------
 
@@ -274,9 +275,12 @@ func stash(slot:String):
 func strew():
 	var hers:=RandomNumberGenerator.new()
 	hers.seed=hash(g.map_id)
+	# And whatever this stage makes sure of.
+	var away:float=float(g.level.get("away",0.))
+	var rows:Array=g.level.get("put",[])+rules.get("strew",[])
 	for o in g.world.objects.values():
-		if o.prop or not is_instance_valid(o.node):continue
-		for row in rules.get("strew",[]):
+		if o.prop or not is_instance_valid(o.node) or o.at.distance_to(nest)<away:continue
+		for row in rows:
 			if o.f.get("model","") not in row.on or hers.randf()>float(row.get("odds",.5)):continue
 			var tri:TriangleMesh=o.node.mesh.generate_triangle_mesh()
 			var box:AABB=o.node.mesh.get_aabb()

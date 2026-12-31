@@ -1,0 +1,56 @@
+{
+ "about": "wants is what to steal: slot, asset, tag or variant, and name and show are what the board says and pins up. medals are in seconds. party is the time at the party, in hours. put leaves something out on some furniture, so that there is always one to be had. rival is what he has on for the start of this stage.",
+ "title": "A Hat",
+ "hint": "Heads and sunbeds are where hats are kept.",
+ "party": 17.45,
+ "wants": [
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  }
+ ],
+ "medals": {
+  "diamond": 50,
+  "gold": 80,
+  "silver": 130,
+  "bronze": 220
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Burgundy"
+  ],
+  "says": "A bow tie. One hardly tried."
+ },
+ "lines": [
+  [
+   "lady",
+   "Gosh, Montague. A bow tie."
+  ],
+  [
+   "hero",
+   "Oh gosh. That is quite something to outdo."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "sun_lounger",
+    "garden_bench",
+    "court_bench",
+    "outdoor_chair"
+   ],
+   "odds": 0.35,
+   "most": 1,
+   "things": [
+    "hat|Sun hat",
+    "hat|Panama",
+    "hat|Baseball cap"
+   ]
+  }
+ ],
+ "level": {
+  "time": 9.0,
+  "guests": 20
+ }
+}

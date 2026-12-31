@@ -1,0 +1,43 @@
+{
+ "about": "The first world. cast is who they are and what coat they have. crowd is how many come to the party just to dance. says is for any stage that has nothing of its own to say, by medal, and none is slower than bronze. A line is who says it and what. finery is what the crowd might turn up in, plainest first, and they get further down it with every stage. level is what every stage starts from: any of it can be changed in a stage's own file. away is how near to the tree nobody leaves anything lying about, in metres.",
+ "title": "The Sunward Hotel",
+ "music": {"bpm": 140, "before": "before.ogg", "drop": "drop.ogg", "after": "after.ogg"},
+ "cast": {
+  "hero": {"name": "Marmaduke", "coat": "Brown"},
+  "rival": {"name": "Montague", "coat": "Grey"},
+  "lady": {"name": "Marigold", "coat": "Golden", "wears": ["flower_crown|Hibiscus", "pearl_necklace|Ivory"]}
+ },
+ "crowd": 7,
+ "plea": [
+  ["lady", "Marmaduke! You simply must find something smashing to wear. It is Papa's masquerade."],
+  ["lady", "If you do not, I shall be forced to give Montague the final dance."],
+  ["lady", "Mother would never forgive me, were I not seen with the best dressed monkey in the room."],
+  ["lady", "There. I have said it. Do be quick, my dear. And do be careful."]
+ ],
+ "says": {
+  "diamond": [["lady", "Marmaduke! I am quite overcome."], ["lady", "Oh, my. Is it warm out here?"]],
+  "gold": [["lady", "Marmaduke. You look magnificent."], ["lady", "I never doubted it. I doubted it only slightly."]],
+  "silver": [["lady", "How very handsome."], ["lady", "Most becoming, Marmaduke."]],
+  "bronze": [["lady", "It suits you. In its way."], ["lady", "You came. That is the main thing."]],
+  "none": [["lady", "Oh. Marmaduke. We had rather given you up."], ["lady", "Better late, my dear. I suppose."]]
+ },
+ "grumbles": ["One has seen better.", "How… rustic.", "Hm.", "I taught him that.", "It is a little loud, is it not?"],
+ "finery": ["flower_crown|Daisy", "flower_crown|Hibiscus", "bow_tie|Spotted", "hat|Bucket hat", "beach_shades|Mint", "hat|Sun hat", "bow_tie|Black", "sunglasses", "hat|Panama", "beach_shades|Red", "pearl_necklace|Rose", "hat|Fedora", "bow_tie|Burgundy", "towel|Beach sunburst", "hat|Beanie", "handbag|Tan", "opera_cape|Emerald", "bow_tie|Gold", "opera_cape|Midnight", "handbag|Scarlet", "monocle", "tiara|Sapphires", "opera_cape|Crimson"],
+ "finale": {
+  "rival": "Oh, hang it all.",
+  "lines": [["lady", "Marmaduke. I believe this is our dance."], ["hero", "I had rather hoped it might be."]],
+  "board": {"title": "THE FINAL DANCE", "small": "Mr Marmaduke and Miss Marigold"},
+  "end": {"title": "THE END", "small": "of this one"}
+ },
+ "level": {
+  "project": "Sunward",
+  "map": "hotel",
+  "people": true,
+  "guests": 24,
+  "time": 9.0,
+  "start": [89.2, 22.9],
+  "face": 262,
+  "away": 22,
+  "hire": [{"job": "maintenance", "at": [30, 27]}]
+ }
+}

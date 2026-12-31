@@ -4,6 +4,7 @@ extends RefCounted
 const Animal=preload("res://runtime/animals/animal.gd")
 const Creature=preload("res://runtime/animals/creature.gd")
 const Hats=preload("res://runtime/animals/hats.gd")
+const Dance=preload("res://runtime/animals/dance.gd")
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const World=preload("res://world_data.gd")
@@ -366,6 +367,7 @@ func decide(a):
 	if a.alarm>.4:return a.rest("look_out" if a.body.has_clip("look_out") else "stand",randf_range(1.5,4.))
 	if a.home.has("cells") and not allowed(a,a.here):
 		if a.walk_to(stand(a,Vector2(Plan.cell_at(a.home.cells.pick_random()))+Vector2.ONE*.5)):return
+	if Dance.fancies(self,a):return
 	var h:Dictionary=a.def.habits
 	var odds:={}
 	var night:=not awake(a)
@@ -1015,6 +1017,20 @@ func chase(dt:float):
 
 # --- Every moment -----------------------------------------------------------
 
+# Whatever has been thrown and has not come down yet.
+func airborne(dt:float):
+	for i in range(thrown.size()-1,-1,-1):
+		var t:Dictionary=thrown[i]
+		t.t+=dt/t.long
+		if not is_instance_valid(t.node):thrown.remove_at(i)
+		elif t.t>=1.:
+			thrown.remove_at(i)
+			t.node.queue_free()
+			if t.then.is_valid():t.then.call()
+		else:
+			t.node.global_position=t.from.lerp(t.to,t.t)+Vector3.UP*sin(t.t*PI)*t.high
+			t.node.rotation+=Vector3(5.,3.,0)*dt
+
 func tick(dt:float):
 	for p in g.local_cast():
 		var s:Dictionary=still.get_or_add(p,{"at":p.here,"for":0.,"pace":0.})
@@ -1028,17 +1044,7 @@ func tick(dt:float):
 			var do:Callable=later[i][1]
 			later.remove_at(i)
 			do.call()
-	for i in range(thrown.size()-1,-1,-1):
-		var t:Dictionary=thrown[i]
-		t.t+=dt/t.long
-		if not is_instance_valid(t.node):thrown.remove_at(i)
-		elif t.t>=1.:
-			thrown.remove_at(i)
-			t.node.queue_free()
-			if t.then.is_valid():t.then.call()
-		else:
-			t.node.global_position=t.from.lerp(t.to,t.t)+Vector3.UP*sin(t.t*PI)*t.high
-			t.node.rotation+=Vector3(5.,3.,0)*dt
+	airborne(dt)
 	thoughts=2
 	var eye:Vector3=g.cam.global_position
 	# They belong to the map, and go with it.

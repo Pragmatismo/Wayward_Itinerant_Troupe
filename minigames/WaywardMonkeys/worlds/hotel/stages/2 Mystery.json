@@ -1,0 +1,59 @@
+{
+ "title": "An Air of Mystery",
+ "hint": "By the pool they put them down to swim.",
+ "party": 17.8,
+ "wants": [
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "sunglasses",
+   "slot": "eyes"
+  }
+ ],
+ "medals": {
+  "diamond": 75,
+  "gold": 115,
+  "silver": 180,
+  "bronze": 300
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Burgundy",
+   "hat|Top hat"
+  ],
+  "says": "It was my grandfather's. He was taller."
+ },
+ "lines": [
+  [
+   "lady",
+   "Gosh, Montague. You have outdone yourself."
+  ],
+  [
+   "hero",
+   "He has a hat. With a lid."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "sun_lounger",
+    "picnic_table"
+   ],
+   "odds": 0.35,
+   "most": 1,
+   "things": [
+    "sunglasses",
+    "beach_shades|Red",
+    "beach_shades|Gold"
+   ]
+  }
+ ],
+ "level": {
+  "time": 10.5,
+  "guests": 26
+ }
+}

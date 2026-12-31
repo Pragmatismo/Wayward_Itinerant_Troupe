@@ -1,0 +1,72 @@
+{
+ "title": "The Chef's Own Hat",
+ "hint": "Somebody is wearing it. They also have a net.",
+ "party": 18.8,
+ "wants": [
+  {
+   "name": "The chef's own hat",
+   "show": "hat|Chef's hat",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Chef's hat"
+   ]
+  },
+  {
+   "name": "A little something to eat",
+   "show": "croissant",
+   "tag": "food"
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "sunglasses",
+   "slot": "eyes"
+  }
+ ],
+ "medals": {
+  "diamond": 110,
+  "gold": 170,
+  "silver": 270,
+  "bronze": 440
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Gold",
+   "tiara|Rubies",
+   "monocle",
+   "opera_cape|Midnight"
+  ],
+  "says": "It is a family piece. Not my family."
+ },
+ "lines": [
+  [
+   "lady",
+   "Is that… a tiara?"
+  ],
+  [
+   "hero",
+   "Then I shall have a hat that is feared."
+  ]
+ ],
+ "level": {
+  "time": 13.0,
+  "guests": 42,
+  "hire": [
+   {
+    "job": "maintenance",
+    "at": [
+     30,
+     27
+    ]
+   },
+   {
+    "job": "chef"
+   },
+   {
+    "job": "waiter",
+    "count": 2
+   }
+  ]
+ }
+}

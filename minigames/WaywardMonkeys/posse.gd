@@ -12,6 +12,7 @@ const EDGE:=.45          # a toe over the line does not count as leaving
 const ALOFT:=2.55        # up on the roof is not in the room
 const LINGER:=[5.,16.]   # how long people leave a door open behind them
 const WARY:=30.          # and for how long they do not, with a monkey about
+const LETS_BE:=1.6       # out of doors with nothing on it for this long, and nobody goes looking
 var g
 var m
 var rules:={}
@@ -22,6 +23,7 @@ var safe:=7.             # nobody goes this near its tree
 var clips:={}
 var outside:=0.
 var wait:=0.
+var asked_for:=-INF      # when it was last indoors, or had something that was not its own
 var heard:=[]            # [when, where]
 var wary:=-INF           # somebody saw a monkey
 var propped:={}          # doors the map leaves open
@@ -174,12 +176,16 @@ func inside(id:String,q:Vector2,edge:=0.)->bool:
 	return false
 
 func at_home()->bool:return m.here.distance_to(home)<safe
+# Under a ceiling, whatever is going on over a bar in the garden.
+func indoors()->bool:return g.world.plan.get("ceilings",{}).has(Plan.cell_key(Vector2i(m.here.floor()))) and g.world.daylight.sheltered(m.position+Vector3.UP*.1)
+# A monkey in the garden with nothing on it is only a monkey in the garden.
+func wanted()->bool:return g.behaviour.elapsed-asked_for<LETS_BE
 func aloft()->bool:return m.position.y-g.world.ground(m.here).y>ALOFT
 
 # Is it none of their business any more?
 func over(k)->bool:
 	if winner!=null:return k!=winner
-	if k.d.has("seeks"):return at_home()
+	if k.d.has("seeks"):return at_home() or not wanted()
 	return not inside(k.rule,m.here,EDGE) or aloft()
 
 func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seeks") else inside(k.rule,q)
@@ -188,13 +194,14 @@ func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seek
 
 func tick(dt:float):
 	if winner!=null:return finale(dt)
+	if m.loot.guilt()>0. or indoors():asked_for=g.behaviour.elapsed
 	manners()
 	wait-=dt
 	for h in heard.duplicate():
 		if g.behaviour.elapsed<h[0]:continue
 		heard.erase(h)
 		for k in keepers.values():
-			if k.d.has("seeks") and not k.busy() and not at_home() and k.here().distance_to(h[1])<k.d.seeks.get("hears",40.):k.called(h[1])
+			if k.d.has("seeks") and not k.busy() and not over(k) and k.here().distance_to(h[1])<k.d.seeks.get("hears",40.):k.called(h[1])
 	if wait>0.:return
 	wait=.1
 	muster()
@@ -230,7 +237,7 @@ func muster():
 # Something moved. The nearer it is and the faster it goes, the sooner they are sure.
 func spots(k)->bool:
 	var s:Dictionary=k.d.seeks
-	var rate:float=g.folk.sight(k.p) if not at_home() and k.gap()<s.get("sees",12.) else 0.
+	var rate:float=g.folk.sight(k.p) if not over(k) and k.gap()<s.get("sees",12.) else 0.
 	k.doubt=clampf(k.doubt+(.1*rate*s.get("sharp",1.) if rate>0. else -.04),0.,1.)
 	return k.doubt>=1.
 
@@ -256,7 +263,7 @@ func manners():
 			var at:Vector2=Vector2(d.frame.global_position.x,d.frame.global_position.z)
 			if at.distance_to(m.here)<14. and g.local_cast().any(func(p):return p.moving() and p.here.distance_to(at)<1.1):d.auto_close=1.2
 
-# --- The end of it ----------------------------------------------------------
+# --- Caught -------------------------------------------------------------------
 
 func got(k):
 	winner=k
@@ -281,29 +288,33 @@ func finale(dt:float):
 	since+=dt
 	card.modulate.a=clampf((since-.9)*2.5,0.,1.) if since<5.2 else clampf(1.-(since-5.6)*2.,0.,1.)
 	cover.modulate.a=clampf((since-3.6)*1.8,0.,1.)
-	if since>4.6 and m.scare.stage=="netted":start_again()
+	if since>4.6 and m.scare.stage=="netted":put_out()
 	if since>6.2:
 		card.hide()
 		cover.modulate.a=0.
 		winner=null
 
-# Back to the tree with nothing. What it had is where it was before.
-func start_again():
+# Carried all the way back to its tree and tipped out. What it had goes back where it was, what is
+# on the heap is left alone, and whoever did it has the whole way to walk back.
+func put_out():
 	for k in keepers.values():
-		if k.busy():k.hand_back()
+		if k.busy() and k!=winner:k.hand_back()
 		k.doubt=0.
 		k.bored=g.behaviour.elapsed+6.
 	m.loot.give_all_back()
 	heard.clear()
+	asked_for=-INF
+	var facing:=deg_to_rad(g.level.get("face",0.))
 	m.position=g.world.ground(home)+Vector3.UP*.05
 	m.safe=m.position
 	m.velocity=Vector3.ZERO
-	m.rotation.y=deg_to_rad(g.level.get("face",0.))
+	m.rotation.y=facing
 	m.easing=0.
 	m.shown=m.global_transform
 	m.scare.let_out()
-	m.body.play("stand",1.,.0)
+	m.body.play("land",1.,.0)
 	g.solid.follow(m.here,1.,true)
 	g.eye.yaw=m.rotation.y+PI
 	g.eye.pitch=-.22
 	g.eye.at=m.position+Vector3.UP*g.eye.HIGH
+	winner.tip_out(g.world.routes.safe(home+Vector2(sin(facing),cos(facing))*2.2))

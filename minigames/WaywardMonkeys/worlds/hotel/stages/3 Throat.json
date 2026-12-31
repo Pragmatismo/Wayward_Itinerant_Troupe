@@ -1,0 +1,67 @@
+{
+ "title": "At the Throat",
+ "hint": "The bar, the bedrooms and the salon. Ladies take them off.",
+ "party": 18.05,
+ "wants": [
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "sunglasses",
+   "slot": "eyes"
+  },
+  {
+   "name": "Something round the neck",
+   "show": "pearl_necklace|Ivory",
+   "slot": "neck"
+  }
+ ],
+ "medals": {
+  "diamond": 110,
+  "gold": 170,
+  "silver": 260,
+  "bronze": 420
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Black",
+   "hat|Top hat",
+   "monocle"
+  ],
+  "says": "I see perfectly well without it."
+ },
+ "lines": [
+  [
+   "lady",
+   "A monocle. How very… round."
+  ],
+  [
+   "hero",
+   "I shall need jewels. Whose, I wonder?"
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "bar_counter",
+    "salon_counter",
+    "bedside",
+    "hygiene_station"
+   ],
+   "odds": 1.0,
+   "most": 1,
+   "things": [
+    "pearl_necklace|Ivory",
+    "pearl_necklace|Rose",
+    "belt"
+   ]
+  }
+ ],
+ "level": {
+  "time": 12.0,
+  "guests": 32
+ }
+}

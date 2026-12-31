@@ -301,6 +301,9 @@ def monkey():
     r.clip('tuck',8,[(0,P(**ball)),(4,P(**{**ball,'head':(30,0,0)}))])
     # Flat out along the floor, hands first.
     r.clip('slide',10,[(i*2.5,P(move=(.003*math.sin(i*T/4),-.158+.003*math.cos(i*T/4),0),hips=0,spine=2,chest=4,neck=26,head=(-30,0,0),tail=(-2,-4,-2,2,4),sway=wag(i/4,7),hands={'L':(.062,.034+.010*max(0,math.sin(i*T/4)),.262,6),'R':(.062,.034+.010*max(0,-math.sin(i*T/4)),.262,6)},feet={'L':(.080,.036,-.275+.012*math.sin(i*T/4),58),'R':(.080,.036,-.275-.012*math.sin(i*T/4),58)})) for i in range(4)])
+    # On a night out.
+    from animal_dances import dances
+    dances(r,turn,stride)
     r.save()
 
 

@@ -1,5 +1,5 @@
 extends Control
-## Stops everything. Also how to get to another level for now.
+## Stops everything, and is the way back to the party.
 var g
 var hint:=Label.new()
 var fade:Tween
@@ -21,9 +21,8 @@ func setup(game):
 	middle.add_child(col)
 	label(col,"Wayward Monkeys",38)
 	button(col,"Carry on",toggle)
-	for row in g.main.levels():
-		var b:=button(col,row[1].title,func():g.main.start(row[0]))
-		b.tooltip_text=row[1].get("about","")
+	if g.stage:button(col,"Start this one again",func():g.main.stage(g.stage.n))
+	button(col,"Back to the party",func():g.main.party({"kind":"title"}))
 	button(col,"Leave",func():g.get_tree().quit())
 	label(col,"WASD to move · Shift to run · Space to jump, longer for higher\nRight button to go over things: up walls, onto tables, onto a bar to stand on it\nLeft button to go under them: running, it swings you through and away. Walking, it hangs on\nLand along anything thin to run on it\nF to take what is in reach, out of a hand or off a nose included. Hold F to put it down\nTake it home to the tree\nRight button goes up people too, and space springs off them. Left button goes between their legs\nStay behind people, or up high, or under something, and keep still when the eye opens\nMind the cat. Steer for a tree, or turn as it leaps\nMind the nets. Turn or jump as they swing, and get out of the room\nAn open window is a way in. Doors are not for monkeys, but somebody will open one\nPicked up? Keep pressing space\nMouse to look · wheel for nearer and further · Esc for this\nOn a controller: sticks, A to jump, X or right trigger to run, left shoulder for under, right for over, B to take",15)
 	hide()

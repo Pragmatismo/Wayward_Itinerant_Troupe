@@ -1,0 +1,69 @@
+{
+ "title": "Making an Entrance",
+ "hint": "Towels by the water. Bags beside whoever is not looking.",
+ "party": 18.35,
+ "wants": [
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  },
+  {
+   "name": "A cape, or a towel",
+   "show": "towel|Beach sunburst",
+   "slot": "back"
+  },
+  {
+   "name": "A bag for the tail",
+   "show": "handbag|Scarlet",
+   "slot": "tail"
+  }
+ ],
+ "medals": {
+  "diamond": 120,
+  "gold": 180,
+  "silver": 280,
+  "bronze": 440
+ },
+ "rival": {
+  "wears": [
+   "bow_tie|Gold",
+   "hat|Top hat",
+   "monocle",
+   "opera_cape|Crimson"
+  ],
+  "says": "Mind the hem."
+ },
+ "lines": [
+  [
+   "lady",
+   "It billows, Montague. It positively billows."
+  ],
+  [
+   "hero",
+   "I can billow."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "sun_lounger",
+    "garden_bench",
+    "lobby_coffee",
+    "sofa_slatted"
+   ],
+   "odds": 0.5,
+   "most": 1,
+   "things": [
+    "towel|Beach sunburst",
+    "towel|Beach palms",
+    "handbag|Tan",
+    "handbag|Navy"
+   ]
+  }
+ ],
+ "level": {
+  "time": 14.0,
+  "guests": 38
+ }
+}

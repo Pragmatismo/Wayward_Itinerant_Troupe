@@ -623,6 +623,27 @@ func triumph(dt:float):
 	slow(dt)
 	if bag!=null:bag.full=move_toward(bag.full,1.,dt*7.)
 
+# Here is where it lives, and here is where it stays.
+func tip_out(at:Vector2):
+	p.position=g.world.ground(at)+Vector3.UP*.02
+	facing=(quarry().here-at).normalized()
+	p.rotation.y=atan2(facing.x,facing.y)
+	put_down()
+	speed=0.
+	bored=g.behaviour.elapsed+d.get("sulk",12.)
+	play("net_shake",1.,0.)
+	start("put_back")
+
+func put_back(dt:float):
+	slow(dt)
+	if key=="net_shake" and since>1.2 and talk<9.:
+		say("out",2.4)
+		talk=99.
+	if over():
+		talk=0.
+		play("net_away",1.1,.2)
+		start("away")
+
 # Somebody else got it.
 func applaud(dt:float):
 	slow(dt)

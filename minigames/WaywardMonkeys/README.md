@@ -2,9 +2,11 @@
 
 You are a small monkey. There is a hotel. Get in, steal something, and get out with it.
 
-So far you can run about, climb, swing, help yourself to things, get chased and take what you have home to the tree. There are no missions yet. [The plan](TODO.md).
+**Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Import `project.godot` in this folder and press F5. It starts in the playground, under the old olive tree by the beach.
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it from the hotel. The clock counts up from your first step. Get it all home to the tree and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. There are six stages, busier each time, and then the final dance. [The plan](TODO.md).
+
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel and the practice levels.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -27,9 +29,9 @@ Import `project.godot` in this folder and press F5. It starts in the playground,
 - One leads to another: jump at a wall with some speed and it takes you further up it. In the playground, run along a bench, swing from the shower and land on the next bench.
 - **The cat.** Go near it and it hisses, and instinct takes over. The monkey runs by itself until it is well away, faster than it can usually go. You can still steer a bit and jump. Push towards a tree and it goes up it, and stays there safe until you jump down. If the cat comes after you, turn or jump just as it leaps. If it lands on you, you go head over heels and drop whatever you had. Asleep, it can be crept past. It might also creep up on you, but not while you are looking.
 - **On its own ground the cat is worse.** Round its basket it hisses sooner and nearly always gives chase. Leave and it sits down.
-- **The nets.** Set foot in the kitchen and the chef drops everything, whips out a net and comes after you. The waiters are the same about the dining room. Get out of the room and you never existed. The caretaker is different: he looks for you anywhere, comes when somebody shouts, and keeps looking for a while when he loses you. None of them comes near your own tree.
+- **The nets.** Set foot in the kitchen and the chef drops everything, whips out a net and comes after you. The waiters are the same about the dining room. Get out of the room and you never existed. The caretaker is different: he goes anywhere, comes when somebody shouts, and keeps looking for a while when he loses you. But a monkey in the garden with nothing on it is only a monkey in the garden. He is only interested if you are under a ceiling, or have something that is not yours. Drop it outside and he goes back to work. None of them comes near your own tree.
 - **Getting away from a net.** They aim at where you are going, and then they cannot change their minds. Turn or jump once it is on its way. A dark ring shows where a big one will land. Under a table is safe from anything coming down. Two and a half metres up is out of reach. Right by their feet is no better than anywhere else: they mop round them. A `!` at the edge of the screen is somebody you cannot see, and it goes red as they swing.
-- **Caught** is the end of that run. You are back at the tree with nothing.
+- **Caught**, you are carried back to the tree and tipped out, and whatever you had goes back where it came from. What was already home is still home. The clock keeps going, so all it costs is time.
 - **Windows and doors.** Doors open for people and not for you, though people often leave them open for a while, unless there has been a monkey about. A window that is open can be jumped through. Take off about two metres away.
 - **Helping yourself.** Anything small can be taken: off the floor, a table or a shop shelf, out of somebody's hand, or straight off their nose or their head, chef's hats included. Its name floats over it when it is in reach. Each kind of thing has its own place, so you can go home in somebody's glasses and hat with a handbag over your tail and a croissant in your mouth. Something big, such as a teddy under one arm, slows you down a little. Stand still and you play with what you have.
 - **Getting it home.** The green sign points to the tree. Get there and it goes on the heap.
@@ -39,7 +41,35 @@ Import `project.godot` in this folder and press F5. It starts in the playground,
 - **What they make of you.** Everybody is the same person every time: some coo, some take pictures, laugh, freeze or do not care. Some scream or stamp, which gives you a jolt but nothing like the cat. A few pick you up, carry you to the nearest open window and throw you out of it, quite gently. Out of doors they throw you away from the building. A table is not out of their reach, but the top of a cupboard is. Keep pressing jump to wriggle free. They keep anything that was somebody's.
 - **People are furniture.** Over takes you up somebody and on to their shoulders, and jump springs you off, high and running. Under, at a run, takes you between their legs. A few enjoy it. Everybody else freezes for a second while it sinks in, and then up go their hands: they throw you off, or lift you down and carry you out. That second is long enough to have their glasses and go.
 
+## Making a stage
+
+A world is a folder in **worlds**. [hotel](worlds/hotel) is the first.
+
+| | |
+|---|---|
+| `world.json` | Who the three are and what coats they have, what Marigold says at the very beginning, what gets said by medal, what the crowd might turn up in, the music, and what every stage starts from |
+| `stages/` | One file each, played in the order of their names. Add a file and there is another stage |
+| `party.map` | Where the party is |
+
+| In a stage | |
+|---|---|
+| `title` `hint` | At the top of the board |
+| `wants` | What to steal. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag` |
+| `medals` | Seconds for each |
+| `rival` | What Montague `wears`, and what he `says` about it |
+| `lines` | What the others say when they see it |
+| `party` | What time it is at the party. Later is darker, and the lanterns come up |
+| `put` | Things left out on certain furniture so that there is always one to be had |
+| `level` | Anything different about the hotel: time, how many `guests`, who to `hire` |
+
+**The party map** is an ordinary one. Open `worlds/hotel/party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
+
+**The music** is in `worlds/music`: `before` and `after` go round and round, and `drop` is four bars in between, with a beat and a half of silence just before the end. Put other `.ogg` files there and name them in `world.json` with their `bpm`, and everybody dances at that speed. These were made by [party_music.py](../../assets_3d/source/generators/party_music.py), squeaks and all.
+
 ## Where things are
+
+- **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns and **front.gd** the title and the menus.
+- **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage.
 
 - **levels/** has one file each: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
@@ -47,12 +77,12 @@ Import `project.godot` in this folder and press F5. It starts in the playground,
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is left lying about on which furniture and what a shelf gives. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. **guest.gd** is one of them doing something about it.
-- **posse.gd** is who minds about you, where, and what happens when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
-- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead. It also has what makes the cat fiercer here.
+- **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
-- **main.gd** starts it and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
+- **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 
-A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
+A level can `hire` people for jobs the map has nobody for. As soon as the map has its own chef or waiter, that one is used instead. `guests` as a number starts with that many already staying and scattered about, and the hotel stays about that full. Set to false it keeps everybody else away, and `visitors` is how many to bring in instead. `strew` set to false leaves nothing lying about. Within `away` metres of the tree nothing is left lying about. **Mind the nets** is a small level for the nets, and **Sticky fingers** for everything to do with guests and stealing.
 
 A level's `cut` is explained at the top of [cut.gd](../../assets_3d/runtime/cut.gd). To rearrange the playground, change `add` in [playground.json](levels/playground.json): `at` is x and z in metres on the hotel map.
 
@@ -61,4 +91,8 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=hotel
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=nets
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=thieves
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 ```
+
+The last two go to every party there is, and check that everything on a stage's list can be found. To look at one thing, `--party=prep --stage=3`, `--party=debrief --stage=3 --seconds=90` or just `--stage=3` goes straight there.

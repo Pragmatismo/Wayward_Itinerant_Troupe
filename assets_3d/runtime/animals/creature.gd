@@ -29,6 +29,7 @@ var ground:=-INF               # for anything that trails
 var look:=Vector2.ZERO         # how far round and up the head has turned
 var gaze:=Vector2.ZERO
 var pose_now:={}
+var chatter:=0.                # 0 to 1, for a jaw that is going
 
 static func model(id:String)->Dictionary:
 	if not models.has(id):
@@ -281,7 +282,7 @@ func advance(dt:float,draw:=true):
 	blink-=dt
 	if blink<-.14:blink=randf_range(1.6,7.)
 	if not draw:return
-	var closed:=clip in ["sleep","rub"] and blend>.6 or blink<0.
+	var closed:bool=blend>.6 and (clip in ["sleep","rub"] or c.has("shut") and c.shut.any(func(r):return clock>=r[0] and clock<=r[1])) or blink<0.
 	if closed!=lids:
 		lids=closed
 		skin.set_instance_shader_parameter("shut",float(closed))
@@ -306,6 +307,7 @@ func advance(dt:float,draw:=true):
 		now[name_]=[rot,move,size]
 		if loads:rot=burdened(name_,rot,c)
 		if name_=="neck":rot=rot*Quaternion.from_euler(Vector3(-look.y*.4,look.x*.45,0))
+		elif name_=="jaw" and chatter>0.:rot=rot*Quaternion(Vector3.RIGHT,chatter*(.14+.15*sin(Time.get_ticks_msec()*.024)))
 		elif name_=="head":rot=rot*Quaternion.from_euler(Vector3(-look.y*.6,look.x*.55,0))
 		rig.set_bone_pose_rotation(i,rot)
 		rig.set_bone_pose_position(i,rig.get_bone_rest(i).origin+move)

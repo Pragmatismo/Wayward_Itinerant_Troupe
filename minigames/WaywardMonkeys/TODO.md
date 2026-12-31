@@ -18,17 +18,19 @@ The living hotel is the engine. Guests, staff and animals run exactly as they do
 |---|---|
 | A guest | They take their thing back, or put you out of the nearest window. Food you may keep trying for. Jump, over and over, to wriggle free |
 | The cat | You are tumbled and drop the loot. Instinct takes over and you bolt at double speed with a red tint, away from the cat, but can still steer a bit. Reach a tree and you are safe |
-| The maintenance man | The net. He puts you back over the fence and keeps the loot. He looks for you anywhere |
-| The chef and the waiters | The net, but only in their own rooms. Out of the room, they forget you |
+| The maintenance man | The net. He carries you back to your tree and takes what you had. He looks for you anywhere, but only if you are indoors or carrying something stolen |
+| The chef and the waiters | The same net, but only in their own rooms. Out of the room, they forget you |
+
+None of it ends a stage. It costs time.
 
 ## The shape of it
 
-There is a monkey party, the **Macaque Masquerade**, in the trees by the beach. You turn up with nothing on and your rival is magnificent.
+There is a monkey party, the **Macaque Masquerade**, in the trees by the beach. Marigold must be seen with the best dressed monkey there. She loves Marmaduke, who turns up with nothing on. Montague comes from a better family and is magnificent.
 
 - **A map is a world**, with its own party. The hotel is the first.
 - **A world is a run of stages**, each harder. The party starts, you need a hat, you get one, you dance, and your rival has outdone you. Off you go again.
 - **A stage** is a list of what to wear and what to bring, and where to run back to. Easy ones want one thing. Later ones want several, from further in. Food goes last, in your mouth.
-- **Outfits do not have to make sense.** As many hats as you can, all at once. Sets that belong together are worth more.
+- **One of each**: hat, glasses, neck, cape, bag, and food in the mouth. Every hat at once is for bonus stages, later.
 - **You choose the order**, and whether to run back and leave something safe at the party or risk it all in one go. Running back costs time.
 - **Bronze, silver, gold, diamond**, for time. Each has its own dance, from polite to everybody losing their minds.
 - **The last stage of a world** is an outfit nobody could beat. You win, you dance with the one you came to impress, and it all plays back. Then the next world.
@@ -37,22 +39,21 @@ There is a monkey party, the **Macaque Masquerade**, in the trees by the beach. 
 In this order, because each depends on the one before:
 
 1. **Getting away is fun.** Sprinting people, and the moves that beat them. Until this is right, nothing else can be judged
-2. **One stage, start to finish**, however rough: party, list, clock, out, back, dance, medal
-3. **The rest of the first world**
+2. **One stage, start to finish**: party, list, clock, out, back, dance, medal. Done, and ready to be played
+3. **The rest of the first world.** Six stages are there, as a first guess at the lists, the times and who is about
 4. Making it beautiful, and more worlds
 
 ## Decide
 
-- [ ] What a net costs: only what you are wearing, or the whole stage. What is safe at the party stays safe (?)
-- [ ] Names, looks and manners for the rival and the one you want to impress
-
-- [ ] The monkeys' characters, after running about as one for a while
-- [ ] How monkeys talk to each other: stickers only, words, or something else (?)
+- [x] What a net costs: whatever you are carrying, and the time it takes to go back for it. What is home stays home
+- [x] The three of them: Marmaduke, Marigold and Montague. Short, formal and terribly well brought up
+- [x] How they talk: squeaks, with subtitles
+- [ ] What the second world is
+- [ ] More to tell Marmaduke apart from any other brown monkey (?)
 - [x] Who we are stealing for: somebody to impress, with a rival to outdo, in front of everybody
 - [x] Home is the old olive tree in the middle of the trees by the beach
 - [ ] Whether home is inside the grounds, or whether we also come in over a fence. The Forest edge has the chain-link one (?)
 - [ ] What makes people ignore you one time and mind the next. For now it is who they are, what you have taken, and how you are seen
-- [x] After the net the run is over, and you are back at the tree
 
 ## 1. Groundwork, in the shared code
 
@@ -128,19 +129,24 @@ Start to finish, however rough.
 
 ## 6. A whole game
 
-- [ ] Start screen, pause, settings and saving
-- [ ] Stages as files: time of day, who is about, what to take, the way out and the scenes. A new one should need no new code
-- [ ] Story scenes and dialogue, acted out in the real hotel
-- [ ] A picture and a few words before each stage: what you need, and where it might be
-- [ ] The clock, medals, best times, and a table of them
-- [ ] The dances, one for each medal, with the other monkeys in what they came in
-- [ ] Several hats at once, in a stack that sways
+- [x] Title, stages to choose from, and best times that are kept
+- [ ] Settings
+- [x] Stages as files. A new one needs no new code
+- [x] The party before and after each stage, getting later and better dressed
+- [x] The clock and medals
+- [ ] Get the medal times right. They are guesses until each stage has been played a few times
+- [x] The dances, wilder for a better medal
+- [ ] Playing it all back at the end of a world
+- [ ] Story scenes and dialogue, acted out in the real hotel (?)
+- [ ] Keep the hotel ready behind the party, so there is less waiting between them
+- [ ] Bonus stages. Every hat at once, in a stack that sways
 - [ ] Tell which things make a look, and what odd mixtures are called
-- [ ] Sound and music (?). There is none anywhere yet
+- [x] Something to dance to at the party. To be replaced with proper music at the same speed
+- [ ] Sound and music in the hotel (?)
 
 ## Levels
 
-Roughly in order of difficulty.
+Places to send somebody, for lists that have not been written yet. Roughly in order of difficulty.
 
 1. **Beach bar.** Food for somebody you would like to impress. Easy
 2. **Butterfly garden.** A picnic, and hampers

@@ -123,7 +123,7 @@ func tumble(a,way:Vector3)->bool:
 	drop_everything(way)
 	return true
 
-# In somebody's net, and that is that. True if it counts.
+# In somebody's net. True if it counts.
 func net(k)->bool:
 	if stage in ["netted","held"] or lucky>0.:return false
 	keeper=k

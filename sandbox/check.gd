@@ -5539,6 +5539,26 @@ func animal_checks():
 	expect(A.count.snatched>0 and eater.held.is_empty(),"And has it")
 	expect(A.memory(g.register.of(eater)).get("did")=="robbed","Which they will not forget")
 	bird.def.eats.erase("banana")
+	# --- Some of them dance, and how many is up to you.
+	A.clear()
+	expect(is_equal_approx(g.talk.settings.USUAL.dance,.01),"Hardly ever, to begin with")
+	var troupe=range(3).map(func(k):return A.add("macaque",Vector2(-16+k*2,-16)))
+	for often in [0.,1.]:
+		g.talk.settings.values.dance=often
+		var did=0
+		for k in 90:
+			for a in troupe:
+				a.clear()
+				a.alarm=0.
+				a.hunger=0.
+				A.decide(a)
+				did+=int(a.todo.any(func(x):return x.get("dance",false)))
+		expect(did==(270 if often else 0),"Set to %d, that is %d in 270"%[often*100,did])
+	expect(await wait_until(func():return troupe.all(func(a):return a.now.get("dance",false) and a.body.clip.begins_with("dance_")),600),"All of them at it")
+	var beats:Array=troupe.map(func(a):return fposmod(a.body.clock,12.))
+	expect(beats.all(func(v):return absf(wrapf(v-beats[0],-6.,6.))<.6),"In time with each other %s"%[beats])
+	expect(await wait_until(func():return troupe.any(func(a):return a.body.clip=="bow" or not a.now.get("dance",false)),3000),"And then a rest")
+	g.talk.settings.values.dance=0.
 	# Up on something, and back down when it gets too busy.
 	A.clear()
 	var climber=A.add("macaque",Vector2(6,6))

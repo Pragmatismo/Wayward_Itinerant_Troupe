@@ -3,8 +3,10 @@ extends RefCounted
 const Art=preload("res://brochure/art.gd")
 const FROM=["west","north","east","south"]
 var seen:=""
+var held:=false          # the slider, in the middle of being moved
 
 func state(g)->String:
+	if held:return seen
 	var out:=str(g.map_id)+str(g.animals.calls.size())
 	for a in g.animals.list:out+=a.id+doing(a)
 	return out
@@ -14,6 +16,7 @@ static func doing(a)->String:
 	if a.going:return "On the way home"
 	if a.now.get("scared",false) or a.alarm>.4:return "Keeping out of the way"
 	if not a.holding().is_empty():return "Has got hold of something"
+	if a.now.get("dance",false):return "Dancing"
 	match a.now.get("do",""):
 		"fly":return "On the wing"
 		"climb":return "Climbing"
@@ -48,9 +51,33 @@ func open(ui):
 			ui.dirty=true,row)
 		call_in.size_flags_horizontal=Control.SIZE_SHRINK_END
 		call_in.disabled=from.is_empty()
+	urge(ui)
 	var n:Dictionary=A.count
 	if n.visits+n.stolen+n.stroked+n.fed>0:ui.label("So far: %d visits, %d strokes, %d things fed to them, %d photographs, %d things made off with and %d seen off by maintenance."%[n.visits,n.stroked,n.fed,n.photos,n.stolen+n.snatched,n.chased])
 	ui.label("Sit still and they get used to you. Get up quickly and most of them will be off. A cat basket brings its own cat. Areas for animals are under Overlays in the map editor, and visitors are at the end of the World tab.")
+
+# How often a monkey with nothing to do dances instead.
+func urge(ui):
+	var s=ui.g.talk.settings
+	var line=ui.label("",ui.MINT)
+	var bar:=HSlider.new()
+	bar.max_value=1.
+	bar.step=.01
+	bar.value=s.values.dance
+	bar.focus_mode=Control.FOCUS_NONE
+	bar.custom_minimum_size.y=22
+	bar.mouse_filter=Control.MOUSE_FILTER_PASS
+	bar.scrollable=false
+	var show:=func(v:float):line.text="Dancing monkeys    %s"%("never" if v<=0. else "%d%%"%roundi(v*100.) if v<1. else "all of them, all the time")
+	show.call(bar.value)
+	bar.value_changed.connect(func(v):
+		show.call(v)
+		s.values.dance=v)
+	bar.drag_started.connect(func():held=true)
+	bar.drag_ended.connect(func(_moved):
+		held=false
+		s.put("dance",bar.value))
+	ui.list.add_child(bar)
 
 static func icon(row,id:String):
 	var t:=TextureRect.new()
