@@ -125,6 +125,10 @@ static func build(data: Dictionary, variant:String, state:String, parts:Array) -
 				mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR
 				if p.size()>14 and p[14]=="screen":
 					mat.set_meta("cell",Vector3(rect[2],rect[3],0))
+			if p[1]=="d5e6e4":
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a=.17
+				mat.roughness=.08
 			if p[1]=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43

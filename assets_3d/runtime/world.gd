@@ -164,6 +164,11 @@ func place(f):
 		obstacles.append({"center":Vector2(center.x,center.z),"size":Vector2(size.x,size.z),"yaw":yaw,"tall":true})
 		stair_collision(node.position,yaw)
 		return
+	if Cat.overhead(f):
+		# Nothing to do with anybody down here.
+		daylight.keep_over(node)
+		add_block(obj,Vector3.ONE*.05,node.position,0.,false)
+		return
 	# Open-sided structures use only their occupied ground areas for routes and picking.
 	var boxes=Cat.entries.get(f.get("model",""),{}).get("walk_boxes",[])
 	if boxes is Dictionary:boxes=boxes.get(f.get("variant",""),[])

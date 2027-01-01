@@ -23,6 +23,18 @@
   "limousine|Cream and burgundy": [["car_flag|The mayor’s", 0.66, 0.94, 2.1], ["car_flag|The mayor’s", -0.66, 0.94, 2.1]]
  },
  "displays": {
+  "video_rack": [["video_tape", "The Cop Who Knew Too Little"], ["video_tape", "Love, and Other Car Parks"], ["video_tape", "It Came From the Shallow End"], ["video_tape", "Two Weddings and a Coach"], ["video_tape", "Ninja Accountant"], ["video_tape", "Ghost Ferry"]],
+  "clothes_rail": [["garment", "Summer dress"], ["garment", "Check shirt"], ["garment", "Blouse"]],
+  "mall_cart|Sunglasses": [["beach_shades", "Red"], ["sunglasses"], ["beach_shades", "Gold"]],
+  "mall_cart|Watches": [["wrist_watch"]],
+  "mall_cart|Keys and heels": [["room_key"]],
+  "glass_counter|Make-up": [["lipstick"], ["powder_compact"], ["powder_brush"]],
+  "glass_counter|Perfume": [["nail_varnish"]],
+  "glass_counter|Rings and watches": [["wrist_watch"], ["pearl_necklace", "Ivory"]],
+  "food_counter|Burgers": [["sausage_roll"], ["doughnut", "Vanilla"]],
+  "food_counter|Noodles": [["banana"]],
+  "food_counter|Chips": [["sausage_roll"]],
+  "food_counter|Ices": [["ice_cream"]],
   "croquet_stand": [["croquet_mallet", "Red"], ["croquet_mallet", "Blue"], ["croquet_ball", "Yellow"]],
   "long_tea_table": [["sausage_roll"], ["croissant", "Butter"], ["doughnut", "Vanilla"]],
   "show_table": [["posy"]],
@@ -42,6 +54,7 @@
  },
  "praise": {
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
+  "video_tape": "Be kind. Do not rewind.",
   "mayoral_chain": "By the power now vested in you.",
   "fox_fur": "It is looking at you. Look back.",
   "rosette": "First. Obviously.",

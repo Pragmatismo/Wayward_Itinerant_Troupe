@@ -81,6 +81,17 @@ func rebuild():
 	scene.openings.clear()
 	sync_scene()
 
+# Roofs and upper floors are put away, except on the Ceilings and Tower tabs or while one is selected.
+func lift():
+	board.Placement.lifted=board.lifted()
+	for id in parts:
+		for n in parts[id].nodes:
+			if not n.has_meta("overhead"):continue
+			var show_:bool=board.lifted() or board.active==id
+			if n.visible!=show_:
+				n.visible=show_
+				wake()
+
 # Weather, time of day and the depth overlay change without drawing anything again.
 func sync_scene():
 	if not scene:return
@@ -95,7 +106,7 @@ func ground_key(doc:Dictionary)->int:
 	var from:=[board.detail,board.visibility_level,doc.id,hash(doc.get("world",{}))]
 	for field in ["floor_tiles","floor_turns","floor_parts","heights","natural_water","ceilings","ceiling_parts"]:from.append(hash(doc.get(field,{})))
 	for f in doc.features:
-		if f.kind=="Pool" or f.get("model","") in ["tiki_bar","sitting_shed"]:from.append(hash(f))
+		if f.kind=="Pool" or board.Cat.entries.get(f.get("model",""),{}).has("shelter"):from.append(hash(f))
 	if not Plan.WorldData.active(doc):
 		# The plain ground reaches a little past whatever is on it, in steps.
 		var box:=Plan.bounds(doc,board.centre).grow(maxf(40,maxf(2,size.y/board.zoom)))
@@ -323,6 +334,7 @@ func _gui_input(e):
 
 func _draw():
 	if not scene:return
+	lift()
 	var font:=ThemeDB.fallback_font
 	if board.detail==0:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("#142027"))

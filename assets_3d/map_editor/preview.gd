@@ -135,6 +135,9 @@ func add_feature(f:Dictionary,features:Array):
 				at.y=f.get("elevation",0)
 				var visual=instance_mesh(model,at,Vector3.ONE,deg_to_rad(f.get("rotation",0)))
 				if f.id==ghost_id:fade_origin(visual)
+				if Cat.overhead(f):
+					visual.set_meta("overhead",f.id)
+					if not editing:daylight.keep_over(visual)
 				if editing:pass
 				elif f.model=="hotel_stairs":
 					stair_collision(at,deg_to_rad(f.get("rotation",0)))

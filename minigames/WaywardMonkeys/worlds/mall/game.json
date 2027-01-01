@@ -1,0 +1,11 @@
+{
+  "title": "THE HALCYON CENTRE",
+  "notes": "A shopping centre, some time in 1988. Ten shops, one level and a cinema. Films go in a cinema folder in here, as .ogv.",
+  "start": "mall",
+  "maps": {
+    "mall": {"name": "The Halcyon Centre", "file": "mall.map", "spawn": [-40, 6]}
+  },
+  "lift": "The way home",
+  "states": {},
+  "changes": []
+}

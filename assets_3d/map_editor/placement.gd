@@ -3,6 +3,7 @@ const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 static var faces:={}
 static var trees:={}
+static var lifted:=false   # can anything overhead be got hold of just now?
 static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)->float:
 	var highest:=preload("res://landscape.gd").support(doc,at)
 	for f in doc.features:
@@ -19,6 +20,7 @@ static func support(doc:Dictionary, carried:Dictionary, at:Vector2,ceiling:=INF)
 
 # Shared by the camera picker and vertical support query so both use the same geometry.
 static func surface_hit(f:Dictionary,start:Vector3,direction:Vector3,furnishing:=false)->Variant:
+	if not lifted and Cat.overhead(f):return null
 	var centre:=Plan.points(f)[0]
 	var origin:=Vector3(centre.x,f.get("elevation",0),centre.y)
 	var bounds:=AABB(Vector3(-f.width/2,0,-f.depth/2),Vector3(f.width,f.height,f.depth))

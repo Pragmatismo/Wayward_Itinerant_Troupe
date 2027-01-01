@@ -1417,7 +1417,7 @@ func open_preview():
 	var f := board.item()
 	if f.get("kind","") in ["Person","Portal"]: focus=Plan.points(f)[0]
 	var visible_doc:=board.doc.duplicate(false)
-	visible_doc.features=board.ordered()
+	visible_doc.features=board.ordered(true)
 	if board.visibility_level==0:
 		visible_doc.floor_tiles={}
 		visible_doc.erase("natural_water")

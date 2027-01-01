@@ -12,6 +12,7 @@ Start here even if the request is just “make me a …”. Paths in commands st
 | What guests want, who they are, their bios and travel companies, activity labels, stickers, brochures | [Guest design](guides/guests.md) |
 | What guests do with an afternoon: beach time, a night at the bar, and their areas, outfits and chains | [Pastimes](guides/pastimes.md) |
 | Somebody with a toolbox, or anything about televisions | [Maintenance and televisions](guides/maintenance.md) |
+| Cinemas and the films they show, shops to fill a mall with | [Cinemas and malls](guides/mall.md) |
 | Pets, wild animals and what people make of them | [Animals](guides/animals.md) |
 | What can be climbed, run along or swung from | [Holding on](guides/holds.md) |
 | Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and [guest preferences](behaviour.json) |

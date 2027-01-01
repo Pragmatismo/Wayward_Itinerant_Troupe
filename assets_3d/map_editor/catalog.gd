@@ -126,6 +126,9 @@ static func tint(id: String) -> Color:
 	return Color(entries.get(id,{}).get("tint","a5ac9e"))
 
 static var kit_textures:={}
+# Over everybody's heads: a roof, or a floor above. Seen from underneath, and otherwise in the way.
+static func overhead(f:Dictionary)->bool:return entries.get(f.get("model",""),{}).get("overhead",false)
+
 static func kit_texture(id:String,variant:="",state:="")->Texture2D:
 	var data=entries[id].get("texture")
 	var key:=id

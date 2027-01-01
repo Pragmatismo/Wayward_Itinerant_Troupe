@@ -21,6 +21,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **kitchen.gd** is cooked food: what the chef makes, the plates on benches and buffets, and who takes them. [The kitchen and the dining room](../guides/kitchen.md).
 - **repairs.gd** is people with a toolbox: what they look at, where the box is, and the lift. **telly.gd** is televisions, who can see one and watching it. [Maintenance and televisions](../guides/maintenance.md).
 - **downpour.gd** is what people do in heavy rain: run for the nearest roof and wait, or put up an umbrella. Staff carry on, pets go in, and scents wash away. **puddles.gd** is what is left on the ground.
+- **cinema.gd** shows films on anything that has a screen for them. [Cinemas and malls](../guides/mall.md).
 - **airing.gd** has whoever is near open a window on a fine day, and shut it in the evening or the rain. The same windows are opened each time, a little under half of them.
 - **rounds.gd** is going round with a tray: who to offer it to, and what they do about it. It runs the Offer step.
 - **strings.gd** plays whatever part of the tune each musician is really playing.

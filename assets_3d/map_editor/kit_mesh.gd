@@ -45,6 +45,16 @@ static func build(parts:Array,texture:Texture2D=null)->ArrayMesh:
 				elif part[0]=="lettering":
 					mat.metallic=.34
 					mat.roughness=.28
+			elif colour=="d5e6e4":
+				# A shop window, which is there to be seen through.
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a=.17
+				mat.roughness=.08
+			elif colour=="d5e6e4":
+				# A shop window, which is there to be seen through.
+				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+				mat.albedo_color.a=.17
+				mat.roughness=.08
 			elif colour=="9cbfc1":
 				mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 				mat.albedo_color.a=.43

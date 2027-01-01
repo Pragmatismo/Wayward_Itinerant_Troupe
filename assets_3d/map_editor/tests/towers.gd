@@ -68,6 +68,22 @@ func run():
 		tower.add(other,view.daylight.under)
 	check(tower.paints.size()==1+Tower.LOOKS.size(),"Every look can be made")
 	view.free()
+	# A roof that is an object goes away in the same way.
+	var lid:=Plan.feature("Object",PackedVector2Array([Vector2(30,0)]))
+	lid.merge({"model":"mall_roof","variant":"All there","state":"Default","rotation":0.,"elevation":0.,"width":6.,"depth":17.6,"height":10.8},true)
+	b.doc.features.append(lid)
+	b.active=""
+	app.set_tool("Select")
+	check(lid not in b.ordered() and lid in b.ordered(true),"A roof is not in the way of what is under it")
+	app.set_tool("Ceilings")
+	check(lid in b.ordered(),"And is there when roofs are what it is about")
+	var under_:=load("res://preview.gd").new() as Node3D
+	root.add_child(under_)
+	under_.build(b.doc,Vector2(30,0),20.)
+	check(under_.daylight.over.size()==1 and not under_.daylight.over[0].visible,"Put away from above")
+	under_.daylight.set_first_person(true)
+	check(under_.daylight.over[0].visible and under_.daylight.sheltered(Vector3(30,1,0)),"Seen from underneath, and keeps the rain off")
+	under_.free()
 	# A shape that is not a box, drawn either way round.
 	for flip in [false,true]:
 		var points:=PackedVector2Array([Vector2(0,0),Vector2(10,0),Vector2(10,4),Vector2(5,4),Vector2(5,9),Vector2(0,9)])

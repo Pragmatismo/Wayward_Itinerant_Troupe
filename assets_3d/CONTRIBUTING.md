@@ -71,7 +71,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 
 ## Recipes for particular jobs
 
-**A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that. Give it `shelter` too if it keeps the rain off: rows of local X and Z centre, width, depth and the height of the eaves. Rain stops there, people run there, and after dark it is lit underneath.
+**A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that. Give it `shelter` too if it keeps the rain off: rows of local X and Z centre, width, depth and the height of the eaves. Rain stops there, people run there, and after dark it is lit underneath. A roof or an upper floor that nobody down below can walk on gets `overhead: true`. It is only drawn for somebody under it, like a ceiling, and the map editor puts it away except on the **Ceilings** and **Tower** tabs.
 
 **A curtain.** `wall_kit/curtains.gd` builds them. A fabric is one line in `STYLES`. A size goes in `ITEMS`, `CURTAINS` and the Windows group in `catalog.gd`, with its picture at the end of `wall_kit.py`. A name starting with "Tall" gets curtains to the floor.
 

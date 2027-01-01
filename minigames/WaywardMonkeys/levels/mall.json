@@ -1,0 +1,13 @@
+{
+ "title": "The Halcyon Centre",
+ "about": "A shopping centre with nobody in it yet: ten shops, a food court, a cinema with a film on, trees in tubs, and an upstairs that has been about to open since 1985.",
+ "project": "res://worlds/mall",
+ "map": "mall",
+ "people": false,
+ "lamps": true,
+ "time": 11.0,
+ "start": [-43.0, 12.0],
+ "face": 120,
+ "home": "the pine tree",
+ "strew": true
+}

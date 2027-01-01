@@ -100,6 +100,20 @@ The grounds of a country house, on the day of her ladyship's garden party. The s
 
 `people/` in the garden's folder has her ladyship, the mayor, the vicar, the colonel and the rest. Where they stand is on the map. Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
 
+## The Halcyon Centre
+
+A shopping centre in about 1988, and a place to run about in. There is nobody in it yet, and there is no list. **Run about with nothing to do** has it. Open `worlds/mall/mall.map` in the map editor to move things about. The roof, the bridges and upstairs are put away there, and come back on the **Ceilings** tab. [The plan](TODO.md#9-the-mall).
+
+| Way across | |
+|---|---|
+| Floor | In at the front, past the fountain and the old fig, to the cinema at the far end |
+| Shops | Clothes, videos, hair, arcade machines, records, holidays, shoes, jewellery, the food court and the conveniences. Two are to let and one is shut |
+| Trees | The old fig and the palms go up as far as upstairs |
+| Upstairs | Level 2, which has been about to open since 1985. Nobody can get to it but you. Up the escalators, which are switched off, round the gallery and over the two bridges |
+| Roof | Up a drainpipe outside, over the shops, up another and along the glass. There is a pane missing |
+
+Home is the pine tree across the grass from the front door. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
+
 ## Making a stage
 
 A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](worlds/harbour) comes `after` it, and [garden](worlds/garden) after that. Those two folders are projects as well: a map, a timetable, what sort of people come, and in the garden's some `people` of its own.

@@ -556,11 +556,14 @@ func begin_move(raw: Vector2,more:=false,at:=Vector2.ZERO):
 	dragging=true
 	grab_point=raw
 
-func ordered() -> Array:
+# Anything overhead is put away unless that is what is being worked on.
+func lifted()->bool:return tool in ["Ceilings","Tower"]
+
+func ordered(all:=false) -> Array:
 	var result := []
 	for kind in ["Tower","Floor","Region","Pool","Wall","Object","Person","Portal"]:
 		for f in doc.features:
-			if f.kind==kind and shown(kind): result.append(f)
+			if f.kind==kind and shown(kind) and (all or kind!="Object" or f.id==active or lifted() or not Cat.overhead(f)): result.append(f)
 	return result
 
 func _draw():

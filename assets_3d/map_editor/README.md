@@ -56,9 +56,11 @@ Use **3D view → Walk** to see the ceiling. Other views hide it while keeping c
 
 A **Tower** stands on the ceilings under it and is only seen where they are: in **Walk**, in first person in the game, and by the monkey. Everywhere else you get its outline while the tab is open or it is selected. It is a few flat walls with the windows painted on, so its size makes no difference to how fast anything runs. In **Time of day** lights come on in the evening and go off towards midnight. Nobody can climb it or go inside. To add a look, add a row to `LOOKS` in `tower.gd`.
 
+**Roofs, bridges and upper floors** that stand over somewhere people walk, such as those for a [mall](../guides/mall.md), are put away in the plan and in 3D edit so you can get at what is underneath. They come back on the **Ceilings** and **Tower** tabs, when one is selected, and in **Walk**.
+
 The weather menu beside the lighting controls previews **Clear**, **Light rain**, **Steady rain**, **Heavy rain**, **Storm** or **Heavy storm**. Heavy rain and both storms have moving cloud cover. In a storm, untick **Flashes** to disable lightning while keeping the rain and clouds. Use **Rendered models** to check the result. In Walk, look through a window at the rain. In Orbit, painted ceilings still keep the rooms dry. Uncovered pools and natural water show rain rings. The weather choice stays in the editor session and does not edit the map.
 
-Older maps keep their existing preview mode and open without painted ceilings. Add coverage to the rooms you want to keep bright at night. The tiki bar and sitting shed already provide shelter under their built-in roofs.
+Older maps keep their existing preview mode and open without painted ceilings. Add coverage to the rooms you want to keep bright at night. Anything with a roof of its own, such as the tiki bar, the sitting shed and the glass roof of a mall, already keeps the rain off.
 
 ## Inspect, save and export
 

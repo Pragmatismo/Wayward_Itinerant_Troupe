@@ -240,6 +240,43 @@ All six are in `worlds/garden/stages`.
 - [x] In the orangery, after dark. Montague arrives as Lord Montague of somewhere that changes, and turns out to be the under-gardener
 - [ ] Medal times, by playing it
 
+## 9. The Mall
+
+The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, so getting in is easy and it is all about **getting out again**. There is a whole floor that nobody else can reach, and a great many hands on the one below.
+
+### The place
+
+- [x] A first layout to run about in, with nobody there: entrance, shop fronts, glass roof, bridges, food court and the cinema
+- [x] Level 2, which never opened, for going round above everybody
+- [x] Trees in tubs, the old fig, fountain, rides, photo booth, phones, carts
+- [x] Shops with something in them: clothes, videos, beauty, arcade, records, and the start of the rest
+- [x] A cinema that shows real films, one after another
+- [ ] Move things until the routes are right, by playing it
+- [ ] Escalators that go. Up one is a fast way out, and down the other is a treadmill
+- [ ] The rides go when you sit on them, and play a tune that everybody can hear
+- [ ] Inside the photo booth nobody can see you. It takes four pictures anyway (?)
+- [ ] The pet shop opens. Everything in it gets out (?)
+- [ ] Coins in the fountain
+- [ ] It is dark in the cinema, and everybody is looking the other way
+
+### Who minds (?)
+
+- [ ] Security, who has a whistle, a torch and a bad knee, and watches you on a little screen
+- [ ] The girl on the perfume counter, who sprays first
+- [ ] The video shop, who will have that back by six
+- [ ] The usherette, with a torch in the dark
+- [ ] Somebody in a mascot costume, who cannot see his feet
+
+### To steal (?)
+
+- [x] Videos, off the shelves
+- [ ] A wig, a shoulder pad, roller skates, a walkman, one shoe, the mascot's head
+
+### Then
+
+- [ ] Shoppers and staff for it, and people who sit through the film
+- [ ] Six stages, and a party. On the roof, or in the cinema after the last showing (?)
+
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
 
 ## Levels

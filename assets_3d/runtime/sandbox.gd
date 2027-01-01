@@ -35,6 +35,7 @@ var downpour=preload("res://runtime/downpour.gd").new()
 var puddles=null
 var rounds=preload("res://runtime/rounds.gd").new()
 var strings=preload("res://runtime/strings.gd").new()
+var cinema=preload("res://runtime/cinema.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
 var telly=preload("res://runtime/telly.gd").new()
 var traffic=preload("res://runtime/traffic.gd").new()
@@ -89,6 +90,7 @@ func start(folder,cfg):
 	downpour.g=self
 	rounds.g=self
 	strings.g=self
+	cinema.g=self
 	animals.setup(self)
 	shop.setup(self)
 	kitchen.setup(self)
@@ -208,6 +210,7 @@ func _process(delta):
 	if behaviour.queue:behaviour.spawn.callv(behaviour.queue.pop_front())
 	elif outfits.pending:outfits.tick()
 	if weather>=3 and world:world.daylight.tick_weather(delta)
+	if world:cinema.tick(delta)
 	if world and (weather or puddles):
 		if puddles==null:
 			puddles=preload("res://runtime/puddles.gd").new()
@@ -444,6 +447,7 @@ func travel(id,lift:=false):
 	animals.floor_changed()
 	airing.enter()
 	downpour.spots.clear()
+	cinema.enter()
 	if puddles:puddles.clear()
 	commute.floor_changed()
 	if settled:shifts.enter(self)

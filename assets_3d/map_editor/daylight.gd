@@ -117,7 +117,15 @@ func tick_weather(delta:float):
 	sky.set_shader_parameter("lightning",flash)
 	apply_tint()
 
+var over:=[]             # things overhead, which come and go with the ceilings
+
+func keep_over(node:Node3D):
+	over.append(node)
+	node.visible=roof.visible
+
 func set_first_person(on:bool):
+	over=over.filter(func(n):return is_instance_valid(n))
+	for n in over:n.visible=on
 	roof.visible=on
 	tower.node.visible=on
 	if rain_material:rain_material.set_shader_parameter("first_person",on)
@@ -144,6 +152,7 @@ func setup(view,doc:Dictionary):
 	water=view.terrain.water_surfaces
 	build_roof(doc)
 	roof.visible=false
+	for n in over:n.visible=false
 	roof.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.add_child(roof)
 	tower.build(doc,under)
