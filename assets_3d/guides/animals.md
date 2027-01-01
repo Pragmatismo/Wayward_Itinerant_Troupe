@@ -1,6 +1,6 @@
 # Animals
 
-Cats, corgis, gulls, peacocks and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
+Cats, corgis, rabbits, tortoises, gulls, peacocks, parrots, budgies, snakes and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
 
 ## Three ways to have one
 
@@ -13,6 +13,28 @@ Cats, corgis, gulls, peacocks and macaques that go about their own business. Eac
 Macaques come from a Forest edge, gulls from Beach or Ocean, stray cats from Grassland or Savanna, and now and then a peacock or a hen from Grassland. Corgis always belong to somebody. **Wild visitors**, at the bottom of the **World** tab, sets how often each one comes and which edges it uses. How it gets in depends on the edge's barrier: monkeys climb a fence, cats slip through and gulls fly over. Visitors stay away in the rain and from maps marked `staff_only`.
 
 **F2 → Sandbox → Animals** lists who is about, finds them, and calls one in.
+
+## In a cage
+
+A parrot cage, budgie cage, rabbit hutch, pen, tortoise table or snake tank from Equipment → Pets comes with what is in it, in the coat its variant is named after. They get on with things in there and have a word with whoever is looking.
+
+- **Open one** with **E** beside it, or **F** if you are a monkey, and out they all come.
+- **Parrots undo latches.** One that is loose goes round and lets everything else within 13 metres out, and the snake last. That is `undoes` in its file, from 0 to 1.
+- **They find somewhere to be.** Birds go up to anything with `roosts`, and everything else goes for a run about. After nearly three hours they go home to be fed.
+- Now and then, and it is not often, one of them lets itself out.
+
+A kit says so with `keeps`, by variant if they differ. The model wants a **Shut** and an **Open** state.
+
+| In `keeps` | |
+|---|---|
+| `species` `coats` `size` | What is in it, which colours, and how big beside an ordinary one |
+| `spots` | One animal for each: x, y, z and which way it faces |
+| `states` | What the two states are called, shut first |
+| `latch` `out` | Where the latch is, and which way is out |
+| `does` | Clips it goes through in there |
+| `calm` | It leaves a monkey alone once it is out |
+
+`roosts` in a kit is a list of places a bird would sit: x, y, z, and which way is off it, x and z. The code is [cages.gd](../runtime/animals/cages.gd).
 
 ## Sitting still
 
@@ -51,6 +73,11 @@ What they do about one another, and about people they like, is in [company.gd](.
 | `toy` | Takes one of its `toys` off somewhere and chews it. It leaves it where it finishes |
 | `roll` | Over on its back |
 | `show` | Puts its tail up for whoever is in `fancies`, or failing that whoever is there. People stop and take photographs. Hens find something on the ground |
+
+| `repeat` | Says something, or says again what it heard somebody say. `repeats` is how many metres off it can hear them |
+| `coil` `lurk` | For something with no legs: winds itself up somewhere quiet, and stays there |
+
+`fears` lists kinds it gets away from. Budgies have `flocks`, so when one goes they all go. `calls` is what a bird says: `hello`, `happy`, `cross`, `fed`, and `told` for when it sees a monkey with something that is not its own.
 
 `fetches` is what it brings back when thrown, and `treat` is what people throw it to eat. A bird with `bluff` puts its tail up at somebody too close instead of moving, that often from 0 to 1. `sheds` is something it leaves about after a preen, how often, and the most there may be on one floor.
 
@@ -132,6 +159,25 @@ A game can make one fiercer without changing it anywhere else. Put what is diffe
 
 It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, `sit` and `groom`. To give it something to hunt, add it to `animals.quarry`. What that has to be able to answer is at the top of [hunter.gd](../runtime/animals/hunter.gd).
 
+## Winding round
+
+An animal with `winds` goes after something warm to hug it. The snake does, and it frightens a monkey half as much again as a cat does (`fear`).
+
+1. It only moves while nobody is looking at it. Turn round and it is a hose.
+2. Near enough, it draws itself up. That is the moment to go.
+3. It goes all at once, and if it gets there it winds itself round. Nothing is hurt. It is warm, and would like to stay. `squeeze` is how many presses of jump it takes to pop out of the top.
+4. **It climbs**, unlike a cat: trees and furniture, slowly. At the top it has a look round, and then comes for you.
+
+| Setting | Meaning |
+|---|---|
+| `sees` `eager` `near` `safe` | How far it notices one, how likely it is to go each second, how near is too near, and how far is away |
+| `glide` `climbs` | Metres a second along the ground, and up something |
+| `spring` `rear` `lunge` `reach` `aim` | How near it gets, seconds drawn up, how fast it goes, how far, and how far out it can be |
+| `hugs` `tries` `sulk` | Seconds it stays wound round, how many goes, and seconds before it is interested again |
+| `up` | How high off the floor is still in reach |
+
+Its body follows wherever its head has been, in [serpent.gd](../runtime/animals/serpent.gd), so it has no walk. It needs `glide`, `rear`, `strike`, `taste` and `sit`. What it is after has to answer the questions at the top of [winder.gd](../runtime/animals/winder.gd).
+
 ## Following a scent
 
 An animal with `tracks` in its file does not need to see anything. Whatever is in `animals.quarry` leaves a trail that lasts a minute, or a few seconds in heavy rain, and a corgi that crosses it puts its nose down and goes along it, round every corner. Several of them go in a line. The code is [tracker.gd](../runtime/animals/tracker.gd).
@@ -184,7 +230,9 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another cat or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
 - **Another bird** starts from `gull()`, or `pelican()` for a big one. `Bird` handles walking, flight and the folded wings.
 - **Anything with a tail to open** starts from [peafowl.py](../source/generators/peafowl.py). Every feather is on its own joint, and `fan` is how far up and how far out they are.
-- **Something of its own**, such as a snake, needs its own skeleton and a class like `Monkey`.
+- **Another parrot** starts from [parrot.py](../source/generators/parrot.py), and **something small with fur or a shell** from [hutch_animals.py](../source/generators/hutch_animals.py).
+- **Anything with no legs** starts from [snake.py](../source/generators/snake.py). `limbless` in its file hands the body to serpent.gd.
+- **Something of its own** needs its own skeleton and a class like `Monkey`.
 
 The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README.md): `trot`; `rise`, `fall`, `tuck` and `land` for a jump of any length; `scramble` and `cling` for a wall, where forward is up; `rail` and `balance` for something thin; `hang`, `swing` and `pull_up`. In those last three the hands start at 0.725 m above the feet and 0.05 m in front, and the game turns the body about them. `swing` is not played but looked up: frame 0 is the back of a swing and 20 the front. `slide` is flat out along the floor. `fright`, `bolt` and `dazed` are for meeting a cat, `ride` is sat on somebody's shoulders and `dangle` is being held out by somebody else.
 
@@ -214,7 +262,7 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `winder.gd` and `serpent.gd` for snakes, `cages.gd` for what is kept in something, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh
@@ -222,6 +270,9 @@ python3 assets_3d/source/generators/animals.py
 python3 assets_3d/source/generators/animal_motion.py
 python3 assets_3d/source/generators/corgi.py
 python3 assets_3d/source/generators/peafowl.py
+python3 assets_3d/source/generators/parrot.py
+python3 assets_3d/source/generators/snake.py
+python3 assets_3d/source/generators/hutch_animals.py
 python3 assets_3d/source/generators/animal_sounds.py
 python3 assets_3d/source/generators/animal_people.py
 python3 assets_3d/source/generators/monkey_people.py
@@ -229,6 +280,7 @@ python3 assets_3d/source/generators/loot.py
 python3 assets_3d/source/generators/party.py
 python3 assets_3d/source/generators/pet_beds.py
 python3 assets_3d/source/generators/pets.py
+python3 assets_3d/source/generators/pet_shop.py
 godot --headless --path sandbox --fixed-fps 60 -- --check --animals
 godot --headless --path sandbox --fixed-fps 60 -- --check --pets
 ```

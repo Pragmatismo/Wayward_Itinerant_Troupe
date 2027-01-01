@@ -1,0 +1,34 @@
+{
+ "id": "fl_poster",
+ "name": "Say what it is going to be like",
+ "need": "pastime",
+ "counts": "cinema",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Over to the posters",
+   "arg": "@cinema 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "He is in everything",
+   "arg": "point_out|tall_story|weigh_it_up mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

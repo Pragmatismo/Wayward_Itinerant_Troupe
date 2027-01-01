@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.2,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "d9b25a",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.2,
+ "name": "Tina Marsh",
+ "model": "mara",
+ "skin": "e8b48f",
+ "hair": "d9b25a",
+ "hairstyle": "Curls",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "large_hoops": true
+   }
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "power_suit/4": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 70,
+  "energy": 78,
+  "fun": 84,
+  "patience": 30,
+  "pleasant": 60,
+  "rules": 34,
+  "sociability": 92,
+  "spending": 96,
+  "temper": 44,
+  "tidiness": 58
+ },
+ "about": {
+  "age": 29,
+  "says": "she",
+  "home": "Marina Court",
+  "job": "shop_assistant",
+  "status": "divorced",
+  "loves": [
+   "dancing",
+   "bar"
+  ],
+  "hates": []
+ },
+ "story": "Frock & Awe. She says everything suits everybody, and means it about one time in nine.",
+ "notes": "",
+ "lines": "# hello\nA: Ooh, now, *you’re* a winter.\n# anything\nA: It’s meant to be that big. It’s a *shape*.\nA: I told her it took ten years off. I didn’t say where from.\nA: Shoulders are going to get bigger. I’ve seen the spring range. We’ve had to widen a door.\nA: That’s not your size. That’s your *aspiration*.\n# moan\nA: Somebody’s tried on eleven and bought a belt.\n",
+ "links": {}
+}

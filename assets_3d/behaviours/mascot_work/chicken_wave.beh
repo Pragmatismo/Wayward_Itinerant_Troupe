@@ -1,0 +1,23 @@
+{
+  "id": "chicken_wave",
+  "name": "Wave",
+  "need": "mascot_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Nobody waves back",
+      "arg": "wave_out_to_sea",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

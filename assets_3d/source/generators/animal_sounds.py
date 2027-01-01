@@ -1,4 +1,4 @@
-"""What the animals sound like: barks, a howl, a squeaky toy, and a peacock.
+"""What the animals sound like: barks, a howl, a squeaky toy, a peacock, parrots that have picked things up, and a snake.
 
 Made from a buzz at a pitch that slides about, put through a throat. A species file says which
 goes with which clip, and a clip says on which frames.
@@ -59,4 +59,24 @@ def corgi():
 def toy():
     a=voice(.14,[(0,1500),(.4,2300),(1,2050)],[(0,0),(.1,1),(.8,.8),(1,0)],[(2200,900,1),(4200,900,.5)],air=.12,bright=.6);b=voice(.18,[(0,1900),(1,1250)],[(0,0),(.1,.8),(1,0)],[(1800,800,1),(3900,900,.4)],air=.2,bright=.6);save('squeak',np.concatenate([a,np.zeros(int(.05*RATE)),b]),.55)
 
-if __name__=='__main__':peacock();corgi();toy()
+def parrot():
+    for k,(f,long) in enumerate(((1.,.42),(1.16,.34),(.88,.52))):
+        x=voice(long,[(0,900*f),(.12,1700*f),(.45,1900*f),(.8,1350*f),(1,800*f)],[(0,0),(.05,1),(.6,.9),(1,0)],[([(0,1800),(.4,2900),(1,1900)],900,1.),(4300,1200,.7)],rough=.055,air=.30,bright=.42,shake=(38,.05));save('squawk_%d'%(k+1),room(x,.26,.5),.8)
+    # Hello. It has been saying it since 1974.
+    x=voice(.62,[(0,640),(.18,820),(.42,700),(.62,760),(1,470)],[(0,0),(.06,.5),(.20,1),(.42,.45),(.55,1),(.85,.7),(1,0)],[([(0,600),(.25,720),(.42,430),(.62,600),(1,480)],170,1.),([(0,2000),(.25,2250),(.42,1350),(.62,1050),(1,880)],260,.95),(3300,420,.35)],rough=.014,air=.10,bright=.45,shake=(31,.02));save('hello',room(x,.2,.3),.7)
+    # And what the builders taught it.
+    n=int(.98*RATE);f=line([(0,1050),(.10,1250),(.28,2350),(.36,2400),(.44,1500),(.50,1480),(.66,2250),(.78,1900),(1,980)],n);a=line([(0,0),(.05,.8),(.34,1),(.38,0),(.45,0),(.49,.9),(.8,1),(1,0)],n);save('wolf_whistle',room(np.sin(np.cumsum(f)/RATE*math.tau)*a,.3,.5),.6)
+    # A budgie is the same thing, a long way off and very pleased.
+    bits=[]
+    for i in range(7):f=rng.uniform(2600,4200);m=int(rng.uniform(.045,.10)*RATE);t=np.arange(m)/RATE;bits+=[np.sin(math.tau*(f*t+rng.uniform(-9000,9000)*t*t))*np.hanning(m),np.zeros(int(rng.uniform(.02,.07)*RATE))]
+    save('chirrup',np.concatenate(bits),.45)
+
+def snake():
+    n=int(1.5*RATE);h=rng.normal(0,1,n);h=h-np.convolve(h,np.hanning(13)/6,'same');t=np.arange(n)/n;save('hiss',h*line([(0,0),(.08,1),(.5,.7),(.7,.9),(1,0)],n)*(1+.25*np.sin(t*190)),.5)
+
+def macaque():
+    # Snake.
+    for k,f in enumerate((1.,1.12)):
+        x=voice(.66,[(0,1100*f),(.12,2100*f),(.5,2350*f),(.8,1900*f),(1,1000*f)],[(0,0),(.04,1),(.75,.95),(1,0)],[([(0,1500),(.3,2600),(1,1700)],900,1.),(4200,1300,.6)],rough=.035,air=.16,bright=.45,shake=(17,.06));save('shriek_%d'%(k+1),room(x,.3,.6),.75)
+
+if __name__=='__main__':peacock();corgi();toy();parrot();snake();macaque()

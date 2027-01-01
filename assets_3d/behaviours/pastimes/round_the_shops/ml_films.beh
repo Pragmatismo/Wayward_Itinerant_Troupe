@@ -1,0 +1,46 @@
+{
+ "id": "ml_films",
+ "name": "Argue about a film",
+ "need": "pastime",
+ "counts": "mall",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "There is nothing in",
+   "arg": "browse|look_low,inspect",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4",
+   "models": "video_rack"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Seen it",
+   "arg": "point_out|weigh_it_up|sulk mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Use",
+   "title": "What about this one?",
+   "arg": "inspect",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4",
+   "models": "video_rack"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

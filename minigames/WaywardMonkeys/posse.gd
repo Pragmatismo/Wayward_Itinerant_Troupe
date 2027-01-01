@@ -213,8 +213,19 @@ func inside(id:String,q:Vector2,edge:=0.)->bool:
 	return false
 
 func at_home()->bool:return m.here.distance_to(home)<safe
-# Under a ceiling, whatever is going on over a bar in the garden.
-func indoors()->bool:return g.world.plan.get("ceilings",{}).has(Plan.cell_key(Vector2i(m.here.floor()))) and g.world.daylight.sheltered(m.position+Vector3.UP*.1)
+# Under a ceiling, or a glass roof that is part of a building, whatever is going on over a bar in the garden.
+func indoors()->bool:return (g.world.plan.get("ceilings",{}).has(Plan.cell_key(Vector2i(m.here.floor()))) or under_glass()) and g.world.daylight.sheltered(m.position+Vector3.UP*.1)
+var glass=null           # [which way round it is, half its width and depth] for each roof like that
+func under_glass()->bool:
+	if glass==null:
+		glass=[]
+		for o in g.world.objects.values():
+			var kit:Dictionary=g.World.Cat.entries.get(o.f.get("model",""),{})
+			if not kit.get("overhead",false) or not is_instance_valid(o.node):continue
+			for row in kit.get("shelter",[]):glass.append([(o.node.global_transform*Transform3D(Basis(),Vector3(row[0],0,row[1]))).affine_inverse(),Vector2(row[2],row[3])*.5])
+	return glass.any(func(q):
+		var at:Vector3=q[0]*m.position
+		return absf(at.x)<=q[1].x and absf(at.z)<=q[1].y)
 # A monkey in the garden with nothing on it is only a monkey in the garden.
 func wanted()->bool:return g.behaviour.elapsed-asked_for<LETS_BE
 func aloft()->bool:return m.position.y-g.world.ground(m.here).y>ALOFT

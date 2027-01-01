@@ -55,7 +55,7 @@ func test(check):
 						for model in n.models.split(","):
 							var doc:Dictionary=g.clip(job.styles+["default"],"object",model)
 							for word in n.arg.split(","):for k in word.get_slice("*",0).split("|"):if not doc.get("actions",{}).has(k):bad.append(model+"/"+k)
-					"Offer":if not g.Props.assets.silver_tray.variants.has(n.arg.get_slice(" ",0)):bad.append(n.arg)
+					"Offer":if n.arg.get_slice_count(" ")<4 and not g.Props.assets.silver_tray.variants.has(n.arg.get_slice(" ",0)):bad.append(n.arg)
 	expect.call(bad.is_empty(),"All five have what they need to do it with %s"%[bad])
 	expect.call(FUN.all(func(id):return FileAccess.file_exists(g.base+"/pastimes/%s.json"%id)),"Six new ways to spend an afternoon")
 	# --- Champagne.

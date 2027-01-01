@@ -1,0 +1,35 @@
+{
+ "id": "ml_arrive",
+ "name": "Find out where you are",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "You are here",
+   "arg": "look",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "mall_directory"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "It is that way",
+   "arg": "which_way|point_out mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

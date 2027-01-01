@@ -1,0 +1,35 @@
+{
+ "id": "ml_case",
+ "name": "Lean on the glass",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Just looking",
+   "arg": "browse,try_it",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "glass_counter"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Very nice",
+   "arg": "look_down_your_nose|weigh_it_up",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

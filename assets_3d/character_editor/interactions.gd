@@ -11,7 +11,7 @@ const ACTIVITIES = {"activity_dance":"Solo dancing","activity_social":"Partner a
 # Things two particular people do together. Nobody is ever picked for these at random.
 const TOGETHER = {"activity_romance":"Being in love","activity_cuddle":"Sitting close","activity_towels":"Two towels","activity_sharing":"Sharing food"}
 # Scenes that belong to a pastime. Its chains ask for them by name.
-const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together", "activity_garden_manners":"Being introduced","activity_waltz":"Waltzing"}
+const PASTIMES = {"activity_beach_spot":"Their towel","activity_beach_games":"Beach games","activity_poolside":"The edge of the pool","activity_calm":"A quiet sit","activity_groove":"Own moves","activity_groove_pair":"Dancing together","activity_bar_fun":"Good company","activity_garden_pair":"In the garden together", "activity_garden_manners":"Being introduced","activity_waltz":"Waltzing","activity_shopping":"Out at the shops"}
 # Scenes that belong to a job.
 const WORK = {"activity_repair":"Tinkering"}
 static var objects := {}
@@ -343,6 +343,8 @@ static func check_beat(d,b,kind,kit,v,on) -> String:
 			return "Loop start must come before loop end, both within the action."
 		if b.get("events",[]) or b.get("consumes",[]) or b.get("gives",[]) or b.has("result"):
 			return "Keep timed events, inventory and state changes outside repeating actions."
+	if b.has("rocks") and (not numbers(b.rocks,4) or b.rocks[1]<=b.rocks[0] or b.rocks[2]<=0):
+		return "rocks is from, to, how many frames there and back, and how many degrees."
 	if b.has("screen"):
 		if not b.screen is Array:return "Expected a screen track."
 		var last=-1

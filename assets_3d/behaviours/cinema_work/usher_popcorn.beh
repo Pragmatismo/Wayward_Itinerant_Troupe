@@ -1,0 +1,42 @@
+{
+  "id": "usher_popcorn",
+  "name": "Make sure of the popcorn",
+  "need": "cinema_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "Is it fresh?",
+      "arg": "",
+      "models": "popcorn_machine",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "It was fresh",
+      "arg": "eat_popcorn look",
+      "yes": "end",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 970,
+      "y": 60
+    }
+  }
+}

@@ -35,7 +35,7 @@ Run `godot --headless --path character_editor -s tests/pastimes.gd` to check the
 
 ## Clothing
 
-Three-dimensional clothes are built in [outerwear_mesh.gd](outerwear_mesh.gd), and everything for the sea in [seawear.gd](seawear.gd): sailors' caps, blouses and bell-bottoms, oilskins, sou'westers, jerseys, flat caps and headscarves. What people wear to a garden party is in [partywear.gd](partywear.gd): enormous hats, fascinators, frocks, ball gowns, morning dress, blazers, a mayor's robe and livery, along with what goes round the neck or in the eye, such as a chain of office, a fox fur, medals and a monocle. Whole outfits to try are in [outfits.json](../clothing/outfits.json). Nobody wears a new piece until their group, their job or they themselves allow it.
+Three-dimensional clothes are built in [outerwear_mesh.gd](outerwear_mesh.gd), and everything for the sea in [seawear.gd](seawear.gd): sailors' caps, blouses and bell-bottoms, oilskins, sou'westers, jerseys, flat caps and headscarves. What people wear to a garden party is in [partywear.gd](partywear.gd): enormous hats, fascinators, frocks, ball gowns, morning dress, blazers, a mayor's robe and livery, along with what goes round the neck or in the eye, such as a chain of office, a fox fur, medals and a monocle. What they wear to the shops in 1988 is in [mallwear.gd](mallwear.gd). Whole outfits to try are in [outfits.json](../clothing/outfits.json). Nobody wears a new piece until their group, their job or they themselves allow it.
 
 Open **Clothing** from Studio to create and edit individual pieces. Switch the model on the left to try the same pieces on another body. **Back** or Escape returns to the previous editor.
 

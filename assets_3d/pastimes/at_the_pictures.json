@@ -1,0 +1,69 @@
+{
+ "id": "at_the_pictures",
+ "name": "At the pictures",
+ "description": "A bucket of popcorn and two hours in the dark with strangers.",
+ "icon": "popcorn",
+ "wear": "",
+ "minutes": [
+  60,
+  150
+ ],
+ "when": "midday afternoon evening night",
+ "place": [
+  "cinema"
+ ],
+ "suits": {
+  "fun": 0.4,
+  "patience": 0.3,
+  "energy": -0.3
+ },
+ "things": {
+  "cinema": 40,
+  "treats": 20
+ },
+ "tasks": {
+  "fl_ticket": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 90
+  },
+  "fl_popcorn": {
+   "enabled": true,
+   "lane": "Arrive Easy",
+   "weight": 70
+  },
+  "fl_poster": {
+   "enabled": true,
+   "lane": "Arrive Easy",
+   "weight": 30
+  },
+  "fl_watch": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "fl_weep": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 22
+  },
+  "fl_sleep": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "fl_shush": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 18
+  },
+  "fl_after": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 90
+  }
+ },
+ "most": 6,
+ "share": 90,
+ "at_least": 2
+}

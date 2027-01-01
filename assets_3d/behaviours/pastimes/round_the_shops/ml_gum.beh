@@ -1,0 +1,56 @@
+{
+ "id": "ml_gum",
+ "name": "Get some gum",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "The blue ones are best",
+   "arg": "turn",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5",
+   "models": "gum_machines"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Pop",
+   "arg": "blow_a_bubble",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Chance",
+   "title": "Bigger",
+   "arg": "fun",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4",
+   "chance": 55,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Pop",
+   "arg": "blow_a_bubble mate",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

@@ -164,6 +164,7 @@ class Animal:
     @staticmethod
     def tint(e,coat):
         c=e['colour'];m=len(e['p'])
+        if callable(c):return np.clip(c(coat),0,1)
         if isinstance(c,str):return np.tile(rgb(coat.get(c,c) if not all(x in '0123456789abcdef' for x in c) or len(c)!=6 else c),(m,1))
         if isinstance(c,dict) and 'names' in c:
             # Several of the coat's colours, one for each point, and how light.

@@ -496,6 +496,35 @@ I *finished work in June*. I've already alphabetised the shed.
 # reason/cancelled
 This *wasn't our first choice*. No offence. The first choice slid into the sea.
 We were *meant to be somewhere else*, but honestly, the towels here are better.
+# reason/the_shops
+I came in for *a light bulb*. That was Tuesday.
+I'm here for *the shops*. I've bought a lamp, a lilo and a slightly smaller lilo.
+I'm *just looking*. I've been just looking for six hours, and my feet have stopped speaking to me.
+# job/security_guard
+I'm *in security*. I've got a torch, a radio and a knee. Two of them work.
+I *guard a shopping centre*. Nobody's ever stolen it, so you can judge for yourself.
+I'm *a security guard*. I've got keys to a hundred and nine doors, and I go home on the bus.
+# job/usherette
+I'm *an usherette*. I've seen four hundred endings and not one beginning.
+I *work at the pictures*. I can find you in the dark. It's all in the wrist.
+# job/mascot
+I'm *in promotions*. I don't want to say more than that. There are feathers.
+I'm *a chicken*, Tuesdays to Saturdays. I get a discount on chicken, which feels wrong.
+# job/mall_manager
+I *manage a shopping centre*. One level. There'll be two. I've seen the drawings.
+I'm *in retail environments*. I chose the ferns.
+# job/perfume_counter
+I'm *on perfume*. If you can smell me from there, it's working.
+I *spray strangers for a living*. You'd be surprised how few run.
+# job/stylist
+I'm *a stylist*. I don't cut hair, I talk it into leaving.
+I *do hair*. I've been looking at yours since you sat down. I've been very brave about it.
+# job/pet_keeper
+I *keep a pet shop*. I've lost a stone, a husband and a python. I'd like the python back.
+I *sell rabbits*. Well, I introduce people to rabbits. The rabbits do the rest.
+# job/counter_server
+I'm *on the chips*. I smell like a good time for about three hours after a shift.
+I'm *in catering*. I've got a hat with a peak and no top, and that's how I see my career.
 # reason/garden_party
 We were *invited*. I've checked the envelope twice, and it does say us.
 I'm here for *the garden party*. I've come as a hat, with a person under it.

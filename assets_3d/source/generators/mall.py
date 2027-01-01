@@ -307,19 +307,21 @@ def cart(v,s):
         for z in (-.52,.52):drum(x,.9,z,.05,1.25,BRASS)
     for i in range(8):k=len(parts);box(0,0,0,.265,.03,.78,c if i%2 else WHITE);parts[-1].extend([.92,0,0,'canvas']);place(k,((i-3.5)*.265,2.32,.34),turned(20));k=len(parts);box(0,0,0,.265,.03,.78,c if i%2 else WHITE);parts[-1].extend([.92,0,0,'canvas']);place(k,((i-3.5)*.265,2.32,-.34),turned(-20))
     for yaw in (0,180):k=len(parts);picture(0,.32,.532,1.6,.40,CART.at[v]);onto(k,(0,0,0),yaw)
+    few={'Full':4,'Low':2,'Empty':0}[s]
     if v=='Sunglasses':
         for i in range(3):
             x=(i-1)*.6;box(x,.91,0,.42,.78,.06,WHITE)
             for j in range(4):
+                if (i+j)%4>=few:continue
                 for z in (-.045,.045):
                     for q in (-1,1):ball(x+q*.075,1.04+j*.18,z,.12,.085,.03,('d8423a','3d8f93','2c2f36','f2c94c')[(i+j)%4])
     elif v=='Watches':
         box(0,.91,0,1.6,.26,.80,GLASS)
-        for i in range(8):
+        for i in range(2*few):
             for z in (-.2,.2):drum((i-3.5)*.19,.93,z,.07,.03,(BRASS,STEEL)[i%2]);box((i-3.5)*.19,.935,z,.03,.012,.16,DARK)
     else:
         box(-.5,.91,-.3,.7,.9,.06,DARK)
-        for i in range(18):box(-.75+(i%6)*.1,1.12+(i//6)*.24,-.26,.03,.13,.01,(BRASS,STEEL)[i%2])
+        for i in range({4:18,2:8,0:0}[few]):box(-.75+(i%6)*.1,1.12+(i//6)*.24,-.26,.03,.13,.01,(BRASS,STEEL)[i%2])
         box(.45,.91,0,.40,.34,.40,STEEL);drum(.45,1.25,0,.12,.10,CORAL);box(.05,.91,.3,.30,.09,.12,'4a3626')
 
 # ------------------------------------------------------------------ the shops
@@ -494,10 +496,13 @@ FOOD=Sheet(1024,760)
 def food_art(v):
     n,a,b=FOODS[v];im=Image.new('RGB',(1024,188),'#'+a);d=ImageDraw.Draw(im);d.rectangle((0,0,1024,12),fill='#'+b);d.rectangle((0,176,1024,188),fill='#'+b);centred(d,512,78,n,fitted(d,n,titan,820,92),'#'+b);centred(d,512,148,{'Burgers':'Flat out since 1979','Noodles':'Tangled while you wait','Chips':'Salt or vinegar. Later, both','Ices':'We forgive sprinkles'}[v],plain(30),'#'+b);return im
 def food(v,s):
-    n,a,b=FOODS[v];w=3.6;box(0,0,.35,w,.92,.66,a);box(0,.92,.35,w+.08,.05,.76,CREAM);box(0,0,.69,w,.12,.02,DARK);box(0,0,-.75,w,2.3,.10,WHITE);box(0,0,-.50,w,.90,.42,STEEL);box(0,.97,.10,w*.52,.34,.34,GLASS)
-    for q in (-1,1):box(q*(w/2-.05),0,-.2,.10,2.9,1.2,a)
-    box(0,2.34,.28,w,.72,.14,a);picture(0,2.36,.354,w-.02,.66,FOOD.at[v]);box(0,3.0,-.2,w,.06,1.2,WHITE)
-    for i in range(3):box((i-1)*1.15,1.50,-.68,1.05,.62,.03,DARK);[box((i-1)*1.15-.2,1.60+j*.11,-.66,.5,.035,.004,CREAM) for j in range(4)];box((i-1)*1.15+.33,1.66,-.66,.22,.26,.004,(CORAL,'f2c94c',MINT)[i])
+    # Room to walk up and down between the counter and the back of it. In and out at the sides.
+    n,a,b=FOODS[v];w=3.6;box(0,0,.35,w,.92,.66,a);box(0,.92,.35,w+.08,.05,.76,CREAM);box(0,0,.69,w,.12,.02,DARK);box(0,0,-1.85,w,2.3,.10,WHITE);box(0,0,-1.60,w,.90,.42,STEEL);box(0,.97,.10,w*.52,.34,.34,GLASS)
+    for q in (-1,1):box(q*(w/2-.05),.97,.35,.10,1.95,.34,a);box(q*(w/2-.05),0,-1.62,.10,2.9,.5,a)
+    for i in range(3):box((i-1)*1.1,.90,-1.60,.80,.05,.34,DARK);drum((i-1)*1.1-.18,.95,-1.60,.24,.12 if i%2 else .05,STEEL);drum((i-1)*1.1+.18,.95,-1.60,.24,.05 if i%2 else .14,STEEL)
+    box(0,1.95,-1.55,w*.8,.34,.50,STEEL)
+    box(0,2.34,.28,w,.72,.14,a);picture(0,2.36,.354,w-.02,.66,FOOD.at[v]);box(0,3.0,-.75,w,.06,2.3,WHITE)
+    for i in range(3):box((i-1)*1.15,2.36,-1.78,1.05,.56,.03,DARK);[box((i-1)*1.15-.2,2.44+j*.10,-1.76,.5,.035,.004,CREAM) for j in range(4)];box((i-1)*1.15+.33,2.50,-1.76,.22,.26,.004,(CORAL,'f2c94c',MINT)[i])
     for i in range(4):bulb((i-1.5)*.9,2.34,.1,.10)
     if v=='Ices':
         for i in range(6):drum(-.75+i*.3,.98,.10,.22,.10,STEEL);ball(-.75+i*.3,1.10,.10,.20,.12,.20,('efc3a9','f6e3a6','7a4a30','b6d8c8','d9587a','c9bcdc')[i])
@@ -563,7 +568,7 @@ if __name__=='__main__':
     asset('photo_booth','Photo booth',M,T+'photo booth curtain camera picture',booth,texture=BOOTH.code(True),climb='rough')
     asset('gum_machines','Bubblegum machines',M,T+'gum sweets coin machine',gum)
     asset('pay_phones','Pay phones',M,T+'phone telephone call box coin',phones,climb='rough')
-    asset('mall_cart','Cart with a striped top',M,T+'kiosk cart stall barrow sunglasses keys watches canvas',cart,variants=tuple(CARTS),texture=CART.code(True),climb='rough')
+    asset('mall_cart','Cart with a striped top',M,T+'kiosk cart stall barrow sunglasses keys watches canvas',cart,variants=tuple(CARTS),states=('Full','Low','Empty'),texture=CART.code(True),climb='rough')
     asset('video_rack','Shelves of videos',S,T+'video rental film tape vhs shelf shop',video_rack,variants=('Wall','Island'),states=('Full','Low','Empty'),texture=TAPES.code(True),climb='rough')
     asset('video_tape','Video','props/personal','indoor video film tape vhs rental media',tape,variants=tuple(t[0].replace('\n',' ') for t in FILMS),texture=TAPES2.code(True),grip=[0,.05,0,0,0,0])
     asset('film_standee','Cardboard film star',S,T+'video cinema film poster cardboard display',standee,variants=tuple(FILMS[i][0].replace('\n',' ') for i in (0,1,2,4)),texture=TAPES.code(True))
@@ -581,6 +586,10 @@ if __name__=='__main__':
     asset('queue_rope','Rope to queue behind',C,T+'mall rope post barrier queue',rope,variants=('Claret','Navy'))
     asset('ticket_booth','Ticket booth',C,T+'ticket booth kiosk till',ticket,texture=TICKETS.code(True),climb='rough')
     asset('film_projector','Film projector',C,T+'projector reel light machine',projector,climb='rough')
-    asset('food_counter','Food counter',S,'indoor mall food court burger noodles chips ice cream counter cafe',food,variants=tuple(FOODS),texture=FOOD.code(True),climb='rough',walk_boxes=[[0,-.15,3.7,1.7,1.1]])
+    asset('food_counter','Food counter',S,'indoor mall food court burger noodles chips ice cream counter cafe',food,variants=tuple(FOODS),texture=FOOD.code(True),climb='rough',walk_boxes=[[0,.35,3.7,.76,1.1],[0,-1.63,3.7,.55,2.9]])
     for k in OVER:extra(k,A,overhead=True)
+    # Where a bird would sit, and which way is off it. See roosts in runtime/animals/company.gd.
+    top=UP+1.025;extra('mall_gallery',A,roosts=[[round(q*(1.7+.3*i),2),top,OUT-.07,0,1.2] for q in (-1,1) for i in range(4)])
+    extra('mall_bridge',A,roosts=[[q*1.44,top,round(-4.9+.7*i,2),q*1.2,0] for q in (-1,1) for i in range(15)])
+    extra('mall_roof',A,roosts=[[-3,EAVES-.05,round(-4.5+.45*i,2),1.2,0] for i in range(21)])
     tiles()

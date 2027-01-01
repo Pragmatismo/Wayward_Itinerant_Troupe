@@ -7,6 +7,7 @@ const Creature=preload("res://runtime/animals/creature.gd")
 const Hats=preload("res://runtime/animals/hats.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const Noises=preload("res://runtime/animals/noise.gd")
+const Cages=preload("res://runtime/animals/cages.gd")
 const Company=preload("res://runtime/animals/company.gd")
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
@@ -14,7 +15,7 @@ const World=preload("res://world_data.gd")
 const Layers=preload("res://layers.gd")
 const FENCE={"Wooden":1.25,"Chain-link":2.45,"Invisible":0.}
 const OFTEN={"never":0.,"rarely":.35,"sometimes":1.,"often":2.4}
-const MOST=26            # on one floor at once
+const MOST=40            # on one floor at once
 const LITTER=["Food","Wrapper","Dirty plate"]
 const SHOO=["Shoo!","Go on, clear off!","Off you go!","Not today, thank you!","Hop it!"]
 const FRIGHT=["Get it away from me!","It looked at me!","Is it meant to be in here?","No. No, no, no.","It's coming this way!"]
@@ -28,6 +29,8 @@ var species:={}
 var hats:=Hats.new()      # what comes off people
 var noises:=Noises.new()
 var company:=Company.new()
+var cages:=Cages.new()
+var lids:=[]             # [box on the ground, how high the bottom of it is], for upper floors and roofs
 var scent:={}            # quarry -> [[where, when]], for anything with a nose
 var sniffing:=0.
 var list:=[]
@@ -54,6 +57,7 @@ func setup(game):
 	hats.setup(self)
 	noises.h=self
 	company.setup(self)
+	cages.setup(self)
 	Creature.root=g.base.path_join("animals")
 	voice.read(g.base.path_join("people/voices/animals.txt"))
 	species.clear()
@@ -74,6 +78,7 @@ func clear():
 	for x in [list,thrown,food,calls,later]:x.clear()
 	for x in [still,watching,carried,due,scent,noises.last]:x.clear()
 	company.clear()
+	cages.clear()
 	hats.clear()
 
 func leave_floor():
@@ -89,6 +94,15 @@ func outside()->bool:return not g.config.maps[g.map_id].get("staff_only",false)
 
 func floor_changed():
 	clear()
+	lids.clear()
+	company.roosts.clear()
+	for o in g.world.objects.values():
+		if not is_instance_valid(o.node) or not Cat.overhead(o.f):continue
+		var box:AABB=o.node.global_transform*o.node.mesh.get_aabb()
+		lids.append([Rect2(box.position.x,box.position.z,box.size.x,box.size.z),box.position.y])
+		for r in Cat.entries[o.f.model].get("roosts",[]):
+			company.roosts.append({"at":o.node.global_transform*Vector3(r[0],r[1],r[2]),"off":o.node.global_basis*Vector3(r[3],0,r[4])})
+	cages.enter()
 	# A bed for one, and somebody to go in it.
 	for o in g.world.objects.values():
 		var lives:Dictionary=Cat.entries.get(o.f.get("model",""),{}).get("home",{})
@@ -259,6 +273,49 @@ func about(at:Vector3,far:float)->Array:
 
 func covered(q:Vector2)->bool:return g.world.daylight.sheltered(g.world.ground(q)+Vector3.UP*.3)
 
+# How high anything can fly over here.
+func lid(q:Vector2)->float:
+	var d=g.world.daylight
+	var px:=Vector2i(((q-Vector2(d.corner))*d.scale).floor())
+	var h:float=d.coverage.get_pixelv(px).r if d.coverage and Rect2i(Vector2i.ZERO,d.coverage.get_size()).has_point(px) else 0.
+	if h<=0.:h=INF
+	for l in lids:if l[1]<h and l[0].has_point(q):h=l[1]
+	return h
+
+# Through the doors and under the ceilings, if there are any between here and there. Otherwise nothing.
+func airway(a,from:Vector3,to:Vector3)->Array:
+	if not a.def.get("indoors",false) or not a.flies():return []
+	var p:=Vector2(from.x,from.z)
+	var q:=Vector2(to.x,to.z)
+	if lid(p)==INF and lid(q)==INF:return []
+	var out:=[]
+	# Off whatever it is perched on first, and up to the next one the same way.
+	var off:Vector3=company.off(from)
+	var on:Vector3=company.off(to)
+	if off:
+		out.append(from+off+Vector3.UP*.2)
+		p+=Vector2(off.x,off.z)
+	if on:q+=Vector2(on.x,on.z)
+	var path:PackedVector2Array=g.world.routes.route(g.world.routes.safe(p),g.world.routes.safe(q),.6,0.)
+	var spots:=[]
+	var gone_:=0.
+	for i in range(1,path.size()):
+		gone_+=path[i].distance_to(path[i-1])
+		if gone_>1.1:
+			spots.append(path[i])
+			gone_=0.
+	var high:=spots.map(lid)
+	for i in spots.size():
+		var t:=(i+1.)/(spots.size()+1.)
+		var base:float=g.world.ground(spots[i]).y
+		var near_:=[high[maxi(0,i-1)],high[i],high[mini(high.size()-1,i+1)]]
+		var y:=minf(lerpf(from.y,to.y,t)+1.3*sin(t*PI)+.3,near_.min()-.55)
+		# Where one ceiling gives way to another there is a wall, and a way through lower down.
+		if near_.max()-near_.min()>.6:y=minf(y,base+1.75)
+		out.append(Vector3(spots[i].x,maxf(y,base+.7),spots[i].y))
+	if on:out.append(to+on+Vector3.UP*.3)
+	return out if out else [from.lerp(to,.5)]
+
 func allowed(a,q:Vector2)->bool:
 	if a.home.has("area"):return Plan.level(g.world.plan,a.home.area,q)>0
 	return a.def.get("indoors",false) or not covered(q)
@@ -351,19 +408,28 @@ func perch(a,far:float,way_:=Vector2.ZERO)->Dictionary:
 
 # Somewhere to come down, on the ground or on top of something.
 func landing(a,q:Vector2,far:=false)->Vector3:
+	if a.def.get("indoors",false) and randf()<(.85 if a.def.habits.has("roosts") else .5):
+		var up=company.roost(a,q)
+		if up!=null:return up
 	var box:Rect2=World.box(g.world.plan.world) if World.active(g.world.plan) else Rect2(q-Vector2.ONE*40.,Vector2.ONE*80.)
 	q=q.clamp(box.position+Vector2.ONE*2.,box.end-Vector2.ONE*2.)
 	var at:=stand(a,q)
+	# Nobody who lives indoors is in a hurry to find out what weather is.
+	if a.def.get("indoors",false) and covered(a.here) and randf()<.97:
+		for i in 8:
+			if covered(at):break
+			at=stand(a,a.here.lerp(q,1.-i*.11)+Vector2.RIGHT.rotated(randf()*TAU)*i)
+		if not covered(at):at=a.here
 	for i in 5:
 		if about(g.world.ground(at),a.trait_("timid")*.06+1.).is_empty():break
 		at=stand(a,q+Vector2.RIGHT.rotated(randf()*TAU)*(4.+i*3.))
 	if randf()<.4 or far and randf()<.3:
 		for o in g.world.objects.values():
-			if o.at.distance_to(at)>9. or o.prop or not is_instance_valid(o.node) or used(o) or covered(o.at) or randf()<.6:continue
+			if o.at.distance_to(at)>9. or o.prop or not is_instance_valid(o.node) or used(o) or covered(o.at) and not a.def.get("indoors",false) or randf()<.6:continue
 			var spots:=flats(o)
 			if spots:
 				var top:Vector3=o.node.global_transform*spots.pick_random()
-				if about(top,2.).is_empty():return top
+				if about(top,2.).is_empty() and top.y<lid(Vector2(top.x,top.z))-.4:return top
 	return g.world.ground(at)
 
 # --- Trust ------------------------------------------------------------------
@@ -397,6 +463,7 @@ func decide(a):
 	if g.downpour.raining and not a.visitor and not a.flies() and not covered(a.here):
 		var dry:Vector2=g.downpour.cover(a.here,null,false)
 		if dry.is_finite() and a.walk_to(dry):return
+	if cages.homesick(a) and cages.go_home(a):return
 	if a.alarm>.4:return a.rest("look_out" if a.body.has_clip("look_out") else "stand",randf_range(1.5,4.))
 	if a.home.has("cells") and not allowed(a,a.here):
 		if a.walk_to(stand(a,Vector2(Plan.cell_at(a.home.cells.pick_random()))+Vector2.ONE*.5)):return
@@ -420,7 +487,7 @@ func decide(a):
 	if food.any(func(f):return edible(f.asset,a) and f.pos.distance_to(a.global_position)<14.):odds.raid=900.
 	elif a.def.has("snatches") and odds.get("raid",0.)>0. and hats.tempting(a):odds.raid=odds.raid*3.+12.
 	if a.home.has("at"):
-		odds.home=70. if night else 16.
+		odds.home=(70. if night else 16.) if not a.home.has("cage") else 0.
 	var pick:=weighted(odds)
 	a.set_meta("last",pick)
 	# Nobody walks off a roof who can fly off one.
@@ -451,6 +518,7 @@ func decide(a):
 			a.rest(pick,maxf(2.6,moves(a.def.body)[pick].frames/24.-.05))
 			a.say("happy")
 		"stretch":a.act("stretch")
+		"kick":a.act("zoom_kick")
 		_:
 			if pick in Company.MINE:return company.do(pick,a)
 			var long:Array=a.def.get("takes",{}).get(pick,[30.,90.] if pick=="sleep" else [6.,24.])
@@ -793,7 +861,7 @@ func feel(p,a)->Array:
 
 func notice():
 	for a in list:
-		if a.now.get("do","")=="fly" or a.going and a.chaser==null:continue
+		if a.pen!=null or a.now.get("do","")=="fly" or a.going and a.chaser==null:continue
 		for p in about(a.global_position,7.5):
 			if p==g.player or p.asleep or not p.mind or p==a.chaser or p.mind.has("chasing"):continue
 			var seen:Dictionary=p.mind.get_or_add("beasts",{})
@@ -982,7 +1050,7 @@ static func handles(job:Dictionary)->String:
 	return ""
 
 func call_out(a,by):
-	if a.home.has("id") or a.home.has("area") and allowed(a,a.here) or a.going or calls.any(func(c):return c.who==a):return
+	if a.pen!=null or a.home.has("id") and a.loose==-INF or a.home.has("area") and allowed(a,a.here) or a.going or calls.any(func(c):return c.who==a):return
 	var hands:Array=g.people.filter(func(p):return p.floor_id==g.map_id and p.mind and p.mind.has("shift") and handles(p.mind.shift.job))
 	var below:Array=g.register.records.values().filter(func(r):return r.where=="below" and r.has("saved") and r.saved.get("work",{}).get("floor","")==g.map_id and handles(g.shifts.Jobs.resolve(g.shifts.definitions,g.shifts.definitions.get(r.saved.work.job,{}))) and g.schedule.due(r)) if hands.is_empty() else []
 	if hands.is_empty() and below.is_empty():return
@@ -1168,8 +1236,10 @@ func smell(dt:float):
 
 func offers(p)->Array:
 	var out:=[]
+	var shut:Dictionary=cages.near(p.global_position+Vector3.UP*.7,1.2)
+	if shut:out.append(["Open it","animal",shut,"open"])
 	for a in list:
-		if not is_instance_valid(a):continue
+		if not is_instance_valid(a) or a.pen!=null:continue
 		var d:float=a.here.distance_to(p.here)
 		if d>6. or a.now.get("do","")=="fly":continue
 		if a.def.get("stroke",false) and d<1.5 and not a.aloft():out.append(["Stroke "+a.name_(),"animal",a,"stroke"])
@@ -1179,6 +1249,7 @@ func offers(p)->Array:
 	return out.slice(0,6)
 
 func answer(p,a,what:String):
+	if what=="open":return cages.open(a,p)
 	if not is_instance_valid(a) or a not in list or p.job or p.action:return
 	match what:
 		"stroke":stroke(p,a)

@@ -1,0 +1,93 @@
+{
+  "id": "counter_server",
+  "name": "Counter server",
+  "parent": "hospitality",
+  "description": "Cooks and hands over at a food counter. Paint the zone behind it.",
+  "need": "counter_work",
+  "interval": [
+    8,
+    26
+  ],
+  "styles": [
+    "bar_service"
+  ],
+  "tasks": {
+    "beach_meal": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "beach_meal"
+    },
+    "counter_lean": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/2": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "visor/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_polo": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_dress": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tennis/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

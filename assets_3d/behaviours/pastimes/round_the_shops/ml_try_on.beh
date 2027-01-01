@@ -1,0 +1,26 @@
+{
+ "id": "ml_try_on",
+ "name": "Try something on",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "In behind the curtain",
+   "arg": "try_it_on,not_sure",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "fitting_room"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "pet_keeper",
+  "name": "Pet shop keeper",
+  "parent": "hospitality",
+  "description": "Feeds everything, counts it, and loses an argument with a parrot.",
+  "need": "pet_work",
+  "interval": [
+    4,
+    16
+  ],
+  "tasks": {
+    "pets_feed": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "pets_count": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "pets_talk": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "pets_shelves": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 25,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "pets_wait": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/3": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_polo": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_canvas": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "boots/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

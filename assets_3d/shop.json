@@ -38,6 +38,12 @@
       "Coral stripe": [["garment", "Hawaiian shirt"], ["garment", "Summer dress"], ["garment", "Shorts"], ["garment", "Sunset T-shirt"]],
       "Sea stripe": [["garment", "Striped T-shirt"], ["garment", "Blouse"], ["garment", "Tie-dye T-shirt"]]
     },
+    "video_rack": { "Wall": [["video_tape", "The Cop Who Knew Too Little"], ["video_tape", "Love, and Other Car Parks"], ["video_tape", "It Came From the Shallow End"], ["video_tape", "Two Weddings and a Coach"], ["video_tape", "Ninja Accountant"], ["video_tape", "Ghost Ferry"]], "Island": [["video_tape", "The Cop Who Knew Too Little"], ["video_tape", "Love, and Other Car Parks"], ["video_tape", "It Came From the Shallow End"], ["video_tape", "Two Weddings and a Coach"], ["video_tape", "Ninja Accountant"], ["video_tape", "Ghost Ferry"]] },
+    "clothes_rail": {
+      "Straight": [["garment", "Summer dress"], ["garment", "Evening dress"], ["garment", "Blouse"], ["garment", "Pleated skirt"]],
+      "Round": [["garment", "Check shirt"], ["garment", "Knitted jumper"], ["garment", "Hoodie"], ["garment", "Jeans"], ["garment", "Chinos"]]
+    },
+    "mall_cart": { "Sunglasses": [["beach_shades", "Red"], ["beach_shades", "Teal"], ["beach_shades", "Gold"], ["beach_shades", "Navy"], ["beach_shades", "Mint"]] },
     "assorted_clothes": { "Default": [["garment", "Summer dress"], ["garment", "Chinos"], ["garment", "Check shirt"], ["garment", "Blouse"], ["garment", "Pleated skirt"]] },
     "shop_chiller": { "Refrigerated": [["drink_can", "Default"]] },
     "shop_snacks": { "Snacks": [["snack", "Chocolate bar"], ["snack", "Crisps"], ["snack", "Cookies"]] },
@@ -59,7 +65,7 @@
     "beach_ball": "a beach ball", "sun_lotion": "sun lotion", "palm_souvenir": "a palm tree for the mantelpiece", "island_postcard": "a postcard", "beach_shades": "sunglasses", "drink_can": "a cold can",
     "fish_parcel": "a fish in newspaper", "lobster": "a lobster", "vegetable": "vegetables", "cheese": "a piece of cheese", "pottery": "something painted", "posy": "a bunch of flowers", "baguette": "a loaf",
     "apple": "an apple", "orange": "an orange", "banana": "a banana", "grapes": "a bunch of grapes",
-    "drying_swimwear": "swimwear", "garment": "something to wear"
+    "drying_swimwear": "swimwear", "garment": "something to wear", "video_tape": "a film for the night"
   },
   "talk": {
     "hello": ["Next, please.", "Found everything?", "Just the one?", "Shall I wrap it?", "Good choice.", "Any bags with that? There is a bag."],
@@ -69,6 +75,7 @@
     "island_postcard": ["You'll be home before it is."],
     "beach_shades": ["Very you.", "Very mysterious."],
     "drying_swimwear": ["It does come up small.", "No returns once it's been in the pool."],
+    "video_tape": ["Back by six tomorrow, or it's another night.", "Be kind. Rewind. I can tell.", "It's not like the box.", "The ending's been taped over. It's snooker.", "Have you seen the other one? It's the same.", "You'll need to be a member. Have you got a gas bill?"],
     "garment": ["It'll look normal by Thursday.", "You can only wear it here."],
     "snack": ["For later, is it?", "I never saw you."],
     "drink_can": ["Straight out of the cold."],

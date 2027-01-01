@@ -1,0 +1,60 @@
+{
+  "id": "guard_suspect",
+  "name": "Have doubts about something",
+  "need": "security_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "That has moved",
+      "arg": "",
+      "models": "photo_booth,fitting_room,shop_dummy,film_standee,mall_planter,kiddie_ride,video_returns",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over as if you are not",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Peer at it",
+      "arg": "peer_in|torch_about look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "Report it",
+      "arg": "radio_in look",
+      "yes": "a4",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "a4": {
+      "op": "Act",
+      "title": "Never mind",
+      "arg": "mind_your_knee|check_watch look",
+      "yes": "end",
+      "no": "end",
+      "x": 1280,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1590,
+      "y": 60
+    }
+  }
+}

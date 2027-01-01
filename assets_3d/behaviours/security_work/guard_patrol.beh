@@ -1,0 +1,51 @@
+{
+  "id": "guard_patrol",
+  "name": "Go round",
+  "need": "security_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "Somewhere that could do with a look",
+      "arg": "",
+      "models": "mall_directory,mall_planter,mall_cart,mall_front,cinema_front,mall_entrance,pay_phones,photo_booth,kiddie_ride,glass_counter,video_rack,clothes_rail,shop_counter,court_bench",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Stroll over. No rush",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Look at it",
+      "arg": "thumbs_in_belt|weigh_it_up|torch_about look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "All in order",
+      "arg": "radio_in|thumbs_in_belt|check_watch look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

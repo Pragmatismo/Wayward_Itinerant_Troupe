@@ -1,0 +1,15 @@
+{
+  "name": "The pet shop",
+  "icon": "parrot",
+  "sell": "Just looking.",
+  "place": "The pet shop",
+  "also": {
+    "connection": 0.3
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon"
+}

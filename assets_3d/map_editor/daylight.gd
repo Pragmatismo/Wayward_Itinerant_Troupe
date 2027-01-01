@@ -14,6 +14,7 @@ var corner:=Vector2i.ZERO
 var scale:=8
 var tint:=Vector3.ONE
 var hour:=12.
+var dark:=false          # there is a film on somewhere
 var preset:="Time of day"
 var water:Array[ShaderMaterial]=[]
 var last_time:=-1.
@@ -248,6 +249,26 @@ func build_roof(doc:Dictionary):
 	st.set_material(mat)
 	roof.mesh=st.commit()
 
+# Rooms with a film on are dark, whatever it is like out. rooms is [box, where the screen is, which way it
+# faces] for each.
+func darken(rooms:Array):
+	var boxes:=[]
+	var screens:=[]
+	var facing:=[]
+	for i in 4:
+		var box:Rect2=rooms[i][0] if i<rooms.size() else Rect2()
+		boxes.append(Vector4(box.get_center().x,box.get_center().y,box.size.x*.5,box.size.y*.5))
+		screens.append(rooms[i][1] if i<rooms.size() else Vector3.ZERO)
+		facing.append(rooms[i][2] if i<rooms.size() else Vector3.ZERO)
+	shade.set_shader_parameter("dark_rooms",mini(rooms.size(),4))
+	shade.set_shader_parameter("dark_room",boxes)
+	shade.set_shader_parameter("dark_screen",screens)
+	shade.set_shader_parameter("dark_facing",facing)
+	dark=not rooms.is_empty()
+	filter.visible=preset!="Indoor" or dark
+
+func screen_light(colour:Color):shade.set_shader_parameter("dark_light",Vector3(colour.r,colour.g,colour.b))
+
 # How high the roof is over a place, or nothing.
 func under(at:Vector2)->float:
 	var pixel:=Vector2i(((at-Vector2(corner))*scale).floor())
@@ -286,7 +307,7 @@ func set_time(hours:float,mode:String):
 		tint*=1.-storm_strength()*lerpf(.12,.31,day)
 		rain_material.set_shader_parameter("daylight",day)
 	if mode=="Indoor":tint=Vector3.ONE
-	filter.visible=mode!="Indoor"
+	filter.visible=mode!="Indoor" or dark
 	for paint in tower.paints:paint.set_shader_parameter("evening",Tower.evening(shown) if mode=="Time of day" else 0.)
 	apply_tint()
 

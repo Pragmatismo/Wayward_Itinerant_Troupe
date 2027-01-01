@@ -94,6 +94,10 @@ Put down a **Long table with a cloth**, a marquee or a few round tables and peop
 
 Models are made by `party_props.py`, `party_hats.py` and `garden_party.py`, and everything people do by `party_motion.py`, all in `source/generators`. `--check --party` tests the lot.
 
+## A day at the shops
+
+Round the shops, at the pictures and looking in the pet shop are in [Cinemas and malls](mall.md#what-people-do-there).
+
 ## Adding to it
 
 - **A new thing to do:** make the motion or scene, make a chain, add it to the pastime.

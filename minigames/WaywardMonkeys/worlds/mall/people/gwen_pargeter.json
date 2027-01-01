@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "9a8f80",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.2,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Gwen Pargeter",
+ "model": "mara",
+ "skin": "eabf9f",
+ "hair": "9a8f80",
+ "hairstyle": "Bob",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_polo": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_round": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bistro_apron/3": true
+   }
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 50,
+  "energy": 54,
+  "fun": 60,
+  "patience": 90,
+  "pleasant": 90,
+  "rules": 40,
+  "sociability": 56,
+  "spending": 20,
+  "temper": 12,
+  "tidiness": 30
+ },
+ "about": {
+  "age": 55,
+  "says": "she",
+  "home": "Over the shop",
+  "job": "pet_keeper",
+  "status": "widowed",
+  "loves": [
+   "gardens",
+   "butterflies"
+  ],
+  "hates": []
+ },
+ "story": "Paws for Thought. She talks to the customers slowly and to the rabbits as equals. The python is called Susan, and was last seen on Thursday.",
+ "notes": "",
+ "lines": "# hello\nA: Don’t mind him, he says that to everybody.\n# anything\nA: He’s not for sale. None of them are really for *sale*. It’s more of an interview.\nA: The parrot was with a sailor, then a vicar. You can hear the join.\nA: Susan’s no trouble. She’s just very *interested*.\nA: Keep the lids on, that’s all I ask. The lids, and the doors, and your voice down.\n# moan\nA: I counted seven budgies. I’d only six.\n",
+ "links": {}
+}

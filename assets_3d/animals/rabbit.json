@@ -1,0 +1,102 @@
+{
+ "name": "Rabbit",
+ "plural": "Rabbits",
+ "about": "Sits up, washes its ears and is somewhere else. Comes with a hutch.",
+ "body": "rabbit",
+ "family": "four legs",
+ "cute": 94,
+ "majestic": 4,
+ "scary": 0,
+ "timid": 46,
+ "friendly": 34,
+ "mischief": 22,
+ "vary": 14,
+ "size": 1.0,
+ "tall": 0.44,
+ "walk": 0.52,
+ "run": 3.8,
+ "jumps": 0.55,
+ "nearest": 0.5,
+ "indoors": true,
+ "stroke": true,
+ "nuisance": 4,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  3
+ ],
+ "visits": 0.3,
+ "stay": [
+  40,
+  120
+ ],
+ "hours": [
+  300,
+  1260
+ ],
+ "eats": [
+  "salad",
+  "fruit",
+  "vegetable",
+  "bread",
+  "leftover",
+  "snack"
+ ],
+ "steals": [],
+ "treat": "grapes",
+ "habits": {
+  "wander": 34,
+  "sit": 20,
+  "groom": 18,
+  "lie": 14,
+  "sniff": 18,
+  "stretch": 5,
+  "zoom": 9,
+  "kick": 9,
+  "thump": 3,
+  "sleep": 5,
+  "romp": 8
+ },
+ "names": [
+  "Biscuit",
+  "Mr Flops",
+  "Thunder",
+  "Duchess",
+  "Crumb",
+  "Lettuce",
+  "Keith"
+ ],
+ "calls": {
+  "hello": [
+   "…"
+  ],
+  "happy": [
+   "…!"
+  ],
+  "cross": [
+   "Thump!"
+  ],
+  "fed": [
+   "Nibble nibble."
+  ]
+ },
+ "fears": [
+  "cat",
+  "snake",
+  "corgi"
+ ],
+ "greets": [
+  "sit",
+  "sniff",
+  "lie"
+ ],
+ "shown_as": "a rabbit",
+ "sticker": "rabbit",
+ "takes": {
+  "thump": [
+   1.6,
+   3.2
+  ]
+ }
+}

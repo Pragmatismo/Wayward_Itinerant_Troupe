@@ -1,0 +1,35 @@
+{
+ "id": "fl_sleep",
+ "name": "Sleep through it",
+ "need": "pastime",
+ "counts": "cinema",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Just resting your eyes",
+   "arg": "sit,watch_film,nod_off,watch_film|popcorn_film,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "cinema_seats"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Very good. I liked the man",
+   "arg": "stretch_yawn mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

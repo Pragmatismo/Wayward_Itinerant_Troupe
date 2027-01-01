@@ -1,0 +1,42 @@
+{
+  "id": "counter_wipe",
+  "name": "Wipe down",
+  "need": "counter_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "That was clean",
+      "arg": "",
+      "models": "food_counter,beach_kitchen,fish_fryer",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Round the back",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Wipe",
+      "arg": "clear_surface look",
+      "yes": "end",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 970,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "scent_spray",
+  "name": "Spray somebody",
+  "need": "beauty_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "Back to the counter",
+      "arg": "",
+      "models": "glass_counter",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Madam?",
+      "arg": "spray_somebody",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "It is called Regret",
+      "arg": "point_out|smarten_up",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

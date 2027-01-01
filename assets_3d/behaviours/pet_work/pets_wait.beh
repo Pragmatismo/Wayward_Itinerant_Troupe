@@ -1,0 +1,23 @@
+{
+  "id": "pets_wait",
+  "name": "Have a quiet moment",
+  "need": "pet_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "It is never quiet",
+      "arg": "mop_brow|deep_breath|check_watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

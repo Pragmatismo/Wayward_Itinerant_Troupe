@@ -289,6 +289,46 @@ def garden_party():
     chain(W,'wz_clap','Applaud the band',walk('Nearer','music',1),act('Bravo','polite_applause','look'))
 
 
+# ------------------------------------------------------------------ a day at the shops
+def mall():
+    S='round_the_shops';T='activity_shopping '
+    chain(S,'ml_arrive','Find out where you are',use('You are here','mall_directory','look',**END),act('It is that way','which_way|point_out','mate'),counts='mall')
+    chain(S,'ml_racks','Go through the rails',use('See what they have','clothes_rail','browse,hold_up,hold_up',**END),act('With what, though?','weigh_it_up',''),counts='mall',company=True)
+    chain(S,'ml_try_on','Try something on',use('In behind the curtain','fitting_room','try_it_on,not_sure',**END),counts='mall')
+    chain(S,'ml_suit','Ask somebody if it suits you',share('Be honest','activity_shopping does_it_suit_me'),counts='mall')
+    chain(S,'ml_films','Argue about a film',use('There is nothing in','video_rack','browse|look_low,inspect',**END),act('Seen it','point_out|weigh_it_up|sulk','mate'),use('What about this one?','video_rack','inspect',**END),counts='mall',company=True)
+    chain(S,'ml_case','Lean on the glass',use('Just looking','glass_counter','browse,try_it',**END),act('Very nice','look_down_your_nose|weigh_it_up',''),counts='mall')
+    chain(S,'ml_shades','Be somebody else for a minute',use('Who is that?','mall_cart','browse,inspect',**END),act('Nobody would know','smarten_up|flex_muscles',''),counts='mall')
+    chain(S,'ml_booth','Four photographs',use('Squash in','photo_booth','four_for_a_pound',**END),act('That is not my face','look_at_your_photos',''),maybe('Show somebody',50),act('Look at this one','belly_laugh|point_out','mate'),counts='mall')
+    chain(S,'ml_bags','Show what you got',share('Guess how much','activity_shopping compare_bags'),counts='mall')
+    chain(S,'ml_park','Remember where the car is',share('It was by a tree','activity_shopping where_did_we_park'),counts='mall')
+    chain(S,'ml_window','Look in the window',walk('Along the shops','@mall',1,no='end'),act('Not at that price','peer_in|weigh_it_up|tap_the_glass','look'),counts='mall',company=True)
+    chain(S,'ml_wish','Wish for something',('Find','Over to the water','',{'models':'grand_fountain,courtyard_fountain','no':'end'}),('Move','Up to the edge','',{'no':'end'}),act('Do not say what','toss_a_coin','look'),counts='mall')
+    chain(S,'ml_ride','Have a go on the elephant',use('Nobody is looking','kiddie_ride','ride',**END),act('Was anybody looking?','smarten_up|check_watch',''),counts='mall')
+    chain(S,'ml_gum','Get some gum',use('The blue ones are best','gum_machines','turn',**END),act('Pop','blow_a_bubble',''),maybe('Bigger',55),act('Pop','blow_a_bubble','mate'),counts='mall')
+    chain(S,'ml_ring','Ring home',use('Has he eaten?','pay_phones','ring_home',**END),act('He has not eaten','head_in_hands|weigh_it_up|check_watch',''),counts='mall')
+    chain(S,'ml_row','Have it out with somebody on the telephone',use('I am in PUBLIC, Roger','pay_phones','argue',**END),act('There','smarten_up|deep_breath|sulk',''),counts='mall')
+    chain(S,'ml_feet','Your feet are killing you',act('Ow','feet_are_killing_you',''),use('Sit down, just for a minute',SEATS,'sit,people_watch|hum_a_tune|magazine,stand',**END),counts='mall')
+    chain(S,'ml_wait','Wait outside with the bags',act('She said two minutes','check_watch|stretch_yawn|sulk|feet_are_killing_you','mate'),counts='mall')
+    chain(S,'ml_show','Hold up a bag',act('I got the last one','show_what_you_bought','mate'),counts='mall')
+    F='at_the_pictures'
+    chain(F,'fl_ticket','Get the tickets',use('Two for the one with the boat','ticket_booth','cannot_decide,buy',**END),act('Row F','weigh_it_up|point_out','mate'),counts='cinema',company=True)
+    chain(F,'fl_popcorn','Have a bucket of popcorn',use('A bucket, please','popcorn_machine','treat',**END),act('Just to get the level down','eat_popcorn',''),counts='cinema',company=True)
+    WATCH='watch_film|laugh_film|gasp_film|popcorn_film|watch_film'
+    chain(F,'fl_watch','Watch the film',use('Shuffle along','cinema_seats','sit,watch_film,'+WATCH+'*3-5,watch_film,stand',**END),counts='cinema',company=True)
+    chain(F,'fl_weep','Have a cry in the dark',use('It is the music','cinema_seats','sit,watch_film,cry_film,watch_film,cry_film,stand',**END),act('I have a cold','deep_breath|smarten_up',''),counts='cinema')
+    chain(F,'fl_sleep','Sleep through it',use('Just resting your eyes','cinema_seats','sit,watch_film,nod_off,watch_film|popcorn_film,stand',**END),act('Very good. I liked the man','stretch_yawn','mate'),counts='cinema')
+    chain(F,'fl_shush','Be annoyed by somebody',use('Some people','cinema_seats','sit,watch_film,shush_film,watch_film,shush_film,stand',**END),counts='cinema')
+    chain(F,'fl_poster','Say what it is going to be like',walk('Over to the posters','@cinema',1,no='end'),act('He is in everything','point_out|tall_story|weigh_it_up','mate'),counts='cinema')
+    chain(F,'fl_after','Say what it was like',act('The book was better','tall_story|belly_laugh|weigh_it_up|stretch_yawn','mate'),counts='cinema')
+    P='just_looking'
+    chain(P,'pp_look','Go round all of them',walk('Start with the noisy ones','@pets',1,no='end'),act('Look at his little face','tap_the_glass|peer_in','look'),walk('And that one','@pets',1),act('Oh, look','tap_the_glass|peer_in|point_out','look'),counts='pets',company=True)
+    chain(P,'pp_talk','Teach one of them something',walk('Find one that listens','@pets',1,no='end'),act('Say hello. Say HELLO','tap_the_glass|point_out','look'),act('It said it','belly_laugh|fist_pump','mate'),counts='pets')
+    chain(P,'pp_no','Explain why not',act('Because where would it sleep?','weigh_it_up|point_out|sulk','mate'),counts='pets')
+    chain(P,'pp_snap','Photograph one of them',walk('Hold still','@pets',1,no='end'),act('It moved','take_a_photo','look'),counts='pets')
+
+
+# ------------------------------------------------------------------ what each one is made of
 BOOK={}
 def pastime(id,name,description,icon,wear,minutes,when,place,things,tasks,suits,**k):
     """tasks: {part: {chain: weight}}. In Arrive and Leave the weight is how likely it is, out of 100.
@@ -391,10 +431,21 @@ def files():
     pastime('a_waltz','A waltz or two','A string quartet and somebody\'s foot.','violin','',(30,120),'afternoon evening night',['quartet'],
         {'garden_seats':15,'garden_party':15},{'Arrive':{'wz_listen':90},'Main':{'wz_ask':90,'wz_waltz':100,'wz_listen':35},'Easy':{'wz_sit_out':60,'wz_clap':40,'gp_sip':25},'Leave':{'wz_clap':90}},
         {'fun':.4,'sociability':.4,'pleasant':.3},fair=True,most=6,share=85,at_least=3)
+    pastime('round_the_shops','Round the shops','Looking at everything, and going home with a bag of something else.','shopping','',(60,240),'morning midday afternoon evening',['mall'],
+        {'mall':55,'gifts':30,'treats':30,'beach_food':30,'food':10,'garden_seats':20,'beauty':12,'hair':12,'arcade':14,'pets':16},
+        {'Arrive':{'ml_arrive':70,'ml_window':50},'Main':{'ml_racks':90,'ml_try_on':70,'ml_films':70,'ml_case':65,'ml_shades':50,'ml_booth':45,'ml_window':80,'ml_suit':45,'ml_bags':45,'ml_ride':16,'ml_wish':30,'pp_look':35},'Easy':{'ml_feet':70,'ml_wait':55,'ml_gum':40,'ml_ring':25,'ml_row':10,'ml_show':45,'pt_people':35,'pt_sit':55,'pt_look_at_that':20},'Leave':{'ml_park':75,'ml_show':40}},
+        {'spending':.7,'sociability':.3,'fun':.2},most=6,share=80,at_least=5,brings=['']*3+['gift_bag|Default'])
+    pastime('at_the_pictures','At the pictures','A bucket of popcorn and two hours in the dark with strangers.','popcorn','',(60,150),'midday afternoon evening night',['cinema'],
+        {'cinema':40,'treats':20},
+        {'Arrive':{'fl_ticket':90,'fl_popcorn':70,'fl_poster':30},'Main':{'fl_watch':100,'fl_weep':22,'fl_sleep':25,'fl_shush':18},'Easy':{'fl_popcorn':20,'fl_poster':15},'Leave':{'fl_after':90}},
+        {'fun':.4,'patience':.3,'energy':-.3},most=6,share=90,at_least=2)
+    pastime('just_looking','Looking in the pet shop','Nobody is buying anything. Nobody is to give it a name.','parrot','',(15,50),'morning midday afternoon',['pets'],
+        {'pets':8,'garden_seats':12},{'Main':{'pp_look':100,'pp_talk':55,'pp_snap':30},'Easy':{'pp_no':60,'pt_look_at_that':20},'Leave':{'pp_no':70}},
+        {'pleasant':.6,'patience':.2},most=4,share=65,at_least=3)
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,mall,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.2,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "b5793a",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.5,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Wayne Tripp",
+ "model": "leo",
+ "skin": "f0c7a4",
+ "hair": "b5793a",
+ "hairstyle": "Spiky",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "captain_cap/3": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "guard_jumper/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 86,
+  "energy": 95,
+  "fun": 70,
+  "patience": 14,
+  "pleasant": 66,
+  "rules": 72,
+  "sociability": 60,
+  "spending": 40,
+  "temper": 40,
+  "tidiness": 46
+ },
+ "about": {
+  "age": 22,
+  "says": "he",
+  "home": "His mum’s",
+  "job": "security_guard",
+  "status": "single",
+  "loves": [
+   "arcade",
+   "gym"
+  ],
+  "hates": []
+ },
+ "story": "Trainee. He has read the handbook twice and would like there to be a situation.",
+ "notes": "",
+ "lines": "# hello\nA: Halt! Oh. Hello.\n# anything\nA: Barry says I can have a torch in six months, if I’m good.\nA: I’ve got the radio on *all the time*. I can hear the taxis.\nA: Somebody left a bag by the fountain. It was Barry’s sandwiches. I’d already done the perimeter.\nA: I’m fast, me. Nobody’s asked. But I am.\n# moan\nA: Nothing ever *happens*. I’ve written “nothing” eleven times.\n",
+ "links": {
+  "barry_grindle": {
+   "says": "boss",
+   "bond": 70,
+   "notes": ""
+  }
+ }
+}

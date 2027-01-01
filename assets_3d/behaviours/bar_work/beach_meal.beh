@@ -8,7 +8,7 @@
       "op": "Use",
       "title": "Cook and hand over",
       "arg": "take_order,bake,serve",
-      "models": "beach_kitchen,fish_fryer",
+      "models": "beach_kitchen,fish_fryer,food_counter",
       "x": 40,
       "y": 50,
       "yes": "s2",

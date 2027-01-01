@@ -1,0 +1,120 @@
+{
+  "id": "usherette",
+  "name": "Usherette",
+  "parent": "hospitality",
+  "description": "Takes a tray of ices round, points a torch at people and has seen the ending.",
+  "need": "cinema_work",
+  "interval": [
+    4,
+    16
+  ],
+  "tasks": {
+    "usher_ices": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "usher_torch": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "usher_tidy": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 55,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "usher_popcorn": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 20,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "usher_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bell_cap/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_dress": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "livery/1": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "deck/2": true
+      }
+    }
+  },
+  "equipment": {}
+}

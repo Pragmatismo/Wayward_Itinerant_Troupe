@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.1,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "5a4a3a",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Mr Pemberton",
+ "model": "leo",
+ "skin": "f0c9ad",
+ "hair": "5a4a3a",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_oval": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "blazer/4": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 30,
+  "energy": 70,
+  "fun": 34,
+  "patience": 12,
+  "pleasant": 46,
+  "rules": 92,
+  "sociability": 64,
+  "spending": 44,
+  "temper": 58,
+  "tidiness": 96
+ },
+ "about": {
+  "age": 49,
+  "says": "he",
+  "home": "Wisteria Close",
+  "job": "mall_manager",
+  "status": "married",
+  "loves": [
+   "gardens",
+   "coffee"
+  ],
+  "hates": [
+   "arcade"
+  ]
+ },
+ "story": "Centre manager. Level 2 will open in the spring. He has not said which spring, and people have stopped asking, which is worse.",
+ "notes": "",
+ "lines": "# hello\nA: Welcome to the Halcyon Centre. Mind the bucket.\n# anything\nA: There’ll be a *waterfall*. Up there. It’s been costed.\nA: The escalators are resting.\nA: I chose the pink myself. It’s called “Dusk in a Good Hotel”.\nA: Footfall’s up. Well, somebody fell.\n# moan\nA: I had a dream about the roof again.\n",
+ "links": {}
+}

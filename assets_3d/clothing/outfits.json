@@ -42,5 +42,16 @@
   "Footman": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"body":["livery",1],"feet":["deck",2]}},
   "Head gardener": {"base":{"tops":"tee_plain","bottoms":"yoga_canvas"},"outer":{"head":["straw",2],"body":["waistcoat",0],"legs":["bistro_apron",5],"feet":["wellies",0]}},
   "Chauffeur": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"head":["captain_cap",2],"body":["livery",0],"feet":["riding",1]}},
-  "String quartet": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"body":["waistcoat",1],"feet":["deck",2]}}
+  "String quartet": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"body":["waistcoat",1],"feet":["deck",2]}},
+  "Power suit, fuchsia": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"body":["power_suit",0],"feet":["deck",2]},"extras":{"ears":"large_hoops"}},
+  "Power suit, cobalt": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"body":["power_suit",1],"feet":["deck",2]},"extras":{"ears":"large_hoops"}},
+  "Shell suit, violet": {"base":{"tops":"tee_plain","bottoms":"yoga_shell"},"outer":{"body":["shell_top",0],"feet":["tennis",0]}},
+  "Shell suit, teal": {"base":{"tops":"tee_plain","bottoms":"yoga_shell_teal"},"outer":{"head":["sweatband",0],"body":["shell_top",1],"feet":["tennis",0]}},
+  "Aerobics": {"base":{"full":"swimsuit_panel"},"outer":{"head":["sweatband",1],"legs":["leg_warmers",0],"feet":["tennis",0]}},
+  "Batwing and a puffball": {"base":{"tops":"tee_plain","bottoms":"yoga_plain"},"outer":{"body":["batwing",0],"legs":["puffball",0],"feet":["deck",2]},"extras":{"ears":"large_hoops"}},
+  "Acid wash": {"base":{"tops":"tee_plain","bottoms":"yoga_acid"},"outer":{"body":["denim",1],"feet":["tennis",0]}},
+  "Security guard": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"head":["captain_cap",3],"body":["guard_jumper",0],"feet":["boots",1]}},
+  "Chicken": {"base":{"tops":"tee_plain","bottoms":"yoga_oilskin"},"outer":{"head":["mascot_head",0],"body":["mascot_suit",0],"feet":["wellies",1]}},
+  "Chip counter": {"base":{"tops":"tee_polo","bottoms":"yoga_dress"},"outer":{"head":["visor",0],"legs":["bistro_apron",2],"feet":["tennis",0]}},
+  "Usherette": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"head":["bell_cap",0],"body":["livery",1],"feet":["deck",2]}}
 }

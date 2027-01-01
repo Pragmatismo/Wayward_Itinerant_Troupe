@@ -331,6 +331,7 @@ func tick(dt):
 			return
 	if repeat_left>0:repeat_left=maxf(0.,repeat_left-dt)
 	frame+=dt*beat.get("fps",24)*(2 if leaving else rate)
+	if beat.has("rocks"):rock()
 	if phase=="nodes":frame=fmod(frame,beat.frames)
 	else:
 		var events=beat.get("events",[])
@@ -375,8 +376,19 @@ func tick(dt):
 			return
 	sample()
 
+# A ride goes up and down with somebody on it: [from, to, how many frames there and back, degrees].
+func rock():
+	if not is_instance_valid(obj.node):return
+	var r:Array=beat.rocks
+	var still:Vector3=obj.node.get_meta("still",obj.node.rotation)
+	obj.node.set_meta("still",still)
+	var how:float=sin((frame-r[0])/r[2]*TAU) if frame>r[0] and frame<r[1] and not leaving else 0.
+	obj.node.rotation=still
+	obj.node.rotate_object_local(Vector3.RIGHT,deg_to_rad(r[3]*how))
+
 func finish():
 	if is_queued_for_deletion():return
+	if is_instance_valid(obj.node) and obj.node.has_meta("still"):obj.node.rotation=obj.node.get_meta("still")
 	game.usage.ended(self)
 	if plates:game.kitchen.let_go(self)
 	if saved_look:

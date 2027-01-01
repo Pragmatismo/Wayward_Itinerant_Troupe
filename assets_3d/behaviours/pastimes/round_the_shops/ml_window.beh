@@ -1,0 +1,35 @@
+{
+ "id": "ml_window",
+ "name": "Look in the window",
+ "need": "pastime",
+ "counts": "mall",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Along the shops",
+   "arg": "@mall 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Not at that price",
+   "arg": "peer_in|weigh_it_up|tap_the_glass look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

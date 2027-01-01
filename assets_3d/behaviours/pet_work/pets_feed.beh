@@ -1,0 +1,51 @@
+{
+  "id": "pets_feed",
+  "name": "Feed something",
+  "need": "pet_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "Who has not had theirs?",
+      "arg": "",
+      "models": "parrot_cage,budgie_cage,rabbit_hutch,pet_pen,snake_tank,tortoise_table,fish_tanks",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "There we are",
+      "arg": "feed_the_stock look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "Was that enough?",
+      "arg": "tap_the_glass|peer_in look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

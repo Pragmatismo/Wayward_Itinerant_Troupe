@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "2b2130",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Raymond Delacourt",
+ "model": "leo",
+ "skin": "ecc19e",
+ "hair": "2b2130",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pendant": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/2": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 44,
+  "energy": 58,
+  "fun": 62,
+  "patience": 16,
+  "pleasant": 40,
+  "rules": 36,
+  "sociability": 86,
+  "spending": 70,
+  "temper": 76,
+  "tidiness": 80
+ },
+ "about": {
+  "age": 51,
+  "says": "he",
+  "home": "A flat with a beaded curtain",
+  "job": "stylist",
+  "status": "single",
+  "loves": [
+   "hair",
+   "dancing"
+  ],
+  "hates": [
+   "gym"
+  ]
+ },
+ "story": "The Lash Resort. His real name is Ray Cobb, and the accent comes and goes with the weather.",
+ "notes": "",
+ "lines": "# hello\nA: Who *did* this to you?\n# anything\nA: I don’t do fringes. I do *consequences*.\nA: I trained in Paris. It’s a salon, it’s in Swindon.\nA: She said “just a trim”. They always say that, and then they’re *free*.\nA: Hair is only a hat that you can’t leave on a bus.\n# moan\nA: Three perms and a man who wanted it “the same but less”.\n",
+ "links": {}
+}

@@ -261,6 +261,7 @@ func move_out():
 	animals.quarry=[]
 	for a in animals.list:
 		if a.hunt and a.hunt.doing:a.hunt.stop(0.)
+	animals.cages.tidy()
 	bells.free()
 	bells=null
 	monkey.loot.tag.free()

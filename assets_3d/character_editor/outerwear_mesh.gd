@@ -4,6 +4,7 @@ extends RefCounted
 const A=preload("res://appearance.gd")
 const Sea=preload("res://seawear.gd")
 const Party=preload("res://partywear.gd")
+const Mall=preload("res://mallwear.gd")
 var tool=SurfaceTool.new()
 var binds={}
 var unit:float
@@ -43,6 +44,7 @@ func strip():
 	if shape in CLINIC_HATS:return [0,section%8*64,64]
 	if shape in Sea.ALL:return Sea.strip(shape,section)
 	if shape in Party.ALL:return Party.strip(shape,section)
+	if shape in Mall.ALL:return Mall.strip(shape,section)
 	if shape=="bistro_apron":return [0,0,512] if section==0 else [1,(section-1)%16*32,32]
 	var spans=[]
 	match part:
@@ -68,7 +70,7 @@ func make(stage,d,item,variant,editable=false):
 	shape=item.get("shape",item.id)
 	var settings=item.get("settings",{}).get(str(variant),{})
 	length_factor=settings.get("length",1.)
-	if editable or settings.has("art") or shape in SHIRTS or shape in TOWELS or shape in ["nurse_dress","patient_gown"] or shape in Party.PRINTED:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
+	if editable or settings.has("art") or shape in SHIRTS or shape in TOWELS or shape in ["nurse_dress","patient_gown"] or shape in Party.PRINTED or shape in Mall.PRINTED:sheet=Image.create(1024,512,false,Image.FORMAT_RGBA8)
 	unit=stage.spec.scale
 	shoulder=.188 if d.model=="mara" else .212
 	var skin=stage.body_mesh.skin
@@ -78,7 +80,7 @@ func make(stage,d,item,variant,editable=false):
 	main=Color(colours[1]).srgb_to_linear()
 	contrast=Color(colours[2]).srgb_to_linear()
 	trim=Color(colours[3]).srgb_to_linear()
-	plain=shape in Sea.ALL or shape in Party.ALL
+	plain=shape in Sea.ALL or shape in Party.ALL or shape in Mall.ALL
 	if plain:
 		# These are drawn exactly the colour they say, to match what is painted on underneath.
 		main=Color(colours[1])
@@ -86,9 +88,10 @@ func make(stage,d,item,variant,editable=false):
 		trim=Color(colours[3])
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	part=item.slot
-	match "sea" if shape in Sea.ALL else ("party" if shape in Party.ALL else part):
+	match "sea" if shape in Sea.ALL else ("party" if shape in Party.ALL else "mall" if shape in Mall.ALL else part):
 		"sea":Sea.make(self,variant)
 		"party":Party.make(self,variant)
+		"mall":Mall.make(self,variant)
 		"head":
 			if shape=="bell_cap":
 				ellipse([[1.74,0,0,.125,.135,trim],[1.762,0,0,.126,.136,contrast],[1.772,0,0,.126,.136,main],[1.836,0,0,.121,.131,main],[1.846,0,0,.121,.131,contrast],[1.85,0,0,.115,.125,main],[1.85,0,0,.001,.001,main]],48)
@@ -168,8 +171,8 @@ func bind_point(p):
 	var t=0.
 	match part:
 		"body":
-			if shape in LONG and p.y<.96:
-				part="gown" if shape in Party.GOWNS else "legs"
+			if (shape in LONG or shape in Mall.LONG) and p.y<.96:
+				part="gown" if shape in Party.GOWNS or shape in Mall.GOWNS else "legs"
 				bind_point(p)
 				part="body"
 				return
@@ -247,7 +250,7 @@ func shell(rows,n,sample,closed=true):
 			tool.set_color(rows[j].back())
 			tool.set_uv(Vector2((rect[0]*512+1.+510.*i/n)/1024.,(rect[1]+y+.5)/512.))
 			if part=="body":
-				var anchor=.99 if shape in LONG else 1.34
+				var anchor=.99 if shape in LONG or shape in Mall.LONG else 1.34
 				p.y+=(length_factor-1.)*minf(0.,p.y-anchor)
 			if part=="feet":p.y+=(length_factor-1.)*maxf(0.,p.y-.1)
 			if part=="head":p.y+=(length_factor-1.)*maxf(0.,p.y-1.71)

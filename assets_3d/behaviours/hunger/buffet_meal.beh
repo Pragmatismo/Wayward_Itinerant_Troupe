@@ -11,7 +11,7 @@
       "x": 45,
       "y": 65,
       "yes": "s2",
-      "models": "bain_marie,buffet_table,beach_kitchen,fish_fryer"
+      "models": "bain_marie,buffet_table,beach_kitchen,fish_fryer,food_counter"
     },
     "s2": {
       "op": "Service",

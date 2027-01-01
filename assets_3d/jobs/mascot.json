@@ -1,0 +1,112 @@
+{
+  "id": "mascot",
+  "name": "Mascot",
+  "parent": "hospitality",
+  "description": "Gives out leaflets dressed as what is on them, and dances. Anybody over twenty-one may apply. Nobody has to be good at it.",
+  "need": "mascot_work",
+  "interval": [
+    3,
+    12
+  ],
+  "tasks": {
+    "chicken_leaflets": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "chicken_dance": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "chicken_wave": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 50,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "chicken_doubt": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "mascot_head/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_oilskin": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "mascot_suit/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "wellies/1": true
+      }
+    }
+  },
+  "equipment": {}
+}

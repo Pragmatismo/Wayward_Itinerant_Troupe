@@ -1,0 +1,51 @@
+{
+  "id": "usher_tidy",
+  "name": "See to the foyer",
+  "need": "cinema_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "What a state",
+      "arg": "",
+      "models": "film_standee,ticket_booth,popcorn_machine,queue_rope,cinema_front",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Put it straight",
+      "arg": "clear_surface|weigh_it_up look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "There",
+      "arg": "smarten_up|look_down_your_nose look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "mall_rounds",
+  "name": "Inspect the premises",
+  "need": "mall_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "What is that doing there?",
+      "arg": "",
+      "models": "mall_planter,grand_fountain,mall_front,mall_directory,mall_cart,food_counter,photo_booth,outdoor_bin",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Look pained",
+      "arg": "weigh_it_up|disapprove_of_a_rose|peer_in look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "Make a note of it",
+      "arg": "take_notes look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

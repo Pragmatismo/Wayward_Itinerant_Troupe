@@ -1,7 +1,7 @@
 {
   "about": "When things open and who comes. As in minigames/Sunward/schedule.json.",
   "setup": 30,
-  "guests": {"limit": 60, "occupancy": 60, "crowd": {"Guest": 60, "Local": 40}},
+  "guests": {"limit": 60, "occupancy": 60, "crowd": {"Shopper": 100}},
   "places": {},
   "teams": {},
   "events": [],

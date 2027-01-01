@@ -1,0 +1,23 @@
+{
+  "id": "hair_pose",
+  "name": "Be an artist",
+  "need": "beauty_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "It is a gift",
+      "arg": "snip_snip|smarten_up|sulk",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "chicken_doubt",
+  "name": "Think about things",
+  "need": "mascot_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Two A levels",
+      "arg": "head_in_hands|check_watch|mop_brow",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

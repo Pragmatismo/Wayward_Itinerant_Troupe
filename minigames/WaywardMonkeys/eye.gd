@@ -44,7 +44,7 @@ func steer(dt:float):
 	if stick:turn(-stick*stick.length()*STICK*dt)
 	var m=g.monkey
 	# A good look at how it all ended.
-	if m.scare.stage in ["netted","held"]:
+	if m.scare.stage in ["netted","held","wrapped"]:
 		yaw=wrapf(yaw+dt*.35,-PI,PI)
 		pitch=lerpf(pitch,-.12,minf(1.,dt*2.))
 		return
@@ -77,7 +77,7 @@ func follow(dt:float):
 	query.shape=ball
 	query.transform=Transform3D(Basis(),at)
 	query.collision_mask=SEES
-	var most:=far if m.scare.stage not in ["netted","held"] else maxf(far,2.7)
+	var most:=far if m.scare.stage not in ["netted","held","wrapped"] else maxf(far,2.7)
 	query.motion=way.z*most
 	var room:float=most*space.cast_motion(query)[0]
 	# The ball does not notice what it is already touching, so feel with a finger as well.

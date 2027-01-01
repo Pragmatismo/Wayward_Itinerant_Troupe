@@ -5,6 +5,8 @@ const Creature=preload("res://runtime/animals/creature.gd")
 const Hunter=preload("res://runtime/animals/hunter.gd")
 const Swooper=preload("res://runtime/animals/swooper.gd")
 const Tracker=preload("res://runtime/animals/tracker.gd")
+const Winder=preload("res://runtime/animals/winder.gd")
+const Serpent=preload("res://runtime/animals/serpent.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
 const TRAVEL=["walk","trot","run","fly","glide","hover","climb","leap"]
@@ -19,6 +21,9 @@ var body:=Creature.new()
 var todo:=[]             # what it is in the middle of, first thing first
 var now:={}
 var home:={}             # {"at","area","node"}: where a pet or a resident lives
+var pen=null             # what it is shut up in. See cages.gd
+var loose:=-INF          # hotel minute it got out of it
+var idle_left:=0.
 var visitor:=false
 var leaves:=INF          # hotel minutes
 var going:=false         # on its way out, for good
@@ -61,11 +66,13 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	herd.serial+=1
 	for key in ["cute","majestic","scary","timid","friendly","mischief"]:traits[key]=clampf(def.get(key,0)+randfn(0.,def.get("vary",10)*.6),-100.,100.)
 	traits.size=randf_range(.92,1.08)
+	# Some have no legs to put one in front of another.
+	if def.get("limbless",false):body=Serpent.new()
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
-	if not body.setup(def.body,coat if coat else Creature.model(def.body).coats.pick_random()):return false
-	if def.has("hunts") or def.has("swoops") or def.has("tracks"):
-		hunt=Hunter.new() if def.has("hunts") else Swooper.new() if def.has("swoops") else Tracker.new()
+	if not body.setup(def.body,coat if coat else def.get("coats",Creature.model(def.body).coats).pick_random()):return false
+	if def.has("hunts") or def.has("swoops") or def.has("tracks") or def.has("winds"):
+		hunt=Hunter.new() if def.has("hunts") else Winder.new() if def.has("winds") else Swooper.new() if def.has("swoops") else Tracker.new()
 		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -124,6 +131,9 @@ func look_about():
 			worst=p
 	if g.traffic and not g.traffic.danger(here,1.4).is_empty() and now.get("do","")!="fly":
 		return flee(null)
+	if worst==null and def.has("fears") and now.get("do","")!="fly":
+		var it=herd.company.dreaded(self)
+		if it!=null:return flee(it)
 	if worst==null:
 		alarm=maxf(0.,alarm-.06)
 		return
@@ -216,6 +226,11 @@ func hop(to:Vector3,more:={}):todo.append({"do":"hop","to":to}.merged(more))
 func fly_to(to,more:={}):
 	if to==null:return
 	var from:=global_position
+	# Under a roof it is a matter of doorways.
+	var inside:Array=herd.airway(self,from,to)
+	if inside:
+		todo.append({"do":"fly","points":inside,"to":to,"speed":0.,"tight":true}.merged(more))
+		return
 	var gap:=Vector2(to.x-from.x,to.z-from.z)
 	var high:float=maxf(from.y,to.y)+clampf(gap.length()*.28,2.2,8.)
 	var side:=gap.orthogonal().normalized()*randf_range(-.35,.35)*gap.length()
@@ -253,7 +268,9 @@ func tick(dt:float,draw:bool):
 	if def.has("tells") and herd.quarry and hunt==null:watch(dt)
 	hunger=minf(1.,hunger+dt*.0012)
 	tired=maxf(0.,tired-dt*.4) if chaser==null else tired+dt
-	var hunting_:bool=hunt!=null and hunt.tick(dt)
+	# In a cage there is not a great deal to decide.
+	if pen!=null:herd.cages.inside(self,dt)
+	var hunting_:bool=pen!=null or hunt!=null and hunt.tick(dt)
 	if hunting_:pass
 	elif senses<=0.:
 		senses=.22+randf()*.08
@@ -318,6 +335,13 @@ func watch(dt:float):
 		var near:float=d.near*(.55 if pace<1.2 else 1. if pace<4. else 1.5)*(.4 if dozing else 1.)
 		if q.global_position.distance_to(global_position)>near or not q.clear(global_position+Vector3.UP*.6*size_(),q.heart()):continue
 		told=g.behaviour.elapsed
+		if pen!=null:
+			body.play("call",1.,.12,true)
+			idle_left=3.
+			noise("call",q)
+			words_left=0.
+			say("told")
+			return
 		herd.company.tell(self,q)
 		return
 
@@ -410,7 +434,8 @@ func fly(dt:float):
 	var goal:Vector3=now.to if landing else now.points[0]
 	var gap:=goal-global_position
 	var flat:=Vector2(gap.x,gap.z)
-	if not landing and flat.length()<2.4:
+	var tight:bool=now.get("tight",false)
+	if not landing and flat.length()<(2.4 if not tight else .7):
 		now.points.pop_front()
 		return
 	if landing and gap.length()<1.6 and not now.has("last"):
@@ -426,17 +451,17 @@ func fly(dt:float):
 			done()
 			body.play("stand",1.,.2)
 		return
-	var top:float=def.fly*(1.25 if now.get("scared",false) else 1.)
+	var top:float=def.fly*(1.25 if now.get("scared",false) else 1.)*(.72 if tight else 1.)
 	now.speed=move_toward(now.speed,minf(top,1.6+gap.length()*1.5) if landing else top,dt*7.)
 	var want:=atan2(flat.x,flat.y)
 	var turn:=wrapf(want-rotation.y,-PI,PI)
-	var most:float=(2.3 if flat.length()>3. else 5.)*dt
+	var most:float=(7. if tight else 2.3 if flat.length()>3. else 5.)*dt
 	var by:=clampf(turn,-most,most)
 	rotation.y+=by
 	body.rotation.z=lerpf(body.rotation.z,clampf(-by/maxf(dt,.001)*.33,-.75,.75),minf(1.,dt*4.))
 	var ahead:=Vector3(sin(rotation.y),0,cos(rotation.y))
 	var rise:=clampf(gap.y/maxf(.6,flat.length())*now.speed*1.2,-3.6,3.2)
-	global_position+=ahead*now.speed*dt*(1. if absf(turn)<1.4 else .55)+Vector3.UP*rise*dt
+	global_position+=ahead*now.speed*dt*(1. if absf(turn)<(.5 if tight else 1.4) else .55 if absf(turn)<1.4 else .12)+Vector3.UP*rise*dt
 	body.rotation.x=lerpf(body.rotation.x,clampf(-rise*.10,-.4,.4),minf(1.,dt*4.))
 	if body.clip=="leap" and not body.ended:pass
 	elif rise<-.25 or now.get("soar",false) and absf(rise)<.8 and fmod(body.clock+now.speed,3.)>.0 and int(g.behaviour.elapsed/2.6+hash(id)%5)%3>0:body.play("glide",1.,.3)

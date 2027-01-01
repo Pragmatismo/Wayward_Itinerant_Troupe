@@ -1,0 +1,25 @@
+{
+ "id": "ml_suit",
+ "name": "Ask somebody if it suits you",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Share",
+   "title": "Be honest",
+   "arg": "activity_shopping does_it_suit_me",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

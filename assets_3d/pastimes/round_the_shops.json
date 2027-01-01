@@ -1,0 +1,158 @@
+{
+ "id": "round_the_shops",
+ "name": "Round the shops",
+ "description": "Looking at everything, and going home with a bag of something else.",
+ "icon": "shopping",
+ "wear": "",
+ "minutes": [
+  60,
+  240
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "mall"
+ ],
+ "suits": {
+  "spending": 0.7,
+  "sociability": 0.3,
+  "fun": 0.2
+ },
+ "things": {
+  "mall": 55,
+  "gifts": 30,
+  "treats": 30,
+  "beach_food": 30,
+  "food": 10,
+  "garden_seats": 20,
+  "beauty": 12,
+  "hair": 12,
+  "arcade": 14,
+  "pets": 16
+ },
+ "tasks": {
+  "ml_arrive": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 70
+  },
+  "ml_window": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 80
+  },
+  "ml_racks": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "ml_try_on": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "ml_films": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "ml_case": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 65
+  },
+  "ml_shades": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 50
+  },
+  "ml_booth": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "ml_suit": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "ml_bags": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "ml_ride": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 16
+  },
+  "ml_wish": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 30
+  },
+  "pp_look": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "ml_feet": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 70
+  },
+  "ml_wait": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 55
+  },
+  "ml_gum": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 40
+  },
+  "ml_ring": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "ml_row": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "ml_show": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 45
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 55
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "ml_park": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 75
+  }
+ },
+ "most": 6,
+ "share": 80,
+ "at_least": 5,
+ "brings": [
+  "",
+  "",
+  "",
+  "gift_bag|Default"
+ ]
+}

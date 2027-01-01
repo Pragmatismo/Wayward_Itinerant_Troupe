@@ -1,0 +1,23 @@
+{
+  "id": "guard_eat",
+  "name": "Something from a pocket",
+  "need": "security_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Quick",
+      "arg": "eat_popcorn|stretch_yawn",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

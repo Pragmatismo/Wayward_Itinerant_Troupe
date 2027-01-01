@@ -1,0 +1,167 @@
+{
+ "name": "Parrot",
+ "plural": "Parrots",
+ "about": "Loud, clever and always listening. Says things back, in front of the wrong people. Can undo a latch. Comes with a parrot cage.",
+ "body": "parrot",
+ "family": "birds",
+ "coats": [
+  "Scarlet macaw",
+  "Blue and gold macaw",
+  "Hyacinth macaw",
+  "African grey",
+  "Green amazon"
+ ],
+ "cute": 66,
+ "majestic": 58,
+ "scary": 6,
+ "timid": 22,
+ "friendly": 58,
+ "mischief": 70,
+ "vary": 14,
+ "size": 1.0,
+ "tall": 0.52,
+ "walk": 0.42,
+ "run": 1.5,
+ "fly": 5.6,
+ "jumps": 9.0,
+ "nearest": 0.8,
+ "indoors": true,
+ "stroke": false,
+ "nuisance": 8,
+ "habitat": [],
+ "cross": "fly",
+ "group": [
+  1,
+  2
+ ],
+ "visits": 0.3,
+ "stay": [
+  60,
+  160
+ ],
+ "hours": [
+  360,
+  1260
+ ],
+ "eats": [
+  "peanut",
+  "snack",
+  "bread",
+  "grapes",
+  "croissant",
+  "leftover"
+ ],
+ "steals": [
+  "food"
+ ],
+ "habits": {
+  "wander": 20,
+  "stand": 14,
+  "peck": 16,
+  "preen": 14,
+  "perch": 34,
+  "call": 9,
+  "bob": 12,
+  "repeat": 22,
+  "flap": 4,
+  "visit": 16,
+  "sleep": 4,
+  "raid": 8
+ },
+ "names": [
+  "Captain",
+  "Mr Pickwick",
+  "Beryl",
+  "Polly",
+  "Winston",
+  "Duchess",
+  "Long John",
+  "Elvis"
+ ],
+ "calls": {
+  "hello": [
+   "Hello!",
+   "Hello, sailor!",
+   "Who’s this, then?",
+   "Shut that door!"
+  ],
+  "happy": [
+   "Pretty boy!",
+   "Ooh, cheeky!",
+   "Is it my turn?",
+   "Ahoy!",
+   "Kettle’s on!"
+  ],
+  "cross": [
+   "RAAARK!",
+   "Get your hands off!",
+   "Help! Help!",
+   "I want the manager!"
+  ],
+  "fed": [
+   "Ta very much.",
+   "Another!"
+  ],
+  "told": [
+   "THIEF! THIEF!",
+   "Who’s a naughty monkey? WHO’S A NAUGHTY MONKEY?",
+   "SECURITY!",
+   "It was HIM! It was HIM!",
+   "MONKEY! RAAARK! MONKEY!"
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "squawk_1",
+    "squawk_2",
+    "squawk_3"
+   ],
+   "far": 18,
+   "rest": 1.0
+  },
+  "talk": {
+   "play": [
+    "hello",
+    "hello",
+    "wolf_whistle"
+   ],
+   "far": 10,
+   "rest": 2.5
+  }
+ },
+ "tells": {
+  "what": [
+   "macaque"
+  ],
+  "near": 3.2,
+  "every": 16
+ },
+ "undoes": 0.9,
+ "fears": [
+  "cat",
+  "snake"
+ ],
+ "repeats": 9,
+ "shown_as": "a parrot",
+ "sticker": "parrot",
+ "treat": "peanut",
+ "takes": {
+  "bob": [
+   3,
+   8
+  ],
+  "repeat": [
+   3,
+   3
+  ],
+  "flap": [
+   1.3,
+   2.6
+  ],
+  "roost": [
+   10,
+   40
+  ]
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.3,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.7,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8f8a80",
+ "arm_hair": 0.05,
+ "belly_hair": 0.1,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.75,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Barry Grindle",
+ "model": "leo",
+ "skin": "dba283",
+ "hair": "8f8a80",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "moustache": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "captain_cap/3": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "guard_jumper/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 20,
+  "energy": 24,
+  "fun": 44,
+  "patience": 70,
+  "pleasant": 58,
+  "rules": 78,
+  "sociability": 66,
+  "spending": 30,
+  "temper": 42,
+  "tidiness": 50
+ },
+ "about": {
+  "age": 58,
+  "says": "he",
+  "home": "Nine, The Crescent",
+  "job": "security_guard",
+  "status": "married",
+  "loves": [
+   "garden_seats",
+   "coffee"
+  ],
+  "hates": [
+   "arcade"
+  ]
+ },
+ "story": "Head of security, of two. He did the knee in 1971, stopping a trolley. He has told the trolley story so often that there are now four trolleys.",
+ "notes": "",
+ "lines": "# hello\nA: Evening. Morning. One of those.\n# anything\nA: I know every inch of this place. I don’t like most of it.\nA: There’s forty cameras. Four of them are plugged in. I’m not telling you which.\nA: You see that fern? That fern was *not* there yesterday.\nA: I could run, if I wanted. I did one in March.\n# moan\nA: It’s the knee. It knows before I do. It’ll rain by four.\n",
+ "links": {
+  "wayne_tripp": {
+   "says": "trainee",
+   "bond": 55,
+   "notes": ""
+  }
+ }
+}

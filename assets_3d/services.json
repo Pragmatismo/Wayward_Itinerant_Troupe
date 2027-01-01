@@ -58,6 +58,30 @@
         "Grilled sardines": "grilled sardines",
         "Cone of fries": "a cone of chips"
       }
+    },
+    "food_counter": {
+      "label": "Food counters",
+      "mode": "optional",
+      "need": "hunger",
+      "request": "beach_meal",
+      "service_seconds": 12,
+      "item": "something in a box",
+      "prop": "plated_meal",
+      "side": 1,
+      "dishes": {
+        "Burger in a box": "a burger in a box",
+        "Burger and chips": "burger and chips",
+        "Noodles in a box": "noodles in a box",
+        "Cone of fries": "a cone of chips",
+        "Fried fish in paper": "fish and chips",
+        "Knickerbocker glory": "a knickerbocker glory"
+      },
+      "serves": {
+        "Burgers": ["Burger in a box", "Burger and chips"],
+        "Noodles": ["Noodles in a box"],
+        "Chips": ["Cone of fries", "Fried fish in paper"],
+        "Ices": ["Knickerbocker glory"]
+      }
     }
   },
   "eaten_there": ["long_tea_table"],
@@ -94,6 +118,11 @@
       ]
     },
     "fish_fryer": {
+      "hunger": [
+        "serve"
+      ]
+    },
+    "food_counter": {
       "hunger": [
         "serve"
       ]

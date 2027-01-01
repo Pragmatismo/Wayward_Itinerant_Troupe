@@ -1,0 +1,15 @@
+{
+  "name": "The shops",
+  "icon": "shopping",
+  "sell": "Everything you need, next to everything you do not.",
+  "place": "The Halcyon Centre",
+  "also": {
+    "discovery": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

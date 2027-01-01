@@ -72,12 +72,13 @@ func menu(o,need):
 	rule.need=need
 	return rule
 
-# A kitchen with several dishes makes a fresh one up for each customer.
-func plate(rule):
+# A kitchen with several dishes makes a fresh one up for each customer. Counters that each do their
+# own food say which under serves, by variant.
+func plate(rule,o):
 	var dishes=rule.get("dishes",{})
 	if not dishes or rule.has("variant"):return rule
 	rule=rule.duplicate()
-	rule.variant=dishes.keys().pick_random()
+	rule.variant=rule.get("serves",{}).get(o.f.get("variant",""),dishes.keys()).pick_random()
 	rule.item=dishes[rule.variant]
 	return rule
 
@@ -122,7 +123,7 @@ func start_counter(p,o,local_only=false,need=""):
 		if not rule.has("extra") and mode(o)=="optional":return self_serve(p,o)
 		if p==g.player:g.note("No clear route to the customer side")
 		return false
-	rule=plate(rule)
+	rule=plate(rule,o)
 	var t={"buyer":p,"counter":o,"rule":rule,"goal":goal,"phase":"Approaching",
 		"left":8. if local_only else 90.,"retry":0.,"server":null,"failed_servers":{}}
 	p.order=t
@@ -139,7 +140,7 @@ func self_serve(p,o):
 	p.job.sequence=steps
 	p.job.scripted=true
 	p.job.purchase=true
-	p.job.menu=plate(rules[o.f.model])
+	p.job.menu=plate(rules[o.f.model],o)
 	if p.job.menu.has("dishes"):p.job.doc=dish(p.job.doc,p.job.menu.prop,p.job.menu.variant)
 	record(p,"Self-service · "+p.job.menu.item)
 	return true

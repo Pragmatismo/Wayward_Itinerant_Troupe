@@ -5,7 +5,8 @@ extends RefCounted
 ## with pictures in. Small ones are fine, and the screen is a good way off.
 ##
 ## Every screen on a map is showing the same film at the same moment, as it is the only print.
-## It stops when there is nobody near enough to see it, and carries on from there.
+## It stops when there is nobody near enough to see it, and carries on from there. A region with a
+## screen and rows of seats in it is kept dark while there is anything to show.
 const Layers=preload("res://layers.gd")
 const Cat=preload("res://catalog.gd")
 const KINDS:=["ogv","ogg"]
@@ -38,17 +39,31 @@ func enter():
 	if is_instance_valid(player):player.queue_free()
 	player=null
 	on=-1
+	g.world.daylight.darken([])
 	reels=films()
 	for o in g.world.objects.values():
 		var film=Cat.entries.get(o.f.get("model",""),{}).get("film")
 		if film is Dictionary:film=film.get(o.f.get("variant",""))
 		if film is Array and is_instance_valid(o.node):hang(o,film)
+	if screens and reels:g.world.daylight.darken(rooms())
 	if screens.is_empty() or reels.is_empty() or DisplayServer.get_name()=="headless" and not OS.has_environment("CINEMA"):return
 	player=VideoStreamPlayer.new()
 	player.hide()
 	player.finished.connect(next)
 	g.add_child(player)
 	next()
+
+# Which rooms those are.
+func rooms()->Array:
+	var out:=[]
+	for f in g.world.plan.features:
+		if f.kind!="Region":continue
+		var box:Rect2=g.world.Plan.footprint(f)
+		var here:Array=screens.filter(func(s):return box.has_point(s[0].at))
+		if here.is_empty() or not g.world.objects.values().any(func(o):return o.f.get("model","")=="cinema_seats" and box.has_point(o.at)):continue
+		var s:Node3D=here[0][1]
+		out.append([box,s.global_position,s.global_basis.z.normalized()])
+	return out
 
 func hang(o,film:Array):
 	var q:=MeshInstance3D.new()
@@ -135,6 +150,8 @@ func tick(dt:float):
 			best=far
 			at=s[1]
 		s[2].light_energy=LIT*(.72+.18*sin(player.stream_position*3.1)+.10*sin(player.stream_position*11.))*(1. if player.is_playing() and not player.paused else 0.)
+	var when:float=player.stream_position
+	g.world.daylight.screen_light(Color.from_hsv(fposmod(.58+.10*sin(when*.37)+.05*sin(when*1.9),1.),.22,.80+.14*sin(when*2.3)+.06*sin(when*9.)))
 	player.paused=best>NEAR or g.get("monkey")==null and g.speed<=0.
 	if at==null or wait>0.:return
 	wait=.2

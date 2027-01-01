@@ -179,7 +179,8 @@ func work(g,p):
 			if first.op=="Maintain" and not g.maintenance.possible(p,first.arg,first):continue
 			if first.op in ["Use","Find"] and first.get("models",""):
 				var models=first.models.split(",")
-				if not g.active_objects.any(func(o):return o.f.model in models and strength(g,p,o)>0 and not g.orders.busy(o) and b.paths.matches_condition(o,first)):continue
+				# Something to look at need not be anything that can be used.
+				if not (g.active_objects if first.op=="Use" else g.world.objects.values()).any(func(o):return o.f.model in models and strength(g,p,o)>0 and not g.orders.busy(o) and b.paths.matches_condition(o,first)):continue
 			options.append(id)
 		s.task=Jobs.choose(s.job,current,options)
 		if s.task and b.paths.run(b,p,s.task):

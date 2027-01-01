@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a5a30",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.03,
+ "build": -0.4,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Kevin Hobbs",
+ "model": "leo",
+ "skin": "f4d2b5",
+ "hair": "8a5a30",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_oilskin": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "mascot_head/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "mascot_suit/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 52,
+  "fun": 48,
+  "patience": 80,
+  "pleasant": 62,
+  "rules": 40,
+  "sociability": 30,
+  "spending": 10,
+  "temper": 34,
+  "tidiness": 24
+ },
+ "about": {
+  "age": 24,
+  "says": "he",
+  "home": "A box room",
+  "job": "mascot",
+  "status": "single",
+  "loves": [
+   "harbour",
+   "sea_swimming"
+  ],
+  "hates": [
+   "treats"
+  ]
+ },
+ "story": "Inside the chicken. He has a degree in marine biology, and he would like it known that he can hear you.",
+ "notes": "",
+ "lines": "# hello\nA: Cluck. Sorry. *Cluck.*\n# anything\nA: Two for one on thighs. I’m not comfortable saying it either.\nA: I can only see down. I know everybody here by their shoes.\nA: My nan came in. I gave her a leaflet. She didn’t know it was me. She said I was very good.\nA: There was another lad, in the burger. We don’t talk about the burger.\n# moan\nA: It’s forty degrees in the beak.\n",
+ "links": {}
+}

@@ -1,0 +1,125 @@
+{
+ "name": "Snake",
+ "plural": "Snakes",
+ "about": "Two and a half metres of wanting to be somewhere warm. Lies round the bottom of things, perfectly still, and then it is not there. Comes with a glass tank.",
+ "body": "snake",
+ "family": "snakes",
+ "limbless": true,
+ "cute": 6,
+ "majestic": 62,
+ "scary": 86,
+ "timid": 14,
+ "friendly": 8,
+ "mischief": 0,
+ "vary": 8,
+ "size": 1.0,
+ "tall": 0.55,
+ "walk": 0.46,
+ "run": 1.5,
+ "jumps": 0,
+ "nearest": 1.4,
+ "indoors": true,
+ "stroke": false,
+ "nuisance": 14,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  1
+ ],
+ "visits": 0.05,
+ "stay": [
+  80,
+  200
+ ],
+ "hours": [
+  420,
+  1380
+ ],
+ "eats": [
+  "egg",
+  "meat"
+ ],
+ "steals": [],
+ "treat": "peanut",
+ "habits": {
+  "wander": 24,
+  "lurk": 46,
+  "coil": 20,
+  "taste": 14,
+  "look_out": 8,
+  "lie": 10
+ },
+ "names": [
+  "Colin",
+  "Mr Hugs",
+  "Deirdre",
+  "Monty",
+  "Slinky"
+ ],
+ "calls": {
+  "hello": [
+   "Sss."
+  ],
+  "happy": [
+   "Ssss…"
+  ],
+  "cross": [
+   "HSSSSSS!"
+  ],
+  "fed": [
+   "…"
+  ]
+ },
+ "sounds": {
+  "hiss": {
+   "play": [
+    "hiss"
+   ],
+   "far": 9,
+   "rest": 1.5
+  },
+  "rear": {
+   "play": [
+    "hiss"
+   ],
+   "far": 9,
+   "rest": 0.5
+  }
+ },
+ "winds": {
+  "what": [
+   "macaque"
+  ],
+  "sees": 8,
+  "eager": 0.35,
+  "near": 3.4,
+  "fear": 1.5,
+  "safe": 10.5,
+  "again": 15,
+  "glide": 0.85,
+  "spring": 1.55,
+  "rear": 0.72,
+  "lunge": 7.5,
+  "reach": 2.0,
+  "aim": 0.22,
+  "hugs": 4.5,
+  "squeeze": 7,
+  "up": 2.1,
+  "climbs": 0.62,
+  "tries": 2,
+  "sulk": 24
+ },
+ "shown_as": "a snake",
+ "sticker": "snake",
+ "takes": {
+  "taste": [
+   4,
+   8
+  ],
+  "look_out": [
+   3,
+   7
+  ]
+ }
+}

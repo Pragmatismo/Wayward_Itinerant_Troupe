@@ -1,10 +1,12 @@
-"""Hats for a garden party, off the head, for clothing.py. They match character_editor/partywear.gd.
+"""Hats for a garden party and a shopping centre, off the head, for clothing.py. They match
+character_editor/partywear.gd and mallwear.gd.
 y=0 is where the hat sits on somebody, and +Z is the front."""
 import math
 from kit_recipe import part,parts,place,stem,turned
 
 HATS={'Hat with roses':('f0d9c4','8a5a4a'),'Hat with ostrich feathers':('2b2f45','f4ead6'),'Harvest festival hat':('e8cf96','4d6b3c'),'The dish':('f2e9dc','1f2230'),'Hat with butterflies':('b9cfe0','5c6fa8'),
-      'Pink fascinator':('e46f93','8c2f52'),'Net and quill':('23222b','b3343f'),'Modern fascinator':('9bc53d','e55934'),'The pheasant':('8a5a34','2f6b5a'),'Bowler hat':('25252b','3a3a42')}
+      'Pink fascinator':('e46f93','8c2f52'),'Net and quill':('23222b','b3343f'),'Modern fascinator':('9bc53d','e55934'),'The pheasant':('8a5a34','2f6b5a'),'Bowler hat':('25252b','3a3a42'),
+      'Sun visor':('f2c230','b8891f'),'Sweatband':('f6f3ea','d8342c'),'Chicken’s head':('f7cf3a','f08a2a'),'Security cap':('26304a','15171e')}
 INNER='4b3b33'
 def shade(c,k):return '%02x%02x%02x'%tuple(max(0,min(255,int(int(c[i:i+2],16)*k))) for i in (0,2,4))
 def ball(x,y,z,w,h,d,c,yaw=0):part(x,y-h/2,z,w,h,d,c,'ball',yaw)
@@ -58,6 +60,20 @@ def make(v,loft):
             t=math.tau*i/9+.3;q=((.16+.02*(i%2))*math.sin(t),.10+.045*((i*2)%3),.18*math.cos(t));stem((.12*math.sin(t),.03,.12*math.cos(t)),q,.0016,'4b4a52');c=('f0a83c','5a8fc9','e06a7d','f4ead0')[i%4];f=len(parts)
             for s in (-1,1):k=len(parts);ball(s*.021,0,0,.042,.006,.052,c);place(k,(0,0,0),turned(0,0,s*28))
             ball(0,0,0,.007,.007,.034,'3a3038');place(f,q,turned(0,math.degrees(t*1.7),0))
+    elif v=='Sun visor':
+        loft([[.0,0,0,.110,.118,b],[-.004,0,0,.114,.122,a],[.0,0,0,.116,.124,a],[.040,0,0,.113,.121,a],[.043,0,0,.110,.118,'d8342c'],[.040,0,0,.106,.114,INNER],[.0,0,0,.106,.114,INNER]],exact=True,rough=.6)
+        k=len(parts);ball(0,0,0,.216,.010,.150,a);place(k,(0,.0,.150),turned(9));ball(0,.020,.123,.060,.028,.010,'d8342c')
+    elif v=='Sweatband':
+        loft([[.0,0,0,.108,.116,b],[.005,0,0,.116,.124,a],[.016,0,0,.118,.126,a],[.0161,0,0,.1182,.1262,b],[.028,0,0,.1182,.1262,b],[.0281,0,0,.118,.126,a],[.041,0,0,.115,.123,a],[.045,0,0,.107,.115,b],[.040,0,0,.103,.111,a],[.004,0,0,.103,.111,a]],exact=True,rough=.95)
+    elif v=='Security cap':
+        loft([[.0,0,0,.112,.123,b],[.044,0,0,.114,.125,b],[.045,0,0,.113,.124,'c9ced6'],[.049,0,0,.113,.124,'c9ced6'],[.066,0,.002,.133,.143,a],[.086,0,.004,.151,.162,a],[.094,0,.004,.151,.162,a],[.116,0,0,.106,.115,a],[.130,0,0,.046,.050,a],[.133,0,0,.001,.001,a]],exact=True,rough=.8)
+        k=len(parts);ball(0,0,0,.200,.012,.120,b,0);place(k,(0,.002,.140),turned(20));ball(0,.046,.126,.040,.044,.014,'c9ced6');ball(0,.046,.133,.018,.020,.008,'2c3f7a')
+    elif v=='Chicken’s head':
+        # It is looking at you wherever you put it.
+        loft([[.0,0,0,.150,.150,b],[.001,0,0,.165,.165,a],[.05,0,0,.190,.190,a],[.12,0,0,.210,.208,a],[.20,0,0,.214,.212,a],[.28,0,0,.204,.202,a],[.35,0,0,.168,.166,a],[.395,0,0,.108,.106,a],[.415,0,0,.036,.036,a],[.418,0,0,.001,.001,a]],exact=True,rough=.95)
+        for i in range(5):ball(0,.418-.011*abs(i-1.7)**2,.092-.050*i,.044,.080-.008*abs(i-1.7),.064,'d8342c')
+        k=len(parts);part(0,0,0,.140,.150,.072,b,'cone');place(k,(0,.160,.192),turned(98));k=len(parts);part(0,0,0,.110,.090,.042,shade(b,.88),'cone');place(k,(0,.112,.186),turned(102))
+        for q in (-1,1):ball(q*.082,.262,.176,.096,.120,.052,'fbf8ef',q*24);ball(q*.072,.256,.198,.042,.058,.020,'17161a',q*24);ball(q*.074,.272,.208,.014,.018,.008,'fbf8ef');ball(q*.026,.064,.190,.036,.076,.028,'d8342c')
     elif v=='Bowler hat':
         loft([[.004,0,0,.096,.106,INNER],[.0,0,0,.110,.118,a],[.002,0,0,.150,.160,a],[.008,0,0,.155,.166,b],[.014,0,0,.152,.163,a],[.010,0,0,.113,.123,a],[.011,0,0,.1135,.1235,b],[.034,0,0,.1125,.1225,b],[.035,0,0,.111,.121,a],[.075,0,0,.109,.119,a],[.103,0,0,.097,.106,a],[.126,0,0,.070,.077,a],[.136,0,0,.036,.040,a],[.138,0,0,.001,.001,a]],wave=[.020,2],exact=True,rough=.85)
     else:

@@ -1,0 +1,121 @@
+{
+ "name": "Budgie",
+ "plural": "Budgies",
+ "about": "Small, bright and never just the one. Goes up to the roof with all its friends. Comes with a budgie cage.",
+ "body": "parrot",
+ "family": "birds",
+ "coats": [
+  "Green budgie",
+  "Blue budgie",
+  "Yellow budgie"
+ ],
+ "cute": 78,
+ "majestic": 12,
+ "scary": 0,
+ "timid": 40,
+ "friendly": 34,
+ "mischief": 16,
+ "vary": 12,
+ "size": 0.52,
+ "tall": 0.34,
+ "walk": 0.3,
+ "run": 1.0,
+ "fly": 5.0,
+ "jumps": 9.0,
+ "nearest": 1.0,
+ "indoors": true,
+ "stroke": false,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "fly",
+ "group": [
+  3,
+  5
+ ],
+ "visits": 0.2,
+ "stay": [
+  60,
+  160
+ ],
+ "hours": [
+  360,
+  1230
+ ],
+ "eats": [
+  "peanut",
+  "bread",
+  "snack",
+  "leftover"
+ ],
+ "steals": [],
+ "habits": {
+  "wander": 18,
+  "stand": 8,
+  "peck": 14,
+  "preen": 12,
+  "perch": 30,
+  "roosts": 46,
+  "call": 12,
+  "bob": 8,
+  "sleep": 3
+ },
+ "names": [
+  "Joey",
+  "Sunny",
+  "Bluey",
+  "Mrs Peep",
+  "Trevor",
+  "Kiwi",
+  "Pip"
+ ],
+ "calls": {
+  "hello": [
+   "Chirrup?"
+  ],
+  "happy": [
+   "Chirrup chirrup!",
+   "Pretty Joey!"
+  ],
+  "cross": [
+   "Chip-chip-chip!"
+  ],
+  "fed": [
+   "Chip."
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "chirrup"
+   ],
+   "far": 9,
+   "rest": 1.2
+  },
+  "preen": {
+   "play": [
+    "chirrup"
+   ],
+   "far": 7,
+   "rest": 6
+  }
+ },
+ "fears": [
+  "cat",
+  "snake",
+  "parrot"
+ ],
+ "flocks": true,
+ "shown_as": "a budgie",
+ "sticker": "parrot",
+ "treat": "peanut",
+ "takes": {
+  "call": [
+   2,
+   4
+  ],
+  "bob": [
+   2,
+   5
+  ]
+ }
+}

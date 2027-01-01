@@ -258,6 +258,11 @@ def monkey():
         a=math.sin(i*T/4);b=math.cos(i*T/4)
         return P(move=(0,.060,.080),hips=-84+4*a,spine=2,chest=4,neck=32,head=(36+6*b,14*a,6*b),jaw=10+14*(i%2),twist=5*a,tail=(70,10*b,-10*a,20,20),sway=wag(i/4,26),hands={'L':(.135,.330+.040*a,.110+.02*b,-40),'R':(.135,.330-.040*a,.110-.02*b,-40)},feet={'L':(.060,.010+.060*max(0,a),.020+.070*a,20),'R':(.060,.010+.060*max(0,-a),.020-.070*a,20)})
     r.clip('dangle',14,[(i*3.5,kick_(i)) for i in range(4)])
+    # With something round it from the knees to the neck, and its arms inside.
+    def squeezed(i):
+        a=math.sin(i*T/4);b=math.cos(i*T/4)
+        return P(move=(0,.004+.006*b,.090),hips=-76,spine=2,chest=4,neck=30,head=(32+5*b,16*a,9*a),jaw=14+12*(i%2),lean=3*a,tail=(60,-20+10*b,-20,-10*a,10),sway=wag(i/4,22),hands={'L':(.056,.226,.040,30),'R':(.056,.226,.040,30)},feet={'L':(.040,.038+.016*max(0,a),-.040,20*max(0,a),10),'R':(.040,.038+.016*max(0,-a),-.040,20*max(0,-a),10)})
+    r.clip('squeezed',12,[(i*3,squeezed(i)) for i in range(4)])
     # A jump in three parts, for somebody who does not know how far it is until they get there.
     reach=lambda h,f,**k:dict(hands={'L':h,'R':h},feet={'L':f,'R':f},**k)
     r.clip('rise',9,[(0,P(**reach((.058,.040,.110,0),(.055,.038,-.170,30),move=(0,-.050,.01),hips=-8,chest=6,neck=-6,tail=(-6,10,14,8,4)))),(3,P(**reach((.055,.190,.250,30),(.050,.050,-.290,64),move=(0,.040,.03),hips=-20,chest=4,neck=8,head=(6,0,0),tail=(-20,-10,0,6,8)))),(8,P(**reach((.062,.180,.235,20),(.055,.095,-.230,54),move=(0,.040,.02),hips=-14,neck=6,head=(2,0,0),tail=(-34,-16,4,14,16))))],loop=False)

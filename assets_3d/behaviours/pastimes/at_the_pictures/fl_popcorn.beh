@@ -1,0 +1,36 @@
+{
+ "id": "fl_popcorn",
+ "name": "Have a bucket of popcorn",
+ "need": "pastime",
+ "counts": "cinema",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "A bucket, please",
+   "arg": "treat",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "popcorn_machine"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Just to get the level down",
+   "arg": "eat_popcorn",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

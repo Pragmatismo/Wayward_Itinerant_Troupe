@@ -2,13 +2,14 @@ extends RefCounted
 ## What animals do about one another and about people they like: following somebody round, a romp,
 ## seeing off the birds, begging, a ball to fetch, a bowl, a toy, and showing off a tail.
 ## Each of these is a habit, and any species file can have any of them it has the clips for.
-const MINE=["follow","romp","zoom","chase","beg","show","bowl","toy","roll"]
+const MINE=["follow","romp","zoom","chase","beg","show","bowl","toy","roll","repeat","roosts","coil","lurk"]
 const THROWS=["Go on, then!","Fetch!","Where's it gone?","Off you go!"]
 const GOOD=["Good dog!","Who's clever?","Give. Give. Thank you.","Oh, that's wet."]
 var h                    # animals.gd
 var g
+var roosts:=[]           # {"at","off"}: somewhere high up to sit, and which way is off it
 var balls:=[]            # {"who","by","node","asset","goes","until"}
-var count:={"followed":0,"romps":0,"chased":0,"shows":0,"begged":0,"fetched":0,"bowls":0,"toys":0,"feathers":0,"told":0}
+var count:={"followed":0,"romps":0,"chased":0,"shows":0,"begged":0,"fetched":0,"bowls":0,"toys":0,"feathers":0,"told":0,"repeated":0,"lurked":0}
 
 func setup(herd):
 	h=herd
@@ -27,6 +28,9 @@ func odds(id:String,a)->float:
 		"beg":return 3. if eater(a) else 0.
 		"show":return .5+float(not h.about(a.global_position,12.).is_empty())+2.*float(fancied(a)!=null) if not a.aloft() else 0.
 		"bowl":return .2+a.hunger*2. if bowl(a) else 0.
+		"repeat":return 1.6 if a.has_meta("heard") else .4
+		"roosts":return 1. if roosts else 0.
+		"lurk":return 1. if shadow(a) else .2
 		"toy":return 1. if a.holding().is_empty() and toy(a) else 0.
 	return 1.
 
@@ -43,6 +47,15 @@ func do(id:String,a):
 		"show":show(a)
 		"bowl":dine(a,bowl(a))
 		"toy":play_with(a,toy(a))
+		"repeat":repeat(a)
+		"roosts":
+			var up=roost(a,a.here+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.,14.))
+			if up!=null:
+				a.fly_to(up)
+				a.rest(["roost","roost","preen"].pick_random(),randf_range(8.,30.),{"up":true})
+				if a.def.get("flocks",false):along(a,up)
+		"coil":coil(a,a.here)
+		"lurk":lurk(a)
 		"roll":
 			a.act("roll_over")
 			a.rest("flop",randf_range(3.,8.))
@@ -63,7 +76,7 @@ func friend(a):
 			best=p
 	return best
 
-func loose(b)->bool:return is_instance_valid(b) and not b.going and not b.hunting() and b.alarm<.2 and b.now.get("do","") in ["","rest"] and not b.now.get("bold",false) and b.body.clip!="sleep" and not b.aloft()
+func loose(b)->bool:return is_instance_valid(b) and b.pen==null and not b.going and not b.hunting() and b.alarm<.2 and b.now.get("do","") in ["","rest"] and not b.now.get("bold",false) and b.body.clip!="sleep" and not b.aloft()
 
 func kin(a,far:float):
 	var best=null
@@ -75,7 +88,7 @@ func kin(a,far:float):
 func bird(a):
 	var best=null
 	for b in h.list:
-		if b==a or b.going or b.aloft() or b.now.get("do","")=="fly" or b.here.distance_to(a.here)>11. or not h.allowed(a,b.here):continue
+		if b==a or b.pen!=null or b.going or b.aloft() or b.now.get("do","")=="fly" or b.here.distance_to(a.here)>11. or not h.allowed(a,b.here):continue
 		if not (b.def.family in a.def.get("chases",[]) or b.kind in a.def.get("chases",[])):continue
 		if best==null or b.here.distance_to(a.here)<best.here.distance_to(a.here):best=b
 	return best
@@ -102,6 +115,93 @@ func toy(a):
 	for o in g.world.objects.values():
 		if o.prop and o.f.model in a.def.get("toys",[]) and is_instance_valid(o.node) and o.at.distance_to(a.here)<14. and h.allowed(a,o.at) and o.node.global_position.y-g.world.ground(o.at).y<a.def.jumps:return o
 	return null
+
+# The nearest thing it cannot abide, if that is too near.
+func dreaded(a):
+	for b in h.list:if b!=a and b.kind in a.def.fears and b.pen==null and not b.going and b.global_position.distance_to(a.global_position)<2.9 and (b.body.clip!="sleep" or b.def.family=="snakes"):return b
+	return null
+
+# --- High up ------------------------------------------------------------------
+
+func off(at:Vector3)->Vector3:
+	for r in roosts:if r.at.distance_to(at)<.12:return r.off
+	return Vector3.ZERO
+
+# Somewhere up there that nobody is sitting on.
+func roost(a,q:Vector2):
+	var best=null
+	var least:=INF
+	for i in mini(40,roosts.size()):
+		var r:Dictionary=roosts.pick_random()
+		var d:float=Vector2(r.at.x,r.at.z).distance_to(q)
+		if d<least and r.at.distance_to(a.global_position)>1. and not h.list.any(func(b):return b!=a and (b.global_position.distance_to(r.at)<.2 or b.now.has("to") and b.now.to is Vector3 and b.now.to.distance_to(r.at)<.2)):
+			least=d
+			best=r.at
+	return best
+
+# One goes, and they all go.
+func along(a,up:Vector3):
+	for b in h.list:
+		if b==a or b.kind!=a.kind or b.pen!=null or b.now.get("do","")=="fly" or b.here.distance_to(a.here)>7. or randf()<.2:continue
+		var at=roost(b,Vector2(up.x,up.z))
+		if at==null:continue
+		b.clear()
+		b.rest("stand",randf_range(.05,.7))
+		b.fly_to(at)
+		b.rest(["roost","roost","preen"].pick_random(),randf_range(8.,30.),{"up":true})
+
+# --- Saying it again ----------------------------------------------------------
+
+# Anything short enough, said near enough to something with repeats in its file.
+func overhear():
+	for p in g.speech.lines:
+		if not is_instance_valid(p) or not p is Node3D:continue
+		var text:String=g.speech.lines[p].text
+		if text.length()<4 or text.length()>46:continue
+		for a in h.list:
+			if a.def.has("repeats") and a.get_meta("heard","")!=text and a.global_position.distance_to(p.global_position)<a.def.repeats and randf()<.3:a.set_meta("heard",text)
+
+# In the voice of whoever said it, more or less. It does not know what any of it means.
+func repeat(a,penned:=false):
+	if not penned:
+		a.rest("talk",3.)
+		count.repeated+=1
+	if a.words_left>0.:return
+	if a.has_meta("heard") and randf()<.7:
+		a.tag.text=str(a.get_meta("heard")).to_upper() if randf()<.3 else str(a.get_meta("heard"))
+		a.words_left=3.
+		a.remove_meta("heard")
+	else:a.say(["hello","happy"].pick_random())
+	a.noise("talk")
+
+# --- Round the bottom of things -----------------------------------------------
+
+func shadow(a):
+	var near:=[]
+	for o in g.world.objects.values():
+		if o.prop or not is_instance_valid(o.node) or o.at.distance_to(a.here)>18. or o.at.distance_to(a.here)<1. or not h.allowed(a,o.at) or h.Cat.overhead(o.f):continue
+		var box:AABB=o.node.mesh.get_aabb()
+		if box.size.y<.4 or maxf(box.size.x,box.size.z)>3.4 or maxf(box.size.x,box.size.z)<.5 or o.node.global_position.y-g.world.ground(o.at).y>.3:continue
+		near.append(o)
+	return near.pick_random() if near else null
+
+func lurk(a):
+	var o=shadow(a)
+	if o==null:return coil(a,h.stand(a,a.here+Vector2.RIGHT.rotated(randf()*TAU)*3.))
+	count.lurked+=1
+	var box:AABB=o.node.mesh.get_aabb()
+	var side:Vector2=(a.here-o.at).normalized().rotated(randf_range(-1.4,1.4))
+	var to:Vector2=h.stand(a,o.at+side*(maxf(box.size.x,box.size.z)*.5+.42))
+	if to.distance_to(a.here)>.6 and not a.walk_to(to):return
+	a.call_(coil.bind(a,to))
+
+# Round and round and in.
+func coil(a,at:Vector2):
+	var path:=PackedVector2Array()
+	var from:float=atan2(a.here.x-at.x,a.here.y-at.y)
+	for p in a.Serpent.spiral(g.world.ground(at),.34,2.4,from):path.append(Vector2(p.x,p.z))
+	a.next({"do":"go","path":path,"at":0,"run":false,"speed":a.def.walk*.9,"bold":true,"daring":true})
+	a.rest("sleep" if randf()<.3 else "sit",randf_range(25.,70.),{"bold":true})
 
 # --- Out and about ------------------------------------------------------------
 
@@ -279,6 +379,9 @@ func tell(a,q):
 	a.clear()
 	var more:={"look":q,"bold":true,"daring":true}
 	a.noise("call",q)
+	if a.def.calls.has("told"):
+		a.words_left=0.
+		a.say("told")
 	if a.aloft() or not a.body.has_clip("fan"):
 		a.rest("call",4.,more)
 		return
@@ -362,6 +465,10 @@ func end(b:Dictionary):
 	if is_instance_valid(b.node):b.node.queue_free()
 	if is_instance_valid(b.who) and b.who.holding().get("asset","")==b.asset and b.who.holding().get("gone",false):b.who.drop_it()
 
+var listening:=-INF
 func tick():
+	if g.behaviour.elapsed-listening>.7:
+		listening=g.behaviour.elapsed
+		overhear()
 	for b in balls.duplicate():
 		if g.behaviour.elapsed>b.until or not is_instance_valid(b.who) or b.who not in h.list:end(b)

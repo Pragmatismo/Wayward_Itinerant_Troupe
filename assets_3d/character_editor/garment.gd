@@ -277,6 +277,22 @@ static func pattern(item,back):
 					detail+=stroke("M256 %dV372"%waist,pop,3)+stroke("M132 342L170 392 M380 342L342 392",trim,5)
 					# Padded knees, well used.
 					detail+='<rect x="140" y="628" width="84" height="96" rx="12" fill="%s"/><rect x="288" y="628" width="84" height="96" rx="12" fill="%s"/>'%[trim,trim]
+			if style.begins_with("shell"):
+				# To go with the top, and with nothing else.
+				detail+='<path d="M110 %d L170 %d L110 %d Z M402 %d L342 %d L402 %d Z" fill="%s"/>'%[waist+90,waist+190,waist+290,waist+90,waist+190,waist+290,trim]
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],pop,10)+stroke("M110 %dH402"%(end-26),trim,26)+stroke("M110 %dH402"%(waist+14),trim,18)
+			if style in ["acid","jeans"]:
+				# Nobody knows what happened to these. There was a bucket involved.
+				var n:=7
+				for i in 120 if style=="acid" else 0:
+					n=(n*193+71)%7919
+					var x=116+n%280
+					n=(n*193+71)%7919
+					var y=waist+10+n%(end-waist-20)
+					detail+='<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="%s" opacity=".5"/>'%[x,y,9+n%17,14+n%31,pop if i%3 else trim]
+				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,4)+stroke("M110 %dH402"%(waist+18),trim,7)
+				if back:detail+=stroke("M146 372H222V446H146Z M290 372H366V446H290Z",trim,5)
+				else:detail+=stroke("M256 %dV372"%waist,trim,4)+stroke("M132 342L170 392 M380 342L342 392",trim,5)
 			if style=="oilskin":
 				detail+=stroke("M118 %dV%d M394 %dV%d"%[waist,end,waist,end],trim,6)+stroke("M110 %dH402"%(waist+14),trim,8)
 				detail+=stroke("M256 %dV470"%waist,trim,4)

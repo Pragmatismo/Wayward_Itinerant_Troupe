@@ -1,0 +1,23 @@
+{
+  "id": "guard_stand",
+  "name": "Be security",
+  "need": "security_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Just standing",
+      "arg": "thumbs_in_belt",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

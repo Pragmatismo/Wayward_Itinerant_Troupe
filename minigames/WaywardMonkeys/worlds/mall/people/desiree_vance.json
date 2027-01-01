@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.3,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "5b1f24",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Desiree Vance",
+ "model": "mara",
+ "skin": "f1cdb4",
+ "hair": "5b1f24",
+ "hairstyle": "French twist",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "drops": true
+   }
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pearls": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "power_suit/3": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 36,
+  "energy": 60,
+  "fun": 50,
+  "patience": 22,
+  "pleasant": 26,
+  "rules": 48,
+  "sociability": 72,
+  "spending": 78,
+  "temper": 62,
+  "tidiness": 88
+ },
+ "about": {
+  "age": 44,
+  "says": "she",
+  "home": "Marina Court",
+  "job": "perfume_counter",
+  "status": "divorced",
+  "loves": [
+   "beauty",
+   "hair"
+  ],
+  "hates": []
+ },
+ "story": "Nineteen years on perfume. She can no longer smell anything at all, and considers it a professional matter.",
+ "notes": "",
+ "lines": "# hello\nA: Something for the wrist?\n# anything\nA: That one’s called Regret. It’s very popular with husbands.\nA: Don’t rub. You’ll *bruise* it.\nA: I can tell what somebody’s wearing from forty feet. I read the box as they come in.\nA: It opens with citrus, and closes at half past five.\n# moan\nA: Ran. She actually ran. I still got her elbow.\n",
+ "links": {}
+}

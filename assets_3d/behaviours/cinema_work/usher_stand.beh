@@ -1,0 +1,23 @@
+{
+  "id": "usher_stand",
+  "name": "Wait for the big picture to finish",
+  "need": "cinema_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "She has seen it",
+      "arg": "stretch_yawn|check_watch|tap_along|smarten_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

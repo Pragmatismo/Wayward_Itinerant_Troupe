@@ -1,0 +1,53 @@
+{
+ "id": "pp_look",
+ "name": "Go round all of them",
+ "need": "pastime",
+ "counts": "pets",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Start with the noisy ones",
+   "arg": "@pets 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Look at his little face",
+   "arg": "tap_the_glass|peer_in look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Stroll",
+   "title": "And that one",
+   "arg": "@pets 1",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Act",
+   "title": "Oh, look",
+   "arg": "tap_the_glass|peer_in|point_out look",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

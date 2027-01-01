@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "a8482f",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Maureen Flint",
+ "model": "mara",
+ "skin": "efcdb6",
+ "hair": "a8482f",
+ "hairstyle": "Salon waves",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_dress": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bell_cap/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "livery/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 18,
+  "energy": 30,
+  "fun": 46,
+  "patience": 72,
+  "pleasant": 60,
+  "rules": 74,
+  "sociability": 58,
+  "spending": 12,
+  "temper": 40,
+  "tidiness": 62
+ },
+ "about": {
+  "age": 63,
+  "says": "she",
+  "home": "Two, Canal Row",
+  "job": "usherette",
+  "status": "widowed",
+  "loves": [
+   "cinema",
+   "coffee"
+  ],
+  "hates": []
+ },
+ "story": "Usherette at the Majestic since it was a different Majestic. She has walked out of more films than anybody living, backwards, with a torch.",
+ "notes": "",
+ "lines": "# hello\nA: Row F. Mind the man.\n# anything\nA: Don’t sit there. He cries.\nA: I’ve seen *four hundred* endings. It’s generally the brother.\nA: I shone it on a couple in the back row in 1962. They send me a card.\nA: There’s a choc ice in this tray older than that boy on security.\n# moan\nA: They talk. They didn’t use to *talk*. They used to get on with it.\n",
+ "links": {}
+}

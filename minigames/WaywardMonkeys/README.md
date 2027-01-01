@@ -102,17 +102,26 @@ The grounds of a country house, on the day of her ladyship's garden party. The s
 
 ## The Halcyon Centre
 
-A shopping centre in about 1988, and a place to run about in. There is nobody in it yet, and there is no list. **Run about with nothing to do** has it. Open `worlds/mall/mall.map` in the map editor to move things about. The roof, the bridges and upstairs are put away there, and come back on the **Ceilings** tab. [The plan](TODO.md#9-the-mall).
+A shopping centre on a Saturday in 1988, with everybody in it, and a place to run about in. There is no list yet. **Run about with nothing to do** has it. Open `worlds/mall/mall.map` in the map editor to move things about. The roof, the bridges and upstairs are put away there, and come back on the **Ceilings** tab. [The plan](TODO.md#9-the-mall).
 
 | Way across | |
 |---|---|
 | Floor | In at the front, past the fountain and the old fig, to the cinema at the far end |
-| Shops | Clothes, videos, hair, arcade machines, records, holidays, shoes, jewellery, the food court and the conveniences. Two are to let and one is shut |
+| Shops | Clothes, videos, hair, arcade machines, records, holidays, shoes, jewellery, pets, the food court and the conveniences. One is to let |
 | Trees | The old fig and the palms go up as far as upstairs |
 | Upstairs | Level 2, which has been about to open since 1985. Nobody can get to it but you. Up the escalators, which are switched off, round the gallery and over the two bridges |
 | Roof | Up a drainpipe outside, over the shops, up another and along the glass. There is a pane missing |
 
-Home is the pine tree across the grass from the front door. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
+| Who | |
+|---|---|
+| Barry Grindle | Head of security. He has a bad knee and a lot of patience |
+| Wayne Tripp | His trainee. Fast, keen, and dives at everything |
+| The food court | They have brooms, and only mind about a monkey with something in its hands |
+| Everybody else | Nigel in the video shop, Tina in Frock & Awe, Clive with the records, Desiree with the scent, Raymond with the scissors, Maureen at the pictures, Kevin in the chicken, Gwen and her pets, Mr Pemberton and his plans for Level 2, and Edna and Vera, who are not stopping |
+
+**The pet shop.** Press **F** at any cage to open it. The parrots do the others for you, and shout if they see you with anything that is not yours. The snake comes out last. It is worse than the cat: it only moves when you are not looking at it, and it can climb. If it gets hold of you, keep pressing **Space** and you pop out of the top. [How it thinks](../../assets_3d/guides/animals.md#winding-round).
+
+Who they all are is in `worlds/mall/people`, and where they start is on the map. Home is the pine tree across the grass from the front door. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
 
 ## Making a stage
 
@@ -170,6 +179,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=thieves
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=garden --empty
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

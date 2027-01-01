@@ -1,0 +1,136 @@
+{
+  "id": "security_guard",
+  "name": "Security guard",
+  "parent": "hospitality",
+  "description": "Goes round everything, looks at it, and tells somebody on the radio. Sees animals off. Paint a zone to keep them to one part.",
+  "need": "security_work",
+  "interval": [
+    6,
+    22
+  ],
+  "tasks": {
+    "maint_chase": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "animal"
+    },
+    "guard_patrol": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "guard_suspect": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "guard_report": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 25,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "guard_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "guard_knee": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 35,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "guard_eat": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 10,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "captain_cap/3": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_dress": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "guard_jumper/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "boots/1": true
+      }
+    }
+  },
+  "equipment": {}
+}

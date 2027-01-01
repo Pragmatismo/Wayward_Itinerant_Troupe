@@ -19,6 +19,7 @@ ffmpeg -i film.mp4 -vf "scale=480:-2,fps=15" -c:v libtheora -q:v 5 -c:a libvorbi
 - **The sound** is loudest in front of the screen, fades with distance and is muffled through a wall. **Cinemas** under the World tab turns it down.
 - **Every screen on a map** shows the same thing at once. It pauses when nobody is within about 50 metres.
 - **A file that is not Theora** is left out, and the log says which.
+- **It is dark in there.** A region with a screen and rows of **cinema seats** in it is kept dark while there is a film, apart from what comes off the screen.
 
 The big screen is 9 metres by 4, and the small one 4 by 2.25. Any other model can be a screen: give its kit `film`, by variant, with the middle of the bottom edge, width and height in metres, `{"Big": [0, 1.1, 0.012, 9, 4.05]}`. The code is [cinema.gd](../runtime/cinema.gd). The reel is made by `source/generators/cinema_reel.py`.
 
@@ -32,4 +33,22 @@ Everything is made by `source/generators/mall.py`, in `architecture/mall`, `equi
 - **Lit signs** go on the front at an elevation of 3.06, a hand's breadth out.
 - **Roofs, bridges and galleries** are put away when you look down on the map. In the map editor they come back on the **Ceilings** and **Tower** tabs.
 
-Nobody has been shown how to use the new shelves, seats and counters yet, so people walk past them.
+- **Inside**, there are ceiling lights, walls of jumpers, shoes and records, posters and neon, all made by `mall_fittings.py`. Lights go at the ceiling's height less 0.12.
+- **The pet shop** is ordinary cages in an ordinary shop. [What happens when one is opened](animals.md#in-a-cage).
+
+## What people do there
+
+| | |
+|---|---|
+| **Round the shops** | Rails, videos, glass counters, the fitting room, sunglasses, the photo booth, the phones, gum, a ride for twenty pence, a wish in the fountain, and where they left the car |
+| **At the pictures** | Tickets, popcorn, and a film. Some of them cry, some go to sleep and one tells the others to be quiet |
+| **Looking in the pet shop** | Just looking |
+| **Something to eat** | A **Food counter** is a service like the beach kitchen. Somebody has to stand behind it, or people help themselves. `serves` in [services.json](../services.json) is what each variant does |
+
+They come up wherever those things are, on any map. [Pastimes](pastimes.md).
+
+**Staff** are the **Security guard**, **Usherette**, **Mascot**, **Mall manager**, **Perfume counter**, **Stylist**, **Pet shop keeper** and **Counter server** jobs, and none of them needs a zone. A shop with a till wants a **Shop assistant** with a zone painted over it, as at the hotel. What the new shelves sell is in [shop.json](../shop.json).
+
+**Shoppers** are their own [group](guests.md#not-only-tourists), dressed for 1988. The clothes are in [mallwear.gd](../character_editor/mallwear.gd): shell suits, batwing jumpers, puffball skirts, shoulder pads and a chicken.
+
+What people do is made by `mall_motion.py`, what they hold by `mall_props.py`, and the cages by `pet_shop.py`, all in `source/generators`. `--check --mall` tests the lot.

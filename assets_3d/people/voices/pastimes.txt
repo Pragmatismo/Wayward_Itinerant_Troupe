@@ -38,6 +38,15 @@ You hold it up. That's all there is to it.
 # off/market_morning
 We're only looking.
 Bring a bag. Bring two bags.
+# off/round_the_shops
+In, get the thing, out. That's what we said last time.
+Meet by the tree. If you get lost, the big tree.
+I'm not buying anything. Bring the big bag.
+# off/at_the_pictures
+Not the front row. I got a neck last time.
+I'm told there's a boat in it.
+# off/just_looking
+We are *looking*. We are not giving anything a name.
 # off/tea_on_the_lawn
 Hats on. Stomachs in. Say nothing about the marquee.
 We'll stay an hour. We'll stay until there's cake.
@@ -162,6 +171,17 @@ I carried a paper fish through a town in the dark and I have never felt so impor
 # memory good/market_morning
 I got a jug for next to nothing. I don't know where it's going to go.
 I said "no, thank you" to a man with a fish and he gave me a look I'll keep.
+# memory good/round_the_shops
+I went in for a light bulb. I've got a hat, a jug and a man's telephone number. We're still in the dark.
+I found the exact thing I wanted, and it was *reduced*. I had to sit down by a fern.
+I tried on a batwing jumper and couldn't find the way out of it. Two assistants. Lovely girls.
+# memory good/at_the_pictures
+I cried at a film about a submarine. I've told everybody it was the salt.
+Somebody put their hand in my popcorn in the dark. I let them. It was a very sad bit.
+I slept through the middle of it and the ending was twice as good.
+# memory good/just_looking
+A parrot called me "darling" and I've had a spring in my step ever since.
+There was a rabbit in that shop who understood me completely.
 # memory good/tea_on_the_lawn
 I had four sandwiches at a garden party and every one of them was the size of a stamp.
 There was a hat with a pineapple on it. I was behind it for an hour. I got quite fond of it.

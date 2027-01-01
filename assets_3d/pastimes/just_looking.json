@@ -1,0 +1,53 @@
+{
+ "id": "just_looking",
+ "name": "Looking in the pet shop",
+ "description": "Nobody is buying anything. Nobody is to give it a name.",
+ "icon": "parrot",
+ "wear": "",
+ "minutes": [
+  15,
+  50
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "pets"
+ ],
+ "suits": {
+  "pleasant": 0.6,
+  "patience": 0.2
+ },
+ "things": {
+  "pets": 8,
+  "garden_seats": 12
+ },
+ "tasks": {
+  "pp_look": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "pp_talk": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "pp_snap": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 30
+  },
+  "pp_no": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 70
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  }
+ },
+ "most": 4,
+ "share": 65,
+ "at_least": 3
+}

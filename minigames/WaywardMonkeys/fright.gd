@@ -2,6 +2,8 @@ extends RefCounted
 ## What instinct does. Something with claws has hissed at the monkey, and until it is a safe
 ## distance away, or up out of reach, it runs by itself. You can still have a say in which way.
 ## If it is caught it goes head over heels and drops whatever it had.
+## A snake is worse. It only has to be there. Whatever was in the mouth or under an arm goes up in
+## the air, it runs further, and it listens to you a good deal less.
 ## What does the frightening is in runtime/animals/hunter.gd. Metres and seconds.
 ##
 ## stage is "" when there is nothing the matter.
@@ -73,9 +75,10 @@ func say():
 	words=1.3
 
 func ground(q:Vector2)->float:return g.world.ground(q).y
-func hunter()->Dictionary:return by.def.get("hunts",{}) if is_instance_valid(by) else {}
+func hunter()->Dictionary:return by.def.get("hunts",by.def.get("winds",{})) if is_instance_valid(by) else {}
+func dread()->float:return hunter().get("fear",1.)
 func far()->float:return m.here.distance_to(by.here) if is_instance_valid(by) else INF
-func up_high(a)->bool:return m.position.y-ground(a.here)>a.def.jumps+HEIGHT
+func up_high(a)->bool:return m.position.y-ground(a.here)>a.def.get("winds",{}).get("up",a.def.jumps)+HEIGHT
 
 func to(what:String):
 	stage=what
@@ -87,7 +90,9 @@ func frighten(a):
 	if stage=="bolt":
 		total=minf(total,LONGEST*.4)
 		return
-	if up_high(a):return
+	# It can come up after you.
+	var up_there:bool=a.hunt!=null and a.hunt.doing=="scale"
+	if up_high(a) and not up_there:return
 	count.frights+=1
 	total=0.
 	calm=0.
@@ -97,14 +102,83 @@ func frighten(a):
 	heading=away
 	to("fright")
 	if m.tricks.doing:m.tricks.done()
-	m.velocity=Vector3(away.x*1.6,2.7 if not m.wet else 0.,away.y*1.6)
+	var k:=dread()
+	m.velocity=Vector3(away.x*1.6,2.7*sqrt(k) if not m.wet else 0.,away.y*1.6)*Vector3(1.+float(up_there)*1.4,1,1.+float(up_there)*1.4)
+	if k>1.:
+		shriek()
+		throw_up(away)
 	m.jumping=false
 	m.standing=false
 	m.body.play("fright",1.6,.04,true)
 
+# With its mouth open and both arms in the air, it is not holding anything.
+func throw_up(away:Vector2):
+	for slot in ["mouth","arm"]:
+		if slot in m.loot.order:
+			m.loot.put_down(slot,Vector3(away.x,0,away.y).rotated(Vector3.UP,randf_range(-.9,.9))*.6)
+			count.dropped+=1
+
+func shriek():
+	g.animals.heard(m,18.)
+	var loud:float=g.talk.settings.values.animals
+	var it=g.animals.noises.stream(["shriek_1","shriek_2"].pick_random())
+	if it==null or loud<=0.:return
+	var p:=AudioStreamPlayer.new()
+	p.stream=it
+	p.volume_db=linear_to_db(loud*.8)
+	p.pitch_scale=randf_range(.94,1.08)
+	m.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+# Caught by something long. True if it counts.
+func wrap(a)->bool:
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown","wrapped"]:return false
+	by=a
+	presses=0.
+	count.hugged=count.get("hugged",0)+1
+	if m.tricks.doing:m.tricks.done()
+	hold_on=false
+	m.velocity=Vector3.ZERO
+	m.standing=false
+	m.jumping=false
+	total=0.
+	say()
+	shriek()
+	to("wrapped")
+	drop_everything(Vector3(sin(a.rotation.y),0,cos(a.rotation.y)))
+	if g.menu:g.menu.tell("hug","Space, and keep at it, to get out. It only wants to be warm",4.,3)
+	return true
+
+# It is not being hurt. It is being held, which is a different thing and also not wanted.
+func hugged(dt:float):
+	since+=dt
+	words-=dt
+	tag.visible=words>0.
+	fear=move_toward(fear,.55,dt*2.)
+	veil.visible=fear>.01
+	veil.material.set_shader_parameter("fear",fear)
+	if m.asked>0.:
+		m.asked=0.
+		presses+=1.
+	presses=maxf(0.,presses-dt*.8)
+	m.velocity=Vector3.ZERO
+	m.position.y=move_toward(m.position.y,maxf(ground(m.here),m.position.y-.5),dt*.6) if m.position.y-ground(m.here)<.6 else m.position.y
+	m.body.play("squeezed",1.2+presses*.18,.12)
+	m.show_at(Transform3D(Basis(Vector3.UP,m.rotation.y)*Basis(Vector3.BACK,sin(since*13.)*.05*minf(1.,presses)),m.position),dt)
+	m.shade.hide()
+	if since>1. and words<-1.4 and randf()<dt*1.5:say()
+	if not is_instance_valid(by) or not by.hunting() or presses>=float(hunter().get("squeeze",7.)):
+		# Out of the top, like soap.
+		var away:=Vector2.RIGHT.rotated(randf()*TAU) if not is_instance_valid(by) else Vector2(sin(m.rotation.y+PI),cos(m.rotation.y+PI)).rotated(randf_range(-.7,.7))
+		thrown(Vector3(away.x*3.4,4.3,away.y*3.4))
+		spare=SPARE
+		butter=.5
+		lucky=2.6
+
 # Landed on. True if it counts.
 func tumble(a,way:Vector3)->bool:
-	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return false
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown","wrapped"]:return false
 	by=a
 	count.tumbles+=1
 	var middle:Vector3=m.tricks.heart()
@@ -126,7 +200,7 @@ func tumble(a,way:Vector3)->bool:
 # Hit by something coming down out of the sky. Off its feet, and off whatever it was standing on.
 # Gives back what it lost if the bird has hold of something, and null if it does not count.
 func struck(a,way:Vector3,wants:bool):
-	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return null
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown","wrapped"]:return null
 	count.struck=count.get("struck",0)+1
 	var flat:=Vector3(way.x,0,way.z)
 	flat=flat.normalized() if flat.length()>.05 else Vector3(sin(m.rotation.y),0,cos(m.rotation.y))
@@ -149,7 +223,7 @@ func struck(a,way:Vector3,wants:bool):
 # Sent flying by a broom. Whatever came off their stall they have back, and something else may
 # come loose. True if it counts.
 func batted(k,way:Vector2)->bool:
-	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown"]:return false
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown","wrapped"]:return false
 	count.batted=count.get("batted",0)+1
 	var own:Dictionary=k.posse.stall(k)
 	for slot in m.loot.order.duplicate():
@@ -164,7 +238,7 @@ func batted(k,way:Vector2)->bool:
 
 # In somebody's net. True if it counts.
 func net(k)->bool:
-	if stage in ["netted","held"] or lucky>0.:return false
+	if stage in ["netted","held","wrapped"] or lucky>0.:return false
 	keeper=k
 	count.netted+=1
 	if m.tricks.doing:m.tricks.done()
@@ -218,7 +292,7 @@ func flinch(from):
 # Picked up, by somebody with bare hands.
 # mild is for no longer than it takes to throw it.
 func hold(k,mild:=false)->bool:
-	if stage in ["netted","held","thrown"] or lucky>0.:return false
+	if stage in ["netted","held","thrown","wrapped"] or lucky>0.:return false
 	keeper=k
 	presses=0.
 	if g.menu and not mild:g.menu.tell("wriggle","Space, and keep at it, to wriggle free",3.5,3)
@@ -274,8 +348,8 @@ func drop_everything(way:Vector3):
 	count.dropped+=m.loot.scatter_all(way)
 
 # Is it anybody's idea but its own just now?
-func helpless()->bool:return stage in ["fright","tumble","dazed","netted","held","thrown"]
-func haste()->float:return BOLT if stage=="bolt" else 1.
+func helpless()->bool:return stage in ["fright","tumble","dazed","netted","held","thrown","wrapped"]
+func haste()->float:return BOLT*(1.+(dread()-1.)*.16) if stage=="bolt" else 1.
 
 # What you asked for goes in, and what it is going to do about it comes out.
 func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
@@ -287,7 +361,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 	tag.visible=words>0.
 	fear=move_toward(fear,.16 if stage=="flinch" else 0. if stage=="thrown" else 1. if stage else 0.,dt*(6. if stage else 1.6))
 	veil.visible=fear>.01
-	if veil.visible:veil.material.set_shader_parameter("fear",fear*(.86+.14*sin(g.behaviour.elapsed*13.)))
+	if veil.visible:veil.material.set_shader_parameter("fear",fear*(.86+.14*sin(g.behaviour.elapsed*13.))*(1. if stage in ["","flinch"] else minf(1.5,dread())))
 	if stage and stage not in ["flinch","thrown"] and not is_instance_valid(by):relax()
 	match stage:
 		"":
@@ -338,7 +412,7 @@ func bolt(dt:float,push:Vector2,grab:bool)->Array:
 	var climbing:bool=m.tricks.doing=="scramble"
 	if far()>safe or up and (m.standing or climbing or m.tricks.doing=="rail"):calm+=dt
 	else:calm=0.
-	if calm>ENOUGH or total>LONGEST:
+	if calm>ENOUGH or total>LONGEST*dread():
 		relax()
 		return [push,true,false,climbing]
 	if climbing:
@@ -395,7 +469,7 @@ func choose(push:Vector2):
 	var most:=-INF
 	for i in 24:
 		var d:=Vector2.RIGHT.rotated(i*TAU/24.)
-		var v:=d.dot(away)*1.1+d.dot(push)*SAY+d.dot(heading)*.35
+		var v:=d.dot(away)*1.1+d.dot(push)*SAY/dread()+d.dot(heading)*.35
 		var room:=ahead(d)
 		# Straight at something means up it.
 		v-=(1.-room)*(.35 if push.length()>.3 and d.dot(push.normalized())>.85 and climbable(d) else 1.7)

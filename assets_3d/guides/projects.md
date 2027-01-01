@@ -25,6 +25,7 @@ In the map editor open the project menu at the top and choose **New project…**
 | `maps` | Optional. `{"hotel": {"name": "Ground floor", "file": "Hotel_Sunward.map", "spawn": [0, 5], "staff_only": false}}`. List them when you want names, starting points or an order. Once there is a list, maps that are not on it are left out. |
 | `lift` | The named portal that joins the maps. |
 | `player_group` | Who you are, from the character groups. |
+| `day_out` | `true` if nobody is staying the night. They have brought nothing to change into but swimming things. |
 | `states` | `{"purpala": "Pink hair"}`. How somebody starts, whatever their file or the map says. |
 | `changes` | `[{"person": "purpala", "state": "Pink hair", "day": 2, "time": "9:00"}]`. Day 1 is the first. |
 

@@ -1,0 +1,76 @@
+{
+ "name": "Tortoise",
+ "plural": "Tortoises",
+ "about": "Gets there. Nobody has ever seen it set off. Comes with a tortoise table.",
+ "body": "tortoise",
+ "family": "four legs",
+ "cute": 72,
+ "majestic": 30,
+ "scary": 0,
+ "timid": 12,
+ "friendly": 20,
+ "mischief": 2,
+ "vary": 8,
+ "size": 1.0,
+ "tall": 0.34,
+ "walk": 0.085,
+ "run": 0.15,
+ "jumps": 0.12,
+ "nearest": 0.4,
+ "indoors": true,
+ "stroke": false,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  1
+ ],
+ "visits": 0.05,
+ "stay": [
+  200,
+  400
+ ],
+ "hours": [
+  420,
+  1200
+ ],
+ "eats": [
+  "salad",
+  "fruit",
+  "vegetable",
+  "leftover"
+ ],
+ "steals": [],
+ "treat": "grapes",
+ "habits": {
+  "wander": 60,
+  "stand": 20,
+  "sit": 10,
+  "lie": 10,
+  "sniff": 10,
+  "sleep": 3
+ },
+ "names": [
+  "Turbo",
+  "Gladys",
+  "Mr Tolliver",
+  "Express"
+ ],
+ "calls": {
+  "hello": [
+   "…"
+  ],
+  "happy": [
+   "…"
+  ],
+  "cross": [
+   "Hff."
+  ],
+  "fed": [
+   "…"
+  ]
+ },
+ "shown_as": "a tortoise",
+ "sticker": "tortoise"
+}

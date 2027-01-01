@@ -1,13 +1,16 @@
 extends RefCounted
 ## Going round with a tray. Whoever has it finds people standing about with nothing in their hands,
 ## holds it out, and they help themselves. The step is Offer: "Champagne thirst 6" is what is on the
-## tray, which need it sees to and how many people before going back for more. Metres and seconds.
+## tray, which need it sees to and how many people before going back for more. A fourth word is what
+## it is carried on, out of TRAYS, when that is not a silver tray. Metres and seconds.
 const Plan=preload("res://plan.gd")
-const GEAR:="silver_tray"
+# How each is held out, what people do when they say yes, what they were at, and how they tell it.
+const TRAYS:={
+	"silver_tray":{"offer":"offer_tray","takes":{"thirst":"take_a_glass","hunger":"take_a_nibble"},"at":"garden_party","told":"somebody came round with %s on a silver tray"},
+	"usher_tray":{"offer":"offer_usher_tray","takes":{"hunger":"lick_ice_cream"},"at":"cinema","told":"somebody came round with %s on a tray with a light on it"}}
 const FAR:=26.           # will not go further than this for one person
 const NEAR:=1.05         # how close it is held out
 const AGAIN:=9.*60.      # nobody is offered the same again for this long
-const TAKES:={"thirst":"take_a_glass","hunger":"take_a_nibble"}
 var g
 var offered:={}          # person -> {need: when}
 var promised:={}         # person -> who is on their way to them
@@ -15,11 +18,11 @@ var count:={"offered":0,"taken":0,"refused":0}
 
 func order(f)->Dictionary:
 	var words:PackedStringArray=f.doc.nodes[f.at].get("arg","").split(" ",false)
-	return {"with":words[0].replace("_"," ") if words else "Champagne","need":words[1] if words.size()>1 else "thirst","legs":int(words[2]) if words.size()>2 else 5}
+	return {"with":words[0].replace("_"," ") if words else "Champagne","need":words[1] if words.size()>1 else "thirst","legs":int(words[2]) if words.size()>2 else 5,"gear":words[3] if words.size()>3 and TRAYS.has(words[3]) else "silver_tray"}
 
 func start(p,f)->bool:
 	var o:=order(f)
-	load_up(p,o.with)
+	load_up(p,o.with,o.gear)
 	f.memory.trays=o.legs
 	f.memory.erase("guest")
 	if next(p,f):return true
@@ -27,15 +30,15 @@ func start(p,f)->bool:
 	return false
 
 # The tray, with that on it.
-func load_up(p,with:String):
-	p.work_gear=GEAR
+func load_up(p,with:String,gear:String):
+	p.work_gear=gear
 	for key in ["work_clip","work_still"]:
 		var c:Dictionary=p.get(key).duplicate(true)
-		for q in c.get("props",[]):if q.asset==GEAR and g.Props.assets[GEAR].variants.has(with):q.variant=with
+		for q in c.get("props",[]):if q.asset==gear and g.Props.assets[gear].variants.has(with):q.variant=with
 		p.set(key,c)
 
 func finish(p):
-	if p.work_gear==GEAR:p.work_gear=""
+	if TRAYS.has(p.work_gear):p.work_gear=""
 	for q in promised.keys():if promised[q]==p or not is_instance_valid(q):promised.erase(q)
 
 # Standing about, nothing in their hands, and not in the middle of telling somebody something.
@@ -90,12 +93,13 @@ func carry_on(p,f)->bool:
 	return false
 
 func offer(p,q,o:Dictionary):
+	var how:Dictionary=TRAYS[o.gear]
 	for pair in [[p,q],[q,p]]:
 		var way:Vector2=pair[1].here-pair[0].here
 		pair[0].rotation.y=atan2(way.x,way.y)
-	var held_out:Dictionary=g.clip(p.styles,"prop","offer_tray").duplicate(true)
+	var held_out:Dictionary=g.clip(p.styles,"prop",how.offer).duplicate(true)
 	if held_out.is_empty():return
-	for it in held_out.props:if it.asset==GEAR and g.Props.assets[GEAR].variants.has(o.with):it.variant=o.with
+	for it in held_out.props:if it.asset==o.gear and g.Props.assets[o.gear].variants.has(o.with):it.variant=o.with
 	p.halt()
 	p.action=held_out
 	p.clock=0.
@@ -104,14 +108,15 @@ func offer(p,q,o:Dictionary):
 	offered[q][o.need]=g.behaviour.elapsed
 	# Hardly anybody says no, and those are the ones who want asking twice.
 	var wants:float=.62+.0025*q.mind.get("traits",{}).get("fun",50)+(.4 if q.mind.needs.has(o.need) else 0.)
-	var clip:Dictionary=g.clip(q.styles,"prop",TAKES.get(o.need,"take_a_glass") if randf()<wants else "smarten_up")
+	var yes:=randf()<wants
+	var clip:Dictionary=g.clip(q.styles,"prop",how.takes.get(o.need,how.takes.values()[0]) if yes else "smarten_up")
 	if clip.is_empty():return
 	q.halt()
 	q.action=clip.duplicate(true)
 	q.clock=0.
-	if not clip.get("name","") in ["Help yourself","Just the one"]:
+	if not yes:
 		count.refused+=1
 		return
 	count.taken+=1
 	if q.mind.needs.has(o.need):g.behaviour.clear(q,o.need)
-	g.feelings.moment(q,"positive","somebody came round with %s on a silver tray"%o.with.to_lower(),"garden_party",{"topic":"activity"})
+	g.feelings.moment(q,"positive",how.told%o.with.to_lower(),how.at,{"topic":"activity"})

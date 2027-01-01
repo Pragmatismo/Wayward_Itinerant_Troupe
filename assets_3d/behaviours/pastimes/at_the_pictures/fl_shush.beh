@@ -1,0 +1,26 @@
+{
+ "id": "fl_shush",
+ "name": "Be annoyed by somebody",
+ "need": "pastime",
+ "counts": "cinema",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Some people",
+   "arg": "sit,watch_film,shush_film,watch_film,shush_film,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "cinema_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "counter_lean",
+  "name": "Lean on it",
+  "need": "counter_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "It is quiet",
+      "arg": "stretch_yawn|check_watch",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

@@ -9,7 +9,18 @@ func test(check):
 	highs=["mall_bridge","mall_roof","mall_escalators","mall_planter","mall_gallery","cinema_screen"]
 	var expect:Callable=c.expect
 	g.animals.quarry=[]
-	# --- For people, in case any come.
+	# --- Who works here.
+	for q in g.level.hire:
+		var who:Array=g.people.filter(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id==q.job)
+		expect.call(who.size()>=int(q.count),"%d of the %ss"%[who.size(),q.job])
+	var guards:Array=g.people.filter(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id=="security_guard")
+	expect.call(guards.size()>0 and guards.all(func(p):return g.posse.rules.people.has(p.identity.name) or g.posse.rules.people.has("security_guard")),"%d in security, who mind about monkeys"%guards.size())
+	expect.call(g.shop.shops.filter(func(q):return q.stall==null and q.tills).size()>=3 if g.get("shop") else true,"Somebody behind the tills")
+	var crowd:Dictionary=g.schedule.data.get("guests",{}).get("crowd",{}) if g.schedule.get("data") is Dictionary else {}
+	expect.call(crowd.keys().all(func(q):return g.behaviour.sources.has("Group · "+q)),"Everybody it is meant to draw there exists: %s"%[crowd.keys()])
+	# Out of the way of the rest of this.
+	m.scare.lucky=INF
+	# --- On foot.
 	var door:Dictionary=all("mall_entrance")[0]
 	var front:Vector3=on(door,Vector3(0,0,3))
 	var shut:Array=all("mall_front","Shutter down")+all("mall_front","To let")
@@ -62,6 +73,7 @@ func test(check):
 	for r in all("mall_roof","One pane out"):
 		await put(on(r,Vector3(-.75,10.4,-2.6)),on(r,Vector3(0,9,0)),90)
 		expect.call(m.position.y<8.,"Down through the one with no glass in it, to %s"%m.position)
+	await pets(expect)
 	# --- Something in the shops.
 	var n:=0
 	for o in g.world.objects.values():if o.prop or g.monkey.loot.display(o):n+=1
@@ -71,3 +83,44 @@ func test(check):
 func inside_out(kind:String,goes:int):await super("mall_escalators",goes)
 func bells():pass
 func birds():pass
+
+# The pet shop. One cage is enough, as the parrots see to the rest.
+func pets(expect:Callable):
+	var cages=g.animals.cages
+	expect.call(cages.list.size()>5 and cages.list.all(func(q):return not q.open and q.who.size()>0),"%d cages, and something in all of them"%cages.list.size())
+	var bird:Array=cages.list.filter(func(q):return q.who.any(func(a):return a.def.get("undoes",false)))
+	var snake:Array=cages.list.filter(func(q):return q.who.any(func(a):return a.def.has("winds")))
+	if bird.is_empty() or snake.is_empty():return
+	var o:Dictionary=bird[0].o
+	await put(on(o,Vector3(0,.05,1.1)),on(o,Vector3.ZERO),30)
+	expect.call(m.loot.tag.visible and m.loot.tag.text=="Open it","It can be opened: %s"%m.loot.tag.text)
+	m.loot.press()
+	m.loot.release()
+	await c.frames(60)
+	expect.call(bird[0].open,"And it is")
+	await put(g.world.ground(Vector2(g.level.start[0],g.level.start[1]))+Vector3.UP*.1,Vector3.ZERO)
+	await c.wait_until(func():return cages.list.all(func(q):return q.open),60*80)
+	var shut:int=cages.list.filter(func(q):return not q.open).size()
+	expect.call(shut<=1,"Then everything else is, but for %d"%shut)
+	var all_out:Array=g.animals.list.filter(func(a):return a.home.has("cage"))
+	expect.call(all_out.all(func(a):return not g.solid.within(a.global_position+Vector3.UP*.15) or a.position.y>3.3),"%d of them, and none in a wall"%all_out.size())
+	# --- And the one that came out last.
+	if not snake[0].open:cages.open(snake[0])
+	var s=snake[0].who[0]
+	m.scare.lucky=0.
+	m.scare.spare=0.
+	m.scare.relax()
+	await c.frames(30)
+	var at:Vector2=g.world.routes.safe(s.here+Vector2(2.6,0))
+	await put(g.world.ground(at)+Vector3.UP*.05,s.position)
+	s.hunt.stop(0.)
+	s.hunt.bored=-INF
+	s.hunt.scared=-INF
+	s.hunt.prey=m
+	s.hunt.start("glide_")
+	var was:int=m.scare.count.frights
+	expect.call(await c.wait_until(func():return m.scare.stage!="" or m.scare.count.frights>was,1500),"One look at %s is enough: %s"%[s.def.get("name","it"),m.scare.stage])
+	expect.call(m.scare.dread()>1.,"Worse than a cat, by %.1f"%m.scare.dread())
+	s.hunt.stop(60.)
+	m.scare.relax()
+	m.scare.lucky=INF

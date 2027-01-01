@@ -1069,6 +1069,74 @@
     "patience": 10,
     "sociability": -4
    }
+  },
+  "security_guard": {
+   "a": "a security guard",
+   "wage": 2,
+   "lean": {
+    "rules": 14,
+    "energy": -16,
+    "patience": 10
+   }
+  },
+  "usherette": {
+   "a": "an usherette",
+   "wage": 2,
+   "lean": {
+    "patience": 8,
+    "fun": 6
+   }
+  },
+  "mascot": {
+   "a": "in promotions",
+   "wage": 1,
+   "lean": {
+    "fun": 10,
+    "pleasant": -6,
+    "patience": 12
+   }
+  },
+  "mall_manager": {
+   "a": "a shopping centre manager",
+   "wage": 3,
+   "lean": {
+    "rules": 16,
+    "tidiness": 14,
+    "patience": -10
+   }
+  },
+  "perfume_counter": {
+   "a": "on a perfume counter",
+   "wage": 2,
+   "lean": {
+    "sociability": 14,
+    "pleasant": -4
+   }
+  },
+  "stylist": {
+   "a": "a stylist",
+   "wage": 2,
+   "lean": {
+    "sociability": 12,
+    "temper": 10,
+    "patience": -8
+   }
+  },
+  "pet_keeper": {
+   "a": "a pet shop keeper",
+   "wage": 2,
+   "lean": {
+    "patience": 20,
+    "pleasant": 14
+   }
+  },
+  "counter_server": {
+   "a": "on a food counter",
+   "wage": 1,
+   "lean": {
+    "energy": -6,
+    "pleasant": 4
+   }
   }
  }
 }

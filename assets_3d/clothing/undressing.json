@@ -7,6 +7,7 @@
     "looks": {"straw": "Sun hat", "cap": "Baseball cap", "topper": "Top hat", "chef_hat": "Chef's hat", "bell_cap": "Bellhop pillbox", "maid_cap": "Housekeeping cap", "scrub_cap": "Theatre cap", "nurse_cap": "Nurse's cap", "sailor_cap": "Sailor's cap", "gob_hat": "Sailor's white hat", "souwester": "Sou'wester", "flat_cap": "Flat cap", "headscarf": "Headscarf", "captain_cap": "Captain's cap",
       "grand_hat": "Hat with roses", "grand_hat/1": "Hat with ostrich feathers", "grand_hat/2": "Harvest festival hat", "grand_hat/3": "The dish", "grand_hat/4": "Hat with butterflies",
       "fascinator": "Pink fascinator", "fascinator/1": "Net and quill", "fascinator/2": "Modern fascinator", "fascinator/3": "The pheasant",
+      "visor": "Sun visor", "sweatband": "Sweatband", "mascot_head": "Chicken’s head", "captain_cap/3": "Security cap",
       "boater": "Boater", "panama": "Panama", "bowler": "Bowler hat", "bicorne": "Bicorne", "worn_tiara": "tiara|Rubies", "worn_tiara/1": "tiara|Sapphires"}},
   "watch_L": {"label": "Take off your watch", "layer": "extras", "slot": "wrist_L", "clip": "take_off_watch", "asset": "wrist_watch",
     "looks": {"leather_watch": "Leather strap", "metal_watch": "Steel", "sport_watch": "Sports"}}

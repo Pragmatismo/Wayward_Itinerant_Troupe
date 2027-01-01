@@ -1,0 +1,168 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "c9c4ba",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": -0.2,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Vera Mould",
+ "model": "mara",
+ "skin": "f0cdb4",
+ "hair": "c9c4ba",
+ "hairstyle": "Salon bun",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_shell_teal": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shell_top/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tennis/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 66,
+  "energy": 50,
+  "fun": 84,
+  "patience": 40,
+  "pleasant": 60,
+  "rules": 30,
+  "sociability": 90,
+  "spending": 34,
+  "temper": 46,
+  "tidiness": 40
+ },
+ "about": {
+  "age": 74,
+  "says": "she",
+  "home": "The flats, next door",
+  "job": "",
+  "status": "widowed",
+  "loves": [
+   "garden_seats",
+   "cinema",
+   "treats"
+  ],
+  "hates": []
+ },
+ "story": "Married Edna’s brother and kept Edna. The shell suit was for a marathon she watched.",
+ "notes": "",
+ "lines": "# hello\nA: I’ve shifted.\n# anything\nA: I’ve my eye on that security. The old one. He’s got a *torch*.\nA: I had a go on the elephant. I’d do it again.\nA: I’m not stopping long. I said that in March.\nA: Did you see that? It had a *tail*.\n# moan\nA: The bun was dry. I ate it, but I made a face.\n",
+ "links": {
+  "edna_mould": {
+   "says": "sister-in-law",
+   "bond": 80,
+   "notes": ""
+  }
+ }
+}

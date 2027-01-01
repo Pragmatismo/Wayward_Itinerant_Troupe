@@ -23,7 +23,7 @@ The [sandbox](../../sandbox/README.md) runs any [project](../guides/projects.md)
 - **downpour.gd** is what people do in heavy rain: run for the nearest roof and wait, or put up an umbrella. Staff carry on, pets go in, and scents wash away. **puddles.gd** is what is left on the ground.
 - **cinema.gd** shows films on anything that has a screen for them. [Cinemas and malls](../guides/mall.md).
 - **airing.gd** has whoever is near open a window on a fine day, and shut it in the evening or the rain. The same windows are opened each time, a little under half of them.
-- **rounds.gd** is going round with a tray: who to offer it to, and what they do about it. It runs the Offer step.
+- **rounds.gd** is going round with a tray: who to offer it to, and what they do about it. It runs the Offer step. `TRAYS` has the sorts of tray there are.
 - **strings.gd** plays whatever part of the tune each musician is really playing.
 - **animals/** is pets, wild animals and visitors: how each one thinks, who it trusts, what it steals, what people make of it, and calling maintenance. [Animals](../guides/animals.md).
 - **fireworks.gd** is fireworks, for any scene. It says when each one goes off.

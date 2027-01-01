@@ -6,6 +6,8 @@
     "mall": {"name": "The Halcyon Centre", "file": "mall.map", "spawn": [-40, 6]}
   },
   "lift": "The way home",
+  "player_group": "Shopper",
+  "day_out": true,
   "states": {},
   "changes": []
 }

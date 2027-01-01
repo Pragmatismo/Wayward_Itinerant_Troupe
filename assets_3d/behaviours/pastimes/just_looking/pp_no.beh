@@ -1,0 +1,25 @@
+{
+ "id": "pp_no",
+ "name": "Explain why not",
+ "need": "pastime",
+ "counts": "pets",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Because where would it sleep?",
+   "arg": "weigh_it_up|point_out|sulk mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

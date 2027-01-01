@@ -1,0 +1,23 @@
+{
+  "id": "mall_fret",
+  "name": "Worry",
+  "need": "mall_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Footfall",
+      "arg": "mop_brow|check_watch|take_notes|smarten_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

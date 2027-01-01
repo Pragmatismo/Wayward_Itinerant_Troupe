@@ -154,6 +154,11 @@ func press():
 		take(near)
 		pressed=-1.
 	elif g.bells and g.bells.pull(m.heart()):pressed=-1.
+	else:
+		var shut:Dictionary=g.animals.cages.near(m.heart(),REACH)
+		if shut:
+			g.animals.cages.open(shut,m)
+			pressed=-1.
 
 func release():pressed=-1.
 
@@ -283,6 +288,13 @@ func tick(dt:float):
 				tag.global_position=bell.at+Vector3.UP*.1
 				tag.show()
 				if g.menu:g.menu.tell("bell","F to ring it",4.,2)
+			else:
+				var shut:Dictionary=g.animals.cages.near(m.heart(),REACH)
+				if shut:
+					tag.text="Open it"
+					tag.global_position=m.heart()+Vector3.UP*.42
+					tag.show()
+					if g.menu:g.menu.tell("cage","F to undo the latch",4.,2)
 	if near:
 		tag.text=title(near.what)
 		if g.menu:g.menu.tell("take","F to take it",4.,3 if count.taken==0 else 1)

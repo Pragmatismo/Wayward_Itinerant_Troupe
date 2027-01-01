@@ -121,6 +121,11 @@ func frighten(a):scare.frighten(a)
 func tumble(a,way:Vector3)->bool:return scare.tumble(a,way)
 func net(k)->bool:return scare.net(k)
 
+# And what a snake does. See runtime/animals/winder.gd.
+func wrapped(a)->bool:return scare.wrap(a)
+func loose()->bool:return scare.stage!="wrapped"
+func touch(from:Vector3,to:Vector3)->Dictionary:return tricks.ray(from,to)
+
 # And what a bird does. See runtime/animals/swooper.gd.
 func under(sky:float)->bool:return not tricks.ray(heart(),heart()+Vector3.UP*sky).is_empty()
 func tempting(a)->float:
@@ -165,8 +170,9 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	landed+=dt
 	people.ghost-=dt
 	collision_mask=g.Solid.MASK|(PEOPLE if people.ghost<=0. else 0)
-	if scare.stage in ["netted","held"]:
+	if scare.stage in ["netted","held","wrapped"]:
 		if scare.stage=="netted":scare.bagged(dt)
+		elif scare.stage=="wrapped":scare.hugged(dt)
 		else:scare.dangled(dt)
 		body.advance(dt)
 		return

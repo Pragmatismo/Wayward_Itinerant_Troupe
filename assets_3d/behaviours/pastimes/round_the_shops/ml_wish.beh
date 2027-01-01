@@ -1,0 +1,44 @@
+{
+ "id": "ml_wish",
+ "name": "Wish for something",
+ "need": "pastime",
+ "counts": "mall",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Find",
+   "title": "Over to the water",
+   "arg": "",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4",
+   "models": "grand_fountain,courtyard_fountain"
+  },
+  "s2": {
+   "op": "Move",
+   "title": "Up to the edge",
+   "arg": "",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s4"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Do not say what",
+   "arg": "toss_a_coin look",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

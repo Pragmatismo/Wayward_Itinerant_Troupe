@@ -1,0 +1,27 @@
+{
+ "id": "fl_watch",
+ "name": "Watch the film",
+ "need": "pastime",
+ "counts": "cinema",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Shuffle along",
+   "arg": "sit,watch_film,watch_film|laugh_film|gasp_film|popcorn_film|watch_film*3-5,watch_film,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "cinema_seats"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

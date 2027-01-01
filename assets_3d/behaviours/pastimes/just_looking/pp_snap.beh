@@ -1,0 +1,34 @@
+{
+ "id": "pp_snap",
+ "name": "Photograph one of them",
+ "need": "pastime",
+ "counts": "pets",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Hold still",
+   "arg": "@pets 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "It moved",
+   "arg": "take_a_photo look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

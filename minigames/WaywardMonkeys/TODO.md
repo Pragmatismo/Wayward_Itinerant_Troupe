@@ -246,26 +246,31 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 
 ### The place
 
-- [x] A first layout to run about in, with nobody there: entrance, shop fronts, glass roof, bridges, food court and the cinema
+- [x] A first layout to run about in: entrance, shop fronts, glass roof, bridges, food court and the cinema
 - [x] Level 2, which never opened, for going round above everybody
 - [x] Trees in tubs, the old fig, fountain, rides, photo booth, phones, carts
 - [x] Shops with something in them: clothes, videos, beauty, arcade, records, and the start of the rest
 - [x] A cinema that shows real films, one after another
 - [ ] Move things until the routes are right, by playing it
 - [ ] Escalators that go. Up one is a fast way out, and down the other is a treadmill
-- [ ] The rides go when you sit on them, and play a tune that everybody can hear
+- [x] The rides go when somebody sits on them
+- [ ] And when you do, and play a tune that everybody can hear
 - [ ] Inside the photo booth nobody can see you. It takes four pictures anyway (?)
-- [ ] The pet shop opens. Everything in it gets out (?)
-- [ ] Coins in the fountain
-- [ ] It is dark in the cinema, and everybody is looking the other way
+- [x] The pet shop opens, and everything in it gets out. Parrots undo the other cages, and the snake is worse than the cat
+- [x] Shoppers, staff and security, with things to do in all the shops
+- [x] People throw coins in the fountain
+- [ ] And you can have them back out
+- [x] It is dark in the cinema
+- [ ] And everybody is looking the other way
 
 ### Who minds (?)
 
-- [ ] Security, who has a whistle, a torch and a bad knee, and watches you on a little screen
-- [ ] The girl on the perfume counter, who sprays first
+- [x] Security: Barry, who has a torch and a bad knee, and Wayne, who does not
+- [ ] And somebody watching you on a little screen
+- [ ] Desiree on the perfume counter, who sprays first. She is there, and sprays everybody else
 - [ ] The video shop, who will have that back by six
-- [ ] The usherette, with a torch in the dark
-- [ ] Somebody in a mascot costume, who cannot see his feet
+- [ ] Maureen the usherette, who finds you with a torch. She is there, and finds everybody else
+- [ ] Kevin in the chicken, who cannot see his feet. He is there
 
 ### To steal (?)
 
