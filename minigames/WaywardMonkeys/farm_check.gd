@@ -77,6 +77,7 @@ func test(check):
 	# Not on the head.
 	var far:=[]
 	var ways:=[]
+	var tall:=0.
 	for k in 6:
 		await c.put_home(0.)
 		horse.clear()
@@ -95,13 +96,19 @@ func test(check):
 		c.press("forward",false)
 		c.press("scramble",false)
 		if not thrown:continue
-		await c.until(func():return m.standing,260)
+		var top:=[0.]
+		await c.until(func():
+			top[0]=maxf(top[0],m.position.y)
+			return m.standing,260)
+		var best:float=top[0]
 		far.append(Vector2(m.position.x-start.x,m.position.z-start.z).length())
+		tall=maxf(tall,best)
 		ways.append(rad_to_deg(atan2(m.position.x-start.x,m.position.z-start.z)))
 		await c.frames(70)
 	c.expect(far.size()==6 and far.min()>3.5 and far.max()>8.,"Off its head and away: %s"%[far.map(func(v):return snappedf(v,.1))])
-	c.expect(not ways.is_empty() and ways.max()-ways.min()>25.,"Never the same way twice: %s"%[ways.map(roundi)])
+	c.expect(not ways.is_empty() and ways.max()-ways.min()>10. and ways.max()<48. and ways.min()>-48.,"Forwards, and never quite the same way twice: %s"%[ways.map(roundi)])
 	g.animals.remove(horse)
+	c.expect(tall<4.4,"And not up into the roof: %.1f"%tall)
 	# --- A cow with its head down --------------------------------------------------
 	var cow=add("cow",at,"Jersey","graze")
 	await c.frames(40)
@@ -217,13 +224,46 @@ func busy(check):
 	m=g.monkey
 	m.scare.lucky=1e9
 	g.animals.quarry=[]
-	for job in ["farmer","milkmaid","stable_hand","gardener"]:
+	for job in ["farmer","milkmaid","stable_hand","gardener","horsewoman"]:
 		c.expect(g.people.any(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id==job),"There is a %s"%job)
+	# What the duck house is for.
+	var ducks:Array=g.animals.list.filter(func(a):return a.def.has("paddles"))
+	c.expect(ducks.size()==7 and await c.until(func():return ducks.all(func(a):return a.hunt.open.has(a.hunt.cell(a.here))),200),"Seven ducks, all of them on the water")
+	c.expect(await c.until(func():return ducks.all(func(a):return not a.def.paddles.has("follows") or a.hunt.count.line>4.),3600),"The little ones go along behind the brown one: %s"%[ducks.map(func(a):return a.hunt.count)])
+	# Two people by the lake with other things on their minds.
+	var two:Array=g.people.filter(func(p):return p.mind and p.mind.has("together"))
+	c.expect(two.size()==2,"Two people by the lake")
 	var used:={}
+	var near:=0
 	for i in 90:
 		await c.frames(60)
+		for s in g.sessions:if s.key=="t_chink":used.chink=true
+		for a in g.animals.list:if a.def.has("wide") and g.animals.standing_in(a)!=null:near+=1
 		for s in g.sessions:used[s.obj.f.get("model","?")]=used.get(s.obj.f.get("model","?"),0)+1
 	print("INFO what they were at ",used)
 	for id in ["picnic_blanket","milking_stall"]:c.expect(used.has(id),"Somebody was at the %s"%id.replace("_"," "))
+	c.expect(used.has("chink"),"They drank to it")
+	c.expect(near<40,"Nobody stands in anybody else: %d"%near)
+	var fond:Array=g.people.filter(func(p):return g.animals.idle(p))
+	var played:bool=fond.any(func(p):return g.animals.play(p,"stroke",PackedStringArray(["collie"])))
+	c.expect(not played or await c.until(func():return g.animals.count.stroked>0,2400),"Somebody made a fuss of a dog")
 	c.expect(used.has("field_fence") or used.has("field_gate") or used.has("loose_box"),"And somebody was looking at an animal")
+	g.animals.quarry=[m]
+	# --- A riding crop ------------------------------------------------------------
+	g.animals.quarry=[]
+	var lady=g.people.filter(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id=="horsewoman")[0]
+	var jump:Vector2=g.world.objects.values().filter(func(o):return o.f.get("model","")=="horse_jump")[0].at
+	for a in g.animals.list.duplicate():if a.def.has("wide") and a.pen==null and a.here.distance_to(jump)<9.:g.animals.remove(a)
+	if lady.job:lady.job.finish()
+	lady.position=g.world.ground(g.world.routes.safe(jump+Vector2(3.6,1.5)))
+	m.loot.order.append(m.body.carry({"asset":"horseshoe","variant":"Iron","state":"Default"}))
+	await c.put(jump.x,jump.y+1.6,0.)
+	c.expect(not m.loot.holding().is_empty(),"Something that is not its own")
+	m.scare.lucky=0.
+	var batted:int=m.scare.count.get("batted",0)
+	var hit:bool=await c.until(func():return m.scare.count.get("batted",0)>batted,1500)
+	c.expect(hit,"A swish of the crop")
+	c.expect(m.loot.holding().is_empty(),"And it drops the lot")
+	m.scare.lucky=1e9
+	await c.frames(200)
 	g.animals.quarry=[m]

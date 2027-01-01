@@ -33,6 +33,7 @@ def spot(title,steps,**k):return ('Spot',title,steps,k)
 def share(title,steps,**k):return ('Share',title,steps,{'no':'end',**k})
 def scene(title,steps,**k):return ('Activity',title,steps,{'no':'end',**k})
 def use(title,models,steps='',**k):return ('Use',title,steps,{'models':models,**k})
+def pet(title,want,kinds='',**k):return ('Creature',title,(want+' '+kinds).strip(),{'no':'end',**k})
 def maybe(title,chance,trait='fun',**k):return ('Chance',title,trait,{'chance':chance,'bias':.3,'max':1,**k})
 def swim(title,where='',**k):return ('Swim',title,where,{'no':'end',**k})
 END={'no':'end'}
@@ -55,6 +56,8 @@ def anywhere():
     chain(A,'pt_ice_cream','Have an ice cream',use('Help yourself','ice_cream_cart','cannot_decide,treat',**END),act('Eat it before it runs','lick_ice_cream','sea'),maybe('Any left?',60),act('Finish it off','lick_ice_cream','mate'),counts='treats')
     chain(A,'pt_candyfloss','Have some candyfloss',use('Spin some','candyfloss_cart','cannot_decide,treat',**END),act('Tuck in','eat_candyfloss',''),maybe('More?',55),act('And the rest','eat_candyfloss','mate'),counts='treats')
     chain(A,'pt_tap_along','Tap along to the music',walk('Over to the music','music'),act('Tap along','tap_along','look'),act('And again','tap_along|smarten_up','look'))
+    chain(A,'pt_fetch','Throw a ball for a dog',pet('Fetch! …Fetch?','fetch','collie|corgi'),act('It is soaking','wipe_your_hand|polite_applause',''),maybe('Again?',60),pet('Go on, then','fetch','collie|corgi'),counts='pets')
+    chain(A,'pt_fuss','Make a fuss of a dog',pet('Who is a good dog?','stroke','collie|corgi'),act('You are. Yes you are','belly_laugh|point_out','mate'),counts='pets')
     chain(A,'pt_quiet_sit','Sit on the ground and be at one with things',scene('Cross-legged','activity_calm sit,breathe,palms|reach_up|twist*1-2,peek|breathe'),counts='yoga')
 
 # ------------------------------------------------------------------ by the water
@@ -245,6 +248,7 @@ def picnic():
     chain(G,'pn_sun','Lie in the sun',use('Five minutes','picnic_blanket','sit,lie_back,people_watch|hum_a_tune|lie_back*1-2,stand',**END),counts='picnics')
     chain(G,'pn_gate','Go and look at the cows',use('Lean','field_gate,field_fence','lean|gaze,nod|gaze',**END),act('Say what you think about cows','point_out|tall_story','mate'),counts='countryside')
     chain(G,'pn_horse','Say hello to a horse',use('Hello, you','loose_box','stroke|carrot*1-2',**END),act('It likes you. It likes carrots','point_out|pat_your_stomach','mate'),counts='countryside')
+    chain(G,'pn_big','Say hello to something big',pet('Is it meant to be that warm?','stroke','horse|cow|sheep'),act('It leaned on you','tall_story|smarten_up','mate'),counts='countryside')
     chain(G,'pn_boot','Step in something',walk('The short way','zone'),act('It was not mud','step_in_something',''),act('Say nothing','look_at_the_sky|check_watch',''))
     chain(G,'pn_sky','Wonder about the weather',act('It was nice when you left','look_at_the_sky','mate'))
     chain(G,'pn_straw','Be rural',act('One lives here now','chew_a_straw',''))
@@ -441,7 +445,7 @@ def files():
         {'rules':.4,'sociability':.4,'patience':.4},fair=True,most=6,share=80,at_least=1)
     pastime('a_picnic','A picnic','A rug, a pie, and a wasp that has been waiting since May.','picnic','',(45,180),'midday afternoon evening',['picnics'],
         {'picnics':80,'countryside':35,'garden_seats':8},
-        {'Arrive':{'pn_sky':50,'pn_down':70},'Main':{'pn_down':100,'pn_eat':80,'pn_gate':40,'pn_horse':25},'Easy':{'pn_sun':90,'pn_straw':25,'pn_sky':25,'pn_boot':14,'pt_look_at_that':20,'pt_snap':15},'Leave':{'pn_gate':35,'pn_boot':20}},
+        {'Arrive':{'pn_sky':50,'pn_down':70},'Main':{'pn_down':100,'pn_eat':80,'pn_gate':40,'pn_horse':25,'pt_fetch':75,'pt_fuss':70,'pn_big':35},'Easy':{'pn_sun':90,'pn_straw':25,'pn_sky':25,'pn_boot':14,'pt_look_at_that':20,'pt_snap':15},'Leave':{'pn_gate':35,'pn_boot':20}},
         {'pleasant':.4,'patience':.3,'adventure':.2,'spending':-.3},most=4,share=85,at_least=1)
     pastime('a_waltz','A waltz or two','A string quartet and somebody\'s foot.','violin','',(30,120),'afternoon evening night',['quartet'],
         {'garden_seats':15,'garden_party':15},{'Arrive':{'wz_listen':90},'Main':{'wz_ask':90,'wz_waltz':100,'wz_listen':35},'Easy':{'wz_sit_out':60,'wz_clap':40,'gp_sip':25},'Leave':{'wz_clap':90}},

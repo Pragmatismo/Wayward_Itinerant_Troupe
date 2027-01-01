@@ -131,6 +131,8 @@ A shopping centre on a Saturday in 1988. Papa has taken the maintenance shed on 
 
 **The list** has hair, shoulder pads, a telephone with its own aerial, a cap off Security, the chicken's head, the tiara in the glass case, and the last reel, which is on the last speaker and would be a shame to waste.
 
+**If you cannot find something**, somebody is selling it. There are boards with arrows, posters, banners and announcements for the shoulder pads, which are in and outside Frock & Awe, and for the monkey that squeaks, which is at Paws for Thought. After a minute and more of finding nothing, the list says where to look.
+
 Who they all are is in `worlds/mall/people`, and where they start is on the map. Home is the shed. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
 
 ## Furrow’s End
@@ -145,8 +147,9 @@ A farm on a warm afternoon. It is in **Monkey around**, and has nothing to fetch
 | Yard | Barn with a loft, milking parlour, loose boxes, a tractor and a trailer of bales, and roofs over all of it |
 | Kitchen garden | Inside a wall, with a greenhouse, beans to hide in, bees and a hose |
 | Meadow | Long grass, bicycles leant up, and a picnic |
+| Lake | A jetty, a rowing boat, ducks, and two people who want to be left alone |
 
-**Horses and cows.** Hold **Over** beside one and up you go. After that it is a floor with a mind of its own: it grazes, wanders off and sometimes trots. Jump off and you keep its speed. When its neck is down you can walk up it. **Do not sit on a horse's head.** It thinks about it for a second, and then you are somewhere else, a good way off, roughly in front. You land running. Cows do not mind, but they do get up. Sheep bounce.
+**Horses and cows.** Hold **Over** beside one and up you go. After that it is a floor with a mind of its own: it grazes, wanders off and sometimes trots. Jump off and you keep its speed. When its neck is down you can walk up it. **Do not sit on a horse's head.** It thinks about it for a second, tips you down on to its nose, and flicks. You go a good way, low and straight ahead, and land running. Cows do not mind, but they do get up. Sheep bounce.
 
 **Press F at a stable door** and the horse comes out.
 
@@ -157,10 +160,13 @@ A farm on a warm afternoon. It is in **Monkey around**, and has nothing to fetch
 | Ted Furrow | The farmer, with a net. He goes anywhere, slowly to begin with, and whistles at the dogs |
 | Dot Churnham | The milkmaid, with a broom. Only about her cows and her churns |
 | Bridie Martingale | The stable hand, with a hay rake. Only about the horses, and whoever is sitting on one |
+| Davina Snaffle-Hyde | In full riding dress, with a crop, near the horses, the jumps and the picnic. She does not want what you have got. She wants you to have better posture. One swish and you are head over heels, and everything you were carrying is all over the field |
 | Amos Dibble | The gardener, and his hose |
-| Maud Furrow, the Bagshaws, Barnaby and Imogen | They are having a picnic, or trying to |
+| Maud Furrow and the Bagshaws | They are having a picnic, or trying to |
+| Barnaby and Imogen | They are having another one, for two, by the lake. There are strawberries |
+| Bunty and Kit | They came for the dogs. While they are throwing a ball or rubbing a belly, that is one dog not looking at you |
 
-**To steal** there are horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
+**To steal** there are horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, a box of chocolates, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
 
 ## Making a stage
 
@@ -175,13 +181,13 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 | In a stage | |
 |---|---|
 | `title` `hint` | At the top of the board |
-| `wants` | What to steal. `only` says how many there ought to be, where that is fewer than five, for the checks. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag` |
+| `wants` | What to steal. `only` says how many there ought to be, where that is fewer than five, for the checks. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag`. `where` is what the list says to somebody who has found nothing for over a minute |
 | `medals` | Seconds for each |
 | `rival` | What Montague `wears`, and what he `says` about it |
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `adverts` is what is said over the loudspeakers every so often, where the map has any. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
 
 **The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 
@@ -202,7 +208,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
-- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. `by` names a script here for somebody who has another way altogether: [butler.gd](butler.gd), [hoser.gd](hoser.gd), and [warden.gd](warden.gd) for somebody who belongs `upstairs`, with what they are looking for as `stray`. It also has what makes the cat fiercer here.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. With `scatters`, whatever you were carrying goes everywhere instead. `clips` is what they do in place of what somebody does with a net, `tip` how far the end of the tool is from the hand, and `swings` how far each swing reaches. `by` names a script here for somebody who has another way altogether: [butler.gd](butler.gd), [hoser.gd](hoser.gd), and [warden.gd](warden.gd) for somebody who belongs `upstairs`, with what they are looking for as `stray`. It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 

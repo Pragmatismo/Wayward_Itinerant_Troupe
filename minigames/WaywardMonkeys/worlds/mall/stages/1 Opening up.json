@@ -5,11 +5,13 @@
  "wants": [
   {
    "name": "Something for the eyes",
+   "where": "the sunglasses cart, or anybody's nose",
    "show": "beach_shades|Red",
    "slot": "eyes"
   },
   {
    "name": "Something for the wrist",
+   "where": "the watch cart, or Carat and Stick",
    "show": "wrist_watch",
    "slot": "wrist"
   }

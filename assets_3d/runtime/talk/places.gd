@@ -62,6 +62,8 @@ func free_seats(p,near:Vector2,reach:float)->Array:
 		if g.orders.rules.has(o.f.model) or not is_instance_valid(o.node) or g.orders.tickets.has(o.f.id) or not g.schedule.welcome(p,o):continue
 		var data=g.graph_for(p,o)
 		if not data or data.roles.size()>1 or data.has("service_request"):continue
+		# Laid for two, and not for just any two.
+		if data.has("together") and (not p.mind or g.romance.partner(p)==null):continue
 		var taken:Array=g.sessions.filter(func(s):return s.obj.node==o.node)
 		if taken and (data.get("occupancy","") in ["exclusive","multiple"] or taken.any(func(s):return s.doc.get("occupancy","")=="exclusive")):continue
 		for slot in data.slots:

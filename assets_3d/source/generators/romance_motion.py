@@ -186,6 +186,23 @@ def cuddle():
         return pair_edge(S,label,'seated','seated',186,keys,S0,props={'guest':hand_prop(asset,variant,[18,172]),'partner':hand_prop(asset,variant,[66,164])})
     A['share_snack']=share('snack','Crisps','Share a snack')
     A['share_drink']=share('drink_can','','Share a drink')
+    # What goes with a rug and a bottle. laid says that it takes a seat with this under together.
+    flute=dict(grip_R=[0,.075,0,0,0,26],grip_L=[0,.075,0,0,0,0]);glass=lambda keys:[{'asset':'champagne_flute','variant':'Default','state':'Full',**flute,'keys':[[0,'stage',0,-9,0,0,0,0,0,0]]+keys}]
+    def fizz(s,h,**k):return sit(s,hands={'R':h,'L':(s*X+.10,.69,.27)},**k)
+    gone_=lambda f:[f,'stage',0,-9,0,0,0,0,0,0]
+    low=[(.0,.66,.52),(X+.04,.66,.52)]
+    K=[(20,fizz(-1,low[0],spine=16,head=(16,0,0)),fizz(1,low[1],spine=16,head=(16,0,0))),(40,fizz(-1,(-X-.02,.90,.34),head=(4,26,0)),fizz(1,(X-.06,.90,.34),head=(4,-28,0))),
+       (56,fizz(-1,(-.045,1.0,.36),head=(0,30,4),twist=8),fizz(1,(.055,1.0,.36),head=(0,-30,4),twist=-8)),(64,fizz(-1,(-.030,1.0,.36),head=(0,30,4),twist=8),fizz(1,(.040,1.0,.36),head=(0,-30,4),twist=-8)),(74,fizz(-1,(-.06,.98,.36),head=(-2,32,-3),twist=6),fizz(1,(.08,.98,.36),head=(-2,-32,-3),twist=-6)),
+       (96,fizz(-1,(-X+.02,.95,.26),head=(-8,6,0),spine=-2),fizz(1,(X+.02,.95,.26),head=(-8,-6,0),spine=-2)),(118,fizz(-1,(-X+.02,.96,.25),head=(-12,4,0),spine=-3),fizz(1,(X+.02,.96,.25),head=(-12,-4,0),spine=-3)),(140,fizz(-1,(-X-.02,.86,.34),head=(2,24,6)),fizz(1,(X-.06,.86,.34),head=(2,-26,8))),(164,fizz(-1,low[0],spine=14,head=(14,10,0)),fizz(1,low[1],spine=14,head=(14,-10,0)))]
+    # In the hand all the way, because nobody knows how high off the ground this seat is.
+    inhand=lambda f:[f,'hand_R',0,0,0,0,0,0,0,0]
+    hold=lambda s:glass([gone_(19),inhand(20),inhand(82),[92,'mouth',-.01,-.112,.205,-48,0,0,1,0],[120,'mouth',-.01,-.100,.212,-58,0,0,1,0],inhand(132),inhand(163),gone_(164)])
+    A['chink']=pair_edge(S,'To us','seated','seated',184,K,S0,props={'guest':hold(-1),'partner':hold(1)},laid=True)
+    # One of them feeds the other a strawberry. It takes longer than it needs to.
+    feed=lambda h,**k:sit(-1,hands={'L':(-.015,.71,.25),'R':h},**k);eat=lambda **k:sit(1,hands={'R':(.015,.73,.25),'L':(X+.10,.69,.27)},**k)
+    A['feed']=pair_edge(S,'Have this one','hands','hands',196,[(20,feed((-.14,.66,.52),spine=18,head=(18,8,0)),eat(head=(10,-20,0))),(44,feed((-.06,.96,.40),head=(4,28,4),twist=8),eat(head=(2,-28,0))),(70,feed((.13,1.02,.34),head=(2,40,6),twist=18),eat(head=(-4,-24,4))),(82,feed((.15,1.02,.30),head=(2,42,6),twist=20),eat(head=(-3,-20,2),spine=4)),
+        (94,feed((.06,.98,.36),head=(0,42,8),twist=14),eat(head=(2,-24,8))),(108,feed((-.10,.86,.36),head=(0,38,9),twist=6),eat(head=(6,-30,10))),(124,feed((-.10,.84,.34),head=(0,36,4),twist=4),eat(head=(1,-32,4))),(140,feed((.10,1.0,.34),head=(2,40,2),twist=18),eat(head=(0,-30,-4))),(156,feed((.10,1.0,.34),head=(4,40,8),twist=18),eat(head=(3,-30,8))),(176,feed((-X-.10,.70,.27),head=(6,20,0)),eat(head=(5,-16,0)))],H0,
+        props={'guest':[{'asset':'strawberry','variant':'Default','state':'Default','grip_R':[0,-.02,-.07,0,0,0],'grip_L':[0,0,0,0,0,0],'keys':[gone_(0),gone_(19),inhand(20),inhand(83),gone_(84)]}]},laid=True)
     return {'format':FORMAT,'asset':'activity_cuddle','roles':['guest','partner'],'slots':{'here':{'guest':S[0],'partner':S[1]}},'occupancy':'exclusive','start':'seated','story':True,'variants':{},'nodes':nodes,'actions':A}
 
 

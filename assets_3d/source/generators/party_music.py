@@ -242,6 +242,12 @@ def save(name,x):
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(RATE),'-ac','2','-i',f.name,'-c:a','libvorbis','-q:a','4','-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-serial_offset','1',str(OUT/(name+'.ogg'))],check=True)
     print(name,round(len(x)/RATE,3),'seconds, peak',round(float(np.abs(x).max()/32767),2),'loudness',round(20*np.log10(float(np.sqrt((x/32768.)**2).mean())+1e-9),1))
 
+def chime():
+    """Only the bing and the bong, for an announcement by somebody who is allowed."""
+    n=int(RATE*1.9);y=np.zeros(n);t=np.arange(n)/RATE
+    for at,f in ((0.,659.3),(.55,523.3)):
+        q=t>=at;u=t[q]-at;y[q]+=.34*np.exp(-u*2.6)*(np.sin(np.pi*2*f*u)+.35*np.sin(np.pi*2*f*2*u)+.12*np.sin(np.pi*2*f*3.01*u))*np.minimum(1,u*200)
+    Y=np.fft.rfft(y);f=np.fft.rfftfreq(n,1/RATE);Y*=1/(1+(320/np.maximum(f,1))**4)/(1+(f/3300)**6);y=np.fft.irfft(Y,n)*np.clip((1.9-t)/.3,0,1);return y/np.abs(y).max()*.7
 def tannoy():
     """Bing, bong, somebody who should not be at the microphone, and a squeal."""
     n=int(RATE*5.2);y=np.zeros(n);t=np.arange(n)/RATE
@@ -264,5 +270,6 @@ if __name__=='__main__':
         for take in range(3):y=chatter(who,take);save('%s_%d'%(who,take+1),master(np.stack([y,y],1),1.2))
     for kind in ('gasp','cheer','polite','tada'):save(kind,master(crowd(kind),1.3))
     y=bell();save('bell',master(np.stack([y,y],1),1.))
+    y=chime();save('chime',master(np.stack([y,y],1),1.))
     y=tannoy();save('tannoy',master(np.stack([y,y],1),1.))
     for take,name in enumerate(('bang_1','bang_2','whistle')):y=firework(take);save(name,master(np.stack([y,y],1),1.))

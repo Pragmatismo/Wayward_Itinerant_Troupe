@@ -295,9 +295,11 @@ Furrow’s End, on a warm afternoon. Big animals, friendly people and three prof
 - [x] A place to run about in: yard, barn, stables, milking parlour, paddock, cow field, sheep, kitchen garden, meadow and hay barn
 - [x] Horses and cows to climb on and go wherever they are going
 - [x] A horse that will not be sat on the head of
-- [x] Sheep that bounce
+- [x] Sheep that bounce, and ducks
 - [x] Sheepdogs that work together, go over fences, leave one way open and move the cow you are on
 - [x] The farmer, the milkmaid, the stable hand, the gardener with his hose, and a picnic with bicycles
+- [x] A lady with a riding crop and standards
+- [x] A picnic for two by the lake, and people who came to play with the dogs
 - [ ] Move things until the routes are right, by playing it
 
 ### Suggestions (?)

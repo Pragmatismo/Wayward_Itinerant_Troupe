@@ -1,10 +1,10 @@
 extends RefCounted
 ## What people wear to a garden party: hats that need two chairs, frocks, tails, blazers, robes and
 ## livery. Shapes only. outerwear_mesh.gd hands itself in as m, and does the binding, cloth and sleeves.
-const HATS=["grand_hat","fascinator","worn_tiara","boater","panama","bowler","bicorne"]
+const HATS=["grand_hat","fascinator","worn_tiara","boater","panama","bowler","bicorne","riding_hat"]
 # Below the hips these hang from both thighs, and below the knee from both shins, so that a lap is a lap.
 const GOWNS=["tea_dress","ball_gown","cassock","civic_robe"]
-const ALL=["grand_hat","fascinator","worn_tiara","boater","panama","bowler","bicorne","tea_dress","ball_gown","cassock","civic_robe","morning_coat","blazer","livery","waistcoat"]
+const ALL=["grand_hat","fascinator","worn_tiara","boater","panama","bowler","bicorne","riding_hat","tea_dress","ball_gown","cassock","civic_robe","morning_coat","blazer","livery","waistcoat"]
 # These are patterned all over, so they always need a sheet to be patterned on.
 const PRINTED=["tea_dress","blazer"]
 
@@ -23,6 +23,7 @@ static func make(m,variant:int):
 		"panama":panama(m)
 		"bowler":bowler(m)
 		"bicorne":bicorne(m)
+		"riding_hat":riding_hat(m)
 		"tea_dress":tea_dress(m,variant)
 		"ball_gown":ball_gown(m)
 		"cassock":cassock(m)
@@ -257,6 +258,22 @@ static func bowler(m):
 		var a:=TAU*t
 		return Vector3(lerpf(.108,.155,r[1])*sin(a),r[0]+.026*pow(absf(sin(a)),3.)*r[1]-.008*absf(cos(a))*r[1],lerpf(.118,.174,r[1])*cos(a)-.006))
 	m.ellipse([[1.718,0,-.006,.1125,.123,m.contrast],[1.746,0,-.006,.1125,.123,m.contrast],[1.747,0,-.006,.1115,.122,m.main],[1.785,0,-.006,.110,.120,m.main],[1.815,0,-.006,.098,.107,m.main],[1.838,0,-.006,.070,.077,m.main],[1.848,0,-.006,.036,.040,m.main],[1.850,0,-.006,.0001,.0001,m.main]],48)
+
+# Velvet, over something a good deal harder. The ribbon at the back is so that you can tell.
+static func riding_hat(m):
+	m.shell([[1.722,0.,m.contrast],[1.716,1.,m.contrast],[1.723,1.,m.contrast],[1.730,.9,m.main],[1.736,0.,m.main]],44,func(t:float,r:Array):
+		var a:=TAU*t
+		var out:float=r[1]*pow(maxf(0.,cos(a)),1.2)
+		return Vector3(sin(a)*(.114+.004*out),r[0]-.014*out,-.006+cos(a)*(.124+.050*out)))
+	m.ellipse([[1.708,0,-.006,.1135,.1245,m.contrast],[1.714,0,-.006,.1165,.1275,m.main],[1.740,0,-.006,.1185,.1290,m.main],[1.775,0,-.006,.1165,.1260,m.main],[1.808,0,-.006,.1040,.1130,m.main],[1.834,0,-.006,.0790,.0860,m.main],[1.850,0,-.006,.0430,.0470,m.main],[1.855,0,-.006,.0001,.0001,m.main]],48)
+	# Four seams, and the button they meet at.
+	for i in 4:
+		var a:=TAU*(i+.5)/4.
+		m.cord([[1.716,.1175,.1285],[1.745,.1195,.1300],[1.778,.1170,.1265],[1.810,.1030,.1120],[1.836,.0770,.0840],[1.855,.0100,.0110]].map(func(r):return Vector3(r[1]*sin(a),r[0],r[2]*cos(a)-.006)),.0016,m.contrast,4)
+	blob(m,Vector3(0,1.858,-.006),Vector3(.011,.006,.011),m.contrast)
+	for s in [-1,1]:blob(m,Vector3(s*.018,1.722,-.136),Vector3(.020,.010,.007),m.trim,Basis(Vector3.BACK,s*.25))
+	blob(m,Vector3(0,1.722,-.140),Vector3(.007,.008,.007),m.trim)
+	for s in [-1,1]:m.cord([Vector3(s*.004,1.720,-.138),Vector3(s*.014,1.690,-.143),Vector3(s*.018,1.664,-.140)],.0055,m.trim,4)
 
 # Worn across, with more gold than any council could justify.
 static func bicorne(m):

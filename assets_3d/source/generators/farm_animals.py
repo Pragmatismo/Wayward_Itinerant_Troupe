@@ -219,8 +219,13 @@ class Hoofed(Four):
         self.start(t,move);feet=feet or {}
         for s,k in S:
             x,y,z,*e=(*feet.get('F'+s,(0,0,0)),0)[:4];self.limb('arm_'+s,'fore_'+s,'paw_'+s,self.at['paw_'+s]+np.array((x*k,y,z)),(k*.08,0,1));self.level('paw_'+s,e[0] if e else 0,yaw)
-            x,y,z,*e=(*feet.get('B'+s,(0,0,0)),0)[:4];toe=self.at['toe_'+s]+np.array((x*k,y,z));lift=e[0] if e else 0
-            self.limb('thigh_'+s,'shin_'+s,'hock_'+s,toe+turn(lift)@(self.at['hock_'+s]-self.at['toe_'+s]),(k*.25,0,1));self.aim('hock_'+s,'toe_'+s,toe-self.P['hock_'+s]);self.level('toe_'+s,lift*.9,yaw)
+            x,y,z,*e=(*feet.get('B'+s,(0,0,0)),0)[:5];toe=self.at['toe_'+s]+np.array((x*k,y,z));lift=e[0] if e else 0
+            # The cannon bone leans by itself, if a fifth number says how far. It leans more before the leg
+            # runs out, because one that is quite straight has a knee that snaps.
+            lean=e[1] if len(e)>1 else lift;far=.975*sum(np.linalg.norm(self.at[q+s]-self.at[w+s]) for q,w in (('thigh_','shin_'),('shin_','hock_')))
+            reach=lambda v:toe+turn(v)@(self.at['hock_'+s]-self.at['toe_'+s])-self.P['thigh_'+s];way=-.5 if reach(lean)[2]>0 else .5;size=lambda v:np.linalg.norm(reach(v))
+            while size(lean)>far and size(lean+way)<size(lean):lean+=way
+            self.limb('thigh_'+s,'shin_'+s,'hock_'+s,toe+turn(lean)@(self.at['hock_'+s]-self.at['toe_'+s]),(k*.25,0,1));self.aim('hock_'+s,'toe_'+s,toe-self.P['hock_'+s]);self.level('toe_'+s,lift*.9,yaw)
         return self.snap()
     def down(self,z,bow):
         """How far the neck has to go for the mouth to be on the grass, found by trying. z is how steeply
@@ -231,6 +236,13 @@ class Hoofed(Four):
             if best is None or abs(y-.03)<best[0]:best=(abs(y-.03),n)
         print(self.key,'neck down',best[1],'misses by',round(best[0],3));return best[1],z-tip(best[1])
 
+def hock(t,duty,a):
+    """How far the hoof tips, and how far the cannon bone above it leans."""
+    at=np.arange(240)/240;up=1-duty;out=[]
+    for row in ([(0,0),(duty*.72,0),(duty,20),(duty+up*.35,44),(duty+up*.8,8),(1,0)],[(0,-22*a),(duty*.5,2),(duty,26*a),(duty+up*.3,30+14*a),(duty+up*.68,6),(1,-22*a)]):
+        v=np.interp(at,*zip(*row));w=np.hanning(25);w/=w.sum();v=np.convolve(np.concatenate([v[-12:],v,v[:12]]),w,'valid');out.append(float(np.interp(t%1,np.append(at,1),np.append(v,v[0]))))
+    return out
+
 def swish(t,a,lag=.8):return [a*math.sin(t*T-i*lag)*(.35+.28*i) for i in range(5)]
 
 def beast(key,k,chin,legs_,walk,trot,canter,graze_head,calls,bow):
@@ -238,16 +250,19 @@ def beast(key,k,chin,legs_,walk,trot,canter,graze_head,calls,bow):
     r=Hoofed(key);r.chin=np.array(chin,float);P=r.pose;low,graze_head=r.down(graze_head,bow);out=legs_
     gate=lambda *v:dict(zip(('BL','FL','BR','FR'),v))
     def go(name,frames,phases,long,lift,duty,body):
-        keys=[]
-        for i in range(12):
-            t=i/12;feet={}
-            for f,p in phases.items():z,y,u=stride(t+p,long,lift,duty);feet[f]=(-.01*k,y,z,u*(58 if f[0]=='F' else 50))
-            keys.append((round(i*frames/12,2),P(feet=feet,**body(t))))
+        keys=[];n=24
+        for i in range(n):
+            t=i/n;feet={}
+            # Behind, the foot lands ahead of the hock and leaves the ground after it, and folds on the way through.
+            for f,p in phases.items():
+                z,y,u=stride(t+p,long,lift,duty);tip=hock(t+p,duty,min(1.3,long/(.9*k)))
+                feet[f]=(-.01*k,y,z,u*58) if f[0]=='F' else (-.01*k,y+.16*k*math.sin(math.radians(tip[0])),z+long*.06,*tip)
+            keys.append((round(i*frames/n,2),P(feet=feet,**body(t))))
         r.clip(name,frames,keys,pace=long/(duty*frames/24))
     # Standing about. One hip drops, then the other, and the tail does the rest.
     r.clip('stand',192,[(i*16,P(move=(.012*k*math.sin(i*T/12),-.004*k,0),roll=1.2*math.sin(i*T/12),head=(2*math.sin(i*T/6),5*math.sin(i*T/12),2*math.sin(i*T/12+1)),ears=(0,14,0,0,-10,0,18,0,0,0,10,0)[i],sway=swish(i/4,13 if i%6<4 else 3))) for i in range(12)])
     r.clip('look_out',110,[(0,P(neck=-12,head=(8,0,0),prick=6)),(26,P(neck=-14,head=(8,26,0),turn_=34,prick=8)),(60,P(neck=-14,head=(8,24,3),turn_=32,prick=8)),(84,P(neck=-12,head=(8,-24,0),turn_=-34,prick=8))])
-    go('walk',walk[1],gate(0,.25,.5,.75),walk[0],.10*k,.64,lambda t:dict(move=(.012*k*math.sin(t*T),-.012*k+.010*k*math.cos(t*T*2),0),roll=1.6*math.sin(t*T),bend=2*math.sin(t*T),neck=5+4*math.cos(t*T*2),head=(-3-3*math.cos(t*T*2),0,0),ears=4*math.sin(t*T*2),sway=swish(t,7)))
+    go('walk',walk[1],gate(0,.25,.5,.75),walk[0],.08*k,.64,lambda t:dict(move=(.012*k*math.sin(t*T),-.030*k+.010*k*math.cos(t*T*2),0),roll=1.6*math.sin(t*T),bend=2*math.sin(t*T),neck=5+4*math.cos(t*T*2),head=(-3-3*math.cos(t*T*2),0,0),ears=4*math.sin(t*T*2),sway=swish(t,7)))
     go('trot',trot[1],gate(0,.5,.5,0),trot[0],.16*k,.48,lambda t:dict(move=(0,.012*k+.030*k*math.cos(t*T*2),0),neck=-4+2*math.cos(t*T*2),head=(4,0,0),prick=6,tail=(22,8,2,0,0),sway=swish(t,6)))
     go('run',canter[1],{'BL':0,'BR':.16,'FL':.20,'FR':.44},canter[0],.20*k,.36,lambda t:dict(move=(0,.03*k+.055*k*math.sin(t*T+.9),0),hips=9*math.cos(t*T+.4),spine=-7*math.cos(t*T+.4),chest=-4*math.cos(t*T+.4),neck=8+9*math.cos(t*T+.2),head=(-2-4*math.cos(t*T),0,0),ears=-14,tail=(46,8,-6,-10,-6),sway=swish(t,5)))
     # Lunch. It goes on most of the day.
@@ -279,7 +294,14 @@ def moves():
     # ---- the horse
     r,P,low=beast('horse',1.,(0,-.36,.40),.56,(.92,30),(1.30,18),(1.95,14),36,dict(neck=-16,head=(-22,0,0),jaw=16,prick=8),dict(move=(0,-.05,.03),hips=3,spine=2,chest=9))
     # Something is sitting on its head. Down, and then very suddenly not down. release is when that is.
-    r.clip('toss',34,[(0,P(neck=4,head=(6,0,0),ears=-10)),(5,P(move=(0,-.03,-.02),neck=40,head=(34,0,0),ears=-30,prick=-20)),(9,P(move=(0,-.04,-.02),neck=46,head=(40,0,0),ears=-34,prick=-20)),(13,P(move=(0,.02,-.03),chest=-4,neck=-19,head=(-24,0,0),ears=-20,prick=-30,jaw=10,feet={'FL':(0,.05,.03,20),'FR':(0,.03,.03,20)},tail=(26,0,0,0,0))),(17,P(neck=-12,head=(-12,0,14),ears=0,sway=swish(.3,20))),(21,P(neck=-2,head=(4,0,-16),ears=30)),(25,P(neck=2,head=(6,0,10),ears=-30)),(33,P())],loop=False,release=12)
+    # Whoever is on its head slides down to the end of its nose, and there is a moment when it looks
+    # at them. lands is when they get there and release is when they leave.
+    tip=lambda n,h,**k:P(**{**dict(neck=n,crest=n*.7,head=(h,0,0),ears=-26,prick=-16),**k})
+    r.clip('toss',62,[(0,P(neck=2,head=(2,0,0),ears=-10)),(7,tip(14,2)),(12,tip(16,-7)),(18,tip(15,-9,ears=20,prick=10)),(24,tip(16,-7,ears=-20,jaw=6)),(28,tip(15,-9,ears=-34,jaw=2)),(32,tip(25,2,move=(0,-.03,-.02),ears=-38)),
+        (35,tip(4,-14,move=(0,.0,.01),ears=-30)),(38,tip(-16,-34,move=(0,.02,-.02),ears=-20,jaw=12,feet={'FL':(0,.05,.03,20),'FR':(0,.03,.03,20)},tail=(26,0,0,0,0))),(44,P(neck=-10,head=(-12,0,12),ears=0,jaw=8,sway=swish(.3,20))),(49,P(neck=-2,head=(4,0,-14),ears=30)),(54,P(neck=2,head=(6,0,8),ears=-30)),(61,P())],loop=False,lands=14,release=36)
+    # Over a door, with nothing to eat that it has not already eaten.
+    r.clip('nosey',150,[(0,P()),(16,P(neck=8,head=(-6,0,0),turn_=18,prick=10)),(34,P(neck=10,head=(-8,8,6),turn_=34,prick=12,jaw=4)),(44,P(neck=10,head=(-8,8,-4),turn_=34,prick=12,jaw=9)),(54,P(neck=10,head=(-6,8,5),turn_=32,prick=12,jaw=4)),(78,P(neck=6,head=(2,0,0),turn_=-10,ears=16)),(96,P(neck=10,head=(-8,-8,-6),turn_=-34,prick=12,jaw=5)),(108,P(neck=10,head=(-6,-8,4),turn_=-34,prick=12,jaw=10)),(130,P(neck=3,head=(4,0,0),turn_=-6,ears=20)),(149,P())],loop=False)
+    r.clip('munch',112,[(i*7,P(neck=5+1.5*math.sin(i*T/8),head=(4+2*(i%2),3*math.sin(i*T/16),(0,5,0,-5)[i%4]),jaw=(2,12,6,3)[i%4],ears=(0,0,18,0,0,0,-8,0)[i%8],sway=swish(i/8,10 if i<9 else 3))) for i in range(16)])
     r.clip('snort',36,[(0,P()),(8,P(neck=10,head=(14,0,0),jaw=3)),(12,P(neck=4,head=(4,0,5),jaw=8)),(16,P(neck=10,head=(12,0,-5),jaw=3)),(20,P(neck=5,head=(5,0,4),jaw=8)),(35,P())],loop=False,says=[9])
     r.clip('paw',40,[(i*5,P(move=(0,-.01,-.01),neck=10+4*math.sin(i*T/4),head=(10,0,0),feet={'FL':(0,.10+.10*math.sin(i*T/4),.14*math.cos(i*T/4),30+24*math.sin(i*T/4))},sway=swish(i/8,16))) for i in range(8)])
     # Nobody is riding it, and it would like that to be known.
@@ -334,6 +356,13 @@ def dog():
     glee=lambda i,**k:dict(bend=12*math.sin(i*T/4),hips=-3,yaw=4*math.sin(i*T/4),tail=(50,8,2,0,0),sway=fast(i/4,30),**k)
     r.clip('wag',24,[(i*3,P(**glee(i,move=(.014*math.sin(i*T/4),0,0),head=(-10,-10*math.sin(i*T/4),6*math.sin(i*T/4)),ears=16,tongue=1,jaw=16))) for i in range(8)])
     r.clip('rub',36,[(i*4.5,P(**glee(i,move=(.016*math.sin(i*T/4),-.006,0),neck=-4,head=(-18,8*math.sin(i*T/8),16*math.sin(i*T/8)),ears=26,tongue=1,jaw=12))) for i in range(8)])
+    # Over it goes, with everything in the air, for anybody who might like to do something about it.
+    def belly(i):
+        k=math.sin(i*T/8);t={'root':(0,0,172+8*k),'hips':(8,8*k,0),'spine':(6,-9*k,0),'chest':(0,-8*k,0),'neck':(-10,0,0),'head':(-22,16*k,10*k),'jaw':(18,0,0)}
+        for j in range(5):t['tail%d'%(j+1)]=((-24 if j==0 else -6),[18,20,22,20,16][j]*math.sin(i*T/4-j*.5),0)
+        for s,m in S:t['arm_'+s]=(-30+12*k*m,0,-12*m);t['fore_'+s]=(-58+20*k*m,0,0);t['paw_'+s]=(74,0,0);t['thigh_'+s]=(-40-16*k*m,0,18*m);t['shin_'+s]=(36+14*k*m,0,0);t['hock_'+s]=(-22,0,0);t['ear_'+s]=(-10,-18*m,-24*m)
+        r.lolling=1.1;r.start(t,(.014*k,.555,0));return r.snap()
+    r.clip('flop',40,[(i*5,belly(i)) for i in range(8)])
     r.clip('hello',30,[(i*3.75,P(**glee(i,move=(0,.060*abs(math.sin(i*T/8)),-.020),chest=-6,neck=-8,head=(-12,0,8*math.sin(i*T/4)),ears=10+18*(i%2),tongue=1,jaw=16,feet={'FL':(0,.13*abs(math.sin(i*T/8)),.05,34*abs(math.sin(i*T/8))),'FR':(0,.10*abs(math.sin(i*T/8)),.05,34*abs(math.sin(i*T/8)))}))) for i in range(8)])
     bow=lambda i,j=12:P(move=(.016*math.sin(i*T/4),-.050,-.060),hips=26,spine=8,chest=-6,neck=-20,head=(-10,0,8*math.sin(i*T/4)),bend=8*math.sin(i*T/4),feet={'FL':(.014,0,.150),'FR':(.014,0,.150)},tail=flag,sway=fast(i/4,26),tongue=.9,jaw=j)
     r.clip('play',48,[(i*3,bow(i)) for i in range(16)])

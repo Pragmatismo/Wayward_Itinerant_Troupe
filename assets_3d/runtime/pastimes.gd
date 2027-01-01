@@ -622,6 +622,9 @@ func feasible(p,s:Dictionary,id:String)->bool:
 			if lanes_for(p,n.get("arg","")).is_empty():return false
 		"Share":
 			if not beckon(p,false):return false
+		"Creature":
+			var to:String=n.get("arg","")
+			if g.animals.willing(p,to.get_slice(" ",0),to.get_slice(" ",1).split("|",false) if to.contains(" ") else PackedStringArray()).is_empty():return false
 		"Stroll":
 			var to:String=n.get("arg","").get_slice(" ",0)
 			if to=="shore" and s.party.site.edge.size()<2:return false

@@ -14,12 +14,16 @@ var g
 var list:=[]             # {"o" what it is in, "at", "box", "node" once it hangs by itself, "since" it was rung, "tolls"}
 var stroke:AudioStream
 var tannoy:AudioStream    # for anything whose kit has a tannoy, which is heard all over
+var chime:AudioStream     # and for whoever is supposed to be using it
+var notice:=28.          # seconds to the next announcement. What they are is adverts in the level
+var said:=-1
 var count:=0
 
 func setup(game):
 	g=game
 	stroke=Tunes.read("res://worlds/music/bell.ogg")
 	tannoy=Tunes.read("res://worlds/music/tannoy.ogg")
+	chime=Tunes.read("res://worlds/music/chime.ogg")
 	for o in g.world.objects.values():
 		if o.prop or not is_instance_valid(o.node) or not o.f.has("model"):continue
 		var keys:PackedStringArray=Cat.appearance(o.f).split("|")
@@ -72,15 +76,31 @@ func speak(b:Dictionary):
 	b.since=0.
 	count+=1
 	rung.emit(b.at)
-	if tannoy==null:return
+	notice=maxf(notice,20.)
+	heard(tannoy,-7.)
+
+func heard(what:AudioStream,loud:float):
+	if what==null:return
 	var p:=AudioStreamPlayer.new()
-	p.stream=tannoy
-	p.volume_db=-7.
+	p.stream=what
+	p.volume_db=loud
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
 
+# Would customers please note. Only where there is something to say it over.
+func announce(dt:float):
+	var all:Array=g.level.get("adverts",[])
+	if all.is_empty() or not g.menu or not list.any(func(b):return b.tannoy):return
+	notice-=dt
+	if notice>0. or g.menu.hint.modulate.a>0.:return
+	notice=randf_range(38.,62.)
+	said=(said+1)%all.size()
+	heard(chime,-13.)
+	g.menu.tell("advert%d"%said,"Bing bong.  “%s”"%all[said],6.5,99)
+
 func tick(dt:float,m):
+	announce(dt)
 	for b in list:
 		if b.tannoy:
 			b.since+=dt

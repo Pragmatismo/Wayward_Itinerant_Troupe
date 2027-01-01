@@ -5,6 +5,7 @@ import random
 from PIL import Image,ImageDraw
 from kit_recipe import asset,part,parts,place,stem,turned
 from harbour_houses import shade
+from mall_adverts import banner as hanging,poster
 from mall import Sheet,box,drum,ball,bulb,ring,picture,fitted,centred,glow,titan,poster_art,FILMS,BRASS,STEEL,DARK,WHITE,CREAM,PEACH,MINT,LILAC,CORAL,LEAF,WOOD,extra
 from signs import plain,script
 
@@ -98,6 +99,7 @@ def neons():
 def neon(v,s):
     w,h=2.9,1.102;picture(0,0,.05,w,h,NEON.at[v],shape='neon')
     for q in (-1,1):stem((q*.7,.62,0),(q*.7,.62,.045),.014,STEEL)
+ADVERTS=('Shoulders','He squeaks')
 ADS=Sheet(1280,1120,(240,232,214,255))
 WORDS={'Trousers':('TROUSERS','Now in both legs','3d8f93','ffd27a'),'Big perm':('THE BIG PERM','It opens doors. Sideways ones','d85a8a','fff3d6'),'A tortoise':('A TORTOISE IS FOR LIFE','Possibly yours','7fae5f','2b3a20'),'Eat here':('EAT HERE','There is nowhere else','e2725f','fff3d6')}
 def ads():
@@ -119,13 +121,14 @@ def ads():
         else:
             d.polygon([(70,190),(186,190),(168,250),(88,250)],fill=k);[d.line((84+j*13,188,78+j*15,124+8*(j%3)),fill='#ffd24a',width=8) for j in range(8)]
         centred(d,128,52,t if len(t)<14 else 'A TORTOISE\nIS FOR LIFE',titan(36 if len(t)<12 else 32),k);centred(d,128,318,u,fitted(d,u,plain,228,26),k);ADS.add(key,im)
+    for key in ADVERTS:ADS.add(key,poster(key))
     im=Image.new('RGB',(760,84),'#f6f2e8');centred(ImageDraw.Draw(im),380,42,'Every one of these has a friend out the back',plain(34),'#3f6f78');ADS.add('shoes',im)
 def framed(v,s):
     box(0,0,.008,.80,1.12,.016,DARK)
     for q in (-1,1):box(q*.40,0,.018,.035,1.12,.036,BRASS);box(0,(0,1.085)[q>0],.018,.83,.035,.036,BRASS)
     picture(0,.03,.019,.745,1.055,ADS.at[v])
 # ------------------------------------------------------------------ for the middle
-BAN=Sheet(1024,720)
+BAN=Sheet(1536,720)
 def banners():
     for i,(key,a,b,c,t) in enumerate((('Saturday','efc3a9','3d8f93','e2725f','IT’S\nSATURDAY'),('Sale','3d8f93','ffd27a','efc3a9','SALE\nOF SORTS'),('Spring','c9bcdc','e2725f','3d8f93','SPRING\nIS COMING'),('Lost','f6e7b0','7a2436','3d8f93','LOST?\nSO ARE WE'))):
         im=Image.new('RGB',(250,700),'#'+a);d=ImageDraw.Draw(im);rng=random.Random(i+3)
@@ -139,6 +142,7 @@ def banners():
         size=52
         while max(titan(size).getlength(l) for l in t.split('\n'))>226:size-=2
         d.multiline_text((125,328),t,font=titan(size),fill='#'+a,anchor='mm',align='center',spacing=6);BAN.add(key,im)
+    for key in ADVERTS:BAN.add(key,hanging(key))
 def banner(v,s):
     """Hung from something. 0 is the bottom of it."""
     for yaw in (0,180):k=len(parts);picture(0,0,.008,1.15,3.22,BAN.at[v]);place(k,(0,0,0),turned(0,yaw))
@@ -175,7 +179,7 @@ if __name__=='__main__':
     asset('record_wall','Wall of records',S,T+'music records vinyl albums covers shelf',records,texture=COVERS.code(True),climb='rough')
     asset('listening_post','Listening post',S,T+'music records headphones',hear,texture=NEON.code())
     asset('neon_sign','Neon',D,T+'neon sign light words',neon,variants=('Be kind, rewind','Game over','Big hair','Records','New in','Hot food'),texture=NEON.code())
-    asset('shop_poster','Poster in a frame',D,T+'poster picture film advert frame cinema',framed,variants=tuple(f[0].replace('\n',' ') for f in FILMS)+tuple(WORDS),texture=ADS.code(True))
-    asset('mall_banner','Banner to hang up',D,T+'banner hanging sale flag',banner,variants=('Saturday','Sale','Spring','Lost'),texture=BAN.code(True),climb='easy');extra('mall_banner',D,overhead=True)
+    asset('shop_poster','Poster in a frame',D,T+'poster picture film advert frame cinema',framed,variants=tuple(f[0].replace('\n',' ') for f in FILMS)+tuple(WORDS)+ADVERTS,texture=ADS.code(True))
+    asset('mall_banner','Banner to hang up',D,T+'banner hanging sale flag',banner,variants=('Saturday','Sale','Spring','Lost')+ADVERTS,texture=BAN.code(True),climb='easy');extra('mall_banner',D,overhead=True)
     asset('mall_clock','Clock to meet under','equipment/mall','indoor outdoor mall clock post meeting square',clock,texture=CLOCK.code(True),climb='rough',walk_boxes=[[0,0,1.6,1.6,2.]])
     asset('planting_trough','Trough of plants','decor/plants',T+'plant divider planter food court',trough)

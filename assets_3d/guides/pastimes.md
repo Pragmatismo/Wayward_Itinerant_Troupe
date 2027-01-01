@@ -73,6 +73,7 @@ Give a chain the need `pastime`. `counts` is the activity it stands for, and `co
 |---|---|---|
 | Act | `take_a_photo\|sketch look` | One of these clips from `animations/default/prop`, facing what they walked to (`look`), the water (`sea`) or their company (`mate`) |
 | Stroll | `shore 3` | Three legs of a walk: `shore`, `flowers`, `zone`, `spot` (their towel), `music`, `floor` (somewhere to dance), `people`. `@harbour` goes up to something labelled with that activity, to look at it. Boats are looked at from the quay |
+| Creature | `fetch collie corgi` | Something with an animal: `stroke`, `fetch`, `feed`, `photo` or `look`, and which kinds. Leave the kinds out for any. Only offered where there is one |
 | Spot | `lie_down,bask*1-2` | Something on their own towel, which goes down first if need be |
 | Activity | `activity_calm sit,breathe` | A scene that needs no furniture |
 | Share | `activity_bar_fun joke\|sing` | A scene for two, with somebody they came with |

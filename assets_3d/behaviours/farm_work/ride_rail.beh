@@ -1,0 +1,24 @@
+{
+  "id": "ride_rail",
+  "name": "Watch from the rail",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Lean, but not like a farmer",
+      "arg": "gaze|lean",
+      "models": "field_fence,field_gate",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

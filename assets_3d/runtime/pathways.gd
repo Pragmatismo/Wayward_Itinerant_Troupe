@@ -255,6 +255,9 @@ func tick(b,p):
 					f.done=true
 					launched=true
 			"Stroll":launched=g.pastimes.stroll(p,f)
+			"Creature":
+				launched=g.animals.play(p,arg.get_slice(" ",0),arg.get_slice(" ",1).split("|",false) if arg.contains(" ") else PackedStringArray())
+				f.done=launched
 			"Offer":launched=g.rounds.start(p,f)
 			"Spot":
 				launched=g.pastimes.at_spot(p,arg)

@@ -1,0 +1,23 @@
+{
+  "id": "ride_trot",
+  "name": "Practise without a horse",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Up, down, up, down",
+      "arg": "rising_trot",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

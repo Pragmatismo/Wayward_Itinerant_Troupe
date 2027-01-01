@@ -21,6 +21,9 @@ var shout:=Label.new()   # that is the lot
 var said:=0.
 var wait:=0.
 var flash:=0.
+var lost:=0.             # how long it has been without getting anything
+var asked:=-1
+const LOST:=70.
 
 func setup(game):
 	g=game
@@ -116,6 +119,7 @@ func banked(what:Dictionary):
 	for i in wants.size():
 		if got[i] or not Saga.suits(wants[i],what):continue
 		got[i]=true
+		lost=0.
 		kept.wanted=true
 		flash=1.
 		break
@@ -152,6 +156,18 @@ func home_in_style():
 	for w in g.monkey.loot.holding():if not w.get("stash",false):banked(w)
 	if over<0.:finished()
 
+# A good while, and nothing to show for it. Somebody tells it where things are, one at a time.
+func nudge(dt:float):
+	if running:lost+=dt
+	if lost<LOST or not g.menu:return
+	lost=LOST*.4
+	for k in wants.size():
+		var i:=(asked+1+k)%wants.size()
+		if got[i] or on[i] or not wants[i].has("where"):continue
+		asked=i
+		g.menu.tell("where%d"%i,"%s:  %s"%[wants[i].name.trim_suffix("."),wants[i].where],7.,9)
+		return
+
 # What there is to show for it: what was asked for, and then whatever there is still room for.
 func outfit()->Array:
 	var out:=[]
@@ -182,6 +198,7 @@ func tick(dt:float,moving:bool):
 	said-=dt
 	shout.modulate.a=move_toward(shout.modulate.a,1. if said>0. and ready_to_go() else 0.,dt*3.)
 	if moving:running=true
+	nudge(dt)
 	if running:seconds+=dt
 	clock.text=Saga.clock(seconds)
 	tell()

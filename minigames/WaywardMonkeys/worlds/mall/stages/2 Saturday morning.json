@@ -5,6 +5,7 @@
  "wants": [
   {
    "name": "Some hair. Anybody's",
+   "where": "the Lash Resort, under a dryer",
    "show": "wig|Big perm",
    "asset": [
     "wig"
@@ -13,6 +14,7 @@
   },
   {
    "name": "A film for the night",
+   "where": "Rewind Video, which is what it is for",
    "show": "video_tape|It Came From the Shallow End",
    "asset": [
     "video_tape"

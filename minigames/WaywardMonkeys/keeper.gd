@@ -243,6 +243,11 @@ func called(at:Vector2)->bool:
 
 # --- What they look like ----------------------------------------------------
 
+# With something shorter than a net it all goes differently: clips says what to do instead of each
+# net_ one, and swings what is not the same about a swing.
+func look_of(what:String)->Dictionary:return posse.clip(p,d.get("clips",{}).get(what,what))
+func how(what:String)->Dictionary:return SWINGS[what].merged(d.get("swings",{}).get(what,{}),true)
+
 func play(what:String,rate:=1.,ease_:=.14):
 	if key==what and clip.get("loop",false):return
 	if clip and ease_>0.:
@@ -251,7 +256,7 @@ func play(what:String,rate:=1.,ease_:=.14):
 		for i in rig.get_bone_count():old.append([rig.get_bone_pose_rotation(i),rig.get_bone_pose_position(i)])
 		easing=ease_
 	key=what
-	clip=posse.clip(p,what).duplicate()
+	clip=look_of(what).duplicate()
 	clip.rate=rate
 	clip.ease=maxf(ease_,.01)
 	clock=0.
@@ -307,7 +312,7 @@ func shadow(at:Vector2,how:float):
 	target.scale=Vector3(1.9-.9*how,.05,1.9-.9*how)
 	target.global_position=Vector3(at.x,low(at)+.02,at.y)
 
-func hoop()->Vector3:return pole*Vector3(0,Net.MIDDLE,0)
+func hoop()->Vector3:return pole*Vector3(0,d.get("tip",Net.MIDDLE),0)
 
 # --- Every step, instead of whatever else they would be doing ------------------
 
@@ -433,7 +438,7 @@ func choose(far:float,high:float)->String:
 	elif high>.6:can=["swipe","slam","swipe"]
 	else:can=["scoop","slam","scoop"]
 	var what:String=can.pick_random()
-	var s:Dictionary=SWINGS[what]
+	var s:Dictionary=how(what)
 	var m=quarry()
 	var flat:=Vector2(m.velocity.x,m.velocity.z)
 	if gait>.4 and m.pace>2.:
@@ -449,10 +454,10 @@ func choose(far:float,high:float)->String:
 
 # Would the hoop and the monkey be in the same place at the end of it, going as they both are?
 func can_reach(what:String,flat:Vector2)->bool:
-	var s:Dictionary=SWINGS[what]
+	var s:Dictionary=how(what)
 	var fps:float=FPS*d.get("quick",1.)
 	var pace_:=speed*gait
-	var meet:float=(20. if what=="dive" else posse.clip(p,s.clip).hits[0]+2.)/fps
+	var meet:float=(20. if what=="dive" else look_of(s.clip).hits[0]+2.)/fps
 	var off:float=s.aim/fps
 	return p.here.distance_to(quarry().here+flat*meet)<s.reach+pace_*.95*off+(pace_+THROW)*(meet-off)+.05
 
@@ -462,12 +467,12 @@ func wind_up(what:String):
 	carried=speed*gait
 	hoop_was=Vector3.INF
 	count.swing+=1
-	play(SWINGS[what].clip,d.get("quick",1.),.10)
+	play(how(what).clip,d.get("quick",1.),.10)
 	if what=="dive" or randf()<.4:say("swing",1.1)
 	start("strike")
 
 func strike(dt:float):
-	var s:Dictionary=SWINGS[swing]
+	var s:Dictionary=how(swing)
 	var m=quarry()
 	var hits:Array=clip.hits
 	# On the run it all has to come together a good deal sooner.
@@ -495,7 +500,7 @@ func strike(dt:float):
 		carried=move_toward(carried,0.,dt*16.)
 		go(ahead()*carried,dt)
 	if swing in ["slam","dive"] and clock<hits[0]+2.:
-		var out:float=SWINGS[swing].reach
+		var out:float=s.reach
 		shadow(p.here+ahead()*(out+(maxf(0.,p.here.distance_to(m.here)-out) if not aimed else maxf(0.,lunge*(1.-clampf((clock-s.aim)/6.,0.,1.))))),clampf(clock/(hits[0]+2.),0.,1.))
 	if clock>=hits[0] and clock<=hits[1]:
 		if feel():return
@@ -521,7 +526,9 @@ func feel()->bool:
 	var bag_:=now-pole.basis.orthonormalized().z*.16
 	for q in [Geometry3D.get_closest_point_to_segment(heart,from,now),Geometry3D.get_closest_point_to_segment(heart,now,bag_)]:
 		if d.has("tool"):
-			if q.distance_to(heart)<NET+.06 and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.scare.batted(self,ahead()):return swept()
+			if q.distance_to(heart)<NET+.06 and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.scare.batted(self,ahead()):
+				if d.get("scatters",false):m.scare.drop_everything(Vector3(ahead().x,0,ahead().y))
+				return swept()
 		elif q.distance_to(heart)<NET and posse.clear(heart,q) and not posse.walled(p.global_position+Vector3.UP*.9,heart) and m.net(self):
 			count.got+=1
 			posse.got(self)

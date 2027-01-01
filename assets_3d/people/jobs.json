@@ -1172,5 +1172,15 @@
    "adventure": 10,
    "tidiness": -8
   }
+ },
+ "horsewoman": {
+  "a": "mostly in the saddle",
+  "wage": 4,
+  "lean": {
+   "adventure": 14,
+   "rules": 8,
+   "temper": 8,
+   "patience": -10
+  }
  }
 }

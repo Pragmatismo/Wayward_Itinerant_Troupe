@@ -247,5 +247,17 @@
   }
  },
  "shown_as": "a sheepdog",
- "sticker": "collie"
+ "sticker": "collie",
+ "fuss": {
+  "fuss_the_dog": "wag",
+  "rub_a_belly": "flop",
+  "stroke_the_cat": "rub"
+ },
+ "fond": [
+  "Who's a good dog? WHO is?",
+  "Yes. Yes, that IS your belly.",
+  "Oh, he's going. Look at the leg!",
+  "You've done this before.",
+  "That's the spot. That's the SPOT."
+ ]
 }

@@ -346,6 +346,7 @@
   "frog": {"word": "frog", "kind": "animal", "likes": {"pleasant": 2}},
   "owl": {"word": "owl", "kind": "animal", "likes": {"patience": 4}},
   "dinosaur": {"word": "dinosaur", "kind": "animal", "likes": {"pleasant": 2}},
+  "duck": {"word": "duck", "kind": "animal", "likes": {"pleasant": 2}},
   "sheep": {"word": "sheep", "kind": "animal", "likes": {"pleasant": 2}},
   "horse": {"word": "horse", "kind": "animal", "likes": {"adventure": 2}},
   "cow": {"word": "cow", "kind": "animal", "likes": {"pleasant": 2}},

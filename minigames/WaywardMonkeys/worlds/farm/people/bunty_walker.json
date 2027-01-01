@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.3,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "b9b2a6",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.97,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Bunty Walker",
+ "model": "mara",
+ "skin": "f2d2ba",
+ "hair": "b9b2a6",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_stripe": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gansey/2": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 70,
+  "energy": 74,
+  "fun": 76,
+  "patience": 78,
+  "pleasant": 92,
+  "rules": 44,
+  "sociability": 66,
+  "spending": 20,
+  "temper": 10,
+  "tidiness": 30
+ },
+ "about": {
+  "age": 61,
+  "says": "she",
+  "home": "Wherever the path comes out",
+  "job": "",
+  "status": "single",
+  "loves": [
+   "pets",
+   "countryside"
+  ],
+  "hates": [
+   "shopping"
+  ]
+ },
+ "story": "On a walk. She has been on it since March. Carries a ball in one pocket and biscuits in the other, and has sat down on both.",
+ "notes": "",
+ "lines": "# hello\nA: Hello! Is he yours? He’s *lovely*. Hello to you as well.\n# anything\nA: I don’t know anybody here, but I know all the dogs.\nA: Who’s a good boy? It’s not a hard question. They *all* are.\nA: I had a collie once who could count. He only ever counted me.\nA: He’s brought it back! He’s brought it *back*! He always brings it back, but *still*.\nA: I’ve slobber to the elbow. It’s been a wonderful day.\n# moan\nA: I threw it for an hour and then it turned out it was a *scone*.\n",
+ "links": {}
+}

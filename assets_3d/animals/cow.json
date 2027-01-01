@@ -259,5 +259,13 @@
   ]
  ],
  "shown_as": "a cow",
- "sticker": "cow"
+ "sticker": "cow",
+ "fuss": {
+  "pat_a_horse": "chew"
+ },
+ "fond": [
+  "Hello, madam.",
+  "You're very warm, aren't you?",
+  "She likes me. She's leaning."
+ ]
 }

@@ -37,6 +37,8 @@ Everything is made by `source/generators/mall.py`, in `architecture/mall`, `equi
 - **The jeweller's** is a **Jeweller's counter**, straight, with a till and a corner to turn. They join end to end. **Clocks and watches** goes on the wall behind it, and **Tiara under glass** wherever everybody can see it.
 - **The pet shop** is ordinary cages in an ordinary shop. [What happens when one is opened](animals.md#in-a-cage).
 
+- **To tell people about something**, there is an **Advert on a board** with an arrow on it, left, right or here, posters, banners, and two things for outside the shop: a **Stand of shoulders** and a **Stand of squeaky monkeys**. They are made by `mall_adverts.py`, which has the pictures, and posters and banners share them. Another product is another picture there.
+
 ## Things to go up
 
 For anybody small enough. Made by `mall_climbs.py`, and all of it works on any map.

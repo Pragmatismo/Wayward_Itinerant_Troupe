@@ -4,6 +4,7 @@ Made from a buzz at a pitch that slides about, put through a throat. A species f
 goes with which clip, and a clip says on which frames.
 """
 import math
+import sys
 import subprocess
 import numpy as np
 from animal_kit import OUT
@@ -98,4 +99,16 @@ def farm():
     for k,f in enumerate((1.,1.06)):
         n=int(.55*RATE);t=np.arange(n)/RATE;save('clonk_%d'%(k+1),room(sum(a*np.sin(math.tau*q*f*t)*np.exp(-t*d) for q,a,d in ((612,1.,11),(1090,.7,15),(1475,.42,20),(2310,.3,28),(3300,.16,40)))+rng.normal(0,.3,n)*np.exp(-t*240),.14,.25),.5)
 
-if __name__=='__main__':peacock();corgi();toy();parrot();snake();macaque();farm()
+def duck():
+    # Nearly always at something.
+    for k,(f,n) in enumerate(((1.,4),(1.14,2),(.90,6))):
+        bits=[]
+        for i in range(n):g=f*(1.08-.05*i);bits+=[voice(.15-.008*i,[(0,210*g),(.25,255*g),(1,190*g)],[(0,0),(.08,1),(.55,.8),(1,0)],[([(0,900),(.3,1350),(1,950)],420,1.),(2500,600,.6)],rough=.045,air=.18,bright=.55,shake=(60,.05))*(1-.10*i),np.zeros(int(.05*RATE))]
+        save('quack_%d'%(k+1),room(np.concatenate(bits),.2,.35),.8)
+    bits=[]
+    for i in range(3):m=int(.075*RATE);t=np.arange(m)/RATE;bits+=[np.sin(math.tau*(3300*t+5200*t*t))*np.hanning(m),np.zeros(int((.10+.03*i)*RATE))]
+    save('cheep',np.concatenate(bits),.4)
+
+if __name__=='__main__':
+    if 'duck' in sys.argv[1:]:duck();sys.exit()
+    peacock();corgi();toy();parrot();snake();macaque();farm();duck()

@@ -26,11 +26,17 @@
   "loose_box": [["carrots", -1.25, 0.36, 2.09]],
   "farm_barn": [["egg_basket", -4.3, 3.1, -3.3], ["horseshoe|Iron", 5.6, 0.9, 1.1]],
   "wind_pump": [["horseshoe|Lucky", 0.38, 7.16, 0.38]],
+  "picnic_seat_for_two": [["chocolate_box|Red", 0.34, 0.02, 0.44], ["strawberry", -0.3, 0.02, 0.2]],
+  "shoulder_stand": [["shoulder_pads|Coral", -0.5, 0.44, 0.62], ["shoulder_pads|Gold", 0, 0.44, 0.78], ["shoulder_pads|Grey pinstripe", 0.5, 0.44, 0.62]],
+  "squeaky_stand": [["squeaky_monkey|Pink", -0.17, 0.64, 0.37], ["squeaky_monkey|Brown", 0, 0.64, 0.41], ["squeaky_monkey|Pink", 0.17, 0.64, 0.37]],
   "dog_kennel": [["chewed_bone", 0.25, 0.0, 0.85]],
   "limousine|Black and silver": [["car_flag|Her ladyship’s", 0.66, 0.94, 2.1], ["car_flag|Her ladyship’s", -0.66, 0.94, 2.1]],
   "limousine|Cream and burgundy": [["car_flag|The mayor’s", 0.66, 0.94, 2.1], ["car_flag|The mayor’s", -0.66, 0.94, 2.1]]
  },
  "displays": {
+  "picnic_seat_for_two": [["strawberry"], ["champagne_flute"], ["strawberry"]],
+  "shoulder_stand": [["shoulder_pads", "Gold"], ["shoulder_pads", "Coral"]],
+  "squeaky_stand": [["squeaky_monkey"]],
   "picnic_blanket": [["pork_pie"], ["sausage_roll"], ["jam_jar", "Strawberry"], ["apple"]],
   "leant_bicycles": [["baguette"]],
   "vegetable_rows|Carrots": [["carrots"]],

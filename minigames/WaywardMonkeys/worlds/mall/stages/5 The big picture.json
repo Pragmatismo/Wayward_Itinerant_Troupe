@@ -5,6 +5,7 @@
  "wants": [
   {
    "name": "The last reel",
+   "where": "the Majestic, up on the last speaker",
    "show": "film_reel",
    "asset": [
     "film_reel"
@@ -13,6 +14,7 @@
   },
   {
    "name": "A bucket of popcorn",
+   "where": "the machine at the Majestic",
    "show": "popcorn_tub|Bucket",
    "asset": [
     "popcorn_tub"
@@ -20,6 +22,7 @@
   },
   {
    "name": "The chicken’s head",
+   "where": "on Kevin",
    "show": "hat|Chicken’s head",
    "asset": [
     "hat"

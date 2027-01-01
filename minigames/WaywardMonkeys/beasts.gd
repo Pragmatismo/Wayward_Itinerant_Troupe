@@ -19,6 +19,8 @@ var along:=0.
 var high:=0.
 var neck:=-1.            # how far up it, 0 to 1, or not
 var sat:=0.
+var sliding:=-1.         # seconds since it started down somebody's nose, or not
+var perched:=Vector3.ZERO # and where on its head it was when it did
 var cross:=.7            # how long this one will put up with it
 var pushed:=Vector3.ZERO # how fast what it is standing on is going
 var under_=null          # the block it is standing on
@@ -113,16 +115,51 @@ func annoyed(dt:float):
 	sat=0.
 	var a=who
 	a.clear()
+	if t.has("nose"):
+		# It has to be somewhere while this goes on, and that is on the end of its nose.
+		perched=m.position
+		if m.tricks.doing!="beast":take_hold(a)
+		neck=1.
+		sliding=0.
+		m.scare.say()
 	if a.pen!=null:
 		a.body.play("toss",1.,.08,true)
 		a.idle_left=2.5
 		g.animals.later.append([g.behaviour.elapsed+g.animals.moves(a.def.body).toss.release/24.,fling.bind(a)])
 	else:a.act("toss",Callable(),{"release":fling.bind(a)})
 
-# Down goes the head, and up it comes. Mostly forwards, and always a long way.
+# Down the front of its face, a moment's reflection, and then the other direction.
+func nose(dt:float):
+	sliding+=dt
+	var c:Dictionary=g.animals.moves(who.def.body).toss
+	var clock:float=who.body.clock if who.body.clip=="toss" else 0.
+	if sliding>4. or who.body.clip!="toss" and sliding>.5:return m.tricks.done(Vector3(sin(who.rotation.y),0,cos(who.rotation.y))*2.)
+	var rig:Skeleton3D=who.body.rig
+	var bone:=rig.find_bone("head")
+	var at:Transform3D=rig.global_transform*rig.get_bone_global_pose(bone)*rig.get_bone_global_rest(bone).affine_inverse()
+	var n:Array=who.def.toss.nose
+	var end:Vector3=at*Vector3(n[0],n[1],n[2])
+	var l:=line(who)
+	var top:Vector3=l[2][0] if l else end
+	var t:=smoothstep(3.,c.lands,clock)
+	var down:=(end-top).normalized()
+	var over:Vector3=(at.basis*Vector3.UP.lerp(Vector3.BACK,.5)).normalized()
+	var up_:=Vector3.UP.slerp(over,.65*t) if t>0. else Vector3.UP
+	var spot:Vector3=top.lerp(end,t)
+	if clock<3.:spot=perched.lerp(spot,clampf(clock/3.,0.,1.))
+	m.position=spot
+	m.velocity=Vector3.ZERO
+	var ahead:=Vector3(sin(who.rotation.y),0,cos(who.rotation.y))
+	m.rotation.y=atan2(ahead.x,ahead.z)
+	m.body.play("slide" if t>.02 and t<.98 else "sit",1.2,.12)
+	var z:=(ahead-up_*ahead.dot(up_)).normalized()
+	m.show_at(Transform3D(Basis(up_.cross(z).normalized(),up_,z),spot),dt)
+
+# Up comes the head. Mostly forwards, and always a long way.
 func fling(a):
 	if who!=a or not is_instance_valid(a):return
 	var t:Dictionary=a.def.toss
+	sliding=-1.
 	count.tossed+=1
 	var ahead:=Vector3(sin(a.rotation.y),0,cos(a.rotation.y))
 	var best:=ahead
@@ -142,7 +179,10 @@ func fling(a):
 	was_standing=false
 	m.position+=Vector3.UP*.15
 	m.rotation.y=atan2(best.x,best.z)
-	m.scare.thrown(best*randf_range(t.out[0],t.out[1])+Vector3.UP*randf_range(t.up[0],t.up[1]))
+	# Under a roof it goes flatter.
+	var rise:=randf_range(t.up[0],t.up[1])
+	if m.tricks.ray(m.position+Vector3.UP*.3,m.position+Vector3.UP*2.2+best*1.6):rise=minf(rise,3.4)
+	m.scare.thrown(best*randf_range(t.out[0],t.out[1])+Vector3.UP*rise)
 	a.say("cross")
 	if g.menu:g.menu.tell("toss","Not on the head. It is ticklish",3.5,2)
 
@@ -206,6 +246,7 @@ func take_hold(a)->bool:
 func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 	if not there(who) or not who.def.has("back"):return m.tricks.done(Vector3.UP)
 	var p:=Vector3(push.x,0,push.y)
+	if sliding>=0.:return nose(dt)
 	if neck>=0.:return mane(dt,p,run,scramble)
 	var out:Vector3=Basis(Vector3.UP,who.rotation.y)*Vector3(side,0,0)
 	var on:Vector3=Basis(Vector3.UP,who.rotation.y)*Vector3.BACK
@@ -287,4 +328,5 @@ func mane(dt:float,p:Vector3,run:bool,scramble:bool):
 
 func left():
 	neck=-1.
+	sliding=-1.
 	sat=0.

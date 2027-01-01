@@ -49,6 +49,21 @@
    "lane": "Main",
    "weight": 25
   },
+  "pt_fetch": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 75
+  },
+  "pt_fuss": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 70
+  },
+  "pn_big": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
   "pn_sun": {
    "enabled": true,
    "lane": "Easy",

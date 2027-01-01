@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "2b2026",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Kit Larkin",
+ "model": "leo",
+ "skin": "c68f68",
+ "hair": "2b2026",
+ "hairstyle": "Curls",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_sun": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_jeans": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tennis/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 74,
+  "energy": 88,
+  "fun": 92,
+  "patience": 44,
+  "pleasant": 82,
+  "rules": 30,
+  "sociability": 80,
+  "spending": 40,
+  "temper": 14,
+  "tidiness": 22
+ },
+ "about": {
+  "age": 26,
+  "says": "he",
+  "home": "Three floors up, no pets",
+  "job": "",
+  "status": "single",
+  "loves": [
+   "pets",
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "Came on a bike, to get away from it all, and has spent the whole day on the floor with somebody else’s dog.",
+ "notes": "",
+ "lines": "# hello\nA: All right? Do you think he’d come home with me?\n# anything\nA: That’s his belly. He *wants* you to. It’s not a trap. It’s sometimes a trap.\nA: I’ve got a good arm. That’s what it says on my report. That’s *all* it says.\nA: We’ve been friends for ten minutes and I’d die for him.\nA: I said “sit” and I sat. I think he’s training me.\n# moan\nA: He likes her better. She’s got *biscuits*. That’s not love, mate. That’s catering.\n",
+ "links": {
+  "bunty_walker": {
+   "says": "friend",
+   "bond": 40,
+   "notes": "Met over a ball"
+  }
+ }
+}

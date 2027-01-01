@@ -1,0 +1,135 @@
+{
+	"name": "Duck",
+	"plural": "Ducks",
+	"about": "Lives on the water, upside down for a good part of it. Has opinions, and a house.",
+	"body": "duck",
+	"family": "birds",
+	"vary": 8,
+	"size": 1.15,
+	"walk": 0.34,
+	"run": 1.05,
+	"fly": 6.0,
+	"jumps": 0.5,
+	"nearest": 1.0,
+	"indoors": false,
+	"stroke": false,
+	"nuisance": 0,
+	"habitat": [],
+	"cross": "fly",
+	"group": [
+		2,
+		3
+	],
+	"visits": 0,
+	"stay": [
+		30,
+		90
+	],
+	"hours": [
+		300,
+		1290
+	],
+	"steals": [],
+	"eats": [],
+	"cute": 78,
+	"majestic": 14,
+	"scary": 1,
+	"timid": 34,
+	"friendly": 30,
+	"mischief": 10,
+	"tall": 0.55,
+	"paddles": {
+		"deep": 0.2,
+		"near": 1.5,
+		"turns": 1.7,
+		"odds": {
+			"swim": 46,
+			"dabble": 22,
+			"sip": 8,
+			"preen": 12,
+			"stand": 10,
+			"sit": 8,
+			"call": 7,
+			"flap": 4,
+			"sleep": 3
+		}
+	},
+	"takes": {
+		"dabble": [
+			6.0,
+			6.4
+		],
+		"preen": [
+			4.0,
+			9.0
+		],
+		"call": [
+			2.0,
+			2.2
+		],
+		"flap": [
+			2.4,
+			2.5
+		],
+		"sip": [
+			2.4,
+			2.5
+		],
+		"sleep": [
+			15.0,
+			50.0
+		]
+	},
+	"habits": {
+		"stand": 20,
+		"preen": 10,
+		"wander": 10,
+		"call": 4
+	},
+	"names": [
+		"Lord Bill",
+		"Jemima",
+		"Sir Francis",
+		"Drake",
+		"Orange",
+		"Plum Sauce",
+		"Mandarin",
+		"Crispy",
+		"Dabney",
+		"Puddle"
+	],
+	"calls": {
+		"hello": [
+			"Quack.",
+			"Quack?"
+		],
+		"happy": [
+			"Wak-wak-wak-wak!",
+			"Quaaack."
+		],
+		"cross": [
+			"QUACK!",
+			"WAK! WAK! WAK!"
+		],
+		"fed": [
+			"Gobble."
+		]
+	},
+	"sounds": {
+		"call": {
+			"play": [
+				"quack_1",
+				"quack_2",
+				"quack_3"
+			],
+			"far": 16,
+			"loud": 0.6,
+			"rest": 1.5
+		}
+	},
+	"fond": [
+		"It went completely upside down and nobody else even LOOKED."
+	],
+	"shown_as": "a duck",
+	"sticker": "duck"
+}

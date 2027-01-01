@@ -261,16 +261,29 @@
    0.35,
    1.1
   ],
+  "nose": [
+   0,
+   1.57,
+   1.2
+  ],
   "up": [
-   8.0,
-   10.6
+   5.5,
+   7.8
   ],
   "out": [
-   9.5,
-   15.0
+   11.0,
+   16.0
   ],
-  "wide": 75
+  "wide": 34
  },
  "shown_as": "a horse",
- "sticker": "horse"
+ "sticker": "horse",
+ "fuss": {
+  "pat_a_horse": "stand"
+ },
+ "fond": [
+  "Aren't you lovely? Aren't you ENORMOUS?",
+  "Good boy. Steady. That's my foot.",
+  "Oh, that's a lot of neck."
+ ]
 }

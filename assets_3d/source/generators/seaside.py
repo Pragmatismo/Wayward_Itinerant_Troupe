@@ -70,6 +70,7 @@ POSTS={
     'Beach and gardens':[('Butterfly garden',2.16,18,'3c7a5a'),('Beach food',1.98,-66,'d9643f'),('Bathrooms',1.80,166,'2f8f98'),('Jetty',1.62,-128,'39618f'),('Reception',1.44,96,'b98a3d')],
     'Round the pool':[('Pool',2.16,-24,'2f8f98'),('Hot tubs',1.98,62,'d9643f'),('Spa',1.80,-158,'7d5a94'),('Bar',1.62,142,'b98a3d'),('Bathrooms',1.44,-92,'3c7a5a')],
     'Sports and games':[('Tennis',2.16,30,'3c7a5a'),('Crazy golf',1.98,-58,'b98a3d'),('Archery',1.80,152,'c0483f'),('Arcade',1.62,-140,'7d5a94'),('Gym',1.44,88,'39618f')],
+    'Round the farm':[('Meadow',2.16,-60,'3c7a5a'),('Horses',1.98,40,'b98a3d'),('Kitchen garden',1.80,150,'c0483f'),('The lake',1.62,-140,'2f8f98'),('Cows, mostly',1.44,92,'7d5a94')],
     'Round the harbour':[('Church',2.16,126,'39618f'),('The Mermaid',1.98,35,'c0483f'),('Market',1.80,160,'3c7a5a'),('Harbour light',1.62,-66,'2f8f98'),('Boats',1.44,-156,'b98a3d')],
 }
 LONG,TALL_=.98,.145

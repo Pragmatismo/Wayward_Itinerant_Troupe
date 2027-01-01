@@ -5,7 +5,7 @@ import math
 from kit_recipe import part,parts,place,stem,turned
 
 HATS={'Hat with roses':('f0d9c4','8a5a4a'),'Hat with ostrich feathers':('2b2f45','f4ead6'),'Harvest festival hat':('e8cf96','4d6b3c'),'The dish':('f2e9dc','1f2230'),'Hat with butterflies':('b9cfe0','5c6fa8'),
-      'Pink fascinator':('e46f93','8c2f52'),'Net and quill':('23222b','b3343f'),'Modern fascinator':('9bc53d','e55934'),'The pheasant':('8a5a34','2f6b5a'),'Bowler hat':('25252b','3a3a42'),
+      'Pink fascinator':('e46f93','8c2f52'),'Net and quill':('23222b','b3343f'),'Modern fascinator':('9bc53d','e55934'),'The pheasant':('8a5a34','2f6b5a'),'Bowler hat':('25252b','3a3a42'),'Riding hat':('1f1e24','3a3842'),
       'Sun visor':('f2c230','b8891f'),'Sweatband':('f6f3ea','d8342c'),'Chicken’s head':('f7cf3a','f08a2a'),'Security cap':('26304a','15171e')}
 INNER='4b3b33'
 def shade(c,k):return '%02x%02x%02x'%tuple(max(0,min(255,int(int(c[i:i+2],16)*k))) for i in (0,2,4))
@@ -74,6 +74,11 @@ def make(v,loft):
         for i in range(5):ball(0,.418-.011*abs(i-1.7)**2,.092-.050*i,.044,.080-.008*abs(i-1.7),.064,'d8342c')
         k=len(parts);part(0,0,0,.140,.150,.072,b,'cone');place(k,(0,.160,.192),turned(98));k=len(parts);part(0,0,0,.110,.090,.042,shade(b,.88),'cone');place(k,(0,.112,.186),turned(102))
         for q in (-1,1):ball(q*.082,.262,.176,.096,.120,.052,'fbf8ef',q*24);ball(q*.072,.256,.198,.042,.058,.020,'17161a',q*24);ball(q*.074,.272,.208,.014,.018,.008,'fbf8ef');ball(q*.026,.064,.190,.036,.076,.028,'d8342c')
+    elif v=='Riding hat':
+        loft([[.004,0,0,.096,.106,INNER],[.0,0,0,.110,.120,b],[.006,0,0,.1165,.1275,a],[.030,0,0,.1185,.1290,a],[.065,0,0,.1165,.1260,a],[.098,0,0,.104,.113,a],[.124,0,0,.079,.086,a],[.140,0,0,.043,.047,a],[.145,0,0,.001,.001,a]],exact=True,rough=.95)
+        k=len(parts);ball(0,0,0,.190,.016,.110,a);place(k,(0,.008,.128),turned(8));ball(0,.147,0,.022,.012,.022,b)
+        for i in range(8):t=i*math.tau/8+.39;[stem((r*math.sin(t),y,r*1.085*math.cos(t)),(s*math.sin(t),z,s*1.085*math.cos(t)),.0014,b) for (r,y),(s,z) in zip(((.1170,.008),(.1192,.032),(.1170,.066),(.1045,.099)),((.1192,.032),(.1170,.066),(.1045,.099),(.0795,.125)))] if i%2 else None
+        for q in (-1,1):ball(q*.020,.012,-.131,.040,.020,.014,'2b2a33');k=len(parts);part(0,-.052,0,.014,.054,.004,'2b2a33');place(k,(q*.010,.010,-.132),turned(6,0,q*10))
     elif v=='Bowler hat':
         loft([[.004,0,0,.096,.106,INNER],[.0,0,0,.110,.118,a],[.002,0,0,.150,.160,a],[.008,0,0,.155,.166,b],[.014,0,0,.152,.163,a],[.010,0,0,.113,.123,a],[.011,0,0,.1135,.1235,b],[.034,0,0,.1125,.1225,b],[.035,0,0,.111,.121,a],[.075,0,0,.109,.119,a],[.103,0,0,.097,.106,a],[.126,0,0,.070,.077,a],[.136,0,0,.036,.040,a],[.138,0,0,.001,.001,a]],wave=[.020,2],exact=True,rough=.85)
     else:

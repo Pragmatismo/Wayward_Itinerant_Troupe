@@ -1,0 +1,34 @@
+{
+ "id": "pt_fuss",
+ "name": "Make a fuss of a dog",
+ "need": "pastime",
+ "counts": "pets",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Creature",
+   "title": "Who is a good dog?",
+   "arg": "stroke collie|corgi",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "You are. Yes you are",
+   "arg": "belly_laugh|point_out mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

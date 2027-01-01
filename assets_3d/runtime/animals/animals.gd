@@ -51,9 +51,10 @@ var later:=[]            # [when, what]
 var shelves:={}          # model -> flat places on top of it
 var due:={}              # species -> hotel minute of the next visit
 var thoughts:=0
+var turn_:=0
 var wait:=0.
 var notice_in:=0.
-var count:={"visits":0,"left":0,"stolen":0,"thrown":0,"fed":0,"stroked":0,"photos":0,"shooed":0,"scared":0,"called":0,"chased":0,"rubbish":0,"snatched":0,"liked":0,"minded":0}
+var count:={"visits":0,"left":0,"stolen":0,"thrown":0,"fed":0,"stroked":0,"photos":0,"shooed":0,"scared":0,"called":0,"chased":0,"rubbish":0,"room":0,"snatched":0,"liked":0,"minded":0}
 
 func setup(game):
 	g=game
@@ -116,8 +117,12 @@ func floor_changed():
 			var called:String=o.f.name if o.f.name!=Cat.entries[o.f.model].title else species[lives.species].names.pick_random() if species[lives.species].names else ""
 			randomize()
 			var flier:bool=species[lives.species].has("fly")
-			var a=add(lives.species,o.at if flier else o.at+Vector2(0,.6),o.f.variant if o.f.variant in Creature.model(species[lives.species].body).get("coats",[]) else "",called)
+			var a=add(lives.species,o.at if flier else o.at+Vector2(0,.6),o.f.variant if o.f.variant in Creature.model(species[lives.species].body).get("coats",[]) else lives.get("coat",""),called)
 			if a==null:continue
+			# And the family.
+			for row in lives.get("with",[]):
+				var b=add(row[0],o.at,row[1],species[row[0]].names.pick_random() if species[row[0]].names else "") if species.has(row[0]) else null
+				if b:b.home={"at":o.at,"node":o.node,"id":"%s/%s"%[o.f.id,b.id]}
 			a.home={"at":o.at,"node":o.node,"id":o.f.id}.merged({"up":lives.up} if lives.has("up") else {})
 			if flier:
 				# Up there, not under it.
@@ -137,6 +142,13 @@ func floor_changed():
 		for i in clampi(int(layer.get("animals",3)),1,12):
 			var a=add(who,Vector2(Plan.cell_at(cells.pick_random()))+Vector2.ONE*.5)
 			if a:a.home={"area":key,"cells":cells}
+			# Each of them somewhere of its own to begin with.
+			if a and a.def.has("wide"):
+				for k in 12:
+					var at:=Vector2(Plan.cell_at(cells.pick_random()))+Vector2.ONE*.5
+					if not roomy(a,at) or taken(a,at):continue
+					a.global_position=g.world.ground(at)
+					break
 	for id in species:
 		if chance(id)>0.:due[id]=g.minutes+randf_range(4.,minf(240.,900./maxf(.1,species[id].visits*chance(id))))
 
@@ -330,9 +342,60 @@ func roomy(a,q:Vector2,share:=1.)->bool:
 		if not g.world.routes.grid.is_in_boundsv(c) or g.world.routes.grid.is_point_solid(c):return false
 	return true
 
-# Two of them cannot be in one place.
+# Nose to tail, as far as anybody in the way is concerned.
+func length(a)->float:
+	var l:Array=lie_of(a)
+	return l[0].distance_to(l[1])
+func lie_of(a)->Array:
+	var ahead:Vector2=Vector2(sin(a.rotation.y),cos(a.rotation.y))*a.size_()
+	var lo:=0.
+	var hi:=0.
+	for row in a.def.get("back",[]):
+		lo=minf(lo,minf(row[1][2],row[2][2]))
+		hi=maxf(hi,maxf(row[1][2],row[2][2]))
+	return [a.here+ahead*lo,a.here+ahead*(hi+a.def.get("wide",0.)*.3)]
+
+# Two of them cannot be in one place, or both be on their way to it.
 func taken(a,q:Vector2)->bool:
-	return a.def.has("wide") and list.any(func(b):return b!=a and b.def.has("wide") and b.here.distance_to(q)<(a.def.wide*a.size_()+b.def.wide*b.size_())*.8)
+	if not a.def.has("wide"):return false
+	var half:float=a.def.wide*a.size_()*.5+length(a)*.4
+	for b in list:
+		if b==a or not b.def.has("wide"):continue
+		var l:Array=lie_of(b)
+		var far:float=half+b.def.wide*b.size_()*.5
+		if Geometry2D.get_closest_point_to_segment(q,l[0],l[1]).distance_to(q)<far:return true
+		if b.now.get("do","")=="go" and b.now.path and b.now.path[-1].distance_to(q)<far+length(b)*.4:return true
+	return false
+
+# Whoever it is standing in, if it is.
+func standing_in(a):
+	var l:Array=lie_of(a)
+	for b in list:
+		if b==a or not b.def.has("wide") or b.pen!=null or b.here.distance_to(a.here)>4.:continue
+		var k:Array=lie_of(b)
+		var near:PackedVector2Array=Geometry2D.get_closest_points_between_segments(l[0],l[1],k[0],k[1])
+		if near[0].distance_to(near[1])<(a.def.wide*a.size_()+b.def.wide*b.size_())*.46:return b
+	return null
+
+# One at a time has a look whether there is somebody else's nose in its lunch, and if so goes round
+# and has it somewhere else.
+func elbow_room():
+	var big:=list.filter(func(a):return a.def.has("wide") and a.pen==null)
+	if big.is_empty():return
+	turn_=(turn_+1)%big.size()
+	var a=big[turn_]
+	if a.hunting() or a.now.get("do","") not in ["","rest"]:return
+	var b=standing_in(a)
+	if b==null or b.now.has("excuse") or b.todo.any(func(t):return t.has("excuse")):return
+	var off:Vector2=(a.here-b.here).normalized() if a.here.distance_to(b.here)>.1 else Vector2.RIGHT.rotated(randf()*TAU)
+	for i in 14:
+		var to:Vector2=a.here+off.rotated(randf_range(-.25,.25)*i)*(length(a)+length(b))*randf_range(.7,1.2)
+		if not allowed(a,to) or not roomy(a,to) or taken(a,to):continue
+		a.clear()
+		a.todo.append({"do":"go","path":PackedVector2Array([to]),"at":0,"run":false,"excuse":true})
+		a.rest("graze",randf_range(6.,16.))
+		count.room+=1
+		return
 
 # Is there anybody just in front of it?
 func hemmed(a)->bool:
@@ -998,18 +1061,25 @@ func shoo(p,a):
 func stroke(p,a)->bool:
 	if not is_instance_valid(a) or a.here.distance_to(p.here)>1.5 or a.aloft() or a.hunting():return false
 	turn_to(p,a)
-	if not gesture(p,"stroke_the_cat"):return false
+	# However this sort of animal likes it done, and what it does about it.
+	var ways:Dictionary=a.def.get("fuss",{"stroke_the_cat":"rub"})
+	var how:String=ways.keys().filter(func(k):return not g.clip(p.styles,"prop",k).is_empty()).pick_random()
+	if not gesture(p,how):return false
+	var long:float=g.clip(p.styles,"prop",how).frames/24.
 	a.clear()
-	var to:Vector2=p.here+Vector2(sin(p.rotation.y),cos(p.rotation.y))*.5
-	a.next({"do":"go","path":PackedVector2Array([to]),"at":0,"run":false,"bold":true})
-	a.rest("rub",6.2,{"bold":true,"side":p})
+	if not a.def.has("wide"):
+		var mine:String=ways[how]
+		var ahead:Vector2=Vector2(sin(p.rotation.y),cos(p.rotation.y))
+		a.next({"do":"go","path":PackedVector2Array([p.here+ahead*(.5 if mine in ["rub","flop"] else .30+a.def.get("tall",.5)*.46)]),"at":0,"run":false,"bold":true})
+		a.rest(mine,long-.9,{"bold":true,("side" if mine in ["rub","flop"] else "look"):p})
+	else:a.rest(ways[how],long,{"bold":true})
 	a.glance(p,5.)
 	a.say("happy")
 	count.stroked+=1
 	warm(a,p,.18)
 	remember(p,a,"stroked")
 	if p.mind and p!=g.player:
-		if randf()<.5:g.speech.say(p,FOND.cat.pick_random(),2.4)
+		if randf()<.5:g.speech.say(p,a.def.get("fond",FOND.cat).pick_random(),2.4)
 		g.feelings.moment(p,"strong positive" if p.mind.get("traits",{}).get("pleasant",50)>60 else "positive","stroked "+a.name_(),"",topic(a))
 	return true
 
@@ -1039,6 +1109,17 @@ func snap(p,a)->bool:
 	remember(p,a,"photo")
 	return true
 
+# It is the other side of something, and nobody goes all that way round for a look.
+func round_about(p,d:float)->bool:
+	var long:=0.
+	var at:Vector2=p.here
+	for q in p.path:
+		long+=at.distance_to(q)
+		at=q
+	if long<d*2.2+7.:return false
+	p.halt()
+	return true
+
 # Somebody free, who has taken an interest. True while that is what they are doing.
 func step(p)->bool:
 	if hats.step(p):return true
@@ -1062,9 +1143,33 @@ func step(p)->bool:
 	# Whatever they were in the middle of comes first.
 	if not idle(p):return false
 	p.cooldown=.25
+	if c.want=="stroke" and a.def.has("wide"):
+		# Beside the neck of it, on whichever side they came from.
+		var ahead:Vector2=Vector2(sin(a.rotation.y),cos(a.rotation.y))
+		var side:Vector2=ahead.orthogonal()*(1. if (p.here-a.here).dot(ahead.orthogonal())>=0. else -1.)
+		var l:Array=lie_of(a)
+		var by:Vector2=a.here+ahead*l[1].distance_to(a.here)*.42
+		if p.here.distance_to(by+side*(a.def.wide*.24+.46))>.3:
+			c.tries+=1
+			if c.tries>7 or p.here.distance_to(by)<.5:c.stage="done"
+			p.stride=.62
+			p.mind.why="Making friends with "+a.name_()
+			if not p.go(g.world.routes.safe(by+side*(a.def.wide*.24+.46)),.3) or round_about(p,p.here.distance_to(a.here)):c.stage="done"
+			elif p.here.distance_to(a.here)<12. and not a.now.get("scared",false) and not a.now.has("patient"):
+				a.clear()
+				a.rest("stand",9.,{"bold":true,"patient":true})
+			return true
+		p.stride=1.
+		c.stage="done"
+		if stroke(p,a):p.rotation.y=atan2(-side.x,-side.y)
+		return true
 	var near:float={"stroke":.85,"feed":4.4,"photo":5.,"look":3.4,"fetch":4.5}[c.want]
 	near=maxf(near,0. if c.want=="stroke" else a.room_for(p)*1.05)
 	var d:float=p.here.distance_to(a.here)
+	if c.want in ["stroke","fetch"] and not c.has("called") and d>4.5 and call_over(p,a):
+		c.called=g.behaviour.elapsed
+		return true
+	if c.has("called") and d>near+.35 and a.now.get("do","")=="go" and g.behaviour.elapsed<c.called+14.:return true
 	if d>near+.35 or c.want=="stroke" and a.aloft():
 		c.tries+=1
 		if c.tries>7:
@@ -1073,7 +1178,7 @@ func step(p)->bool:
 		p.stride=.62        # nice and slow
 		p.mind.why="Making friends with "+a.name_() if c.want=="stroke" else "Going for a look at "+a.name_()
 		var to:Vector2=a.here+(p.here-a.here).normalized()*(near-.1)
-		if not p.go(g.world.routes.safe(to),.5):c.stage="done"
+		if not p.go(g.world.routes.safe(to),.5) or round_about(p,d):c.stage="done"
 		elif c.want=="stroke" and d<6. and not a.now.get("scared",false) and a.room_for(p)<1.4 and a.now.get("look")!=p and a.now.get("do","") not in ["hop","fly","climb"]:
 			# It has seen this before. It knows what comes next, and waits for it.
 			a.clear()
@@ -1096,6 +1201,39 @@ func step(p)->bool:
 			gesture(p,["admire_view","point_out","peer_in"].pick_random())
 	p.mind.why={"stroke":"Stroking ","feed":"Feeding ","photo":"Taking a picture of ","look":"Watching ","fetch":"Playing with "}[c.want]+a.name_()
 	g.behaviour.log_event(p,p.mind.why)
+	return true
+
+# --- On purpose -------------------------------------------------------------
+
+# One of these that would like to be played with, for a chain with a Creature step. call_over is for
+# one that belongs to somebody and is a good way off.
+func willing(p,want:String,kinds:PackedStringArray,far:=34.)->Array:
+	var out:=list.filter(func(a):
+		if a.pen!=null or a.going or a.hunting() or a.pest>.2 or a.aloft() or a.now.get("do","") in ["fly","hop"] or company.playing(a):return false
+		if kinds and a.kind not in kinds or a.here.distance_to(p.here)>far:return false
+		if want=="fetch" and not a.def.has("fetches") or want=="stroke" and not a.def.get("stroke",false):return false
+		if g.people.any(func(q):return q!=p and q.mind and q.mind.has("creature") and q.mind.creature.who==a):return false
+		return not a.def.has("wide") or g.world.routes.nearest(a.here,1.6)!=g.world.routes.INVALID and allowed(a,a.here))
+	out.sort_custom(func(a,b):return a.here.distance_to(p.here)<b.here.distance_to(p.here))
+	return out
+
+func play(p,want:String,kinds:PackedStringArray)->bool:
+	var some:=willing(p,want,kinds)
+	if some.is_empty():return false
+	var a=some[0]
+	p.mind.creature={"who":a,"want":want,"until":g.behaviour.elapsed+120.,"stage":"go","tries":0}
+	return true
+
+# It comes if it is called, if it is the sort that does.
+func call_over(p,a)->bool:
+	if not a.def.has("fetches") or a.hunting() or a.pen!=null or a.now.get("scared",false):return false
+	a.clear()
+	a.get_down()
+	if not a.walk_to(stand(a,p.here+(a.here-p.here).normalized()*1.3),true,{"bold":true}):return false
+	a.rest("hello" if a.body.has_clip("hello") else "sit",7.,{"look":p,"bold":true})
+	turn_to(p,a)
+	gesture(p,"call_it_back")
+	g.speech.say(p,["Here, "+a.title+"!" if a.title else "Here, boy!","Come on, then!","Who's a good dog?"].pick_random(),2.)
 	return true
 
 # --- Sent for ---------------------------------------------------------------
@@ -1236,6 +1374,7 @@ func tick(dt:float):
 	var eye:Vector3=g.cam.global_position
 	# They belong to the map, and go with it.
 	list.assign(list.filter(func(a):return is_instance_valid(a)))
+	elbow_room()
 	for a in list.duplicate():
 		if a not in list:continue
 		var far:float=eye.distance_to(a.global_position)

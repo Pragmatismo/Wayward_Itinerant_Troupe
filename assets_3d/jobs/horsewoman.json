@@ -1,0 +1,139 @@
+{
+  "id": "horsewoman",
+  "name": "Horsewoman",
+  "parent": "hospitality",
+  "description": "Keeps a horse here, and comes to see that everybody else is looking after it properly. Dressed for it. Hardly ever on it.",
+  "need": "farm_work",
+  "interval": [
+    4,
+    16
+  ],
+  "styles": [
+    "farm_service"
+  ],
+  "tasks": {
+    "ride_inspect": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_jumps": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_pat": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 70,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_rail": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 35,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_boot": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_gloves": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ride_trot": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "riding_hat/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_breeches": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "blazer/5": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "riding/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

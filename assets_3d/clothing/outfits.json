@@ -32,6 +32,7 @@
   "Boating blazer": {"base":{"tops":"tee_plain","bottoms":"yoga_flannels"},"outer":{"head":["boater",0],"body":["blazer",0],"feet":["deck",3]}},
   "Linen and a panama": {"base":{"tops":"tee_plain","bottoms":"yoga_flannels"},"outer":{"head":["panama",0],"body":["blazer",1],"feet":["deck",0]}},
   "Tweeds": {"base":{"tops":"tee_plain","bottoms":"yoga_tweed"},"outer":{"head":["flat_cap",0],"body":["blazer",3],"feet":["boots",0]}},
+  "Out riding": {"base":{"tops":"tee_plain","bottoms":"yoga_breeches"},"outer":{"head":["riding_hat",0],"body":["blazer",5],"feet":["riding",0]}},
   "Bank manager": {"base":{"tops":"tee_plain","bottoms":"yoga_dress"},"outer":{"head":["bowler",0],"body":["blazer",4],"feet":["deck",2]}},
   "Her ladyship": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["worn_tiara",0],"body":["ball_gown",0],"feet":["deck",4]},"extras":{"low":"pearls"}},
   "Ball gown, emerald": {"base":{"tops":"tee_plain","bottoms":"shorts_plain"},"outer":{"head":["fascinator",2],"body":["ball_gown",1],"feet":["deck",4]}},

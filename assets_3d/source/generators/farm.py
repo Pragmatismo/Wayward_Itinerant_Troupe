@@ -436,5 +436,5 @@ if __name__=='__main__':
     asset('field_tree','Tree in a field','landscaping/trees',T+'tree oak ash birch field hedgerow',field_tree,variants=('Oak','Ash','Silver birch'),walk_boxes=[[0,0,.8,.8,3.]])
     asset('fruit_tree','Fruit tree','landscaping/trees',T+'orchard apple pear plum tree',orchard,variants=('Apples','Pears','Plums'),walk_boxes=[[0,0,.4,.4,2.]]);asset('picking_ladder','Picking ladder',G,T+'orchard ladder',picker,climb='easy')
     for k in ('field_fence','dry_stone_wall'):extra(k,E,leap=1.1)
-    extra('loose_box',A,keeps={v:dict(species='horse',coats=[v],spots=[[0,.03,.80,0]],states=['Shut','Open'],latch=[.7,.9,1.8],out=[0,4.3],does=['stand','look_out','doze','sniff','snort','shake']) for v in COATS})
+    extra('loose_box',A,keeps={v:dict(species='horse',coats=[v],spots=[[0,.03,.80,0]],states=['Shut','Open'],latch=[.7,.9,1.8],out=[0,4.3],does=['stand','look_out','nosey','nosey','munch','doze','snort','shake']) for v in COATS})
     extra('milking_stall',E,keeps={v:dict(species='cow',coats=[v],spots=[[-.15,.03,.35,180]],states=['Shut','Open'],latch=[1.2,1.,1.6],out=[0,3.7],does=['stand','chew','eat','chew','look_out']) for v in MILK})

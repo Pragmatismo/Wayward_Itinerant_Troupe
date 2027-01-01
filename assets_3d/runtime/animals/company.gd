@@ -264,6 +264,8 @@ func romp(a,b):
 		var from:Vector2=a.here
 		a.rest("bark",.5,{"look":b})
 		for to in legs:
+			# After it, and not into it.
+			if a.def.has("wide"):to-=(to-from).normalized()*h.length(a)*1.3
 			if a.walk_to_from(from,to,true):from=to
 		a.rest(["play","sit"].pick_random(),randf_range(2.,5.),{"look":b}))
 
@@ -408,15 +410,16 @@ func fetch(p,a,goes:=0)->bool:
 			break
 	if to==null:return false
 	p.rotation.y=atan2(to.x-p.here.x,to.y-p.here.y)
-	if not h.gesture(p,"throw_a_peanut"):return false
+	var how:String="throw_a_peanut" if g.clip(p.styles,"prop","throw_a_ball").is_empty() else "throw_a_ball"
+	if not h.gesture(p,how):return false
 	var b:={"who":a,"by":p,"node":null,"asset":asset,"goes":goes,"until":g.behaviour.elapsed+30.}
 	balls.append(b)
 	if randf()<.6:g.speech.say(p,THROWS.pick_random(),1.8)
 	a.clear()
 	a.rest("play",.8,{"look":p,"bold":true})
-	h.later.append([g.behaviour.elapsed+.85,func():
+	h.later.append([g.behaviour.elapsed+g.clip(p.styles,"prop",how).get("release",20.4)/24.,func():
 		if b not in balls or not is_instance_valid(p) or not is_instance_valid(a):return end(b)
-		h.toss(h.picture(asset),p.position+p.basis.z*.4+Vector3.UP*1.3,g.world.ground(to),1.6,func():
+		h.toss(h.picture(asset),p.position+p.basis.z*.25+Vector3.UP*(1.3 if how=="throw_a_peanut" else 1.85),g.world.ground(to),1.6,func():
 			if b not in balls:return
 			b.node=h.picture(asset)
 			g.world.add_child(b.node)

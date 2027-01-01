@@ -5,6 +5,7 @@
  "wants": [
   {
    "name": "The tiara in the glass case",
+   "where": "Carat and Stick, where everybody can see it",
    "show": "tiara|Diamonds",
    "asset": [
     "tiara"
@@ -16,11 +17,13 @@
   },
   {
    "name": "Something round the neck",
+   "where": "Carat and Stick, at the far end",
    "show": "pearl_necklace|Ivory",
    "slot": "neck"
   },
   {
    "name": "Shoulders. A pair",
+   "where": "Frock and Awe, by the way in. Follow the lady on the posters",
    "show": "shoulder_pads|Gold",
    "asset": [
     "shoulder_pads"
@@ -28,6 +31,7 @@
   },
   {
    "name": "A telephone. A big one",
+   "where": "the glass counter with the telephones in it",
    "show": "brick_phone",
    "asset": [
     "brick_phone"
@@ -36,6 +40,7 @@
   },
   {
    "name": "Something for the wrist",
+   "where": "the watch cart, or Carat and Stick",
    "show": "wrist_watch",
    "slot": "wrist"
   }

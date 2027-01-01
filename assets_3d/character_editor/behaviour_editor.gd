@@ -324,13 +324,14 @@ func inspect(id):
 		c.queue_free()
 	var n=doc.nodes[id]
 	field(n,"title","STEP  ·  "+n.op,"")
-	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Scene, then what to do there","Act":"Clips, then which way to face","Stroll":"Where, or @ and an activity, and how many legs","Spot":"What to do on their own towel","Share":"Scene for two, then what to do","Place":"What to put down","Swim":"sea, pool or dive (blank = any)","Use":"Action IDs in order (blank = auto)","Offer":"What is on the tray, the need it sees to and how many people","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
+	var hints={"Maintain":"Maintenance action","Call":"Behaviour file ID","Change":"flag, clear, give, take, drop + ID or dress","Activity":"Scene, then what to do there","Act":"Clips, then which way to face","Stroll":"Where, or @ and an activity, and how many legs","Creature":"stroke, fetch, feed, photo or look, then which kinds (blank = any)","Spot":"What to do on their own towel","Share":"Scene for two, then what to do","Place":"What to put down","Swim":"sea, pool or dive (blank = any)","Use":"Action IDs in order (blank = auto)","Offer":"What is on the tray, the need it sees to and how many people","Find":"", "Move":"Remembered name (blank = last)","Service":"hunger / thirst / eat / toilet","Check":"Need, prop, trait or rain","Chance":"Trait ID (optional)"}
 	if hints.get(n.op,""):field(n,"arg",hints[n.op],"")
-	if n.op in ["Maintain","Service","Activity","Chance","Check","Use","Act","Stroll","Spot","Share","Place","Swim","Offer"]:
+	if n.op in ["Maintain","Service","Activity","Chance","Check","Use","Act","Stroll","Creature","Spot","Share","Place","Swim","Offer"]:
 		var ids=[]
 		match n.op:
 			"Act":for file in Layers.files(ui.library+"/animations/default/prop"):if file.ends_with(".caj"):ids.append(file.get_basename())
 			"Stroll":ids=Chain.WALKS.duplicate()
+			"Creature":ids=Chain.CREATURE.duplicate()
 			"Swim":ids=["sea","pool","dive"]
 			"Offer":ids=["Champagne thirst 6","Canapés hunger 6","Tea thirst 5"]
 			"Place":

@@ -156,5 +156,12 @@
   ]
  ],
  "shown_as": "a sheep",
- "sticker": "sheep"
+ "sticker": "sheep",
+ "fuss": {
+  "fuss_the_dog": "stand"
+ },
+ "fond": [
+  "It goes in up to the WRIST!",
+  "Oh, it's like a cushion with a face."
+ ]
 }

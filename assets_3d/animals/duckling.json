@@ -1,0 +1,130 @@
+{
+	"name": "Duckling",
+	"plural": "Ducklings",
+	"about": "The same as a duck, and a great deal later for everything. Goes wherever its mother has just been.",
+	"body": "duckling",
+	"family": "birds",
+	"vary": 8,
+	"size": 0.52,
+	"walk": 0.3,
+	"run": 0.95,
+	"fly": 6.0,
+	"jumps": 0.5,
+	"nearest": 1.0,
+	"indoors": false,
+	"stroke": false,
+	"nuisance": 0,
+	"habitat": [],
+	"cross": "fly",
+	"group": [
+		2,
+		3
+	],
+	"visits": 0,
+	"stay": [
+		30,
+		90
+	],
+	"hours": [
+		300,
+		1290
+	],
+	"steals": [],
+	"eats": [],
+	"cute": 99,
+	"majestic": 1,
+	"scary": 1,
+	"timid": 44,
+	"friendly": 30,
+	"mischief": 10,
+	"tall": 0.34,
+	"paddles": {
+		"deep": 0.2,
+		"near": 1.5,
+		"turns": 4.0,
+		"follows": [
+			"duck"
+		],
+		"mother": "Brown",
+		"gap": 0.26,
+		"odds": {
+			"swim": 20,
+			"dabble": 16,
+			"sip": 12,
+			"preen": 8,
+			"stand": 20,
+			"call": 12,
+			"flap": 3,
+			"sleep": 4
+		}
+	},
+	"takes": {
+		"dabble": [
+			6.0,
+			6.4
+		],
+		"preen": [
+			4.0,
+			9.0
+		],
+		"call": [
+			2.0,
+			2.2
+		],
+		"flap": [
+			2.4,
+			2.5
+		],
+		"sip": [
+			2.4,
+			2.5
+		],
+		"sleep": [
+			15.0,
+			50.0
+		]
+	},
+	"habits": {
+		"stand": 20,
+		"preen": 10,
+		"wander": 10,
+		"call": 4
+	},
+	"names": [
+		"Third",
+		"Hoisin",
+		"Pip",
+		"Late",
+		"Bubble",
+		"Custard"
+	],
+	"calls": {
+		"hello": [
+			"Peep?"
+		],
+		"happy": [
+			"Peep peep!"
+		],
+		"cross": [
+			"PEEP! PEEP!"
+		],
+		"fed": [
+			"Peep."
+		]
+	},
+	"sounds": {
+		"call": {
+			"play": [
+				"cheep"
+			],
+			"far": 9,
+			"loud": 0.4,
+			"rest": 2.0
+		}
+	},
+	"fond": [
+		"There were four of them, in order of SIZE."
+	],
+	"shown_as": "a duckling",
+	"sticker": "duck"
+}

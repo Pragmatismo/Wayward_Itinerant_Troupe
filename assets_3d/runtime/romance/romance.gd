@@ -103,6 +103,16 @@ func look_about():
 			elif not (l.get("heart",0.)>=SWEET_ON and back.get("heart",0.)>=SWEET_ON and not l.has("no") and may(r,them)):continue
 			pairs.append({"a":here[id],"b":here[l.id],"la":l,"lb":back,"key":g.talk.pair(r,them),"sweet":sweet})
 
+# A couple put down next to somewhere made for two did not come for the gate.
+func at_home():
+	look_about()
+	for w in pairs:
+		if not w.sweet or has(w.a) or has(w.b) or not together.can(w.a) or not together.can(w.b):continue
+		var mid:Vector2=(w.a.here+w.b.here)*.5
+		if w.a.here.distance_to(w.b.here)>4.:continue
+		for s in together.seat_pairs(w.a,mid,4.):
+			if g.graph_for(w.a,s.seats[0][0]).has("together") and together.begin(w,w.a,"seat",s):break
+
 func pair_of(p)->Dictionary:
 	var best:={}
 	for w in pairs:

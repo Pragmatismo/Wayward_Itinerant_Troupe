@@ -1,0 +1,171 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.5,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "6a3a22",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.03,
+ "build": -0.2,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Davina Snaffle-Hyde",
+ "model": "mara",
+ "skin": "f0cab0",
+ "hair": "6a3a22",
+ "hairstyle": "Salon bun",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_breeches": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "riding_hat/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "blazer/5": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "riding/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 78,
+  "energy": 80,
+  "fun": 40,
+  "patience": 18,
+  "pleasant": 34,
+  "rules": 62,
+  "sociability": 60,
+  "spending": 84,
+  "temper": 76,
+  "tidiness": 70
+ },
+ "about": {
+  "age": 43,
+  "says": "she",
+  "home": "The Old Rectory",
+  "job": "horsewoman",
+  "status": "divorced",
+  "loves": [
+   "countryside",
+   "tennis"
+  ],
+  "hates": [
+   "gym"
+  ]
+ },
+ "story": "Keeps The Vicar here. She comes every day to ride him, and every day there is some reason not to, and the reason is The Vicar. She has very good boots.",
+ "notes": "",
+ "lines": "# hello\nA: Back straight. *Straighter*.\nA: Ah. Hold this. No, by the other end.\n# anything\nA: One doesn’t *ask* a horse. One implies.\nA: I’ve been round Crumpington twice and under it once.\nA: A firm seat, a light hand, and never let them see you’ve dropped the sugar.\nA: He’s seventeen hands and he’s frightened of a *bag*. I’ve had husbands like that.\nA: Of course I ride. I’m simply not riding *now*.\nA: There’s nothing like having something warm and enormous underneath one that does as it’s told. I imagine.\n# moan\nA: Something was sitting on my horse. It had better *balance* than my sister.\n",
+ "links": {
+  "bridie_martingale": {
+   "says": "stable hand",
+   "bond": 38,
+   "notes": "Is told things by, about The Vicar"
+  }
+ }
+}

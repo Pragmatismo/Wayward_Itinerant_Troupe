@@ -5,6 +5,7 @@
  "wants": [
   {
    "name": "Shoulders. A pair",
+   "where": "Frock and Awe, by the way in. Follow the lady on the posters",
    "show": "shoulder_pads|Coral",
    "asset": [
     "shoulder_pads"
@@ -12,11 +13,13 @@
   },
   {
    "name": "Somebody's lunch",
+   "where": "the food court, in somebody's hand",
    "show": "sausage_roll",
    "tag": "food"
   },
   {
    "name": "Something round the neck",
+   "where": "Carat and Stick, at the far end",
    "show": "pearl_necklace|Ivory",
    "slot": "neck"
   }

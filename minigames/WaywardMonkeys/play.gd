@@ -120,6 +120,7 @@ func fill_up():
 	# Nobody new turns up unless the level wants a hotel full.
 	if not level.get("people",true) or not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
+	romance.at_home()
 	for id in level.get("doing",{}):pastimes.under_way(id,float(level.doing[id]))
 
 # Later the same day, or else tomorrow.

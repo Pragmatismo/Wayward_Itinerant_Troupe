@@ -8,7 +8,7 @@ Every so often one of them asks and the other comes along. They walk there hand 
 
 | Together | Where |
 |---|---|
-| Sitting close | Any two free seats side by side: sofas, benches, shelters |
+| Sitting close | Any two free seats side by side: sofas, benches, shelters. A **Picnic for two** is kept for couples, who sit down on it, touch glasses and feed each other strawberries |
 | Looking at the view | The loveliest spot within a short walk |
 | A walk | From one lovely spot to another |
 | Slow dancing | Near a jukebox or DJ desk, or somewhere peaceful in the evening |
@@ -69,6 +69,8 @@ Staff and your own character are left out for now.
 
 - **Words** are in [love.txt](../people/voices/love.txt), in the same format as `talk.txt`. Everybody in there means it.
 - **Moves** come from `source/generators/romance_motion.py`, which writes `activity_romance.caj`, `activity_cuddle.caj` and `activity_towels.caj`. Handing over, eating standing up and carrying plates come from `source/generators/sharing_motion.py`.
+- **A seat with something on it for two** has `together` in its `.caj`, a list of actions from `activity_cuddle.caj` such as `["chink","feed"]`. They do those between cuddles. An action made for legs out along the ground has `laid`.
+- **A couple put down next to one** in the map editor are at it when the map opens.
 - **Code** is in [runtime/romance](../runtime/romance): `romance.gd` decides who and how far, `together.gd` runs their time together, `setting.gd` judges the place, `seats.gd` fits a cuddle to any seat, `hands.gd` keeps them together on the move, `supper.gd` feeds them and `touch.gd` makes hands and faces meet whatever their heights.
 
 ```

@@ -1,12 +1,12 @@
 # Animals
 
-Cats, corgis, sheepdogs, rabbits, tortoises, horses, cows, sheep, gulls, peacocks, parrots, budgies, snakes and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
+Cats, corgis, sheepdogs, rabbits, tortoises, horses, cows, sheep, ducks, gulls, peacocks, parrots, budgies, snakes and macaques that go about their own business. Each has a temper of its own, and people react to it according to theirs. Nobody is ever hurt and nothing is ever caught.
 
 ## Three ways to have one
 
 | | How | What happens |
 |---|---|---|
-| **A pet** | Place a **Cat basket**, a **Corgi bed** or a **Dog kennel** from Furniture → Beds, or a **Peacock perch** or **Peahen nest** from Landscaping → Structures | One comes with it, in the coat the variant is named after. Rename the bed and that is its name. It sleeps there, comes back to it, and is friendlier than a stray |
+| **A pet** | Place a **Cat basket**, a **Corgi bed** or a **Dog kennel** from Furniture → Beds, or a **Peacock perch** or **Peahen nest** from Landscaping → Structures. A **Duck house** from Landscaping → Lakeside goes in water | One comes with it, in the coat the variant is named after. Rename the bed and that is its name. It sleeps there, comes back to it, and is friendlier than a stray |
 | **Living wild** | **Overlays → Animal areas**, choose which and how many, and paint | They live inside the area and never leave it. Paint a wood and you have a monkey walk |
 | **Visiting** | Nothing. They come over any edge with their sort of scenery | A few call in during the day, stay an hour or three and go home the way they came |
 
@@ -46,15 +46,22 @@ An animal keeps some distance from people. How much depends on how timid it is a
 
 It lasts until the game is closed.
 
-Pressing **E** near one offers **Stroke** (cats and corgis), **Throw the ball** (corgis), a peanut or a biscuit, and **Shoo**.
+Pressing **E** near one offers **Stroke** (cats, dogs and anything else with `stroke`), **Throw the ball** (corgis), a peanut or a biscuit, and **Shoo**.
 
 ## People
 
 Whether somebody is charmed, bothered or frightened comes from their traits, how cute, majestic and scary the animal is, and what it has been up to. About one guest in nine cannot be doing with a particular kind at all.
 
-- **Charmed** guests go for a look, take a photograph, stroke a cat, throw a peanut, or throw a ball for a corgi until one of them has had enough.
+- **Charmed** guests go for a look, take a photograph, throw a peanut, or throw a ball for a dog until one of them has had enough. They stroke a cat, kneel down and make a fuss of a dog, rub its belly if it goes over on its back, or pat a horse on the neck.
 - **Bothered** ones wave it away.
 - **Frightened** ones move off smartly.
+
+Anybody can also be sent to do it by a [pastime](pastimes.md#chains-for-pastimes), with the step **Creature**. They call the dog over, or go round to the side of something large, and do not start until it is ready.
+
+| In the species file | |
+|---|---|
+| `fuss` | What people do to it, and what it does meanwhile: `{"fuss_the_dog":"stand","rub_a_belly":"flop"}`. Without it, it is stroked like a cat |
+| `fond` | What they say while they do |
 
 It counts towards their mood and their [review](reviews.md), goes in the filofax, and gets told to other people. What they say is in [animals.txt](../people/voices/animals.txt), under *wildlife* in [talk.txt](../people/voices/talk.txt), and under *animal* in [reviews.txt](../people/voices/reviews.txt).
 
@@ -139,17 +146,31 @@ Each kind is a file in [animals](../animals). A project can have its own version
 
 ## Big ones
 
-Horses, cows and sheep are in [farms](farm.md). They graze, doze on their feet, lie down and come and look at people over a gate, and they go in curves because of the length of them. `wide` keeps them out of gaps they would get stuck in.
+Horses, cows and sheep are in [farms](farm.md). They graze, doze on their feet, lie down and come and look at people over a gate, and they go in curves because of the length of them. `wide` keeps them out of gaps they would get stuck in, and out of each other: two of them never set off for the same place, and one that finds itself standing in another goes round and has its grass somewhere else.
 
 **They have backs.** `back` in the file is a list of beams, each on a bone, and they are solid to anything that wants to stand there. They go wherever the bones go, so when a cow puts its neck down to the grass there is a way up it. The code is [backs.gd](../runtime/animals/backs.gd). The [monkey game](../../minigames/WaywardMonkeys/README.md#furrows-end) rides on them. Nobody steers.
 
 | Setting | Meaning |
 |---|---|
 | `back` | For each beam: the bone, where it starts and ends with the animal standing still, how wide, and how deep |
-| `toss` | It objects to being sat on the head of. `on` which beams, `after` between how many seconds, and `up` and `out` how hard it throws, in metres a second. `wide` is how many degrees to either side of straight ahead it may send you |
+| `toss` | It objects to being sat on the head of. `on` which beams, `after` between how many seconds, and `up` and `out` how hard it throws, in metres a second. `wide` is how many degrees to either side of straight ahead it may send you. `nose` is the end of its nose with the animal standing still: whoever it is slides down there as the head tips, and is flicked off that. In the clip, `lands` is the frame they get there and `release` the frame it lets go |
 | `springy` | Its back bounces, like an awning. Sheep |
 
 They need `graze`, `doze`, `lie` and `trot` besides what any animal has, and `toss` if it does that.
+
+## On the water
+
+An animal with `paddles` lives on whatever water its house is standing in. It finds out for itself how far that goes and what is in the way, so any pond, river or harbour will do. It swims about, goes upside down for its lunch, washes, sleeps with its head round backwards and has a great deal to say. Anybody in the water too near it, or running past, sends it off across the top of the lake with its wings going. The code is [paddler.gd](../runtime/animals/paddler.gd).
+
+Ducklings keep in a line behind the brown one, in the order they came, going exactly where she went.
+
+| Setting | Meaning |
+|---|---|
+| `deep` `near` `turns` | Least depth of water it wants, how near is too near, in metres, and how sharply it turns |
+| `odds` | What it does with its time. `swim` and clips |
+| `follows` `mother` `gap` | For a little one: which kinds it goes behind, in which coat for choice, and metres between one and the next |
+
+It needs `walk` and `run` for swimming, `skitter` if it does that, and a clip for everything in `odds`. In the model, 0 is the surface.
 
 ## Hunting
 
@@ -274,6 +295,7 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another cat or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
 - **Another bird** starts from `gull()`, or `pelican()` for a big one. `Bird` handles walking, flight and the folded wings.
 - **Anything with a tail to open** starts from [peafowl.py](../source/generators/peafowl.py). Every feather is on its own joint, and `fan` is how far up and how far out they are.
+- **Another duck** starts from [duck.py](../source/generators/duck.py), which is the bodies, the clips and both files.
 - **Another parrot** starts from [parrot.py](../source/generators/parrot.py), and **something small with fur or a shell** from [hutch_animals.py](../source/generators/hutch_animals.py).
 - **Anything with no legs** starts from [snake.py](../source/generators/snake.py). `limbless` in its file hands the body to serpent.gd.
 - **Something of its own** needs its own skeleton and a class like `Monkey`.
@@ -282,7 +304,7 @@ The macaque has more for the [monkey game](../../minigames/WaywardMonkeys/README
 
 **Any animal** needs at least `stand`, `walk`, `run`, `sit`, `sleep` and `leap`, and a clip for every habit in its file. `pace` is the speed a clip matches without sliding. Then write its file in `animals`. Visitors, areas, reactions and the F2 page all read that.
 
-Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) and [pets.py](../source/generators/pets.py) do. `up` is how high off the floor it lies in it.
+Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its variants after the coats, as [pet_beds.py](../source/generators/pet_beds.py) and [pets.py](../source/generators/pets.py) do. `up` is how high off the floor it lies in it. `coat` is for when the variants are not named after any, and `with` is the rest of the family, each a kind and a coat: `[["duck","Brown"],["duckling",""]]`.
 
 ## What a monkey carries, and how
 
@@ -306,8 +328,8 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `herder.gd` for several working together, `backs.gd` for standing on them, `winder.gd` and `serpent.gd` for snakes, `stray.gd` for one that somebody is looking for, `cages.gd` for what is kept in something, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
-- **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `herder.gd` for several working together, `paddler.gd` for living on water, `backs.gd` for standing on them, `winder.gd` and `serpent.gd` for snakes, `stray.gd` for one that somebody is looking for, `cages.gd` for what is kept in something, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
+- **What people do** (stroking, throwing and shooing) is in `animal_people.py`, and what they do with dogs and horses in `dog_people.py`.
 
 ```sh
 python3 assets_3d/source/generators/animals.py
@@ -318,8 +340,10 @@ python3 assets_3d/source/generators/parrot.py
 python3 assets_3d/source/generators/snake.py
 python3 assets_3d/source/generators/hutch_animals.py
 python3 assets_3d/source/generators/farm_animals.py
+python3 assets_3d/source/generators/duck.py
 python3 assets_3d/source/generators/animal_sounds.py
 python3 assets_3d/source/generators/animal_people.py
+python3 assets_3d/source/generators/dog_people.py
 python3 assets_3d/source/generators/monkey_people.py
 python3 assets_3d/source/generators/loot.py
 python3 assets_3d/source/generators/party.py

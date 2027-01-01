@@ -310,9 +310,9 @@ def hat_(v):
         loft([[.032,0,0,.094,.104,inner],[.0,0,0,.146,.156,a],[.004,0,0,.148,.158,b],[.010,0,0,.144,.154,a],[.040,0,0,.106,.116,a],[.043,0,0,.105,.115,b],[.049,0,0,.104,.114,b],[.052,0,0,.103,.113,a],[.110,0,0,.088,.098,a],[.116,0,0,.080,.090,a],[.117,0,0,.001,.001,a]],**ex)
 def hat(v,s):
     f=len(parts);hat_(v)
-    if s=='Discarded' and v in party_hats.HATS and v!='Bowler hat':place(f,(0,.035,0),turned(10,35,-7))   # too much on top to lie on it
+    if s=='Discarded' and v in party_hats.HATS and v not in ('Bowler hat','Riding hat'):place(f,(0,.035,0),turned(10,35,-7))   # too much on top to lie on it
     elif s=='Discarded':
-        top={'Top hat':.195,'Beanie':.17,"Chef's hat":.204,'Theatre cap':.138,'Bicorne':.15,'Boater':.08,"Sailor's cap":.10,"Sailor's white hat":.105,'Flat cap':.09,'Bowler hat':.14}.get(v,.115);place(f,(0,top*.94,0),[[sum(a*b for a,b in zip(r,c)) for c in zip(*turned(168,0,9))] for r in turned(0,35)])
+        top={'Top hat':.195,'Beanie':.17,"Chef's hat":.204,'Theatre cap':.138,'Bicorne':.15,'Boater':.08,"Sailor's cap":.10,"Sailor's white hat":.105,'Flat cap':.09,'Bowler hat':.14,'Riding hat':.145}.get(v,.115);place(f,(0,top*.94,0),[[sum(a*b for a,b in zip(r,c)) for c in zip(*turned(168,0,9))] for r in turned(0,35)])
 
 # ------------------------------------------------------------------ belt
 BELTS={'Brown leather':(LEATHER,BRASS),'Black leather':(BLACK,STEEL),'Canvas':('6f7d45',STEEL),'Woven stripe':(NAVY,GOLD),'Studded':(BLACK,STEEL),'White':(WHITE,GOLD)}

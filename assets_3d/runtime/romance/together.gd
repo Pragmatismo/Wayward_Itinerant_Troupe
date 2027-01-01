@@ -116,8 +116,13 @@ func seat_pairs(p,mid:Vector2,reach:float)->Array:
 			var same:bool=is_same(s[0].node,q[0].node)
 			# A whole sofa to themselves is nicer than two stools at a full table.
 			var room:=1. if same else .3
+			# And somebody has already opened the champagne.
+			if same and p.game.graph_for(p,s[0]).has("together"):room+=2.
 			var at:Vector2=(s[2].at+q[2].at)*.5
-			out.append({"kind":"seat","at":at+s[2].way*.95,"middle":at,"seats":[s,q],"same":same,"score":love.setting.peace(at)*6.+room*2.+randf()*3.-minf(4.,love.setting.onlookers(at,[p]))*.7-(1.5 if g.weather and g.behaviour.exposed(at) else 0.)})
+			# In front of it, or behind if it is the sort of thing that is all in front.
+			var by:Vector2=at+s[2].way*.95
+			if g.world.routes.nearest(by,.9)==g.world.routes.INVALID:by=g.world.routes.safe(at-s[2].way*1.1)
+			out.append({"kind":"seat","at":by,"middle":at,"seats":[s,q],"same":same,"score":love.setting.peace(at)*6.+room*2.+randf()*3.-minf(4.,love.setting.onlookers(at,[p]))*.7-(1.5 if g.weather and g.behaviour.exposed(at) else 0.)})
 	out.sort_custom(func(x,y):return x.score>y.score)
 	return out
 
@@ -649,6 +654,12 @@ func happened(o:Dictionary,key:String):
 			o.cue.append("love share")
 			treat(o,"snack" if bare=="share_snack" else "drink_can")
 			warm(o,1.5)
+		"chink","feed":
+			o.cue.append("love share")
+			warm(o,1.5)
+			for p in o.people:
+				var need:="thirst" if bare=="chink" else "hunger"
+				if p.mind.needs.has(need):p.mind.needs[need]=minf(g.behaviour.elapsed,p.mind.needs[need]+20.)
 		"point_out","stand_beside","take_in":
 			if o.pair.sweet:o.cue.append("love view")
 
@@ -727,7 +738,7 @@ func seat_step(o:Dictionary,key:String)->String:
 		return rest(o,5.,12.)
 	match key:
 		"t_hands":
-			var k:=pick(o,{"t_snuggle":5.+o.heat,"t_peck":2.,"t_hand_kiss":1.,"t_let_go":.6 if treats(o) and not o.said.has("shared") else .01,"-":2.})
+			var k:=pick(o,{"t_feed":3. if o.sessions[0].doc.actions.has("t_feed") else .0,"t_snuggle":5.+o.heat,"t_peck":2.,"t_hand_kiss":1.,"t_let_go":.6 if treats(o) and not o.said.has("shared") else .01,"-":2.})
 			return rest(o,5.,12.) if k=="-" else k
 		"t_cuddle":
 			var k:=pick(o,{"t_nestle":3.,"t_crown_kiss":1.4,"t_kiss":1.5+o.heat*.5,"-":1.2})
@@ -736,6 +747,10 @@ func seat_step(o:Dictionary,key:String)->String:
 				if not love.allowed(CLOSE,o.people[0],o.people[1],1.3):return "t_ease_off"
 				return rest(o,4.,10.)
 			return k
+	# Here is to them, before anything else.
+	if o.sessions[0].doc.actions.has("t_chink") and (not o.said.has("chink") or randf()<.3):
+		o.said.chink=true
+		return "t_chink"
 	if not o.said.has("shared") and o.beats>1 and randf()<.6 and o.kind=="seat":
 		var t:=treats(o)
 		if t:

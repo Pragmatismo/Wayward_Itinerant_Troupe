@@ -35,6 +35,8 @@ static func dress(s,cuddle:Dictionary,side:String,base_key:String,slide:Vector3)
 		if space:doc.nodes["t_"+id].personal_space=space.duplicate()
 	for id in cuddle.actions:
 		var from:Dictionary=cuddle.actions[id]
+		# Some of it takes a bottle, or a bowl of strawberries.
+		if from.get("laid",false) and id not in doc.get("together",[]):continue
 		var a:={"roles":{role:lay(base,from.roles[side],plain,false)},"story":true}
 		if lying:
 			for joint in REST[side]:a.roles[role].erase(joint)
