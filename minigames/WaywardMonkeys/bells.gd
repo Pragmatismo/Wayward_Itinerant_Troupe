@@ -13,11 +13,13 @@ const FADE:=.42          # how much is left of it after that
 var g
 var list:=[]             # {"o" what it is in, "at", "box", "node" once it hangs by itself, "since" it was rung, "tolls"}
 var stroke:AudioStream
+var tannoy:AudioStream    # for anything whose kit has a tannoy, which is heard all over
 var count:=0
 
 func setup(game):
 	g=game
 	stroke=Tunes.read("res://worlds/music/bell.ogg")
+	tannoy=Tunes.read("res://worlds/music/tannoy.ogg")
 	for o in g.world.objects.values():
 		if o.prop or not is_instance_valid(o.node) or not o.f.has("model"):continue
 		var keys:PackedStringArray=Cat.appearance(o.f).split("|")
@@ -27,7 +29,7 @@ func setup(game):
 		if mine.is_empty():continue
 		var mesh:ArrayMesh=Kit.build(mine)
 		var box:=mesh.get_aabb()
-		list.append({"o":o,"keys":keys,"mesh":mesh,"rest":rows.filter(func(r):return word(r)!="bell"),"box":box,"at":o.node.global_transform*box.get_center(),"node":null,"was":null,"since":INF,"tolls":0})
+		list.append({"o":o,"keys":keys,"mesh":mesh,"rest":rows.filter(func(r):return word(r)!="bell"),"box":box,"at":o.node.global_transform*box.get_center(),"node":null,"was":null,"since":INF,"tolls":0,"tannoy":Cat.entries[keys[0]].get("tannoy",false),"word":"Say something" if Cat.entries[keys[0]].get("tannoy",false) else "Ring it"})
 
 static func word(row:Array)->String:
 	if row.size()<13:return ""
@@ -48,6 +50,7 @@ func pull(p:Vector3)->bool:
 	return not b.is_empty()
 
 func ring(b:Dictionary):
+	if b.tannoy:return speak(b)
 	# Hung on its own only once it has to move.
 	if b.node==null:
 		b.was=b.o.node.mesh
@@ -64,8 +67,24 @@ func ring(b:Dictionary):
 	count+=1
 	rung.emit(b.at)
 
+# Nobody was ready for that, least of all the monkey.
+func speak(b:Dictionary):
+	b.since=0.
+	count+=1
+	rung.emit(b.at)
+	if tannoy==null:return
+	var p:=AudioStreamPlayer.new()
+	p.stream=tannoy
+	p.volume_db=-7.
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
 func tick(dt:float,m):
 	for b in list:
+		if b.tannoy:
+			b.since+=dt
+			continue
 		if m and b.since>.6 and m.velocity.length()>HIT and b.at.distance_to(m.position)<2. and far(b,m.heart())<.24:ring(b)
 		if b.since==INF:continue
 		var was:float=b.since

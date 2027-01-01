@@ -74,7 +74,7 @@ func first():
 	else:button("From the beginning",go.bind(0))
 	button("Choose a stage",stages)
 	for row in saga.titles():if row[0]!=saga.id:button("Go to:  %s"%row[1],func():leave(func():party.main.visit(row[0])))
-	button("Run about with nothing to do",roam)
+	big("Monkey around","with nothing to do",roam)
 	button("Leave",func():get_tree().quit())
 	start()
 
@@ -102,13 +102,55 @@ func stages():
 	button("Back",first)
 	start()
 
+# One that cannot be missed.
+func big(what:String,under:String,then:Callable)->Button:
+	var b:=button("",then)
+	b.custom_minimum_size=Vector2(400,101)
+	for look in [["normal",Color(.72,.36,.16,.94)],["hover",Color(.88,.47,.20,1.)],["focus",Color(1,.82,.48,.25)],["pressed",Color(.58,.28,.12,1.)]]:
+		var s:=StyleBoxFlat.new()
+		s.bg_color=look[1]
+		s.set_corner_radius_all(14)
+		if look[0]!="focus":
+			s.set_border_width_all(3)
+			s.border_color=Color("ffd27a")
+		b.add_theme_stylebox_override(look[0],s)
+	var two:=VBoxContainer.new()
+	two.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	two.alignment=BoxContainer.ALIGNMENT_CENTER
+	two.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	two.add_theme_constant_override("separation",-4)
+	for row in [[what,36,Color("fff4d6")],[under,22,Color("ffe3ae")]]:
+		var l:=Label.new()
+		l.text=row[0]
+		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size",row[1])
+		l.add_theme_color_override("font_color",row[2])
+		l.add_theme_color_override("font_outline_color",Color("3a1a10"))
+		l.add_theme_constant_override("outline_size",8)
+		two.add_child(l)
+	b.add_child(two)
+	return b
+
+# Everywhere there is, with nothing to fetch.
 func roam():
 	clear()
-	text("Run about",34,Color("ffd27a"))
+	text("Monkey around",34,Color("ffd27a"))
 	for row in party.main.levels():
-		var b:=button(row[1].title,func():leave(func():party.main.start(row[0])))
+		var b:=button(row[1].title,when.bind(row))
 		b.tooltip_text=row[1].get("about","")
 	button("Back",first)
+	start()
+
+# And how it is there at any time of the day that there is a stage for.
+func when(row:Array):
+	clear()
+	text(row[1].title,34,Color("ffd27a"))
+	button("Any old time",func():leave(func():party.main.start(row[0])))
+	var there=Saga.new()
+	if row[0] in Saga.names():
+		there.open(row[0])
+		for i in there.stages.size():button(there.stages[i].title,func():leave(func():party.main.idle(row[0],i)))
+	button("Back",roam)
 	start()
 
 func go(n:int):leave(func():party.main.party({"kind":"prep","stage":n}))

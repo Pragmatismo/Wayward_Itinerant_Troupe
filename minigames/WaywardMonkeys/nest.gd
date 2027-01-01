@@ -18,11 +18,11 @@ func setup(game):
 	g=game
 	var nest:=Vector2(g.level.start[0],g.level.start[1])
 	var face:=deg_to_rad(g.level.get("face",0.))
-	position=g.world.ground(nest)
+	position=g.home()
 	var tex:=Glow.disc()
 	for i in RING.size():
 		var way:=Vector2(sin(face+RING[i]),cos(face+RING[i]))
-		var at:Vector3=g.world.ground(nest+way*OUT)
+		var at:Vector3=g.world.ground(nest+way*OUT)+Vector3.UP*float(g.level.get("up",0.))
 		# Not in the tree.
 		if not g.posse.ray(global_position+Vector3.UP*.5,at+Vector3.UP*.5).is_empty():continue
 		var node:=MeshInstance3D.new()

@@ -91,6 +91,9 @@ func put_to_bed():
 	move_out()
 	doze()
 
+# Where it lives. up in a level is how far off the ground that is, for somewhere on a roof.
+func home()->Vector3:return world.ground(Vector2(level.start[0],level.start[1]))+Vector3.UP*float(level.get("up",0.))
+
 # As many as this are wanted for next time. They check in one at a time.
 func expect_guests(n:int):
 	if not asleep or coming or n<=0:return

@@ -56,6 +56,14 @@ func put(x:float,z:float,facing:float):
 	g.eye.setup(g)
 	await frames(40)
 
+# Where it lives, wherever that is.
+func put_home(facing:float):
+	var h:Vector3=g.home()
+	await put(h.x,h.z,facing)
+	g.monkey.position=h+Vector3.UP*.05
+	g.monkey.velocity=Vector3.ZERO
+	await frames(4)
+
 func press(a:String,on:=true):
 	if on:Input.action_press(a)
 	else:Input.action_release(a)
@@ -1182,6 +1190,18 @@ func masquerade():
 			expect(not g.crossing.is_empty(),"And somebody comes across the front")
 			expect(await until(func():return g.crossing.is_empty(),1800),"And gets to the other side")
 		else:expect(g.tunes.playing=="before","And claps politely")
+	# --- The title, and everywhere there is to go from it.
+	await main.party({"kind":"title"})
+	g=main.game
+	var f=g.front
+	var buttons:=func()->Array:return f.col.get_children().filter(func(b):return b is Button)
+	expect(buttons.call().any(func(b):return b.custom_minimum_size.y>90.),"One big button")
+	f.roam()
+	var places:Array=main.levels()
+	expect(places.map(func(r):return r[0])==saga.names() and buttons.call().size()==places.size()+1,"Every world to monkey around in, in order: %s"%[places.map(func(r):return r[1].title)])
+	for r in places:
+		f.when(r)
+		expect(buttons.call().size()==8,"%s at any time of the day"%r[1].title)
 	# --- In a hurry, from the plea to the door.
 	await main.party({"kind":"prep","stage":0})
 	g=main.game
@@ -1290,7 +1310,8 @@ func errand():
 		expect(where.size()>=int(w.get("only",1 if w.get("variant",[]) else 5)),"%d of them: %s, the nearest %d m off"%[where.size(),w.name,near])
 		print("INFO ",saga.stages[n].title," | ",w.name," | ",where.size()," | nearest ",roundi(near))
 	print("INFO ",g.people.size()," people, minders ",g.posse.keepers.values().map(func(k):return k.rule))
-	if g.level.has("weather"):await preload("res://hall_check.gd").new().test(self)
+	if saga.id=="garden":await preload("res://hall_check.gd").new().test(self)
+	if saga.id=="mall":await preload("res://saturday_check.gd").new().test(self)
 	g.animals.quarry=[]
 	await frames(60)
 	expect(g.stage.seconds==0. and g.stage.clock.text=="0:00.0","The clock waits for the first step")
@@ -1299,13 +1320,14 @@ func errand():
 	press("forward",false)
 	expect(g.stage.seconds>.8,"And then it is off")
 	# Home with something nobody asked for, then the first of it.
-	await put(g.posse.home.x,g.posse.home.y,262)
+	await put_home(262)
 	var give:=func(text:String):
 		var what:Dictionary=saga.named(text)
 		what.state=g.World.Cat.entries[what.asset].variants[what.variant if what.variant else g.World.Cat.entries[what.asset].variants.keys()[0]].keys()[0]
 		m.loot.order.append(m.body.carry(what))
-	give.call("wrist_watch")
-	expect(await until(func():return not m.loot.has(),200) and g.stage.over<0. and g.stage.rows.all(func(r):return r.state==0),"A watch is no use to anybody")
+	var no_use:String=["wrist_watch","rubber_duck"].filter(func(a):return not saga.stages[n].wants.any(func(w):return saga.get_script().suits(w,saga.named(a))))[0]
+	give.call(no_use)
+	expect(await until(func():return not m.loot.has(),200) and g.stage.over<0. and g.stage.rows.all(func(r):return r.state==0),"A %s is no use to anybody"%no_use)
 	var wants:Array=saga.stages[n].wants
 	if wants.size()>1:
 		give.call(wants[0].show)
@@ -1318,7 +1340,7 @@ func errand():
 	expect(g.stage.rows.slice(1 if wants.size()>1 else 0).all(func(r):return r.state==1),"Ticked as soon as it is on")
 	expect(g.stage.ready_to_go() and g.stage.shout.modulate.a>.1 and g.nest.beam.visible,"And a light to run to")
 	var on_:int=m.body.loads.size()
-	await put(g.posse.home.x,g.posse.home.y,262)
+	await put_home(262)
 	expect(await until(func():return g.stage.over>=0.,60),"All of it home")
 	expect(m.body.loads.size()==on_,"Still wearing it")
 	var wearing:Array=g.stage.outfit()

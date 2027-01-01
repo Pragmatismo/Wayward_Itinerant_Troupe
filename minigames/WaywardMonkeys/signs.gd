@@ -42,9 +42,9 @@ func edge(way:Vector2)->Vector2:
 
 func home():
 	var L=g.monkey.loot
-	if not L.has() and not (g.stage and g.stage.ready_to_go()) or g.monkey.here.distance_to(L.nest)<4. or g.stage and g.stage.over>=0.:return
+	if not L.has() and not (g.stage and g.stage.ready_to_go()) or g.monkey.here.distance_to(L.nest)<4. and absf(g.monkey.position.y-L.nest_y)<2. or g.stage and g.stage.over>=0.:return
 	var now:bool=g.stage and g.stage.ready_to_go()
-	var tree:Vector3=g.world.ground(L.nest)+Vector3.UP*1.5
+	var tree:Vector3=g.home()+Vector3.UP*1.5
 	var seen_:bool=g.cam.is_position_in_frustum(tree)
 	var way:=round_(tree)
 	var at:Vector2=(g.cam.unproject_position(tree)+Vector2(0,-34)).clamp(Vector2.ONE*EDGE,size-Vector2.ONE*EDGE) if seen_ else edge(way)

@@ -1,0 +1,96 @@
+{
+ "title": "Late Night Shopping",
+ "hint": "It is under glass, and everybody is looking at it. There is a microphone on the information desk. Then they will all look up.",
+ "party": 21.2,
+ "wants": [
+  {
+   "name": "The tiara in the glass case",
+   "show": "tiara|Diamonds",
+   "asset": [
+    "tiara"
+   ],
+   "variant": [
+    "Diamonds"
+   ],
+   "only": 1
+  },
+  {
+   "name": "Something round the neck",
+   "show": "pearl_necklace|Ivory",
+   "slot": "neck"
+  },
+  {
+   "name": "Shoulders. A pair",
+   "show": "shoulder_pads|Gold",
+   "asset": [
+    "shoulder_pads"
+   ]
+  },
+  {
+   "name": "A telephone. A big one",
+   "show": "brick_phone",
+   "asset": [
+    "brick_phone"
+   ],
+   "only": 2
+  },
+  {
+   "name": "Something for the wrist",
+   "show": "wrist_watch",
+   "slot": "wrist"
+  }
+ ],
+ "medals": {
+  "diamond": 230,
+  "gold": 345,
+  "silver": 520,
+  "bronze": 800
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Gold",
+   "beach_shades|Gold",
+   "anchor_pendant|Gold",
+   "brick_phone",
+   "wig|Blow-dry",
+   "briefcase|Burgundy"
+  ],
+  "says": "It is a deal. I cannot say with whom. It has pickle in."
+ },
+ "lines": [
+  [
+   "lady",
+   "Papa says whoever has the tiara may do as they please. He says it about every tiara."
+  ],
+  [
+   "rival",
+   "I shall buy it. On paper."
+  ],
+  [
+   "hero",
+   "Marigold. Wait under the ball. I have some shopping to do."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "bar_table",
+    "lobby_desk",
+    "court_bench"
+   ],
+   "odds": 0.3,
+   "most": 1,
+   "things": [
+    "brick_phone"
+   ]
+  }
+ ],
+ "level": {
+  "time": 19.7,
+  "guests": 46,
+  "doing": {
+   "round_the_shops": 0.55,
+   "at_the_pictures": 0.15
+  }
+ }
+}

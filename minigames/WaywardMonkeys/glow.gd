@@ -53,7 +53,7 @@ func setup(world):
 			if flame and p!=bulbs[0]:continue
 			var key:=[p[1],roofed,film]
 			if not kinds.has(key):kinds[key]=[]
-			kinds[key].append(Transform3D(Basis.from_scale(Vector3.ONE*(clampf(minf(p[5],p[7])*(5.5 if flame else 3.),.12,.6) if roofed else clampf(p[5]*(5.5 if flame else 3.6),.16,1.)*(1.2 if film else big))),at))
+			kinds[key].append(Transform3D(Basis.from_scale(Vector3.ONE*(minf(clampf(minf(p[5],p[7])*(5.5 if flame else 3.),.12,.6),room(at)) if roofed else clampf(p[5]*(5.5 if flame else 3.6),.16,1.)*(1.2 if film else big))),at))
 		var l:=OmniLight3D.new()
 		l.light_color=tone.lerp(Color("ffb870"),.45)
 		# Further, for one up on a post.
@@ -72,8 +72,7 @@ func setup(world):
 	for ink in kinds:
 		var m:=glare(tex)
 		m.albedo_color=Color(ink[0])
-		if ink[1]:m.use_z_clip_scale=false
-		elif ink[2]:m.z_clip_scale=.992
+		if ink[1] or ink[2]:m.use_z_clip_scale=false
 		halos.append([m,Color(ink[0])*(.45 if ink[1] else 1.),ink[1],ink[2]])
 		var many:=MultiMesh.new()
 		many.transform_format=MultiMesh.TRANSFORM_3D
@@ -85,6 +84,11 @@ func setup(world):
 		q.material_override=m
 		q.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(q)
+
+# No bigger than there is room for under the ceiling, or it shows on top of the roof.
+func room(at:Vector3)->float:
+	var h:float=place.daylight.under(Vector2(at.x,at.z))
+	return maxf(.1,(h-at.y)*2.) if h>at.y else INF
 
 func glare(tex:Texture2D)->StandardMaterial3D:
 	var m:=StandardMaterial3D.new()

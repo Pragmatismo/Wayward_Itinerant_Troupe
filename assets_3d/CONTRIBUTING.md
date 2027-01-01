@@ -41,7 +41,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `garden.py` `resort_garden.py` `resort_fixtures.py` `butterfly_garden.py` `patio.py` `hammock.py` | Trees, flowers, garden furniture and shelters |
 | `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |
 | `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
-| `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
+| `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_loot.py` `roof_garden.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |

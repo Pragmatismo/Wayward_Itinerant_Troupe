@@ -97,7 +97,7 @@ func setup(game,at:Vector2,facing:float):
 	body.ground=0.
 	body.play("stand")
 	shadow()
-	position=g.world.ground(at)+Vector3.UP*.05
+	position=(g.home() if g.has_method("home") else g.world.ground(at))+Vector3.UP*.05
 	rotation.y=facing
 	safe=position
 	roomy=position
@@ -272,7 +272,7 @@ func buried(dt:float):
 	freed+=1
 	if tricks.doing:tricks.done()
 	tricks.shy=.5
-	if g.solid.within(outside+Vector3.UP*.2):outside=roomy if not g.solid.within(roomy+Vector3.UP*.2) else g.world.ground(Vector2(g.level.start[0],g.level.start[1]))+Vector3.UP*.05
+	if g.solid.within(outside+Vector3.UP*.2):outside=roomy if not g.solid.within(roomy+Vector3.UP*.2) else g.home()+Vector3.UP*.05
 	position=outside
 	anchor=position
 	velocity=Vector3.ZERO

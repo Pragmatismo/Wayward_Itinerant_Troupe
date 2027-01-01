@@ -213,6 +213,8 @@ func roomy(place:Vector3)->bool:
 	for o in world.objects.values():
 		if not is_instance_valid(o.node) or o.f.get("model","") in ["dance_mat","wildflowers"]:continue
 		var kit:Dictionary=World.Cat.entries.get(o.f.get("model",""),{})
+		# What they are standing on is not in the way.
+		if kit.has("decks"):continue
 		var box:AABB=o.node.mesh.get_aabb()
 		var q:Vector3=o.node.global_transform.affine_inverse()*place
 		var near:float=.24 if box.size.y<2.2 else 0.

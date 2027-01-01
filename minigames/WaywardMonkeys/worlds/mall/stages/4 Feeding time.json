@@ -1,0 +1,83 @@
+{
+ "title": "Feeding Time",
+ "hint": "They cannot watch for a monkey if there is a parrot on the clock. Undo a latch. The parrots will do the rest.",
+ "party": 19.7,
+ "wants": [
+  {
+   "name": "A cap off Security",
+   "show": "hat|Security cap",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Security cap"
+   ],
+   "only": 1
+  },
+  {
+   "name": "A monkey that squeaks",
+   "show": "squeaky_monkey",
+   "asset": [
+    "squeaky_monkey"
+   ]
+  },
+  {
+   "name": "Something for the tail",
+   "show": "handbag|Emerald",
+   "slot": "tail"
+  }
+ ],
+ "medals": {
+  "diamond": 135,
+  "gold": 205,
+  "silver": 320,
+  "bronze": 510
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Gold",
+   "beach_shades|Navy",
+   "anchor_pendant|Gold",
+   "brick_phone"
+  ],
+  "says": "It is a telephone. It goes wherever I go. It has to. I cannot put it down."
+ },
+ "lines": [
+  [
+   "lady",
+   "Who are you speaking to, Monty?"
+  ],
+  [
+   "rival",
+   "Myself. I was engaged."
+  ],
+  [
+   "hero",
+   "I am going to see some people about a parrot."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "court_bench",
+    "bar_table",
+    "sofa_scallop"
+   ],
+   "odds": 0.35,
+   "most": 1,
+   "things": [
+    "handbag|Emerald",
+    "handbag|Navy",
+    "briefcase|Black"
+   ]
+  }
+ ],
+ "level": {
+  "time": 14.6,
+  "guests": 36,
+  "doing": {
+   "round_the_shops": 0.35,
+   "just_looking": 0.35
+  }
+ }
+}

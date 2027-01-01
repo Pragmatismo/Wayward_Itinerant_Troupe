@@ -50,9 +50,13 @@ For anybody small enough. Made by `mall_climbs.py`, and all of it works on any m
 | **Rope of flags** | From one gallery to the other, along the tops of the rails, at 5.25 |
 | **Balloons on a mobile** | Hangs from the glass roof, with room in the baskets for one |
 | **Bar hung from the ceiling** | At the ceiling's height. In chrome, in brass, and as a perch |
-| **Ladder on wheels** | Up against shelves |
+| **Ladder on wheels** | Up against shelves. The long one goes up through a skylight |
 | **Pergola for over tables** | 4.1 by 3.5 m, with bars all the way across |
 | **Soft play** | A tower, monkey bars, a net, a slide, a ball pit and a trampoline. The last two are bouncy |
+
+**On the roof.** A **Flat roof over a shop** stands where its front does, is drawn over a ceiling at 3.9 m and has a parapet. One **With a skylight** is a way in as long as the ceiling tile under it is left out: half a metre to the right of the middle as you face the shop from outside, and 8.5 m back. Everything else for up there goes at an elevation of 3.96: **Roof machinery**, **Growing on a roof**, a **Roof sign** and a **Maintenance shed with a party in it**. **Ivy over a wall** stands at the foot of one and comes over the top. These are made by `roof_garden.py`.
+
+**Information desk** has a microphone that works, for a monkey. Any model with `tannoy` in its kit is heard all over, instead of ringing.
 
 Going down a wall of the cinema, the first speaker is 2.7 m from the screen and its top 1.3 m below the top of the curtains. The room has to be 6.6 m high. [What else can be held on to](holds.md).
 

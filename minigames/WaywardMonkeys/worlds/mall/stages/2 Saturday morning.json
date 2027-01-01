@@ -1,0 +1,58 @@
+{
+ "title": "Saturday Morning",
+ "hint": "The hair is in the Lash Resort, by the dryers. The films are next door. Somebody upstairs is looking for a snake.",
+ "party": 19.0,
+ "wants": [
+  {
+   "name": "Some hair. Anybody's",
+   "show": "wig|Big perm",
+   "asset": [
+    "wig"
+   ],
+   "only": 4
+  },
+  {
+   "name": "A film for the night",
+   "show": "video_tape|It Came From the Shallow End",
+   "asset": [
+    "video_tape"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 85,
+  "gold": 130,
+  "silver": 205,
+  "bronze": 330
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Grey pinstripe",
+   "beach_shades|Navy"
+  ],
+  "says": "They are for the glare. I am the glare."
+ },
+ "lines": [
+  [
+   "lady",
+   "Can you see anything at all, Monty?"
+  ],
+  [
+   "rival",
+   "I have people who do that."
+  ],
+  [
+   "hero",
+   "She has gone to some trouble over her hair. So shall I. Over somebody's."
+  ]
+ ],
+ "put": [],
+ "level": {
+  "time": 10.6,
+  "guests": 24,
+  "doing": {
+   "round_the_shops": 0.6,
+   "just_looking": 0.1
+  }
+ }
+}

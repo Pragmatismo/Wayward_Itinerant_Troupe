@@ -55,6 +55,9 @@ func sight(p)->float:
 		# Nobody looks twice at a statue. Nearly nobody. They do wonder about the hat.
 		rate*=clampf(.02+.24*decked(),0.,1.)*(5. if far<2. else 1.)
 	elif hidden():rate*=.07
+	# With a film on, there is something better to look at, and it is dark.
+	if g.world.daylight.in_the_dark(m.position):rate*=.45
+	if g.posse.uproar():rate*=.4
 	if m.loot.guilt()>.5:rate*=1.5
 	if p.chat!=null or p.job:rate*=.5
 	return rate
@@ -69,14 +72,15 @@ func bang(at:Vector3):
 func bell(_at:Vector3):
 	if g.behaviour.elapsed-tolled<USED_TO:return
 	tolled=g.behaviour.elapsed
-	g.menu.tell("tolled","Everybody looks up to see what time it is",4.)
+	if g.bells.list.any(func(b):return b.tannoy and b.at.distance_to(_at)<.1):g.menu.tell("tolled","Everybody looks at the ceiling. That is where voices come from",4.)
+	else:g.menu.tell("tolled","Everybody looks up to see what time it is",4.)
 	stare()
 	rings+=1
 	if rings<=int(rules.get("bell",{}).get("times",99)):return jump_to_it()
 	# Once is the time. Twice is the time as well. After that somebody has had a word.
 	for p in g.people:
-		if is_instance_valid(p) and p.visible and p.mind and p.mind.has("shift") and p.mind.shift.job.id==rules.bell.get("wise",""):
-			g.speech.say(p,rules.bell.get("again",["Ignore that."]).pick_random(),3.)
+		if is_instance_valid(p) and p.visible and p.mind and p.mind.has("shift") and rules.bell.get("wise",{}).has(p.mind.shift.job.id):
+			g.speech.say(p,rules.bell.wise[p.mind.shift.job.id].pick_random(),3.)
 			break
 
 # Some people do more than look. It must be time.

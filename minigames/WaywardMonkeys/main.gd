@@ -109,12 +109,23 @@ func prepare()->bool:
 func home_of(level:Dictionary)->String:
 	return Files.find(ProjectSettings.globalize_path(level.project) if level.project.begins_with("res://") else level.project)
 
+# The places to run about in, in the order of the story. A level with test in it is only for the checks.
 static func levels()->Array:
 	var out:=[]
 	for file in DirAccess.get_files_at("res://levels"):
 		var d=JSON.parse_string(FileAccess.get_file_as_string("res://levels/"+file))
-		if d is Dictionary:out.append([file.get_basename(),d])
+		if d is Dictionary and not d.get("test",false):out.append([file.get_basename(),d])
+	var order:Array=load("res://saga.gd").names()
+	out.sort_custom(func(a,b):return (order.find(a[0]) if a[0] in order else 99)<(order.find(b[0]) if b[0] in order else 99))
 	return out
+
+# One of the stages as it is, and nothing to do in it.
+func idle(id:String,n:int):
+	var there=load("res://saga.gd").new()
+	there.open(id)
+	var l:Dictionary=there.level(n)
+	l.erase("stage")
+	await run(l)
 
 func start(id:String):
 	var level=JSON.parse_string(FileAccess.get_file_as_string("res://levels/%s.json"%id))

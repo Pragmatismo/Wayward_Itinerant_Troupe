@@ -1,0 +1,75 @@
+{
+ "title": "Lunch",
+ "hint": "Forty people, four counters and three brooms. The pergolas go right over the top of all of it.",
+ "party": 19.3,
+ "wants": [
+  {
+   "name": "Shoulders. A pair",
+   "show": "shoulder_pads|Coral",
+   "asset": [
+    "shoulder_pads"
+   ]
+  },
+  {
+   "name": "Somebody's lunch",
+   "show": "sausage_roll",
+   "tag": "food"
+  },
+  {
+   "name": "Something round the neck",
+   "show": "pearl_necklace|Ivory",
+   "slot": "neck"
+  }
+ ],
+ "medals": {
+  "diamond": 120,
+  "gold": 185,
+  "silver": 285,
+  "bronze": 460
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Gold",
+   "beach_shades|Navy",
+   "anchor_pendant|Gold"
+  ],
+  "says": "It is a medallion. It says what I weigh."
+ },
+ "lines": [
+  [
+   "lady",
+   "Is it real gold, Monty?"
+  ],
+  [
+   "rival",
+   "It is real."
+  ],
+  [
+   "hero",
+   "I shall bring her lunch. And shoulders to carry it on."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "court_bench",
+    "bar_table"
+   ],
+   "odds": 0.2,
+   "most": 1,
+   "things": [
+    "pearl_necklace|Ivory",
+    "neckerchief|Red spotted",
+    "pearl_necklace|Rose"
+   ]
+  }
+ ],
+ "level": {
+  "time": 12.8,
+  "guests": 40,
+  "doing": {
+   "round_the_shops": 0.45,
+   "just_looking": 0.1
+  }
+ }
+}

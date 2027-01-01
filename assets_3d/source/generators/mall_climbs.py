@@ -80,11 +80,16 @@ def trapeze(v,s):
     if v=='Chrome':
         for x,g in ((-.62,'f2c94c'),(.55,'5b3fa8')):loose(x,y-.66,0,.38,.56,.05,g);loose(x,y-.11,0,.05,.10,.02,DARK)
 def ladder(v,s):
-    """Leans on shelves and runs along them on wheels. Goes up to 2.45 m."""
-    k=len(parts)
-    for q in (-1,1):box(q*.22,0,0,.05,2.62,.07,WOOD)
-    for i in range(8):box(0,.28+i*.30,0,.42,.035,.10,shade(WOOD,1.12))
+    """Leans on shelves and runs along them on wheels, up to 2.45 m. The long one goes up through a ceiling."""
+    k=len(parts);long=v=='Long';L=4.35 if long else 2.62;c='b9c2c3' if long else WOOD
+    for q in (-1,1):box(q*.22,0,0,.05,L,.07,c)
+    # A board behind the treads, for feet that would go through. It is also something to go up.
+    box(0,.06,-.03,.42,L-.08,.014,shade(c,.9))
+    f=len(parts)
+    for i in range(round((L-.28)/.30)):stem((-.21,.28+i*.30,.012),(.21,.28+i*.30,.012),.022,shade(c,1.10))
+    as_('loose',f)
     tilted(k,(0,.05,.62),-16)
+    if long:return
     for q in (-1,1):k=len(parts);drum(0,0,0,.10,.03,DARK);place(k,(q*.25,.05,.62),turned(0,0,90))
     for q in (-1,1):box(q*.22,2.42,-.02,.04,.05,.22,BRASS)
 def pergola(v,s):
@@ -214,7 +219,7 @@ if __name__=='__main__':
     asset('balloon_mobile','Balloons on a mobile',M,T+'balloon mobile hanging atrium sculpture swing',mobile,climb='easy');extra('balloon_mobile',M,overhead=True,roosts=[[round(r*math.cos(math.radians(a)),2),.03,round(r*math.sin(math.radians(a)),2),.8,.8] for a in (45,135,225,315) for r in (.8,1.6)])
     asset('flag_line','Rope of flags from balcony to balcony',M,T+'bunting flags rope tightrope',line,climb='easy');extra('flag_line',M,overhead=True,roosts=[[0,-.01,round(-4.5+i*.9,2),1.2,0] for i in range(11)])
     asset('ceiling_bar','Bar hung from the ceiling',J,T+'bar rail trapeze hanging swing ceiling perch',trapeze,variants=('Chrome','Brass','Perch'),climb='rough');extra('ceiling_bar',J,roosts=[[x,-1.12,0,0,1.2] for x in (-.7,-.35,0,.35,.7)],walk_boxes=[])
-    asset('shelf_ladder','Ladder on wheels',J,T+'ladder library shelves climb',ladder,climb='easy',walk_boxes=[[0,.45,.55,.5,1.2]])
+    asset('shelf_ladder','Ladder on wheels',J,T+'ladder library shelves climb',ladder,variants=('On wheels','Long'),climb='easy',walk_boxes=[[0,.45,.55,.5,1.2]])
     asset('food_pergola','Pergola for over tables',M,T+'pergola trellis vine food court plastic plants',pergola,climb='easy',walk_boxes=[[x,z,.24,.24,2.5] for x in (-1.75,1.75) for z in (-1.45,1.45)])
     asset('soft_play','Soft play',M,T+'play children climbing frame bars net slide balls trampoline fun',soft,variants=('Tower','Monkey bars','Slide','Ball pit','Trampoline','Net'),texture=PLAY.code(True),climb='easy')
     asset('play_closed_sign','Closed for a deep clean',M,T+'play sign closed board',closed,texture=PLAY.code(True))

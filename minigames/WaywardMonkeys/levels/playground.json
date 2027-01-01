@@ -1,5 +1,6 @@
 {
  "title": "Playground",
+ "test": true,
  "about": "The trees by the beach, with some furniture to jump on.",
  "project": "Sunward",
  "map": "hotel",

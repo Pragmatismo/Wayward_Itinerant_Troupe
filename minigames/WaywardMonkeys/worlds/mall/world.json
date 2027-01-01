@@ -1,0 +1,224 @@
+{
+ "about": "The fourth world. Everything in it means what it does in the others'. Home is up on a roof, so up in level is how high that is, and out is where a monkey that has been caught is put: x, z and which way it faces.",
+ "title": "The Halcyon Centre",
+ "after": "garden",
+ "invite": "on the roof, by the boiler. Shoulders will be worn",
+ "music": {
+  "bpm": 140,
+  "before": "before.ogg",
+  "drop": "drop.ogg",
+  "after": "after.ogg"
+ },
+ "cast": {
+  "hero": {
+   "name": "Marmaduke",
+   "coat": "Brown"
+  },
+  "rival": {
+   "name": "Monty",
+   "coat": "Grey",
+   "called": "Monty"
+  },
+  "lady": {
+   "name": "Marigold",
+   "coat": "Golden",
+   "wears": [
+    "wig|Big perm",
+    "pearl_necklace|Rose"
+   ]
+  }
+ },
+ "crowd": 7,
+ "plea": [
+  [
+   "lady",
+   "Marmaduke! Papa has taken a shed. On a roof. There is a ball with mirrors on, and nobody knows who owns it."
+  ],
+  [
+   "hero",
+   "I like the hair."
+  ],
+  [
+   "lady",
+   "It is called a perm. It is permanent until I take it off."
+  ],
+  [
+   "lady",
+   "It is the nineteen-eighties, and one must have things. Mr Montague is in business now. He is called Monty."
+  ],
+  [
+   "hero",
+   "What sort of business?"
+  ],
+  [
+   "lady",
+   "He says it is mostly lunch. Do go shopping, my dear. It is all downstairs, and the skylight is open."
+  ]
+ ],
+ "says": {
+  "diamond": [
+   [
+    "lady",
+    "Marmaduke! I have gone weak at every one of my knees."
+   ],
+   [
+    "lady",
+    "You are positively next year."
+   ]
+  ],
+  "gold": [
+   [
+    "lady",
+    "Marmaduke. You look expensive."
+   ],
+   [
+    "lady",
+    "Papa asked what you do. I said, look at him. He does that."
+   ]
+  ],
+  "silver": [
+   [
+    "lady",
+    "Very up to the minute, my dear. Last minute, but up to it."
+   ],
+   [
+    "lady",
+    "I should put you in a window."
+   ]
+  ],
+  "bronze": [
+   [
+    "lady",
+    "It is what they call casual."
+   ],
+   [
+    "lady",
+    "You still have the tag on. Is it… somebody else's tag?"
+   ]
+  ],
+  "none": [
+   [
+    "lady",
+    "Oh. Marmaduke. They have switched the ball off at the wall."
+   ],
+   [
+    "lady",
+    "The shops shut, my dear. Some of them for good."
+   ]
+  ]
+ },
+ "asks": "Marigold. Might I have the…",
+ "spotted": [
+  "I thought you would never… oh. Whatever has happened to Monty's shoulders?",
+  "Yes! That is, before the… goodness. Is he wearing those indoors? At night?",
+  "My answer is… oh, do look. Monty has got something on a chain.",
+  "You had only to… Marmaduke, why is Monty shouting at a brick?",
+  "I have been simply longing… oh. That was not his hair this morning.",
+  "Now, while the ball is going round… oh, Monty. Is that a sandwich?"
+ ],
+ "grumbles": [
+  "I could have that made for less.",
+  "Call my office. It is a bush.",
+  "Last season.",
+  "I am in a meeting. This is it.",
+  "Buy, sell. I forget which that is."
+ ],
+ "finery": [
+  "beach_shades|Red",
+  "hat|Baseball cap",
+  "neckerchief|Red spotted",
+  "headphones",
+  "beach_shades|Teal",
+  "bow_tie|Gold",
+  "shoulder_pads|Coral",
+  "garment|Knitted jumper",
+  "wig|Mullet",
+  "sunglasses",
+  "pearl_necklace|Rose",
+  "shoulder_pads|Grey pinstripe",
+  "wig|Blue rinse",
+  "handbag|Emerald",
+  "beach_shades|Gold",
+  "wig|Big perm",
+  "briefcase|Black",
+  "shoulder_pads|Gold",
+  "wig|Blow-dry",
+  "tiara|Rubies",
+  "hat|Security cap"
+ ],
+ "finale": {
+  "rival": "I do the doors. They are automatic.",
+  "lines": [
+   [
+    "lady",
+    "Monty says you have no prospects, no portfolio, and no shoes."
+   ],
+   [
+    "hero",
+    "I have a tiara. It still has the price on."
+   ],
+   [
+    "lady",
+    "Marmaduke. Hold me. Mind the shoulders."
+   ]
+  ],
+  "board": {
+   "title": "THE FINAL DANCE",
+   "small": "Mr Marmaduke and Miss Marigold, of the roof"
+  },
+  "end": {
+   "title": "THE END",
+   "small": "Please take your belongings with you"
+  }
+ },
+ "level": {
+  "project": "res://worlds/mall",
+  "map": "mall",
+  "people": true,
+  "lamps": true,
+  "weather": [
+   [
+    0,
+    "Sunny"
+   ]
+  ],
+  "guests": 28,
+  "time": 11.0,
+  "start": [
+   15.2,
+   13.2
+  ],
+  "up": 3.96,
+  "face": 90,
+  "out": [
+   18.6,
+   20.6,
+   180
+  ],
+  "home": "the shed on the roof",
+  "away": 6,
+  "safe": 6,
+  "strew": true,
+  "hire": [
+   {
+    "job": "counter_server",
+    "group": "Local",
+    "count": 3,
+    "at": [
+     [
+      -3.4,
+      15.7
+     ],
+     [
+      1.3,
+      15.7
+     ],
+     [
+      6.0,
+      15.7
+     ]
+    ]
+   }
+  ]
+ }
+}

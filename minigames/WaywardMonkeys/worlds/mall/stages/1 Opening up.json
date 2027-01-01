@@ -1,0 +1,89 @@
+{
+ "title": "Opening Up",
+ "hint": "Drop in by the skylight. Nobody has ever come in that way, so nobody is looking at it.",
+ "party": 18.6,
+ "wants": [
+  {
+   "name": "Something for the eyes",
+   "show": "beach_shades|Red",
+   "slot": "eyes"
+  },
+  {
+   "name": "Something for the wrist",
+   "show": "wrist_watch",
+   "slot": "wrist"
+  }
+ ],
+ "medals": {
+  "diamond": 60,
+  "gold": 95,
+  "silver": 150,
+  "bronze": 250
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Grey pinstripe"
+  ],
+  "says": "Monty. As in full. They are not my own shoulders. They are better."
+ },
+ "lines": [
+  [
+   "lady",
+   "How tremendously wide, Mr Montague."
+  ],
+  [
+   "rival",
+   "Monty. One goes through doors sideways. It looks busy."
+  ],
+  [
+   "hero",
+   "I shall need to be seen. And to know what time it is."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "court_bench",
+    "lobby_coffee"
+   ],
+   "odds": 0.5,
+   "most": 1,
+   "things": [
+    "sunglasses",
+    "beach_shades|Teal",
+    "wrist_watch"
+   ]
+  }
+ ],
+ "level": {
+  "time": 8.9,
+  "guests": 5,
+  "not_yet": [
+   "edna_mould",
+   "vera_mould",
+   "kevin_hobbs",
+   "raymond_delacourt",
+   "desiree_vance",
+   "len_catchpole",
+   "clive_record",
+   "mr_pemberton",
+   "maureen_flint"
+  ],
+  "hire": [
+   {
+    "job": "counter_server",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     [
+      1.3,
+      15.7
+     ]
+    ]
+   }
+  ],
+  "doing": {
+   "round_the_shops": 0.8
+  }
+ }
+}

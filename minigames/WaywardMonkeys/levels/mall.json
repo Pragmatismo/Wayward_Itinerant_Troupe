@@ -1,17 +1,17 @@
 {
  "title": "The Halcyon Centre",
- "about": "A shopping centre on a Saturday in 1988: ten shops, a food court, a cinema with a film on, trees in tubs, a pet shop with the lids on, and an upstairs that has been about to open since 1985.",
+ "about": "A shopping centre on a Saturday in 1988: ten shops, a food court, a cinema with a film on, a pet shop with the lids on, an upstairs that has been about to open since 1985, and a shed on the roof.",
  "project": "res://worlds/mall",
  "map": "mall",
  "people": true,
  "lamps": true,
  "time": 11.0,
  "start": [
-  -43.0,
-  12.0
+  15.2,
+  13.2
  ],
- "face": 120,
- "home": "the pine tree",
+ "face": 90,
+ "home": "the shed on the roof",
  "strew": true,
  "guests": 32,
  "hire": [
@@ -39,5 +39,13 @@
   "round_the_shops": 0.55,
   "at_the_pictures": 0.2,
   "just_looking": 0.12
- }
+ },
+ "up": 3.96,
+ "out": [
+  18.6,
+  20.6,
+  180
+ ],
+ "away": 6,
+ "safe": 6
 }

@@ -17,6 +17,7 @@ var look:=0.
 var pressed:=-1.
 var unload:=0.
 var nest:=Vector2.ZERO
+var nest_y:=0.           # and how high up that is
 var hoard:=[]            # what is at home
 var whose:={}            # and what each of them was
 var laid:=[]             # left lying about by strew()
@@ -38,6 +39,7 @@ func setup(monkey):
 	g=m.g
 	rules=read()
 	nest=Vector2(g.level.start[0],g.level.start[1])
+	nest_y=g.home().y
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	tag.no_depth_test=true
 	tag.fixed_size=true
@@ -63,6 +65,7 @@ static func title(what:Dictionary)->String:
 
 # --- What it has ------------------------------------------------------------
 
+func at_nest()->bool:return m.here.distance_to(nest)<HOME and absf(m.position.y-nest_y)<1.4
 func has()->bool:return not order.is_empty()
 func holding()->Array:return order.map(func(s):return m.body.loads[s].what)
 # The worst of it, 0 to 1: how much anybody would mind.
@@ -241,8 +244,17 @@ func put_down(slot:String,way:=Vector3.ZERO):
 	if what.is_empty():return
 	count.dropped+=1
 	if way==Vector3.ZERO:way=Vector3(sin(m.rotation.y),0,cos(m.rotation.y))*.35
-	var at:Vector3=g.world.ground(g.world.routes.safe(m.here+Vector2(way.x,way.z)))
+	var at:=rest_at(way)
 	g.animals.toss(g.animals.likeness(what),m.heart(),at,.4,func():place(what,at))
+
+# The floor, or the roof or the balcony if that is what it is standing on.
+func rest_at(way:Vector3)->Vector3:
+	var q:Vector3=m.position+Vector3(way.x,0,way.z)
+	if m.position.y-g.world.ground(m.here).y>2.4:
+		for p in [q,m.position]:
+			var hit:Dictionary=m.tricks.ray(p+Vector3.UP*.4,p+Vector3.DOWN*.9)
+			if hit and hit.normal.y>.8:return hit.position+Vector3.UP*.01
+	return g.world.ground(g.world.routes.safe(Vector2(q.x,q.z)))
 
 func place(what:Dictionary,at:Vector3,turn:=0.,wanted:=true):
 	var o=g.animals.lay(what,at,wanted)
@@ -284,10 +296,10 @@ func tick(dt:float):
 		if near.is_empty() and g.bells and m.scare.butter<=0. and not m.scare.helpless():
 			var bell:Dictionary=g.bells.near(m.heart())
 			if bell:
-				tag.text="Ring it"
+				tag.text=bell.get("word","Ring it")
 				tag.global_position=bell.at+Vector3.UP*.1
 				tag.show()
-				if g.menu:g.menu.tell("bell","F to ring it",4.,2)
+				if g.menu:g.menu.tell("bell","F to %s"%bell.get("word","Ring it").to_lower(),4.,2)
 			else:
 				var shut:Dictionary=g.animals.cages.near(m.heart(),REACH)
 				if shut:
@@ -301,9 +313,9 @@ func tick(dt:float):
 		tag.global_position=near.at+Vector3.UP*.14
 	shown-=dt
 	tally.modulate.a=move_toward(tally.modulate.a,1. if shown>0. else 0.,dt*2.)
-	if g.stage and g.stage.ready_to_go() and m.here.distance_to(nest)<HOME and m.scare.stage=="":g.stage.home_in_style()
+	if g.stage and g.stage.ready_to_go() and at_nest() and m.scare.stage=="":g.stage.home_in_style()
 	elif g.stage and g.stage.over>=0.:pass
-	elif order and m.here.distance_to(nest)<HOME and m.scare.stage=="":
+	elif order and at_nest() and m.scare.stage=="":
 		unload+=dt
 		if unload>EACH:
 			unload=0.
@@ -319,7 +331,8 @@ func stash(slot:String):
 	count.home+=1
 	var n:int=count.home
 	var a:float=n*2.4
-	var at:Vector3=g.world.ground(nest+Vector2(cos(a),sin(a))*(.35+.11*sqrt(n)))
+	var q:=nest+Vector2(cos(a),sin(a))*(.35+.11*sqrt(n))
+	var at:=Vector3(q.x,nest_y if g.level.has("up") else g.world.ground(q).y,q.y)
 	g.animals.toss(g.animals.likeness(what),m.heart(),at,.5,func():
 		var o=place(what,at,randf()*360.,false)
 		if o:
@@ -363,7 +376,7 @@ func strew():
 	var away:float=float(g.level.get("away",0.))
 	var rows:Array=g.level.get("put",[])+rules.get("strew",[])
 	for o in g.world.objects.values():
-		if o.prop or not is_instance_valid(o.node) or o.at.distance_to(nest)<away:continue
+		if o.prop or not is_instance_valid(o.node) or o.at.distance_to(nest)<away and absf(o.node.global_position.y-nest_y)<2.:continue
 		for row in rows:
 			if o.f.get("model","") not in row.on or hers.randf()>float(row.get("odds",.5)):continue
 			var tri:TriangleMesh=o.node.mesh.generate_triangle_mesh()

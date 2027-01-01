@@ -1,0 +1,98 @@
+{
+ "title": "The Big Picture",
+ "hint": "Up the curtains, along the top and round the walls. The last reel is on the last speaker. The chicken is by the front door, and can only see his feet.",
+ "party": 20.4,
+ "wants": [
+  {
+   "name": "The last reel",
+   "show": "film_reel",
+   "asset": [
+    "film_reel"
+   ],
+   "only": 1
+  },
+  {
+   "name": "A bucket of popcorn",
+   "show": "popcorn_tub|Bucket",
+   "asset": [
+    "popcorn_tub"
+   ]
+  },
+  {
+   "name": "The chicken’s head",
+   "show": "hat|Chicken’s head",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Chicken’s head"
+   ],
+   "only": 1
+  }
+ ],
+ "medals": {
+  "diamond": 140,
+  "gold": 215,
+  "silver": 330,
+  "bronze": 530
+ },
+ "rival": {
+  "wears": [
+   "shoulder_pads|Gold",
+   "beach_shades|Navy",
+   "anchor_pendant|Gold",
+   "brick_phone",
+   "wig|Blow-dry"
+  ],
+  "says": "It is all my own. I have the receipt."
+ },
+ "lines": [
+  [
+   "lady",
+   "It did not move when you did, Monty."
+  ],
+  [
+   "rival",
+   "It is loyal."
+  ],
+  [
+   "hero",
+   "Marigold. Do you care for the pictures? I can get you the end of one. And a chicken."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "court_bench",
+    "sofa_slatted"
+   ],
+   "odds": 0.3,
+   "most": 1,
+   "things": [
+    "hat|Fedora",
+    "hat|Baseball cap"
+   ]
+  },
+  {
+   "on": [
+    "cinema_seats",
+    "court_bench",
+    "sofa_slatted"
+   ],
+   "odds": 0.3,
+   "most": 1,
+   "things": [
+    "popcorn_tub|Bucket",
+    "popcorn_tub|Small"
+   ]
+  }
+ ],
+ "level": {
+  "time": 18.6,
+  "guests": 40,
+  "doing": {
+   "at_the_pictures": 0.7,
+   "round_the_shops": 0.15
+  }
+ }
+}

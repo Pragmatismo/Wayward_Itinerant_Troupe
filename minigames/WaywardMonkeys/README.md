@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel, then a harbour, and then a garden party. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, then a harbour, then a garden party, and then a shopping centre. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the harbour, the garden party and the practice levels.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all four places with nothing to do in them, at any old time or as they are in any of their stages.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -102,7 +102,7 @@ The grounds of a country house, on the day of her ladyship's garden party. The s
 
 ## The Halcyon Centre
 
-A shopping centre on a Saturday in 1988, with everybody in it, and a place to run about in. There is no list yet. **Run about with nothing to do** has it. Open `worlds/mall/mall.map` in the map editor to move things about. The roof, the bridges and upstairs are put away there, and come back on the **Ceilings** tab. [The plan](TODO.md#9-the-mall).
+A shopping centre on a Saturday in 1988. Papa has taken the maintenance shed on the roof, and Montague is in business. The six stages are one Saturday, from opening up to late night shopping. Open `worlds/mall/mall.map` in the map editor to move things about. The roof, the bridges and upstairs are put away there, and come back on the **Ceilings** tab. [The plan](TODO.md#9-the-mall).
 
 | Way across | |
 |---|---|
@@ -113,6 +113,8 @@ A shopping centre on a Saturday in 1988, with everybody in it, and a place to ru
 | Without touching the floor | Poles with pennants all along the edge of the gallery, flags on ropes across it, balloons over the fountain, bars in the dress shop and perches in the pet shop |
 | The Majestic | Up the red curtains, along the top, and off it on to the speaker on the side wall. Then round the lamp to the next one, and the next. There is something on the last |
 | Roof | Up a drainpipe outside, over the shops, up another and along the glass. There is a pane missing |
+| Skylights | Two of them, propped open, in the roof over the shops. One is over the conveniences, near the shed: jump for it off the cubicle wall. The other is over the video shop, and has a ladder |
+| Round the back | Trees, bushes, and ivy up the wall to the shed. Get caught and this is where you are put out, by the bins |
 
 | Who | |
 |---|---|
@@ -125,11 +127,15 @@ A shopping centre on a Saturday in 1988, with everybody in it, and a place to ru
 
 **The pet shop.** Press **F** at any cage to open it. The parrots do the others for you, and shout if they see you with anything that is not yours. The snake comes out last. It is worse than the cat: it only moves when you are not looking at it, and it can climb. If it gets hold of you, keep pressing **Space** and you pop out of the top. [How it thinks](../../assets_3d/guides/animals.md#winding-round).
 
-Who they all are is in `worlds/mall/people`, and where they start is on the map. Home is the pine tree across the grass from the front door. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
+**To get by.** Nobody looks twice at a monkey keeping still in a shop window among the dummies. It is dark at the pictures, and everybody is looking the other way. With four or more cages open, security have other things to look at. And there is a microphone on the information desk: press **F** and everybody looks at the ceiling, and security run to see who that was. That works twice.
+
+**The list** has hair, shoulder pads, a telephone with its own aerial, a cap off Security, the chicken's head, the tiara in the glass case, and the last reel, which is on the last speaker and would be a shame to waste.
+
+Who they all are is in `worlds/mall/people`, and where they start is on the map. Home is the shed. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
 
 ## Making a stage
 
-A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](worlds/harbour) comes `after` it, and [garden](worlds/garden) after that. Those two folders are projects as well: a map, a timetable, what sort of people come, and in the garden's some `people` of its own.
+A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour](worlds/harbour) comes `after` it, then [garden](worlds/garden) and then [mall](worlds/mall). Those three folders are projects as well: a map, a timetable, what sort of people come, and in the last two some `people` of their own.
 
 | | |
 |---|---|
@@ -146,7 +152,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}` |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
 
 **The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 
@@ -158,7 +164,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](
 - **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage: a gold tick for what you have on, a green one for what is home. **nest.gd** is the lanterns, the music and the light at the tree. The light comes on when there is nothing left to fetch.
 - **The place is put up once**, before the title, and then kept until you go to another. Whoever a stage has no use for goes home. While there is a party on it sleeps, with everybody in it holding still, and the guests the next stage needs check in one at a time. `put_to_bed()` and `wake()` in **play.gd**, `expect()` in **main.gd**. The next stage is later the same day, or the next one if it has to be.
 
-- **levels/** has one file each: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
+- **levels/** has one file each, and **Monkey around** lists them, apart from any with `test`, which are for the checks: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
@@ -188,6 +194,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=mall --stage=1
 ```
 
 `--world=harbour` goes with `--party` and `--stage`. Those go to every party there is, and check that everything on a stage's list can be found. To look at one thing, `--party=prep --stage=3`, `--party=debrief --stage=3 --seconds=90` or just `--stage=3` goes straight there.

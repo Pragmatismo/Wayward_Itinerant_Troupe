@@ -154,6 +154,7 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] A first layout to run about in
 - [x] Curtains, speakers and lamps to go round the cinema on, poles along the galleries, ropes of flags, balloons, and a soft play
 - [x] A proper counter in the jeweller's
+- [x] A flat roof over the shops, with a garden nobody planted, skylights to drop in by, and a shed with a party in it
 - [ ] Move things until the routes are right, by playing it
 - [x] Odds and ends: shop signs, posters, geraniums, a statue, a cannon, nests
 - [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going
@@ -263,7 +264,9 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 - [x] People throw coins in the fountain
 - [ ] And you can have them back out
 - [x] It is dark in the cinema
-- [ ] And everybody is looking the other way
+- [x] And everybody is looking the other way
+- [x] A microphone somebody has left switched on
+- [x] A monkey keeping still among the shop dummies is a shop dummy
 
 ### Who minds (?)
 
@@ -277,12 +280,13 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 
 ### To steal (?)
 
-- [x] Videos, off the shelves
-- [ ] A wig, a shoulder pad, roller skates, a walkman, one shoe, the mascot's head
+- [x] Videos, wigs, shoulder pads, a portable telephone, a briefcase, the last reel, the mascot's head, a cap off Security and the tiara under glass
+- [ ] Roller skates, a walkman, one shoe
 
 ### Then
 
-- [ ] Six stages, and a party. On the roof, or in the cinema after the last showing (?)
+- [x] Six stages, and a party on the roof
+- [ ] Medal times, by playing them. They are guesses
 
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
 

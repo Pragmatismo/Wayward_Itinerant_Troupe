@@ -21,6 +21,7 @@ var rooms:={}            # key in chasers.json -> polygons
 var patches:={}          # and the places round the things they look after
 var home:=Vector2.ZERO
 var safe:=7.             # nobody goes this near its tree
+var up:=0.               # how high up that is
 var clips:={}
 var outside:=0.
 var wait:=0.
@@ -122,6 +123,7 @@ func setup(game):
 	m=g.monkey
 	rules=read()
 	home=Vector2(g.level.start[0],g.level.start[1])
+	up=float(g.level.get("up",0.))
 	safe=float(g.level.get("safe",rules.get("safe",7.)))
 	for id in rules.get("people",{}):
 		var d:Dictionary=rules.people[id]
@@ -213,7 +215,7 @@ func inside(id:String,q:Vector2,edge:=0.)->bool:
 				if Geometry2D.get_closest_point_to_segment(q,room[i],room[(i+1)%room.size()]).distance_to(q)<edge:return true
 	return false
 
-func at_home()->bool:return m.here.distance_to(home)<safe
+func at_home()->bool:return m.here.distance_to(home)<safe and (up<=0. or m.position.y>g.home().y-1.)
 # Under a ceiling, or a glass roof that is part of a building, whatever is going on over a bar in the garden.
 func indoors()->bool:return (g.world.plan.get("ceilings",{}).has(Plan.cell_key(Vector2i(m.here.floor()))) or under_glass()) and g.world.daylight.sheltered(m.position+Vector3.UP*.1)
 var glass=null           # [which way round it is, half its width and depth] for each roof like that
@@ -257,7 +259,7 @@ func over(k)->bool:
 	if k.d.has("seeks"):return at_home() or not wanted()
 	return at_home() or not ground(k,m.here,EDGE) or aloft() or not minds(k)
 
-func allowed(k,q:Vector2)->bool:return true if k.has_method("beyond") else q.distance_to(home)>safe if k.d.has("seeks") else ground(k,q)
+func allowed(k,q:Vector2)->bool:return true if k.has_method("beyond") else q.distance_to(home)>safe or up>2. if k.d.has("seeks") else ground(k,q)
 
 # Something has gone off a stall, and there is somebody behind it. True if they will see to it.
 func robbed(what:Dictionary)->bool:
@@ -319,6 +321,10 @@ func muster():
 		var k=(load("res://%s.gd"%rules.people[id].by) if rules.people[id].has("by") else Keeper).new()
 		k.setup(self,p,rules.people[id],id)
 		keepers[p]=k
+
+# Half the pet shop is out. Whoever is looking for a monkey has other things to look at.
+const LOOSE:=4
+func uproar()->bool:return g.animals.cages.list.filter(func(c):return c.open and g.minutes-c.get("since",-INF)<40.).size()>=LOOSE
 
 # Something moved. The nearer it is and the faster it goes, the sooner they are sure.
 func spots(k)->bool:
@@ -398,8 +404,11 @@ func put_out():
 	m.loot.give_all_back()
 	heard.clear()
 	asked_for=-INF
-	var facing:=deg_to_rad(g.level.get("face",0.))
-	m.position=g.world.ground(home)+Vector3.UP*.05
+	# Back to where it lives, or out by the bins if a level says where those are: x, z and which way it faces.
+	var bins:Array=g.level.get("out",[])
+	var facing:=deg_to_rad(bins[2] if bins else g.level.get("face",0.))
+	var at:Vector2=Vector2(bins[0],bins[1]) if bins else home
+	m.position=(g.world.ground(at) if bins else g.home())+Vector3.UP*.05
 	m.safe=m.position
 	m.velocity=Vector3.ZERO
 	m.rotation.y=facing
@@ -411,4 +420,4 @@ func put_out():
 	g.eye.yaw=m.rotation.y+PI
 	g.eye.pitch=-.22
 	g.eye.at=m.position+Vector3.UP*g.eye.HIGH
-	winner.tip_out(g.world.routes.safe(home+Vector2(sin(facing),cos(facing))*2.2))
+	winner.tip_out(g.world.routes.safe(at+Vector2(sin(facing),cos(facing))*2.2))
