@@ -430,6 +430,8 @@ func put(l:Dictionary,c:Dictionary,dt:float):
 		to=Transform3D(Basis(x,-down,x.cross(-down)),at)*w.at
 	else:
 		to=bone_at(w.bone)*w.at
+		# Balanced, and not very well.
+		if l.has("tip"):to.basis=l.tip*to.basis
 		# Sat down with it, it is in its hands.
 		var held_:String=c.get("held","") if w.slot in ["mouth","arm"] and clip==w.plays else ""
 		l.held=move_toward(l.held,1. if held_ else 0.,dt*6.)

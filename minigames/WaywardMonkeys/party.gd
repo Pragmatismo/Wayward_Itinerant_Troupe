@@ -411,7 +411,7 @@ func enter_rival():
 	frame("wide",6.)
 	hush()
 	pin([])
-	board.write({"title":"Mr %s"%rival_name(),"small":"has arrived"})
+	board.write({"title":rival_name(),"small":"has arrived"})
 	come_in("strut")
 	stare(rival)
 	hero.look=rival
@@ -461,7 +461,7 @@ func come_in(walk:String,from:Vector3=WING.rival):
 
 func banter():converse([["rival",saga.stages[n].rival.get("says","")]]+saga.stages[n].get("lines",[]),Callable(),true)
 
-func rival_name()->String:return saga.world.cast.rival.name
+func rival_name()->String:return saga.world.cast.rival.get("called","Mr "+saga.world.cast.rival.name)
 
 func list():
 	var s:Dictionary=saga.stages[n]
@@ -653,7 +653,7 @@ func spotted(i:int):
 
 func back_again():
 	tunes.strike_up("before")
-	board.write({"title":"Mr %s"%rival_name(),"small":"has changed"})
+	board.write({"title":rival_name(),"small":"has changed"})
 	# He is well on his way by the time anybody is looking.
 	come_in("strut",Vector3(2.9,0,1.05))
 	frame("wide",5.)

@@ -24,7 +24,8 @@ var emptied:={}          # fixture id -> [how many it has had, when]
 var tag:=Label3D.new()   # what you would get
 var tally:=Label.new()
 var shown:=0.
-var count:={"taken":0,"dropped":0,"home":0,"lost":0,"snatched":0}
+var wobble:=0.           # how near something balanced is to coming down
+var count:={"topples":0,"taken":0,"dropped":0,"home":0,"lost":0,"snatched":0}
 
 static func read()->Dictionary:
 	var d=JSON.parse_string(FileAccess.get_file_as_string("res://loot.json"))
@@ -193,6 +194,37 @@ func take(t:Dictionary)->bool:
 	if g.folk and not what.get("stash",false):g.folk.stolen(what,t.at,owner_,t.kind)
 	return true
 
+# --- Something that has to be kept level -----------------------------------------------
+
+# A cake. steady in carry.json is how many seconds of running it will stand for.
+func balance(dt:float):
+	var slot:=""
+	var long:=0.
+	for s in order:
+		long=float(Creature.book().things.get(m.body.loads[s].what.asset,{}).get("steady",0.))
+		if long>0.:
+			slot=s
+			break
+	if not slot:
+		wobble=0.
+		return
+	if g.menu:g.menu.tell("steady","Walk with that. Running is what drops it",4.5,2)
+	var quick:float=m.pace
+	if m.scare.stage in ["tumble","thrown","bolt","fright"] or m.tricks.doing in ["swing","slide","dive"]:wobble+=dt*2.
+	elif not m.standing:wobble+=dt*.35
+	elif quick>2.4:wobble+=dt*clampf(quick/m.RUN,.5,1.2)/long
+	else:wobble=maxf(0.,wobble-dt*(.55 if quick>.4 else .9))
+	if m.landed==0. and m.hard>3.:wobble+=.25
+	var how:=smoothstep(0.,1.,clampf(wobble,0.,1.))
+	var t:float=g.behaviour.elapsed
+	m.body.loads[slot].tip=Basis(Vector3.RIGHT,sin(t*7.3)*how*.44)*Basis(Vector3.BACK,cos(t*5.9)*how*.50)
+	if wobble<1.:return
+	wobble=0.
+	count.topples+=1
+	m.body.loads[slot].erase("tip")
+	if g.menu:g.menu.tell("toppled","The right way up, by some miracle",3.5,3)
+	put_down(slot,Vector3(m.velocity.x,0,m.velocity.z).limit_length(1.)*.6 if quick>.5 else Vector3.ZERO)
+
 # --- Losing it --------------------------------------------------------------
 
 func let_go(slot:String)->Dictionary:
@@ -233,6 +265,7 @@ func give_all_back():
 # --- Every step -------------------------------------------------------------
 
 func tick(dt:float):
+	balance(dt)
 	if pressed>=0.:
 		pressed+=dt
 		if pressed>HOLD:

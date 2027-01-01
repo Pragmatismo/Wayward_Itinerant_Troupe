@@ -385,6 +385,10 @@ def garden():
     write('animations/garden_service/object/wheelbarrow.caj',dict(format=FORMAT,asset='wheelbarrow',roles=['guest'],slots={'left':{'guest':[.80,0,-.05,-90]},'right':{'guest':[-.80,0,-.05,90]}},occupancy='single',start='standing',variants={},nodes=N,actions={'fork':fork,'admire':back_}))
     # In the hand, wherever they are standing. fright.gd and the like can aim it.
     clip('hose_aim','Aim the hose',30,[(0,aim(0)),(15,aim(.12)),(29,aim(0))],[prop('hose_nozzle',[noz(0,0,-4),noz(15,.12,-6),noz(29,0,-4)],**H)],loop=True)
+    # Nothing is coming out of it. Then something is.
+    up=lambda f,y=1.44,p=-96:at(f,0,y,.36,p,0,0,1,1);look=lambda d=0,**k:me(R=(-.05,1.36+d,.36),L=(.06,1.26+d,.34),spine=8,head=(12,0,d*60),**k)
+    clip('hose_peer','Look down the hose',84,[(0,look()),(20,look(.02)),(34,look(-.02)),(44,look(.03)),(50,look(-.03)),(56,look(.03)),(62,look(0)),(83,look())],[prop('hose_nozzle',[up(0),up(20,1.46),up(34,1.42),up(44,1.47,-90),up(50,1.41,-100),up(56,1.47,-90),up(62,1.44),up(83)],**H)],loop=True)
+    clip('hose_face','Get it in the face',72,[(0,look()),(4,me(R=(-.10,1.30,.44),L=(.10,1.22,.42),spine=-16,head=(-22,0,0),z=-.05)),(22,me(R=(-.16,1.24,.46),L=(.12,1.18,.44),spine=-20,head=(-26,14,8),z=-.08)),(38,me(R=(-.14,1.20,.44),L=(.14,1.20,.42),spine=-18,head=(-24,-14,-8),z=-.08)),(56,me(R=(-.18,1.0,.30),L=(.16,1.0,.20),spine=4,head=(16,0,0))),(71,me(R=(-.18,1.0,.30),L=(.16,1.0,.20),spine=6,head=(20,0,0)))],[prop('hose_nozzle',[up(0),at(4,-.02,1.34,.44,-62,0,0,1,1),at(38,-.02,1.28,.46,-56,0,0,1,1),at(56,-.10,1.02,.36,-8,0,0,1,0),at(71,-.10,1.02,.36,-8,0,0,1,0)],**H)])
 
 
 # ------------------------------------------------------------------ the rest of the staff

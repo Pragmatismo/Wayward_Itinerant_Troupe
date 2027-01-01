@@ -682,6 +682,7 @@ func dry_off(p):
 
 func decide(p):
 	if g.events.holds(p) or g.commute.holds(p) or g.trips.has(p) or g.mischief.busy(p) or g.romance.holds(p):return
+	if g.downpour.step(p):return
 	if g.tidy.step(p) or g.shop.step(p) or g.animals.step(p) or g.airing.step(p):return
 	if p.mind.has("flow"):
 		paths.tick(self,p)

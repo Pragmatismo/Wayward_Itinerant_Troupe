@@ -228,13 +228,13 @@ def patch(v,s):
 
 asset('garden_bench','Garden bench','furniture/seating',tags+'park wood seat',bench,('Park green','Teak'))
 asset('sitting_shed','Garden sitting shed',structures,tags+'seat shelter arbour bench',shed,('Lagoon','Coral'),
-      walk_boxes=post_boxes(1.1,.77)+[[0,-.78,2.2,.08,2.3],[0,0,1.72,.52,.98]]+[[i*1.1,0,.1,1.54,2.25] for i in sides])
+      walk_boxes=post_boxes(1.1,.77)+[[0,-.78,2.2,.08,2.3],[0,0,1.72,.52,.98]]+[[i*1.1,0,.1,1.54,2.25] for i in sides],shelter=[[0,0,2.6,2.0,2.3]])
 asset('garden_arch','Decorative arch',structures,tags+'rose archway trellis',arch,('Climbing roses','Ivory'),
       walk_boxes=[[i*.92,0,.21,.79,2] for i in sides])
 asset('pergola','Garden pergola',structures,tags+'shade canopy wisteria timber',pergola,('Wisteria','Timber'),
       walk_boxes=post_boxes(1.5,1.35))
 asset('tiki_bar','Tiki bar hut',structures,tags+'drinks counter booth bamboo thatch',bar,
-      walk_boxes=post_boxes(1.38,.97)+[[0,.89,3.04,.62,1.096],[-.6,-.88,1.52,.31,2.2]])
+      walk_boxes=post_boxes(1.38,.97)+[[0,.89,3.04,.62,1.096],[-.6,-.88,1.52,.31,2.2]],shelter=[[0,0,3.36,2.6,2.3]])
 asset('garden_table','Garden table','furniture/tables',tags+'cafe patio dining bistro',table,('Mosaic cafe','Teak'))
 asset('garden_chair','Garden chair','furniture/seating',tags+'cafe patio seat bistro',chair,('Sea glass','Coral'))
 asset('privacy_bush','Large privacy bush','landscaping/shrubs',tags+'divider screening hedge shrub',bush,

@@ -180,6 +180,7 @@ Activities say how they feel in words. There are no scores to balance.
 - **It wears off.** After an hour or three of the same thing the good feeling fades, more slowly for patient people and slower still for lying about. It comes back with a break.
 - **Mood settles.** It drifts back to what is normal for that person, a little lower with a quick temper.
 - **Nothing on?** Then it comes down to the Pleasant and Fun paint where they are standing, and the rain.
+- **Pouring with rain?** Everybody outside drops what they were doing, runs for the nearest thing with a roof, and waits for it to stop. Now and then somebody turns out to have brought an umbrella.
 - **Moments** land all at once: a win, a long wait, nowhere to sit. They use the same mood words and one cause counts once in two hours. Code can add one with `g.feelings.moment(person, "negative", "missed the boat")`.
 
 **Tired people take the easy option.** Down to about 60% energy nobody minds. Below that, restful things gain ground and tiring ones and long walks lose it, faster and faster. At 15% a slow lift beats a long walk. New services can use the same sum: `g.feelings.effort(person, step, metres)`, where step runs from -2 (very tiring) to 2 (very restful) and metres is how far they still have to walk. A golf buggy to the beach would be `effort(p, 1, 0)` against `effort(p, 0, 60)`.

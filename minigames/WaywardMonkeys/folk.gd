@@ -9,6 +9,7 @@ const CLOSE:=1.3         # nearer than this, there is a monkey whatever is in th
 const GAZE:=2.2          # seconds of looking up at one bang
 const USED_TO:=40.       # seconds before the same bell is worth looking up for again
 const ROUND:=.1
+const SETTLED:=.55       # seconds of keeping still before it is a statue
 const SECRET:=1.25       # this far up, nobody thinks to look
 var g
 var m
@@ -19,6 +20,7 @@ var calm:={}             # person -> not bothered again before this
 var nature_:={}
 var wait:=0.
 var seen:=0.             # the surest anybody is, for the eye on the screen
+var rings:=0             # how many times anybody has fallen for it
 var tolled:=-INF         # when a bell last made anybody look
 var wow:=0.              # seconds that everybody goes on looking up
 var hurried:={}          # person -> until when they are rushing about
@@ -49,7 +51,10 @@ func sight(p)->float:
 	var rate:=lerpf(3.4,.35,clampf(far/FAR,0.,1.))
 	# It is mostly movement that people notice.
 	rate*=.30 if fast<.3 else .62 if fast<2.2 else 1.5
-	if hidden():rate*=.07
+	if statue():
+		# Nobody looks twice at a statue. Nearly nobody. They do wonder about the hat.
+		rate*=clampf(.02+.24*decked(),0.,1.)*(5. if far<2. else 1.)
+	elif hidden():rate*=.07
 	if m.loot.guilt()>.5:rate*=1.5
 	if p.chat!=null or p.job:rate*=.5
 	return rate
@@ -66,7 +71,13 @@ func bell(_at:Vector3):
 	tolled=g.behaviour.elapsed
 	g.menu.tell("tolled","Everybody looks up to see what time it is",4.)
 	stare()
-	jump_to_it()
+	rings+=1
+	if rings<=int(rules.get("bell",{}).get("times",99)):return jump_to_it()
+	# Once is the time. Twice is the time as well. After that somebody has had a word.
+	for p in g.people:
+		if is_instance_valid(p) and p.visible and p.mind and p.mind.has("shift") and p.mind.shift.job.id==rules.bell.get("wise",""):
+			g.speech.say(p,rules.bell.get("again",["Ignore that."]).pick_random(),3.)
+			break
 
 # Some people do more than look. It must be time.
 func jump_to_it():
@@ -121,9 +132,37 @@ func look_up(dt:float):
 
 # Up on something, or under something, and keeping still.
 func hidden()->bool:
+	if statue() and decked()<3:return true
 	if m.pace>.35 or m.tricks.doing in ["person","legs"]:return false
 	if m.position.y-g.world.ground(m.here).y>SECRET:return true
 	return not under().is_empty()
+
+# How many things it has on that no sculptor would have thought of.
+func decked()->int:return m.loot.holding().filter(func(w):return not w.get("stash",false)).size()
+
+# Keeping still where there might have been a statue, or in among the clipped hedges. Not if anybody
+# who is after it saw it get up there. What counts is poses in folk.json.
+func statue()->bool:
+	if m.still<SETTLED or not m.standing or m.tricks.doing or m.scare.stage or m.wet or m.glad:return false
+	if spot_.at!=m.here:
+		spot_={"at":m.here,"ok":plinth()}
+	if not spot_.ok:
+		return false
+	if m.posing>0.:return true
+	return not g.posse.keepers.values().any(func(k):return k.busy() and k.shut<.7 and k.gap()<16.)
+var spot_:={"at":Vector2.INF,"ok":false}
+
+func plinth()->bool:
+	var d:Dictionary=rules.get("poses",{})
+	var hit:Dictionary=m.tricks.ray(m.position+Vector3.UP*.15,m.position+Vector3.DOWN*.3)
+	if hit and hit.collider.has_meta("thing"):
+		var o=g.world.objects.get(hit.collider.get_meta("thing"))
+		if o and o.f.get("model","") in d.get("on",[]) and m.position.y-g.world.ground(m.here).y>.3:return true
+	for o in g.world.objects.values():
+		if o.f.get("model","") not in d.get("among",[]) or not is_instance_valid(o.node):continue
+		var box:AABB=o.node.mesh.get_aabb()
+		if o.at.distance_to(m.here)<maxf(box.size.x,box.size.z)*.5+float(d.get("near",.8)):return true
+	return false
 
 func under()->Dictionary:
 	var hit:Dictionary=m.tricks.ray(m.heart()+Vector3.UP*.1,m.heart()+Vector3.UP*.95)

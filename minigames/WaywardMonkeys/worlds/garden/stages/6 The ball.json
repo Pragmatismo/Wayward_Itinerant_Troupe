@@ -1,0 +1,106 @@
+{
+ "title": "The Ball",
+ "hint": "She has got it out of the bank. He has never once taken it off. Ring the bell if it helps.",
+ "party": 21.2,
+ "wants": [
+  {
+   "name": "Her ladyship’s tiara",
+   "show": "tiara|Diamonds",
+   "asset": [
+    "tiara"
+   ],
+   "only": 1
+  },
+  {
+   "name": "The mayor’s chain. The mayor’s",
+   "show": "mayoral_chain|The mayor’s",
+   "asset": [
+    "mayoral_chain"
+   ],
+   "only": 1
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "monocle",
+   "slot": "eyes"
+  },
+  {
+   "name": "A parasol, or a cape",
+   "show": "lace_parasol|Blush",
+   "slot": "back"
+  },
+  {
+   "name": "A glass of champagne",
+   "show": "champagne_flute",
+   "asset": [
+    "champagne_flute"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 210,
+  "gold": 310,
+  "silver": 470,
+  "bronze": 720
+ },
+ "rival": {
+  "wears": [
+   "monocle",
+   "hat|Top hat",
+   "rosette|First",
+   "opera_cape|Crimson",
+   "garden_can|Galvanised"
+  ],
+  "says": "Lord Montague of Wherever You Like. It is an heirloom. One waters with it. I am told."
+ },
+ "lines": [
+  [
+   "lady",
+   "Mama says whoever has the tiara may do as they please."
+  ],
+  [
+   "rival",
+   "It is paste."
+  ],
+  [
+   "hero",
+   "Marigold. I have been after your mother’s sort of hat all day."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "long_tea_table",
+    "round_tea_table"
+   ],
+   "odds": 0.5,
+   "most": 1,
+   "things": [
+    "champagne_flute",
+    "monocle",
+    "champagne_flute"
+   ]
+  },
+  {
+   "on": [
+    "garden_bench",
+    "outdoor_chair"
+   ],
+   "odds": 0.1,
+   "most": 1,
+   "things": [
+    "lace_parasol|Blush",
+    "opera_cape|Emerald"
+   ]
+  }
+ ],
+ "level": {
+  "time": 21.4,
+  "guests": 44,
+  "wears": {},
+  "doing": {
+   "a_waltz": 0.5,
+   "garden_party": 0.3
+  }
+ }
+}

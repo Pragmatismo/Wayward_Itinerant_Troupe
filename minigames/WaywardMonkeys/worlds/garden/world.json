@@ -1,0 +1,269 @@
+{
+ "about": "The third world. Everything in it means what it does in the hotel's. wears in level is what somebody from people/ has on here instead of what their own file says, by slot.",
+ "title": "Crumpington Hall",
+ "after": "harbour",
+ "invite": "in the orangery, after dark. Hats will be worn",
+ "music": {
+  "bpm": 140,
+  "before": "before.ogg",
+  "drop": "drop.ogg",
+  "after": "after.ogg"
+ },
+ "cast": {
+  "hero": {
+   "name": "Marmaduke",
+   "coat": "Brown"
+  },
+  "rival": {
+   "name": "Lord Montague",
+   "coat": "Grey",
+   "called": "Lord Montague"
+  },
+  "lady": {
+   "name": "Marigold",
+   "coat": "Golden",
+   "wears": [
+    "hat|Hat with roses",
+    "pearl_necklace|Ivory"
+   ]
+  }
+ },
+ "crowd": 7,
+ "plea": [
+  [
+   "lady",
+   "Marmaduke! Mama has taken the orangery. It is to be the most tremendously smart evening, and there are finger bowls."
+  ],
+  [
+   "hero",
+   "I drank mine."
+  ],
+  [
+   "lady",
+   "Everybody is somebody. Montague turns out to be a lord. He told us so himself."
+  ],
+  [
+   "lady",
+   "Mama says I may only waltz with a gentleman of property."
+  ],
+  [
+   "hero",
+   "I have some property. It is not mine, but I have it."
+  ],
+  [
+   "lady",
+   "Then go and get some more, my dear. And do wipe your feet. All four."
+  ]
+ ],
+ "says": {
+  "diamond": [
+   [
+    "lady",
+    "Marmaduke! Mama has had to sit down. She was already sitting down."
+   ],
+   [
+    "lady",
+    "I am all of a flutter. It may be the fascinator, but I do not think so."
+   ]
+  ],
+  "gold": [
+   [
+    "lady",
+    "Marmaduke. One would take you for somebody."
+   ],
+   [
+    "lady",
+    "Mama asked who your people are. I said, he is between people."
+   ]
+  ],
+  "silver": [
+   [
+    "lady",
+    "Frightfully smart, my dear."
+   ],
+   [
+    "lady",
+    "Mama used her long glasses, and then she put them down again. That is a yes."
+   ]
+  ],
+  "bronze": [
+   [
+    "lady",
+    "It is very… rural."
+   ],
+   [
+    "lady",
+    "You have a little hedge on you. No. Leave it."
+   ]
+  ],
+  "none": [
+   [
+    "lady",
+    "Oh. Marmaduke. They have begun putting the chairs up."
+   ],
+   [
+    "lady",
+    "You are just in time for the washing up."
+   ]
+  ]
+ },
+ "asks": "Marigold. Might I have the…",
+ "spotted": [
+  "I had so hoped you… oh. Is that a top hat, or has Lord Montague got taller?",
+  "My card says I am quite free… goodness. Lord Montague has won something.",
+  "Quickly, while Mama is counting the spoons… oh. He has brought his own shade.",
+  "You are positively… oh, do look. Lord Montague has come as an interval.",
+  "Yes. Yes, I think I… Marmaduke, why has Lord Montague got a watering can?",
+  "Now, and hang the finger bowls… oh. Lord Montague. That again?"
+ ],
+ "grumbles": [
+  "One sees that sort of thing at a fête.",
+  "Hired, I expect.",
+  "My people were wearing that in the eighties. To garden in.",
+  "New money.",
+  "I have a man who wears that for me."
+ ],
+ "finery": [
+  "posy",
+  "hat|Panama",
+  "rosette|Highly commended",
+  "bow_tie|Black",
+  "hat|Boater",
+  "lace_fan|Ivory",
+  "hat|Pink fascinator",
+  "pearl_necklace|Ivory",
+  "hat|Bowler hat",
+  "bow_tie|Burgundy",
+  "hat|Net and quill",
+  "monocle",
+  "lace_parasol|Blush",
+  "hat|Hat with roses",
+  "fox_fur|Silver fox",
+  "hat|Top hat",
+  "opera_cape|Midnight",
+  "rosette|First",
+  "hat|Hat with butterflies",
+  "lace_parasol|Lemon",
+  "fox_fur|Red fox",
+  "hat|Harvest festival hat",
+  "tiara|Sapphires"
+ ],
+ "finale": {
+  "rival": "I do the edges. I am the under-gardener.",
+  "lines": [
+   [
+    "lady",
+    "Mama says you have no title, no land, and straw on you."
+   ],
+   [
+    "hero",
+    "I have a mayor."
+   ],
+   [
+    "lady",
+    "Marmaduke. Shall we go once round the orange trees?"
+   ]
+  ],
+  "board": {
+   "title": "THE FINAL DANCE",
+   "small": "His Worship Marmaduke and Miss Marigold"
+  },
+  "end": {
+   "title": "THE END",
+   "small": "Carriages at midnight"
+  }
+ },
+ "level": {
+  "project": "res://worlds/garden",
+  "map": "garden",
+  "people": true,
+  "lamps": true,
+  "weather": [
+   [
+    0,
+    "Sunny"
+   ]
+  ],
+  "guests": 24,
+  "time": 13.5,
+  "start": [
+   0,
+   22.8
+  ],
+  "face": 180,
+  "home": "the hollow oak",
+  "away": 9,
+  "wears": {
+   "lady_crumpington": {
+    "head": "grand_hat/1"
+   }
+  },
+  "hire": [
+   {
+    "job": "footman",
+    "group": "Local",
+    "count": 5,
+    "at": [
+     [
+      22,
+      -5
+     ],
+     [
+      -15.8,
+      -9.8
+     ],
+     [
+      15,
+      2.6
+     ],
+     [
+      8,
+      -22.6
+     ]
+    ]
+   },
+   {
+    "job": "butler",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     0,
+     -19.6
+    ]
+   },
+   {
+    "job": "gardener",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     -36.4,
+     -9
+    ]
+   },
+   {
+    "job": "musician",
+    "group": "Local",
+    "count": 4,
+    "at": [
+     12,
+     -22.2
+    ]
+   },
+   {
+    "job": "chauffeur",
+    "group": "Local",
+    "count": 2,
+    "at": [
+     [
+      31.2,
+      -11
+     ],
+     [
+      35.8,
+      -7
+     ]
+    ]
+   }
+  ]
+ }
+}

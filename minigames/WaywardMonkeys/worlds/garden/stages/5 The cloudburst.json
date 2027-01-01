@@ -1,0 +1,102 @@
+{
+ "title": "The Cloudburst",
+ "hint": "It will not last, they say, all going the same way at once. What you want is in there with them.",
+ "party": 20.4,
+ "wants": [
+  {
+   "name": "An ear trumpet",
+   "show": "ear_trumpet|Brass",
+   "asset": [
+    "ear_trumpet"
+   ]
+  },
+  {
+   "name": "A fur. It is looking at you",
+   "show": "fox_fur|Red fox",
+   "asset": [
+    "fox_fur"
+   ]
+  },
+  {
+   "name": "An enormous hat",
+   "show": "hat|Hat with ostrich feathers",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Hat with roses",
+    "Hat with ostrich feathers",
+    "Harvest festival hat",
+    "The dish",
+    "Hat with butterflies"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 125,
+  "gold": 190,
+  "silver": 295,
+  "bronze": 470
+ },
+ "rival": {
+  "wears": [
+   "monocle",
+   "hat|Top hat",
+   "rosette|First",
+   "opera_cape|Midnight"
+  ],
+  "says": "Lord Montague of Rutland. All of it. I was caught in the shower. The shower apologised."
+ },
+ "lines": [
+  [
+   "lady",
+   "You are perfectly dry, Lord Montague."
+  ],
+  [
+   "rival",
+   "It is how one is brought up."
+  ],
+  [
+   "hero",
+   "I am not. I have brought some of it with me."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "long_tea_table",
+    "round_tea_table"
+   ],
+   "odds": 0.55,
+   "most": 1,
+   "things": [
+    "ear_trumpet|Brass",
+    "fox_fur|Red fox",
+    "ear_trumpet|Tortoiseshell",
+    "fox_fur|Silver fox"
+   ]
+  }
+ ],
+ "level": {
+  "time": 17.2,
+  "guests": 38,
+  "weather": [
+   [
+    0,
+    "Cloudy"
+   ],
+   [
+    7,
+    "Steady rain"
+   ],
+   [
+    11,
+    "Heavy storm"
+   ]
+  ],
+  "doing": {
+   "garden_party": 0.6,
+   "croquet_match": 0.15
+  }
+ }
+}

@@ -134,7 +134,7 @@ It needs the clips `hiss`, `lurk`, `creep`, `wiggle`, `dash`, `pounce`, `skid`, 
 
 ## Following a scent
 
-An animal with `tracks` in its file does not need to see anything. Whatever is in `animals.quarry` leaves a trail that lasts a minute, and a corgi that crosses it puts its nose down and goes along it, round every corner. Several of them go in a line. The code is [tracker.gd](../runtime/animals/tracker.gd).
+An animal with `tracks` in its file does not need to see anything. Whatever is in `animals.quarry` leaves a trail that lasts a minute, or a few seconds in heavy rain, and a corgi that crosses it puts its nose down and goes along it, round every corner. Several of them go in a line. The code is [tracker.gd](../runtime/animals/tracker.gd).
 
 1. At the end of the trail, or if it sees what it is after, it stops and tells everybody.
 2. Then it runs after it. It is quick but it cannot climb and can hardly jump. If it catches up it knocks it over and is very pleased.
@@ -198,7 +198,7 @@ Any kit can bring a pet. Put `"home":{"species":"cat"}` in it and name its varia
 
 | In `carry.json` | Meaning |
 |---|---|
-| `things` | The ones with their own place: `slot`, and for each kind of animal which bone, where and how it is turned |
+| `things` | The ones with their own place: `slot`, and for each kind of animal which bone, where and how it is turned. `steady` is how many seconds of running it will stand for before it comes down, for something balanced, such as a cake |
 | `plays` | The clip for what it does with it, sat down: `eat`, `drink`, `read`, `hug`, `comb`, `lipstick`, `mirror`, `selfie`, `show`, `cool`. By tag, or on one thing |
 | `minds` | By tag, how much its owner wants it back, 0 to 1. A croissant is hardly anything. A phone, a comb or a lipstick is war |
 | `worn` | What somebody has on that comes off, and which prop it becomes. Hats are under `head` in [undressing.json](../clothing/undressing.json) |

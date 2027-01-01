@@ -1,0 +1,111 @@
+{
+ "title": "The Marquee Goes Up",
+ "hint": "Nobody is here yet but the people who do the work. They have seen you.",
+ "party": 18.6,
+ "wants": [
+  {
+   "name": "A flower for the buttonhole",
+   "show": "posy",
+   "asset": [
+    "posy"
+   ]
+  },
+  {
+   "name": "Something for the head",
+   "show": "hat|Panama",
+   "slot": "head"
+  }
+ ],
+ "medals": {
+  "diamond": 50,
+  "gold": 80,
+  "silver": 130,
+  "bronze": 220
+ },
+ "rival": {
+  "wears": [
+   "monocle"
+  ],
+  "says": "Lord Montague of Nether Hem. One sees everything twice as well. Out of half."
+ },
+ "lines": [
+  [
+   "lady",
+   "Is there an Upper Hem, Lord Montague?"
+  ],
+  [
+   "rival",
+   "We do not speak to them."
+  ],
+  [
+   "hero",
+   "I shall need a flower. And somewhere to put it."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "garden_bench",
+    "timber_stack",
+    "vegetable_crate"
+   ],
+   "odds": 0.6,
+   "most": 1,
+   "things": [
+    "hat|Panama",
+    "hat|Flat cap",
+    "hat|Sun hat",
+    "posy"
+   ]
+  }
+ ],
+ "level": {
+  "time": 8.4,
+  "guests": 3,
+  "not_yet": [
+   "the_mayor",
+   "the_vicar",
+   "the_colonel",
+   "drusilla_vane",
+   "horace_pettifer",
+   "cuthbert_nudge",
+   "dolores_love",
+   "miss_hester",
+   "miss_enid"
+  ],
+  "hire": [
+   {
+    "job": "footman",
+    "group": "Local",
+    "count": 3,
+    "at": [
+     [
+      22,
+      -5
+     ],
+     [
+      -15.8,
+      -9.8
+     ],
+     [
+      15,
+      2.6
+     ],
+     [
+      8,
+      -22.6
+     ]
+    ]
+   },
+   {
+    "job": "gardener",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     -36.4,
+     -9
+    ]
+   }
+  ]
+ }
+}

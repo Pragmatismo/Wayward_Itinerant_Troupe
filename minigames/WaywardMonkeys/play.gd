@@ -25,6 +25,8 @@ var folk=null
 var stage=null           # what it has been sent for, if it has
 var nest=null            # where it is going with it all
 var bells=null           # anything with a bell in it
+var sky:=[]              # what the weather is going to do, and when
+var gone_by:=0.          # seconds since this stage began
 var rockets=null         # fireworks, if there are any
 var lamps=null           # the street lamps, where a level wants them
 var screen:=CanvasLayer.new()
@@ -68,6 +70,7 @@ func arrive():
 		add_child(lamps)
 		lamps.setup(world)
 	if asleep:return doze()
+	attend()
 	fill_up()
 	move_in()
 
@@ -127,7 +130,12 @@ func wake(l:Dictionary):
 	var t:=float(level.get("time",10.))*60.
 	minutes=floorf(minutes/1440.)*1440.+t+(1440. if t<fposmod(minutes,1440.)-1. else 0.)
 	update_light()
+	# Dry, before anybody starts anything.
+	forecast()
+	downpour.wait=0.
+	downpour.tick(0.)
 	thin_out()
+	attend()
 	fill_up()
 	move_in()
 
@@ -150,6 +158,64 @@ func thin_out():
 		var q:Dictionary=parties.pop_back()
 		many-=q.members.size()
 		for r in q.members:register.goodbye(register.actor(r),r)
+
+# Who somebody is, out of the characters a map has of its own.
+func known(p)->String:
+	var f=p.identity.get("appearance",{}).get("person","") if p.identity else ""
+	return str(f)
+
+# The people on the map have their own hours. not_yet is who has not come, and wears what they have
+# on today, when it is not what they always have on.
+func attend():
+	for p in people:
+		var id:=known(p)
+		if not id:continue
+		var here_:bool=id not in level.get("not_yet",[])
+		if not here_ and p.visible and p.floor_id==map_id:
+			if p.job:p.job.cancel()
+			if p.job:p.job.finish()
+			if p.chat!=null:p.chat.leave(p)
+			p.halt()
+			p.hide()
+			p.floor_id="elsewhere"
+			p.collision_layer=0
+		elif here_ and p.floor_id=="elsewhere":
+			p.floor_id=map_id
+			p.show()
+			p.collision_layer=2
+		if not p.has_meta("usual"):p.set_meta("usual",p.outfit)
+		var now:Dictionary=p.get_meta("usual")
+		var some:Dictionary=level.get("wears",{}).get(id,{})
+		if some:
+			now=now.duplicate()
+			now.outer=now.outer.duplicate()
+			for slot in some:
+				var what:PackedStringArray=str(some[slot]).split("/")
+				if outfits.attached_ids.has(what[0]):now.outer[slot]=[outfits.attached_ids[what[0]],int(what[1]) if what.size()>1 else 0]
+		if JSON.stringify(p.outfit)==JSON.stringify(now):continue
+		# Up, whatever they were sitting on. Nobody changes a hat half way through a cup of tea.
+		if p.job:p.job.finish()
+		if p.before_swim:p.before_swim=now
+		else:outfits.dress(p,now)
+
+# What it is doing overhead. weather in a level is a list of when, in seconds, and what, by the
+# names in the forecast. Without one the forecast does as it likes.
+func forecast():
+	gone_by=0.
+	sky=level.get("weather",[]).duplicate()
+	if not has_meta("forecast"):set_meta("forecast",schedule.forecast_on)
+	schedule.forecast_on=sky.is_empty() and get_meta("forecast")
+	if sky.is_empty() and weather:set_weather(0)
+	rain_on(0.)
+
+func rain_on(dt:float):
+	gone_by+=dt
+	while sky and gone_by>=float(sky[0][0]):
+		var what:int=schedule.SKIES.find(sky.pop_front()[1])
+		if what<0:continue
+		var before:int=weather
+		set_weather(what)
+		if weather>=3 and before<3 and menu:menu.tell("rain","Here it comes! Nobody will stay out in that. Nor can a corgi smell a thing",5.)
 
 # The monkey, and everything that comes with it.
 func move_in():
@@ -180,6 +246,7 @@ func move_in():
 	menu=Menu.new()
 	screen.add_child(menu)
 	menu.setup(self)
+	forecast()
 	if level.has("fireworks"):light_the_fuse(level.fireworks)
 	if stage:
 		nest=Nest.new()
@@ -218,6 +285,7 @@ func _physics_process(dt):
 		folk.look_up(dt)
 	else:quiet(dt)
 	if rockets:rockets.tick(dt)
+	rain_on(dt)
 	bells.tick(dt,monkey)
 	if lamps:lamps.street(monkey.position,1.-world.daylight.sky.get_shader_parameter("daylight"),dt,people)
 	solid.follow(monkey.here,dt)

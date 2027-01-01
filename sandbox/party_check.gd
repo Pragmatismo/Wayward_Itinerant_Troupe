@@ -104,6 +104,44 @@ func test(check):
 	var long:Array=g.strings.TUNES.quartet_seat.values().map(func(k):return g.strings.stream(k).get_length())
 	expect.call(long.max()-long.min()<.02,"And they are exactly as long as each other")
 	expect.call(not g.strings.playing(seat),"Nobody at the cello, no cello")
+	# --- And then it comes down.
+	expect.call(g.World.Cat.entries.marquee.has("shelter") and g.World.Cat.entries.tiki_bar.has("shelter"),"A roof is a roof")
+	var D=g.downpour
+	var lawn:=Vector2.INF
+	for i in 4000:
+		var q:Vector2=at+Vector2.RIGHT.rotated(i*2.4)*sqrt(i)*1.1
+		if D.open(q) and g.available_ground(q) and g.spacing.walkable(g.world.routes,q) and g.world.routes.route(q,D.cover(q),.5,0.):
+			lawn=q
+			break
+	expect.call(lawn.is_finite(),"Somewhere out of doors")
+	for q in guests:
+		g.people.erase(q)
+		q.queue_free()
+	guests.clear()
+	for i in 6:
+		var q=g.behaviour.spawn("Group · Gentry","","",lawn+Vector2.RIGHT.rotated(i)*i*.5)
+		if q:guests.append(q)
+	g.set_weather(1)
+	D.wait=0.
+	D.tick(.1)
+	expect.call(not D.raining,"Nobody runs from a shower")
+	g.set_weather(5)
+	D.wait=0.
+	D.tick(.1)
+	expect.call(D.raining,"They would from this")
+	var out_:Array=guests.filter(func(q):return D.may(q) and D.open(q.here))
+	expect.call(out_.size()>=3,"%d of them out in it"%out_.size())
+	if out_:
+		expect.call(await c.wait_until(func():return out_.all(func(q):return q.mind.has("rain") and not q.mind.rain.has("from")),400),"%d of them have noticed"%out_.size())
+		for q in out_:
+			if q.mind.rain.has("umbrella"):continue
+			expect.call(not D.open(D.spots[q]) if D.spots.has(q) else true,"Somewhere dry to run to")
+		expect.call(await c.wait_until(func():return out_.all(func(q):return q.mind.get("rain",{}).has("umbrella") or not D.open(q.here)),1500),"And there they all are")
+	g.set_weather(0)
+	D.wait=0.
+	D.tick(.1)
+	expect.call(D.spots.is_empty() and g.people.all(func(q):return not q.mind or not q.mind.has("rain")) and g.people.all(func(q):return not q.held or q.held.asset!="umbrella"),"And when it stops, nobody has an umbrella and nobody is hiding")
+	print("INFO rain ",D.count)
 	for q in guests+[staff]:g.people.erase(q)
 	for q in guests+[staff]:q.queue_free()
 	print("Party failures ",c.failed)

@@ -31,6 +31,8 @@ var mischief=preload("res://runtime/mischief.gd").new()
 var romance=preload("res://runtime/romance/romance.gd").new()
 var tidy=preload("res://runtime/tidy.gd").new()
 var airing=preload("res://runtime/airing.gd").new()
+var downpour=preload("res://runtime/downpour.gd").new()
+var puddles=null
 var rounds=preload("res://runtime/rounds.gd").new()
 var strings=preload("res://runtime/strings.gd").new()
 var repairs=preload("res://runtime/repairs.gd").new()
@@ -84,6 +86,7 @@ func start(folder,cfg):
 	romance.setup(self)
 	tidy.g=self
 	airing.g=self
+	downpour.g=self
 	rounds.g=self
 	strings.g=self
 	animals.setup(self)
@@ -205,6 +208,12 @@ func _process(delta):
 	if behaviour.queue:behaviour.spawn.callv(behaviour.queue.pop_front())
 	elif outfits.pending:outfits.tick()
 	if weather>=3 and world:world.daylight.tick_weather(delta)
+	if world and (weather or puddles):
+		if puddles==null:
+			puddles=preload("res://runtime/puddles.gd").new()
+			add_child(puddles)
+			puddles.setup(self)
+		puddles.tick(delta*speed,cam.global_position-cam.global_basis.z*6.)
 
 func clock_text():
 	return "Day %d  ·  %s"%[floori(minutes/1440.)+1,world.daylight.clock_text(minutes)]
@@ -434,6 +443,8 @@ func travel(id,lift:=false):
 	pastimes.floor_changed()
 	animals.floor_changed()
 	airing.enter()
+	downpour.spots.clear()
+	if puddles:puddles.clear()
 	commute.floor_changed()
 	if settled:shifts.enter(self)
 	free_at=spawn_point
@@ -809,6 +820,7 @@ func live(dt,move:=Vector2.ZERO,run:=false):
 		traffic.watch(dt*speed)
 		animals.tick(dt*speed)
 		strings.tick(dt)
+		downpour.tick(dt*speed)
 	var cast=local_cast()
 	var ticks=ceili(speed)
 	for i in ticks:

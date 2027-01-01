@@ -208,7 +208,7 @@ func can(p)->bool:
 	var m:Dictionary=p.mind
 	if not is_instance_valid(p) or not p.visible or p.asleep or p==g.player or p.orders!="Explore" or has(p) or changing.has(p):return false
 	if m.has("shift") or m.has("bedtime") or m.has("flow") or m.has("leads") or m.has("wanted") or m.meal or m.drink or m.visit or p.order or p.swim.phase or p.swim.wet:return false
-	if g.talk.outings.busy(p) or g.events.holds(p) or g.commute.busy(p) or g.trips.has(p) or g.mischief.busy(p) or p in g.delivery.guests:return false
+	if g.downpour.hard() and m.has("rain") or g.talk.outings.busy(p) or g.events.holds(p) or g.commute.busy(p) or g.trips.has(p) or g.mischief.busy(p) or p in g.delivery.guests:return false
 	return m.energy>.24 and not m.has("tired") and not g.rest.drowsy(m,true)
 
 # Minutes until they have to be somewhere else.

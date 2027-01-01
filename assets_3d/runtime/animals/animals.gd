@@ -393,6 +393,10 @@ func awake(a)->bool:return g.schedule.within(g.minutes,a.def.hours[0],a.def.hour
 func decide(a):
 	a.cooldown=randf_range(.2,1.2)
 	if a.visitor and (a.going or g.minutes>a.leaves or not awake(a) or g.weather>=3 and not a.going):return depart(a)
+	# Nobody with a home to go to stays out in that.
+	if g.downpour.raining and not a.visitor and not a.flies() and not covered(a.here):
+		var dry:Vector2=g.downpour.cover(a.here,null,false)
+		if dry.is_finite() and a.walk_to(dry):return
 	if a.alarm>.4:return a.rest("look_out" if a.body.has_clip("look_out") else "stand",randf_range(1.5,4.))
 	if a.home.has("cells") and not allowed(a,a.here):
 		if a.walk_to(stand(a,Vector2(Plan.cell_at(a.home.cells.pick_random()))+Vector2.ONE*.5)):return
@@ -1157,7 +1161,8 @@ func smell(dt:float):
 		if not is_instance_valid(q) or q.wet:continue
 		var been:Array=scent.get_or_add(q,[])
 		if q.global_position.y-g.world.ground(q.here).y<.9 and (been.is_empty() or been[-1][0].distance_to(q.here)>.45):been.append([q.here,g.behaviour.elapsed])
-		while been and g.behaviour.elapsed-been[0][1]>FRESH:been.pop_front()
+		# Heavy rain washes it away nearly as fast as it is made.
+		while been and g.behaviour.elapsed-been[0][1]>(FRESH if not g.downpour.raining else 4.):been.pop_front()
 
 # --- The player -------------------------------------------------------------
 

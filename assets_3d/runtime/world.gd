@@ -53,7 +53,7 @@ func load_plan(doc,delta,focus):
 		for gate in structure.world.gates:
 			if gate.name in [doc.taxi.entry,doc.taxi.exit]:gate.closure="Open"
 	structure.features=doc.features.filter(func(f):return f.kind in ["Pool","Wall","Tower"])
-	structure.shelters=doc.features.filter(func(f):return f.get("model","") in ["tiki_bar","sitting_shed"] and not changes.removed.has(f.id))
+	structure.shelters=doc.features.filter(func(f):return Cat.entries.get(f.get("model",""),{}).has("shelter") and not changes.removed.has(f.id))
 	build(structure,focus,22)
 	camera.free()
 	walker.free()

@@ -1272,7 +1272,8 @@ func about_(want:Dictionary)->Array:
 			if Saga.suits(want,{"asset":row[0],"variant":row[1] if row.size()>1 else ""}):
 				out.append(o.at)
 				break
-	for p in g.people:for row in g.monkey.loot.on(p):if Saga.suits(want,row.what):out.append(p.here)
+	for p in g.people:
+		if p.visible:for row in g.monkey.loot.on(p):if Saga.suits(want,row.what):out.append(p.here)
 	return out
 
 # In the hotel, with a list.
@@ -1284,9 +1285,10 @@ func errand():
 		var where:=about_(w)
 		var near:=INF
 		for q in where:near=minf(near,q.distance_to(g.posse.home))
-		expect(where.size()>=(1 if w.get("variant",[]) else 5),"%d of them: %s, the nearest %d m off"%[where.size(),w.name,near])
+		expect(where.size()>=int(w.get("only",1 if w.get("variant",[]) else 5)),"%d of them: %s, the nearest %d m off"%[where.size(),w.name,near])
 		print("INFO ",saga.stages[n].title," | ",w.name," | ",where.size()," | nearest ",roundi(near))
 	print("INFO ",g.people.size()," people, minders ",g.posse.keepers.values().map(func(k):return k.rule))
+	if g.level.has("weather"):await preload("res://hall_check.gd").new().test(self)
 	g.animals.quarry=[]
 	await frames(60)
 	expect(g.stage.seconds==0. and g.stage.clock.text=="0:00.0","The clock waits for the first step")
@@ -1341,7 +1343,7 @@ func errand():
 		expect(g.monkey.here.distance_to(g.posse.home)<1. and not g.monkey.loot.has() and g.stage.seconds==0. and g.monkey.loot.hoard.is_empty(),"With nothing on")
 		for w in saga.stages[next].wants:
 			var where:=about_(w)
-			expect(where.size()>=(1 if w.get("variant",[]) else 5),"%d of them: %s"%[where.size(),w.name])
+			expect(where.size()>=int(w.get("only",1 if w.get("variant",[]) else 5)),"%d of them: %s"%[where.size(),w.name])
 		var many:int=g.people.size()
 		var things:int=g.world.objects.size()
 		press("forward")

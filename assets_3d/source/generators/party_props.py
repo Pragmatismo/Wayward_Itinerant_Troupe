@@ -31,6 +31,21 @@ def lace_parasol(v,s):
     else:
         loft([[.20,0,0,.016,.016,lace],[.24,0,0,.034,.034,lace],[.30,0,0,.040,.040],[.55,0,0,.032,.032],[.84,0,0,.012,.012]],c=c,n=24,wave=[.12,8]);drum(0,.42,0,.082,.014,GOLD)
 
+def umbrella(v,s):
+    """Somebody always brings one. Held like the parasol, and made for worse."""
+    c,d={'Black':('26292e','26292e'),'Navy and white':('2b3a5c','f0ece0'),'Racing green':('2f5240','2f5240'),'Borrowed from the hotel':('d9634b','f0ece0')}[v];n=8
+    stem((0,-.10,0),(0,.90,0),.009,'8a6a48');pts=[(.035-.035*math.cos(math.pi*i/8),-.10-.040*math.sin(math.pi*i/8),0) for i in range(9)];[stem(a,b,.0125,'7d5230') for a,b in zip(pts,pts[1:])]
+    ball(0,.93,0,.016,.07,.016,'3a3d42')
+    if s=='Open':
+        for i in range(n):
+            # Eight panels, each sagging a little between its ribs.
+            a0,a1=(math.tau*(i+k)/n for k in (0,1));c2=c if i%2 else d
+            for j,(r0,y0,r1,y1) in enumerate(((.02,.885,.20,.855),(.20,.855,.37,.775),(.37,.775,.50,.645))):
+                m=(a0+a1)/2;r=(r0+r1)/2;k=len(parts);w=2*r1*math.sin(math.pi/n)+.006
+                box(0,-.005,0,w,.010,math.hypot(r1-r0,y1-y0)+.010,shade(c2,1-.04*j));tilted(k,(0,0,0),math.degrees(math.atan2(y0-y1,r1-r0)));onto(k,(r*math.cos(math.pi/n)*math.sin(m),(y0+y1)/2,r*math.cos(math.pi/n)*math.cos(m)),math.degrees(m))
+            stem((0,.62,0),(.27*math.sin(a0),.80,.27*math.cos(a0)),.0028,'9a9fa5');stem((.02*math.sin(a0),.878,.02*math.cos(a0)),(.365*math.sin(a0),.768,.365*math.cos(a0)),.003,'9a9fa5');stem((.365*math.sin(a0),.768,.365*math.cos(a0)),(.515*math.sin(a0),.632,.515*math.cos(a0)),.003,'9a9fa5')
+    else:loft([[.18,0,0,.014,.014],[.22,0,0,.036,.036],[.30,0,0,.044,.044],[.58,0,0,.034,.034],[.88,0,0,.012,.012]],c=c,n=24,wave=[.14,8]);drum(0,.40,0,.092,.016,'3a3d42')
+
 COLOURS={'Blue':'2f62a8','Red':'c5303a','Black':'26282c','Yellow':'e5bd3c'}
 def croquet_mallet(v,s):
     c=COLOURS[v];stem((0,.14,0),(0,-.74,0),.0125,'d9b27a');stem((0,.14,0),(0,-.12,0),.0165,shade(c,.9))
@@ -241,6 +256,7 @@ if __name__=='__main__':
     T='outdoor garden party country posh ';P='props/personal';C='props/clothing';M='props/music'
     C4=tuple(CLOTHS);G0=[0,0,0,0,0,0]
     asset('lace_parasol','Parasol',P,T+'umbrella shade sun accessory valuable',lace_parasol,variants=C4,states=('Open','Closed'),grip=G0)
+    asset('umbrella','Umbrella','props/personal','rain weather umbrella outdoor accessory',umbrella,variants=('Black','Navy and white','Racing green','Borrowed from the hotel'),states=('Open','Closed'),grip=G0)
     asset('lace_fan','Lace fan',P,T+'fan hot accessory valuable',lace_fan,variants=C4,states=('Open','Shut'),grip=G0)
     asset('croquet_mallet','Croquet mallet','props/sports',T+'croquet game sport',croquet_mallet,variants=tuple(COLOURS),grip=G0)
     asset('croquet_ball','Croquet ball','props/sports',T+'croquet game sport ball',croquet_ball,variants=tuple(COLOURS),grip=G0)

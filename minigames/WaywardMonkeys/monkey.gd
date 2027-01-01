@@ -28,6 +28,7 @@ const HIGHEST:=8.7       # a second, and no more than that however long it goes 
 const THROWN:=.55        # a sloping one throws it outwards
 const WIDE:=.115
 const TALL:=.36
+const STATUE:=36.        # the frame of taking a bow that looks best in stone
 const PEOPLE:=2          # the layer they are on
 var g
 var body:=Creature.new()
@@ -68,6 +69,7 @@ var sunk:=0              # how many looks running it has been
 var peek:=0.
 var freed:=0             # times it has had to be let out
 var wet:=false
+var posing:=0.           # how long it has been a statue
 var standing:=false
 var jumps:=0
 var bounces:=0
@@ -455,6 +457,7 @@ func pose(dt:float,want:Vector2):
 	var middle:=Vector3.UP*.2 if roll else Vector3.ZERO
 	show_at(global_transform*Transform3D(lying,Vector3(0,climbed,0)+middle-lying*middle),dt)
 	var real:=Vector2(get_real_velocity().x,get_real_velocity().z).length() if is_on_floor() and not wet else pace
+	posing=posing+dt if posing>0. and g.folk and g.folk.statue() else .001 if g.folk and g.folk.statue() else 0.
 	still=0. if real>.12 or not floor_ or want else still+dt
 	if scare.stage in ["tumble","thrown"]:body.play("tuck",1.,.06)
 	elif scare.helpless():pass
@@ -463,6 +466,10 @@ func pose(dt:float,want:Vector2):
 		elif body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
 	elif landed<.16 and real<2.6:pass
 	elif glad and real<1.:body.play("cheer",1.17,.15)
+	elif posing>0.:
+		# One arm out, and not so much as a blink.
+		body.play("ta_da",1.,.25)
+		body.clock=minf(body.clock,STATUE)
 	elif real>.12:
 		idle=""
 		var clip:="bolt" if scare.stage and real>2.9 else "run" if real>2.9 else "trot" if real>.75 else "walk"

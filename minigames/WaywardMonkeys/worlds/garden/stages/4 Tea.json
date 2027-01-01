@@ -1,0 +1,90 @@
+{
+ "title": "Tea",
+ "hint": "Everybody is sitting down, so everybody is watching. Walk with the cake. Running is what drops it.",
+ "party": 19.9,
+ "wants": [
+  {
+   "name": "A whole cake. Whole",
+   "show": "party_cake|Victoria sponge",
+   "asset": [
+    "party_cake"
+   ]
+  },
+  {
+   "name": "A parasol",
+   "show": "lace_parasol|Blush",
+   "asset": [
+    "lace_parasol"
+   ]
+  },
+  {
+   "name": "Something round the neck",
+   "show": "pearl_necklace|Ivory",
+   "slot": "neck"
+  }
+ ],
+ "medals": {
+  "diamond": 125,
+  "gold": 190,
+  "silver": 295,
+  "bronze": 470
+ },
+ "rival": {
+  "wears": [
+   "monocle",
+   "hat|Top hat",
+   "rosette|First",
+   "lace_parasol|Ivory"
+  ],
+  "says": "Lord Montague of Wetherby-under-Cloth. It is for the sun. One burns. One is so very pale."
+ },
+ "lines": [
+  [
+   "lady",
+   "You are grey, Lord Montague."
+  ],
+  [
+   "rival",
+   "It is a pale grey."
+  ],
+  [
+   "hero",
+   "There will be cake. I shall carry it myself."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "long_tea_table"
+   ],
+   "odds": 1.0,
+   "most": 1,
+   "things": [
+    "party_cake|Victoria sponge",
+    "party_cake|Chocolate",
+    "party_cake|Coffee and walnut"
+   ]
+  },
+  {
+   "on": [
+    "garden_bench",
+    "outdoor_chair"
+   ],
+   "odds": 0.2,
+   "most": 1,
+   "things": [
+    "lace_parasol|Blush",
+    "lace_parasol|Sky",
+    "pearl_necklace|Rose"
+   ]
+  }
+ ],
+ "level": {
+  "time": 15.9,
+  "guests": 36,
+  "doing": {
+   "tea_on_the_lawn": 0.6,
+   "garden_party": 0.25
+  }
+ }
+}

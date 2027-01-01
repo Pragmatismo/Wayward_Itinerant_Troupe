@@ -289,9 +289,9 @@ def oak(v,s):
 
 if __name__=='__main__':
     T='outdoor garden party lawn country house ';P='equipment/garden_party'
-    asset('marquee','Marquee',P,T+'tent canvas canopy ribbon chandelier bounce wedding',marquee,variants=('Ivory and gold','Ivory and blush','Ivory and sage'),climb='rough',walk_boxes=[[x,q*3.5,.12,.12,2.4] for x in (-5,-2.5,0,2.5,5) for q in (-1,1)]+[[x,0,.14,.14,3.] for x in (-3.2,0,3.2)]+[[0,-3.5,10.,.12,2.4]])
-    asset('garden_pavilion','Pavilion',P,T+'tent gazebo canvas canopy stripe bounce',pavilion,variants=('Blush stripe','Sage stripe','Sky stripe','Ivory'),climb='rough',walk_boxes=[[x*1.5,z*1.5,.12,.12,2.2] for x in (-1,1) for z in (-1,1)])
-    asset('bandstand','Bandstand','landscaping/structures',T+'band music stage quartet park',bandstand,climb='rough')
+    asset('marquee','Marquee',P,T+'tent canvas canopy ribbon chandelier bounce wedding',marquee,variants=('Ivory and gold','Ivory and blush','Ivory and sage'),climb='rough',walk_boxes=[[x,q*3.5,.12,.12,2.4] for x in (-5,-2.5,0,2.5,5) for q in (-1,1)]+[[x,0,.14,.14,3.] for x in (-3.2,0,3.2)]+[[0,-3.5,10.,.12,2.4]],shelter=[[0,0,10.0,7.0,2.6]])
+    asset('garden_pavilion','Pavilion',P,T+'tent gazebo canvas canopy stripe bounce',pavilion,variants=('Blush stripe','Sage stripe','Sky stripe','Ivory'),climb='rough',walk_boxes=[[x*1.5,z*1.5,.12,.12,2.2] for x in (-1,1) for z in (-1,1)],shelter=[[0,0,3.0,3.0,2.35]])
+    asset('bandstand','Bandstand','landscaping/structures',T+'band music stage quartet park',bandstand,climb='rough',shelter=[[0,0,5.6,3.4,3.1],[0,0,3.4,5.6,3.1]])
     asset('long_tea_table','Long table with a cloth',P,T+'buffet tea cake sandwiches champagne hide',long_table,variants=('Ivory','Sage'),states=('Tea','Sandwiches','Champagne','The cake','Bare'),climb='rough',walk_boxes=[[0,0,3.05,1.0,.78]])
     asset('round_tea_table','Round table with a cloth',P,T+'tea table flowers hide',round_table,variants=('Ivory','Blush'),states=('Set for tea','Bare'),climb='rough',walk_boxes=[[0,0,1.25,1.25,.76]])
     asset('garden_parasol','Big parasol',P,T+'parasol umbrella shade canvas bounce',parasol,variants=('Ivory','Blush'),climb='rough',walk_boxes=[[0,0,.5,.5,2.]])
@@ -302,5 +302,5 @@ if __name__=='__main__':
     asset('car_flag','Little flag off a car','props/souvenirs','outdoor flag pennant car official souvenir garden party',car_flag,variants=('Her ladyship’s','The mayor’s','Somebody foreign'))
     asset('wheelbarrow','Wheelbarrow','equipment/gardening',T+'gardener barrow soil spade',barrow,states=('Full','Empty'),climb='rough')
     asset('hose_reel','Hose on a reel','equipment/gardening',T+'gardener water hose',hose,climb='rough')
-    asset('glasshouse','Greenhouse','landscaping/structures',T+'gardener glass tomatoes',glasshouse,climb='rough',walk_boxes=[[0,q*1.25,5.,.7,1.9] for q in (-1,1)]+[[-2.5,0,.2,3.,1.9]]+[[2.5,z*1.0,.2,1.,1.9] for z in (-1,1)])
+    asset('glasshouse','Greenhouse','landscaping/structures',T+'gardener glass tomatoes',glasshouse,climb='rough',walk_boxes=[[0,q*1.25,5.,.7,1.9] for q in (-1,1)]+[[-2.5,0,.2,3.,1.9]]+[[2.5,z*1.0,.2,1.,1.9] for z in (-1,1)],shelter=[[0,0,5.0,3.2,2.0]])
     asset('hollow_oak','Hollow oak','landscaping/trees','outdoor garden park tree oak old hollow climb hide',oak,climb='easy')

@@ -325,8 +325,8 @@ if __name__=='__main__':
     asset('manor_house','Country house',H,T+'mansion hall front portico wing balustrade roof',house,variants=('The middle, with a portico','Wing','Wing with a bay','Stables, with a clock'),climb='rough')
     posts=[[-6+i*2.4,q*OD/2,.5,.5,3.] for i in range(6) for q in (-1,1)]+[[q*OW/2,z,.5,.5,3.] for q in (-1,1) for z in (-1.1,1.1)]
     glass=[[-4.8+i*2.4,-OD/2,2.,.3,3.] for i in range(5)]+[[-4.8+i*2.4,OD/2,2.,.3,3.] for i in (0,1,3,4)]+[[q*OW/2,z,.3,1.6,3.] for q in (-1,1) for z in (-2.05,2.05)]
-    asset('orangery','Orangery',H,T+'glass conservatory arches hall party',orangery,climb='rough',walk_boxes=posts+glass)
-    asset('garden_temple','Garden temple',H,T+'folly rotunda dome columns',temple,variants=('Copper roof','All stone'),climb='rough',walk_boxes=[[TW*math.cos(math.tau*(i+.5)/8),TW*math.sin(math.tau*(i+.5)/8),.4,.4,3.] for i in range(8)])
+    asset('orangery','Orangery',H,T+'glass conservatory arches hall party',orangery,climb='rough',walk_boxes=posts+glass,shelter=[[0,0,12.0,6.0,3.9]])
+    asset('garden_temple','Garden temple',H,T+'folly rotunda dome columns',temple,variants=('Copper roof','All stone'),climb='rough',walk_boxes=[[TW*math.cos(math.tau*(i+.5)/8),TW*math.sin(math.tau*(i+.5)/8),.4,.4,3.] for i in range(8)],shelter=[[0,0,4.4,2.6,3.6],[0,0,2.6,4.4,3.6]])
     asset('stone_bridge','Garden bridge',G,T+'bridge water lake balustrade',bridge,climb='rough',walk_boxes=[[0,q*1.18,6.,.4,1.] for q in (-1,1)])
     asset('garden_terrace','Terrace with a balustrade',G,T+'balustrade retaining wall terrace urn',terrace,variants=('Four metres','Two metres','One metre','Pier with an urn','Pier with a ball','Balustrade · 4 m','Balustrade · 2 m'),climb='rough')
     asset('grand_steps','Garden steps',G,T+'steps stairs terrace lion',grand_steps,variants=('Grand','Side'),climb='rough',walk_boxes=[[-2.74,-2.,.5,4.6,1.2],[2.74,-2.,.5,4.6,1.2]])

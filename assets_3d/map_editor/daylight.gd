@@ -1,4 +1,5 @@
 extends RefCounted
+const Cat=preload("res://catalog.gd")
 const Roof=preload("res://ceilings.gd")
 const THICK:=.012        # half as thick as a ceiling is, in metres
 const Plan=preload("res://plan.gd")
@@ -174,12 +175,15 @@ func build_roof(doc:Dictionary):
 		bounds=bounds.merge(box) if bounds.has_area() else box
 	var shelters:=[]
 	for obj in doc.get("shelters",doc.features):
-		if obj.get("model","") not in ["tiki_bar","sitting_shed"]:continue
-		var at:=Plan.points(obj)[0]
-		var extent:=Vector2(1.68,1.3) if obj.model=="tiki_bar" else Vector2(1.3,1.)
-		var box:=Rect2i(Vector2i(at.floor())-Vector2i(3,3),Vector2i(7,7))
-		bounds=bounds.merge(box) if bounds.has_area() else box
-		shelters.append([at,extent,deg_to_rad(obj.get("rotation",0)),obj.get("elevation",0)+2.3])
+		# Anything with a roof on says so in its kit: x, z, width, depth and how high it is.
+		for row in Cat.entries.get(obj.get("model",""),{}).get("shelter",[]):
+			var turn:=deg_to_rad(obj.get("rotation",0))
+			var at:Vector2=Plan.points(obj)[0]+Vector2(row[0],row[1]).rotated(-turn)
+			var extent:=Vector2(row[2],row[3])*.5
+			var far:=ceili(extent.length())+1
+			var box:=Rect2i(Vector2i(at.floor())-Vector2i(far,far),Vector2i.ONE*(2*far+1))
+			bounds=bounds.merge(box) if bounds.has_area() else box
+			shelters.append([at,extent,turn,obj.get("elevation",0)+float(row[4]),far])
 	corner=bounds.position
 	var size:=bounds.size.max(Vector2i.ONE)
 	while scale>1 and maxi(size.x,size.y)*scale>4096:scale/=2
@@ -191,9 +195,10 @@ func build_roof(doc:Dictionary):
 	coverage=Image.create(size.x*scale,size.y*scale,false,Image.FORMAT_RF)
 	for shelter in shelters:
 		var centre:Vector2=shelter[0]
-		var start:=Vector2i(centre.floor())-Vector2i(3,3)
-		for x in range(7*scale):
-			for y in range(7*scale):
+		var far:int=shelter[4]
+		var start:=Vector2i(centre.floor())-Vector2i(far,far)
+		for x in range((2*far+1)*scale):
+			for y in range((2*far+1)*scale):
 				var pixel:=(start-corner)*scale+Vector2i(x,y)
 				var local:=(Vector2(start)+(Vector2(x,y)+Vector2(.5,.5))/scale-centre).rotated(shelter[2]).abs()
 				if local.x<=shelter[1].x and local.y<=shelter[1].y and Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(pixel):

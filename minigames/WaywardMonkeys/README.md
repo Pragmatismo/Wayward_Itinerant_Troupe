@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel, and then a harbour. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, then a harbour, and then a garden party. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home to the tree in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the harbour and the practice levels.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Run about with nothing to do** has the playground, the whole hotel, the harbour, the garden party and the practice levels.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -73,7 +73,7 @@ The tavern in the north east corner and the net store in the north west have rea
 
 ## Crumpington Hall
 
-The grounds of a country house, in the middle of a garden party. It is a place to run about in, and there is no list yet. Everybody who is anybody has come, in a hat, and the staff mind. Her ladyship has the tiara and the corgis, and the mayor has the chain. The corgis follow [your scent](../../assets_3d/guides/animals.md#following-a-scent), so get up on something, or put down a sausage roll. There are some on the tables. The peacocks scream if you run past. [The plan](TODO.md#8-the-garden-party) has who is coming. Open `worlds/garden/garden.map` in the map editor to move things about.
+The grounds of a country house, on the day of her ladyship's garden party. The six stages are that one day, from the marquee going up to the ball on the terrace. Everybody who is anybody comes, in a hat, and the staff mind. The mayor is in his chain from the moment he arrives. Her ladyship only has the tiara out for the ball. The corgis follow [your scent](../../assets_3d/guides/animals.md#following-a-scent), so get up on something, or put down a sausage roll. There are some on the tables. The peacocks scream if you run past. Open `worlds/garden/garden.map` in the map editor to move things about.
 
 | Way across | |
 |---|---|
@@ -87,16 +87,22 @@ The grounds of a country house, in the middle of a garden party. It is a place t
 | Who minds | |
 |---|---|
 | The butler | Never runs. While you look at him he walks. When you do not he is nearer. Whatever you have on you goes on his tray and back to whoever had it. He keeps to the paths, so put a hedge or a roof in between |
-| The gardener | Minds his beds, hedges and topiary. From a distance he turns the hose on you, which knocks you off things and washes something loose. It comes round more slowly than you run. Close to, he has a broom |
+| The gardener | Minds his beds, hedges and topiary. From a distance he turns the hose on you, which knocks you off things and washes something loose. It comes round more slowly than you run. Close to, he has a broom. The hose lies behind him on the grass once he has used it, and nothing comes out while you stand on it. Wait until he is looking down the end, and step off |
 | The footmen | Mind the tables, once you have taken something off one. They have nets, and would rather not be seen with them |
 
-**Ring the bell** in the clock tower and everybody looks up. The footmen think it is time, and come out at a run with every tray they have.
+**Ring the bell** in the clock tower and everybody looks up. The footmen think it is time, and come out at a run with every tray they have. It works twice, and then the butler has a word.
+
+**Pass for a statue.** Get up on a plinth, an urn, the balustrade or the fountain, or in beside the topiary, and keep still. Out goes one arm, and nobody looks twice, unless they come right up to you or saw you get up there. Every thing you have on makes it less convincing, and nobody has ever carved three hats.
+
+**A cake** goes on your head, and has to be walked with. Run and it begins to lean. Slow down before it goes over. It always lands the right way up, by some miracle, but a corgi may get to it first.
+
+**When it pours**, in the fifth stage, everybody makes for the nearest roof and stays under it, and so does what they have on. The lawn is empty, the corgis go in, and rain washes your scent away. One or two turn out to have brought an umbrella.
 
 `people/` in the garden's folder has her ladyship, the mayor, the vicar, the colonel and the rest. Where they stand is on the map. Home is the hollow oak. The maze is drawn with the wall tool, so its hedges can be moved, added or taken out like any wall.
 
 ## Making a stage
 
-A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbour](worlds/harbour) comes `after` it. The harbour's folder is also its project: its map, its timetable and what sort of people come.
+A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](worlds/harbour) comes `after` it, and [garden](worlds/garden) after that. Those two folders are projects as well: a map, a timetable, what sort of people come, and in the garden's some `people` of its own.
 
 | | |
 |---|---|
@@ -107,13 +113,13 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first and [harbo
 | In a stage | |
 |---|---|
 | `title` `hint` | At the top of the board |
-| `wants` | What to steal. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag` |
+| `wants` | What to steal. `only` says how many there ought to be, where that is fewer than five, for the checks. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag` |
 | `medals` | Seconds for each |
 | `rival` | What Montague `wears`, and what he `says` about it |
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}` |
 
 **The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 

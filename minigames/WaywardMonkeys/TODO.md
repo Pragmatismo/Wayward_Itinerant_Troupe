@@ -182,15 +182,16 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 - [x] A bell in the clock tower over the stables, to ring
 - [x] Flags on the cars, to steal
 - [x] **Ring the bell and tea is early.** Whoever is serving comes out at a run with every tray they have
-- [ ] It works once or twice before the butler goes up to see to it
-- [ ] Rain that comes on properly, for the cloudburst. Puddles, and umbrellas
+- [x] It works twice. After that the butler has a word
+- [x] Rain that comes on properly, for the cloudburst. Everybody runs for a roof, with puddles, and an umbrella or two
 - [ ] A croquet ball that rolls when it is hit, and trips people up
 
 ### Hiding
 
-- [ ] Stand still on an empty plinth and pass for a statue. Works best from a distance, and not at all in a pink hat
-- [ ] Under a cloth nobody can see you, but a corgi can smell you. The cloth twitches if you move
-- [ ] In among the topiary, still, beside another monkey made of yew
+- [x] Stand still on an empty plinth and pass for a statue. Works best from a distance, and hardly at all in a pink hat
+- [x] Under a cloth nobody can see you, but a corgi can smell you
+- [ ] The cloth twitches if you move
+- [x] In among the topiary, still, beside another monkey made of yew
 
 ### Who minds
 
@@ -205,7 +206,7 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 - [x] Corgis that follow a scent, bark, sit under whatever you are up, and can be bought with a sausage roll
 - [x] Peacocks that scream and give you away, a feather to steal, and hens who take no notice
 - [x] The gardener with his hose, the butler with his tray, and footmen who mind the tables
-- [ ] Stand on the hose
+- [x] Stand on the hose. He looks down the end of it
 - [x] The corgis go where her ladyship goes. They know her already, and will still follow anybody they like better
 
 ### Who comes
@@ -220,10 +221,12 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 ### To steal
 
 - [x] Enormous hats and fascinators, pearls, a parasol, an ear trumpet, a monocle, a fox fur that looks back, a rosette, a croquet mallet, and the colonel's moustache
-- [ ] A cake that has to be carried without dropping it. Running is what drops it
+- [x] A cake that has to be carried without dropping it. Running is what drops it
 - [x] **The tiara and the mayor's chain**, off the people who are wearing them
 
 ### The six stages
+
+All six are in `worlds/garden/stages`.
 
 1. **The marquee goes up.** Early, with only caterers, gardeners and the corgis' breakfast. A flower for the buttonhole and something for the head
 2. **The guests arrive.** Cars up the drive and hats getting out of them. The first enormous hat
@@ -234,7 +237,7 @@ Lady Crumpington is giving a garden party, and everybody who is anybody has come
 
 ### The party
 
-- [ ] In the orangery, after dark. Montague arrives as Lord Montague of somewhere that changes, and turns out to be the under-gardener
+- [x] In the orangery, after dark. Montague arrives as Lord Montague of somewhere that changes, and turns out to be the under-gardener
 - [ ] Medal times, by playing it
 
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.

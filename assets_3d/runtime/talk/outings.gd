@@ -698,6 +698,7 @@ func drawn(p)->bool:
 	return false
 
 func stop_by(p,show:Dictionary)->bool:
+	if g.downpour.hard() and p.mind.has("rain"):return false
 	var prop:Dictionary=show.session.obj if show.session else {}
 	var spot:=viewpoint(p,prop if fixed(prop) else {},watching.values().map(func(w):return w.spot)+(show.outing.spot.values() if show.outing else []),show.cast)
 	if spot==Vector2.INF:return false

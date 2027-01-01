@@ -1,0 +1,134 @@
+{
+ "title": "The Guests Arrive",
+ "hint": "The bigger the hat, the less she can see of you. Flags are on the cars.",
+ "party": 19.0,
+ "wants": [
+  {
+   "name": "An enormous hat",
+   "show": "hat|Hat with roses",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Hat with roses",
+    "Hat with ostrich feathers",
+    "Harvest festival hat",
+    "The dish",
+    "Hat with butterflies"
+   ]
+  },
+  {
+   "name": "A flag off a car",
+   "show": "car_flag|Her ladyship’s",
+   "asset": [
+    "car_flag"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 75,
+  "gold": 115,
+  "silver": 190,
+  "bronze": 310
+ },
+ "rival": {
+  "wears": [
+   "monocle",
+   "hat|Top hat"
+  ],
+  "says": "Lord Montague of Much Dithering. The hat has been in the family for years. Underneath."
+ },
+ "lines": [
+  [
+   "lady",
+   "It is terribly tall, Lord Montague. What do you keep in it?"
+  ],
+  [
+   "rival",
+   "The rest of me."
+  ],
+  [
+   "hero",
+   "Hers will be bigger. I shall see to it."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "garden_bench",
+    "outdoor_chair"
+   ],
+   "odds": 0.05,
+   "most": 1,
+   "things": [
+    "hat|The dish",
+    "hat|Hat with roses"
+   ]
+  }
+ ],
+ "level": {
+  "time": 12.4,
+  "guests": 18,
+  "doing": {
+   "garden_party": 0.5
+  },
+  "hire": [
+   {
+    "job": "footman",
+    "group": "Local",
+    "count": 4,
+    "at": [
+     [
+      22,
+      -5
+     ],
+     [
+      -15.8,
+      -9.8
+     ],
+     [
+      15,
+      2.6
+     ],
+     [
+      8,
+      -22.6
+     ]
+    ]
+   },
+   {
+    "job": "butler",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     0,
+     -19.6
+    ]
+   },
+   {
+    "job": "gardener",
+    "group": "Local",
+    "count": 1,
+    "at": [
+     -36.4,
+     -9
+    ]
+   },
+   {
+    "job": "chauffeur",
+    "group": "Local",
+    "count": 2,
+    "at": [
+     [
+      31.2,
+      -11
+     ],
+     [
+      35.8,
+      -7
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -81,6 +81,8 @@ func eye()->Vector3:return p.global_position+Vector3.UP*1.55
 func busy()->bool:return doing!=""
 
 func sees()->bool:
+	# It only looks like a statue.
+	if g.folk and quarry().posing>0. and gap()>1.9 and g.folk.decked()<3:return false
 	return posse.clear(eye(),quarry().heart())
 
 func say(kind:String,seconds:=1.8):

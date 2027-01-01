@@ -1,0 +1,103 @@
+{
+ "title": "Croquet and the Roses",
+ "hint": "The gardener has waited all year for today. So has his hose. It cannot work if you are standing on it.",
+ "party": 19.4,
+ "wants": [
+  {
+   "name": "A rosette somebody else won",
+   "show": "rosette|First",
+   "asset": [
+    "rosette"
+   ]
+  },
+  {
+   "name": "A croquet mallet",
+   "show": "croquet_mallet|Red",
+   "asset": [
+    "croquet_mallet"
+   ]
+  },
+  {
+   "name": "Something for the eyes",
+   "show": "monocle",
+   "slot": "eyes"
+  }
+ ],
+ "medals": {
+  "diamond": 105,
+  "gold": 160,
+  "silver": 250,
+  "bronze": 410
+ },
+ "rival": {
+  "wears": [
+   "monocle",
+   "hat|Top hat",
+   "rosette|First"
+  ],
+  "says": "Lord Montague of Lower Bottom. Best in Show. I was not entered. They insisted."
+ },
+ "lines": [
+  [
+   "lady",
+   "First! In what, Lord Montague?"
+  ],
+  [
+   "rival",
+   "It does not say. That is how one knows."
+  ],
+  [
+   "hero",
+   "I am going to win something. It will not take long."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "garden_bench",
+    "round_tea_table"
+   ],
+   "odds": 0.45,
+   "most": 1,
+   "things": [
+    "monocle",
+    "sunglasses",
+    "beach_shades|Gold"
+   ]
+  },
+  {
+   "on": [
+    "long_tea_table",
+    "round_tea_table",
+    "timber_stack"
+   ],
+   "odds": 0.35,
+   "most": 1,
+   "things": [
+    "croquet_mallet|Red",
+    "croquet_mallet|Yellow",
+    "croquet_mallet|Black"
+   ]
+  },
+  {
+   "on": [
+    "show_table"
+   ],
+   "odds": 1.0,
+   "most": 2,
+   "things": [
+    "rosette|First",
+    "rosette|Second"
+   ]
+  }
+ ],
+ "level": {
+  "time": 14.3,
+  "guests": 28,
+  "doing": {
+   "croquet_match": 0.3,
+   "round_the_flower_show": 0.4,
+   "garden_party": 0.15
+  }
+ }
+}
