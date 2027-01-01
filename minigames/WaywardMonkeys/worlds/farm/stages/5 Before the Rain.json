@@ -1,0 +1,104 @@
+{
+ "title": "Before the Rain",
+ "hint": "Forty years’ experience says it could rain, or it could not. It is about to.",
+ "party": 19.6,
+ "wants": [
+  {
+   "name": "The prize marrow",
+   "where": "the kitchen garden, in the bed it grew up in. Amos will be somewhere about, and so will his hose",
+   "show": "prize_marrow|First",
+   "asset": [
+    "prize_marrow"
+   ],
+   "only": 2
+  },
+  {
+   "name": "A jar of honey",
+   "where": "the three white boxes at the back of the kitchen garden. Ask nicely",
+   "show": "jam_jar|Honey",
+   "asset": [
+    "jam_jar"
+   ],
+   "variant": [
+    "Honey"
+   ]
+  },
+  {
+   "name": "Something round the neck",
+   "where": "the yard. Anything that ties, hangs or clanks",
+   "show": "neckerchief|Navy",
+   "slot": "neck"
+  }
+ ],
+ "medals": {
+  "diamond": 125,
+  "gold": 190,
+  "silver": 295,
+  "bronze": 470
+ },
+ "rival": {
+  "wears": [
+   "hat|Bowler hat",
+   "cow_bell",
+   "shepherds_crook",
+   "straw_stalk"
+  ],
+  "says": "So that they can find me. I have asked them to."
+ },
+ "lines": [
+  [
+   "lady",
+   "Papa says there is a marrow in the kitchen garden the size of a viscount."
+  ],
+  [
+   "rival",
+   "I have guessed the weight of it. I guessed heavy."
+  ],
+  [
+   "hero",
+   "Marigold. Which viscount?"
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "farm_trough",
+    "farm_trailer",
+    "picnic_table"
+   ],
+   "odds": 0.7,
+   "most": 1,
+   "things": [
+    "neckerchief|Navy",
+    "neckerchief|Red spotted",
+    "cow_bell",
+    "horseshoe|Iron"
+   ]
+  }
+ ],
+ "level": {
+  "time": 16.6,
+  "guests": 16,
+  "weather": [
+   [
+    0,
+    "Cloudy"
+   ],
+   [
+    22,
+    "Light rain"
+   ],
+   [
+    40,
+    "Heavy storm"
+   ],
+   [
+    170,
+    "Cloudy"
+   ]
+  ],
+  "doing": {
+   "a_picnic": 0.7
+  }
+ }
+}

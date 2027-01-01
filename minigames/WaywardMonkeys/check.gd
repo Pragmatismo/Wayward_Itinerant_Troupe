@@ -87,6 +87,7 @@ func run(m):
 		if g.level.get("hire",[]).any(func(h):return h.job=="butler"):await preload("res://manor_check.gd").new().test(self)
 		if g.world.objects.values().any(func(o):return o.f.model=="mall_roof"):await preload("res://mall_check.gd").new().busy(self)
 		if g.world.objects.values().any(func(o):return o.f.model=="loose_box"):await preload("res://farm_check.gd").new().busy(self)
+		await preload("res://jig_check.gd").new().test(self)
 		await hotel()
 	elif g.world.objects.values().any(func(o):return o.f.model=="quay_wall"):await preload("res://port_check.gd").new().test(self)
 	elif g.world.objects.values().any(func(o):return o.f.model=="marquee"):await preload("res://garden_check.gd").new().test(self)
@@ -1145,7 +1146,7 @@ func stories():
 		for m in ["diamond","gold","silver","bronze"]:
 			expect(s.medals[m]>last,"%s: %s is harder than the next"%[s.title,m])
 			last=s.medals[m]
-		for w in s.wants:expect(Saga.suits(w,Saga.named(w.show)),"%s: %s is what the picture shows"%[s.title,w.name])
+		for w in s.wants:expect(Saga.suits(without(w),Saga.named(w.show)),"%s: %s is what the picture shows"%[s.title,w.name])
 		var slots:={}
 		for text in s.rival.wears:
 			var way:Dictionary=Way.way(Saga.named(text))
@@ -1157,6 +1158,12 @@ func stories():
 		for row in s.get("put",[]):for model in row.on:expect(kits.has(model),"%s: there is such a thing as a %s"%[s.title,model])
 		expect(s.lines.all(func(l):return saga.world.cast.has(l[0])),"%s: only people who are there say anything"%s.title)
 	expect(saga.medal(0,1.)=="diamond" and saga.medal(0,9999.)=="" and Saga.clock(61.27)=="1:01.2","Medals and clocks")
+
+# What it is, never mind whose.
+func without(w:Dictionary)->Dictionary:
+	var d:=w.duplicate()
+	d.erase("whose")
+	return d
 
 func masquerade():
 	stories()
@@ -1313,6 +1320,7 @@ func errand():
 		print("INFO ",saga.stages[n].title," | ",w.name," | ",where.size()," | nearest ",roundi(near))
 	print("INFO ",g.people.size()," people, minders ",g.posse.keepers.values().map(func(k):return k.rule))
 	if saga.id=="garden":await preload("res://hall_check.gd").new().test(self)
+	if saga.id=="farm":await preload("res://harvest_check.gd").new().test(self)
 	if saga.id=="mall":await preload("res://saturday_check.gd").new().test(self)
 	g.animals.quarry=[]
 	await frames(60)
@@ -1331,13 +1339,20 @@ func errand():
 	give.call(no_use)
 	expect(await until(func():return not m.loot.has(),200) and g.stage.over<0. and g.stage.rows.all(func(r):return r.state==0),"A %s is no use to anybody"%no_use)
 	var wants:Array=saga.stages[n].wants
+	# Off whoever it has to come off.
+	var fetch:=func(w:Dictionary):
+		if not w.has("whose"):return give.call(w.show)
+		var p=g.people.filter(func(q):return q.identity.name==w.whose)[0]
+		var what:Dictionary=m.loot.on(p).filter(func(r):return saga.get_script().suits(w,r.what))[0].what
+		g.animals.hats.undress(p,what)
+		m.loot.order.append(m.body.carry(what))
 	if wants.size()>1:
-		give.call(wants[0].show)
+		fetch.call(wants[0])
 		expect(await until(func():return g.stage.got[0],200) and g.stage.rows[0].state==2 and not m.loot.has(),"The first thing home, and a green tick")
 	# The rest of it all at once, from out in the garden.
 	await put(g.posse.home.x-9.,g.posse.home.y+2.,262)
 	expect(not g.stage.ready_to_go(),"Not yet")
-	for w in wants.slice(1 if wants.size()>1 else 0):give.call(w.show)
+	for w in wants.slice(1 if wants.size()>1 else 0):fetch.call(w)
 	await frames(20)
 	expect(g.stage.rows.slice(1 if wants.size()>1 else 0).all(func(r):return r.state==1),"Ticked as soon as it is on")
 	expect(g.stage.ready_to_go() and g.stage.shout.modulate.a>.1 and g.nest.beam.visible,"And a light to run to")

@@ -1,0 +1,81 @@
+{
+ "title": "The Picnic",
+ "hint": "They are in love, and not looking. Everybody else is in the meadow, and has sandwiches.",
+ "party": 19.3,
+ "wants": [
+  {
+   "name": "The chocolates. All of them",
+   "where": "on the quilt by the lake, between two people",
+   "show": "chocolate_box|Red",
+   "asset": [
+    "chocolate_box"
+   ],
+   "only": 1
+  },
+  {
+   "name": "Something for the eyes",
+   "where": "the meadow. People put them down. Or do not, and you have to ask",
+   "show": "sunglasses",
+   "slot": "eyes"
+  },
+  {
+   "name": "A pork pie. Whole",
+   "where": "on a rug in the meadow, or cooling on the farmhouse sill",
+   "show": "pork_pie",
+   "asset": [
+    "pork_pie"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 100,
+  "gold": 155,
+  "silver": 245,
+  "bronze": 400
+ },
+ "rival": {
+  "wears": [
+   "hat|Flat cap",
+   "rosette|First",
+   "shepherds_crook",
+   "straw_stalk"
+  ],
+  "says": "First prize. For Best Kept Squire. I was also the judge."
+ },
+ "lines": [
+  [
+   "lady",
+   "You have a little straw, Squire Montague. In your mouth."
+  ],
+  [
+   "rival",
+   "It stays there. One talks round it. It is called ruminating."
+  ],
+  [
+   "hero",
+   "I shall go on a picnic. Somebody else’s."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "picnic_table",
+    "garden_bench"
+   ],
+   "odds": 0.9,
+   "most": 1,
+   "things": [
+    "sunglasses",
+    "beach_shades|Teal",
+    "beach_shades|Red"
+   ]
+  }
+ ],
+ "level": {
+  "time": 13.1,
+  "guests": 18,
+  "doing": {
+   "a_picnic": 0.95
+  }
+ }
+}

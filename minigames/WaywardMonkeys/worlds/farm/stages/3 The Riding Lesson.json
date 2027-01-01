@@ -1,0 +1,93 @@
+{
+ "title": "The Riding Lesson",
+ "hint": "She has a crop, and views. A horse will get you there, if it happens to be going.",
+ "party": 19.1,
+ "wants": [
+  {
+   "name": "A proper hard hat",
+   "where": "Davina’s, and she is in it. There may be a spare by the horses",
+   "show": "hat|Riding hat",
+   "asset": [
+    "hat"
+   ],
+   "variant": [
+    "Riding hat"
+   ]
+  },
+  {
+   "name": "A riding crop",
+   "where": "on the wall in the paddock. The one that horses go over",
+   "show": "riding_crop|Black",
+   "asset": [
+    "riding_crop"
+   ],
+   "only": 1
+  },
+  {
+   "name": "The lucky horseshoe. The one at the top",
+   "where": "the very top of the wind pump, over the stubble. There is a ladder up the leg of it",
+   "show": "horseshoe|Lucky",
+   "asset": [
+    "horseshoe"
+   ],
+   "variant": [
+    "Lucky"
+   ],
+   "only": 1
+  }
+ ],
+ "medals": {
+  "diamond": 110,
+  "gold": 170,
+  "silver": 265,
+  "bronze": 430
+ },
+ "rival": {
+  "wears": [
+   "hat|Flat cap",
+   "neckerchief|Red spotted",
+   "shepherds_crook"
+  ],
+  "says": "It is for the sheep. They have not arrived. I think they saw it."
+ },
+ "lines": [
+  [
+   "lady",
+   "And have you a horse, Squire Montague?"
+  ],
+  [
+   "rival",
+   "Several. They are at other people’s houses."
+  ],
+  [
+   "hero",
+   "I have been on a horse. I have also been off one."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "farm_trough",
+    "farm_trailer"
+   ],
+   "odds": 0.4,
+   "most": 1,
+   "things": [
+    "hat|Riding hat"
+   ]
+  }
+ ],
+ "level": {
+  "time": 10.4,
+  "guests": 5,
+  "not_yet": [
+   "barnaby_crisp",
+   "imogen_thistle",
+   "reg_bagshaw",
+   "hilda_bagshaw"
+  ],
+  "doing": {
+   "a_picnic": 0.5
+  }
+ }
+}

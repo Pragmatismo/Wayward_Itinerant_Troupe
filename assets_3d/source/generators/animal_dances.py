@@ -222,6 +222,9 @@ def dances(r,turn,stride):
     nails=lambda x,z:on(.12,-.030,10,-6,{'L':HIP,'R':(.060+x,.440,.165+z,-120)},nod=6,look=-18,tip=8,wag=10,tail=(80,-4,-24,-26,-12))
     # A speck of dust, a look at its nails, and is anybody going to say anything?
     r.clip('preen',16*BEAT,[(0,dust(.470)),(6,dust(.440)),(12,dust(.470)),(18,dust(.440)),(26,on(.12,.03,-10,6,{q:HIP for q,_ in S},nod=-18,look=-26,tip=-6)),(54,on(.12,.03,-10,6,{q:HIP for q,_ in S},nod=-18,look=-30,tip=-8)),(66,nails(0,0)),(84,nails(.012,.01)),(96,nails(-.02,-.03)),(104,nails(-.026,-.05)),(110,nails(-.02,-.03)),(116,nails(-.026,-.05)),(130,on(.12,-.03,10,-6,{q:HIP for q,_ in S},nod=-18,look=30,tip=8,jaw=4)),(168,on(.12,-.03,10,-6,{q:HIP for q,_ in S},nod=-16,look=20,tip=8))],beats=16,how=1)
+    # Up on its toes for something that has been thrown to it, and in to its chest. on is when it has it.
+    def reach(y,z,w):return {q:(w,y,z,-150,-30) for q,_ in S}
+    once('catch_it',1.75,[(0,on(.5,hands=reach(.430,.110,.090),nod=-20,jaw=8)),(.45,on(0,hands=reach(.640,.075,.085),nod=-30,jaw=18,wag=12)),(.75,on(0,hands=reach(.665,.070,.016),nod=-26,jaw=22,wag=-8)),(1.2,on(.7,hands=reach(.400,.120,.014),nod=4,jaw=6)),(1.75,on(.3,hands=reach(.340,.120,.014),nod=6))],on=9)
     once('bow',4,[(0,on(.1)),(.75,on(.1,hands={'L':(.150,.500,.080,-90),'R':(.150,.420,.060,-60)},nod=-10)),(1.5,on(.5,bow=62,nod=30,hands={'L':(-.020,.260,.110,0,-80),'R':(.170,.330,-.080,40)},feet={'R':(.055,.038,-.120,24,14)},wag=10)),(2.75,on(.5,bow=64,nod=30,hands={'L':(-.020,.260,.110,0,-80),'R':(.170,.340,-.080,40)},feet={'R':(.055,.038,-.120,24,14)},wag=-10)),(4,on(.1,nod=-8))])
     # Up on its tiptoes with everything in the air.
     def cheer(b):

@@ -3,8 +3,9 @@ extends "res://keeper.gd"
 ## the posing come from keeper.gd. folk.gd says who and why. The clips are made by
 ## assets_3d/source/generators/monkey_people.py.
 const HANDS:=.46         # near enough to be grabbed
+const NUT:=20.4          # the frame it leaves their hand
 const CLIPS:={"aww":["monkey_aww"],"photo":["take_a_photo"],"freeze":["monkey_freeze"],"laugh":["belly_laugh","point_out"],
-	"shoo":["shoo_away","monkey_tell_off"],"scream":["monkey_scream"],"between":["monkey_between"]}
+	"shoo":["shoo_away","monkey_tell_off"],"scream":["monkey_scream"],"between":["monkey_between"],"peanut":["throw_a_peanut"]}
 var folk
 var kind:=""
 var what:={}             # what it took
@@ -24,6 +25,7 @@ func hold(_dt:float):pass
 func m_():return posse.m
 
 func begin(id:String,more:={})->bool:
+	cool(99.)
 	if busy():
 		# Being robbed or climbed on comes before anything else.
 		if id not in ["robbed","climbed"] or doing in ["march","toss_"]:return false
@@ -76,6 +78,16 @@ func begin(id:String,more:={})->bool:
 	p.mind.why={"robbed":"After a monkey","help":"Helping to catch a monkey","grab":"After a monkey","climbed":"Has a monkey on them"}.get(id,"Watching a monkey")
 	return true
 
+# They were only standing there smiling at it.
+func another(id:String)->bool:
+	if doing!="fuss" or kind=="scream":return false
+	kind=id
+	let=false
+	folk.say(p,id,2.2)
+	play(CLIPS[id].pick_random(),1.,.14)
+	start("fuss")
+	return true
+
 func give_way()->bool:
 	hand_back()
 	return false
@@ -97,7 +109,10 @@ func fuss(dt:float):
 	if kind in ["scream","shoo"] and not let and since>.35:
 		let=true
 		if gap()<3.2:m_().scare.flinch(self)
-	if over():
+	if kind=="peanut" and not let and clock>=NUT:
+		let=true
+		if m_().jig.ready():m_().jig.tossed(p.position+p.basis.z*.4+Vector3.UP*1.25,p)
+	if over() or kind=="peanut" and clock>NUT+26.:
 		let=false
 		if kind=="scream":
 			# And off.
@@ -128,6 +143,12 @@ func pat(dt:float):
 	slow(dt)
 	face(m_().here-p.here,dt,8.)
 	if since>.5+wait_:start("after")
+
+func resume():start("after")
+func tantrum():play("monkey_tell_off",1.9,.10)
+func enraged()->Dictionary:
+	until+=7.
+	return {"run":d.run*1.08,"sprint":d.sprint*1.06,"wind":d.wind*1.5}
 
 func has_it()->bool:return kind not in ["robbed","help"] or m_().loot.holding().any(func(w):return is_same(w,what))
 

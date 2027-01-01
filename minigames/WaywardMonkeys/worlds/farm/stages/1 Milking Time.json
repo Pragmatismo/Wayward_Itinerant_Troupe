@@ -1,0 +1,72 @@
+{
+ "title": "Milking Time",
+ "hint": "It is not yet half past six. The dogs are in bed, and hay is very largely straw.",
+ "party": 18.7,
+ "wants": [
+  {
+   "name": "Something to chew, thoughtfully",
+   "where": "any heap of hay. There is one by the front door",
+   "show": "straw_stalk",
+   "asset": [
+    "straw_stalk"
+   ]
+  },
+  {
+   "name": "Something for the head",
+   "where": "a scarecrow, a trailer, or Ted, who is under his",
+   "show": "hat|Flat cap",
+   "slot": "head"
+  }
+ ],
+ "medals": {
+  "diamond": 45,
+  "gold": 75,
+  "silver": 125,
+  "bronze": 210
+ },
+ "rival": {
+  "wears": [
+   "hat|Flat cap"
+  ],
+  "says": "Squire. It is Montague still, but one says it lower down."
+ },
+ "lines": [
+  [
+   "lady",
+   "How terribly earthy, Squire Montague."
+  ],
+  [
+   "rival",
+   "One has to be up at five, with the land. I get up at ten and do it in a hurry."
+  ],
+  [
+   "hero",
+   "I shall need a hat. And something to lean on a gate with."
+  ]
+ ],
+ "level": {
+  "time": 6.3,
+  "guests": 0,
+  "not_yet": [
+   "reg_bagshaw",
+   "hilda_bagshaw",
+   "barnaby_crisp",
+   "imogen_thistle",
+   "bunty_walker",
+   "kit_larkin",
+   "davina_snaffle",
+   "maud_furrow"
+  ],
+  "resting": [
+   "collie"
+  ],
+  "weather": [
+   [
+    0,
+    "Sunny"
+   ]
+  ],
+  "doing": {}
+ },
+ "put": []
+}

@@ -1,0 +1,202 @@
+{
+ "about": "The fifth world. Everything in it means what it does in the others'. resting in level is which animals have the morning off, and take no notice of a monkey.",
+ "title": "Furrow’s End",
+ "after": "mall",
+ "invite": "in the hay barn, when it is dark. Stout shoes will be stolen",
+ "music": {
+  "bpm": 140,
+  "before": "before.ogg",
+  "drop": "drop.ogg",
+  "after": "after.ogg"
+ },
+ "cast": {
+  "hero": {
+   "name": "Marmaduke",
+   "coat": "Brown"
+  },
+  "rival": {
+   "name": "Squire Montague",
+   "coat": "Grey",
+   "called": "Squire Montague"
+  },
+  "lady": {
+   "name": "Marigold",
+   "coat": "Golden",
+   "wears": [
+    "hat|Sun hat",
+    "neckerchief|Red spotted"
+   ]
+  }
+ },
+ "crowd": 7,
+ "plea": [
+  [
+   "lady",
+   "Marmaduke! Papa has taken a barn. We are to live simply, and have eleven people to help us do it."
+  ],
+  [
+   "hero",
+   "I can live simply. I have been doing it for years."
+  ],
+  [
+   "lady",
+   "There is to be a barn dance. It is like a ball, but one is allowed to enjoy it."
+  ],
+  [
+   "lady",
+   "Mr Montague is a squire now. He has gone into land."
+  ],
+  [
+   "hero",
+   "How far in?"
+  ],
+  [
+   "lady",
+   "Up to the knee, this morning. Do find something rustic, my dear. Rustic, but clean. And mind the dogs. They will think you are a sheep."
+  ]
+ ],
+ "says": {
+  "diamond": [
+   [
+    "lady",
+    "Marmaduke! I have dropped my bun."
+   ],
+   [
+    "lady",
+    "You smell of hay, and destiny. Chiefly hay."
+   ]
+  ],
+  "gold": [
+   [
+    "lady",
+    "Marmaduke. You look like a harvest."
+   ],
+   [
+    "lady",
+    "Papa asked what you grow. I said, on one."
+   ]
+  ],
+  "silver": [
+   [
+    "lady",
+    "Very wholesome, my dear."
+   ],
+   [
+    "lady",
+    "One could put you on a jar."
+   ]
+  ],
+  "bronze": [
+   [
+    "lady",
+    "You have certainly been in a field."
+   ],
+   [
+    "lady",
+    "That is not mud, is it? No. Do not tell me."
+   ]
+  ],
+  "none": [
+   [
+    "lady",
+    "Oh. Marmaduke. The cows have gone to bed."
+   ],
+   [
+    "lady",
+    "They have started sweeping up. It is a barn. I do not know where they will stop."
+   ]
+  ]
+ },
+ "asks": "Marigold. Might I have the…",
+ "spotted": [
+  "I had so hoped… oh. Squire Montague has come as his own gardener.",
+  "Yes! That is, if the band… goodness. He has got something knotted round his neck. On purpose.",
+  "My feet are quite… oh, do look. Squire Montague has lost some sheep.",
+  "I have been saving the one with the… Marmaduke, he has won something. Nobody else was in it.",
+  "Now, before they shut the gate… oh. Squire Montague. Is that from a cow?",
+  "Take my paw and do not look round. …I looked round. Marmaduke, he has brought a vegetable."
+ ],
+ "grumbles": [
+  "One can hire that by the day.",
+  "Get orf. That is to say, off.",
+  "My tenants were wearing that. I have no tenants.",
+  "That is never organic.",
+  "I shall raise his rent."
+ ],
+ "finery": [
+  "straw_stalk",
+  "neckerchief|Navy",
+  "hat|Flat cap",
+  "cow_bell",
+  "hat|Sun hat",
+  "neckerchief|Red spotted",
+  "garment|Check shirt",
+  "hat|Panama",
+  "rosette|Highly commended",
+  "hat|Headscarf",
+  "milk_pail",
+  "bow_tie|Spotted",
+  "hat|Harvest festival hat",
+  "horseshoe|Iron",
+  "egg_basket",
+  "hat|Bowler hat",
+  "rosette|Second",
+  "garment|Knitted jumper",
+  "hat|Riding hat",
+  "flower_crown|Daisy",
+  "shepherds_crook",
+  "horseshoe|Lucky",
+  "prize_marrow|Second"
+ ],
+ "finale": {
+  "rival": "I am in turnips.",
+  "lines": [
+   [
+    "lady",
+    "Squire Montague says you have no acres, no cows, and no idea which end is the front."
+   ],
+   [
+    "hero",
+    "I have a marrow. It won."
+   ],
+   [
+    "lady",
+    "Marmaduke. Take me round the barn. Gently. I have had cider."
+   ]
+  ],
+  "board": {
+   "title": "THE FINAL DANCE",
+   "small": "Farmer Marmaduke and Miss Marigold, of the hay"
+  },
+  "end": {
+   "title": "THE END",
+   "small": "Would the last one out please shut the gate"
+  }
+ },
+ "level": {
+  "project": "res://worlds/farm",
+  "map": "farm",
+  "people": true,
+  "lamps": true,
+  "weather": [
+   [
+    0,
+    "Sunny"
+   ]
+  ],
+  "time": 14.0,
+  "start": [
+   1.5,
+   31.6
+  ],
+  "face": 180,
+  "home": "the hay barn",
+  "strew": true,
+  "guests": 8,
+  "doing": {
+   "a_picnic": 0.9
+  },
+  "away": 9,
+  "safe": 7
+ }
+}

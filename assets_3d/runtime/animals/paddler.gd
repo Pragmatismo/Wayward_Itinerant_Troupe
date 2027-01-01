@@ -20,6 +20,7 @@ var clip:="stand"
 var left:=0.
 var pace:=0.
 var fright:=0.
+var round_:=false        # going the long way about it, until it gets there
 var look_in:=0.
 var count:={"swum":0.,"dabbled":0,"fled":0,"line":0.}
 
@@ -70,7 +71,7 @@ func survey():
 func put(q:Vector2):who.global_position=Vector3(q.x,level,q.y)
 
 func clear(a:Vector2,b:Vector2)->bool:
-	var n:=ceili(a.distance_to(b)/(CELL*.5))
+	var n:=ceili(a.distance_to(b)/(CELL*.25))
 	return range(1,n+1).all(func(i):return open.has(cell(a.lerp(b,i/float(n)))))
 
 # Somebody it would sooner was further off. Ducks do not mind what goes on on the bank, much.
@@ -165,6 +166,8 @@ func tick(dt:float)->bool:
 
 # Where she was a moment ago, and then where she was a moment before that.
 func follow(dt:float)->bool:
+	if round_ and goal.is_finite():return false
+	round_=false
 	var trail:PackedVector2Array=mother.hunt.wake
 	var gap:float=w.get("gap",.3)*(place+1.3)
 	var back:=ceili(gap/.1)
@@ -191,14 +194,15 @@ func follow(dt:float)->bool:
 
 # Something is in between. Off to one side first, to wherever both can be seen from.
 func detour(to:Vector2)->bool:
-	if goal.is_finite():return false
 	var best:=INF
-	for i in 24:
+	goal=Vector2.INF
+	for i in 40:
 		var q:=middle(cells.pick_random())
 		var long:float=who.here.distance_to(q)+q.distance_to(to)
 		if long<best and clear(who.here,q) and clear(q,to):
 			best=long
 			goal=q
+			round_=true
 	return false
 
 func swim(to:Vector2,fast:float,dt:float)->bool:
@@ -212,7 +216,10 @@ func swim(to:Vector2,fast:float,dt:float)->bool:
 	# Round the end of whatever it is, and not through it.
 	if not open.has(cell(q)) and open.has(cell(who.here)):
 		if mother==null:return true
-		q=who.here
+		# Caught on a corner. Off it, and think again.
+		q=who.here.move_toward(middle(cell(who.here)),maxf(step,.1*dt))
+		goal=Vector2.INF
+		round_=false
 	put(q)
 	count.swum+=step
 	leave_wake()

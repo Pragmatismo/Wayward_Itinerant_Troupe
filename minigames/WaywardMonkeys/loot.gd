@@ -88,6 +88,11 @@ func clear(at:Vector3)->bool:
 
 func fits(what:Dictionary)->bool:return not Creature.way(what).is_empty()
 
+# It knows what it came for. That is a little nearer than anything else.
+func eager(what:Dictionary)->float:return .34 if g.stage and not what.get("stash",false) and g.stage.after(what) else 0.
+
+static func offered(row:Array)->Dictionary:return {"asset":row[0],"variant":row[1] if row.size()>1 else "","state":""}
+
 func seek()->Dictionary:
 	var h:Vector3=m.heart()
 	var best:={}
@@ -99,9 +104,10 @@ func seek()->Dictionary:
 		if o.prop:
 			var at:Vector3=o.node.global_transform*o.node.mesh.get_aabb().get_center()
 			var far:=at.distance_to(h)
-			if far>REACH or far>=most:continue
+			if far>REACH:continue
 			var what:Dictionary=g.animals.thing(o)
-			if not fits(what) or not clear(at):continue
+			far-=eager(what)
+			if far>=most or not fits(what) or not clear(at):continue
 			most=far
 			best={"what":what,"at":at,"from":o.node.global_transform,"kind":"prop","o":o}
 		else:
@@ -113,18 +119,23 @@ func seek()->Dictionary:
 			q.y=clampf(mine.y,box.position.y+box.size.y*.35,box.end.y)
 			var at:Vector3=o.node.global_transform*q
 			var far:=at.distance_to(h)+.18
-			if far>REACH or far>=most or not clear(at):continue
+			if far>REACH or not clear(at):continue
 			var n:int=emptied.get(o.f.id,[0,0.])[0]
 			var row:Array=goods[(n+absi(hash(o.f.id)))%goods.size()]
-			var what:={"asset":row[0],"variant":row[1] if row.size()>1 else "","state":""}
-			if not fits(what):continue
+			# Out of everything there is, the one it was sent for.
+			if g.stage:for r in goods:if eager(offered(r))>0.:row=r
+			var what:=offered(row)
+			far-=eager(what)
+			if far>=most or not fits(what):continue
 			most=far
 			best={"what":what,"at":at,"from":Transform3D(Basis(),at),"kind":"display","o":o}
 	for p in g.local_cast():
 		if not m.people.there(p) or p.here.distance_to(m.here)>1.1:continue
 		for row in on(p):
 			var far:float=row.at.distance_to(h)*(.6 if m.people.who==p else 1.)
-			if far>REACH or far>=most:continue
+			if far>REACH:continue
+			far-=eager(row.what)
+			if far>=most:continue
 			most=far
 			best=row
 	return best

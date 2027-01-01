@@ -49,6 +49,8 @@ func sight(p)->float:
 	var eye:Vector3=p.global_position+Vector3.UP*(1.55 if not p.job else 1.2)
 	if not g.posse.clear(eye,m.heart()):return 0.
 	var rate:=lerpf(3.4,.35,clampf(far/FAR,0.,1.))
+	# Nobody misses that.
+	if m.jig.on:return rate*1.6
 	# It is mostly movement that people notice.
 	rate*=.30 if fast<.3 else .62 if fast<2.2 else 1.5
 	if statue():
@@ -136,6 +138,7 @@ func look_up(dt:float):
 
 # Up on something, or under something, and keeping still.
 func hidden()->bool:
+	if m.jig.on:return false
 	if statue() and decked()<3:return true
 	if m.pace>.35 or m.tricks.doing in ["person","legs"]:return false
 	if m.position.y-g.world.ground(m.here).y>SECRET:return true
@@ -269,6 +272,34 @@ func react(p):
 	if p.job or p.chat!=null or kind=="ignore" or not hand(p,kind):
 		if randf()<(.5 if kind!="ignore" else .2):say(p,kind)
 		if kind in ["scream","shoo"] and far<2.6:m.scare.flinch(p)
+
+# --- It is dancing ----------------------------------------------------------
+
+# Whoever was always going to like it finds a peanut in their pocket. One at a time.
+func admire(jig):
+	var d:Dictionary=rules.get("tips",{})
+	if not jig.ready() or jig.since<float(d.get("after",1.5)):return
+	var near:=[]
+	for p in g.local_cast():
+		if p==g.player or not p.mind or g.posse.keepers.has(p) or nature(p) not in d.get("natures",[]):continue
+		if g.behaviour.elapsed<jig.tipped.get(p,-INF) or busy.has(p) and (busy[p].doing!="fuss" or busy[p].kind=="peanut"):continue
+		# Not if that is their hat.
+		if m.loot.holding().any(func(w):return is_same(w.get("owner"),p)):continue
+		var far:float=p.here.distance_to(m.here)
+		if far<1. or far>float(d.get("within",8.)) or sight(p)<=0.:continue
+		near.append([far,p])
+	if near.is_empty():return
+	near.sort_custom(func(a,b):return a[0]<b[0])
+	var p=near[0][1]
+	var again:Array=d.get("again",[14,26])
+	jig.tipped[p]=g.behaviour.elapsed+randf_range(again[0],again[1])
+	calm[p]=g.behaviour.elapsed+12.
+	p.mind.gaze={"at":m.here,"until":g.minutes+1.}
+	if busy.has(p) and busy[p].another("peanut"):return
+	# Sat down with a cup of tea. They have one arm free.
+	if p.job or p.chat!=null or not hand(p,"peanut"):
+		say(p,"peanut",2.2)
+		jig.tossed(p.global_position+Vector3.UP*1.1+(m.position-p.global_position).normalized()*.35,p)
 
 # --- Things that happen to them ---------------------------------------------
 

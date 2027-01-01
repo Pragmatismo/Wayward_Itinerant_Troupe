@@ -232,6 +232,8 @@ func move_in():
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
 	animals.quarry=[monkey]
 	animals.way_out=monkey.here
+	# Some of them have the morning off.
+	for a in animals.list:if a.hunt and "full" in a.hunt:a.hunt.full=INF if a.kind in level.get("resting",[]) else -INF
 	posse=Posse.new()
 	if level.get("people",true):
 		folk=Folk.new()
@@ -334,6 +336,7 @@ func _unhandled_input(e):
 	elif menu.visible:return
 	elif e.is_action_pressed("take"):monkey.loot.press()
 	elif e.is_action_released("take"):monkey.loot.release()
+	elif e.is_action_pressed("dance"):monkey.jig.press()
 	elif e.is_action_pressed("jump"):monkey.ask()
 	elif e.is_action_released("jump"):monkey.let_go()
 	else:eye.input(e)

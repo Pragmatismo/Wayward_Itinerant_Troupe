@@ -1,0 +1,108 @@
+{
+ "title": "Harvest Home",
+ "hint": "Everybody is in, everybody is tired, and the lamps are lit. Ted’s cap has been on Ted since 1985.",
+ "party": 21.3,
+ "wants": [
+  {
+   "name": "The farmer’s own cap. Off the farmer",
+   "where": "on Ted Furrow. He has a net, and will be annoyed",
+   "show": "hat|Flat cap",
+   "asset": [
+    "hat"
+   ],
+   "whose": "Ted Furrow",
+   "only": 1
+  },
+  {
+   "name": "The lucky horseshoe. The one at the top",
+   "where": "the very top of the wind pump, over the stubble. There is a ladder up the leg of it",
+   "show": "horseshoe|Lucky",
+   "asset": [
+    "horseshoe"
+   ],
+   "variant": [
+    "Lucky"
+   ],
+   "only": 1
+  },
+  {
+   "name": "The prize marrow",
+   "where": "the kitchen garden, in the bed it grew up in. Amos will be somewhere about, and so will his hose",
+   "show": "prize_marrow|First",
+   "asset": [
+    "prize_marrow"
+   ],
+   "only": 2
+  },
+  {
+   "name": "Eggs, or a pail of something",
+   "where": "up in the loft of the black barn, or under a cow",
+   "show": "egg_basket",
+   "asset": [
+    "egg_basket",
+    "milk_pail"
+   ],
+   "only": 3
+  },
+  {
+   "name": "A pork pie. Whole",
+   "where": "on a rug in the meadow, or cooling on the farmhouse sill",
+   "show": "pork_pie",
+   "asset": [
+    "pork_pie"
+   ]
+  }
+ ],
+ "medals": {
+  "diamond": 230,
+  "gold": 345,
+  "silver": 520,
+  "bronze": 800
+ },
+ "rival": {
+  "wears": [
+   "hat|Bowler hat",
+   "rosette|First",
+   "shepherds_crook",
+   "straw_stalk",
+   "egg_basket",
+   "prize_marrow|Second"
+  ],
+  "says": "I have bought the farm. That is to say, I have bought something from it."
+ },
+ "lines": [
+  [
+   "lady",
+   "It is the last dance of the summer, Marmaduke. After this it is all root vegetables."
+  ],
+  [
+   "rival",
+   "I shall open the dancing. And then the gate. And then I shall close the gate."
+  ],
+  [
+   "hero",
+   "Marigold. Keep your dance card shut. I am going to see a man about a hat."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "picnic_table"
+   ],
+   "odds": 1.0,
+   "most": 2,
+   "things": [
+    "pork_pie",
+    "sausage_roll",
+    "apple"
+   ]
+  }
+ ],
+ "level": {
+  "time": 18.6,
+  "guests": 24,
+  "doing": {
+   "a_picnic": 0.35
+  }
+ }
+}

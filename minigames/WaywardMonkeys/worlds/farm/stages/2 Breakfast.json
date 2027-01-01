@@ -1,0 +1,80 @@
+{
+ "title": "Breakfast",
+ "hint": "The dogs are up. They will leave you one way to go, and it is always the way home.",
+ "party": 18.9,
+ "wants": [
+  {
+   "name": "Eggs, or a pail of something",
+   "where": "up in the loft of the black barn, or under a cow",
+   "show": "egg_basket",
+   "asset": [
+    "egg_basket",
+    "milk_pail"
+   ],
+   "only": 3
+  },
+  {
+   "name": "A bell. Off a cow, or meant for one",
+   "where": "the milking parlour, and by the churns",
+   "show": "cow_bell",
+   "asset": [
+    "cow_bell"
+   ],
+   "only": 2
+  }
+ ],
+ "medals": {
+  "diamond": 75,
+  "gold": 115,
+  "silver": 185,
+  "bronze": 300
+ },
+ "rival": {
+  "wears": [
+   "hat|Flat cap",
+   "neckerchief|Red spotted"
+  ],
+  "says": "A working man’s kerchief. It was forty guineas."
+ },
+ "lines": [
+  [
+   "lady",
+   "You are practically a peasant, Squire Montague."
+  ],
+  [
+   "rival",
+   "Thank you. It took a man two hours."
+  ],
+  [
+   "hero",
+   "I shall get some breakfast. I do not say whose."
+  ]
+ ],
+ "put": [
+  {
+   "on": [
+    "farm_trough",
+    "garden_bench"
+   ],
+   "odds": 0.7,
+   "most": 1,
+   "things": [
+    "cow_bell"
+   ]
+  }
+ ],
+ "level": {
+  "time": 8.3,
+  "guests": 0,
+  "not_yet": [
+   "reg_bagshaw",
+   "hilda_bagshaw",
+   "barnaby_crisp",
+   "imogen_thistle",
+   "bunty_walker",
+   "kit_larkin",
+   "davina_snaffle"
+  ],
+  "doing": {}
+ }
+}

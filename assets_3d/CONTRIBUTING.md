@@ -42,7 +42,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |
 | `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
 | `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_loot.py` `mall_adverts.py` `roof_garden.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
-| `farm.py` `farm_goods.py` `farm_ground.py` `farm_motion.py` `lakeside.py` `lakeside_motion.py` `riding.py` | [Farms](guides/farm.md): buildings, fences, hay, a tractor, the kitchen garden and a picnic, the lake and a picnic for two, the riding crop, what is carried about there, and the ground. Run `farm_goods.py` first and `farm_motion.py` last |
+| `farm.py` `farm_goods.py` `farm_ground.py` `farm_motion.py` `lakeside.py` `lakeside_motion.py` `riding.py` `harvest.py` | [Farms](guides/farm.md): buildings, fences, hay, a tractor, the kitchen garden and a picnic, the lake and a picnic for two, the riding crop, the harvest and a barn dance, what is carried about there, and the ground. Run `farm_goods.py` first and `farm_motion.py` last |
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |

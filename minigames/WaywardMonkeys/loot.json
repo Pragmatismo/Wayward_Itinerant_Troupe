@@ -20,6 +20,8 @@
   {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
  ],
  "fitted": {
+  "vegetable_rows|Marrows": [["prize_marrow|First", 0, 0.09, 0.85]],
+  "horse_jump|Wall": [["riding_crop|Black", 0.2, 0.89, 0]],
   "scarecrow": [["hat|Sun hat", 0, 1.70, 0]],
   "farmhouse": [["pork_pie", 3.9, 0.86, 2.93], ["pork_pie", -3.9, 0.86, 2.93]],
   "milking_stall": [["milk_pail", 0.95, 0.03, 1.35]],
@@ -34,6 +36,11 @@
   "limousine|Cream and burgundy": [["car_flag|The mayor’s", 0.66, 0.94, 2.1], ["car_flag|The mayor’s", -0.66, 0.94, 2.1]]
  },
  "displays": {
+  "hay|Round": [["straw_stalk"]],
+  "hay|Loose heap": [["straw_stalk"]],
+  "hay|Stack": [["straw_stalk"]],
+  "hay|Cart load": [["straw_stalk"]],
+  "hiking_pack": [["sunglasses"], ["hat", "Sun hat"]],
   "picnic_seat_for_two": [["strawberry"], ["champagne_flute"], ["strawberry"]],
   "shoulder_stand": [["shoulder_pads", "Gold"], ["shoulder_pads", "Coral"]],
   "squeaky_stand": [["squeaky_monkey"]],
@@ -86,6 +93,13 @@
   "washing_line|Holiday washing": [["garment", "Hawaiian shirt"], ["garment", "Shorts"], ["garment", "Knitted jumper"]]
  },
  "praise": {
+  "straw_stalk": "Now look at the horizon.",
+  "prize_marrow": "First. By a clear four inches.",
+  "riding_crop": "For pointing. Only for pointing.",
+  "chocolate_box": "She has had the strawberry one.",
+  "egg_basket": "Do not run. You ran.",
+  "cow_bell": "Now everybody knows where you are.",
+  "pork_pie": "Lunch, and a seat.",
   "any": ["Very nice.", "Nobody will miss that.", "One of a kind. Until the next one.", "Finders keepers.", "It was practically asking."],
   "video_tape": "Be kind. Do not rewind.",
   "mayoral_chain": "By the power now vested in you.",

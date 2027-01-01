@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel, then a harbour, then a garden party, and then a shopping centre. There is also a farm. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, then a harbour, then a garden party, then a shopping centre, and then a farm. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
-Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
+Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord, [the Halcyon Centre](#the-halcyon-centre), on the roof, where he is in business, and [Furrow’s End](#furrows-end), which is a barn dance. He is a squire. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all five places with nothing to do in them, at any old time or as they are in any of their stages. [The farm](#furrows-end) has no stages yet.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all five places with nothing to do in them, at any old time or as they are in any of their stages.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -14,8 +14,9 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 | Run | Shift | X or right trigger |
 | Jump, longer for higher | Space | A |
 | Over: up walls, onto things, onto a bar to stand on it | Right button, or E | Right shoulder |
-| Under: swing through and away, or slide. Hang on, if you are not running | Left button, or Q | Left shoulder |
+| Under: swing through and away, or slide. Hang on, if you are not running | Left button, or C | Left shoulder |
 | Take what is in reach. Hold to put the last thing down | F, or middle button | B |
+| Dance, until you do anything else. Again for another one | Q | Y |
 | Look | Mouse, wheel for nearer and further | Right stick |
 | Menu, and the other levels | Esc | Start |
 
@@ -38,6 +39,7 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 - **Caught**, you are carried back to the tree and tipped out, and whatever you had goes back where it came from. What was already home is still home. The clock keeps going, so all it costs is time.
 - **Windows and doors.** Doors open for people and not for you, though people often leave them open for a while, unless there has been a monkey about. A window that is open can be jumped through. Take off about two metres away.
 - **Helping yourself.** Anything small can be taken: off the floor, a table or a shop shelf, out of somebody's hand, or straight off their nose or their head, chef's hats included. Its name floats over it when it is in reach. Each kind of thing has its own place, so you can go home in somebody's glasses and hat with a handbag over your tail and a croissant in your mouth. Something big, such as a teddy under one arm, slows you down a little. Stand still and you play with what you have.
+- **Dancing.** It stays where it is and does one of eighteen, to music only it can hear. Anybody who is charmed by monkeys finds a peanut in their pocket and throws it, and you catch it and eat it without missing a great deal of the beat. Nobody misses a dancing monkey, though, and **anybody who is chasing you takes it personally**. They stop to stamp a foot, steam comes out of their ears, and then they are faster, for longer, and a good deal less careful where they swing. It wears off. The butler only notes it.
 - **Getting it home.** The green sign points to the tree. Get there and it goes on the heap.
 - **Long legs.** In a straight line people get up speed and catch you, the lively ones sooner. They cannot turn sharply once they have, and they run out of puff. So do not go straight: over, under, round and up. You land running, and they have to go the long way.
 - **Who wants it back.** Nobody minds much about food. Glasses, lipstick, combs, phones and jewellery are another matter: the owner shouts, the caretaker hears, and whoever is near joins in. The better the thing, the further it carries and the more of them there are. Family always helps. Drop it, get up high or keep out of sight, and they give up. For a croissant they mostly just laugh.
@@ -137,14 +139,14 @@ Who they all are is in `worlds/mall/people`, and where they start is on the map.
 
 ## Furrow’s End
 
-A farm on a warm afternoon. It is in **Monkey around**, and has nothing to fetch yet. Open `worlds/farm/farm.map` in the map editor to move things about. Home is the hay barn by the lane.
+A farm at the end of the summer. Papa has taken the hay barn, and Montague has gone into land. The six stages are one day, from milking to harvest home. Open `worlds/farm/farm.map` in the map editor to move things about. Home is the hay barn by the lane, and the party is outside it. [The plan](TODO.md#10-the-farm).
 
 | Way across | |
 |---|---|
 | Fields | The cows at the bottom, the horses in the paddock, sheep on the other side of the track. All open, and all somebody's idea of a place for a dog |
 | Fences | Everywhere, and quick. They will not stop a sheepdog |
 | On somebody's back | Slowly, in no particular direction |
-| Yard | Barn with a loft, milking parlour, loose boxes, a tractor and a trailer of bales, and roofs over all of it |
+| Yard | Supper tables and lanterns, a barn with a loft, milking parlour, loose boxes, a tractor and a trailer of bales, and roofs over all of it |
 | Kitchen garden | Inside a wall, with a greenhouse, beans to hide in, bees and a hose |
 | Meadow | Long grass, bicycles leant up, and a picnic |
 | Lake | A jetty, a rowing boat, ducks, and two people who want to be left alone |
@@ -166,11 +168,13 @@ A farm on a warm afternoon. It is in **Monkey around**, and has nothing to fetch
 | Barnaby and Imogen | They are having another one, for two, by the lake. There are strawberries |
 | Bunty and Kit | They came for the dogs. While they are throwing a ball or rubbing a belly, that is one dog not looking at you |
 
-**To steal** there are horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, a box of chocolates, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
+**The list** has a straw to chew, the chocolates from between two people on a quilt, the prize marrow, which grew up in the kitchen garden and has Amos, the lucky horseshoe, which is at the very top of the wind pump, and Ted’s own cap, which is on Ted. Another like it will not do. In the first stage it is not yet half past six, and the dogs are in bed. In the fifth it rains.
+
+**To steal** there are also horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, a box of chocolates, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
 
 ## Making a stage
 
-A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour](worlds/harbour) comes `after` it, then [garden](worlds/garden) and then [mall](worlds/mall). Those three folders are projects as well: a map, a timetable, what sort of people come, and in the last two some `people` of their own.
+A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour](worlds/harbour) comes `after` it, then [garden](worlds/garden), [mall](worlds/mall) and [farm](worlds/farm). Those four folders are projects as well: a map, a timetable, what sort of people come, and in the last three some `people` of their own.
 
 | | |
 |---|---|
@@ -181,13 +185,13 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 | In a stage | |
 |---|---|
 | `title` `hint` | At the top of the board |
-| `wants` | What to steal. `only` says how many there ought to be, where that is fewer than five, for the checks. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag`. `where` is what the list says to somebody who has found nothing for over a minute |
+| `wants` | What to steal. `only` says how many there ought to be, where that is fewer than five, for the checks. Each has a `name`, something to `show` beside it, and what counts: `slot` (head, eyes, neck, back, tail, mouth, arm, wrist), `asset`, `variant` or `tag`, and `whose` if it has to be off somebody in particular, by name. `where` is what the list says to somebody who has found nothing for over a minute |
 | `medals` | Seconds for each |
 | `rival` | What Montague `wears`, and what he `says` about it |
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `adverts` is what is said over the loudspeakers every so often, where the map has any. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `adverts` is what is said over the loudspeakers every so often, where the map has any. `resting` is which animals have the morning off. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
 
 **The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 
@@ -202,6 +206,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 - **levels/** has one file each, and **Monkey around** lists them, apart from any with `test`, which are for the checks: which map, which part of it, what to add, the time of day and where you start. The maps are [Sunward's](../Sunward/README.md) own. Save a change to the hotel in the map editor and it is here the next time this is run.
 - **monkey.gd** is how it moves. The numbers at the top are the feel of it: speeds, jump height, gravity.
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
+- **jig.gd** is the dancing, and the peanuts. Every dance that [dance.gd](../../assets_3d/runtime/animals/dance.gd) knows and that stays in one place is in it. Who throws something is `tips` in folk.json, and being cross about it is `enrage()` in keeper.gd. What they shout is `danced` in chasers.json.
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
 - **beasts.gd** is going up, along and off anything with a back: horses, cows and sheep. [What they have to stand on](../../assets_3d/guides/animals.md#big-ones) goes with the animal, and so does how hard it throws.
@@ -229,6 +234,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm --empty
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=farm --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

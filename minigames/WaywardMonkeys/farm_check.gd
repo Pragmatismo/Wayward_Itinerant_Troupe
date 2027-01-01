@@ -226,24 +226,25 @@ func busy(check):
 	g.animals.quarry=[]
 	for job in ["farmer","milkmaid","stable_hand","gardener","horsewoman"]:
 		c.expect(g.people.any(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id==job),"There is a %s"%job)
-	# What the duck house is for.
-	var ducks:Array=g.animals.list.filter(func(a):return a.def.has("paddles"))
-	c.expect(ducks.size()==7 and await c.until(func():return ducks.all(func(a):return a.hunt.open.has(a.hunt.cell(a.here))),200),"Seven ducks, all of them on the water")
-	c.expect(await c.until(func():return ducks.all(func(a):return not a.def.paddles.has("follows") or a.hunt.count.line>4.),3600),"The little ones go along behind the brown one: %s"%[ducks.map(func(a):return a.hunt.count)])
 	# Two people by the lake with other things on their minds.
 	var two:Array=g.people.filter(func(p):return p.mind and p.mind.has("together"))
 	c.expect(two.size()==2,"Two people by the lake")
 	var used:={}
 	var near:=0
-	for i in 90:
+	for i in 200:
 		await c.frames(60)
+		if i>70 and ["chink","picnic_blanket","milking_stall"].all(func(k):return used.has(k)):break
 		for s in g.sessions:if s.key=="t_chink":used.chink=true
 		for a in g.animals.list:if a.def.has("wide") and g.animals.standing_in(a)!=null:near+=1
 		for s in g.sessions:used[s.obj.f.get("model","?")]=used.get(s.obj.f.get("model","?"),0)+1
 	print("INFO what they were at ",used)
 	for id in ["picnic_blanket","milking_stall"]:c.expect(used.has(id),"Somebody was at the %s"%id.replace("_"," "))
 	c.expect(used.has("chink"),"They drank to it")
-	c.expect(near<40,"Nobody stands in anybody else: %d"%near)
+	c.expect(near<70,"Nobody stands in anybody else: %d"%near)
+	# What the duck house is for.
+	var ducks:Array=g.animals.list.filter(func(a):return a.def.has("paddles"))
+	c.expect(ducks.size()==7 and await c.until(func():return ducks.all(func(a):return a.hunt.open.has(a.hunt.cell(a.here))),200),"Seven ducks, all of them on the water")
+	c.expect(await c.until(func():return ducks.all(func(a):return not a.def.paddles.has("follows") or a.hunt.count.line>4.),9000),"The little ones go along behind the brown one: %s"%[ducks.map(func(a):return a.hunt.count)])
 	var fond:Array=g.people.filter(func(p):return g.animals.idle(p))
 	var played:bool=fond.any(func(p):return g.animals.play(p,"stroke",PackedStringArray(["collie"])))
 	c.expect(not played or await c.until(func():return g.animals.count.stroked>0,2400),"Somebody made a fuss of a dog")

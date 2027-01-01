@@ -17,6 +17,7 @@ Everything works on any map. The pieces are under **Farm** in Architecture, Equi
 | **Picnic on a rug** | With the hamper open and everything out. Room for four |
 | **Bicycles, leant up** | Two, on each other |
 | **Picnic for two** | A quilt, two cushions, strawberries and champagne, for [a couple](romance.md). It faces the way the cushions do, which is where the water wants to be |
+| **Harvest display** | Sheaves, a marrow, pumpkins and what was left over |
 | **Duck house** | In the lake, at the height of the water, with [ducks](animals.md#on-the-water) |
 | **Little jetty**, **Lily pads**, **Bulrushes** | Under **Lakeside** in Landscaping. Lily pads go at the height of the water |
 
@@ -34,6 +35,10 @@ The **Horsewoman** is a job too, and it is not clear who gave it to her. She is 
 
 If there is a dog about they call it over, throw a ball for it, wipe their hand afterwards, make a fuss of it and rub its belly. They pat the horses. [Any animal](animals.md#people) will do.
 
+## A barn dance
+
+Under **Party** in Décor there are **Bales to sit on**, a **Beam to swing from** and **Churns to drum on**, for monkeys, who know what to do with them. [How a kit says so](animals.md#dancing).
+
 ## Making more of it
 
 A kit that an animal can jump over has `leap`, its height in metres. Anything thin and long with that in it counts as a fence, whichever way it is turned. A box for some other animal wants [keeps](animals.md#in-a-cage), a **Shut** and an **Open**, and `out` far enough in front that something as long as a horse can turn round.
@@ -46,4 +51,5 @@ python3 assets_3d/source/generators/farm_motion.py
 python3 assets_3d/source/generators/lakeside.py
 python3 assets_3d/source/generators/lakeside_motion.py
 python3 assets_3d/source/generators/riding.py
+python3 assets_3d/source/generators/harvest.py
 ```

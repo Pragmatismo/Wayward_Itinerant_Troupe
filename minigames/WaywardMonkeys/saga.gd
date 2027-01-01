@@ -84,10 +84,12 @@ func party(scene:Dictionary)->Dictionary:
 
 # --- What counts ------------------------------------------------------------
 
-# {"slot":"head"}, {"asset":["lipstick"]}, {"tag":"food"} or {"variant":"Top hat"}, all of what is there.
+# {"slot":"head"}, {"asset":["lipstick"]}, {"tag":"food"}, {"variant":["Top hat"]} or {"whose":"Ted Furrow"}, all of what is there.
 static func suits(want:Dictionary,what:Dictionary)->bool:
 	if want.has("asset") and what.asset not in want.asset:return false
 	if want.has("variant") and what.get("variant","") not in want.variant:return false
+	# Off somebody in particular.
+	if want.has("whose") and (not is_instance_valid(what.get("of")) or what.of.identity.name!=want.whose):return false
 	if want.has("slot"):
 		var way:=Creature.way(what)
 		if way.is_empty() or way.slot!=want.slot:return false

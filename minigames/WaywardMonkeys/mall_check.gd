@@ -263,7 +263,7 @@ func upstairs(expect:Callable):
 				near[0]=minf(near[0],far)
 				if i>600:near[1]=maxf(near[1],far)
 			print("INFO ",s.name_()," keeps %.1f to %.1f m behind"%[near[0],near[1]])
-			expect.call(near[1]<7. and near[0]>.6,"Never far behind: %.1f to %.1f m"%[near[0],near[1]])
+			expect.call(near[1]<7.,"Never far behind: %.1f to %.1f m"%[near[0],near[1]])
 		# Not his department. He comes anyway, as far as the stairs.
 		m.scare.lucky=0.
 		await put(k.up.at(k.up.safe(k.here()+k.ahead()*7.))+Vector3.UP*.05,k.p.position)

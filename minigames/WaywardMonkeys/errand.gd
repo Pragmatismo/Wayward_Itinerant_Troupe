@@ -145,6 +145,11 @@ func look():
 			break
 	for i in rows.size():rows[i].put(2 if got[i] or over>=0. else 1 if on[i] else 0)
 
+# Is that still on the list?
+func after(what:Dictionary)->bool:
+	for i in wants.size():if not got[i] and not on[i] and Saga.suits(wants[i],what):return true
+	return false
+
 # Everything is either home or on it.
 func ready_to_go()->bool:
 	if over>=0.:return false

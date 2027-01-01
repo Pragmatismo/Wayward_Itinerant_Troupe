@@ -115,7 +115,7 @@ The clips come from [animal_dances.py](../source/generators/animal_dances.py) an
 | `hangs` | It is done off a branch, with the hands 0.725 m above the feet |
 | `shut` | Frames between which its eyes are blissfully closed. Works in any clip |
 
-There is also `strut`, `stroll` and `shuffle` for walking on two legs in three states of confidence, `ta_da`, `pose`, `preen`, `bow`, `cheer`, `applaud`, `gasp`, `sulk`, `give_in` and `hat_down` for what goes on round a dance floor, and `perch`, `pine`, `adore`, `swoon` and `perch_wild` for sitting up on something with legs over the edge. `body.chatter` moves its jaw while it talks.
+There is also `strut`, `stroll` and `shuffle` for walking on two legs in three states of confidence, `ta_da`, `pose`, `preen`, `bow`, `cheer`, `applaud`, `gasp`, `sulk`, `give_in`, `hat_down` and `catch_it` for what goes on round a dance floor, and `perch`, `pine`, `adore`, `swoon` and `perch_wild` for sitting up on something with legs over the edge. `body.chatter` moves its jaw while it talks.
 
 A new dance is a function from the beat to a pose, and one call to `jig`. The sandbox and the monkey game both find it by its name starting with `dance_`.
 

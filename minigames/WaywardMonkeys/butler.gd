@@ -19,6 +19,13 @@ func play(what:String,rate:=1.,ease_:=.18):
 	for q in clip.props:if q.asset=="silver_tray":q.variant="Empty"
 	if what in ["hold_silver_tray","carry_silver_tray"]:clip.loop=true
 
+# He does not get cross. He notes it.
+func enrage()->bool:
+	if doing!="chase" or shut>.3 or since_stamp()<STAMPS:return false
+	stamped=g.behaviour.elapsed
+	say("danced",3.)
+	return true
+
 # Anywhere on the screen, with nothing in the way.
 func watched()->bool:
 	var cam:Camera3D=g.cam

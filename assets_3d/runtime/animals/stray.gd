@@ -29,6 +29,11 @@ func trail(dt:float):
 	settle(dt)
 	if who==null or not is_instance_valid(who.p):return
 	var far:float=a.here.distance_to(who.here())
+	# About to be trodden on. Out of the way, quietly.
+	if far<1.1:
+		var side:Vector2=who.ahead().orthogonal()
+		if side.dot(a.here-who.here())<0.:side=-side
+		if run_to(up.safe(who.here()+side*1.5),d.glide*3.,dt):return a.body.play("walk",3.,.2)
 	if in_front():
 		lag=randf_range(.5,1.4)
 		a.body.play("lie" if far>1.5 else "look_out",1.,.25)

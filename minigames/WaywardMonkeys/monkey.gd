@@ -8,6 +8,7 @@ const Fright=preload("res://fright.gd")
 const People=preload("res://people.gd")
 const Beasts=preload("res://beasts.gd")
 const Loot=preload("res://loot.gd")
+const Jig=preload("res://jig.gd")
 const WALK:=1.65
 const RUN:=4.9
 const PICK_UP:=26.       # how fast it gets going
@@ -38,6 +39,7 @@ var scare:=Fright.new()
 var people:=People.new()
 var beasts:=Beasts.new()
 var loot:=Loot.new()
+var jig:=Jig.new()
 var kind:="macaque"
 var shape:=CapsuleShape3D.new()
 var squat:=CapsuleShape3D.new()   # and flat out
@@ -111,6 +113,7 @@ func setup(game,at:Vector2,facing:float):
 	people.setup(self)
 	beasts.setup(self)
 	loot.setup(self)
+	jig.setup(self)
 
 # --- What a hunter needs to know. See runtime/animals/hunter.gd.
 
@@ -189,6 +192,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:=false,scramble:=false):
 	grab=will[2]
 	scramble=will[3]
 	loot.tick(dt)
+	jig.tick(dt,push!=Vector2.ZERO or asked>0. or grab or scramble)
 	buried(dt)
 	wedged(dt,push,push!=Vector2.ZERO or asked>0. or grab or scramble)
 	if tricks.tick(dt,push,run,grab,scramble):
@@ -470,13 +474,15 @@ func pose(dt:float,want:Vector2):
 	show_at(global_transform*Transform3D(lying,Vector3(0,climbed,0)+middle-lying*middle),dt)
 	var real:=Vector2(get_real_velocity().x,get_real_velocity().z).length() if is_on_floor() and not wet else pace
 	posing=posing+dt if posing>0. and g.folk and g.folk.statue() else .001 if g.folk and g.folk.statue() else 0.
-	still=0. if real>.12 or not floor_ or want else still+dt
+	still=0. if real>.12 or not floor_ or want or jig.on else still+dt
+	if jig.on:posing=0.
 	if scare.stage in ["tumble","thrown"]:body.play("tuck",1.,.06)
 	elif scare.helpless():pass
 	elif not floor_:
 		if roll:body.play("tuck",1.,.08)
 		elif body.clip!="rise" or velocity.y<-.6:body.play("fall",1.,.16)
 	elif landed<.16 and real<2.6:pass
+	elif jig.on:jig.pose(dt)
 	elif glad and real<1.:body.play("cheer",1.17,.15)
 	elif posing>0.:
 		# One arm out, and not so much as a blink.

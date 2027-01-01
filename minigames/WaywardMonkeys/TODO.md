@@ -300,7 +300,9 @@ Furrow’s End, on a warm afternoon. Big animals, friendly people and three prof
 - [x] The farmer, the milkmaid, the stable hand, the gardener with his hose, and a picnic with bicycles
 - [x] A lady with a riding crop and standards
 - [x] A picnic for two by the lake, and people who came to play with the dogs
-- [ ] Move things until the routes are right, by playing it
+- [x] Six stages, from milking to harvest home, and a barn dance outside the hay barn. Montague has gone into land
+- [x] Supper tables and lanterns in the yard
+- [ ] Move things until the routes are right, by playing it, and then see whether the medal times are
 
 ### Suggestions (?)
 
@@ -309,7 +311,6 @@ Furrow’s End, on a warm afternoon. Big animals, friendly people and three prof
 - [ ] Gates a monkey can open, so that everything gets in with everything else
 - [ ] A scarecrow to stand in for. And then to dress
 - [ ] Pigs, and mud, which comes off on people
-- [ ] Six stages, from milking to a barn dance, and the party in the hay barn. Montague has gone into land
 
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
 

@@ -64,6 +64,10 @@ var misses:=0
 var freeze:=1.          # before they do anything about one on their head
 var pole:=Transform3D()
 var target:MeshInstance3D  # where it is about to come down
+var fury:=0.             # seconds left of being danced at
+var calm:={}             # and what they are like otherwise
+var stamped:=-INF
+var steam
 var count:={"grab":0,"swing":0,"miss":0,"clonk":0,"got":0,"stop":0}
 
 func setup(who,p_,data:Dictionary,id:String):
@@ -131,6 +135,7 @@ func leave_job():
 
 func hand_back():
 	doing=""
+	cool(99.)
 	put_down()
 	if not is_instance_valid(p):return
 	p.driver=null
@@ -317,6 +322,7 @@ func hoop()->Vector3:return pole*Vector3(0,d.get("tip",Net.MIDDLE),0)
 # --- Every step, instead of whatever else they would be doing ------------------
 
 func drive(_who,dt:float)->bool:
+	cool(dt)
 	if doing=="":return false
 	since+=dt
 	rest-=dt
@@ -679,6 +685,88 @@ func put_back(dt:float):
 		start("away")
 
 # Somebody else got it.
+# --- It is dancing at them ---------------------------------------------------
+
+const TEMPER:=9.         # seconds of it
+const STAMPS:=20.        # and no more often than that do they stop to have it
+# Anybody who is after it, and can see that. Faster, longer and wilder, until they have calmed down.
+# True if that is news to them.
+func enrage()->bool:
+	if doing not in ["chase","after","treed","search","called_","stay_out"] or shut>.3:return false
+	if fury>0.:
+		fury=TEMPER
+		return false
+	fury=TEMPER
+	calm=d
+	d=d.merged(enraged(),true)
+	wind=1.
+	rest=0.
+	steam=puffs()
+	p.body.rig.add_child(steam)
+	if since_stamp()>STAMPS and gap()>1.8:
+		stamped=g.behaviour.elapsed
+		g.speech.say(p,d.get("says",{}).get("danced",posse.rules.get("words",{}).get("danced",["Right!"])).pick_random(),2.2)
+		tantrum()
+		start("seething")
+	return true
+
+func since_stamp()->float:return g.behaviour.elapsed-stamped
+func enraged()->Dictionary:return {"run":float(d.get("run",4.))*1.1,"sprint":float(d.get("sprint",5.8))*1.08,"wind":float(d.get("wind",4.))*1.7,"gathers":float(d.get("gathers",1.))*.8,"quick":float(d.get("quick",1.))*1.1,"lead":float(d.get("lead",.8))*1.45,"dives":float(d.get("dives",0.))*1.6,"waits":float(d.get("waits",14.))*1.6,"loses":float(d.get("loses",3.))*1.5}
+
+# A foot is stamped. Then back to it.
+func seething(dt:float):
+	slow(dt)
+	face(quarry().here-p.here,dt,9.)
+	if since>.85 or gap()<1.2:resume()
+func resume():start("chase")
+func tantrum():play("net_shake",1.6,.10)
+
+func cool(dt:float):
+	if fury<=0.:return
+	fury-=dt
+	if fury>0. and doing:return
+	fury=0.
+	d=calm
+	if is_instance_valid(steam):steam.queue_free()
+
+# Out of both ears.
+func puffs()->Node3D:
+	var both:=BoneAttachment3D.new()
+	both.bone_name="head"
+	for side in [-1.,1.]:
+		var s:=CPUParticles3D.new()
+		var ball:=SphereMesh.new()
+		ball.radius=.035
+		ball.height=.07
+		ball.radial_segments=8
+		ball.rings=4
+		var white:=StandardMaterial3D.new()
+		white.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		white.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		white.vertex_color_use_as_albedo=true
+		ball.material=white
+		s.mesh=ball
+		s.amount=9
+		s.lifetime=.55
+		s.direction=Vector3(side,.35,0)
+		s.spread=14.
+		s.initial_velocity_min=.9
+		s.initial_velocity_max=1.3
+		s.damping_min=1.5
+		s.damping_max=2.
+		s.gravity=Vector3(0,1.,0)
+		var grows:=Curve.new()
+		grows.add_point(Vector2(0,.4))
+		grows.add_point(Vector2(1,1.5))
+		s.scale_amount_curve=grows
+		var fades:=Gradient.new()
+		fades.colors=PackedColorArray([Color(1,1,1,.85),Color(1,1,1,0)])
+		s.color_ramp=fades
+		s.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		both.add_child(s)
+		s.position=Vector3(side*.10,.09,0)
+	return both
+
 func applaud(dt:float):
 	slow(dt)
 	face(quarry().here-p.here,dt,5.)
