@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "c8bfb2",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.97,
+ "build": 0.5,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Maud Furrow",
+ "model": "mara",
+ "skin": "e8b590",
+ "hair": "c8bfb2",
+ "hairstyle": "Salon bun",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "frock/2": true
+   }
+  },
+  "legs": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bistro_apron/1": true
+   }
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 44,
+  "energy": 62,
+  "fun": 66,
+  "patience": 54,
+  "pleasant": 80,
+  "rules": 48,
+  "sociability": 82,
+  "spending": 22,
+  "temper": 40,
+  "tidiness": 70
+ },
+ "about": {
+  "age": 58,
+  "says": "she",
+  "home": "The farmhouse",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "countryside",
+   "gardens"
+  ],
+  "hates": []
+ },
+ "story": "Makes eleven pies on a Saturday and can account for nine of them. Ran the Young Farmers for twenty years and could run them again.",
+ "notes": "",
+ "lines": "# hello\nA: Wipe your feet. Both of them.\n# anything\nA: I left that pie to cool and it *went*. Pies don’t *go*.\nA: He proposed to me on that trailer. It was moving.\nA: There’s always a kettle on. It’s the same kettle.\nA: I’ve been up since four. So has the cockerel. We don’t speak.\n# moan\nA: That’s my good hat on that scarecrow.\n",
+ "links": {
+  "ted_furrow": {
+   "says": "husband",
+   "bond": 84,
+   "notes": ""
+  }
+ }
+}

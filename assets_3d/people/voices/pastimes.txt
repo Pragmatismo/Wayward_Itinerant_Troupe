@@ -54,6 +54,10 @@ If anybody asks, we've been before.
 # off/croquet_match
 It's only a game. Bring the heavy mallet.
 I'll be blue. I'm always blue.
+# off/a_picnic
+Who has the corkscrew? WHO has the corkscrew?
+It's only a field. What could be in it?
+We'll cycle. It'll be flat. I've seen a map.
 # off/lost_in_the_hedges
 How big can it be? It's a hedge.
 Keep one hand on the left. Your left.
@@ -95,6 +99,9 @@ Ask me again in a quarter of an hour.
 # stay/beach_time
 I've only done one side.
 Turn me over when I'm done.
+# stay/a_picnic
+I can't get up. I've had the whole pie.
+Ten more minutes. That cow has only just got interested.
 # stay/night_at_the_bar
 It'd be rude to leave now.
 Same again?
@@ -126,6 +133,8 @@ Quit while we're ahead.
 # go enough/beach_time
 I've got sand in places the sea can't reach.
 I'm done on both sides.
+# go enough/a_picnic
+There's an ant in my trousers, and he's brought people.
 # go enough/night_at_the_bar
 I know when I've had enough. It was an hour ago.
 # go enough/spa_day
@@ -189,6 +198,10 @@ Somebody called me "my dear" in a voice like a door closing. I've been standing 
 # memory good/croquet_match
 I got a ball through a very small hoop and a bishop said "good shot". I shall be buried with that.
 We played croquet. I've never seen so much hatred go so slowly.
+# memory good/a_picnic
+We had a picnic in a meadow. I sat in something. I've decided it was chutney.
+I lay on my back and looked at a cloud till it was somebody else's. I may have cried. It was the onions.
+A wasp got into the jam, and we all agreed he had the right idea.
 # memory good/lost_in_the_hedges
 We were lost in a hedge for forty minutes. I found out a lot about our marriage. Mostly good.
 I met a man in the maze who said he'd come for the tea. In May.

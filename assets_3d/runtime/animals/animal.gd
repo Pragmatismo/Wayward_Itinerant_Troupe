@@ -6,6 +6,7 @@ const Hunter=preload("res://runtime/animals/hunter.gd")
 const Swooper=preload("res://runtime/animals/swooper.gd")
 const Tracker=preload("res://runtime/animals/tracker.gd")
 const Winder=preload("res://runtime/animals/winder.gd")
+const Herder=preload("res://runtime/animals/herder.gd")
 const Serpent=preload("res://runtime/animals/serpent.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
@@ -71,8 +72,8 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
 	if not body.setup(def.body,coat if coat else def.get("coats",Creature.model(def.body).coats).pick_random()):return false
-	if def.has("hunts") or def.has("swoops") or def.has("tracks") or def.has("winds"):
-		hunt=Hunter.new() if def.has("hunts") else Winder.new() if def.has("winds") else Swooper.new() if def.has("swoops") else Tracker.new()
+	if def.has("hunts") or def.has("swoops") or def.has("tracks") or def.has("winds") or def.has("works"):
+		hunt=Hunter.new() if def.has("hunts") else Winder.new() if def.has("winds") else Herder.new() if def.has("works") else Swooper.new() if def.has("swoops") else Tracker.new()
 		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED
@@ -349,7 +350,9 @@ func done():now={}
 
 func face(way:Vector2,dt:float,quick:=9.):
 	if way.length_squared()<1e-6:return
-	rotation.y=lerp_angle(rotation.y,atan2(way.x,way.y),minf(1.,dt*quick))
+	# Anything the size of a sofa takes its time about turning round.
+	if def.has("turns"):rotation.y=rotate_toward(rotation.y,atan2(way.x,way.y),dt*def.turns*(1.6 if now.get("run",false) else 1.))
+	else:rotation.y=lerp_angle(rotation.y,atan2(way.x,way.y),minf(1.,dt*quick))
 
 func carry_on(dt:float):
 	match now.do:
@@ -401,6 +404,17 @@ func go(dt:float):
 	var path:PackedVector2Array=now.path
 	var speed:float=(def.run if now.run else def.walk)*size_()*(1.+.25*alarm*float(now.run))
 	if now.has("speed"):speed=now.speed
+	if def.has("wide"):
+		# Somebody in the way. It can wait.
+		if herd.hemmed(self):
+			now.waited=now.get("waited",0.)+dt
+			body.play("stand",1.,.4)
+			if now.waited>3.:done()
+			return
+		# Round first, and then along.
+		if now.at<path.size() and path[now.at].distance_to(here)>.05:speed*=clampf(cos(angle_difference(rotation.y,atan2(path[now.at].x-here.x,path[now.at].y-here.y)))*1.25-.25,.0,1.)
+		now.pace=move_toward(now.get("pace",0.),speed,dt*2.2)
+		speed=now.pace
 	if not now.run and herd.blocked(self,path,now.at):
 		clear()
 		if randf()<.5:say("hello")
@@ -420,9 +434,10 @@ func go(dt:float):
 			left=0.
 	global_position.y=lerpf(global_position.y,g.world.ground(here).y,minf(1.,dt*16.))
 	face((path[mini(path.size()-1,now.at+1)]-here) if now.at<path.size() else here-before,dt,11.)
-	var clip:String="run" if speed>1.7 and body.has_clip("run") else "trot" if speed>.95 and body.has_clip("trot") else now.get("clip","walk")
+	var gaits:Array=def.get("gaits",[.95,1.7])
+	var clip:String="run" if speed>gaits[1] and body.has_clip("run") else "trot" if speed>gaits[0] and body.has_clip("trot") else now.get("clip","walk")
 	if now.get("clip","")=="run":clip="run"
-	body.play(clip,clampf(speed/maxf(.05,herd.moves(def.body)[clip].get("pace",1.)*size_()),.5,2.2),.16)
+	body.play(clip,clampf(speed/maxf(.05,herd.moves(def.body)[clip].get("pace",1.)*size_()),.5 if not def.has("wide") else .2,2.2),.16 if not def.has("wide") else .35)
 	if now.at>=path.size():
 		var last:bool=now.get("last",false)
 		done()

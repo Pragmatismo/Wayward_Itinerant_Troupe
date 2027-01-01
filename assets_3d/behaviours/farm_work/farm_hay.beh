@@ -1,0 +1,51 @@
+{
+  "id": "farm_hay",
+  "name": "Shift some hay",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "That hay is in the wrong place",
+      "arg": "",
+      "models": "hay,hay_barn,farm_trailer,farm_trough",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Go over",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Move it",
+      "arg": "pitch_hay look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "Now that is in the wrong place",
+      "arg": "mop_brow|look_at_the_sky look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

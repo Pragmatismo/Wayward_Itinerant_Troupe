@@ -1,0 +1,251 @@
+{
+ "name": "Sheepdog",
+ "plural": "Sheepdogs",
+ "about": "Works for a living and would do it for nothing. Goes over fences. Three of them are one dog with six eyes. Comes with a kennel.",
+ "body": "collie",
+ "family": "four legs",
+ "cute": 86,
+ "majestic": 44,
+ "scary": 16,
+ "timid": 3,
+ "friendly": 72,
+ "mischief": 12,
+ "vary": 8,
+ "size": 1.0,
+ "tall": 0.98,
+ "walk": 0.9,
+ "run": 4.4,
+ "jumps": 0.95,
+ "vaults": true,
+ "nearest": 0.55,
+ "indoors": true,
+ "stroke": true,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  2
+ ],
+ "visits": 0,
+ "stay": [
+  60,
+  180
+ ],
+ "hours": [
+  300,
+  1350
+ ],
+ "eats": [
+  "dog_biscuit",
+  "leftover",
+  "snack",
+  "sausage",
+  "sandwich",
+  "pastry",
+  "plated_meal"
+ ],
+ "treat": "dog_biscuit",
+ "fetches": "tennis_ball",
+ "toys": [
+  "squeaky_monkey",
+  "chewed_bone",
+  "tennis_ball"
+ ],
+ "chases": [
+  "birds"
+ ],
+ "steals": [],
+ "jaw": [
+  0,
+  -0.026,
+  0.13
+ ],
+ "greets": [
+  "hello",
+  "rub",
+  "wag",
+  "sit",
+  "play"
+ ],
+ "habits": {
+  "wander": 16,
+  "stand": 6,
+  "sit": 16,
+  "lie": 18,
+  "eye": 8,
+  "sleep": 6,
+  "sniff": 12,
+  "scratch": 4,
+  "stretch": 4,
+  "bark": 3,
+  "visit": 20,
+  "follow": 44,
+  "romp": 16,
+  "zoom": 6,
+  "chase": 8,
+  "bowl": 10,
+  "toy": 6
+ },
+ "takes": {
+  "bark": [
+   1.4,
+   2.8
+  ],
+  "scratch": [
+   2.4,
+   5
+  ],
+  "stand": [
+   2,
+   6
+  ],
+  "sniff": [
+   3,
+   8
+  ],
+  "eye": [
+   4,
+   10
+  ]
+ },
+ "names": [
+  "Moss",
+  "Fly",
+  "Ben",
+  "Nell",
+  "Jess",
+  "Meg",
+  "Roy",
+  "Gyp"
+ ],
+ "calls": {
+  "hello": [
+   "Wuff!",
+   "Hff hff."
+  ],
+  "happy": [
+   "Hff hff hff!",
+   "Wuff!"
+  ],
+  "cross": [
+   "Rrrrr.",
+   "WOOF!"
+  ],
+  "fed": [
+   "Gone."
+  ],
+  "found": [
+   "WOOF! WOOF!",
+   "WUFF!"
+  ],
+  "scent": [
+   "Snff?"
+  ]
+ },
+ "sounds": {
+  "bark": {
+   "play": [
+    "collie_1",
+    "collie_2",
+    "collie_3"
+   ],
+   "far": 24
+  },
+  "bay": {
+   "play": [
+    "collie_1",
+    "collie_2",
+    "collie_3"
+   ],
+   "far": 24,
+   "loud": 0.8,
+   "rest": 1.1
+  },
+  "hello": {
+   "play": [
+    "yip"
+   ],
+   "far": 7,
+   "loud": 0.5,
+   "rest": 1.6
+  },
+  "play": {
+   "play": [
+    "yip",
+    "collie_2"
+   ],
+   "far": 9,
+   "loud": 0.5,
+   "rest": 1.7
+  },
+  "sulk": {
+   "play": [
+    "whine"
+   ],
+   "far": 6,
+   "loud": 0.5,
+   "rest": 9
+  },
+  "whistle": {
+   "play": [
+    "come_by",
+    "away_to_me",
+    "walk_on"
+   ],
+   "far": 13,
+   "loud": 0.55
+  }
+ },
+ "works": {
+  "what": [
+   "macaque"
+  ],
+  "sees": 13,
+  "eager": 0.75,
+  "tells": 45,
+  "dash": 6.3,
+  "burst": 1.6,
+  "grab": 0.72,
+  "ring": 3.3,
+  "close": 1.7,
+  "creep": 0.7,
+  "patience": 3.2,
+  "every": 1.5,
+  "hurries": 0.35,
+  "stays": 16,
+  "longest": 42,
+  "done": 8,
+  "sulk": 14,
+  "supper": 7,
+  "full": 40,
+  "orders": {
+   "by": [
+    "farmer"
+   ],
+   "far": 45,
+   "right": [
+    "That's it, {name}. Walk on.",
+    "Steady… steady…",
+    "Lovely, {name}. Lovely.",
+    "Take your time.",
+    "That's the way."
+   ],
+   "wrong": [
+    "Come by, {name}! Come BY!",
+    "Away to me! AWAY to me, {name}!",
+    "Get round it! Get ROUND it!",
+    "It's not a sheep, {name}! Never MIND!",
+    "Left! Your OTHER left!"
+   ],
+   "up": [
+    "Hold it there, {name}!",
+    "Speak up, {name}!",
+    "It'll come down. Everything does.",
+    "Get that cow moving, {name}!"
+   ]
+  }
+ },
+ "shown_as": "a sheepdog",
+ "sticker": "collie"
+}

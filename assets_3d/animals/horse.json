@@ -1,0 +1,276 @@
+{
+ "name": "Horse",
+ "plural": "Horses",
+ "about": "Grazes, dozes, and now and then goes right round the field for no reason. Big enough to sit on, and does not seem to mind. Sit on its head and it does. Lives in a paddock or a loose box.",
+ "body": "horse",
+ "family": "four legs",
+ "vary": 8,
+ "size": 1.0,
+ "jumps": 0.4,
+ "indoors": false,
+ "stroke": true,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  2
+ ],
+ "visits": 0,
+ "stay": [
+  60,
+  200
+ ],
+ "hours": [
+  300,
+  1290
+ ],
+ "steals": [],
+ "greets": [
+  "stand",
+  "sniff",
+  "stand"
+ ],
+ "cute": 72,
+ "majestic": 90,
+ "scary": 22,
+ "timid": 6,
+ "friendly": 62,
+ "mischief": 10,
+ "tall": 2.25,
+ "wide": 0.95,
+ "turns": 1.5,
+ "gaits": [
+  2.0,
+  4.6
+ ],
+ "walk": 1.15,
+ "run": 5.6,
+ "nearest": 1.3,
+ "eats": [
+  "apple",
+  "carrot",
+  "vegetable",
+  "snack"
+ ],
+ "treat": "apple",
+ "calms": 1,
+ "habits": {
+  "graze": 46,
+  "wander": 34,
+  "stand": 10,
+  "doze": 7,
+  "look_out": 9,
+  "scratch": 5,
+  "shake": 3,
+  "stamp": 4,
+  "snort": 5,
+  "paw": 2,
+  "call": 3,
+  "buck": 1,
+  "zoom": 9,
+  "visit": 6,
+  "sleep": 3
+ },
+ "takes": {
+  "graze": [
+   8,
+   26
+  ],
+  "stand": [
+   4,
+   10
+  ],
+  "doze": [
+   10,
+   22
+  ],
+  "look_out": [
+   5,
+   9
+  ],
+  "paw": [
+   2,
+   4
+  ],
+  "scratch": [
+   2.4,
+   2.5
+  ]
+ },
+ "names": [
+  "Duke",
+  "Blossom",
+  "Captain",
+  "Treacle",
+  "Major",
+  "Dolly",
+  "Conker",
+  "The Vicar",
+  "Bramble",
+  "Mr Darcy",
+  "Nutmeg",
+  "Gladys"
+ ],
+ "calls": {
+  "hello": [
+   "Hrrrmf.",
+   "Hm-hm-hm-hm."
+  ],
+  "happy": [
+   "Hm-hm-hm.",
+   "Pffffrrr."
+  ],
+  "cross": [
+   "Hmph!",
+   "NEIGH!"
+  ],
+  "fed": [
+   "Crunch.",
+   "Crump. Crump."
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "neigh_1",
+    "neigh_2"
+   ],
+   "far": 26
+  },
+  "snort": {
+   "play": [
+    "snort"
+   ],
+   "far": 9,
+   "loud": 0.6
+  },
+  "toss": {
+   "play": [
+    "neigh_2"
+   ],
+   "far": 13,
+   "loud": 0.8
+  },
+  "buck": {
+   "play": [
+    "snort"
+   ],
+   "far": 9,
+   "loud": 0.7
+  }
+ },
+ "back": [
+  [
+   "hips",
+   [
+    0,
+    1.065,
+    -0.82
+   ],
+   [
+    0,
+    1.065,
+    -0.12
+   ],
+   0.48,
+   0.63
+  ],
+  [
+   "spine",
+   [
+    0,
+    1.065,
+    -0.12
+   ],
+   [
+    0,
+    1.065,
+    0.26
+   ],
+   0.48,
+   0.63
+  ],
+  [
+   "chest",
+   [
+    0,
+    1.075,
+    0.26
+   ],
+   [
+    0,
+    1.075,
+    0.5
+   ],
+   0.42,
+   0.64
+  ],
+  [
+   "neck",
+   [
+    0,
+    1.15,
+    0.42
+   ],
+   [
+    0,
+    1.47,
+    0.69
+   ],
+   0.24,
+   0.36
+  ],
+  [
+   "crest",
+   [
+    0,
+    1.47,
+    0.69
+   ],
+   [
+    0,
+    1.74,
+    0.86
+   ],
+   0.22,
+   0.27
+  ],
+  [
+   "head",
+   [
+    0,
+    1.8,
+    0.86
+   ],
+   [
+    0,
+    1.46,
+    1.2
+   ],
+   0.19,
+   0.2
+  ]
+ ],
+ "toss": {
+  "on": [
+   "head",
+   "crest"
+  ],
+  "after": [
+   0.35,
+   1.1
+  ],
+  "up": [
+   8.0,
+   10.6
+  ],
+  "out": [
+   9.5,
+   15.0
+  ],
+  "wide": 75
+ },
+ "shown_as": "a horse",
+ "sticker": "horse"
+}

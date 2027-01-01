@@ -1,0 +1,17 @@
+{
+ "title": "Furrow’s End",
+ "about": "A farm on a warm afternoon: horses you can sit on, as long as it is not on the head, cows that go for walks, a picnic in the meadow, a gardener with a hose, and three sheepdogs who would like you to go home.",
+ "project": "res://worlds/farm",
+ "map": "farm",
+ "people": true,
+ "lamps": true,
+ "time": 14.0,
+ "start": [1.5, 31.6],
+ "face": 180,
+ "home": "the hay barn",
+ "strew": true,
+ "guests": 8,
+ "doing": {"a_picnic": 0.9},
+ "away": 9,
+ "safe": 7
+}

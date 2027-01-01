@@ -86,10 +86,12 @@ func run(m):
 		# Before the other, which ends up somewhere else.
 		if g.level.get("hire",[]).any(func(h):return h.job=="butler"):await preload("res://manor_check.gd").new().test(self)
 		if g.world.objects.values().any(func(o):return o.f.model=="mall_roof"):await preload("res://mall_check.gd").new().busy(self)
+		if g.world.objects.values().any(func(o):return o.f.model=="loose_box"):await preload("res://farm_check.gd").new().busy(self)
 		await hotel()
 	elif g.world.objects.values().any(func(o):return o.f.model=="quay_wall"):await preload("res://port_check.gd").new().test(self)
 	elif g.world.objects.values().any(func(o):return o.f.model=="marquee"):await preload("res://garden_check.gd").new().test(self)
 	elif g.world.objects.values().any(func(o):return o.f.model=="mall_roof"):await preload("res://mall_check.gd").new().test(self)
+	elif g.world.objects.values().any(func(o):return o.f.model=="loose_box"):await preload("res://farm_check.gd").new().test(self)
 	else:await playground()
 	expect(FileAccess.get_md5(map)==whole,"The map is as it was")
 	print("Monkey failures ",failed)
@@ -1198,8 +1200,8 @@ func masquerade():
 	expect(buttons.call().any(func(b):return b.custom_minimum_size.y>90.),"One big button")
 	f.roam()
 	var places:Array=main.levels()
-	expect(places.map(func(r):return r[0])==saga.names() and buttons.call().size()==places.size()+1,"Every world to monkey around in, in order: %s"%[places.map(func(r):return r[1].title)])
-	for r in places:
+	expect(places.map(func(r):return r[0]).slice(0,saga.names().size())==saga.names() and buttons.call().size()==places.size()+1,"Every world to monkey around in, in order: %s"%[places.map(func(r):return r[1].title)])
+	for r in places.filter(func(r):return r[0] in saga.names()):
 		f.when(r)
 		expect(buttons.call().size()==8,"%s at any time of the day"%r[1].title)
 	# --- In a hurry, from the plea to the door.

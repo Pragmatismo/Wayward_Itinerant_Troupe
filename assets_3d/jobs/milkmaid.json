@@ -1,0 +1,125 @@
+{
+  "id": "milkmaid",
+  "name": "Milkmaid",
+  "parent": "hospitality",
+  "description": "Milks whoever is in, straightens the churns, throws corn at the sparrows and knows one song.",
+  "need": "farm_work",
+  "interval": [
+    5,
+    18
+  ],
+  "styles": [
+    "farm_service"
+  ],
+  "tasks": {
+    "dairy_milk": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 130,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dairy_churns": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dairy_corn": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dairy_gaze": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 30,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dairy_hum": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "bistro_apron/1": true
+      }
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "headscarf/1": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_plain": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "frock/4": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "clog/2": true
+      }
+    }
+  },
+  "equipment": {}
+}

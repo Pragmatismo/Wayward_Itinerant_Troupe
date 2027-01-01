@@ -1,0 +1,35 @@
+{
+ "id": "pn_gate",
+ "name": "Go and look at the cows",
+ "need": "pastime",
+ "counts": "countryside",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Lean",
+   "arg": "lean|gaze,nod|gaze",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "field_gate,field_fence"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Say what you think about cows",
+   "arg": "point_out|tall_story mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

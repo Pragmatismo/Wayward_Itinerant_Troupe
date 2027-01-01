@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "b5622f",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.98,
+ "build": 0.0,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Imogen Thistle",
+ "model": "mara",
+ "skin": "f2cbb0",
+ "hair": "b5622f",
+ "hairstyle": "Salon waves",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_ringer": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_jeans": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/1": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tennis/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 72,
+  "energy": 66,
+  "fun": 80,
+  "patience": 64,
+  "pleasant": 84,
+  "rules": 36,
+  "sociability": 76,
+  "spending": 44,
+  "temper": 16,
+  "tidiness": 46
+ },
+ "about": {
+  "age": 29,
+  "says": "she",
+  "home": "A flat in town",
+  "job": "",
+  "status": "going out",
+  "loves": [
+   "picnics",
+   "animals"
+  ],
+  "hates": []
+ },
+ "story": "Found the ring an hour ago. She is waiting to see how he gets out of it.",
+ "notes": "",
+ "lines": "# hello\nA: Hello! Have some jam. I insist.\n# anything\nA: He keeps looking at my *toast*.\nA: I’ve said yes to the pie, the cheese and the flapjack. I’m just warming up.\nA: We came on the bikes. He fell off at the gate. Nobody had opened it.\nA: It’s lovely to lie down in a field with somebody who’s checked it first.\n# moan\nA: A monkey stole my hat and he *proposed to the scarecrow*.\n",
+ "links": {
+  "barnaby_crisp": {
+   "says": "the one",
+   "bond": 97,
+   "notes": ""
+  }
+ }
+}

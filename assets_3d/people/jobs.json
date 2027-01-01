@@ -1147,5 +1147,30 @@
     "sociability": -10
    }
   }
+ },
+ "farmer": {
+  "a": "a farmer",
+  "wage": 2,
+  "lean": {
+   "patience": 12,
+   "energy": 12,
+   "sociability": -8
+  }
+ },
+ "milkmaid": {
+  "a": "in dairy",
+  "wage": 1,
+  "lean": {
+   "pleasant": 10,
+   "energy": 10
+  }
+ },
+ "stable_hand": {
+  "a": "in horses",
+  "wage": 1,
+  "lean": {
+   "adventure": 10,
+   "tidiness": -8
+  }
  }
 }

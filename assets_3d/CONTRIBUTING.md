@@ -36,12 +36,13 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `arcade.py` `arcade_floor.py` `redline.cjs` `nightlife.py` `dance.py` | Arcade machines, disco and dance floors. `redline.cjs` needs Node and sharp |
 | `carnival.py` `circus.py` `tools.py` | Archery, axe throwing, the ringmaster's things, hand tools and the toolbox |
 | `maintenance_motion.py` | [Carrying the toolbox, tinkering, and the portable television](guides/maintenance.md). Run it after `pastime_scenes.py` |
-| `animal_kit.py` `animals.py` `parrot.py` `snake.py` `hutch_animals.py` `animal_motion.py` `animal_dances.py` `animal_people.py` `monkey_people.py` `loot.py` `pet_beds.py` | [Animals](guides/animals.md): the shaping tools, bodies and coats, how they move, what people do about them, things worth stealing, and the cat basket. Run `animals.py` before `animal_motion.py` |
+| `animal_kit.py` `animals.py` `parrot.py` `snake.py` `hutch_animals.py` `farm_animals.py` `animal_motion.py` `animal_dances.py` `animal_people.py` `monkey_people.py` `loot.py` `pet_beds.py` | [Animals](guides/animals.md): the shaping tools, bodies and coats, how they move, what people do about them, things worth stealing, and the cat basket. Run `animals.py` before `animal_motion.py` |
 | `billiards.py` `lessons.py` `service_area.py` | Billiard balls, things for lessons and events, service counters |
 | `garden.py` `resort_garden.py` `resort_fixtures.py` `butterfly_garden.py` `patio.py` `hammock.py` | Trees, flowers, garden furniture and shelters |
 | `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |
 | `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
 | `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_loot.py` `roof_garden.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
+| `farm.py` `farm_goods.py` `farm_ground.py` `farm_motion.py` | [Farms](guides/farm.md): buildings, fences, hay, a tractor, the kitchen garden and a picnic, what is carried about there, and the ground. Run `farm_goods.py` first and `farm_motion.py` last |
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |
@@ -75,6 +76,8 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 **A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that. Give it `shelter` too if it keeps the rain off: rows of local X and Z centre, width, depth and the height of the eaves. Rain stops there, people run there, and after dark it is lit underneath. A roof or an upper floor that nobody down below can walk on gets `overhead: true`. It is only drawn for somebody under it, like a ceiling, and the map editor puts it away except on the **Ceilings** and **Tower** tabs. If somebody could walk about up there, say where with `decks`, for all of it or by variant: rows of local X and Z centre, width, depth and the height of the floor. Any that meet are one place.
 
 **A cage.** Give it `keeps`, and whatever it says comes with it. [In a cage](guides/animals.md#in-a-cage).
+
+**A fence.** Give it `leap`, how high it is in metres, and sheepdogs go over it.
 
 **Something that rocks with somebody on it.** Give the action `rocks`: the first frame, the last, how many there and back, and how many degrees.
 

@@ -339,6 +339,7 @@ func tattled(a,_far:float,about):
 	alarm(m.here)
 	if not g.menu:return
 	if a.def.has("tells"):g.menu.tell("peacock","The %s has given you away! Go round them, and go slowly"%a.def.name.to_lower(),4.5,3)
+	elif a.def.has("works"):g.menu.tell("collie","They want you gone the way they have left open. Get up on something, or keep them guessing",5.,3)
 	elif a.def.has("tracks"):g.menu.tell("corgi","A %s has your scent! Get up on something, or drop it something to eat"%a.def.name.to_lower(),4.5,3)
 
 func alarm(at:Vector2):

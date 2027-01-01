@@ -136,7 +136,8 @@ func roam():
 	clear()
 	text("Monkey around",34,Color("ffd27a"))
 	for row in party.main.levels():
-		var b:=button(row[1].title,when.bind(row))
+		# With no stages there is only the one time of day to go at.
+		var b:=button(row[1].title,when.bind(row) if row[0] in Saga.names() else func():leave(func():party.main.start(row[0])))
 		b.tooltip_text=row[1].get("about","")
 	button("Back",first)
 	start()

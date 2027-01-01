@@ -1,0 +1,168 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "a9a49c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.0,
+ "build": 0.35,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Ted Furrow",
+ "model": "leo",
+ "skin": "d99f7a",
+ "hair": "a9a49c",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_tweed": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "flat_cap/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 34,
+  "energy": 58,
+  "fun": 40,
+  "patience": 80,
+  "pleasant": 52,
+  "rules": 56,
+  "sociability": 34,
+  "spending": 14,
+  "temper": 46,
+  "tidiness": 40
+ },
+ "about": {
+  "age": 61,
+  "says": "he",
+  "home": "The farmhouse",
+  "job": "farmer",
+  "status": "married",
+  "loves": [
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "His family has farmed here since 1702 and has been meaning to fix that gate since 1704. He talks to the dogs in whole sentences and to everybody else in halves.",
+ "notes": "",
+ "lines": "# hello\nA: Morning. Is it? So it is.\n# anything\nA: That tractor’s older than my wife. Runs better in the wet, and all.\nA: Could rain. Could not. That’s forty years’ experience, that.\nA: You want to watch the grey one. He’s called the Vicar. He’s *heard things*.\nA: Three dogs. One brain. They take it in turns.\nA: Never sit on a horse’s head. I don’t know why I have to say it, but I do.\n# moan\nA: There’s a monkey riding my cow. I’ve not had my breakfast.\n",
+ "links": {
+  "maud_furrow": {
+   "says": "wife",
+   "bond": 88,
+   "notes": ""
+  }
+ }
+}

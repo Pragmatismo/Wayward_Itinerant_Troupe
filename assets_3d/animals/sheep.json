@@ -1,0 +1,160 @@
+{
+ "name": "Sheep",
+ "plural": "Sheep",
+ "about": "Goes where the others go. Extremely soft, and comes straight back up again when landed on.",
+ "body": "sheep",
+ "family": "four legs",
+ "vary": 8,
+ "size": 1.0,
+ "jumps": 0.5,
+ "indoors": false,
+ "stroke": true,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  3,
+  5
+ ],
+ "visits": 0,
+ "stay": [
+  60,
+  200
+ ],
+ "hours": [
+  300,
+  1290
+ ],
+ "steals": [],
+ "greets": [
+  "stand",
+  "sniff",
+  "stand"
+ ],
+ "cute": 84,
+ "majestic": 8,
+ "scary": 2,
+ "timid": 30,
+ "friendly": 24,
+ "mischief": 6,
+ "tall": 1.15,
+ "wide": 0.45,
+ "turns": 3.0,
+ "gaits": [
+  1.0,
+  2.6
+ ],
+ "walk": 0.55,
+ "run": 3.4,
+ "nearest": 0.9,
+ "eats": [
+  "vegetable",
+  "snack",
+  "leftover"
+ ],
+ "fears": [
+  "collie"
+ ],
+ "springy": true,
+ "habits": {
+  "graze": 56,
+  "wander": 14,
+  "romp": 5,
+  "stand": 6,
+  "lie": 12,
+  "look_out": 6,
+  "boing": 4,
+  "call": 8,
+  "scratch": 3,
+  "sleep": 3
+ },
+ "takes": {
+  "graze": [
+   6,
+   20
+  ],
+  "lie": [
+   15,
+   40
+  ],
+  "stand": [
+   3,
+   8
+  ],
+  "look_out": [
+   3,
+   8
+  ],
+  "scratch": [
+   2.4,
+   2.5
+  ]
+ },
+ "names": [
+  "Barbara",
+  "Lambert",
+  "Susan",
+  "Number Nine",
+  "Woolworth",
+  "Maureen",
+  "Nylon",
+  "Cushion",
+  "Baabara",
+  "Ramsey"
+ ],
+ "calls": {
+  "hello": [
+   "Baa?",
+   "Meh."
+  ],
+  "happy": [
+   "Baa.",
+   "Meh-eh-eh."
+  ],
+  "cross": [
+   "BAA!",
+   "Mehhh!"
+  ],
+  "fed": [
+   "Nibble."
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "baa_1",
+    "baa_2",
+    "baa_3"
+   ],
+   "far": 18,
+   "loud": 0.8
+  },
+  "squash": {
+   "play": [
+    "baa_2"
+   ],
+   "far": 12,
+   "loud": 0.7,
+   "rest": 0.4
+  }
+ },
+ "back": [
+  [
+   "spine",
+   [
+    0,
+    0.575,
+    -0.4
+   ],
+   [
+    0,
+    0.575,
+    0.28
+   ],
+   0.42,
+   0.44
+  ]
+ ],
+ "shown_as": "a sheep",
+ "sticker": "sheep"
+}

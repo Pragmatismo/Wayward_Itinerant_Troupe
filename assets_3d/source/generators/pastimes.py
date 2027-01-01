@@ -237,6 +237,17 @@ def harbour():
     chain(M,'mk_show','Show off a bargain',act('Guess how much','point_out|tall_story|fist_pump','mate'),counts='market')
 
 
+# ------------------------------------------------------------------ a picnic
+def picnic():
+    G='a_picnic';RUG='picnic_blanket'
+    chain(G,'pn_down','Sit down on the rug',use('There is room','picnic_blanket','sit,sandwich|tea|chat|lie_back|laugh*2-4,stand',**END),counts='picnics',company=True)
+    chain(G,'pn_eat','Have something else',use('Just the one','picnic_blanket','sit,sandwich|tea*2-3,wasp,chat|laugh,stand',**END),counts='picnics',company=True)
+    chain(G,'pn_sun','Lie in the sun',use('Five minutes','picnic_blanket','sit,lie_back,people_watch|hum_a_tune|lie_back*1-2,stand',**END),counts='picnics')
+    chain(G,'pn_gate','Go and look at the cows',use('Lean','field_gate,field_fence','lean|gaze,nod|gaze',**END),act('Say what you think about cows','point_out|tall_story','mate'),counts='countryside')
+    chain(G,'pn_horse','Say hello to a horse',use('Hello, you','loose_box','stroke|carrot*1-2',**END),act('It likes you. It likes carrots','point_out|pat_your_stomach','mate'),counts='countryside')
+    chain(G,'pn_boot','Step in something',walk('The short way','zone'),act('It was not mud','step_in_something',''),act('Say nothing','look_at_the_sky|check_watch',''))
+    chain(G,'pn_sky','Wonder about the weather',act('It was nice when you left','look_at_the_sky','mate'))
+    chain(G,'pn_straw','Be rural',act('One lives here now','chew_a_straw',''))
 # ------------------------------------------------------------------ a garden party
 def garden_party():
     G='tea_on_the_lawn'
@@ -428,6 +439,10 @@ def files():
     pastime('a_few_words','A few words','Somebody says them. Everybody else is very good about it.','microphone','',(20,60),'midday afternoon evening',['speeches'],
         {'garden_seats':10},{'Arrive':{'sp_practise':35},'Main':{'sp_speak':60,'sp_listen':100,'sp_notes':25},'Easy':{'sp_clap':60,'gp_doze':40,'gp_deaf':25,'gp_sip':30},'Leave':{'sp_clap':90}},
         {'rules':.4,'sociability':.4,'patience':.4},fair=True,most=6,share=80,at_least=1)
+    pastime('a_picnic','A picnic','A rug, a pie, and a wasp that has been waiting since May.','picnic','',(45,180),'midday afternoon evening',['picnics'],
+        {'picnics':80,'countryside':35,'garden_seats':8},
+        {'Arrive':{'pn_sky':50,'pn_down':70},'Main':{'pn_down':100,'pn_eat':80,'pn_gate':40,'pn_horse':25},'Easy':{'pn_sun':90,'pn_straw':25,'pn_sky':25,'pn_boot':14,'pt_look_at_that':20,'pt_snap':15},'Leave':{'pn_gate':35,'pn_boot':20}},
+        {'pleasant':.4,'patience':.3,'adventure':.2,'spending':-.3},most=4,share=85,at_least=1)
     pastime('a_waltz','A waltz or two','A string quartet and somebody\'s foot.','violin','',(30,120),'afternoon evening night',['quartet'],
         {'garden_seats':15,'garden_party':15},{'Arrive':{'wz_listen':90},'Main':{'wz_ask':90,'wz_waltz':100,'wz_listen':35},'Easy':{'wz_sit_out':60,'wz_clap':40,'gp_sip':25},'Leave':{'wz_clap':90}},
         {'fun':.4,'sociability':.4,'pleasant':.3},fair=True,most=6,share=85,at_least=3)
@@ -445,7 +460,7 @@ def files():
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,mall,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,picnic,mall,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

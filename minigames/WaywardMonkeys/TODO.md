@@ -288,6 +288,27 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 - [x] Six stages, and a party on the roof
 - [ ] Medal times, by playing them. They are guesses
 
+## 10. The Farm
+
+Furrow’s End, on a warm afternoon. Big animals, friendly people and three professionals.
+
+- [x] A place to run about in: yard, barn, stables, milking parlour, paddock, cow field, sheep, kitchen garden, meadow and hay barn
+- [x] Horses and cows to climb on and go wherever they are going
+- [x] A horse that will not be sat on the head of
+- [x] Sheep that bounce
+- [x] Sheepdogs that work together, go over fences, leave one way open and move the cow you are on
+- [x] The farmer, the milkmaid, the stable hand, the gardener with his hose, and a picnic with bicycles
+- [ ] Move things until the routes are right, by playing it
+
+### Suggestions (?)
+
+- [ ] Hens, all over the yard, in everybody's way. And a cockerel who minds
+- [ ] The tractor goes, slowly, and you can be on it
+- [ ] Gates a monkey can open, so that everything gets in with everything else
+- [ ] A scarecrow to stand in for. And then to dress
+- [ ] Pigs, and mud, which comes off on people
+- [ ] Six stages, from milking to a barn dance, and the party in the hay barn. Montague has gone into land
+
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
 
 ## Levels

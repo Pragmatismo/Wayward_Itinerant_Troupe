@@ -1,0 +1,23 @@
+{
+  "id": "dairy_hum",
+  "name": "Sing to herself",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "She only knows the one",
+      "arg": "tap_along|smarten_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

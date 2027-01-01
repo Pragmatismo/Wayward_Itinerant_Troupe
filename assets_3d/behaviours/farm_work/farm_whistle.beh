@@ -1,0 +1,23 @@
+{
+  "id": "farm_whistle",
+  "name": "Call the dogs",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Two fingers",
+      "arg": "whistle_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

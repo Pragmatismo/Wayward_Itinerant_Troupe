@@ -1,0 +1,51 @@
+{
+  "id": "farm_rounds",
+  "name": "See that it is all still there",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "That wants looking at",
+      "arg": "",
+      "models": "tractor,farm_trailer,wind_pump,farm_trough,field_gate,hay,scarecrow,dog_kennel,hay_barn,farm_barn",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Over the yard",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "It will do",
+      "arg": "weigh_it_up|chew_a_straw|look_at_the_sky look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "For now",
+      "arg": "chew_a_straw|mop_brow look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

@@ -6,6 +6,7 @@ const Creature=preload("res://runtime/animals/creature.gd")
 const Tricks=preload("res://tricks.gd")
 const Fright=preload("res://fright.gd")
 const People=preload("res://people.gd")
+const Beasts=preload("res://beasts.gd")
 const Loot=preload("res://loot.gd")
 const WALK:=1.65
 const RUN:=4.9
@@ -35,6 +36,7 @@ var body:=Creature.new()
 var tricks:=Tricks.new()
 var scare:=Fright.new()
 var people:=People.new()
+var beasts:=Beasts.new()
 var loot:=Loot.new()
 var kind:="macaque"
 var shape:=CapsuleShape3D.new()
@@ -107,12 +109,16 @@ func setup(game,at:Vector2,facing:float):
 	tricks.setup(self)
 	scare.setup(self)
 	people.setup(self)
+	beasts.setup(self)
 	loot.setup(self)
 
 # --- What a hunter needs to know. See runtime/animals/hunter.gd.
 
 func heart()->Vector3:return tricks.heart()
-func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person"]
+func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person","beast"]
+# What it is sitting on, if that is somebody's back, and whether it has had enough for now.
+func mount():return beasts.who
+func spared()->bool:return scare.spare>0. or scare.lucky>0.
 # Under something, and keeping still. It stops them seeing it. It does not stop them smelling it.
 func hidden()->bool:return pace<.35 and standing and not tricks.ray(heart()+Vector3.UP*.1,heart()+Vector3.UP*.95).is_empty()
 func clear(from:Vector3,to:Vector3)->bool:return tricks.ray(from,to).is_empty()

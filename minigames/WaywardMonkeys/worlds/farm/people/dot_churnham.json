@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "c58a3c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.98,
+ "build": 0.25,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Dot Churnham",
+ "model": "mara",
+ "skin": "f0c2a2",
+ "hair": "c58a3c",
+ "hairstyle": "High ponytail",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "headscarf/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "frock/4": true
+   }
+  },
+  "legs": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bistro_apron/1": true
+   }
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "clog/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 56,
+  "energy": 76,
+  "fun": 80,
+  "patience": 72,
+  "pleasant": 92,
+  "rules": 46,
+  "sociability": 82,
+  "spending": 24,
+  "temper": 18,
+  "tidiness": 62
+ },
+ "about": {
+  "age": 34,
+  "says": "she",
+  "home": "The cottage by the dairy",
+  "job": "milkmaid",
+  "status": "single",
+  "loves": [
+   "countryside",
+   "dancing"
+  ],
+  "hates": []
+ },
+ "story": "Warm hands, and is known for it. Sings to the cows, who have asked her to stop. Once carried two full pails past a bull on a bet and did not spill a drop, and has not stopped mentioning it.",
+ "notes": "",
+ "lines": "# hello\nA: Hello, my lover! Mind the bucket.\n# anything\nA: You’ve got to be firm but gentle. That goes for most things.\nA: Ermintrude’s let down lovely this morning.\nA: He said he’d come and see me in the dairy. He came all right. He slipped on the step.\nA: I’ve the strongest wrists in the county. There’s a cup.\nA: Warm hands. That’s all anybody really wants, when you think about it.\n# moan\nA: Somebody’s had the cream off the top of that. Somebody *small*.\n",
+ "links": {}
+}

@@ -242,11 +242,11 @@ func zoom(a,from:Vector2,legs:int,wait:=0.)->Array:
 	var at:=[]
 	if wait:a.rest("play",wait)
 	for i in legs:
-		var to:Vector2=h.stand(a,from+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,5.5))
+		var to:Vector2=h.stand(a,from+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,5.5)*(2.6 if a.def.has("wide") else 1.))
 		if to.distance_to(from)>1. and a.walk_to_from(from,to,true):
 			at.append(to)
 			from=to
-	a.rest(["sit","play","lie"].pick_random(),randf_range(3.,7.))
+	a.rest((["sit","play","lie"] if not a.def.has("wide") else ["look_out","stand"]).pick_random(),randf_range(3.,7.))
 	if randf()<.6:a.say("happy")
 	return at
 

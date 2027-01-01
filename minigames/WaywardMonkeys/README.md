@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel, then a harbour, then a garden party, and then a shopping centre. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, then a harbour, then a garden party, and then a shopping centre. There is also a farm. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
 Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all four places with nothing to do in them, at any old time or as they are in any of their stages.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all five places with nothing to do in them, at any old time or as they are in any of their stages. [The farm](#furrows-end) has no stages yet.
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -133,6 +133,35 @@ A shopping centre on a Saturday in 1988. Papa has taken the maintenance shed on 
 
 Who they all are is in `worlds/mall/people`, and where they start is on the map. Home is the shed. The Majestic shows whatever is in [its folder](../../assets_3d/guides/mall.md#films).
 
+## Furrow’s End
+
+A farm on a warm afternoon. It is in **Monkey around**, and has nothing to fetch yet. Open `worlds/farm/farm.map` in the map editor to move things about. Home is the hay barn by the lane.
+
+| Way across | |
+|---|---|
+| Fields | The cows at the bottom, the horses in the paddock, sheep on the other side of the track. All open, and all somebody's idea of a place for a dog |
+| Fences | Everywhere, and quick. They will not stop a sheepdog |
+| On somebody's back | Slowly, in no particular direction |
+| Yard | Barn with a loft, milking parlour, loose boxes, a tractor and a trailer of bales, and roofs over all of it |
+| Kitchen garden | Inside a wall, with a greenhouse, beans to hide in, bees and a hose |
+| Meadow | Long grass, bicycles leant up, and a picnic |
+
+**Horses and cows.** Hold **Over** beside one and up you go. After that it is a floor with a mind of its own: it grazes, wanders off and sometimes trots. Jump off and you keep its speed. When its neck is down you can walk up it. **Do not sit on a horse's head.** It thinks about it for a second, and then you are somewhere else, a good way off, roughly in front. You land running. Cows do not mind, but they do get up. Sheep bounce.
+
+**Press F at a stable door** and the horse comes out.
+
+**The sheepdogs**, Moss, Fly and Ben, think you are a sheep. They get round behind you, lie down, stare and creep. The one way they leave open is the way home. Stand still and one of them nips in while the others hold you there. They clear a fence without noticing it. Get up on something and they wait underneath. Get up on a cow, and they move the cow. What works is going between two of them while one is on its way in, a stack of bales, a roof, or the pork pie off somebody's picnic.
+
+| Who minds | |
+|---|---|
+| Ted Furrow | The farmer, with a net. He goes anywhere, slowly to begin with, and whistles at the dogs |
+| Dot Churnham | The milkmaid, with a broom. Only about her cows and her churns |
+| Bridie Martingale | The stable hand, with a hay rake. Only about the horses, and whoever is sitting on one |
+| Amos Dibble | The gardener, and his hose |
+| Maud Furrow, the Bagshaws, Barnaby and Imogen | They are having a picnic, or trying to |
+
+**To steal** there are horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
+
 ## Making a stage
 
 A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour](worlds/harbour) comes `after` it, then [garden](worlds/garden) and then [mall](worlds/mall). Those three folders are projects as well: a map, a timetable, what sort of people come, and in the last two some `people` of their own.
@@ -169,6 +198,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 - **tricks.gd** is what it does with its hands: over, under, hanging on and running along things. Its numbers are at the top too. What there is to hold on to comes from [holds.gd](../../assets_3d/guides/holds.md).
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
+- **beasts.gd** is going up, along and off anything with a back: horses, cows and sheep. [What they have to stand on](../../assets_3d/guides/animals.md#big-ones) goes with the animal, and so does how hard it throws.
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
@@ -191,6 +221,8 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=garden --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall --empty
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

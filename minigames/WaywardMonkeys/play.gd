@@ -230,6 +230,7 @@ func move_in():
 	add_child(monkey)
 	monkey.setup(self,Vector2(level.start[0],level.start[1]),deg_to_rad(level.get("face",0.)))
 	animals.quarry=[monkey]
+	animals.way_out=monkey.here
 	posse=Posse.new()
 	if level.get("people",true):
 		folk=Folk.new()
@@ -262,6 +263,8 @@ func move_out():
 	posse.dismiss()
 	monkey.loot.clear_up()
 	animals.quarry=[]
+	animals.way_out=Vector2.INF
+	animals.backs.clear()
 	for a in animals.list:
 		if a.hunt and a.hunt.doing:a.hunt.stop(0.)
 	animals.cages.tidy()
@@ -301,6 +304,7 @@ func _physics_process(dt):
 		if stage.over>=0.:
 			push=Vector2.ZERO
 			monkey.glad=true
+	monkey.beasts.tick(dt)
 	monkey.tick(dt,push.rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)

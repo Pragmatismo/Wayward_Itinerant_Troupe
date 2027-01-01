@@ -1,0 +1,164 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "d8d3c8",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.97,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Amos Dibble",
+ "model": "leo",
+ "skin": "c98f6e",
+ "hair": "d8d3c8",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/2": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "bistro_apron/5": true
+   }
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 18,
+  "energy": 44,
+  "fun": 24,
+  "patience": 58,
+  "pleasant": 34,
+  "rules": 82,
+  "sociability": 22,
+  "spending": 12,
+  "temper": 84,
+  "tidiness": 76
+ },
+ "about": {
+  "age": 74,
+  "says": "he",
+  "home": "The shed, mostly",
+  "job": "gardener",
+  "status": "widowed",
+  "loves": [
+   "gardens"
+  ],
+  "hates": [
+   "topiary"
+  ]
+ },
+ "story": "Brother of the head gardener at Crumpington Hall. They have not spoken since a marrow in 1961.",
+ "notes": "",
+ "lines": "# hello\nA: Keep to the path. I know where it goes.\n# anything\nA: That’s not a weed. *That’s* a weed. *You’re* a weed.\nA: Biggest marrow in the county, three years running. It’s all in the *wrist* and the *manure*.\nA: Runner beans want something to climb. Don’t we all.\nA: I’ve a hose, and I’ve had it *years*, and it’s never let me down.\n# moan\nA: There’s a paw print in my seedlings. It had *thumbs*.\n",
+ "links": {}
+}

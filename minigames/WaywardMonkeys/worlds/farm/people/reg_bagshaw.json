@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "e3ded4",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.98,
+ "build": 0.0,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Reg Bagshaw",
+ "model": "leo",
+ "skin": "e6b08c",
+ "hair": "e3ded4",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_stripe": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_tweed": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_round": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "cap/0": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 60,
+  "energy": 70,
+  "fun": 62,
+  "patience": 76,
+  "pleasant": 80,
+  "rules": 66,
+  "sociability": 70,
+  "spending": 24,
+  "temper": 22,
+  "tidiness": 64
+ },
+ "about": {
+  "age": 66,
+  "says": "he",
+  "home": "Number nine, up the hill",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "picnics",
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "Has cycled everywhere since 1949. Has a map, a compass and a wife who knows the way.",
+ "notes": "",
+ "lines": "# hello\nA: Lovely spot. Forty-one miles. I’ve a *graph*.\n# anything\nA: We always have the pie first. You don’t know what’s coming.\nA: Hilda had the tandem. I’d just see her in the distance, pedalling.\nA: There’s a chap with a marrow over there, and I did not like how he looked at me.\nA: My saddle and I have an understanding.\n# moan\nA: It was a *big* sandwich, and now it isn’t.\n",
+ "links": {
+  "hilda_bagshaw": {
+   "says": "wife",
+   "bond": 94,
+   "notes": ""
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "pn_sun",
+ "name": "Lie in the sun",
+ "need": "pastime",
+ "counts": "picnics",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Five minutes",
+   "arg": "sit,lie_back,people_watch|hum_a_tune|lie_back*1-2,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "picnic_blanket"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

@@ -152,6 +152,10 @@ Tea on the lawn. Do not mention the drains
 # plan/croquet_match
 Croquet. Win graciously, or win
 [plan] at the usual hoop
+# plan/a_picnic
+Picnic. Blanket, pie, KNIFE THIS TIME
+[plan]. Not under the bull
+Eat outdoors, as if we had no choice
 # plan/lost_in_the_hedges
 The maze. Tell somebody where we've gone
 [plan]. Flat shoes, sandwich

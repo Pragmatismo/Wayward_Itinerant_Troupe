@@ -27,8 +27,10 @@ def noise(p,s,seed=0):
 
 
 class Animal:
+    # soft is how gradually the skin goes over from one joint to the next, and join how much a leg
+    # melts into the body. Something a good deal bigger than a dog wants more of both.
     def __init__(self,key):
-        self.key=key;self.bones=[];self.at={};self.parent={};self.blobs=[];self.groups=[];self.cuts=[];self.extras=[]
+        self.key=key;self.soft=.0065;self.join=.022;self.bones=[];self.at={};self.parent={};self.blobs=[];self.groups=[];self.cuts=[];self.extras=[]
     def bone(self,name,parent,x,y,z):
         self.bones.append(name);self.at[name]=np.array([x,y,z],float);self.parent[name]=parent
     def pair(self,name,parent,x,y,z,own=True):
@@ -66,7 +68,7 @@ class Animal:
         for b in self.blobs:
             d=self.far(b,p);g=b['group'];groups[g]=d if g not in groups else self.melt(groups[g],d,b['k'])
         out=groups.pop('body')
-        for g,d in groups.items():out=self.melt(out,d,.022)
+        for g,d in groups.items():out=self.melt(out,d,self.join)
         for c in self.cuts:out=-self.melt(-out,self.far(c,p),c['k'])
         return out
     def skin(self,size):
@@ -84,7 +86,7 @@ class Animal:
         # Which joints pull on it, and which blob it belongs to for its colour.
         d=np.stack([self.far(b,p) for b in self.blobs],1);tags=np.array([b['tag'] for b in self.blobs])[d.argmin(1)]
         w=np.zeros((len(p),len(self.bones)))
-        near=np.exp(-(d-d.min(1,keepdims=True))/.0065)
+        near=np.exp(-(d-d.min(1,keepdims=True))/self.soft)
         for i,b in enumerate(self.blobs):w[:,self.bones.index(b['bone'])]=np.maximum(w[:,self.bones.index(b['bone'])],near[:,i])
         # A joint shares the skin round it with the bone above.
         for i,b in enumerate(self.blobs):

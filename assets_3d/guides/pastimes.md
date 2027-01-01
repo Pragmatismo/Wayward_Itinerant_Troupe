@@ -2,7 +2,7 @@
 
 A pastime is a job for somebody on holiday: beach time, a night at the bar, enjoying the flowers. It says what to wear, where to be, what people do there and roughly how long for. Each is one file, `assets_3d/pastimes/<id>.json`, and what people do is made of [behaviour chains](../character_editor/README.md) in `assets_3d/behaviours/pastimes`. Edit both in Character Studio under **Pastimes** and **Behaviour**. A project's own files go in its `pastimes` and `behaviours` folders and are used first.
 
-There are twenty-four: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour, a morning round the market, the lantern walk, a garden party, croquet, getting lost in the hedges, the flower show, a few words and a waltz.
+There are twenty-five: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour, a morning round the market, the lantern walk, a garden party, croquet, getting lost in the hedges, the flower show, a few words, a waltz and a picnic.
 
 ## Where
 
@@ -96,7 +96,7 @@ Models are made by `party_props.py`, `party_hats.py` and `garden_party.py`, and 
 
 ## A day at the shops
 
-Round the shops, at the pictures and looking in the pet shop are in [Cinemas and malls](mall.md#what-people-do-there).
+A picnic is in [Farms](farm.md#visitors). Round the shops, at the pictures and looking in the pet shop are in [Cinemas and malls](mall.md#what-people-do-there).
 
 ## Adding to it
 

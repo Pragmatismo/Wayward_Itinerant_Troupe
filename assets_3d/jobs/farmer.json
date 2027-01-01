@@ -1,0 +1,147 @@
+{
+  "id": "farmer",
+  "name": "Farmer",
+  "parent": "hospitality",
+  "description": "Goes round everything he owns and looks at it. Shifts hay, kicks the tractor, whistles to the dogs, and always knows what the weather was.",
+  "need": "farm_work",
+  "interval": [
+    5,
+    20
+  ],
+  "styles": [
+    "farm_service"
+  ],
+  "tasks": {
+    "maint_chase": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "animal"
+    },
+    "farm_rounds": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_tractor": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 45,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_hay": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 70,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_gate": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_whistle": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 30,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_sky": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_straw": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 90,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "flat_cap/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_plain": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_tweed": true
+      }
+    },
+    "body": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "waistcoat/0": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "wellies/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

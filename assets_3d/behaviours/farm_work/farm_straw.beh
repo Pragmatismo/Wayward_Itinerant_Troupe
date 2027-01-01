@@ -1,0 +1,23 @@
+{
+  "id": "farm_straw",
+  "name": "Chew a straw",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "It is Tuesday’s",
+      "arg": "chew_a_straw",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

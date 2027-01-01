@@ -1,0 +1,27 @@
+{
+ "id": "pn_down",
+ "name": "Sit down on the rug",
+ "need": "pastime",
+ "counts": "picnics",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "There is room",
+   "arg": "sit,sandwich|tea|chat|lie_back|laugh*2-4,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "picnic_blanket"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

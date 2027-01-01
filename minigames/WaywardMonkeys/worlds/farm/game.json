@@ -1,0 +1,12 @@
+{
+  "title": "FURROW'S END",
+  "notes": "A farm, a meadow with a picnic in it, and three sheepdogs. Who they all are is in people/.",
+  "start": "farm",
+  "maps": {
+    "farm": { "name": "Furrow’s End", "file": "farm.map", "spawn": [1.5, 31.5] }
+  },
+  "lift": "The way home",
+  "player_group": "Guest",
+  "states": {},
+  "changes": []
+}

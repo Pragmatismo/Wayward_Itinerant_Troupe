@@ -1,0 +1,24 @@
+{
+  "id": "dairy_gaze",
+  "name": "Lean on the gate a minute",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Look at them, all lovely",
+      "arg": "lean|gaze",
+      "models": "field_gate,field_fence",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

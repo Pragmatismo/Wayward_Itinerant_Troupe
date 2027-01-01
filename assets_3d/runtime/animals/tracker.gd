@@ -38,9 +38,9 @@ func tick(dt:float)->bool:
 	if look<=0.:
 		look=.12
 		if is_instance_valid(prey):unseen=0. if sees(prey) else unseen+.12
-		if doing in ["trail","chase","treed","lost","found"] and food():return true
+		if doing not in ["treat","won","puffed","off"] and food():return true
 	if doing in ["chase","found","treed"]:a.glance(prey,1.)
-	call(doing,dt)
+	call("call_in" if doing=="in" else doing,dt)
 	return doing!=""
 
 # The end of the trail, or as much of it as there still is.

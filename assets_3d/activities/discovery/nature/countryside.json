@@ -1,0 +1,15 @@
+{
+  "name": "The countryside",
+  "icon": "sheep",
+  "sell": "Mostly grass, and something in it.",
+  "place": "The farm",
+  "also": {
+    "relaxation": 0.5
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

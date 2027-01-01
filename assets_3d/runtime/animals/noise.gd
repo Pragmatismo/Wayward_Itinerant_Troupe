@@ -40,7 +40,8 @@ func make(a,d:Dictionary,about=null):
 	var p:=AudioStreamPlayer3D.new()
 	p.stream=it
 	p.volume_db=linear_to_db(loud*d.get("loud",1.))
-	p.pitch_scale=clampf(randf_range(.95,1.05)/a.size_(),.5,2.)
+	# Somebody whistling for them is not one of them.
+	p.pitch_scale=clampf(randf_range(.95,1.05)/(a.size_() if a.has_method("size_") else 1.),.5,2.)
 	p.unit_size=maxf(1.,far*.28)
 	p.max_distance=far*2.6
 	a.add_child(p)

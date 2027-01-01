@@ -1,0 +1,158 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "5a3324",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.0,
+ "build": -0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Bridie Martingale",
+ "model": "mara",
+ "skin": "d9a07c",
+ "hair": "5a3324",
+ "hairstyle": "High ponytail",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_polo": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_breeches": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "riding/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 84,
+  "energy": 86,
+  "fun": 70,
+  "patience": 40,
+  "pleasant": 58,
+  "rules": 38,
+  "sociability": 54,
+  "spending": 30,
+  "temper": 56,
+  "tidiness": 18
+ },
+ "about": {
+  "age": 27,
+  "says": "she",
+  "home": "Over the stables",
+  "job": "stable_hand",
+  "status": "single",
+  "loves": [
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "Likes horses more than people, and has met plenty of both. Has been thrown off everything on the farm, including the tractor.",
+ "notes": "",
+ "lines": "# hello\nA: Stand *over*. Not you. Actually, yes, you.\n# anything\nA: Duke’s lovely. Duke’s an *angel*. Don’t stand behind Duke.\nA: I can have that horse in a lather in ten minutes. He loves it.\nA: The trick is to show them who’s boss. It’s the horse.\nA: You’ve never ridden till you’ve ridden bareback in the rain.\n# moan\nA: Who’s been plaiting his mane?\n",
+ "links": {}
+}

@@ -1,0 +1,23 @@
+{
+  "id": "farm_sky",
+  "name": "Look at the sky",
+  "need": "farm_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "It will rain. It might not",
+      "arg": "look_at_the_sky",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

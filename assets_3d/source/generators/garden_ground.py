@@ -40,6 +40,7 @@ def lawn(c):
             for j in (-N,0,N):d.line((a+i,b+j,a+i+e,b+j+f),fill=t)
     return np.asarray(im,dtype=float)
 
-tile('path_gravel_raked','Gravel · raked','paths',gravel())
-tile('lawn_fine_light','Fine lawn · mown away from you','lawns',lawn('7fa656'))
-tile('lawn_fine_dark','Fine lawn · mown towards you','lawns',lawn('6d9649'))
+if __name__=='__main__':
+    tile('path_gravel_raked','Gravel · raked','paths',gravel())
+    tile('lawn_fine_light','Fine lawn · mown away from you','lawns',lawn('7fa656'))
+    tile('lawn_fine_dark','Fine lawn · mown towards you','lawns',lawn('6d9649'))

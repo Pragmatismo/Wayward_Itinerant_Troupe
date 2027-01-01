@@ -1,4 +1,4 @@
-"""What the animals sound like: barks, a howl, a squeaky toy, a peacock, parrots that have picked things up, and a snake.
+"""What the animals sound like: barks, a howl, a squeaky toy, a peacock, parrots that have picked things up, a snake, and everything in a farmyard.
 
 Made from a buzz at a pitch that slides about, put through a throat. A species file says which
 goes with which clip, and a clip says on which frames.
@@ -79,4 +79,23 @@ def macaque():
     for k,f in enumerate((1.,1.12)):
         x=voice(.66,[(0,1100*f),(.12,2100*f),(.5,2350*f),(.8,1900*f),(1,1000*f)],[(0,0),(.04,1),(.75,.95),(1,0)],[([(0,1500),(.3,2600),(1,1700)],900,1.),(4200,1300,.6)],rough=.035,air=.16,bright=.45,shake=(17,.06));save('shriek_%d'%(k+1),room(x,.3,.6),.75)
 
-if __name__=='__main__':peacock();corgi();toy();parrot();snake();macaque()
+def farm():
+    # Starts at the top and shakes all the way down.
+    for k,f in enumerate((1.,1.12)):
+        x=voice(1.75,[(0,620*f),(.08,980*f),(.22,1050*f),(.45,860*f),(.70,620*f),(1,330*f)],[(0,0),(.05,.8),(.25,1),(.6,.75),(.85,.45),(1,0)],[([(0,900),(.2,1500),(1,800)],520,1.),([(0,2400),(.3,2900),(1,1900)],700,.5),(480,260,.5)],rough=.010,air=.14,bright=.75,shake=(11,.085));save('neigh_%d'%(k+1),room(x,.24,.7),.85)
+    n=int(.75*RATE);t=np.arange(n)/RATE;h=rng.normal(0,1,n);h=np.convolve(h,np.hanning(31)/15,'same');save('snort',h*(.35+.65*(.5+.5*np.sin(math.tau*(26*t-7*t*t))))*line([(0,0),(.05,1),(.3,.8),(.5,.25),(.62,.6),(1,0)],n),.6)
+    # An open gate with a cow behind it.
+    for k,(f,long) in enumerate(((1.,1.7),(.88,2.1),(1.16,1.3))):
+        x=voice(long,[(0,118*f),(.12,132*f),(.30,168*f),(.72,176*f),(1,120*f)],[(0,0),(.08,.55),(.28,.9),(.5,1),(.82,.8),(1,0)],[([(0,230),(.16,260),(.34,640),(.75,600),(1,300)],230,1.),([(0,900),(.34,1150),(1,800)],300,.42),(2500,500,.07)],rough=.008,air=.035,bright=.78);save('moo_%d'%(k+1),room(x,.22,.6),.85)
+    for k,(f,long) in enumerate(((1.,.85),(1.22,.7),(.84,1.05))):
+        x=voice(long,[(0,300*f),(.15,345*f),(.6,330*f),(1,270*f)],[(0,0),(.06,.9),(.5,1),(.85,.6),(1,0)],[([(0,500),(.15,820),(1,720)],300,1.),(1750,420,.65),(2900,600,.25)],rough=.012,air=.09,bright=.62,shake=(8.5,.055));x*=1-.42*(.5+.5*np.sin(np.arange(len(x))/RATE*math.tau*8.5));save('baa_%d'%(k+1),room(x,.2,.4),.75)
+    for k,(f,long) in enumerate(((1.,.17),(1.13,.15),(.90,.20))):
+        x=voice(long,[(0,260*f),(.14,520*f),(.35,460*f),(1,230*f)],[(0,0),(.04,1),(.3,.85),(.65,.28),(1,0)],[([(0,600),(.2,1080),(1,600)],380,1.),(2300,600,.5),(400,230,.8)],rough=.024,air=.26,bright=.68);save('collie_%d'%(k+1),room(x,.2,.35),.9)
+    # Two fingers and forty years of practice.
+    for name,long,p in (('come_by',.95,[(0,1900),(.18,2500),(.42,2450),(.50,1700),(.62,2600),(1,2350)]),('away_to_me',1.05,[(0,2500),(.25,2450),(.36,1750),(.55,1700),(.68,2300),(1,2750)]),('walk_on',.8,[(0,2100),(.38,2120),(.5,2100),(1,2080)])):
+        n=int(long*RATE);f=line(p,n);a=line([(0,0),(.04,1),(.40,.9),(.46,.05),(.52,.9),(.92,.8),(1,0)],n);save(name,room((np.sin(np.cumsum(f)/RATE*math.tau)+.12*np.sin(2*np.cumsum(f)/RATE*math.tau)+rng.normal(0,.05,n))*a,.3,.7),.6)
+    # A bell made out of a tin.
+    for k,f in enumerate((1.,1.06)):
+        n=int(.55*RATE);t=np.arange(n)/RATE;save('clonk_%d'%(k+1),room(sum(a*np.sin(math.tau*q*f*t)*np.exp(-t*d) for q,a,d in ((612,1.,11),(1090,.7,15),(1475,.42,20),(2310,.3,28),(3300,.16,40)))+rng.normal(0,.3,n)*np.exp(-t*240),.14,.25),.5)
+
+if __name__=='__main__':peacock();corgi();toy();parrot();snake();macaque();farm()

@@ -1,0 +1,263 @@
+{
+ "name": "Cow",
+ "plural": "Cows",
+ "about": "Eats, lies down, thinks about what it ate, and eats it again. Wears a bell. Big enough to sit on, and will not notice. Lives in a field or a milking stall.",
+ "body": "cow",
+ "family": "four legs",
+ "vary": 8,
+ "size": 1.0,
+ "jumps": 0.4,
+ "indoors": false,
+ "stroke": true,
+ "nuisance": 0,
+ "habitat": [],
+ "cross": "slip",
+ "group": [
+  1,
+  2
+ ],
+ "visits": 0,
+ "stay": [
+  60,
+  200
+ ],
+ "hours": [
+  300,
+  1290
+ ],
+ "steals": [],
+ "greets": [
+  "stand",
+  "sniff",
+  "stand"
+ ],
+ "cute": 74,
+ "majestic": 40,
+ "scary": 14,
+ "timid": 4,
+ "friendly": 58,
+ "mischief": 4,
+ "tall": 1.85,
+ "wide": 1.0,
+ "turns": 0.9,
+ "gaits": [
+  1.5,
+  3.4
+ ],
+ "walk": 0.72,
+ "run": 3.0,
+ "nearest": 1.3,
+ "eats": [
+  "apple",
+  "vegetable",
+  "snack"
+ ],
+ "treat": "apple",
+ "habits": {
+  "graze": 52,
+  "wander": 22,
+  "chew": 18,
+  "lie": 9,
+  "stand": 6,
+  "look_out": 5,
+  "lick": 3,
+  "shake": 2,
+  "call": 5,
+  "visit": 12,
+  "sleep": 4
+ },
+ "takes": {
+  "graze": [
+   9,
+   28
+  ],
+  "chew": [
+   8,
+   20
+  ],
+  "lie": [
+   25,
+   60
+  ],
+  "stand": [
+   4,
+   9
+  ],
+  "look_out": [
+   5,
+   10
+  ],
+  "lick": [
+   2,
+   5
+  ]
+ },
+ "names": [
+  "Buttercup",
+  "Daisy",
+  "Ermintrude",
+  "Mabel",
+  "Lady Jane",
+  "Clover",
+  "Her Majesty",
+  "Gertie",
+  "Marguerite",
+  "Pudding"
+ ],
+ "calls": {
+  "hello": [
+   "Mm?",
+   "Mmmmm."
+  ],
+  "happy": [
+   "Mmmmm.",
+   "Moo."
+  ],
+  "cross": [
+   "MOO!",
+   "Mrrr."
+  ],
+  "fed": [
+   "Munch.",
+   "Munch. Munch."
+  ]
+ },
+ "sounds": {
+  "call": {
+   "play": [
+    "moo_1",
+    "moo_2",
+    "moo_3"
+   ],
+   "far": 24
+  },
+  "walk": {
+   "play": [
+    "clonk_1",
+    "clonk_2"
+   ],
+   "far": 9,
+   "loud": 0.35,
+   "rest": 1.1
+  },
+  "trot": {
+   "play": [
+    "clonk_1",
+    "clonk_2"
+   ],
+   "far": 12,
+   "loud": 0.5,
+   "rest": 0.5
+  },
+  "run": {
+   "play": [
+    "clonk_1",
+    "clonk_2"
+   ],
+   "far": 12,
+   "loud": 0.6,
+   "rest": 0.35
+  },
+  "toss": {
+   "play": [
+    "clonk_1"
+   ],
+   "far": 9,
+   "loud": 0.5
+  }
+ },
+ "back": [
+  [
+   "hips",
+   [
+    0,
+    0.94,
+    -0.9
+   ],
+   [
+    0,
+    0.94,
+    -0.14
+   ],
+   0.56,
+   0.72
+  ],
+  [
+   "spine",
+   [
+    0,
+    0.945,
+    -0.14
+   ],
+   [
+    0,
+    0.945,
+    0.3
+   ],
+   0.58,
+   0.72
+  ],
+  [
+   "chest",
+   [
+    0,
+    0.945,
+    0.3
+   ],
+   [
+    0,
+    0.945,
+    0.56
+   ],
+   0.46,
+   0.66
+  ],
+  [
+   "neck",
+   [
+    0,
+    1.03,
+    0.52
+   ],
+   [
+    0,
+    1.165,
+    0.815
+   ],
+   0.28,
+   0.37
+  ],
+  [
+   "crest",
+   [
+    0,
+    1.165,
+    0.815
+   ],
+   [
+    0,
+    1.265,
+    1.0
+   ],
+   0.25,
+   0.3
+  ],
+  [
+   "head",
+   [
+    0,
+    1.33,
+    1.03
+   ],
+   [
+    0,
+    1.02,
+    1.26
+   ],
+   0.22,
+   0.2
+  ]
+ ],
+ "shown_as": "a cow",
+ "sticker": "cow"
+}

@@ -1,0 +1,121 @@
+{
+  "id": "stable_hand",
+  "name": "Stable hand",
+  "parent": "hospitality",
+  "description": "Brushes horses, moves what they leave, and puts the jumps back up.",
+  "need": "farm_work",
+  "interval": [
+    5,
+    18
+  ],
+  "styles": [
+    "farm_service"
+  ],
+  "tasks": {
+    "yard_groom": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 110,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "yard_muck": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 80,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "yard_jumps": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 40,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "yard_lean": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 35,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "farm_straw": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    },
+    "dairy_hum": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 50,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_polo": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_breeches": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "riding/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

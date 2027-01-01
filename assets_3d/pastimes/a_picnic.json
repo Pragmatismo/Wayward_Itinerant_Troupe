@@ -1,0 +1,81 @@
+{
+ "id": "a_picnic",
+ "name": "A picnic",
+ "description": "A rug, a pie, and a wasp that has been waiting since May.",
+ "icon": "picnic",
+ "wear": "",
+ "minutes": [
+  45,
+  180
+ ],
+ "when": "midday afternoon evening",
+ "place": [
+  "picnics"
+ ],
+ "suits": {
+  "pleasant": 0.4,
+  "patience": 0.3,
+  "adventure": 0.2,
+  "spending": -0.3
+ },
+ "things": {
+  "picnics": 80,
+  "countryside": 35,
+  "garden_seats": 8
+ },
+ "tasks": {
+  "pn_sky": {
+   "enabled": true,
+   "lane": "Arrive Easy",
+   "weight": 50
+  },
+  "pn_down": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 100
+  },
+  "pn_eat": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
+  },
+  "pn_gate": {
+   "enabled": true,
+   "lane": "Main Leave",
+   "weight": 40
+  },
+  "pn_horse": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "pn_sun": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 90
+  },
+  "pn_straw": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pn_boot": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 20
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  }
+ },
+ "most": 4,
+ "share": 85,
+ "at_least": 1
+}

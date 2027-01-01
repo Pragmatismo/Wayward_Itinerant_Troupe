@@ -9,6 +9,7 @@ const Dance=preload("res://runtime/animals/dance.gd")
 const Noises=preload("res://runtime/animals/noise.gd")
 const Cages=preload("res://runtime/animals/cages.gd")
 const Company=preload("res://runtime/animals/company.gd")
+const Backs=preload("res://runtime/animals/backs.gd")
 const Plan=preload("res://plan.gd")
 const Cat=preload("res://catalog.gd")
 const World=preload("res://world_data.gd")
@@ -30,6 +31,8 @@ var hats:=Hats.new()      # what comes off people
 var noises:=Noises.new()
 var company:=Company.new()
 var cages:=Cages.new()
+var backs:=Backs.new()    # the tops of the big ones, for a game with something in it that climbs
+var way_out:=Vector2.INF  # where anything that works sheep would like the quarry to go
 var lids:=[]             # [box on the ground, how high the bottom of it is], for upper floors and roofs
 var scent:={}            # quarry -> [[where, when]], for anything with a nose
 var sniffing:=0.
@@ -58,6 +61,7 @@ func setup(game):
 	noises.h=self
 	company.setup(self)
 	cages.setup(self)
+	backs.setup(self)
 	Creature.root=g.base.path_join("animals")
 	voice.read(g.base.path_join("people/voices/animals.txt"))
 	species.clear()
@@ -79,6 +83,7 @@ func clear():
 	for x in [still,watching,carried,due,scent,noises.last]:x.clear()
 	company.clear()
 	cages.clear()
+	backs.clear()
 	hats.clear()
 
 func leave_floor():
@@ -316,6 +321,35 @@ func airway(a,from:Vector3,to:Vector3)->Array:
 	if on:out.append(to+on+Vector3.UP*.3)
 	return out if out else [from.lerp(to,.5)]
 
+# Room for all of it, and not only its feet.
+func roomy(a,q:Vector2,share:=1.)->bool:
+	if not a.def.has("wide"):return true
+	var far:float=a.def.wide*a.size_()*share
+	for i in 8:
+		var c:=Vector2i(((q+Vector2.from_angle(i*TAU/8.)*far)*g.world.routes.N).floor())
+		if not g.world.routes.grid.is_in_boundsv(c) or g.world.routes.grid.is_point_solid(c):return false
+	return true
+
+# Two of them cannot be in one place.
+func taken(a,q:Vector2)->bool:
+	return a.def.has("wide") and list.any(func(b):return b!=a and b.def.has("wide") and b.here.distance_to(q)<(a.def.wide*a.size_()+b.def.wide*b.size_())*.8)
+
+# Is there anybody just in front of it?
+func hemmed(a)->bool:
+	var ahead:Vector2=Vector2(sin(a.rotation.y),cos(a.rotation.y))
+	var far:float=a.def.wide*a.size_()
+	for b in list:
+		if b==a or not b.def.has("wide") or b.pen!=null:continue
+		var by:Vector2=b.here-a.here
+		if by.length()<(far+b.def.wide*b.size_())*.85 and by.normalized().dot(ahead)>.55:return true
+	for p in about(a.global_position,far+.9):
+		var by:Vector2=p.here-a.here
+		if by.normalized().dot(ahead)>.6:return true
+	return false
+
+# The one something is sitting on, if it is sitting on one.
+func under(q):return q.mount() if q.has_method("mount") else null
+
 func allowed(a,q:Vector2)->bool:
 	if a.home.has("area"):return Plan.level(g.world.plan,a.home.area,q)>0
 	return a.def.get("indoors",false) or not covered(q)
@@ -326,11 +360,18 @@ func stand(a,q:Vector2)->Vector2:
 		var c=g.world.routes.nearest(q,1.6)
 		if c!=g.world.routes.INVALID:
 			var at:Vector2=g.world.routes.grid.get_point_position(c)
-			if allowed(a,at) and g.world.terrain.pool_at(at).is_empty() and g.world.terrain.zone(at)==0:return at
+			if allowed(a,at) and roomy(a,at) and not taken(a,at) and g.world.terrain.pool_at(at).is_empty() and g.world.terrain.zone(at)==0:return at
 		q=Vector2(Plan.cell_at(a.home.cells.pick_random()))+Vector2.ONE*.5 if a.home.has("cells") else a.here.lerp(q,.6)+Vector2.RIGHT.rotated(randf()*TAU)*(1.+i*.7)
 	return a.here
 
 func way(a,from:Vector2,to:Vector2)->PackedVector2Array:
+	if a.def.has("wide") and not a.going:
+		# In a field there is only ever one way, and it is straight across.
+		var n:=ceili(from.distance_to(to)/.5)
+		if range(1,n).all(func(i):
+			var q:Vector2=from.lerp(to,i/float(n))
+			return allowed(a,q) and roomy(a,q,.7) and not taken(a,q) or q.distance_to(from)<1.2):return PackedVector2Array([to])
+		if a.home.has("cells") and allowed(a,from):return PackedVector2Array()
 	var path:PackedVector2Array=g.world.routes.route(from,to,.6,0.)
 	if a.going:return path
 	if path.size()>190:return PackedVector2Array()
@@ -498,6 +539,12 @@ func decide(a):
 			return a.rest("sleep" if night and not a.body.has_clip("roost") else ["roost","roost","preen"].pick_random() if a.body.has_clip("roost") else ["sit","preen","stand"].pick_random(),randf_range(20.,70.),{"up":true})
 		return a.fly_to(landing(a,(a.home.at if a.home.has("at") and randf()<.4 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(4.,14.)))
 	match pick:
+		"wander" when a.def.has("wide"):amble(a,randf_range(4.,12.),6)
+		"graze":
+			# It is always better over there.
+			if randf()<.7:amble(a,randf_range(1.2,4.5),4)
+			var long:Array=a.def.get("takes",{}).get("graze",[10.,40.])
+			a.rest("graze",randf_range(long[0],long[1]))
 		"wander":a.walk_to(stand(a,(a.home.at if a.home.has("at") and randf()<.5 else a.here)+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,11.)))
 		"home":
 			if a.here.distance_to(a.home.at)>.8:a.walk_to(stand(a,a.home.at))
@@ -521,9 +568,19 @@ func decide(a):
 		"kick":a.act("zoom_kick")
 		_:
 			if pick in Company.MINE:return company.do(pick,a)
+			if not moves(a.def.body).get(pick,{}).get("loop",true):
+				a.act(pick)
+				return
 			var long:Array=a.def.get("takes",{}).get(pick,[30.,90.] if pick=="sleep" else [6.,24.])
 			a.rest(pick,randf_range(long[0],long[1]))
 			if pick=="preen":a.call_(company.shed.bind(a))
+
+# Somewhere else in the same field, more or less the way it is facing.
+func amble(a,far:float,tries:int):
+	for i in tries:
+		var to:Vector2=a.here+Vector2(sin(a.rotation.y),cos(a.rotation.y)).rotated(randf_range(-.6,.6)*(1.+i*.8))*far*(1.-i*.1)
+		if not allowed(a,to) or not roomy(a,to) or taken(a,to) or to.distance_to(a.here)<.8:continue
+		if a.walk_to(to):return
 
 static func weighted(odds:Dictionary)->String:
 	var all:=0.
@@ -1182,7 +1239,7 @@ func tick(dt:float):
 	for a in list.duplicate():
 		if a not in list:continue
 		var far:float=eye.distance_to(a.global_position)
-		a.body.detail(0 if far<6. else 1)
+		a.body.detail(0 if far<6.+a.def.get("wide",0.)*9. else 1)
 		a.tick(dt,far<75. and (far<4. or g.cam.is_position_in_frustum(a.global_position+Vector3.UP*.2)))
 	# Never right on top of it, however it doubles back.
 	for c in calls:
