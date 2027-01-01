@@ -5,9 +5,9 @@ extends RefCounted
 const Jobs=preload("res://job_library.gd")
 const Mallwear=preload("res://mallwear.gd")
 const Outer=preload("res://outerwear_mesh.gd")
-const STAFF:=["security_guard","usherette","mascot","mall_manager","perfume_counter","stylist","pet_keeper","counter_server"]
+const STAFF:=["security_guard","usherette","mascot","mall_manager","perfume_counter","stylist","pet_keeper","counter_server","animal_control"]
 const FUN:=["round_the_shops","at_the_pictures","just_looking"]
-const THINGS:=["cinema_seats","ticket_booth","popcorn_machine","video_rack","clothes_rail","fitting_room","glass_counter","mall_cart","kiddie_ride","photo_booth","pay_phones","gum_machines","mall_directory","mall_planter","food_counter","activity_shopping"]
+const THINGS:=["cinema_seats","ticket_booth","popcorn_machine","video_rack","clothes_rail","fitting_room","glass_counter","jewel_counter","mall_cart","kiddie_ride","photo_booth","pay_phones","gum_machines","mall_directory","mall_planter","food_counter","activity_shopping"]
 var c
 var g
 
@@ -47,7 +47,7 @@ func test(check):
 		var d=JSON.parse_string(FileAccess.get_file_as_string(g.base+"/pastimes/%s.json"%id))
 		if not d is Dictionary:bad.append(id)
 		else:for key in d.tasks:steps(key,[],bad)
-	expect.call(bad.is_empty(),"Eight jobs and three ways to spend the day have what they need %s"%[bad])
+	expect.call(bad.is_empty(),"%d jobs and three ways to spend the day have what they need %s"%[STAFF.size(),bad])
 	# --- Ices.
 	var at:=room()
 	var maureen=g.behaviour.spawn("","usherette","",at+Vector2(0,2))

@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.3,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.5,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "6f6a60",
+ "arm_hair": 0.05,
+ "belly_hair": 0.3,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.35,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Len Catchpole",
+ "model": "leo",
+ "skin": "e6b996",
+ "hair": "6f6a60",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_overalls": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_overalls": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "moustache": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "cap/0": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 38,
+  "energy": 34,
+  "fun": 40,
+  "patience": 80,
+  "pleasant": 46,
+  "rules": 70,
+  "sociability": 26,
+  "spending": 18,
+  "temper": 40,
+  "tidiness": 52
+ },
+ "about": {
+  "age": 54,
+  "says": "he",
+  "home": "Six, Canal Row",
+  "job": "animal_control",
+  "status": "married",
+  "loves": [
+   "gardens",
+   "coffee"
+  ],
+  "hates": [
+   "pets"
+  ]
+ },
+ "story": "Animal control, for the council. He was sent for one snake, one point nine metres, answers to Gerald. He has been upstairs since Tuesday. He is beginning to feel watched.",
+ "notes": "",
+ "lines": "# hello\nA: Have you seen a snake? No. Nobody has.\n# anything\nA: They said a *small* one. They always say a small one.\nA: You don’t chase a snake. You think like a snake. I’ve been thinking like a snake since nine, and all I’ve wanted is a sit down.\nA: I had a swan, last week. In a bank. It had an *appointment*.\nA: It’s not the biting. It’s the *paperwork* about the biting.\nA: I don’t do monkeys. It’s a different form.\n# moan\nA: I keep hearing it. I turn round, and there’s a hose. I didn’t bring a hose.\n",
+ "links": {}
+}

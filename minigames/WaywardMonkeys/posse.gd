@@ -146,7 +146,8 @@ func visitors(n:int):
 # Everybody goes back to what they were doing.
 func dismiss():
 	for k in keepers.values()+(g.folk.busy.values() if g.folk else []):
-		if k.busy():k.hand_back()
+		if k.has_method("retire"):k.retire()
+		elif k.busy():k.hand_back()
 		k.put_down()
 	keepers.clear()
 
@@ -252,10 +253,11 @@ func minds(k)->bool:return not k.d.get("around",{}).get("loot",false) or m.loot.
 # Is it none of their business any more?
 func over(k)->bool:
 	if winner!=null:return k!=winner
+	if k.has_method("beyond"):return at_home() or k.beyond()
 	if k.d.has("seeks"):return at_home() or not wanted()
 	return at_home() or not ground(k,m.here,EDGE) or aloft() or not minds(k)
 
-func allowed(k,q:Vector2)->bool:return q.distance_to(home)>safe if k.d.has("seeks") else ground(k,q)
+func allowed(k,q:Vector2)->bool:return true if k.has_method("beyond") else q.distance_to(home)>safe if k.d.has("seeks") else ground(k,q)
 
 # Something has gone off a stall, and there is somebody behind it. True if they will see to it.
 func robbed(what:Dictionary)->bool:
@@ -285,6 +287,8 @@ func tick(dt:float):
 	if wait>0.:return
 	wait=.1
 	muster()
+	# Some have somewhere else to be.
+	for k in keepers.values():if k.has_method("settle"):k.settle()
 	if m.scare.lucky>0.:return
 	for k in keepers.values():
 		if k.busy():
@@ -305,6 +309,7 @@ func muster():
 		var k=keepers[p]
 		if not is_instance_valid(p) or not p.mind or not k.busy() and (rule(p)!=k.rule or p.floor_id!=g.map_id):
 			k.put_down()
+			if k.has_method("retire"):k.retire()
 			keepers.erase(p)
 	for p in g.people:
 		if keepers.has(p) or p.floor_id!=g.map_id or not p.visible:continue

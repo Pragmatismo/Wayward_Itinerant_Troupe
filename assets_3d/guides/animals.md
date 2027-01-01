@@ -176,6 +176,8 @@ An animal with `winds` goes after something warm to hug it. The snake does, and 
 | `hugs` `tries` `sulk` | Seconds it stays wound round, how many goes, and seconds before it is interested again |
 | `up` | How high off the floor is still in reach |
 
+**One that got out** can live upstairs, on a gallery or a landing, behind whoever was sent to find it. It keeps two or three metres back, lies still when they turn round, and hugs a monkey like any other. A game puts it there with [stray.gd](../runtime/animals/stray.gd), giving it a floor ([upstairs.gd](../runtime/upstairs.gd)) and somebody to follow.
+
 Its body follows wherever its head has been, in [serpent.gd](../runtime/animals/serpent.gd), so it has no walk. It needs `glide`, `rear`, `strike`, `taste` and `sit`. What it is after has to answer the questions at the top of [winder.gd](../runtime/animals/winder.gd).
 
 ## Following a scent
@@ -262,7 +264,7 @@ The food and belongings made to be stolen are in `loot.py`: croissant, doughnut,
 
 ## Where it all is
 
-- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `winder.gd` and `serpent.gd` for snakes, `cages.gd` for what is kept in something, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
+- **Code** is in [runtime/animals](../runtime/animals): `animals.gd` for everything they share and what people make of them, `animal.gd` for one animal, `company.gd` for what they do together, `noise.gd` for what they sound like, `hunter.gd` for going after things on foot, `tracker.gd` by smell and `swooper.gd` from the air, `winder.gd` and `serpent.gd` for snakes, `stray.gd` for one that somebody is looking for, `cages.gd` for what is kept in something, `hats.gd` for things taken off people, `creature.gd` for its body, `dance.gd` for dancing and `page.gd` for the F2 page.
 - **What people do** (stroking, throwing and shooing) is in `animal_people.py`.
 
 ```sh

@@ -20,6 +20,10 @@ The [harbour](../source/generators/harbour.py) uses all three.
 
 Each part of a model is taken as its box, or as a disc or cone for `round` and `cone`. Boards in a line are joined into one. Balls and loose shapes are left out.
 
+Anything within reach of the floor is not worth holding on to, so it is not counted. A model with part of it below its own nought is taken to hang from something or stick out of a wall, and for that one it is the floor underneath that matters.
+
+**Poles to swing along** go 3.2 metres apart, level, and sticking out the same way. Up from a ledge, a pole wants to be 1.9 metres away and 1.1 higher, with the next ledge about 3.3 metres beyond it, 1.1 lower and 1.2 long to stop on.
+
 ## What is slippery
 
 Everything is `rough` unless something says otherwise. [grip.json](../grip.json) lists the exceptions by words in the wall finish, the object's ID or its category.

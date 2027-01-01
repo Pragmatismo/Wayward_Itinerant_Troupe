@@ -176,6 +176,6 @@ if __name__=='__main__':
     asset('listening_post','Listening post',S,T+'music records headphones',hear,texture=NEON.code())
     asset('neon_sign','Neon',D,T+'neon sign light words',neon,variants=('Be kind, rewind','Game over','Big hair','Records','New in','Hot food'),texture=NEON.code())
     asset('shop_poster','Poster in a frame',D,T+'poster picture film advert frame cinema',framed,variants=tuple(f[0].replace('\n',' ') for f in FILMS)+tuple(WORDS),texture=ADS.code(True))
-    asset('mall_banner','Banner to hang up',D,T+'banner hanging sale flag',banner,variants=('Saturday','Sale','Spring','Lost'),texture=BAN.code(True));extra('mall_banner',D,overhead=True)
+    asset('mall_banner','Banner to hang up',D,T+'banner hanging sale flag',banner,variants=('Saturday','Sale','Spring','Lost'),texture=BAN.code(True),climb='easy');extra('mall_banner',D,overhead=True)
     asset('mall_clock','Clock to meet under','equipment/mall','indoor outdoor mall clock post meeting square',clock,texture=CLOCK.code(True),climb='rough',walk_boxes=[[0,0,1.6,1.6,2.]])
     asset('planting_trough','Trough of plants','decor/plants',T+'plant divider planter food court',trough)

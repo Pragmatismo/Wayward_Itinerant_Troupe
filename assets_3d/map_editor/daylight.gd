@@ -9,7 +9,8 @@ var roof:=MeshInstance3D.new()
 var filter:=MeshInstance3D.new()
 var sky:=ShaderMaterial.new()
 var shade:=ShaderMaterial.new()
-var coverage:Image
+var coverage:Image       # how high the lowest roof over anywhere is
+var tall:Image           # and the highest
 var corner:=Vector2i.ZERO
 var scale:=8
 var tint:=Vector3.ONE
@@ -162,7 +163,7 @@ func setup(view,doc:Dictionary):
 	shade.shader=preload("res://outside.gdshader")
 	shade.render_priority=-100
 	# Transparent water shades itself after the opaque pass using the same map.
-	var mask:=ImageTexture.create_from_image(coverage)
+	var mask:=ImageTexture.create_from_image(tall)
 	for material in [shade]+water:
 		material.set_shader_parameter("roofs",mask)
 		material.set_shader_parameter("corner",Vector2(corner))
@@ -203,16 +204,8 @@ func build_roof(doc:Dictionary):
 		size=Vector2i.ONE
 		scale=1
 	coverage=Image.create(size.x*scale,size.y*scale,false,Image.FORMAT_RF)
-	for shelter in shelters:
-		var centre:Vector2=shelter[0]
-		var far:int=shelter[4]
-		var start:=Vector2i(centre.floor())-Vector2i(far,far)
-		for x in range((2*far+1)*scale):
-			for y in range((2*far+1)*scale):
-				var pixel:=(start-corner)*scale+Vector2i(x,y)
-				var local:=(Vector2(start)+(Vector2(x,y)+Vector2(.5,.5))/scale-centre).rotated(shelter[2]).abs()
-				if local.x<=shelter[1].x and local.y<=shelter[1].y and Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(pixel):
-					coverage.set_pixelv(pixel,Color(shelter[3],0,0))
+	for shelter in shelters:cover(coverage,shelter)
+	tall=coverage
 	if tiles.is_empty():return
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -248,10 +241,31 @@ func build_roof(doc:Dictionary):
 	mat.shader=preload("res://ceiling.gdshader")
 	st.set_material(mat)
 	roof.mesh=st.commit()
+	# A glass roof over a shop with a ceiling of its own, and a balcony in between.
+	if shelters:
+		tall=coverage.duplicate()
+		for shelter in shelters:cover(tall,shelter)
+
+# shelter is [where, half its size, which way round, how high, how many cells out to look].
+func cover(on:Image,shelter:Array):
+	var centre:Vector2=shelter[0]
+	var far:int=shelter[4]
+	var start:=Vector2i(centre.floor())-Vector2i.ONE*far
+	var whole:=Rect2i(Vector2i.ZERO,on.get_size())
+	for x in range((2*far+1)*scale):
+		for y in range((2*far+1)*scale):
+			var pixel:=(start-corner)*scale+Vector2i(x,y)
+			var local:Vector2=(Vector2(start)+(Vector2(x,y)+Vector2(.5,.5))/scale-centre).rotated(shelter[2]).abs()
+			if local.x<=shelter[1].x and local.y<=shelter[1].y and whole.has_point(pixel):
+				on.set_pixelv(pixel,Color(maxf(shelter[3],on.get_pixelv(pixel).r),0,0))
 
 # Rooms with a film on are dark, whatever it is like out. rooms is [box, where the screen is, which way it
 # faces] for each.
+var films:=[]
+func in_the_dark(at:Vector3)->bool:return films.any(func(r):return r[0].has_point(Vector2(at.x,at.z)))
+
 func darken(rooms:Array):
+	films=rooms
 	var boxes:=[]
 	var screens:=[]
 	var facing:=[]
@@ -276,8 +290,8 @@ func under(at:Vector2)->float:
 
 func sheltered(at:Vector3)->bool:
 	var pixel:=Vector2i(((Vector2(at.x,at.z)-Vector2(corner))*scale).floor())
-	if not Rect2i(Vector2i.ZERO,coverage.get_size()).has_point(pixel):return false
-	var h:=coverage.get_pixelv(pixel).r
+	if not Rect2i(Vector2i.ZERO,tall.get_size()).has_point(pixel):return false
+	var h:=tall.get_pixelv(pixel).r
 	return h>0. and at.y<=h+.025
 
 static func clock_text(minutes:float)->String:

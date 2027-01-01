@@ -53,6 +53,9 @@ func setup(animal):
 func own(q:Vector2)->bool:return a.home.has("at") and q.distance_to(a.home.at)<fierce.get("territory",0.)
 
 func gap()->float:return prey.here.distance_to(a.here)
+# The floor it is on.
+func low(at:Vector2)->float:return g.world.ground(at).y
+func stand(at:Vector2)->Vector2:return a.herd.stand(a,at)
 func eye()->Vector3:return a.global_position+Vector3.UP*.26
 func sees(q)->bool:return q.clear(eye(),q.heart())
 
@@ -151,7 +154,10 @@ func stop(sulk:float):
 	a.clear()
 	a.cooldown=.3
 	a.alarm=0.
-	# It may have ended up under something, where only a cat would fit.
+	wedged()
+
+# It may have ended up under something, where only a cat would fit.
+func wedged():
 	if g.world.routes.nearest(a.here,.35)==g.world.routes.INVALID:a.next({"do":"go","path":PackedVector2Array([a.herd.stand(a,a.here)]),"at":0,"run":false})
 
 # --- One thing after another ------------------------------------------------
@@ -256,7 +262,7 @@ func glide(dt:float,grip:float):
 		a.global_position.z+=by.y
 	settle(dt)
 
-func settle(dt:float):a.global_position.y=lerpf(a.global_position.y,g.world.ground(a.here).y,minf(1.,dt*16.))
+func settle(dt:float):a.global_position.y=lerpf(a.global_position.y,low(a.here),minf(1.,dt*16.))
 
 # Naturally that was exactly what it meant to do. Now for a wash.
 func won(dt:float):

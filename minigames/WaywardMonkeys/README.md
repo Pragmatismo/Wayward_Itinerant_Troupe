@@ -107,15 +107,19 @@ A shopping centre on a Saturday in 1988, with everybody in it, and a place to ru
 | Way across | |
 |---|---|
 | Floor | In at the front, past the fountain and the old fig, to the cinema at the far end |
-| Shops | Clothes, videos, hair, arcade machines, records, holidays, shoes, jewellery, pets, the food court and the conveniences. One is to let |
+| Shops | Clothes, videos, hair, arcade machines, records, holidays, shoes, jewellery, pets, the food court, the conveniences, and Monkey Business, a soft play closed for a deep clean |
 | Trees | The old fig and the palms go up as far as upstairs |
-| Upstairs | Level 2, which has been about to open since 1985. Nobody can get to it but you. Up the escalators, which are switched off, round the gallery and over the two bridges |
+| Upstairs | Level 2, which has been about to open since 1985. Hardly anybody can get to it but you. Up the escalators, which are switched off, round the gallery and over the two bridges. There is a man up there looking for a snake |
+| Without touching the floor | Poles with pennants all along the edge of the gallery, flags on ropes across it, balloons over the fountain, bars in the dress shop and perches in the pet shop |
+| The Majestic | Up the red curtains, along the top, and off it on to the speaker on the side wall. Then round the lamp to the next one, and the next. There is something on the last |
 | Roof | Up a drainpipe outside, over the shops, up another and along the glass. There is a pane missing |
 
 | Who | |
 |---|---|
 | Barry Grindle | Head of security. He has a bad knee and a lot of patience |
 | Wayne Tripp | His trainee. Fast, keen, and dives at everything |
+| Len Catchpole | Animal control. He is upstairs with a net, he is there for a snake, and he will tell you so. He comes after you anyway, but not down the stairs |
+| Gerald | The snake. Two metres behind Len at all times |
 | The food court | They have brooms, and only mind about a monkey with something in its hands |
 | Everybody else | Nigel in the video shop, Tina in Frock & Awe, Clive with the records, Desiree with the scent, Raymond with the scissors, Maureen at the pictures, Kevin in the chicken, Gwen and her pets, Mr Pemberton and his plans for Level 2, and Edna and Vera, who are not stopping |
 
@@ -150,7 +154,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](
 
 ## Where things are
 
-- **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns, and the street lamps where a level has `lamps`, and **front.gd** the title and the menus.
+- **party.gd** runs the party, a list of what happens on which beat. **tunes.gd** knows where the beat is, **reveller.gd** is one monkey there, **board.gd** is the writing, **glow.gd** the lanterns, and the lamps where a level has `lamps`, which are gentler under a roof and always on in a cinema, and **front.gd** the title and the menus.
 - **saga.gd** reads the worlds and keeps your best times. **errand.gd** is the list and the clock during a stage: a gold tick for what you have on, a green one for what is home. **nest.gd** is the lanterns, the music and the light at the tree. The light comes on when there is nothing left to fetch.
 - **The place is put up once**, before the title, and then kept until you go to another. Whoever a stage has no use for goes home. While there is a party on it sleeps, with everybody in it holding still, and the guests the next stage needs check in one at a time. `put_to_bed()` and `wake()` in **play.gd**, `expect()` in **main.gd**. The next stage is later the same day, or the next one if it has to be.
 
@@ -162,7 +166,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first [harbour](
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
-- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. `by` names a script here for somebody who has another way altogether: [butler.gd](butler.gd) and [hoser.gd](hoser.gd). It also has what makes the cat fiercer here.
+- **chasers.json** has everybody's numbers and what they shout. A key is a job or somebody's name, so anybody can be given a net. `guards` is a list of objects: they look after whichever rooms have those in. `seeks` has them look for you anywhere instead, when you are up to something. `around` is the same for places with no walls, near a list of things, and `stall` for whoever has a market stall. `tool` gives them something other than a net: a broom sends you flying and gets back what was theirs. `by` names a script here for somebody who has another way altogether: [butler.gd](butler.gd), [hoser.gd](hoser.gd), and [warden.gd](warden.gd) for somebody who belongs `upstairs`, with what they are looking for as `stray`. It also has what makes the cat fiercer here.
 - **eye.gd** is the camera, **controls.gd** the buttons and **menu.gd** the menu.
 - **main.gd** starts it, and goes between the party and the hotel, and **play.gd** puts the monkey in the living world. [How that works](../../assets_3d/guides/projects.md#building-another-game).
 
@@ -180,6 +184,7 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=harbour --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=garden --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=mall --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

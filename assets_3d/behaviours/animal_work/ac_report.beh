@@ -1,0 +1,23 @@
+{
+  "id": "ac_report",
+  "name": "Let the office know",
+  "need": "animal_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Still looking",
+      "arg": "radio_in",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

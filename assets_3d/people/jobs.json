@@ -1137,6 +1137,15 @@
     "energy": -6,
     "pleasant": 4
    }
+  },
+  "animal_control": {
+   "a": "in animal control",
+   "wage": 2,
+   "lean": {
+    "patience": 16,
+    "rules": 8,
+    "sociability": -10
+   }
   }
  }
 }

@@ -17,6 +17,7 @@ const ROUGH:=1
 const EASY:=2
 const THIN:=.2           # wider than this is a floor, not a rail
 const SHORT:=.26
+const DROP:=.03          # anything with more of it than this below its own 0 is hung from somewhere
 const CELL:=4.
 static var known:={}     # look -> holds, in the object's own space
 static var rules:={}
@@ -91,7 +92,9 @@ func near(at:Vector3,reach:float,rails_only:=false)->Array:
 		if m.get("holds_at")!=m.at:
 			m.holds_at=m.at
 			m.holds=[]
+			var floor_:float=world.ground(Vector2(m.at.origin.x,m.at.origin.z)).y
 			for h in of(m.look):
+				if not h.rail and h.a.y<=.42 and (m.at*h.a).y<floor_+.42:continue
 				m.holds.append({"a":m.at*h.a,"b":m.at*h.b,"rail":h.rail,"out":(m.at.basis*h.out).normalized() if h.out else Vector3.ZERO,"ring":h.has("ring"),"thing":id})
 		look(m.holds,at,reach,rails_only,out)
 	out.sort_custom(func(a,b):return a[0]<b[0])
@@ -290,6 +293,8 @@ static func work(look_:String)->Array:
 		var spin:=Basis(Vector3.UP,deg_to_rad(row[8] if row.size()>8 else 0.))*Basis(Vector3.BACK,deg_to_rad(row[10] if row.size()>10 else 0.))*Basis(Vector3.RIGHT,deg_to_rad(row[11] if row.size()>11 else 0.))
 		var half:=Vector3(row[5],row[6],row[7]).abs()*.5
 		parts.append({"at":Vector3(row[2],row[3],row[4]),"spin":spin,"back":spin.inverse(),"half":half,"canvas":row.size()>12 and row[12] is String and row[12]=="canvas","disc":row[0] in ["round","cone"],"cone":row[0]=="cone","far":half.length()})
+	# What hangs from something, or sticks out of a wall, can be any height. What stands on the ground cannot.
+	var hung:=parts.any(func(p):return p.at.y-p.half.y<-DROP)
 	var close:=[]
 	var full:=func(q:Vector3)->bool:
 		for p in close:
@@ -308,7 +313,7 @@ static func work(look_:String)->Array:
 		for i in 3:if absf(p.spin[i].y)>.77:up=i
 		if up<0:continue
 		var top:Vector3=p.at+p.spin[up]*signf(p.spin[up].y)*p.half[up]
-		if top.y<.2:continue
+		if top.y<.2 and not hung:continue
 		if p.cone:continue
 		close.assign(parts.filter(func(o):return o.at.distance_to(p.at)<o.far+p.far+.3))
 		if p.disc and up==1:
@@ -345,7 +350,7 @@ static func work(look_:String)->Array:
 						out.append({"a":top-way*p.half[l]+side*p.half[w],"b":top+way*p.half[l]+side*p.half[w],"rail":false,"out":side})
 	join(out)
 	# Too short to be any use, or too near the ground to be worth it.
-	out.assign(out.filter(func(h):return (h.a.distance_to(h.b)>=SHORT or h.has("ring")) and absf(h.a.y-h.b.y)<h.a.distance_to(h.b)*.35 and (h.a.y>.42 or h.rail)))
+	out.assign(out.filter(func(h):return (h.a.distance_to(h.b)>=SHORT or h.has("ring")) and absf(h.a.y-h.b.y)<h.a.distance_to(h.b)*.35 and (h.a.y>.42 or h.rail or hung)))
 	return out
 
 # Boards laid side by side have one edge between them.

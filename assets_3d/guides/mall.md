@@ -34,7 +34,27 @@ Everything is made by `source/generators/mall.py`, in `architecture/mall`, `equi
 - **Roofs, bridges and galleries** are put away when you look down on the map. In the map editor they come back on the **Ceilings** and **Tower** tabs.
 
 - **Inside**, there are ceiling lights, walls of jumpers, shoes and records, posters and neon, all made by `mall_fittings.py`. Lights go at the ceiling's height less 0.12.
+- **The jeweller's** is a **Jeweller's counter**, straight, with a till and a corner to turn. They join end to end. **Clocks and watches** goes on the wall behind it, and **Tiara under glass** wherever everybody can see it.
 - **The pet shop** is ordinary cages in an ordinary shop. [What happens when one is opened](animals.md#in-a-cage).
+
+## Things to go up
+
+For anybody small enough. Made by `mall_climbs.py`, and all of it works on any map.
+
+| | |
+|---|---|
+| **Cinema screen** | The curtains at the sides go all the way up, and there is a rail along the top |
+| **Cinema speaker for a wall** | Its top is 1 metre above where it is put, and is a good place to land |
+| **Lamp on a pole from the wall** | To swing round. 1.9 m past one speaker and 3.35 short of the next, with the pole 1.1 m above the tops of them |
+| **Pole with a pennant** | Out from the edge of the gallery, at an elevation of 4.05 and 3.2 m apart. Eight in a row can be done without coming down |
+| **Rope of flags** | From one gallery to the other, along the tops of the rails, at 5.25 |
+| **Balloons on a mobile** | Hangs from the glass roof, with room in the baskets for one |
+| **Bar hung from the ceiling** | At the ceiling's height. In chrome, in brass, and as a perch |
+| **Ladder on wheels** | Up against shelves |
+| **Pergola for over tables** | 4.1 by 3.5 m, with bars all the way across |
+| **Soft play** | A tower, monkey bars, a net, a slide, a ball pit and a trampoline. The last two are bouncy |
+
+Going down a wall of the cinema, the first speaker is 2.7 m from the screen and its top 1.3 m below the top of the curtains. The room has to be 6.6 m high. [What else can be held on to](holds.md).
 
 ## What people do there
 
@@ -47,7 +67,7 @@ Everything is made by `source/generators/mall.py`, in `architecture/mall`, `equi
 
 They come up wherever those things are, on any map. [Pastimes](pastimes.md).
 
-**Staff** are the **Security guard**, **Usherette**, **Mascot**, **Mall manager**, **Perfume counter**, **Stylist**, **Pet shop keeper** and **Counter server** jobs, and none of them needs a zone. A shop with a till wants a **Shop assistant** with a zone painted over it, as at the hotel. What the new shelves sell is in [shop.json](../shop.json).
+**Staff** are the **Security guard**, **Usherette**, **Mascot**, **Mall manager**, **Perfume counter**, **Stylist**, **Pet shop keeper**, **Counter server** and **Animal control** jobs, and none of them needs a zone. A shop with a till wants a **Shop assistant** with a zone painted over it, as at the hotel. What the new shelves sell is in [shop.json](../shop.json).
 
 **Shoppers** are their own [group](guests.md#not-only-tourists), dressed for 1988. The clothes are in [mallwear.gd](../character_editor/mallwear.gd): shell suits, batwing jumpers, puffball skirts, shoulder pads and a chicken.
 

@@ -13,7 +13,7 @@
    "y": 65,
    "yes": "s2",
    "no": "s3",
-   "models": "glass_counter"
+   "models": "glass_counter,jewel_counter"
   },
   "s2": {
    "op": "Act",

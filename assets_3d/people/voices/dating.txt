@@ -504,6 +504,9 @@ I'm *just looking*. I've been just looking for six hours, and my feet have stopp
 I'm *in security*. I've got a torch, a radio and a knee. Two of them work.
 I *guard a shopping centre*. Nobody's ever stolen it, so you can judge for yourself.
 I'm *a security guard*. I've got keys to a hundred and nine doors, and I go home on the bus.
+# job/animal_control
+I'm *in animal control*. They ring me about it, and then it isn't there.
+I *catch things for the council*. I've never caught the council.
 # job/usherette
 I'm *an usherette*. I've seen four hundred endings and not one beginning.
 I *work at the pictures*. I can find you in the dark. It's all in the wrist.

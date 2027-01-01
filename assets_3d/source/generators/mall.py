@@ -89,8 +89,8 @@ def to_let():
 SHOPS={'Frock and Awe':('Frock & Awe',script,'ffb3c9','Ladies’ and gentlemen’s fashions'),'Rewind Video':('REWIND',titan,'7be0ff','Video club · be kind'),'The Lash Resort':('The Lash Resort',script,'ff9ecb','Hair · nails · second chances'),
  'Coin Purgatory':('COIN PURGATORY',titan,'ffd24a','Amusements'),'Vinyl Resting Place':('Vinyl Resting Place',titan,'b9a4ff','Records and tapes'),'Sunward Holidays':('Sunward Holidays',script,'ffcf6b','It rains here as well'),
  'Sole Trader':('Sole Trader',titan,'9ff0c0','Shoes, mostly in pairs'),'Food Court':('THE FEEDING GROUND',titan,'ff8f6b','Seven kinds of chips'),'Carat and Stick':('Carat & Stick',script,'f6e7b0','Jewellers'),'Paws for Thought':('Paws for Thought',titan,'a8e08f','Pets and their people'),
- 'Conveniences':('Conveniences',script,'dff2ff','No standing about')}
-SIGNS=Sheet(1024,1496)
+ 'Conveniences':('Conveniences',script,'dff2ff','No standing about'),'Monkey Business':('MONKEY BUSINESS',titan,'ffd24a','Soft play for the under fives')}
+SIGNS=Sheet(1024,1640)
 def sign_art(name,f,ink,under):
     im=Image.new('RGBA',(1024,136));d=ImageDraw.Draw(im);k=fitted(d,name,f,900,84)
     centred(d,512,52,name,k,'#'+ink,stroke_width=1,stroke_fill='#'+ink);im=glow(im);d=ImageDraw.Draw(im);centred(d,512,118,under,plain(26),'#f6f0e2')
@@ -461,11 +461,14 @@ def cinema_front(v,s):
 SHOWPOSTERS=[]
 def screen(v,s):
     w,h={'Big':(9.,4.05),'Small':(4.,2.25)}[v];y={'Big':1.1,'Small':.9}[v];box(0,y-.14,-.06,w+.5,h+.28,.10,'15161a');box(0,y,-.005,w,h,.01,'e9ecec');R='7a2436'
+    # Real curtains, as heavy as they look. They will take a monkey, all the way up to the rail.
     for q in (-1,1):
-        for i in range(9):loose(q*(w/2+.18+i*.11),0,.10+.05*(i%2),.12,y+h+.25,.06,shade(R,.88+.14*(i%2)))
+        for i in range(9):box(q*(w/2+.18+i*.11),0,.10+.05*(i%2),.12,y+h+.42,.06,shade(R,.88+.14*(i%2)))
     n=round(w/.5)
-    for i in range(n):x=(i+.5-n/2)*(w+2.2)/n;loose(x,y+h+.02-.12*(1-abs(2*(i+.5)/n-1)),.20,(w+2.2)/n+.02,.42,.08,shade(R,.92+.1*(i%2)));box(x,y+h+.0-.12*(1-abs(2*(i+.5)/n-1)),.25,(w+2.2)/n,.04,.02,BRASS)
-    box(0,y+h+.40,.12,w+2.3,.10,.30,BRASS);box(0,0,.35,w+2.2,y-.45,1.1,DARK);box(0,y-.45,.35,w+2.3,.05,1.2,WOOD)
+    for i in range(n):x=(i+.5-n/2)*(w+.2)/n;loose(x,y+h+.02-.12*(1-abs(2*(i+.5)/n-1)),.14,(w+.2)/n+.02,.42,.08,shade(R,.92+.1*(i%2)));loose(x,y+h+.0-.12*(1-abs(2*(i+.5)/n-1)),.19,(w+.2)/n,.04,.02,BRASS)
+    box(0,y+h+.40,.03,w+2.3,.10,.32,BRASS);d=.6 if v=='Big' else 0
+    # Where the floor slopes down to it, the front of the stage goes on down.
+    box(0,-d,.35,w+2.2,y-.45+d,1.1,DARK);box(0,y-.45,.35,w+2.3,.05,1.2,WOOD)
 def seats(v,s):
     """A row of four that tip up. They have been sat in."""
     c={'Claret':'7a2436','Navy':'2b3a5c'}[v]
@@ -579,7 +582,7 @@ if __name__=='__main__':
     asset('glass_counter','Glass counter',S,T+'beauty perfume cosmetics jewellery counter display',counter_glass,variants=('Make-up','Perfume','Rings and watches'),climb='rough')
     C='equipment/cinema';T='indoor cinema film movie '
     asset('cinema_front','Front of a cinema',A,T+'mall entrance canopy bulbs poster sign',cinema_front,texture=SHOWING.code(),climb='rough',walk_boxes=[[q*(wide+5.)/4,0,(wide-5.)/2,.6,3.] for q in (-1,1)])
-    asset('cinema_screen','Cinema screen',C,T+'screen curtain stage picture video',screen,variants=('Big','Small'),climb='rough')
+    asset('cinema_screen','Cinema screen',C,T+'screen curtain stage picture video',screen,variants=('Big','Small'),climb='easy')
     extra('cinema_screen',C,film={'Big':[0,1.1,.012,9.,4.05],'Small':[0,.9,.012,4.,2.25]})
     asset('cinema_seats','Row of cinema seats',C,T+'seat chair row',seats,variants=('Claret','Navy'),climb='rough')
     asset('popcorn_machine','Popcorn machine',C,T+'popcorn food snack',popcorn,climb='rough')
@@ -589,7 +592,7 @@ if __name__=='__main__':
     asset('food_counter','Food counter',S,'indoor mall food court burger noodles chips ice cream counter cafe',food,variants=tuple(FOODS),texture=FOOD.code(True),climb='rough',walk_boxes=[[0,.35,3.7,.76,1.1],[0,-1.63,3.7,.55,2.9]])
     for k in OVER:extra(k,A,overhead=True)
     # Where a bird would sit, and which way is off it. See roosts in runtime/animals/company.gd.
-    top=UP+1.025;extra('mall_gallery',A,roosts=[[round(q*(1.7+.3*i),2),top,OUT-.07,0,1.2] for q in (-1,1) for i in range(4)])
-    extra('mall_bridge',A,roosts=[[q*1.44,top,round(-4.9+.7*i,2),q*1.2,0] for q in (-1,1) for i in range(15)])
+    top=UP+1.025;extra('mall_gallery',A,roosts=[[round(q*(1.7+.3*i),2),top,OUT-.07,0,1.2] for q in (-1,1) for i in range(4)],decks={v:[[0,round((OUT+BACK)/2,2),3. if v=='Half a bay' else BAY,round(OUT-BACK,2),UP]] for v in ('Hoarding','Shutters','Empty windows','Gap for a bridge','Half a bay')})
+    extra('mall_bridge',A,decks=[[0,0,2.8,round(2*(7.-OUT)+.1,2),UP]],roosts=[[q*1.44,top,round(-4.9+.7*i,2),q*1.2,0] for q in (-1,1) for i in range(15)])
     extra('mall_roof',A,roosts=[[-3,EAVES-.05,round(-4.5+.45*i,2),1.2,0] for i in range(21)])
     tiles()

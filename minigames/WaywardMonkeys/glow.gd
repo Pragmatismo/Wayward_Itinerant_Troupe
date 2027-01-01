@@ -20,13 +20,21 @@ static func disc()->Texture2D:
 	g.gradient.colors=PackedColorArray([Color(1,1,1,1),Color(1,1,1,.55),Color(1,1,1,.14),Color(1,1,1,0)])
 	return g
 
-# Out in the street the night is painted over everything, so there it takes more to show.
+# Out in the street the night is painted over everything, so there it takes more to show. Nothing is
+# painted over a room, so a lamp under a roof is only ever a warm patch on what can be seen already.
+# Unless there is a film on, and then the dark is painted over that too, whatever time it is.
 var strong:=1.
 var big:=1.
+const INDOORS:=.65       # and the more of them there are close together, the less each one does
+const CROWD:=7.
+const FILM:=3.2
+var place=null
 
 func setup(world):
+	place=world
 	var tex:=disc()
 	var kinds:={}
+	var inside:=[]
 	for o in world.objects.values():
 		var f:Dictionary=o.f
 		var parts:Array=Cat.entries.get(f.get("model",""),{}).get("variants",{}).get(f.get("variant",""),{}).get(f.get("state",""),[])
@@ -35,13 +43,17 @@ func setup(world):
 		var middle:=Vector3.ZERO
 		var tone:=Color.BLACK
 		var flame:bool=f.model.contains("torch")
+		var first:Vector3=o.node.global_transform*Vector3(bulbs[0][2],bulbs[0][3],bulbs[0][4])
+		var film:bool=world.daylight.in_the_dark(first)
+		var roofed:bool=world.daylight.sheltered(first-Vector3.UP*.1) and not film
 		for p in bulbs:
 			var at:Vector3=o.node.global_transform*Vector3(p[2],p[3],p[4])
 			middle+=at/bulbs.size()
 			tone+=Color(p[1])/bulbs.size()
 			if flame and p!=bulbs[0]:continue
-			if not kinds.has(p[1]):kinds[p[1]]=[]
-			kinds[p[1]].append(Transform3D(Basis.from_scale(Vector3.ONE*clampf(p[5]*(5.5 if flame else 3.6),.16,1.)*big),at))
+			var key:=[p[1],roofed,film]
+			if not kinds.has(key):kinds[key]=[]
+			kinds[key].append(Transform3D(Basis.from_scale(Vector3.ONE*(clampf(minf(p[5],p[7])*(5.5 if flame else 3.),.12,.6) if roofed else clampf(p[5]*(5.5 if flame else 3.6),.16,1.)*(1.2 if film else big))),at))
 		var l:=OmniLight3D.new()
 		l.light_color=tone.lerp(Color("ffb870"),.45)
 		# Further, for one up on a post.
@@ -50,12 +62,19 @@ func setup(world):
 		l.shadow_enabled=false
 		add_child(l)
 		l.global_position=middle
-		lamps.append([l,1.5 if bulbs.size()>1 and not flame else 1.15,flame,randf()*9.])
+		lamps.append([l,1.5 if bulbs.size()>1 and not flame else 1.15,flame,randf()*9.,film])
+		if roofed:inside.append(lamps.size()-1)
+		else:lamps[-1][1]*=FILM if film else strong
+	for i in inside:
+		var at:Vector3=lamps[i][0].position
+		lamps[i][1]*=INDOORS/sqrt(inside.filter(func(k):return lamps[k][0].position.distance_squared_to(at)<CROWD*CROWD).size())
 
 	for ink in kinds:
 		var m:=glare(tex)
-		m.albedo_color=Color(ink)
-		halos.append([m,Color(ink)])
+		m.albedo_color=Color(ink[0])
+		if ink[1]:m.use_z_clip_scale=false
+		elif ink[2]:m.z_clip_scale=.992
+		halos.append([m,Color(ink[0])*(.45 if ink[1] else 1.),ink[1],ink[2]])
 		var many:=MultiMesh.new()
 		many.transform_format=MultiMesh.TRANSFORM_3D
 		many.mesh=QuadMesh.new()
@@ -86,7 +105,7 @@ func glare(tex:Texture2D)->StandardMaterial3D:
 const NEAREST:=8
 var wait:=0.
 func street(from:Vector3,how:float,dt:float,people:=[]):
-	visible=how>.05
+	visible=how>.05 or place.daylight.in_the_dark(from)
 	if not visible:return
 	if absf(how-night)>.01:dark(how)
 	carried(people)
@@ -133,10 +152,10 @@ func bonfire(at:Vector3):
 
 func dark(how:float):
 	night=how
-	for h in halos:h[0].albedo_color=h[1]*(.22+.50*how)*lerpf(1.,1.45,clampf(strong-1.,0.,1.))
+	for h in halos:h[0].albedo_color=h[1]*(.72 if h[3] else .22+.50*how if how>.05 or strong<=1. else 0.)*(1. if h[2] else lerpf(1.,1.45,clampf(strong-1.,0.,1.)))
 
 func tick(dt:float):
 	time+=dt
 	fire.light_energy=(.30+.25*maxf(0.,night))*(1.+.07*sin(time*7.)+.05*sin(time*16.3))
 	for row in lamps:
-		row[0].light_energy=strong*row[1]*(.25+.95*maxf(0.,night))*(1.+(.14*sin(time*11.+row[3])+.10*sin(time*23.7+row[3]*2.)) if row[2] else 1.)
+		row[0].light_energy=row[1]*(1.2 if row[4] else .25+.95*night if night>.05 or strong<=1. else 0.)*(1.+(.14*sin(time*11.+row[3])+.10*sin(time*23.7+row[3]*2.)) if row[2] else 1.)

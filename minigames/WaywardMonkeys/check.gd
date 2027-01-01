@@ -77,6 +77,7 @@ func run(m):
 	elif g.level.get("people",true):
 		# Before the other, which ends up somewhere else.
 		if g.level.get("hire",[]).any(func(h):return h.job=="butler"):await preload("res://manor_check.gd").new().test(self)
+		if g.world.objects.values().any(func(o):return o.f.model=="mall_roof"):await preload("res://mall_check.gd").new().busy(self)
 		await hotel()
 	elif g.world.objects.values().any(func(o):return o.f.model=="quay_wall"):await preload("res://port_check.gd").new().test(self)
 	elif g.world.objects.values().any(func(o):return o.f.model=="marquee"):await preload("res://garden_check.gd").new().test(self)

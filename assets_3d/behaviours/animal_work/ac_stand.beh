@@ -1,0 +1,23 @@
+{
+  "id": "ac_stand",
+  "name": "Listen",
+  "need": "animal_work",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Act",
+      "title": "Was that a hiss?",
+      "arg": "thumbs_in_belt|weigh_it_up",
+      "yes": "end",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 350,
+      "y": 60
+    }
+  }
+}

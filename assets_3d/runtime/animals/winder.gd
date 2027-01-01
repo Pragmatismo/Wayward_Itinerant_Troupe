@@ -30,7 +30,7 @@ func setup(animal):
 	d=mild
 	count={"saw":0,"glide":0,"lunge":0,"caught":0,"climbed":0}
 
-func out_of_reach(q)->bool:return q.wet or q.resting() and q.global_position.y-g.world.ground(a.here).y>.5
+func out_of_reach(q)->bool:return q.wet or q.resting() and q.global_position.y-low(a.here)>.5
 
 func tick(dt:float)->bool:
 	if doing=="":
@@ -68,7 +68,7 @@ func notice()->bool:
 		var far:float=q.here.distance_to(a.here)
 		if far>d.sees or not sees(q):continue
 		startle(far,q)
-		if g.behaviour.elapsed<bored or a.aloft():continue
+		if g.behaviour.elapsed<bored or a.global_position.y-low(a.here)>.28:continue
 		if far<d.spring and not out_of_reach(q) or randf()<d.eager*.12:
 			prey=q
 			goes=0
@@ -122,7 +122,8 @@ func rear(dt:float):
 	var flat:=Vector2(prey.velocity.x,prey.velocity.z)
 	var at:Vector2=prey.here+flat*.16+Vector2.RIGHT.rotated(randf()*TAU)*randf()*d.aim
 	from=a.global_position
-	to=g.world.ground(a.here+(at-a.here).limit_length(d.reach))+Vector3.UP*clampf(prey.global_position.y-g.world.ground(prey.here).y,0.,.35)
+	var end:Vector2=a.here+(at-a.here).limit_length(d.reach)
+	to=Vector3(end.x,low(end)+clampf(prey.global_position.y-low(prey.here),0.,.35),end.y)
 	t=0.
 	long=maxf(.12,from.distance_to(to)/d.lunge)
 	count.lunge+=1
@@ -195,7 +196,7 @@ func begin_climb():
 	axis=prey.here
 	var side:Vector2=(a.here-axis).normalized()
 	angle=atan2(side.x,side.y)
-	var at=bark(angle,g.world.ground(a.here).y+.12)
+	var at=bark(angle,low(a.here)+.12)
 	if at==null:return stop(6.)
 	foot=Vector2(at.x,at.z)
 	rise=0.
@@ -225,14 +226,14 @@ func bark(way_:float,y:float):
 
 func scale(dt:float):
 	a.glance(prey,1.)
-	var low:float=g.world.ground(a.here).y
-	if not coming_down and (not prey.resting() or prey.here.distance_to(axis)>.9 or prey.global_position.y-low<.45 or since>24.):coming_down=true
+	var base_:=low(a.here)
+	if not coming_down and (not prey.resting() or prey.here.distance_to(axis)>.9 or prey.global_position.y-base_<.45 or since>24.):coming_down=true
 	var step:float=d.climbs*dt
 	rise+=step*(-.9 if coming_down else .62)
 	if coming_down and rise<=0.:
 		unwind()
 		return stop(8.)
-	var y:float=low+maxf(.03,rise)
+	var y:float=base_+maxf(.03,rise)
 	var was:Vector3=a.global_position
 	var at=bark(angle+step*2.2*round_,y)
 	if at==null or Vector2(at.x-was.x,at.z-was.z).length()>.55 and since>1.:
@@ -263,7 +264,9 @@ func summit(_dt:float):
 
 func stop(sulk:float):
 	unwind()
-	if a.global_position.y-g.world.ground(a.here).y>.3:a.global_position=g.world.ground(a.herd.stand(a,a.here))
+	if a.global_position.y-low(a.here)>.3:
+		var q:=stand(a.here)
+		a.global_position=Vector3(q.x,low(q),q.y)
 	super(sulk)
 
 func forget():unwind()

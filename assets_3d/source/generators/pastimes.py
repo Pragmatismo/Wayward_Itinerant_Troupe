@@ -297,7 +297,7 @@ def mall():
     chain(S,'ml_try_on','Try something on',use('In behind the curtain','fitting_room','try_it_on,not_sure',**END),counts='mall')
     chain(S,'ml_suit','Ask somebody if it suits you',share('Be honest','activity_shopping does_it_suit_me'),counts='mall')
     chain(S,'ml_films','Argue about a film',use('There is nothing in','video_rack','browse|look_low,inspect',**END),act('Seen it','point_out|weigh_it_up|sulk','mate'),use('What about this one?','video_rack','inspect',**END),counts='mall',company=True)
-    chain(S,'ml_case','Lean on the glass',use('Just looking','glass_counter','browse,try_it',**END),act('Very nice','look_down_your_nose|weigh_it_up',''),counts='mall')
+    chain(S,'ml_case','Lean on the glass',use('Just looking','glass_counter,jewel_counter','browse,try_it',**END),act('Very nice','look_down_your_nose|weigh_it_up',''),counts='mall')
     chain(S,'ml_shades','Be somebody else for a minute',use('Who is that?','mall_cart','browse,inspect',**END),act('Nobody would know','smarten_up|flex_muscles',''),counts='mall')
     chain(S,'ml_booth','Four photographs',use('Squash in','photo_booth','four_for_a_pound',**END),act('That is not my face','look_at_your_photos',''),maybe('Show somebody',50),act('Look at this one','belly_laugh|point_out','mate'),counts='mall')
     chain(S,'ml_bags','Show what you got',share('Guess how much','activity_shopping compare_bags'),counts='mall')

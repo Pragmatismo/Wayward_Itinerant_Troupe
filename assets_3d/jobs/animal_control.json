@@ -1,0 +1,104 @@
+{
+  "id": "animal_control",
+  "name": "Animal control",
+  "parent": "hospitality",
+  "description": "Sent by the council with a net and a description. Looks behind things, listens, and sees off whatever else turns up.",
+  "need": "animal_work",
+  "interval": [
+    6,
+    18
+  ],
+  "tasks": {
+    "maint_chase": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "animal"
+    },
+    "ac_look": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ac_report": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 20,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "ac_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 60,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "face": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "cap/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_overalls": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "yoga_overalls": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "wellies/0": true
+      }
+    }
+  },
+  "equipment": {}
+}

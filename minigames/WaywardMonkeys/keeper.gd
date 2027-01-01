@@ -76,7 +76,17 @@ func setup(who,p_,data:Dictionary,id:String):
 func here()->Vector2:return p.here
 func quarry():return posse.m
 func gap()->float:return p.here.distance_to(quarry().here)
-func height()->float:return quarry().heart().y-g.world.ground(p.here).y
+func height()->float:return quarry().heart().y-low(p.here)
+
+# The floor they are on, and how they get about on it. warden.gd is on another one.
+func low(at:Vector2)->float:return g.world.ground(at).y
+func room(at:Vector2)->Vector2:return g.world.routes.safe(at)
+func way_to(at:Vector2)->PackedVector2Array:
+	var routes=g.world.routes
+	if p.here.distance_to(at)<9. and g.spacing.clear_line(routes,p.here,at):return PackedVector2Array([at])
+	var out:PackedVector2Array=routes.route(p.here,at,1.4)
+	return out if out else routes.route(p.here,routes.safe(at),2.)
+func doors():g.world.open_route(p.here,path,step)
 func eye()->Vector3:return p.global_position+Vector3.UP*1.55
 func busy()->bool:return doing!=""
 
@@ -295,7 +305,7 @@ func shadow(at:Vector2,how:float):
 		g.add_child(target)
 	target.show()
 	target.scale=Vector3(1.9-.9*how,.05,1.9-.9*how)
-	target.global_position=g.world.ground(at)+Vector3.UP*.02
+	target.global_position=Vector3(at.x,low(at)+.02,at.y)
 
 func hoop()->Vector3:return pole*Vector3(0,Net.MIDDLE,0)
 
@@ -340,19 +350,15 @@ func run_to(at:Vector2,fast:float,dt:float,hot:=false)->bool:
 	plan-=dt
 	if plan<=0. or step>=path.size():
 		plan=.22
-		var routes=g.world.routes
-		if p.here.distance_to(at)<9. and g.spacing.clear_line(routes,p.here,at):path=PackedVector2Array([at])
-		else:
-			path=routes.route(p.here,at,1.4)
-			if path.is_empty():path=routes.route(p.here,routes.safe(at),2.)
-			if path.size()>1:plan=.4
+		path=way_to(at)
+		if path.size()>1:plan=.4
 		step=0
 	while step<path.size() and p.here.distance_to(path[step])<.16:step+=1
 	if step>=path.size():
 		speed=move_toward(speed,0.,dt*STOP)
 		go(ahead()*speed,dt)
 		return false
-	g.world.open_route(p.here,path,step)
+	doors()
 	var way:Vector2=path[step]-p.here
 	if hot:fast=stretch(way,fast,dt)
 	else:gait=maxf(0.,gait-dt*2.)
@@ -364,8 +370,8 @@ func run_to(at:Vector2,fast:float,dt:float,hot:=false)->bool:
 		stuck=0.
 		plan=0.
 		# Wedged. Edge back to somewhere there is room.
-		var q:Vector2=g.world.routes.safe(p.here)
-		if q.distance_to(p.here)<1.2:p.position=g.world.ground(q)+Vector3.UP*.02
+		var q:=room(p.here)
+		if q.distance_to(p.here)<1.2:p.position=Vector3(q.x,low(q)+.02,q.y)
 	return true
 
 # How fast they can go now, given which way they have to go next.
@@ -521,7 +527,7 @@ func feel()->bool:
 			posse.got(self)
 			return true
 	# A table does not go into a net.
-	if from!=now and now.y>g.world.ground(Vector2(now.x,now.z)).y+.22:
+	if from!=now and now.y>low(Vector2(now.x,now.z))+.22:
 		var hit:Dictionary=posse.ray(from,now)
 		if hit and absf(hit.normal.dot((now-from).normalized()))>.5:
 			count.clonk+=1
@@ -593,7 +599,7 @@ func search(dt:float):
 			return give_up()
 		# Somewhere near by that they have not looked.
 		for i in 12:
-			var q:Vector2=g.world.routes.safe(last+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,7.))
+			var q:=room(last+Vector2.RIGHT.rotated(randf()*TAU)*randf_range(2.5,7.))
 			if posse.allowed(self,q):
 				last=q
 				break

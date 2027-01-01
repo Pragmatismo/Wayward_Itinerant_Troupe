@@ -152,6 +152,8 @@ A tall, cramped, noisy little port, the same years as the hotel. Six stages thro
 - [x] Houses, arches, steps, quays, boats, stalls, awnings, lines and roofs, for any map
 - [x] Canvas that bounces, ropes to run along, and getting round ledges and eaves
 - [x] A first layout to run about in
+- [x] Curtains, speakers and lamps to go round the cinema on, poles along the galleries, ropes of flags, balloons, and a soft play
+- [x] A proper counter in the jeweller's
 - [ ] Move things until the routes are right, by playing it
 - [x] Odds and ends: shop signs, posters, geraniums, a statue, a cannon, nests
 - [ ] Toys: a crane hook to ride, a handcart that rolls down the street, barrels to set going
@@ -242,7 +244,7 @@ All six are in `worlds/garden/stages`.
 
 ## 9. The Mall
 
-The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, so getting in is easy and it is all about **getting out again**. There is a whole floor that nobody else can reach, and a great many hands on the one below.
+The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, so getting in is easy and it is all about **getting out again**. There is a whole floor that hardly anybody else can reach, and a great many hands on the one below.
 
 ### The place
 
@@ -266,6 +268,7 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 ### Who minds (?)
 
 - [x] Security: Barry, who has a torch and a bad knee, and Wayne, who does not
+- [x] Len from animal control, upstairs, who is there for a snake. And the snake, who is there for Len
 - [ ] And somebody watching you on a little screen
 - [ ] Desiree on the perfume counter, who sprays first. She is there, and sprays everybody else
 - [ ] The video shop, who will have that back by six
@@ -279,7 +282,6 @@ The Halcyon Centre, on a Saturday in about 1988. Everything is under one roof, s
 
 ### Then
 
-- [ ] Shoppers and staff for it, and people who sit through the film
 - [ ] Six stages, and a party. On the roof, or in the cinema after the last showing (?)
 
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.

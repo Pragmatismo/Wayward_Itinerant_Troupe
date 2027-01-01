@@ -75,10 +75,11 @@ func say():
 	words=1.3
 
 func ground(q:Vector2)->float:return g.world.ground(q).y
+func under(a)->float:return a.hunt.low(a.here) if a.hunt!=null and a.hunt.has_method("low") else ground(a.here)
 func hunter()->Dictionary:return by.def.get("hunts",by.def.get("winds",{})) if is_instance_valid(by) else {}
 func dread()->float:return hunter().get("fear",1.)
 func far()->float:return m.here.distance_to(by.here) if is_instance_valid(by) else INF
-func up_high(a)->bool:return m.position.y-ground(a.here)>a.def.get("winds",{}).get("up",a.def.jumps)+HEIGHT
+func up_high(a)->bool:return m.position.y-under(a)>a.def.get("winds",{}).get("up",a.def.jumps)+HEIGHT
 
 func to(what:String):
 	stage=what
@@ -427,7 +428,7 @@ func bolt(dt:float,push:Vector2,grab:bool)->Array:
 			m.tricks.shy=.6
 			m.tricks.kick(heading.rotated(randf_range(-.8,.8)))
 			return [heading,true,false,false]
-		return [into*(0. if up and m.position.y-ground(by.here)>by.def.jumps+HEIGHT*3. else 1.),true,false,true]
+		return [into*(0. if up and m.position.y-under(by)>by.def.jumps+HEIGHT*3. else 1.),true,false,true]
 	# On top of something the other one cannot get up. This will do nicely.
 	if up and (m.standing or m.tricks.doing in ["pull_up","rail"]):return [Vector2.ZERO,false,false,false]
 	best_up=m.position.y

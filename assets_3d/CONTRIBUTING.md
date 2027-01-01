@@ -41,7 +41,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `garden.py` `resort_garden.py` `resort_fixtures.py` `butterfly_garden.py` `patio.py` `hammock.py` | Trees, flowers, garden furniture and shelters |
 | `tennis.py` `mini_golf.py` | Courts and golf holes. [Court sizes](https://www.itftennis.com/media/7221/2025-rules-of-tennis-english.pdf) follow the ITF rules |
 | `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
-| `mall.py` `mall_fittings.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
+| `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |
@@ -72,7 +72,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 
 ## Recipes for particular jobs
 
-**A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that. Give it `shelter` too if it keeps the rain off: rows of local X and Z centre, width, depth and the height of the eaves. Rain stops there, people run there, and after dark it is lit underneath. A roof or an upper floor that nobody down below can walk on gets `overhead: true`. It is only drawn for somebody under it, like a ceiling, and the map editor puts it away except on the **Ceilings** and **Tower** tabs.
+**A structure people walk under.** Give it `walk_boxes`, shared by its variants. Each row is local X and Z centre, width, depth and height in metres. Keep entrances clear, roofs above 1.85 m and anything solid below that. Give it `shelter` too if it keeps the rain off: rows of local X and Z centre, width, depth and the height of the eaves. Rain stops there, people run there, and after dark it is lit underneath. A roof or an upper floor that nobody down below can walk on gets `overhead: true`. It is only drawn for somebody under it, like a ceiling, and the map editor puts it away except on the **Ceilings** and **Tower** tabs. If somebody could walk about up there, say where with `decks`, for all of it or by variant: rows of local X and Z centre, width, depth and the height of the floor. Any that meet are one place.
 
 **A cage.** Give it `keeps`, and whatever it says comes with it. [In a cage](guides/animals.md#in-a-cage).
 
