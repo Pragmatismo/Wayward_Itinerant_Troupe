@@ -282,7 +282,7 @@ func let_out():
 
 # A fright, but only a small one: somebody has screamed or stamped at it. from has here.
 func flinch(from):
-	if stage or lucky>0. or m.tricks.doing in ["swing","person","legs"]:return
+	if stage or lucky>0. or m.tricks.doing in ["swing","person","legs","vine"]:return
 	var away:Vector2=m.here-from.here() if from is Object and from.has_method("here") else m.here-from.here
 	pushed=away.normalized() if away.length()>.05 else -Vector2(sin(m.rotation.y),cos(m.rotation.y))
 	count.flinches=count.get("flinches",0)+1

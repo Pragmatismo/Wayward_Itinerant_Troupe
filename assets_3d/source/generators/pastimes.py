@@ -252,6 +252,24 @@ def picnic():
     chain(G,'pn_boot','Step in something',walk('The short way','zone'),act('It was not mud','step_in_something',''),act('Say nothing','look_at_the_sky|check_watch',''))
     chain(G,'pn_sky','Wonder about the weather',act('It was nice when you left','look_at_the_sky','mate'))
     chain(G,'pn_straw','Be rural',act('One lives here now','chew_a_straw',''))
+# ------------------------------------------------------------------ a river
+def river():
+    """about is one of the things water/dip.gd knows how to do, or several. They do that first and then see how they feel."""
+    R='river_day';DRY=[act('Rub down','towel_off|shake_out_sand','sea'),spot('Back to the towel','lie_down,bask|doze')]
+    chain(R,'rv_settle','Put the towel down',spot('Somewhere flat, without a cow in it','lotion_legs|look_out,wiggle_toes|lie_back',no='end'),counts='sunbathing',company=True)
+    chain(R,'rv_swim','Go in',act('Get ready for it','loosen_up|windmill_arms','sea'),swim('In','about about|back|splash|chat'),*DRY,counts='sea_swimming',company=True)
+    chain(R,'rv_ring','Lie in a rubber ring',swim('Bottom first','about ring|about'),*DRY,counts='sea_swimming',company=True)
+    chain(R,'rv_bed','Lie on something that floats',swim('Without getting the magazine wet','about bed|ring'),*DRY,counts='sea_swimming',company=True)
+    chain(R,'rv_sticks','Diving sticks',swim('Three in, and no pushing','about sticks|handstand'),act('And that is why you have a cabinet','tall_story|fist_pump','mate'),*DRY,counts='sea_swimming',company=True)
+    chain(R,'rv_jump','Jump in',act('Get ready for it','windmill_arms|deep_breath','sea'),swim('Mind your heads','about jump|splash|handstand'),*DRY,counts='sea_swimming',company=True)
+    chain(R,'rv_swing','Have a go on the rope',swim('It has held worse','about swing|jump|about'),act('Did anybody see that?','fist_pump|tall_story','mate'),*DRY,counts='sea_swimming')
+    chain(R,'rv_toe','Put a toe in',walk('Down to the water','shore',1,no='end'),act('Is it cold?','dip_a_toe','sea'),act('It is, rather','tall_story|look_at_the_sky','mate'),counts='shore',company=True)
+    chain(R,'rv_skim','Skim stones',walk('Find a good one','shore',1,no='end'),act('Seven. Call it seven','skim_a_stone','sea'),act('And again','skim_a_stone|admire_view','sea'),counts='shore',company=True)
+    chain(R,'rv_tan','Turn over at half time',spot('Front','lie_down,turn_over,toast',no='end'),spot('Back','lie_down,bask|doze'),counts='sunbathing')
+    chain(R,'rv_read','Read on the bank',spot('The same page','prop_up,read*1-2,kick_feet,read',no='end'),counts='sunbathing')
+    chain(R,'rv_sit','Watch everybody else go in',spot('You will go in a minute','hug_knees|wiggle_toes|look_out|wave|read_up*2-4',no='end'),counts='sunbathing')
+    chain(R,'rv_rug','Have something off the rug',use('There is pie','picnic_blanket','sit,sandwich|tea|chat|lie_back|laugh*2-4,stand',**END),counts='picnics',company=True)
+    chain(R,'rv_pack','Wring everything out',act('Shake it','towel_off|shake_out_sand','sea'),spot('Fold up the towel','pack',no='end'))
 # ------------------------------------------------------------------ a garden party
 def garden_party():
     G='tea_on_the_lawn'
@@ -447,6 +465,10 @@ def files():
         {'picnics':80,'countryside':35,'garden_seats':8},
         {'Arrive':{'pn_sky':50,'pn_down':70},'Main':{'pn_down':100,'pn_eat':80,'pn_gate':40,'pn_horse':25,'pt_fetch':75,'pt_fuss':70,'pn_big':35},'Easy':{'pn_sun':90,'pn_straw':25,'pn_sky':25,'pn_boot':14,'pt_look_at_that':20,'pt_snap':15},'Leave':{'pn_gate':35,'pn_boot':20}},
         {'pleasant':.4,'patience':.3,'adventure':.2,'spending':-.3},most=4,share=85,at_least=1)
+    pastime('river_day','A day on the river','A rope, a rubber ring, and a good look at everybody\'s legs.','swim','swimming',(60,300),'morning midday afternoon',['sea_swimming'],
+        {'sunbathing':35,'picnics':45,'beach_food':25,'garden_seats':8},
+        {'Arrive':{'rv_settle':60,'rv_swim':30},'Main':{'rv_swim':70,'rv_ring':100,'rv_bed':95,'rv_sticks':60,'rv_jump':65,'rv_swing':75,'rv_toe':22,'rv_skim':25,'rv_rug':35,'pt_ice_cream':25},'Easy':{'rv_ring':45,'rv_tan':45,'rv_read':35,'rv_sit':45,'rv_rug':30,'pt_snap':10,'pt_look_at_that':12},'Leave':{'rv_pack':90}},
+        {'fun':.5,'adventure':.3,'pleasant':.3,'modesty':-.4},most=6,share=85,at_least=3,ground='bank')
     pastime('a_waltz','A waltz or two','A string quartet and somebody\'s foot.','violin','',(30,120),'afternoon evening night',['quartet'],
         {'garden_seats':15,'garden_party':15},{'Arrive':{'wz_listen':90},'Main':{'wz_ask':90,'wz_waltz':100,'wz_listen':35},'Easy':{'wz_sit_out':60,'wz_clap':40,'gp_sip':25},'Leave':{'wz_clap':90}},
         {'fun':.4,'sociability':.4,'pleasant':.3},fair=True,most=6,share=85,at_least=3)
@@ -464,7 +486,7 @@ def files():
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,picnic,mall,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,picnic,river,mall,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

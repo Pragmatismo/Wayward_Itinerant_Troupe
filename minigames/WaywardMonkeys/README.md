@@ -1,12 +1,12 @@
 # Wayward Monkeys
 
-You are a small monkey. There is a hotel, then a harbour, then a garden party, then a shopping centre, and then a farm. Get in, steal something, and get out with it.
+You are a small monkey. There is a hotel, then a harbour, then a garden party, then a shopping centre, and then a farm. There is a river to play in as well. Get in, steal something, and get out with it.
 
 **Macaque Masquerade.** Papa is holding a masque ball in the trees by the sea. Marigold must be seen dancing with the best dressed monkey there. She hopes it will be Marmaduke, who has nothing to wear. Montague always has something to wear.
 
 Each stage starts and ends at the party. Montague walks in wearing something better, the board says what you need, and you go and steal it. The clock counts up from your first step. Run home in it, or in as many trips as you like, and you are back at the party in whatever you took. How well you walk in, how the board puts it and how wildly everybody dances all depend on how quick you were: diamond, gold, silver, bronze, or turned up. Montague takes one look and stomps off. Then, just as Marmaduke is about to ask Marigold to dance, back he comes in something better still. There are six stages, busier each time, and then the final dance. After the hotel comes [the Old Harbour](#the-old-harbour), where the party is a Captain's Ball on the deck of Papa's boat, and Montague was an admiral. After that comes [Crumpington Hall](#crumpington-hall), where it is in the orangery, and he is a lord, [the Halcyon Centre](#the-halcyon-centre), on the roof, where he is in business, and [Furrow’s End](#furrows-end), which is a barn dance. He is a squire. **Go to** on the title is there at any time, whatever you have finished. [The plan](TODO.md).
 
-Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all five places with nothing to do in them, at any old time or as they are in any of their stages.
+Import `project.godot` in this folder and press F5. Space gets on with things at the party, and Esc goes back to the title. **Choose a stage** has your best times. **Monkey around** has all of those with nothing to do in them, at any old time or as they are in any of their stages, and [the river](#lower-dabbling).
 
 | | Keyboard and mouse | Controller |
 |---|---|---|
@@ -29,6 +29,7 @@ Import `project.godot` in this folder and press F5. Space gets on with things at
 - **Ledges and eaves.** Keep going up at something that sticks out and it goes round the edge and on to the top. Every ledge is somewhere to get its breath back.
 - **Drainpipes and creepers** can be gone up all day. Anywhere near one, it reaches for it.
 - **Awnings.** Anything made of canvas bounces: shop awnings, stalls, parasols. Hold jump and you go higher each time. A sloping one throws you outwards.
+- **Vines and ropes.** Hold Under, or Over, as you reach one. Push to swing, a little more each time. Over goes up it. Let go at the far end and you carry on the way you were going, or jump for more.
 - **Ropes and washing lines** are for running along, like anything else thin.
 - **Never stuck.** Wedged between branches or inside something, it is let out after a moment, to the nearest place with room, and never through a wall.
 - One leads to another: jump at a wall with some speed and it takes you further up it. In the playground, run along a bench, swing from the shower and land on the next bench.
@@ -172,6 +173,22 @@ A farm at the end of the summer. Papa has taken the hay barn, and Montague has g
 
 **To steal** there are also horseshoes, a cow bell, a milk pail, eggs, carrots, a jar of jam, a pork pie, a box of chocolates, and everybody's hats. The scarecrow is another thing to [keep still](#crumpington-hall) beside.
 
+## Lower Dabbling
+
+A river on a hot day, about twenty metres across, with everybody in it. There are no stages yet. It is in **Monkey around**. Open `worlds/river/river.map` in the map editor to move things about. Home is the upside-down punt on the south bank.
+
+| Way across | |
+|---|---|
+| On top of things | Rubber rings, air beds, rafts and a lorry's inner tube. They bounce. Hold jump as you land and you get most of the way to the next one. They drift, so the way over is never quite the same twice |
+| On top of people | Anybody lying on one folds up in the middle. Three times running and over they go. Anybody swimming goes under, and comes up with something to say about it |
+| Up in the trees | Two planes lean across from either side, with a creeper strung between their highest boughs |
+| On a vine | They hang off the boughs and the creeper, over the middle |
+| Rocks, trunks, the log rafts and the swimming platform | Do not bounce. Somewhere to stand and think |
+| The ford | At the east end, with stepping stones. This is how people go round |
+| In it | It can swim. It would rather not |
+
+**Who is here.** The Bagshaws again, with a thermometer. Barnaby still has not asked. Edna and Vera are on a bench, giving marks. The vicar does bombs. Miss Love has found somebody to blow up her air bed. Kevin has come out of the chicken. Perpetua Finch has been in every day since 1961, Tansy Mellow is here for the rope, and Otto Plimsoll has not moved for some time. **Gordon Splint**, the lifeguard, has a net, and will come round by the ford.
+
 ## Making a stage
 
 A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour](worlds/harbour) comes `after` it, then [garden](worlds/garden), [mall](worlds/mall) and [farm](worlds/farm). Those four folders are projects as well: a map, a timetable, what sort of people come, and in the last three some `people` of their own.
@@ -210,6 +227,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
 - **beasts.gd** is going up, along and off anything with a back: horses, cows and sheep. [What they have to stand on](../../assets_3d/guides/animals.md#big-ones) goes with the animal, and so does how hard it throws.
+- **rafting.gd** is standing on things that float, bouncing off them and off heads, and swinging on vines. [What floats and who is in the water](../../assets_3d/guides/river.md) is the library's.
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.
@@ -235,6 +253,8 @@ godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --lev
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=farm --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=farm --stage=1
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=river
+godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --level=river --empty
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --party=title
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --stage=1
 godot --headless --path minigames/WaywardMonkeys --fixed-fps 60 -- --check --world=harbour --stage=1

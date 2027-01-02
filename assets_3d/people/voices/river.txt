@@ -1,0 +1,151 @@
+; What people say in a river, and on it. A # line starts a list. Just add lines.
+;
+;   jump cold up flop swing           getting in
+;   bliss ta_da applause chat         being in
+;   splash splashed sticks stick sticks_won
+;   landed tipped dunked              something with fur has come down on them
+;
+; Short. They are wet. Words before a bar say who can use the line, the same as in reviews.txt.
+
+# jump
+Geronimo!
+Mind your heads!
+I have done a course!
+Nobody look!
+Everybody look!
+Here goes dignity!
+I'm told it's deep!
+For England!
+I regret this!
+
+# cold
+Ooh. Ooh. Ooh.
+It's lovely once you can't feel it.
+That's the difficult bit.
+I've changed my mind about the whole thing.
+Breathe, Margaret. I'm not even called Margaret.
+There goes my voice.
+old | I've had warmer divorces.
+man | That's taken years off me. And inches.
+woman | Well, that's woken everything up.
+
+# up
+Lovely and refreshing!
+There's weed in there. It's friendly.
+I think I touched a fish. We both apologised.
+Did anybody see my good side?
+It went up my nose and it's still there.
+I lost something down there. Not anything you can buy.
+I have been to the bottom. It's just more of the same.
+
+# flop
+That was meant to hurt.
+I've gone numb in a stripe.
+Was it graceful? It felt graceful until the end.
+Nobody tell me what that looked like.
+That's going to come up lovely.
+
+# swing
+I weigh less than I look!
+It's held worse!
+Who tied this?
+Stand back, I'm a natural!
+Here comes trouble!
+If I don't let go, that's also a choice!
+
+# bliss
+Nobody knows where I am. Me included.
+I could do this for a living.
+I've got one foot in and that's plenty.
+If anybody rings, I've drifted.
+This is what my doctor meant. Probably.
+I'm not asleep. I'm networking.
+I've forgotten my PIN. It's wonderful.
+It's holding me in all the right places.
+One more hour and I'll turn over.
+I was going to be a concert pianist, you know.
+
+# ta_da
+Was that straight?
+Nine? I'd have said nine.
+I used to do that for the county.
+Ta-da.
+Were my toes pointed?
+I held that for ages. It felt like ages.
+
+# applause
+Lovely ankles!
+Seven and a half!
+Very upright!
+I've seen worse legs on a table!
+Bravo! Do it with your eyes open!
+
+# chat
+Is that the same duck?
+I only came in to cool my ankles.
+I'm standing on something. It's moving.
+You've got a bit of weed. No. Lower. No, leave it.
+They say there's a pike. They say that about everywhere.
+I do all my best thinking up to here.
+My first husband proposed in a river. He'd fallen in.
+I'm treading water. In every sense.
+You don't feel the cold if you keep talking, so.
+Is this your foot?
+I've got sandwiches, but I've forgotten which bank.
+
+# splash
+Have some of that!
+You started it!
+That's for Tuesday!
+All's fair!
+I've been wanting to do that since breakfast!
+
+# splashed
+I'd only just dried that!
+Right in the face, thank you!
+Do that again. I dare you.
+My hair was the one thing!
+That went straight down the front!
+Oh, grow up! Hang on. Have that!
+
+# sticks
+Last one down makes the tea!
+Three in! Nobody push!
+No feet this time, Malcolm!
+Ready? It's the taking part. It isn't, though.
+
+# stick
+Got it! Had to argue with a crayfish.
+One to me!
+I found it by sitting on it.
+It was stood up like it owned the place.
+
+# sticks_won
+And that's why I have a cabinet.
+I don't like to win. I just keep doing it.
+Put it in the minutes.
+
+# landed
+Oof! Right in the buffet!
+Something's got off a bus on me!
+That was my lunch!
+Was that a monkey? Was that a MONKEY?
+Use the other raft!
+Oi! I'm not a landing strip!
+I felt that in my fillings!
+woman | I've been walked over before, but never with a run-up!
+man | Mind the crown jewels!
+
+# tipped
+I'm going! I'm going! I've gone!
+Man overboard! It's me!
+Save the cushion!
+And I was so NEARLY asleep!
+
+# dunked
+That had feet!
+I've been used as a stepping stone!
+Glub. Excuse me?
+It stood on my head. It looked me in the eye first.
+I've had a monkey on my back before, but never like that!
+It wiped its feet!

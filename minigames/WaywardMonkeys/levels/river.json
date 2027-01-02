@@ -1,0 +1,23 @@
+{
+ "title": "Lower Dabbling",
+ "about": "A river on a hot day. Nobody has to get wet: there are boughs, vines, rubber rings, rafts and the tops of people's heads from one side to the other.",
+ "project": "res://worlds/river",
+ "map": "river",
+ "people": true,
+ "lamps": true,
+ "time": 13.0,
+ "start": [
+  2.4,
+  22.0
+ ],
+ "face": 180,
+ "home": "the upside-down punt",
+ "strew": true,
+ "guests": 8,
+ "doing": {
+  "river_day": 0.85,
+  "a_picnic": 0.3
+ },
+ "away": 9,
+ "safe": 6
+}

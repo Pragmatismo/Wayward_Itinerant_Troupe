@@ -7,6 +7,7 @@ const Tricks=preload("res://tricks.gd")
 const Fright=preload("res://fright.gd")
 const People=preload("res://people.gd")
 const Beasts=preload("res://beasts.gd")
+const Rafting=preload("res://rafting.gd")
 const Loot=preload("res://loot.gd")
 const Jig=preload("res://jig.gd")
 const WALK:=1.65
@@ -38,6 +39,7 @@ var tricks:=Tricks.new()
 var scare:=Fright.new()
 var people:=People.new()
 var beasts:=Beasts.new()
+var rafting:=Rafting.new()
 var loot:=Loot.new()
 var jig:=Jig.new()
 var kind:="macaque"
@@ -112,13 +114,14 @@ func setup(game,at:Vector2,facing:float):
 	scare.setup(self)
 	people.setup(self)
 	beasts.setup(self)
+	rafting.setup(self)
 	loot.setup(self)
 	jig.setup(self)
 
 # --- What a hunter needs to know. See runtime/animals/hunter.gd.
 
 func heart()->Vector3:return tricks.heart()
-func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person","beast"]
+func resting()->bool:return standing or tricks.doing in ["scramble","rail","swing","person","beast","vine"]
 # What it is sitting on, if that is somebody's back, and whether it has had enough for now.
 func mount():return beasts.who
 func spared()->bool:return scare.spare>0. or scare.lucky>0.
@@ -250,7 +253,7 @@ func bounce()->bool:
 		if not is_instance_valid(on) or not on.has_meta("canvas") or c.get_normal().y<.5:continue
 		var up:=hard*SPRING+(SPRUNG if held or asked>0. else 0.)
 		if up<2.4:return false
-		up=minf(up,HIGHEST)
+		up=minf(up*rafting.spring(on,hard),HIGHEST)
 		var out:=c.get_normal()
 		velocity=Vector3(velocity.x+out.x*up*THROWN,up,velocity.z+out.z*up*THROWN)
 		hard=0.

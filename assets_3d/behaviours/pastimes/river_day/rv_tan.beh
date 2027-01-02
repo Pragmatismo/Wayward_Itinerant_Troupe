@@ -1,0 +1,34 @@
+{
+ "id": "rv_tan",
+ "name": "Turn over at half time",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Spot",
+   "title": "Front",
+   "arg": "lie_down,turn_over,toast",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Spot",
+   "title": "Back",
+   "arg": "lie_down,bask|doze",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

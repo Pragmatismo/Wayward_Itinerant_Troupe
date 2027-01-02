@@ -1,0 +1,25 @@
+{
+ "id": "rv_sit",
+ "name": "Watch everybody else go in",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Spot",
+   "title": "You will go in a minute",
+   "arg": "hug_knees|wiggle_toes|look_out|wave|read_up*2-4",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

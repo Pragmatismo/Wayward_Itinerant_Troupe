@@ -1,0 +1,44 @@
+{
+ "id": "rv_bed",
+ "name": "Lie on something that floats",
+ "need": "pastime",
+ "counts": "sea_swimming",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Swim",
+   "title": "Without getting the magazine wet",
+   "arg": "about bed|ring",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Rub down",
+   "arg": "towel_off|shake_out_sand sea",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Spot",
+   "title": "Back to the towel",
+   "arg": "lie_down,bask|doze",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

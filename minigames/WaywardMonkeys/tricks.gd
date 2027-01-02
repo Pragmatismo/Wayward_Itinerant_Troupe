@@ -85,7 +85,7 @@ var bulge:=Vector3.ZERO  # how far out it has to swing on the way up
 var spent:=false         # one press is one grab
 var came:=Vector3.ZERO    # where it last had its feet to itself
 var shy:=0.              # leaves everything alone for this long
-var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0,"under":0,"slide":0,"person":0,"legs":0,"beast":0}
+var count:={"scramble":0,"pull":0,"swing":0,"rail":0,"kick":0,"under":0,"slide":0,"person":0,"legs":0,"beast":0,"vine":0}
 
 func setup(monkey):
 	m=monkey
@@ -117,6 +117,7 @@ func begin(what:String):
 func done(carry:=Vector3.ZERO):
 	if doing in ["person","legs"]:m.people.left()
 	if doing=="beast":m.beasts.left()
+	if doing=="vine":m.rafting.left()
 	if doing=="slide":m.tall(true)
 	if hold.has("in") and doing=="rail":m.position+=hold.in*.22
 	last=hold if hold else null
@@ -149,6 +150,7 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
 		"person":m.people.climb(dt,push,run,scramble)
 		"legs":m.people.through(dt)
 		"beast":m.beasts.climb(dt,push,run,scramble)
+		"vine":m.rafting.climb(dt,push,run,grab,scramble)
 	if was and was!="slide":
 		blocked(place,middle,was,face)
 		if doing=="" and not fits(m.position):settle(middle)
@@ -186,6 +188,7 @@ func blocked(place:Vector3,middle:Vector3,was:String,face:=Vector3.ZERO):
 
 # Is there anything here to get hold of?
 func start(push:Vector2,run:bool,grab:bool,scramble:bool)->bool:
+	if (grab and not spent or scramble and not m.standing) and m.rafting.catch(push):return true
 	if scramble and (m.people.up(push,run) or m.beasts.up(push,run) or wall_near(push)):return true
 	if grab and not m.wet:
 		var d:=flat_out()
@@ -945,6 +948,7 @@ func heart()->Vector3:
 		"swing":return m.shown*Vector3(0,.36,0)
 		"pull_up":return m.position+Vector3.UP*.3
 		"slide","legs":return m.position+Vector3.UP*.12
+		"vine":return m.position+Vector3.UP*.19
 	return m.position+Vector3.UP*(.2+m.climbed)
 
 # Where to look at it from.

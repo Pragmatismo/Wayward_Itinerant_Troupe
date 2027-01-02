@@ -1,0 +1,51 @@
+{
+  "id": "water_patrol",
+  "name": "Go along the bank",
+  "need": "water_safety",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Find",
+      "title": "Somewhere to look at it from",
+      "arg": "",
+      "models": "bathers_notice,lake_jetty,rope_swing,swim_platform,log_raft,rubber_ring,air_bed,island_raft,inner_tube,sun_lounger,diving_board,pool_steps,rowing_boat",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Move",
+      "title": "Walk. No running",
+      "arg": "",
+      "yes": "a2",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "a2": {
+      "op": "Act",
+      "title": "Count them",
+      "arg": "point_out|weigh_it_up|admire_view look",
+      "yes": "a3",
+      "no": "end",
+      "x": 660,
+      "y": 60
+    },
+    "a3": {
+      "op": "Act",
+      "title": "Same number as before",
+      "arg": "thumbs_in_belt|check_watch|take_notes look",
+      "yes": "end",
+      "no": "end",
+      "x": 970,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 1280,
+      "y": 60
+    }
+  }
+}

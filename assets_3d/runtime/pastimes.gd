@@ -335,6 +335,14 @@ func under_way(id:String,share:float):
 			s.stage="on"
 			s.arrived=g.minutes
 			bring(p,s,pick[0])
+			var look:Dictionary=changing.clothes(p,pick[0].wear,pick[0].uniform) if pick[0].wear else {}
+			if look and changing.begin(p,look,pick[0].wear,party.site.at,pick[0].keep_on):changing.finish(p)
+			# By now a good many of them are in the water.
+			if wades(pick[0]) and randf()<.62:g.afloat.already(p,party.site.lanes)
+
+# Does this one have anything in it for a river? See water/dip.gd.
+func wades(d:Dictionary)->bool:
+	return d.tasks.keys().any(func(id):return g.behaviour.paths.library.get(id,{}).get("nodes",{}).values().any(func(n):return n.op=="Swim" and n.arg.begins_with("about ")))
 
 # Whoever would come along. Two people in love always ask each other.
 func company(p,d:Dictionary,s:Dictionary,room:float)->Array:
@@ -695,6 +703,7 @@ func lanes_for(p,kind:String)->Array:
 	return from.filter(func(l):
 		if not g.schedule.pool_open(l) or p.mind.has("no_swim"):return false
 		var wild:bool=l.pool.get("natural",false)
+		if kind.begins_with("about "):return g.afloat.possible(l,kind.substr(6))
 		match kind:
 			"sea":return wild
 			"pool":return not wild and not (l.has("gear") and l.gear.f.model=="diving_board")
@@ -707,7 +716,8 @@ func swim(p,kind:String)->bool:
 	for q in of(p).get("party",{}).get("people",[]):
 		# Next to whoever they came with.
 		if q!=p and q.swim.lane and randf()<.8:list.sort_custom(func(a,b):return a.deck.distance_squared_to(q.swim.lane.deck)<b.deck.distance_squared_to(q.swim.lane.deck))
-	for lane in list.slice(0,4):if p.swim.start(p,lane):return true
+	if kind.begins_with("about "):list=g.afloat.best(list,kind.substr(6))
+	for lane in list.slice(0,4):if (g.afloat.take(p,lane,kind.substr(6)) if kind.begins_with("about ") else p.swim.start(p,lane)):return true
 	return false
 
 # One leg of a walk. The chain says what sort of place to walk to and how many legs.

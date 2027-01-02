@@ -1,0 +1,19 @@
+{
+  "title": "THE RIVER",
+  "notes": "A bend in a river on a hot day, with a rope, a good many rubber rings, and people in them. Who they all are is in people/.",
+  "start": "river",
+  "maps": {
+    "river": {
+      "name": "Lower Dabbling",
+      "file": "river.map",
+      "spawn": [
+        2.4,
+        20.6
+      ]
+    }
+  },
+  "lift": "The way home",
+  "player_group": "Guest",
+  "states": {},
+  "changes": []
+}

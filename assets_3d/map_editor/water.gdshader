@@ -12,9 +12,29 @@ uniform vec3 outdoor_tint = vec3(1.0);
 uniform float rain = 0.;
 uniform bool natural = false;
 uniform bool show_depth = false;
+// Which way a river is going, a cell at a time. runtime/water works it out.
+uniform bool streaming = false;
+uniform sampler2D stream : filter_linear, repeat_disable;
+uniform vec2 stream_at;
+uniform vec2 stream_size = vec2(1.);
+float ripple(vec2 p) {
+	return sin(p.x*6.0+sin(p.y*8.0+TIME)+TIME)+cos(p.y*11.0+sin(p.x*3.0)-TIME*.72);
+}
 void fragment(){
 	vec2 p=UV-current*TIME*.3;
-	float wave=sin(p.x*6.0+sin(p.y*8.0+TIME)+TIME)+cos(p.y*11.0+sin(p.x*3.0)-TIME*.72);
+	float wave=ripple(p);
+	if (streaming) {
+		// The same water twice, half a turn apart, and always the one that has gone less far.
+		vec2 go=texture(stream,(world_point.xz-stream_at)/stream_size).xy;
+		float a=fract(TIME*.16);
+		float b=fract(TIME*.16+.5);
+		// Ripples go with it, a good way further than it does, or nobody would notice.
+		vec2 w=world_point.xz*.42;
+		vec2 run=go*6.;
+		float still=wave;
+		wave=mix(ripple(w-run*a),ripple(w-run*b+vec2(3.7,1.9)),abs(a*2.-1.));
+		wave=mix(still,wave,smoothstep(.01,.10,length(go)));
+	}
 	ALBEDO=mix(vec3(.018,.49,.62),vec3(.52,.91,.94),smoothstep(1.45,2.0,wave)*.5);
 	ROUGHNESS=.32;
 	ALPHA=.46;

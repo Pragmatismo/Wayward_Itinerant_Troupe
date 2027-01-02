@@ -58,6 +58,10 @@ I'll be blue. I'm always blue.
 Who has the corkscrew? WHO has the corkscrew?
 It's only a field. What could be in it?
 We'll cycle. It'll be flat. I've seen a map.
+# off/river_day
+Have you got it on underneath?
+Is there a current? There's a CURRENT?
+I'll blow it up when we get there. I've got the lungs for it.
 # off/lost_in_the_hedges
 How big can it be? It's a hedge.
 Keep one hand on the left. Your left.
@@ -102,6 +106,9 @@ Turn me over when I'm done.
 # stay/a_picnic
 I can't get up. I've had the whole pie.
 Ten more minutes. That cow has only just got interested.
+# stay/river_day
+I'll get out when I can feel whether I want to.
+One more go on the rope. I've nearly got the landing.
 # stay/night_at_the_bar
 It'd be rude to leave now.
 Same again?
@@ -135,6 +142,8 @@ I've got sand in places the sea can't reach.
 I'm done on both sides.
 # go enough/a_picnic
 There's an ant in my trousers, and he's brought people.
+# go enough/river_day
+I've gone like a prune in places I can't check.
 # go enough/night_at_the_bar
 I know when I've had enough. It was an hour ago.
 # go enough/spa_day
@@ -202,6 +211,10 @@ We played croquet. I've never seen so much hatred go so slowly.
 We had a picnic in a meadow. I sat in something. I've decided it was chutney.
 I lay on my back and looked at a cloud till it was somebody else's. I may have cried. It was the onions.
 A wasp got into the jam, and we all agreed he had the right idea.
+# memory good/river_day
+I floated round a bend in a rubber ring, and for a minute and a half nobody in the world could ask me for anything.
+I let go of the rope too late and landed on a man called Clive. We've exchanged numbers.
+We swam in a river, like people in a French film. Then something touched my leg, like people in the other sort.
 # memory good/lost_in_the_hedges
 We were lost in a hedge for forty minutes. I found out a lot about our marriage. Mostly good.
 I met a man in the maze who said he'd come for the tea. In May.

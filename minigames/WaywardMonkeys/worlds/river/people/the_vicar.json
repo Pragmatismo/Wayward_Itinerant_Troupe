@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": -0.5,
+ "nose": 0.3,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a857c",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.8,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "The Reverend Lamb",
+ "model": "leo",
+ "skin": "f2d3bc",
+ "hair": "b7b0a4",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "panama/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "cassock/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/2": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 40,
+  "energy": 34,
+  "fun": 36,
+  "patience": 88,
+  "pleasant": 90,
+  "rules": 60,
+  "sociability": 52,
+  "spending": 60,
+  "temper": 8,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 54,
+  "says": "he",
+  "home": "Little Crumping",
+  "job": "",
+  "status": "single",
+  "loves": [
+   "gardens",
+   "quiz",
+   "coffee"
+  ],
+  "hates": [
+   "shows"
+  ],
+  "called": "Vicar"
+ },
+ "story": "He does not wish to be any trouble. He has been standing next to the same sandwich since two o'clock, in case it was somebody's.",
+ "notes": "",
+ "lines": "# hello\nA: I do most of my best work in rivers.\n# anything\nA: Somebody asked me to *do* them while I was in. I’d only gone in to cool my feet.\nA: I did a bomb. I said a few words on the way down. They weren’t the usual ones.\nA: It’s very levelling, a river. Nobody has pockets.\nA: I went under a Tuesday and came up a *Wednesday*. Spiritually.\n",
+ "links": {
+  "lady_crumpington": {
+   "says": "neighbour",
+   "bond": 48,
+   "notes": "Terrified of her"
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "id": "rv_pack",
+ "name": "Wring everything out",
+ "need": "pastime",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Shake it",
+   "arg": "towel_off|shake_out_sand sea",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Spot",
+   "title": "Fold up the towel",
+   "arg": "pack",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

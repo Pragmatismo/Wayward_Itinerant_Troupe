@@ -1,0 +1,26 @@
+{
+ "id": "rv_settle",
+ "name": "Put the towel down",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Spot",
+   "title": "Somewhere flat, without a cow in it",
+   "arg": "lotion_legs|look_out,wiggle_toes|lie_back",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

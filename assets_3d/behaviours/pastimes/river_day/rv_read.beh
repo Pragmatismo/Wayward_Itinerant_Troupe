@@ -1,0 +1,25 @@
+{
+ "id": "rv_read",
+ "name": "Read on the bank",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Spot",
+   "title": "The same page",
+   "arg": "prop_up,read*1-2,kick_feet,read",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

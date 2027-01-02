@@ -308,6 +308,7 @@ func _physics_process(dt):
 			push=Vector2.ZERO
 			monkey.glad=true
 	monkey.beasts.tick(dt)
+	monkey.rafting.tick(dt)
 	monkey.tick(dt,push.rotated(-eye.yaw),Controls.quick(),Controls.grab(),Controls.scramble())
 	eye.follow(dt)
 	world.daylight.set_focus(monkey.position)
@@ -328,6 +329,7 @@ func light_the_fuse(f:Dictionary):
 func quiet(dt:float):
 	behaviour.elapsed+=dt
 	animals.tick(dt)
+	afloat.tick(dt)
 	world.tick(dt)
 
 func _unhandled_input(e):

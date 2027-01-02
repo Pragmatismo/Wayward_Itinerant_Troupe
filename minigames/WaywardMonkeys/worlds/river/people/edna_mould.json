@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "e8e4dc",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Edna Mould",
+ "model": "mara",
+ "skin": "f3d2ba",
+ "hair": "e8e4dc",
+ "hairstyle": "Curls",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_stripe": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_tweed": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "headscarf/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "batwing/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 22,
+  "energy": 26,
+  "fun": 70,
+  "patience": 56,
+  "pleasant": 66,
+  "rules": 48,
+  "sociability": 94,
+  "spending": 16,
+  "temper": 40,
+  "tidiness": 50
+ },
+ "about": {
+  "age": 78,
+  "says": "she",
+  "home": "The flats",
+  "job": "",
+  "status": "widowed",
+  "loves": [
+   "garden_seats",
+   "mall"
+  ],
+  "hates": []
+ },
+ "story": "Comes in at nine for the warm, and sits by the fig. She has never bought anything here but a bun.",
+ "notes": "",
+ "lines": "# hello\nA: Shift up, Vera. I can’t see his *legs*.\n# anything\nA: We came on a coach. We told them it was for the church.\nA: That’s a vicar. That’s a vicar doing a *bomb*.\nA: They’d none of this when we were girls. We’d a bucket.\nA: I’ve given that one a seven. He’s got the knees for it.\n",
+ "links": {
+  "vera_mould": {
+   "says": "sister-in-law",
+   "bond": 80,
+   "notes": ""
+  }
+ }
+}

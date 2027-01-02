@@ -13,6 +13,7 @@ var span:float
 var trees:={}
 var corridors:Array[Vector2]=[]
 var sea_at:=-.15
+var mouths:=[]            # where painted water goes off this edge: [from, to, how high it is, the bottom of it]
 
 func triangle(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 	var n:=(c-a).cross(b-a).normalized()
@@ -109,12 +110,77 @@ func boats(density:float,near_distance:float,afloat:=.18):
 		triangle(p+Vector3.RIGHT*.1,p+Vector3(1.15,0,0),p+Vector3(.1,3,0),Color("e27747"))
 		mound(x*1.4,130,17,rng.randf_range(4,11),Color("547979"))
 
+# A river does not stop because the map does.
+func find_mouths(ground,water:Dictionary,start:Vector2,along:Vector2,out:Vector2):
+	mouths.clear()
+	for u in int(span):
+		var c:=Vector2i((start+along*(u+.5)-out*.5).floor())
+		var level=water.get("%d,%d"%[c.x,c.y])
+		if level==null:continue
+		if mouths and mouths[-1][1]==u and is_equal_approx(mouths[-1][2],level):mouths[-1][1]=u+1
+		else:mouths.append([u,u+1,level])
+	mouths=mouths.filter(func(m):return m[1]-m[0]>2)
+	for m in mouths:
+		m.append(range(m[0],m[1]+1).map(func(u):return ground.height(ground.heights,start+along*u)).min())
+
+func in_mouth(u:int)->bool:return mouths.any(func(m):return u>=m[0] and u<m[1])
+
+static func bend(d:float)->float:return sin(d*.035)*d*.07
+
+func river(view,tint:Color,out:Vector2):
+	var far:=[0.,2.,6.,12.,20.,32.,48.,70.,100.,150.,210.,300.]
+	for i in far.size()-1:
+		var d:float=far[i]
+		var e:float=far[i+1]
+		var last:=[-d,-e]
+		for m in mouths+[[span+d,span+e]]:
+			var near_:Array=[m[0]+bend(d),m[0]+bend(e),m[1]+bend(d),m[1]+bend(e)] if m.size()>2 else [m[0],m[1],0.,0.]
+			triangle(Vector3(last[0],-.008,-d),Vector3(near_[0],-.008,-d),Vector3(near_[1],-.008,-e),tint)
+			triangle(Vector3(last[0],-.008,-d),Vector3(near_[1],-.008,-e),Vector3(last[1],-.008,-e),tint)
+			if m.size()<3:continue
+			var low:float=minf(m[3],m[2]-.3)
+			var mud:=Color("6f6a4c").darkened(rng.randf()*.1)
+			for k in [[near_[0],near_[1],4.],[near_[2],near_[3],-4.]]:
+				triangle(Vector3(k[0],-.008,-d),Vector3(k[1],-.008,-e),Vector3(k[1]+k[2],low,-e),mud)
+				triangle(Vector3(k[0],-.008,-d),Vector3(k[1]+k[2],low,-e),Vector3(k[0]+k[2],low,-d),mud)
+			triangle(Vector3(near_[0],low,-d),Vector3(near_[2],low,-d),Vector3(near_[3],low,-e),tint.darkened(.12))
+			triangle(Vector3(near_[0],low,-d),Vector3(near_[3],low,-e),Vector3(near_[1],low,-e),tint.darkened(.12))
+			last=[near_[2],near_[3]]
+	for m in mouths:
+		var water:=SurfaceTool.new()
+		water.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in far.size()-1:
+			var d:float=far[i]
+			var e:float=far[i+1]
+			# Shallow down the sides, as it is on this side of the line.
+			var wide:float=m[1]-m[0]
+			for row in [[0.,.25,0.,1.],[.25,.75,1.,1.],[.75,1.,1.,0.]]:
+				var a:=Vector3(m[0]+wide*row[0]+bend(d),m[2],-d)
+				var b:=Vector3(m[0]+wide*row[1]+bend(d),m[2],-d)
+				var c:=Vector3(m[0]+wide*row[1]+bend(e),m[2],-e)
+				var f:=Vector3(m[0]+wide*row[0]+bend(e),m[2],-e)
+				for v in [[a,row[2]],[c,row[3]],[b,row[3]],[a,row[2]],[f,row[2]],[c,row[3]]]:
+					water.set_normal(Vector3.UP)
+					water.set_uv(Vector2(v[0].x,v[0].z)*.42)
+					water.set_uv2(Vector2(maxf(.02,(m[2]-m[3])*v[1]),0))
+					water.add_vertex(v[0])
+		var mat:=ShaderMaterial.new()
+		mat.shader=preload("res://water.gdshader")
+		mat.set_shader_parameter("natural",true)
+		# In from the west or the north, and out the other way. water/reach.gd has it going the same way.
+		mat.set_shader_parameter("current",Vector2(0,-.5 if out.x>0. or out.x==0. and out.y>0. else .5))
+		view.terrain.water_surfaces.append(mat)
+		var node:=MeshInstance3D.new()
+		node.mesh=water.commit()
+		node.material_override=mat
+		root.add_child(node)
+
 # Where the ground is not level with what is outside it, a bank down to that or up to it.
 func bank(view,start:Vector2,along:Vector2,outside:float,tint:Color):
 	for u in int(span):
 		var a:float=view.terrain.height(view.terrain.heights,start+along*u)
 		var b:float=view.terrain.height(view.terrain.heights,start+along*(u+1))
-		if absf(a-outside)<.05 and absf(b-outside)<.05:continue
+		if in_mouth(u) or absf(a-outside)<.05 and absf(b-outside)<.05:continue
 		var shade:=tint.darkened(rng.randf()*.16)
 		triangle(Vector3(u,a,0),Vector3(u+1,b,0),Vector3(u+1,outside,-.02),shade)
 		triangle(Vector3(u,a,0),Vector3(u+1,outside,-.02),Vector3(u,outside,-.02),shade)
@@ -144,7 +210,8 @@ func landscape(view,e:Dictionary,side:int):
 		ocean(view,density,sea_at)
 		return
 	var tint:=Color({"Mountains":"827f68","Forest":"49693d","Savanna":"c2a65f","Grassland":"89a452"}[kind])
-	strip(0,-.008,300,-.008,tint)
+	if mouths:river(view,tint,OUT[side])
+	else:strip(0,-.008,300,-.008,tint)
 	if kind=="Mountains":
 		ridge(98,32,53,Color("8293a1"))
 		ridge(46,15,24,Color("686f6b"))
@@ -319,6 +386,8 @@ func build(view,w:Dictionary):
 			corridors.append(Vector2(x,Jetty.HEAD.x))
 			Jetty.build(view,jetty)
 		sea_at=sea(view.terrain.water,r,i)
+		find_mouths(view.terrain,view.terrain.water if e.landscape not in ["Empty","Ocean","Beach"] else {},start,along,out)
+		for m in mouths:corridors.append(Vector2((m[0]+m[1])*.5,(m[1]-m[0])*.5+1.5))
 		landscape(view,e,i)
 		if e.landscape!="Beach" and view.terrain.heights:bank(view,start,along,sea_at-.09 if e.landscape=="Ocean" and sea_at<-.3 else -.008,Color("8b8880") if e.landscape=="Ocean" else Color("7d735c"))
 		gates.sort_custom(func(a,b):return a.x<b.x)

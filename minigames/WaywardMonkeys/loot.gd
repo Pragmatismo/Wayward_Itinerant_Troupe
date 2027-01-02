@@ -229,7 +229,7 @@ func balance(dt:float):
 		return
 	if g.menu:g.menu.tell("steady","Walk with that. Running is what drops it",4.5,2)
 	var quick:float=m.pace
-	if m.scare.stage in ["tumble","thrown","bolt","fright"] or m.tricks.doing in ["swing","slide","dive"]:wobble+=dt*2.
+	if m.scare.stage in ["tumble","thrown","bolt","fright"] or m.tricks.doing in ["swing","slide","dive","vine"]:wobble+=dt*2.
 	elif not m.standing:wobble+=dt*.35
 	elif quick>2.4:wobble+=dt*clampf(quick/m.RUN,.5,1.2)/long
 	else:wobble=maxf(0.,wobble-dt*(.55 if quick>.4 else .9))

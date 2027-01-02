@@ -1,0 +1,118 @@
+{
+ "id": "river_day",
+ "name": "A day on the river",
+ "description": "A rope, a rubber ring, and a good look at everybody's legs.",
+ "icon": "swim",
+ "wear": "swimming",
+ "minutes": [
+  60,
+  300
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "sea_swimming"
+ ],
+ "suits": {
+  "fun": 0.5,
+  "adventure": 0.3,
+  "pleasant": 0.3,
+  "modesty": -0.4
+ },
+ "things": {
+  "sunbathing": 35,
+  "picnics": 45,
+  "beach_food": 25,
+  "garden_seats": 8
+ },
+ "tasks": {
+  "rv_settle": {
+   "enabled": true,
+   "lane": "Arrive",
+   "weight": 60
+  },
+  "rv_swim": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 70
+  },
+  "rv_ring": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 100
+  },
+  "rv_bed": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 95
+  },
+  "rv_sticks": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "rv_jump": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 65
+  },
+  "rv_swing": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 75
+  },
+  "rv_toe": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 22
+  },
+  "rv_skim": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "rv_rug": {
+   "enabled": true,
+   "lane": "Main Easy",
+   "weight": 35
+  },
+  "pt_ice_cream": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "rv_tan": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "rv_read": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 35
+  },
+  "rv_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 45
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 10
+  },
+  "pt_look_at_that": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 12
+  },
+  "rv_pack": {
+   "enabled": true,
+   "lane": "Leave",
+   "weight": 90
+  }
+ },
+ "most": 6,
+ "share": 85,
+ "at_least": 3,
+ "ground": "bank"
+}

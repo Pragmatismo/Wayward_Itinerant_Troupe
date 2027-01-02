@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.1,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.3,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "d9d4c8",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Perpetua Finch",
+ "model": "mara",
+ "skin": "f1cdb2",
+ "hair": "d9d4c8",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gansey/2": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 96,
+  "energy": 92,
+  "fun": 66,
+  "patience": 60,
+  "pleasant": 62,
+  "rules": 40,
+  "sociability": 58,
+  "spending": 16,
+  "temper": 34,
+  "tidiness": 36
+ },
+ "about": {
+  "age": 67,
+  "says": "she",
+  "home": "Weir Cottage",
+  "job": "",
+  "status": "widowed",
+  "loves": [
+   "sea_swimming",
+   "countryside"
+  ],
+  "hates": [
+   "hot_tub"
+  ]
+ },
+ "story": "Has swum here every day since 1961, including the one with the ice. She believes warm water is a form of giving up.",
+ "notes": "",
+ "lines": "# hello\nA: Morning! It’s *glorious*. You lose the feeling in no time.\n# anything\nA: I was in at six. I had to move a cow.\nA: Towels are for people who mean to stop.\nA: You want to get it over the shoulders *quickly*, dear. That’s true of most things.\nA: My late husband preferred a bath. Well. There we are.\nA: Goosepimples are only applause.\nA: I’ve seen everybody in this village in the altogether, at one time or another, and I still say good morning to them.\n# moan\nA: It’s like *soup*. I could have poached an egg in it.\n",
+ "links": {}
+}

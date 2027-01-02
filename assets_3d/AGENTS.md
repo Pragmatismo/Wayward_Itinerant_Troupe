@@ -14,6 +14,7 @@ Start here even if the request is just “make me a …”. Paths in commands st
 | Somebody with a toolbox, or anything about televisions | [Maintenance and televisions](guides/maintenance.md) |
 | Cinemas and the films they show, shops to fill a mall with | [Cinemas and malls](guides/mall.md) |
 | Farms, and who works on one | [Farms](guides/farm.md) |
+| Rivers, rubber rings, rope swings and everybody in the water | [Rivers](guides/river.md) |
 | Pets, wild animals and what people make of them | [Animals](guides/animals.md) |
 | What can be climbed, run along or swung from | [Holding on](guides/holds.md) |
 | Guest decisions or job integration | [Studio](character_editor/README.md), [runtime](runtime/README.md) and [guest preferences](behaviour.json) |

@@ -1,0 +1,104 @@
+{
+  "id": "lifeguard",
+  "name": "Lifeguard",
+  "parent": "hospitality",
+  "description": "Goes along the bank or round the pool, looks at everybody in the water, and blows a whistle at some of them. Sees animals off. Paint a zone to keep them to one stretch.",
+  "need": "water_safety",
+  "interval": [
+    6,
+    22
+  ],
+  "tasks": {
+    "maint_chase": {
+      "enabled": true,
+      "lane": "Reactive",
+      "weight": 100,
+      "priority": 90,
+      "interrupt": "step",
+      "request": "animal"
+    },
+    "water_patrol": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 100,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "water_whistle": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "water_stand": {
+      "enabled": true,
+      "lane": "Idle",
+      "weight": 100,
+      "priority": 10,
+      "interrupt": "step",
+      "request": ""
+    }
+  },
+  "uniform": {
+    "head": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "cap/0": true
+      }
+    },
+    "tops": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tee_polo": true
+      }
+    },
+    "bottoms": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "shorts_plain": true
+      }
+    },
+    "boots": {
+      "mode": "replace",
+      "chance": 100,
+      "groups": {},
+      "items": {
+        "tennis/0": true
+      }
+    },
+    "body": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "legs": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "full": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    },
+    "low": {
+      "mode": "remove",
+      "chance": 100,
+      "groups": {},
+      "items": {}
+    }
+  },
+  "equipment": {}
+}

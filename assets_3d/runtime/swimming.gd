@@ -18,6 +18,8 @@ var used_from=-1.
 var swimmer
 # Playing the clip of a ladder, steps or a diving board.
 var gear
+# A river or a lake, and everything there is to do in one. water/dip.gd has them from the bank until they are back on it.
+var dip
 
 var spray:MultiMeshInstance3D
 
@@ -79,6 +81,7 @@ static func lanes(world):
 			sea.id="beach_"+str(s.side)
 			sea.name=Plan.WorldData.SIDES[s.side]+" beach"
 			sea.beach=s.side
+			sea.erase("bank")
 			for j in n:
 				var edge=s.start+s.along*(s.width*(j+.5)/n)
 				if world.terrain.jetties.any(func(a):return a.side==s.side and absf((edge-a.foot).dot(a.along))<4.4):continue
@@ -92,9 +95,10 @@ static func lanes(world):
 	return result
 
 static func natural_pool(level):
-	return {"natural":true,"rim":level,"name":"Natural water","id":"water@"+str(level)}
+	return {"natural":true,"bank":true,"rim":level,"name":"Natural water","id":"water@"+str(level)}
 
 func clear():
+	if dip:dip.over_()
 	if gear:
 		var g=gear
 		gear=null
@@ -193,7 +197,12 @@ func offshore(p):
 	return surf and not surf.shore_at(p.here).is_empty() and p.game.world.terrain.jetty_at(p.here).is_empty()
 
 func leave(p):
+	if dip:
+		if phase=="play":dip.come_in()
+		else:p.halt()
+		return
 	if not immersed(p) and not offshore(p):return
+	if p.game.afloat.fetch(p):return
 	var best=exit_lane(p)
 	if best:
 		p.halt()
@@ -220,10 +229,11 @@ func steer(p,dt):
 			elapsed=0.
 			gear=Gear.new()
 			gear.begin(p,lane,true)
-		else:phase="out"
+		else:phase="play" if dip else "out"
 		used_from=p.game.minutes
 		p.game.usage.swam(p,lane.pool)
 		swimmer=p
+		if dip:return Vector2.ZERO
 	if phase=="in":return Vector2.ZERO
 	if phase=="out" and p.here.distance_to(lane.end)<.18:
 		phase="play"

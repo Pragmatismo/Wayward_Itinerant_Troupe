@@ -78,7 +78,7 @@ Give a chain the need `pastime`. `counts` is the activity it stands for, and `co
 | Activity | `activity_calm sit,breathe` | A scene that needs no furniture |
 | Share | `activity_bar_fun joke\|sing` | A scene for two, with somebody they came with |
 | Place | `sandcastle` | Put something new down to work on. It does not last for ever |
-| Swim | `sea`, `pool` or `dive` | |
+| Swim | `sea`, `pool`, `dive`, or `about` and what for, such as `about ring\|about` | The last is for [rivers and lakes](river.md) |
 
 Use, Activity, Spot and Share take a list of actions. `|` is a choice, `*2-3` repeats it, and whatever is needed to get from one to the next is filled in, so `sit,knit*2,stand` and `knit*2` both work. `@armchairs` in the models of a Use or Find step is anything labelled with that activity.
 

@@ -113,7 +113,8 @@ func follow(at:Vector2,dt:=1.,all:=false):
 	var todo:=[]
 	for id in world.objects:
 		var o:Dictionary=world.objects[id]
-		if made.has(id) or not is_instance_valid(o.node):continue
+		# What floats is somewhere else by now. afloat.gd keeps something solid under each of those.
+		if made.has(id) or not is_instance_valid(o.node) or Cat.entries.get(o.f.get("model",""),{}).has("floats"):continue
 		var d:float=o.at.distance_to(at)
 		if d>NEAR+BIGGEST:continue
 		d-=size(Cat.appearance(o.f))

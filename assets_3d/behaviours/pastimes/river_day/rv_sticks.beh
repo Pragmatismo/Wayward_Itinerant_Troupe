@@ -1,0 +1,53 @@
+{
+ "id": "rv_sticks",
+ "name": "Diving sticks",
+ "need": "pastime",
+ "counts": "sea_swimming",
+ "company": true,
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Swim",
+   "title": "Three in, and no pushing",
+   "arg": "about sticks|handstand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "And that is why you have a cabinet",
+   "arg": "tall_story|fist_pump mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Rub down",
+   "arg": "towel_off|shake_out_sand sea",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Spot",
+   "title": "Back to the towel",
+   "arg": "lie_down,bask|doze",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

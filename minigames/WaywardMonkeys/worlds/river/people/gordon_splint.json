@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.2,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.5,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "a89a80",
+ "arm_hair": 0.05,
+ "belly_hair": 0.2,
+ "chest_hair": 0.3,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.25,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Gordon Splint",
+ "model": "leo",
+ "skin": "d99f78",
+ "hair": "a89a80",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_polo": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "moustache": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "cap/0": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tennis/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 30,
+  "energy": 62,
+  "fun": 24,
+  "patience": 40,
+  "pleasant": 48,
+  "rules": 96,
+  "sociability": 66,
+  "spending": 14,
+  "temper": 54,
+  "tidiness": 88
+ },
+ "about": {
+  "age": 52,
+  "says": "he",
+  "home": "The hut, by the weir",
+  "job": "lifeguard",
+  "status": "divorced",
+  "loves": [
+   "sea_swimming",
+   "coffee"
+  ],
+  "hates": [
+   "picnics"
+  ]
+ },
+ "story": "Water Safety Officer, for the council, since there was an incident with a pedalo. He has a whistle, a net and a list of things that are not allowed, and the list is getting longer as he looks at it.",
+ "notes": "",
+ "lines": "# hello\nA: Have you waited an *hour*? Since your sandwich?\n# anything\nA: No running. No bombing. No *combination* of the two.\nA: I’ve never lost anybody. I lost a *shoe*.\nA: That rope’s not been inspected. I’ve inspected the *knot*. I’m not saying what I think of the knot.\nA: It’s only eight foot deep, but it’s the same eight foot all the way along. People forget that.\nA: I can blow this whistle in three languages.\nA: That’s an unattended lilo. That’s how it *starts*.\n# moan\nA: There’s a vicar in there doing *bombs*. I’ve nobody above him to tell.\n",
+ "links": {}
+}

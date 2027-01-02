@@ -436,6 +436,7 @@ func advance(dt,input,run,look):
 	if job and job.phase!="approach":return
 	if driver!=null and driver.drive(self,dt):return
 	if swim.gear and swim.carried(self,dt):return
+	if swim.dip and swim.phase=="play" and swim.dip.drive(dt):return
 	if game.romance.hands.led(self):
 		if not moving():
 			game.romance.hands.walk(self,dt)

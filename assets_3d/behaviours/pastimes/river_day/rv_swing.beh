@@ -1,0 +1,52 @@
+{
+ "id": "rv_swing",
+ "name": "Have a go on the rope",
+ "need": "pastime",
+ "counts": "sea_swimming",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Swim",
+   "title": "It has held worse",
+   "arg": "about swing|jump|about",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s5"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Did anybody see that?",
+   "arg": "fist_pump|tall_story mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Rub down",
+   "arg": "towel_off|shake_out_sand sea",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Spot",
+   "title": "Back to the towel",
+   "arg": "lie_down,bask|doze",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5"
+  },
+  "s5": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 45,
+   "y": 285
+  }
+ }
+}

@@ -804,7 +804,7 @@ func decide(p):
 				if keys:g.activity(p,step.id,keys.pick_random(),true)
 		"swim":
 			if not g.mischief.go_ahead(p,step.lane):m.pool_retry=elapsed+60.
-			elif p.swim.start(p,step.lane):
+			elif g.afloat.swim(p,step.lane):
 				change_for_pool(p)
 				m.last_pool=step.lane.pool
 				m.just_swam=true

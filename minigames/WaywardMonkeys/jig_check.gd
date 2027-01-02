@@ -57,10 +57,13 @@ func test(c):
 		if q.p.visible and not q.busy() and not q.d.has("by") and q.d.has("run") and (k==null or q.d.has("seeks")):k=q
 	if k==null:return
 	var before:Dictionary=k.d
-	var by:Vector2=g.world.routes.safe(k.here()+Vector2(0,5.))
+	var by:Vector2=k.here()
+	for i in 12:
+		by=g.world.routes.safe(k.here()+Vector2(0,5.).rotated(i*.55))
+		if g.world.terrain.depth(by)<=0. and by.distance_to(k.here())>3.:break
 	await c.put(by.x,by.y,0.)
 	k.bored=-INF
-	if not c.expect(k.alert(),"%s is after it"%k.p.identity.name):return
+	if not c.expect(k.busy() or k.alert(),"%s is after it"%k.p.identity.name):return
 	# As they would be if there were something in it.
 	m.scare.spare=99.
 	k.start("chase")

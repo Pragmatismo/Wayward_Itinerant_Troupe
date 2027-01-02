@@ -1146,6 +1146,15 @@
     "rules": 8,
     "sociability": -10
    }
+  },
+  "lifeguard": {
+   "a": "a lifeguard",
+   "wage": 2,
+   "lean": {
+    "rules": 16,
+    "patience": -6,
+    "energy": 10
+   }
   }
  },
  "farmer": {

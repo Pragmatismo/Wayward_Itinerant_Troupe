@@ -312,6 +312,24 @@ Furrow’s End, on a warm afternoon. Big animals, friendly people and three prof
 - [ ] A scarecrow to stand in for. And then to dress
 - [ ] Pigs, and mud, which comes off on people
 
+## 11. The River
+
+Lower Dabbling, on the hottest day of the year.
+
+- [x] A wide river from one side of the map to the other, that goes somewhere, with an island and a ford
+- [x] Trees over it, boughs to run along, vines, and a creeper from one side to the other
+- [x] Rubber rings, air beds and rafts that drift, give and tip, with people on them
+- [x] Swimmers to tread on
+- [x] People from before, on their day off, and a lifeguard
+- [ ] Move things until the routes are right, by playing it
+- [ ] Six stages, and a party
+
+### Suggestions (?)
+
+- [ ] A swan, who considers it his
+- [ ] A punt with somebody in it, going slowly from one end to the other
+- [ ] A party on a raft. Papa has taken the river
+
 **After this:** the village fête, with everything that was too common for her ladyship. Then a night train, long and thin, with a roof to run along.
 
 ## Levels

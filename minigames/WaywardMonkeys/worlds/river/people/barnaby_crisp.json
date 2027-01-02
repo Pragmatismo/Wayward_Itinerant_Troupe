@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a5a30",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Barnaby Crisp",
+ "model": "leo",
+ "skin": "eebd9b",
+ "hair": "8a5a30",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_sun": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tennis/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 66,
+  "energy": 62,
+  "fun": 76,
+  "patience": 50,
+  "pleasant": 74,
+  "rules": 34,
+  "sociability": 70,
+  "spending": 50,
+  "temper": 20,
+  "tidiness": 34
+ },
+ "about": {
+  "age": 31,
+  "says": "he",
+  "home": "A flat in town",
+  "job": "",
+  "status": "going out",
+  "loves": [
+   "picnics",
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "Brought a ring. It is in the jam. He has lost track of which jam.",
+ "notes": "",
+ "lines": "# hello\nA: Hi! She said yes! She said yes to the *swim*. I’m working up to the other thing.\n# anything\nA: The ring was in the jam. She ate the jam. We’re waiting.\nA: I’ve got her on a raft for two. It’s only got one way off it.\nA: Do I look relaxed? I’ve been *practising*.\n",
+ "links": {
+  "imogen_thistle": {
+   "says": "girlfriend",
+   "bond": 96,
+   "notes": ""
+  }
+ }
+}

@@ -54,7 +54,7 @@ func steer(dt:float):
 			var round_:=wrapf(atan2(m.velocity.x,m.velocity.z)+PI-yaw,-PI,PI)
 			yaw=wrapf(yaw+clampf(round_*7.,-4.6,4.6)*dt,-PI,PI)
 		return
-	if told<1.1 or m.pace<.8 or m.tricks.doing=="scramble" or m.tricks.doing=="swing":return
+	if told<1.1 or m.pace<.8 or m.tricks.doing=="scramble" or m.tricks.doing in ["swing","vine"]:return
 	# Not when it is coming straight at the camera, or it would chase its own tail.
 	var off:=wrapf(atan2(m.velocity.x,m.velocity.z)+PI-yaw,-PI,PI)
 	if absf(off)>2.2:return

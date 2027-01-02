@@ -227,6 +227,8 @@ Drag **Flow arrow** from inside the pool to set a single gentle current. Click w
 4. **Water only** paints a fixed level without digging. Use it over a ramp to make a beach. **Drain** removes water from the brushed squares and leaves the terrain intact. Undo reverses a whole stroke. When you reshape the bed the water stays level. Raised islands appear automatically.
 5. Enable **Water depth overlay** while landscaping. Gold means normal walking below 10 cm, turquoise means wading from 10 through 75 cm, and blue means swimming above 75 cm. Rendered views follow the contours. Outlines use the centre of each metre square. The pointer readout gives local depth.
 
+Water that runs off two edges of the map is a [river](../guides/river.md). It flows from one to the other and carries on beyond both.
+
 For easy access keep a gentle slope down to the water. Give automatic swimmers a clear straight stretch in deep water and a walkable approach. The separate **Pool** tool retains its own rim, floor, flow and swimming rules.
 
 ### Dance area

@@ -1,0 +1,9 @@
+{
+  "about": "When things open and who comes. As in minigames/Sunward/schedule.json.",
+  "setup": 30,
+  "guests": {"limit": 30, "occupancy": 60, "crowd": {"Guest": 55, "Local": 45}},
+  "places": {},
+  "teams": {},
+  "events": [],
+  "weather": {"forecast": true}
+}

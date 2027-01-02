@@ -190,6 +190,7 @@ func residents():
 	await go(home+Vector3(-5,0,-1),[],func():return m.position.distance_to(home+Vector3(-5,0,-1))<.6,300)
 	dog.global_position=home+Vector3(1,0,.4)
 	dog.rotation.y=PI*.5
+	dog.clear()
 	c.expect(await c.until(func():return dog.hunting(),400),"A corgi gets the scent %s of %d, %s %s %.1f, %s"%[dog.now,A.scent.get(m,[]).size(),dog.body.clip,dog.alarm,dog.hunt.bored-g.behaviour.elapsed,dog.global_position-m.position])
 	c.expect(await c.until(func():return m.scare.count.tumbles>0,900),"And the monkey gets the corgi %s %s %.2f m, %s"%[dog.hunt.doing,dog.hunt.count,dog.here.distance_to(m.here),m.scare.stage])
 	# Bought off.

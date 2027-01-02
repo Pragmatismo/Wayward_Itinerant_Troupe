@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.4,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "b9b0a0",
+ "arm_hair": 0.05,
+ "belly_hair": 0.2,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.45,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Otto Plimsoll",
+ "model": "leo",
+ "skin": "f3cdb0",
+ "hair": "b9b0a0",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_sun": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/0": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 24,
+  "energy": 10,
+  "fun": 60,
+  "patience": 94,
+  "pleasant": 82,
+  "rules": 40,
+  "sociability": 44,
+  "spending": 30,
+  "temper": 8,
+  "tidiness": 26
+ },
+ "about": {
+  "age": 58,
+  "says": "he",
+  "home": "Two, The Moorings",
+  "job": "",
+  "status": "divorced",
+  "loves": [
+   "sunbathing",
+   "sea_swimming"
+  ],
+  "hates": [
+   "gym"
+  ]
+ },
+ "story": "He lay down on a lilo in 1987 and has been getting in and out of it ever since. A retired tax inspector. Nobody has ever seen him wet above the wrist.",
+ "notes": "",
+ "lines": "# hello\nA: Shh. I’m very nearly not here.\n# anything\nA: I once drifted as far as Lower Wapping. They were very nice about it.\nA: Thirty years I made people anxious for a living. This is me giving it *back*.\nA: There’s an art to doing nothing. You mustn’t let your *feet* know.\nA: My ex-wife says I let life pass me by. It’s doing about half a mile an hour. I’ve *timed* it.\nA: If I close my eyes I’m in the Maldives. If I open them, there’s a cow.\n# moan\nA: Something *landed* on me. I’d just got to the good bit of not thinking.\n",
+ "links": {}
+}
