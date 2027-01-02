@@ -151,6 +151,7 @@ func dismiss():
 		if k.has_method("retire"):k.retire()
 		elif k.busy():k.hand_back()
 		k.put_down()
+		if is_instance_valid(k.p):k.p.body.without=[]
 	keepers.clear()
 
 func ending():
@@ -260,6 +261,16 @@ func over(k)->bool:
 	return at_home() or not ground(k,m.here,EDGE) or aloft() or not minds(k)
 
 func allowed(k,q:Vector2)->bool:return true if k.has_method("beyond") else q.distance_to(home)>safe or up>2. if k.d.has("seeks") else ground(k,q)
+
+# A monkey coming the other way at some speed. True if it met anybody who minds.
+func bowled(v:Vector3)->bool:
+	for k in keepers.values():
+		var by:Vector3=m.position-k.p.global_position
+		if by.y<-.3 or by.y>1.9 or Vector2(by.x,by.z).length()>.62:continue
+		if k.topple(Vector2(v.x,v.z).normalized(),"bowled"):
+			count.bowled=count.get("bowled",0)+1
+			return true
+	return false
 
 # Something has gone off a stall, and there is somebody behind it. True if they will see to it.
 func robbed(what:Dictionary)->bool:

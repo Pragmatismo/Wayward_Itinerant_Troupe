@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.2,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.4,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "5a4636",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.4,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Mr Pugh",
+ "model": "leo",
+ "skin": "e8b691",
+ "hair": "5a4636",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "moustache": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "flat_cap/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 54,
+  "energy": 66,
+  "fun": 50,
+  "patience": 80,
+  "pleasant": 72,
+  "rules": 66,
+  "sociability": 58,
+  "spending": 20,
+  "temper": 24,
+  "tidiness": 40
+ },
+ "about": {
+  "age": 52,
+  "says": "he",
+  "home": "Surgery Cottage",
+  "job": "Vet",
+  "status": "single",
+  "loves": [
+   "pets",
+   "countryside"
+  ],
+  "hates": []
+ },
+ "story": "The vet. He came to see one cow on Tuesday and has been offered tea ever since. He wears one glove. Nobody asks.",
+ "notes": "",
+ "lines": "# hello\nA: I’d shake hands, only I’ve just been busy.\n# anything\nA: She’ll be right as rain. I’ve had a good feel about.\nA: Warm hands. That’s the whole of it. They teach you that on the first day.\nA: I’ve had my arm in places I couldn’t find on a map.\nA: That horse is called The Vicar. I had to ring the Vicar about it. It was a *very* difficult call.\nA: Cough. Not you.\n# moan\nA: Lost my watch. I’ve a fair idea where.\n",
+ "links": {}
+}

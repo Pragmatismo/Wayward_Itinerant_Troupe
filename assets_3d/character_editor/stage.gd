@@ -5,6 +5,7 @@ const Attach = preload("res://attachments.gd")
 const Flex = preload("res://flex.gd")
 const Library = preload("res://prop_library.gd")
 var items: Array[MeshInstance3D] = []
+var without := []        # assets that are not in their hands after all, whatever the clip says
 var cache := {}
 var show_sockets := false
 const Motion = preload("res://motion.gd")
@@ -305,6 +306,7 @@ func _pose_props(clip: Dictionary, frame: float, body_shift:Vector3) -> void:
 			items.append(instance)
 			origin.add_child(instance)
 		var item := items[i]
+		item.visible = p.asset not in without
 		if p.has("cloth"):
 			item.set_meta("recipe","")
 			item.material_override=null

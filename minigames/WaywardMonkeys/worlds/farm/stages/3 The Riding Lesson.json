@@ -16,7 +16,7 @@
   },
   {
    "name": "A riding crop",
-   "where": "on the wall in the paddock. The one that horses go over",
+   "where": "in Davina’s hand, until something knocks her over. There is a spare on the wall in the paddock, the one that horses go over",
    "show": "riding_crop|Black",
    "asset": [
     "riding_crop"
@@ -24,16 +24,12 @@
    "only": 1
   },
   {
-   "name": "The lucky horseshoe. The one at the top",
-   "where": "the very top of the wind pump, over the stubble. There is a ladder up the leg of it",
-   "show": "horseshoe|Lucky",
+   "name": "A horseshoe. Any of them",
+   "where": "nailed up over each of the stable doors, where nothing but a horse can reach. Sit on his head and be quick. There is another at the very top of the wind pump",
+   "show": "horseshoe|Iron",
    "asset": [
     "horseshoe"
-   ],
-   "variant": [
-    "Lucky"
-   ],
-   "only": 1
+   ]
   }
  ],
  "medals": {
@@ -79,7 +75,7 @@
  ],
  "level": {
   "time": 10.4,
-  "guests": 5,
+  "guests": 30,
   "not_yet": [
    "barnaby_crisp",
    "imogen_thistle",
@@ -87,7 +83,19 @@
    "hilda_bagshaw"
   ],
   "doing": {
-   "a_picnic": 0.5
+   "a_picnic": [
+    "Maud Furrow",
+    0.2
+   ],
+   "field_yoga": [
+    "Skye Bellweather",
+    0.12
+   ],
+   "life_drawing": [
+    "Ambrose Turpin",
+    0.1
+   ],
+   "on_the_farm": 0.9
   }
  }
 }

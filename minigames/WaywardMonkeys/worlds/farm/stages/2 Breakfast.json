@@ -65,7 +65,7 @@
  ],
  "level": {
   "time": 8.3,
-  "guests": 0,
+  "guests": 20,
   "not_yet": [
    "reg_bagshaw",
    "hilda_bagshaw",
@@ -73,8 +73,20 @@
    "imogen_thistle",
    "bunty_walker",
    "kit_larkin",
-   "davina_snaffle"
+   "davina_snaffle",
+   "piers_lattimer",
+   "clementine_lattimer"
   ],
-  "doing": {}
+  "doing": {
+   "field_yoga": [
+    "Skye Bellweather",
+    0.3
+   ],
+   "life_drawing": [
+    "Ambrose Turpin",
+    0.1
+   ],
+   "on_the_farm": 0.9
+  }
  }
 }

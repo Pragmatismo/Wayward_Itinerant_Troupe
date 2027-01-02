@@ -14,16 +14,12 @@
    "only": 1
   },
   {
-   "name": "The lucky horseshoe. The one at the top",
-   "where": "the very top of the wind pump, over the stubble. There is a ladder up the leg of it",
-   "show": "horseshoe|Lucky",
+   "name": "A horseshoe. Any of them",
+   "where": "nailed up over each of the stable doors, where nothing but a horse can reach. Sit on his head and be quick. There is another at the very top of the wind pump",
+   "show": "horseshoe|Iron",
    "asset": [
     "horseshoe"
-   ],
-   "variant": [
-    "Lucky"
-   ],
-   "only": 1
+   ]
   },
   {
    "name": "The prize marrow",
@@ -100,9 +96,15 @@
  ],
  "level": {
   "time": 18.6,
-  "guests": 24,
+  "guests": 42,
   "doing": {
-   "a_picnic": 0.35
+   "a_picnic": [
+    "Maud Furrow",
+    "Reg Bagshaw",
+    "Hilda Bagshaw",
+    0.3
+   ],
+   "on_the_farm": 0.9
   }
  }
 }

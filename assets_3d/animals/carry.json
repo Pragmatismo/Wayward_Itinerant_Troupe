@@ -169,6 +169,8 @@
   "feed_bucket": {"slot": "tail", "from": 0.37, "size": 0.55, "plays": "show"},
   "egg_basket": {"slot": "tail", "from": 0.3, "size": 0.62, "plays": "show", "minds": 0.6},
   "cow_bell": {"slot": "neck", "bone": "neck", "at": [0, -0.085, 0.06], "turn": [10, 0, 0], "size": 0.55, "plays": "mirror", "minds": 0.5},
+  "punnet": {"slot": "arm", "size": 0.8, "plays": "eat", "minds": 0.35},
+  "painters_palette": {"slot": "back", "size": 0.8, "plays": "show", "minds": 0.5},
   "horseshoe": {"slot": "neck", "bone": "neck", "at": [0, -0.06, 0.062], "turn": [-70, 0, 0], "size": 0.55, "plays": "show"},
   "briefcase": {"slot": "tail", "from": 0.325, "size": 0.62, "plays": "show"},
   "rosette": {"slot": "neck", "bone": "neck", "at": [0.0, -0.075, 0.074], "turn": [118, 0, 0], "size": 0.95, "plays": "mirror"},

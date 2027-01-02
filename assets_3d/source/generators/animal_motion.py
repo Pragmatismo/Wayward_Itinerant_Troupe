@@ -253,6 +253,9 @@ def monkey():
     # Up on somebody's shoulders with a leg either side of their neck, holding on to their hair.
     astride=lambda y,x,z=0,j=0,b=0:P(move=(0,-.150+b,.050),hips=-70,spine=10,chest=14,neck=26,head=(30+x,y,z),jaw=j,tail=(50,-10,-20,-10,10),sway=(6,10,12,10,6),hands={'L':(.050,.150,.170,10),'R':(.050,.150,.170,10)},feet={'L':(.100,-.020,.090,30,10),'R':(.100,-.020,.090,30,10)})
     r.clip('ride',48,[(0,astride(0,-6)),(12,astride(-22,-10,-4,8,.008)),(24,astride(0,-6,0,0)),(36,astride(24,-10,4,8,.008))])
+    # And then somebody's whole view of the world is two small palms.
+    peek=lambda y,x,z=0,j=0,b=0:P(move=(0,-.130+b,.085),hips=-58,spine=20,chest=22,neck=22,head=(26+x,y,z),jaw=j,tail=(40,-20,-20,-10,10),sway=(10,14,10,10,6),hands={'L':(.048,-.010,.300,75),'R':(.048,-.010,.300,75)},feet={'L':(.100,-.020,.090,30,10),'R':(.100,-.020,.090,30,10)})
+    r.clip('blindfold',24,[(0,peek(0,-6,0,14)),(6,peek(-14,-10,-8,20,.010)),(12,peek(0,-6,0,14)),(18,peek(14,-10,8,20,.010))])
     # Held out at arm's length under the arms, and having none of it.
     def kick_(i):
         a=math.sin(i*T/4);b=math.cos(i*T/4)

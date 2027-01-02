@@ -252,6 +252,25 @@ def picnic():
     chain(G,'pn_boot','Step in something',walk('The short way','zone'),act('It was not mud','step_in_something',''),act('Say nothing','look_at_the_sky|check_watch',''))
     chain(G,'pn_sky','Wonder about the weather',act('It was nice when you left','look_at_the_sky','mate'))
     chain(G,'pn_straw','Be rural',act('One lives here now','chew_a_straw',''))
+# ------------------------------------------------------------------ a day on a farm
+def farm():
+    F='on_the_farm'
+    chain(F,'fm_low','Pick some strawberries',walk('Out to the rows','@picking',1,no='end'),act('Right in the middle','pick_low','look'),act('One for the box','quality_control',''),maybe('A few more?',55),act('A few more','pick_low','look'),act('Look at the size of that','would_you_look_at_that','mate'),counts='picking')
+    chain(F,'fm_high','Get some off the top',walk('Under the trees','@orchards',1,no='end'),act('Up on your toes','pick_high','look'),act('See what one is like','quality_control',''),act('It had a worm in it','step_in_something|tall_story','mate'),counts='orchards')
+    chain(F,'fm_shop','Buy a jar of something from nobody',walk('Is there anybody there?','@farm_shop',1,no='end'),act('Look at all of it','weigh_it_up|look_down_your_nose|smell_the_flowers','look'),act('Put something in the tin','be_honest','look'),act('It was more or less right','look_at_the_sky|smarten_up',''),counts='farm_shop')
+    chain(F,'fm_path','Find out where the path goes',walk('It went this way','zone',1),act('It is on the map','which_way','mate'),act('It is through the cow','point_out|sulk','mate'))
+    chain(F,'fm_snap','Have your photo taken with something',pet('Say grass','photo','cow|sheep|horse|goat'),act('It had its eyes shut','look_at_your_photos|belly_laugh','mate'),counts='countryside')
+    chain(F,'fm_sheep','Count the sheep',act('One. Two','point_out','look'),act('That one moved','look_at_the_sky|sulk',''),act('One','point_out|doze_standing',''))
+def life_class():
+    L='life_drawing'
+    chain(L,'lc_paint','Paint the cow',use('She has moved','cow_easel','paint,measure_it|step_back,paint,not_quite|step_back|measure_it',**END),counts='painting')
+    chain(L,'lc_again','Paint the other end',use('She has turned round','cow_easel','not_quite,paint*1-2,step_back',**END),act('Art','look_down_your_nose|take_a_bow_to_yourself',''),counts='painting')
+    chain(L,'lc_look','Look at somebody else\'s',walk('Go and see','@painting',1,no='end'),act('Say nothing for a while','look_down_your_nose|weigh_it_up','look'),act('Say something','point_out|polite_applause|belly_laugh','mate'),counts='painting')
+def field_yoga():
+    Y='field_yoga'
+    chain(Y,'fy_flow','Salute the sun',use('Mind what is on the mat','yoga_mat','step_on,stretch|bend|balance*3-5,step_off',**END),counts='yoga')
+    chain(Y,'fy_sheep','Share a mat with a sheep',act('It is in your space','point_out|shoo_away|belly_laugh','mate'),use('Carry on','yoga_mat','step_on,balance|squat*2-3,step_off',**END),counts='yoga')
+    chain(Y,'fy_still','Be at one with the field',scene('Cross-legged','activity_calm sit,breathe,palms|reach_up|twist*1-2,peek|breathe'),act('Something has been at one with your bag','stretch_yawn|sulk',''),counts='yoga')
 # ------------------------------------------------------------------ a river
 def river():
     """about is one of the things water/dip.gd knows how to do, or several. They do that first and then see how they feel."""
@@ -478,6 +497,15 @@ def files():
         {'sunbathing':75,'picnics':45,'beach_food':25,'garden_seats':8},
         {'Arrive':{'rv_settle':60,'rv_swim':30},'Main':{'rv_swim':70,'rv_ring':100,'rv_bed':95,'rv_sticks':60,'rv_jump':65,'rv_swing':75,'rv_toe':22,'rv_skim':25,'rv_rug':30,'rv_lounger':80,'pt_ice_cream':30},'Easy':{'rv_ring':45,'rv_even':85,'rv_tan':45,'rv_read':35,'rv_sit':45,'rv_rug':30,'pt_snap':10,'pt_look_at_that':12},'Leave':{'rv_pack':90}},
         {'fun':.5,'adventure':.3,'pleasant':.3,'modesty':-.4},most=6,share=85,at_least=3,ground='bank')
+    pastime('on_the_farm','A day on the farm','Strawberries, a cow, and a shop with nobody in it.','wellies','',(60,300),'morning midday afternoon evening',['picking','farm_shop','countryside'],
+        {'countryside':45,'picnics':30,'garden_seats':14},{'Arrive':{'fm_path':55},'Main':{'fm_low':100,'fm_high':75,'fm_shop':70,'fm_snap':55,'pn_gate':45,'pn_horse':45,'pn_big':30,'pt_fuss':35,'pt_fetch':25},'Easy':{'fm_path':35,'fm_sheep':25,'pn_boot':25,'pn_straw':30,'pt_sit':55,'pt_people':25,'pt_snap':15,'pn_sky':15},'Leave':{'fm_shop':60}},
+        {'pleasant':.4,'adventure':.3,'energy':.2},fair=True,most=4,share=85,at_least=5,brings=['']*4+['jam_jar|Strawberry','jam_jar|Honey','punnet|Strawberries','punnet|Plums','pork_pie|Default'])
+    pastime('life_drawing','Life drawing','There is a model. She is a Friesian, and she will not hold still.','paintbrush','',(60,240),'morning midday afternoon',['painting'],
+        {'painting':100},{'Arrive':{'lc_paint':90},'Main':{'lc_paint':100,'lc_again':60},'Easy':{'lc_look':45,'pt_stretch':15},'Leave':{'lc_look':50}},
+        {'patience':.5,'fun':.2,'energy':-.2},fair=True,most=3,share=80,at_least=1)
+    pastime('field_yoga','Yoga, with sheep','Stretching, in a field, with company.','yoga','sports',(45,120),'morning midday afternoon evening',['yoga'],
+        {'yoga':60},{'Arrive':{'fy_flow':90},'Main':{'fy_flow':100,'fy_sheep':60},'Easy':{'fy_still':70,'pt_stretch':20},'Leave':{'fy_still':60}},
+        {'energy':.5,'patience':.3,'fun':.2},fair=True,most=4,share=85,at_least=3,outdoors=True)
     pastime('gone_fishing','Gone fishing','A stool, a flask, and something down there that is cleverer than you are.','fishingrod','',(90,420),'morning midday afternoon evening',['angling'],
         {'angling':100},{'Arrive':{'af_sit':90},'Main':{'af_sit':100,'af_bite':90,'af_doze':45},'Easy':{'af_stretch':30,'af_tell':35},'Leave':{'af_tell':60}},
         {'patience':.7,'energy':-.3,'sociability':-.4},most=1,share=100,at_least=1)
@@ -498,7 +526,7 @@ def files():
 
 
 if __name__=='__main__':
-    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,picnic,river,angling,mall,files):f()
+    for f in (anywhere,beach,pool,hot_tub,spa,bar,dancing,arcade,workout,tennis,golf,fair,floral,quiet,meal,shopping,harbour,garden_party,picnic,river,farm,life_class,field_yoga,angling,mall,files):f()
     if OUT.exists():shutil.rmtree(OUT)
     for folder,d in CHAINS.values():
         at=OUT/folder;at.mkdir(parents=True,exist_ok=True);(at/(d['id']+'.beh')).write_text(json.dumps(d,indent=1,ensure_ascii=False)+'\n')

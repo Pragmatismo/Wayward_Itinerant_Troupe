@@ -2,7 +2,7 @@
 
 A pastime is a job for somebody on holiday: beach time, a night at the bar, enjoying the flowers. It says what to wear, where to be, what people do there and roughly how long for. Each is one file, `assets_3d/pastimes/<id>.json`, and what people do is made of [behaviour chains](../character_editor/README.md) in `assets_3d/behaviours/pastimes`. Edit both in Character Studio under **Pastimes** and **Behaviour**. A project's own files go in its `pastimes` and `behaviours` folders and are used first.
 
-There are twenty-five: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour, a morning round the market, the lantern walk, a garden party, croquet, getting lost in the hedges, the flower show, a few words, a waltz and a picnic.
+They include: beach time, pool time, hot tub, spa day, a night at the bar, dancing, arcade, workout, tennis, crazy golf, the fair, floral beauty, a quiet hour, a long meal, shopping, a turn round the harbour, a morning round the market, the lantern walk, a garden party, croquet, getting lost in the hedges, the flower show, a few words, a waltz, a picnic, a day on the farm, life drawing, yoga with sheep, a day on the river, gone fishing, round the shops and the pictures.
 
 ## Where
 
@@ -59,6 +59,7 @@ On the beach people put down a towel and it keeps their place. They walk off, sw
 | `fair` | Not worth starting in the rain |
 | `most`, `share` | Biggest group, and how likely friends are to come along |
 | `suits` | Traits it appeals to, from -1 to 1 |
+| `outdoors` | When nothing is painted, only things with nothing over them make a place for it |
 | `place`, `at_least`, `ground` | Activities or models that make a place for it when nothing is painted, how many, and what they must stand on |
 | `things` | Activities or models they use there without a chain, and how much |
 | `tasks` | Chains, with a weight and a `lane`: Arrive, Main, Easy or Leave. A chain can be in several, such as `"Main Easy"`. In Arrive and Leave the weight is the chance out of 100 |

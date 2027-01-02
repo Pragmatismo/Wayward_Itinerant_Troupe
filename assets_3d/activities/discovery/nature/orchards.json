@@ -1,0 +1,15 @@
+{
+  "name": "The orchard",
+  "icon": "ladder",
+  "sell": "All the best ones are at the top.",
+  "place": "The orchard",
+  "also": {
+    "relaxation": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

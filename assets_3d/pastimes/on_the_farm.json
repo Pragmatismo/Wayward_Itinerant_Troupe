@@ -1,0 +1,129 @@
+{
+ "id": "on_the_farm",
+ "name": "A day on the farm",
+ "description": "Strawberries, a cow, and a shop with nobody in it.",
+ "icon": "wellies",
+ "wear": "",
+ "minutes": [
+  60,
+  300
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "picking",
+  "farm_shop",
+  "countryside"
+ ],
+ "suits": {
+  "pleasant": 0.4,
+  "adventure": 0.3,
+  "energy": 0.2
+ },
+ "things": {
+  "countryside": 45,
+  "picnics": 30,
+  "garden_seats": 14
+ },
+ "tasks": {
+  "fm_path": {
+   "enabled": true,
+   "lane": "Arrive Easy",
+   "weight": 55
+  },
+  "fm_low": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 100
+  },
+  "fm_high": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 75
+  },
+  "fm_shop": {
+   "enabled": true,
+   "lane": "Main Leave",
+   "weight": 70
+  },
+  "fm_snap": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 55
+  },
+  "pn_gate": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "pn_horse": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "pn_big": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 30
+  },
+  "pt_fuss": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 35
+  },
+  "pt_fetch": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 25
+  },
+  "fm_sheep": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pn_boot": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pn_straw": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  },
+  "pt_sit": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 55
+  },
+  "pt_people": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 25
+  },
+  "pt_snap": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  },
+  "pn_sky": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 85,
+ "at_least": 5,
+ "brings": [
+  "",
+  "",
+  "",
+  "",
+  "jam_jar|Strawberry",
+  "jam_jar|Honey",
+  "punnet|Strawberries",
+  "punnet|Plums",
+  "pork_pie|Default"
+ ]
+}

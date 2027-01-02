@@ -4,7 +4,7 @@ Everything works on any map. The pieces are under **Farm** in Architecture, Equi
 
 | | |
 |---|---|
-| **Loose box** | A stable with a horse in it, in the coat its variant is named after, or **Empty**. Three in a row is a stable block. Open the door and the horse goes for a walk |
+| **Loose box** | A stable with a horse in it, in the coat its variant is named after, or **Empty**. There is a board over the door for a horseshoe. Three in a row is a stable block. Open the door and the horse goes for a walk |
 | **Milking stall** | The same with a cow. Somebody can sit down and milk her |
 | **Post and rail fence** and **Dry stone wall** | 3 metres to a piece, with a **Five-bar gate** and a **Stile** to go in the gaps. A monkey runs along them and a sheepdog goes over them |
 | **Barn with a loft** | Right through from front to back, with beams across it and a loft at one end |
@@ -18,6 +18,10 @@ Everything works on any map. The pieces are under **Farm** in Architecture, Equi
 | **Bicycles, leant up** | Two, on each other |
 | **Picnic for two** | A quilt, two cushions, strawberries and champagne, for [a couple](romance.md). It faces the way the cushions do, which is where the water wants to be |
 | **Harvest display** | Sheaves, a marrow, pumpkins and what was left over |
+| **Outside tap** | Too much water and a hose. It has an **Off** and an **On**, and `squirts` in the kit says where the handle is, where the end of the hose gets to, how far the water goes and for how long. In the [monkey game](../../minigames/WaywardMonkeys/README.md#furrows-end) it is turned on people |
+| **Pick your own** | A table of punnets and a sign. People pick in the rows of vegetables and under the fruit trees |
+| **Farm shop** | Jam, eggs, honey and a tin for the money. There is nobody in it |
+| **Easel, with a cow** | **Back**, **Front** or **Modern**. Somebody stands at it and paints, so put it where there is a cow to look at |
 | **Duck house** | In the lake, at the height of the water, with [ducks](animals.md#on-the-water) |
 | **Little jetty**, **Lily pads**, **Bulrushes** | Under **Lakeside** in Landscaping. Lily pads go at the height of the water |
 
@@ -34,6 +38,14 @@ The **Horsewoman** is a job too, and it is not clear who gave it to her. She is 
 **A picnic** is a [pastime](pastimes.md). Put down a **Picnic on a rug** and people come and sit on it, eat what is there, lie in the sun, wave at a wasp, lean on a gate to look at the cows, give a horse a carrot, and step in something. People with an interest in the **countryside** do the last few whatever they came for.
 
 If there is a dog about they call it over, throw a ball for it, wipe their hand afterwards, make a fuss of it and rub its belly. They pat the horses. [Any animal](animals.md#people) will do.
+
+**A day on the farm** is for everybody else. They pick strawberries on their knees and plums on their toes, put some money in the tin at the farm shop, have their picture taken with a cow, and find that the path goes through it. Some carry a jar, a pie or a punnet about with them.
+
+**Life drawing** wants one easel. The model is a cow.
+
+**Yoga, with sheep** wants three **Yoga mats** out of doors. The sheep come with the field.
+
+**Day tripper** is a group of people with wellingtons, flat caps, straw hats and sunglasses, for the `crowd` in a project's [schedule](guests.md).
 
 ## A barn dance
 
@@ -52,4 +64,6 @@ python3 assets_3d/source/generators/lakeside.py
 python3 assets_3d/source/generators/lakeside_motion.py
 python3 assets_3d/source/generators/riding.py
 python3 assets_3d/source/generators/harvest.py
+python3 assets_3d/source/generators/farm_visitors.py
+python3 assets_3d/source/generators/topple.py
 ```

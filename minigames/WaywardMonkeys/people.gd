@@ -8,6 +8,7 @@ const HURRY:=3.9         # and running
 const ROUND:=3.          # radians a second, round to the other side
 const OUT:=.27           # from the middle of them to the middle of it
 const PERCH:=Vector2(-.165,.125)   # up from the top of their neck, and back
+const BLIND:=.04         # and with its paws over their eyes
 const SPRING:=6.9        # upwards, off somebody's shoulders
 const SHOVE:=5.7         # and off their back
 const AHEAD:=1.0         # sees a pair of legs this far off
@@ -19,6 +20,7 @@ var who=null
 var side:=Vector3.BACK   # from them to it
 var high:=0.
 var riding:=false
+var peeping:=0.
 var sat:=0.
 var ghost:=0.
 var from:=Vector3.ZERO
@@ -95,11 +97,15 @@ func climb(dt:float,push:Vector2,run:bool,scramble:bool):
 		var ahead_:=Vector3(sin(facing),0,cos(facing))
 		# Behind and over the top of their head, whichever way they bend. Further off for a big hat.
 		var lean:=leaning(who)
-		m.position=top+lean*Vector3(0,PERCH.x,-PERCH.y-(.035 if who.outfit and who.outfit.get("outer",{}).has("head") else 0.))
+		var k=g.posse.keepers.get(who)
+		var blind:bool=k!=null and k.doing=="blinded"
+		# Further up, to get both arms round the front.
+		peeping=move_toward(peeping,1. if blind else 0.,dt*6.)
+		m.position=top+lean*Vector3(0,lerpf(PERCH.x,BLIND,peeping),lerpf(-PERCH.y,-.055,peeping)-(.035 if who.outfit and who.outfit.get("outer",{}).has("head") else 0.))
 		m.velocity=Vector3.ZERO
 		side=-ahead_
 		m.rotation.y=lerp_angle(m.rotation.y,facing,minf(1.,dt*16.))
-		m.body.play("ride",1.4,.12)
+		m.body.play("blindfold" if blind else "ride",1.4,.12)
 		m.show_at(Transform3D(lean,m.position),dt)
 		return
 	var out:=p.dot(side)

@@ -1,0 +1,15 @@
+{
+  "name": "The farm shop",
+  "icon": "egg",
+  "sell": "Nobody will serve you. That is the point of it.",
+  "place": "The farm shop",
+  "also": {
+    "relaxation": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

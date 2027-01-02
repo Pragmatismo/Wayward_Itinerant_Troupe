@@ -1,0 +1,15 @@
+{
+  "name": "Pick your own",
+  "icon": "cherries",
+  "sell": "Bend down, and it is free. Nearly.",
+  "place": "The kitchen garden",
+  "also": {
+    "relaxation": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

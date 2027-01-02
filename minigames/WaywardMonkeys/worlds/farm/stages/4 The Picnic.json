@@ -73,9 +73,19 @@
  ],
  "level": {
   "time": 13.1,
-  "guests": 18,
+  "guests": 46,
   "doing": {
-   "a_picnic": 0.95
+   "a_picnic": [
+    "Maud Furrow",
+    "Reg Bagshaw",
+    "Hilda Bagshaw",
+    0.6
+   ],
+   "life_drawing": [
+    "Ambrose Turpin",
+    0.06
+   ],
+   "on_the_farm": 0.9
   }
  }
 }

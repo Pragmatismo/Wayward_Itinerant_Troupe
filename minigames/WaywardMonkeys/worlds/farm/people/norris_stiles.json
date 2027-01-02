@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "8a8178",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.01,
+ "build": -0.2,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Norris Stiles",
+ "model": "leo",
+ "skin": "e4b08c",
+ "hair": "8a8178",
+ "hairstyle": "Crop",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_polo": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "shorts_plain": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_square": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "cap/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gansey/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 58,
+  "energy": 80,
+  "fun": 34,
+  "patience": 40,
+  "pleasant": 54,
+  "rules": 96,
+  "sociability": 52,
+  "spending": 10,
+  "temper": 48,
+  "tidiness": 92
+ },
+ "about": {
+  "age": 58,
+  "says": "he",
+  "home": "Two, Wisteria Close",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "countryside",
+   "sights"
+  ],
+  "hates": [
+   "bar"
+  ]
+ },
+ "story": "Secretary of the Crumpington Ramblers. He has walked every footpath in the county and sent a letter about each of them.",
+ "notes": "",
+ "lines": "# hello\nA: Afternoon. This is a *right of way*, you know.\n# anything\nA: That stile is two inches too high. I’ve measured. I’ve *written*.\nA: It’s on the map. It’s been on the map since 1802. The cow is *not* on the map.\nA: Shorts. All year round. It’s the only way to know where you’ve been.\nA: We do eleven miles and then we have half a pie. That’s the *system*.\nA: I don’t stop for views. Enid stops for views.\n# moan\nA: We’ve been round this field twice. It’s the *field* that’s wrong.\n",
+ "links": {
+  "enid_stiles": {
+   "says": "wife",
+   "bond": 72,
+   "notes": "Carries the pie"
+  }
+ }
+}

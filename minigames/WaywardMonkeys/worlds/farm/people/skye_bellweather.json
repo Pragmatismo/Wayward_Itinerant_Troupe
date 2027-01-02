@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "c98d4e",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.4,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Skye Bellweather",
+ "model": "mara",
+ "skin": "e9bf9c",
+ "hair": "c98d4e",
+ "hairstyle": "Long ponytail",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "crop_bands": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_stripe": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "small_hoops": true
+   }
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "sweatband/1": true
+   }
+  },
+  "body": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  }
+ },
+ "personality": {
+  "adventure": 70,
+  "energy": 62,
+  "fun": 54,
+  "patience": 88,
+  "pleasant": 82,
+  "rules": 34,
+  "sociability": 70,
+  "spending": 30,
+  "temper": 14,
+  "tidiness": 26
+ },
+ "about": {
+  "age": 34,
+  "says": "she",
+  "home": "A yurt. It was going to be a house",
+  "job": "",
+  "status": "divorced",
+  "loves": [
+   "yoga",
+   "countryside"
+  ],
+  "hates": [
+   "bar"
+  ]
+ },
+ "story": "Teaches yoga in a field with sheep in it. It began as a mistake with a gate. She now charges eleven pounds, and the sheep get nothing.",
+ "notes": "",
+ "lines": "# hello\nA: Breathe in. …Not *now*, he’s right behind you.\n# anything\nA: We don’t shoo. We *acknowledge*.\nA: That’s a beautiful downward dog. Oh. That’s an actual dog.\nA: If one sits on you, that’s a *blessing*. It’s nine stone of blessing.\nA: Let go of everything you’re holding on to. Not the mat. He’ll have the mat.\nA: Open your hips. Further. Mind the ewe.\n# moan\nA: Somebody asked if they could do it without the sheep. I said that’s called *lying in a field*.\n",
+ "links": {}
+}

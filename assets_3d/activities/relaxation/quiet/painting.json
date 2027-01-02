@@ -1,0 +1,15 @@
+{
+  "name": "Painting a cow",
+  "icon": "paintbrush",
+  "sell": "She has been asked to keep still.",
+  "place": "The cow field",
+  "also": {
+    "relaxation": 0.4
+  },
+  "feels": {
+    "energy": "no effect",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

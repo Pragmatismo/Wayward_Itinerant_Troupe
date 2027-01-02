@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.3,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "a86f4a",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.98,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Enid Stiles",
+ "model": "mara",
+ "skin": "efc7a6",
+ "hair": "a86f4a",
+ "hairstyle": "Bob",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_stripe": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_tweed": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gansey/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "boots/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 50,
+  "energy": 56,
+  "fun": 70,
+  "patience": 86,
+  "pleasant": 84,
+  "rules": 40,
+  "sociability": 70,
+  "spending": 30,
+  "temper": 16,
+  "tidiness": 54
+ },
+ "about": {
+  "age": 56,
+  "says": "she",
+  "home": "Two, Wisteria Close",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "countryside",
+   "picnics"
+  ],
+  "hates": []
+ },
+ "story": "Married to Norris, and a footpath. She carries the pie, the plasters and the real map.",
+ "notes": "",
+ "lines": "# hello\nA: Hello! Don’t ask him about the stile.\n# anything\nA: I let him hold the map. I’ve got the *other* map.\nA: I like a view. I like to *stop*. It’s the only time he’s behind me.\nA: I’ve seen a lot of Norris’s calves. They’re very good. I’ll give him that.\nA: He proposed on a bridleway. We had to keep moving over for horses.\nA: There’s a pie in there. He thinks there’s half.\n# moan\nA: Eleven miles. And it’s *that* gate again.\n",
+ "links": {
+  "norris_stiles": {
+   "says": "husband",
+   "bond": 72,
+   "notes": "Is in front"
+  }
+ }
+}

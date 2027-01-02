@@ -1,0 +1,34 @@
+{
+ "id": "fy_still",
+ "name": "Be at one with the field",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Activity",
+   "title": "Cross-legged",
+   "arg": "activity_calm sit,breathe,palms|reach_up|twist*1-2,peek|breathe",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Something has been at one with your bag",
+   "arg": "stretch_yawn|sulk",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

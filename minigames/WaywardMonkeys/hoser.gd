@@ -10,17 +10,15 @@ const THROWS:=.32        # seconds before there is any water in it
 const LASTS:=2.1
 const FOLLOWS:=3.7       # metres a second, the end of the jet across the ground
 const WIDE:=.40
-const DROPS:=34
+const Spray=preload("res://spray.gd")
 const TREAD:=.26         # near enough to the hose to be standing on it
 const PEERS:=7.          # as long as he will look down the end of it
-var water:MultiMeshInstance3D
-var line:MeshInstance3D  # the hose itself, across the grass
+var water                # spray.gd
 var tap:=Vector3.INF
 var jet:=Vector3.ZERO
 var dry:=0.
 var wetted:=0
 var laid:=[]             # where it lies
-static var glass:StandardMaterial3D
 
 func setup(who,p_,data:Dictionary,id:String):
 	super(who,p_,data,id)
@@ -49,7 +47,7 @@ func drive(who,dt:float)->bool:
 		if p.here.distance_to(Vector2(tap.x,tap.z))>float(reach_of().get("long",18.))*1.2:
 			tap=Vector3.INF
 			laid.clear()
-			if is_instance_valid(line):line.hide()
+			if water:water.roll_up()
 		else:hose_line()
 	return out
 
@@ -64,7 +62,7 @@ func kinked()->bool:
 
 func peer():
 	count.kinked+=1
-	if is_instance_valid(water):water.hide()
+	if water:water.off()
 	play("hose_peer",1.,.2)
 	say("kinked",2.4)
 	if g.menu:g.menu.tell("kinked","You are standing on his hose. Wait until he is looking down the end of it",4.5,2)
@@ -92,7 +90,7 @@ func served(dt:float):
 	if since<1.7:
 		var nozzle:Vector3=p.body.items[0].global_position if p.body.items else p.global_position+Vector3.UP*1.35
 		squirt(nozzle,p.global_position+Vector3.UP*1.62+Basis(Vector3.UP,p.rotation.y)*Vector3(0,0,.08),dt)
-	elif is_instance_valid(water):water.hide()
+	elif water:water.off()
 	if since>2.9:
 		# That will do. He is going to go and stand somewhere else.
 		dry=9.
@@ -154,90 +152,19 @@ func soak(m,way:Vector3)->bool:
 	return true
 
 func turn_off():
-	if is_instance_valid(water):water.hide()
+	if water:water.off()
 
 func put_down():
 	super()
-	if is_instance_valid(water):water.queue_free()
-	if is_instance_valid(line):line.queue_free()
+	if water:water.clear()
 	water=null
-	line=null
 	tap=Vector3.INF
 	laid.clear()
 
-# A string of drops, going up a little and coming down.
-func squirt(from:Vector3,to:Vector3,_dt:float):
-	if water==null:
-		water=MultiMeshInstance3D.new()
-		water.top_level=true
-		water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var drop:=SphereMesh.new()
-		drop.radius=.5
-		drop.height=1.
-		drop.radial_segments=7
-		drop.rings=4
-		if glass==null:
-			glass=StandardMaterial3D.new()
-			glass.albedo_color=Color(.72,.88,.97,.72)
-			glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-			glass.roughness=.12
-			glass.metallic_specular=.8
-		drop.material=glass
-		water.multimesh=MultiMesh.new()
-		water.multimesh.transform_format=MultiMesh.TRANSFORM_3D
-		water.multimesh.mesh=drop
-		water.multimesh.instance_count=DROPS+10
-		g.add_child(water)
-	water.show()
-	var long:=from.distance_to(to)
-	var way:=(to-from).normalized()
-	var look:=Basis.looking_at(way,Vector3.UP if absf(way.y)<.95 else Vector3.RIGHT)
-	var t:float=g.behaviour.elapsed*9.
-	for i in DROPS:
-		var u:=fposmod(float(i)/DROPS+t/maxf(1.,long),1.)
-		var at:=from.lerp(to,u)+Vector3.UP*long*.10*u*(1.-u)*2.
-		var fat:=lerpf(.035,.11,u)
-		at+=look.x*sin(i*2.4+t)*fat*.5*u+look.y*cos(i*1.9+t)*fat*.5*u
-		water.multimesh.set_instance_transform(i,Transform3D(look.scaled_local(Vector3(fat,fat,fat*2.6)),at))
-	# And everywhere, once it gets there.
-	for i in 10:
-		var u:=fposmod(t*.35+i*.1,1.)
-		var out:=Vector3(sin(i*2.4),1.1,cos(i*2.4))*.42*u-Vector3.UP*.9*u*u
-		water.multimesh.set_instance_transform(DROPS+i,Transform3D(Basis().scaled(Vector3.ONE*.06*(1.-u)),to+out))
+func wet()->Object:
+	if water==null:water=Spray.new(g)
+	return water
+func squirt(from:Vector3,to:Vector3,_dt:float):wet().squirt(from,to)
 
-func hose_line():
-	if line==null:
-		line=MeshInstance3D.new()
-		line.top_level=true
-		line.mesh=ImmediateMesh.new()
-		var green:=StandardMaterial3D.new()
-		green.albedo_color=Color("4f7f55")
-		green.roughness=.6
-		line.material_override=green
-		g.add_child(line)
-	line.show()
-	var im:ImmediateMesh=line.mesh
-	im.clear_surfaces()
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var a:=Vector2(tap.x,tap.z)
-	var b:Vector2=p.here
-	var side:=(b-a).normalized().orthogonal()
-	var n:=maxi(6,ceili(a.distance_to(b)/.6))
-	var pts:=[]
-	for i in n+1:
-		var u:=float(i)/n
-		var q:=a.lerp(b,u)+side*sin(u*PI*3.)*.35*sin(u*PI)
-		pts.append(g.world.ground(q)+Vector3.UP*.03)
-	pts.append(p.global_position+Vector3.UP*.62+Basis(Vector3.UP,p.rotation.y)*Vector3(-.10,0,.30))
-	laid=pts
-	for i in pts.size()-1:
-		var across:Vector3=(pts[i+1]-pts[i]).normalized().cross(Vector3.UP).normalized()*.020
-		var top:=Vector3.UP*.020
-		for face_ in [[-across,top],[top,across]]:
-			var q0:Vector3=pts[i]+face_[0]
-			var q1:Vector3=pts[i]+face_[1]
-			var r0:Vector3=pts[i+1]+face_[0]
-			var r1:Vector3=pts[i+1]+face_[1]
-			im.surface_set_normal((face_[0]+face_[1]).normalized())
-			for v in [q0,r0,q1,q1,r0,r1]:im.surface_add_vertex(v)
-	im.surface_end()
+# From where it is plugged in to his hand, by way of most of the lawn.
+func hose_line():laid=wet().lay(tap,p.global_position+Vector3.UP*.62+Basis(Vector3.UP,p.rotation.y)*Vector3(-.10,0,.30))

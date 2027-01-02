@@ -1,0 +1,43 @@
+{
+ "id": "lc_look",
+ "name": "Look at somebody else's",
+ "need": "pastime",
+ "counts": "painting",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Go and see",
+   "arg": "@painting 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s4"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Say nothing for a while",
+   "arg": "look_down_your_nose|weigh_it_up look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "Say something",
+   "arg": "point_out|polite_applause|belly_laugh mate",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 975,
+   "y": 65
+  }
+ }
+}

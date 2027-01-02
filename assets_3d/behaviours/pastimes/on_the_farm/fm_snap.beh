@@ -1,0 +1,34 @@
+{
+ "id": "fm_snap",
+ "name": "Have your photo taken with something",
+ "need": "pastime",
+ "counts": "countryside",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Creature",
+   "title": "Say grass",
+   "arg": "photo cow|sheep|horse|goat",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "It had its eyes shut",
+   "arg": "look_at_your_photos|belly_laugh mate",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

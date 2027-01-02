@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.2,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.5,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "cfc8bc",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Ambrose Turpin",
+ "model": "leo",
+ "skin": "f1cfb6",
+ "hair": "cfc8bc",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_canvas": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_round": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "panama/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/2": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "deck/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 34,
+  "energy": 30,
+  "fun": 58,
+  "patience": 84,
+  "pleasant": 62,
+  "rules": 46,
+  "sociability": 40,
+  "spending": 44,
+  "temper": 40,
+  "tidiness": 18
+ },
+ "about": {
+  "age": 67,
+  "says": "he",
+  "home": "The old forge, upstairs",
+  "job": "",
+  "status": "widowed",
+  "loves": [
+   "painting",
+   "countryside"
+  ],
+  "hates": [
+   "arcade"
+  ]
+ },
+ "story": "Paints cows. He has done Ermintrude forty times, always from behind, and has been asked by two galleries and one doctor whether everything is all right.",
+ "notes": "",
+ "lines": "# hello\nA: Would you mind? You’re in her light.\n# anything\nA: She’s a marvellous model. She doesn’t talk, and she’s never once asked to *see* it.\nA: It’s all in the haunch. Everything’s in the haunch.\nA: I did portraits. People want a *face*. I can’t do faces.\nA: I’ve run out of pink. Again. You’d be amazed what goes on an udder.\nA: They said it was “behind the times”. I said it’s behind the *cow*.\n# moan\nA: She’s lain down. That’s four hours of legs, wasted.\n",
+ "links": {}
+}

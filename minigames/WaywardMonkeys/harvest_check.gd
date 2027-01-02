@@ -44,7 +44,10 @@ func lift(w:Dictionary):
 	var S=g.main.saga.get_script()
 	var ones:Array=g.world.objects.values().filter(func(o):return o.prop and S.suits(w,g.animals.thing(o)) and o.f.id not in m.loot.hoard)
 	if ones.is_empty():return
-	var o=ones[0]
+	# Anything nailed up wants a horse. yard_check.gd does those.
+	var loose:Array=ones.filter(func(q):return q.f.id not in m.loot.nailed or q.node.global_position.y>5.)
+	if loose.is_empty():return
+	var o=loose[0]
 	var at:Vector3=o.node.global_position
 	# What it is standing on is only solid from near by.
 	g.solid.follow(Vector2(at.x,at.z),1.,true)

@@ -21,6 +21,7 @@ var nest_y:=0.           # and how high up that is
 var hoard:=[]            # what is at home
 var whose:={}            # and what each of them was
 var laid:=[]             # left lying about by strew()
+var nailed:=[]           # and which of those are fixed to something
 var emptied:={}          # fixture id -> [how many it has had, when]
 var tag:=Label3D.new()   # what you would get
 var tally:=Label.new()
@@ -105,6 +106,8 @@ func seek()->Dictionary:
 			var at:Vector3=o.node.global_transform*o.node.mesh.get_aabb().get_center()
 			var far:=at.distance_to(h)
 			if far>REACH:continue
+			# Nailed up. That takes both hands, and something to sit on while you do it.
+			if o.f.id in nailed and not (m.standing or m.mount()!=null):continue
 			var what:Dictionary=g.animals.thing(o)
 			far-=eager(what)
 			if far>=most or not fits(what) or not clear(at):continue
@@ -177,7 +180,7 @@ func press():
 	if near:
 		take(near)
 		pressed=-1.
-	elif g.bells and g.bells.pull(m.heart()):pressed=-1.
+	elif g.bells and g.bells.pull(m.heart()) or g.taps and g.taps.turn(m.heart()):pressed=-1.
 	else:
 		var shut:Dictionary=g.animals.cages.near(m.heart(),REACH)
 		if shut:
@@ -325,6 +328,12 @@ func tick(dt:float):
 				tag.global_position=bell.at+Vector3.UP*.1
 				tag.show()
 				if g.menu:g.menu.tell("bell","F to %s"%bell.get("word","Ring it").to_lower(),4.,2)
+			elif g.taps and g.taps.near(m.heart()):
+				var tap:Dictionary=g.taps.near(m.heart())
+				tag.text="Turn it off" if tap.left>0. else "Turn it on"
+				tag.global_position=tap.at+Vector3.UP*.14
+				tag.show()
+				if g.menu:g.menu.tell("a_tap","F to turn on the tap. Mind who is in front of it",4.,2)
 			else:
 				var shut:Dictionary=g.animals.cages.near(m.heart(),REACH)
 				if shut:
@@ -380,6 +389,7 @@ func clear_up():
 		if whose.has(id) and not whose[id].get("laid",false):give_back(whose[id])
 	hoard.clear()
 	laid.clear()
+	nailed.clear()
 
 # --- What people leave lying about ------------------------------------------
 
@@ -391,7 +401,12 @@ func fit_out():
 		var model:String=o.f.get("model","")
 		for row in all.get(model+"|"+o.f.get("variant",""),all.get(model,[])):
 			var what:Array=row[0].split("|")
-			if World.Cat.entries.has(what[0]):place({"asset":what[0],"variant":what[1] if what.size()>1 else "","state":"","laid":true},o.node.global_transform*Vector3(row[1],row[2],row[3]),o.f.get("rotation",0.),false)
+			if not World.Cat.entries.has(what[0]):continue
+			var thing=place({"asset":what[0],"variant":what[1] if what.size()>1 else "","state":"","laid":true},o.node.global_transform*Vector3(row[1],row[2],row[3]),o.f.get("rotation",0.),false)
+			# Up on a wall, facing out: which way it is tipped, in degrees.
+			if thing and row.size()>4:
+				thing.node.global_basis=o.node.global_basis.orthonormalized()*Basis.from_euler(Vector3(deg_to_rad(row[4][0]),deg_to_rad(row[4][1]),deg_to_rad(row[4][2])))
+				nailed.append(thing.f.id)
 
 # Puts things on tables, desks and sunbeds, the sort of thing somebody would. Nothing is saved.
 func strew():

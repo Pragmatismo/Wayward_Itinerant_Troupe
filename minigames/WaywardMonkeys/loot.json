@@ -1,5 +1,5 @@
 {
- "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar, and so can what it comes off. out is how many before it is picked clean, and refill how many seconds that lasts. fitted is what belongs in a certain place on something, in metres from its middle: a flag on a car. praise is said over the heap at home.",
+ "about": "What lies about for a monkey, only in this game. strew puts things on top of furniture when a level starts: on is which, odds how often in a whole, most how many each. displays are what a monkey can help itself to from something that is out for people, on top of everything the shop shelves sell. A name can say which version after a bar, and so can what it comes off. out is how many before it is picked clean, and refill how many seconds that lasts. fitted is what belongs in a certain place on something, in metres from its middle: a flag on a car. With a turn after that, in degrees, it is nailed up: it takes both hands, so the monkey has to be standing or sitting on something, and cannot take it half way up a wall or in the middle of a jump. praise is said over the heap at home.",
  "out": 5,
  "refill": 90,
  "strew": [
@@ -15,7 +15,7 @@
   {"on": ["bar_counter", "bar_corner"], "odds": 0.6, "most": 2, "things": ["wine_glass", "purse", "pearl_necklace", "island_beer", "mobile_phone", "lipstick"]},
   {"on": ["bedside"], "odds": 1.0, "most": 2, "things": ["wrist_watch", "tiara", "book", "pearl_necklace"]},
   {"on": ["prep_bench"], "odds": 0.6, "most": 2, "things": ["baguette", "apple", "orange", "banana", "croissant", "mixing_bowl"]},
-  {"on": ["farm_trailer", "hay", "farm_trough"], "odds": 0.5, "most": 1, "things": ["hat|Sun hat", "neckerchief|Navy", "horseshoe|Iron", "apple", "carrots", "cow_bell"]},
+  {"on": ["farm_trailer", "hay", "farm_trough"], "odds": 0.5, "most": 1, "things": ["hat|Sun hat", "neckerchief|Navy", "apple", "carrots", "cow_bell"]},
   {"on": ["barrel", "timber_stack"], "odds": 0.4, "most": 1, "things": ["hat|Flat cap", "neckerchief|Navy", "spyglass|Brass and leather", "ship_in_bottle", "fresh_fish"]},
   {"on": ["lifeguard_chair"], "odds": 0.7, "most": 1, "things": ["doughnut", "magazine", "sunglasses", "puzzle_book"]},
   {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
@@ -27,7 +27,8 @@
   "farmhouse": [["pork_pie", 3.9, 0.86, 2.93], ["pork_pie", -3.9, 0.86, 2.93]],
   "milking_stall": [["milk_pail", 0.95, 0.03, 1.35]],
   "loose_box": [["carrots", -1.25, 0.36, 2.09]],
-  "farm_barn": [["egg_basket", -4.3, 3.1, -3.3], ["horseshoe|Iron", 5.6, 0.9, 1.1]],
+  "farm_barn": [["egg_basket", -4.3, 3.1, -3.3]],
+  "loose_box": [["horseshoe|Iron", 0, 2.47, 1.845, [90, 0, 0]]],
   "wind_pump": [["horseshoe|Lucky", 0.38, 7.16, 0.38]],
   "changing_tent": [["handbag", -0.35, 0.03, -0.35]],
   "angling_pitch": [["jam_jar|Strawberry", 0.1, 0.02, -0.62]],
@@ -56,6 +57,9 @@
   "vegetable_rows|Carrots": [["carrots"]],
   "vegetable_rows|Cabbages": [["vegetable"]],
   "fruit_tree|Apples": [["apple"]],
+  "farm_shop": [["jam_jar", "Honey"], ["jam_jar", "Strawberry"], ["egg_basket"], ["punnet", "Plums"]],
+  "picking_stand": [["punnet", "Strawberries"], ["punnet", "Raspberries"]],
+  "vegetable_rows|Strawberries": [["strawberry"]],
   "beehive": [["jam_jar", "Honey"]],
   "picnic_hamper": [["wine_bottle"], ["cheese"]],
   "video_rack": [["video_tape", "The Cop Who Knew Too Little"], ["video_tape", "Love, and Other Car Parks"], ["video_tape", "It Came From the Shallow End"], ["video_tape", "Two Weddings and a Coach"], ["video_tape", "Ninja Accountant"], ["video_tape", "Ghost Ferry"]],

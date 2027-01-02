@@ -68,7 +68,9 @@ var fury:=0.             # seconds left of being danced at
 var calm:={}             # and what they are like otherwise
 var stamped:=-INF
 var steam
-var count:={"grab":0,"swing":0,"miss":0,"clonk":0,"got":0,"stop":0}
+var armed:=true          # with whatever tool says, until it goes flying
+var groping:=0.          # seconds of being blind
+var count:={"down":0,"grab":0,"swing":0,"miss":0,"clonk":0,"got":0,"stop":0}
 
 func setup(who,p_,data:Dictionary,id:String):
 	posse=who
@@ -159,7 +161,10 @@ func start(what:String):
 
 # And it is on their head.
 func mount():
-	if not busy() and not take_over() or doing in ["triumph","mounted"]:return
+	if doing in ["triumph","mounted","blinded","toppled"]:return
+	# Some have to put something down first.
+	if not busy() and not take_over() and not take_over():return
+	if d.get("blinded",false) and armed and not posse.winner:return cover_eyes()
 	say("start",1.4)
 	put_down()
 	play("monkey_shock",1.,.1)
@@ -211,8 +216,144 @@ func clear_head(dt:float,keep:bool)->bool:
 
 func threw():pass
 
+# --- Going over --------------------------------------------------------------------
+
+# Two paws over both eyes. Whatever they do about it with what is in their hand, it does not help.
+func cover_eyes():
+	put_down()
+	say("blind",2.)
+	play("net_blind",1.2,.12)
+	groping=randf_range(1.5,2.3)
+	p.mind.why="Cannot see a thing"
+	if g.menu:g.menu.tell("blind","Hold on! It cannot see where it is going",3.,3)
+	start("blinded")
+
+func blinded(dt:float):
+	if quarry().people.who!=p:
+		# That is better. Where is it?
+		play("net_grab",1.5,.15)
+		return start("grab")
+	speed=move_toward(speed,1.7,dt*3.)
+	p.rotation.y+=sin(since*5.3)*2.6*dt
+	var way:=ahead()
+	# Not into the lake.
+	if g.world.terrain.depth(p.here+way*.9)>.1:p.rotation.y+=dt*9.
+	go(way*speed,dt)
+	if since>groping:
+		var at:=ahead()
+		quarry().scare.thrown(Vector3(at.x*4.6,3.1,at.y*4.6))
+		quarry().scare.lucky=3.4
+		topple(at,"blind")
+
+# Flat on their face, that way, and whatever they had goes further. True if it counts.
+func topple(way:Vector2,how_:="")->bool:
+	if doing in ["toppled","triumph","put_back"] or posse.winner==self or not busy() and not take_over():return false
+	count.down+=1
+	put_down()
+	speed=0.
+	p.rotation.y=atan2(way.x,way.y)
+	p.mind.why="Face down"
+	say(how_ if d.get("says",{}).has(how_) else "down",2.)
+	play("topple",1.,.08)
+	start("toppled")
+	return true
+
+func toppled(dt:float):
+	go(ahead()*(2.1 if clock>5. and clock<20. else 0.),dt)
+	if armed and d.has("tool") and clock>=clip.get("release",5):fling_tool()
+	if not over():return
+	misses+=1
+	rest=.5
+	if posse.winner!=null:hand_back()
+	elif armed:start("chase")
+	else:start("fetch")
+
+func fling_tool():
+	var kit:Dictionary=g.World.Cat.entries.get(d.tool,{})
+	if kit.is_empty():return
+	armed=false
+	p.body.without=[d.tool]
+	var what:={"asset":d.tool,"variant":kit.variants.keys()[0],"state":""}
+	var at:Vector3=g.world.ground(g.world.routes.safe(p.here+ahead().rotated(randf_range(-.35,.35))*randf_range(2.6,3.4)))
+	g.animals.toss(g.animals.likeness(what),p.global_position+Vector3.UP*1.4,at,1.1,func():
+		var o=quarry().loot.place(what,at,randf()*360.,false)
+		# Nobody else's business.
+		if o:o.f.belongs=p)
+	if g.menu and quarry().loot.fits(what):g.menu.tell("dropped_it","%s has dropped it! Get there first"%p.identity.name.get_slice(" ",0),3.5,3)
+
+# Theirs, or near enough, on the ground somewhere.
+func lying():
+	if not d.has("tool"):return null
+	var best=null
+	var most:=18.
+	for o in g.world.objects.values():
+		if not o.prop or o.f.get("model","")!=d.tool or not is_instance_valid(o.node) or o.f.id in quarry().loot.hoard or o.f.id in quarry().loot.laid:continue
+		var far:float=p.here.distance_to(o.at)
+		if far<most:
+			most=far
+			best=o
+	return best
+func robbed_of_it()->bool:return d.has("tool") and quarry().loot.holding().any(func(w):return w.asset==d.tool)
+
+func fetch(dt:float):
+	if key=="snatch_up":
+		slow(dt)
+		if not armed and clock>=clip.hits[0]:
+			var o=lying()
+			if o==null or o.at.distance_to(p.here)>1.1:return start("bereft")
+			g.world.remove_prop(o)
+			if g.solid.made.has(o.f.id):g.solid.forget(o.f.id)
+			armed=true
+			p.body.without=[]
+			say("armed",1.8)
+		if over():
+			play("net_ready",1.,.2)
+			start("chase")
+		return
+	var o=lying()
+	# In the air still.
+	if o==null and since<1.:return stand(dt)
+	if o==null or since>12.:return start("bereft")
+	if p.here.distance_to(o.at)<.55:return play("snatch_up",1.3,.1)
+	if not run_to(o.at,d.run*.9,dt):
+		if p.here.distance_to(o.at)<1.1:play("snatch_up",1.3,.1)
+		else:start("bereft")
+		return
+	barehanded()
+
+# Nothing to do it with. They can still say what they think, from a safe distance.
+func bereft(dt:float):
+	if lying()!=null:return start("fetch")
+	var m=quarry()
+	if talk<=0.:say("unarmed",2.2)
+	if since>9. or posse.over(self) and not robbed_of_it() or shut>4. or gap()>16.:
+		bored=g.behaviour.elapsed+d.get("sulk",12.)*1.5
+		return hand_back()
+	if gap()>2.8:
+		run_to(m.here,d.run*.85,dt)
+		return barehanded()
+	slow(dt)
+	face(m.here-p.here,dt,7.)
+	if speed<.3:play("monkey_tell_off",1.,.2)
+
+func stand(dt:float):
+	slow(dt)
+	play("idle",1.,.2)
+
+func barehanded():
+	play("run" if speed>2. else "walk" if speed>.25 else "idle",1.)
+	if key=="run":clip.rate=clampf(speed/3.8,.6,1.75)
+	elif key=="walk":clip.rate=clampf(speed/1.5,.6,1.6)
+
 # There is a monkey.
 func alert()->bool:
+	if not armed:
+		if busy():return false
+		if lying()==null and not robbed_of_it() or not take_over():return false
+		last=quarry().here
+		p.mind.why="Wants it back"
+		start("fetch" if lying()!=null else "bereft")
+		return true
 	if busy():
 		if doing in ["stay_out","away","search","called"]:
 			start("chase")
@@ -235,7 +376,7 @@ func alert()->bool:
 
 # Somebody else is shouting about one.
 func called(at:Vector2)->bool:
-	if busy() or not take_over():return false
+	if not armed or busy() or not take_over():return false
 	last=at
 	beats=0
 	misses=0

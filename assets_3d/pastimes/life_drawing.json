@@ -1,0 +1,49 @@
+{
+ "id": "life_drawing",
+ "name": "Life drawing",
+ "description": "There is a model. She is a Friesian, and she will not hold still.",
+ "icon": "paintbrush",
+ "wear": "",
+ "minutes": [
+  60,
+  240
+ ],
+ "when": "morning midday afternoon",
+ "place": [
+  "painting"
+ ],
+ "suits": {
+  "patience": 0.5,
+  "fun": 0.2,
+  "energy": -0.2
+ },
+ "things": {
+  "painting": 100
+ },
+ "tasks": {
+  "lc_paint": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 100
+  },
+  "lc_again": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "lc_look": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 50
+  },
+  "pt_stretch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 15
+  }
+ },
+ "fair": true,
+ "most": 3,
+ "share": 80,
+ "at_least": 1
+}

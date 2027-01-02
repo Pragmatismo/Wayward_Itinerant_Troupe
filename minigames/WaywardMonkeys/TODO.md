@@ -302,6 +302,9 @@ Furrow’s End, on a warm afternoon. Big animals, friendly people and three prof
 - [x] A picnic for two by the lake, and people who came to play with the dogs
 - [x] Six stages, from milking to harvest home, and a barn dance outside the hay barn. Montague has gone into land
 - [x] Supper tables and lanterns in the yard
+- [x] Horseshoes over the stable doors, where only a horse can reach, and being thrown by one with everything still on
+- [x] Three ways to knock Davina over and have her crop
+- [x] A good many more people, with a shop, strawberries, easels and yoga to keep them busy, and hats
 - [ ] Move things until the routes are right, by playing it, and then see whether the medal times are
 
 ### Suggestions (?)

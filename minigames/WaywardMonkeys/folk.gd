@@ -309,6 +309,21 @@ func climbed(p):
 		return
 	hand(p,"climbed")
 func ridden(_p):pass
+
+# Somebody has been in the way of a hose. Off comes the hat.
+func soaked(p,way:Vector2):
+	unhat(p,way)
+	if not hand(p,"soaked"):say(p,"soaked")
+
+# It goes that way, and is anybody's.
+func unhat(p,way:Vector2):
+	for row in g.animals.hats.wearing(p):
+		if row.what.slot!="head":continue
+		g.animals.hats.undress(p,row.what)
+		var q:Vector2=g.world.routes.safe(p.here+way.rotated(randf_range(-.6,.6))*randf_range(1.2,2.2))
+		var at:Vector3=g.world.ground(q)
+		g.animals.toss(g.animals.likeness(row.what),row.at,at,.6,func():m.loot.place(row.what,at,randf()*360.))
+		return
 func sprung(p):if busy.has(p) and busy[p].key not in ["monkey_off","monkey_unseat"]:busy[p].dismount()
 func between(p):
 	if g.posse.keepers.has(p):return

@@ -192,9 +192,23 @@
   "face": 180,
   "home": "the hay barn",
   "strew": true,
-  "guests": 8,
+  "guests": 42,
   "doing": {
-   "a_picnic": 0.9
+   "a_picnic": [
+    "Maud Furrow",
+    "Reg Bagshaw",
+    "Hilda Bagshaw",
+    0.3
+   ],
+   "life_drawing": [
+    "Ambrose Turpin",
+    0.08
+   ],
+   "field_yoga": [
+    "Skye Bellweather",
+    0.16
+   ],
+   "on_the_farm": 0.9
   },
   "away": 9,
   "safe": 7

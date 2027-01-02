@@ -71,14 +71,13 @@
    "things": [
     "neckerchief|Navy",
     "neckerchief|Red spotted",
-    "cow_bell",
-    "horseshoe|Iron"
+    "cow_bell"
    ]
   }
  ],
  "level": {
   "time": 16.6,
-  "guests": 16,
+  "guests": 40,
   "weather": [
    [
     0,
@@ -98,7 +97,16 @@
    ]
   ],
   "doing": {
-   "a_picnic": 0.7
+   "a_picnic": [
+    "Maud Furrow",
+    "Reg Bagshaw",
+    "Hilda Bagshaw",
+    0.3
+   ],
+   "life_drawing": [
+    "Ambrose Turpin"
+   ],
+   "on_the_farm": 0.9
   }
  }
 }

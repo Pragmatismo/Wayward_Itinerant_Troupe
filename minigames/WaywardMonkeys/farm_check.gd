@@ -256,6 +256,7 @@ func busy(check):
 			return g.animals.count.stroked>n,4200),"Somebody made a fuss of a dog")
 	c.expect(used.has("field_fence") or used.has("field_gate") or used.has("loose_box"),"And somebody was looking at an animal")
 	g.animals.quarry=[m]
+	await preload("res://yard_check.gd").new().test(c)
 	# --- A riding crop ------------------------------------------------------------
 	g.animals.quarry=[]
 	var lady=g.people.filter(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id=="horsewoman")[0]

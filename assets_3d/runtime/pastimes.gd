@@ -144,6 +144,7 @@ func found(id:String)->Array:
 	for o in g.world.objects.values():
 		var model:String=o.f.get("model","")
 		if not model or Plan.level(g.world.plan,"Staff",o.at)>0:continue
+		if d.get("outdoors",false) and g.world.daylight.sheltered(g.world.ground(o.at)):continue
 		var parts:Dictionary=Lib.objects.get(model,{})
 		if model in d.place or d.place.any(func(a):return parts.has(a) and (parts[a].part=="active" or scenic(a))):points.append(o.at)
 	for lane in g.lanes:

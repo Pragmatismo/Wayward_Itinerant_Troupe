@@ -13,7 +13,8 @@
  "sprint": {"slowest": 5.2, "fastest": 6.3, "gathers": 0.9, "turns": 3.2},
  "fond": 62,
  "help": {"hears": 11, "most": [[0.5, 1], [0.7, 2], [0.85, 3], [0.95, 5]],
-  "natures": {"grab": 1.0, "shoo": 0.85, "laugh": 0.4, "aww": 0.3, "photo": 0.3, "ignore": 0.3, "freeze": 0.1, "scream": 0.1}},
+  "natures": {"grab": 1.0, "shoo": 0.85, "laugh": 0.4, "aww": 0.3, "photo": 0.3, "ignore": 0.3, "freeze": 0.1, "soaked": ["AAH! It's FREEZING!", "I'd only just DRIED!", "My HAIR! My actual HAIR!", "Well, that's woken everything up.", "It's gone right through to my vest!", "WHO DID THAT?"],
+  "scream": 0.1}},
  "natures": {
   "ignore": {"base": 16, "traits": {"energy": -0.2}},
   "aww": {"base": 16, "traits": {"pleasant": 0.4}},

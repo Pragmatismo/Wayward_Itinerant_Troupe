@@ -532,6 +532,14 @@ The gardens are beautiful. I may have a cutting. I may have several.
 # up/butterflies
 A butterfly landed on me and stayed. I've had shorter relationships.
 
+# up/picking
+I was on my hands and knees in the strawberries all morning, and nobody asked me to stop.
+# up/orchards
+Somebody held the ladder. I'd have come down sooner if they hadn't been so good at it.
+# up/farm_shop
+There was nobody in the shop. There was a tin. I've never felt so trusted, or so watched.
+# up/painting
+I asked if she'd mind turning round and she looked at me, and did not.
 # up/angling
 I sat by the water from half past five with a rod, and caught a branch, a boot and a cold. Perfect.
 Something took my bait, my hook, my float and very nearly my stool. I've never been so happy.

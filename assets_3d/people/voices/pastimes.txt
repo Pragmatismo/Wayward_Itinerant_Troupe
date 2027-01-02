@@ -58,6 +58,13 @@ I'll be blue. I'm always blue.
 Who has the corkscrew? WHO has the corkscrew?
 It's only a field. What could be in it?
 We'll cycle. It'll be flat. I've seen a map.
+# off/on_the_farm
+I'm off to *pick my own*. I've been told I may.
+There's a farm. There's *strawberries*. I'm wearing the wrong shoes and I don't care.
+# off/life_drawing
+Life drawing. She's called Pudding and she weighs half a ton.
+# off/field_yoga
+I'm going to lie down in a field and breathe. There'll be *sheep*.
 # off/gone_fishing
 Don't wait up. Or do. I might need a witness.
 I've got a feeling about today. It's damp.
@@ -109,6 +116,13 @@ Turn me over when I'm done.
 # stay/a_picnic
 I can't get up. I've had the whole pie.
 Ten more minutes. That cow has only just got interested.
+# stay/on_the_farm
+I haven't been round the *back* of the cow yet.
+One more punnet. It's a small punnet. It's a small punnet *now*.
+# stay/life_drawing
+I can't stop, I've only done the udder.
+# stay/field_yoga
+I can't get up. There's one on my *legs*.
 # stay/gone_fishing
 He's down there. I can hear him *chewing*.
 One more maggot.
@@ -148,6 +162,12 @@ I've got sand in places the sea can't reach.
 I'm done on both sides.
 # go enough/a_picnic
 There's an ant in my trousers, and he's brought people.
+# go enough/on_the_farm
+I've eaten more than I've picked, and I've picked *nine pounds*.
+# go enough/life_drawing
+She's walked off. They *always* walk off.
+# go enough/field_yoga
+Something's eaten my *mat*.
 # go enough/gone_fishing
 That's it. He's won. He can have the sandwich as well.
 # go enough/river_day
@@ -219,6 +239,13 @@ We played croquet. I've never seen so much hatred go so slowly.
 We had a picnic in a meadow. I sat in something. I've decided it was chutney.
 I lay on my back and looked at a cloud till it was somebody else's. I may have cried. It was the onions.
 A wasp got into the jam, and we all agreed he had the right idea.
+# memory good/on_the_farm
+I picked my own, and then I ate my own, and then I had to *sit down* on my own.
+I bought a marrow from a shop with nobody in it. I left a pound and my telephone number.
+# memory good/life_drawing
+I painted a cow from behind. It was the only end she'd give me. It's over the fireplace.
+# memory good/field_yoga
+I did the downward dog and there was an actual *dog*. He was better at it.
 # memory good/gone_fishing
 I sat on a stool for five hours and caught nothing at all, and I have never told anybody so much about it.
 It was THIS big. My arms don't go that far. I'd have needed somebody to help me show you.

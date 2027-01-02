@@ -500,6 +500,10 @@ We were *meant to be somewhere else*, but honestly, the towels here are better.
 I came in for *a light bulb*. That was Tuesday.
 I'm here for *the shops*. I've bought a lamp, a lilo and a slightly smaller lilo.
 I'm *just looking*. I've been just looking for six hours, and my feet have stopped speaking to me.
+# reason/fresh_air
+I came for *the fresh air*. I've had some. I think it's the trees I can smell. I hope it's the trees.
+I'm here for *the fresh air* and I've brought a flask in case there isn't any.
+I'm *out for the day*. I've got sensible shoes on and I'm open to being talked out of them.
 # job/security_guard
 I'm *in security*. I've got a torch, a radio and a knee. Two of them work.
 I *guard a shopping centre*. Nobody's ever stolen it, so you can judge for yourself.
@@ -901,6 +905,14 @@ I like *a table in a pub, four people and a rumour*.
 # love/picnics
 I like *eating outdoors*. Everything tastes better with a bit of grass in it.
 I do *a lovely picnic*. Scotch eggs, proper plates, a rug that's seen things.
+# love/picking
+I like *picking my own*. I'm not afraid to get down on my knees for a good strawberry.
+# love/orchards
+I like *an orchard*. I can reach anything if somebody holds me round the middle.
+# love/farm_shop
+I like *a farm shop*. I've forty jars of chutney and nobody to open them.
+# love/painting
+I *paint*. Cows, mostly. They don't ask when it'll be finished.
 # love/angling
 I like *fishing*. Nine hours, one sandwich and nobody asking what I'm thinking.
 I'm a *fisherman*. I'm very patient, I get up early and I do smell a bit, but only of the one thing.
@@ -978,6 +990,14 @@ I don't see the point of *a mud bath*. I grew up near a farm. It was free, and t
 I don't do *beauty treatments*. This is as good as it gets, and I've made peace with it.
 # hate/picnics
 I hate *a picnic*. You've got a table at home. You bought it specially.
+# hate/picking
+I won't *pick my own*. I've a back like a deckchair.
+# hate/orchards
+I don't trust *an orchard*. Things come down.
+# hate/farm_shop
+I can't be doing with *a farm shop*. I don't want to know its name.
+# hate/painting
+I don't *paint*. I did one once. She took it very badly.
 # hate/angling
 I can't be doing with *fishing*. If I want to be ignored by something wet I've got a labrador.
 # hate/buffet

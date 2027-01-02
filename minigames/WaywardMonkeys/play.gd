@@ -4,6 +4,7 @@ extends "res://runtime/sandbox.gd"
 const Glow=preload("res://glow.gd")
 const Fireworks=preload("res://runtime/fireworks.gd")
 const Bells=preload("res://bells.gd")
+const Taps=preload("res://taps.gd")
 const Solid=preload("res://runtime/solid.gd")
 const Cut=preload("res://runtime/cut.gd")
 const Monkey=preload("res://monkey.gd")
@@ -25,6 +26,7 @@ var folk=null
 var stage=null           # what it has been sent for, if it has
 var nest=null            # where it is going with it all
 var bells=null           # anything with a bell in it
+var taps=null            # and anything with a hose on it
 var sky:=[]              # what the weather is going to do, and when
 var gone_by:=0.          # seconds since this stage began
 var rockets=null         # fireworks, if there are any
@@ -123,7 +125,11 @@ func fill_up():
 	romance.at_home()
 	for id in level.get("doing",{}):
 		var how=level.doing[id]
-		if how is Array:pastimes.under_way(id,1.,how)
+		if how is Array:
+			# Names, and a number for everybody else.
+			var names:Array=how.filter(func(v):return v is String)
+			if names:pastimes.under_way(id,1.,names)
+			for v in how:if not v is String:pastimes.under_way(id,float(v))
 		else:pastimes.under_way(id,float(how))
 
 # Later the same day, or else tomorrow.
@@ -248,6 +254,8 @@ func move_in():
 	add_child(bells)
 	bells.setup(self)
 	if folk:bells.rung.connect(folk.bell)
+	taps=Taps.new()
+	taps.setup(self)
 	posse.setup(self)
 	animals.cried.connect(posse.tattled)
 	solid.follow(monkey.here,1.,true)
@@ -276,6 +284,8 @@ func move_out():
 	animals.cages.tidy()
 	bells.free()
 	bells=null
+	taps.clear()
+	taps=null
 	monkey.loot.tag.free()
 	monkey.free()
 	monkey=null
@@ -300,6 +310,7 @@ func _physics_process(dt):
 	if rockets:rockets.tick(dt)
 	rain_on(dt)
 	bells.tick(dt,monkey)
+	if level.get("people",true):taps.tick(dt)
 	if lamps:lamps.street(monkey.position,1.-world.daylight.sky.get_shader_parameter("daylight"),dt,people)
 	solid.follow(monkey.here,dt)
 	eye.steer(dt)

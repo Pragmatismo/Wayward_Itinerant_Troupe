@@ -1,398 +1,1254 @@
 {
-  "@pool": {"swimming": "active 9"},
-  "@sea": {"sea_swimming": "active 7", "shore": "active 7"},
-  "adjustable_spanner": {"maintenance": "ancillary 3"},
-  "air_hockey": {"bar_games": "active 8"},
-  "anaesthetic_machine": {"clinic": "ancillary 3"},
-  "angling_pitch": {"angling": "active 9"},
-  "arcade_jim": {"arcade": "active 9"},
-  "arcade_redline": {"arcade": "active 9"},
-  "archery_bow": {"archery": "ancillary 1"},
-  "archery_lane": {"archery": "active 9"},
-  "archery_target": {"archery": "passive 2"},
-  "armchair_club": {"armchairs": "active 7"},
-  "armchair_reader": {"armchairs": "active 8"},
-  "arrow": {"archery": "ancillary 1"},
-  "assorted_clothes": {"gifts": "active 7"},
-  "axe_lane": {"axe_throwing": "active 9"},
-  "axe_target": {"axe_throwing": "passive 2"},
-  "back_bar": {"bar": "passive 4", "bar_work": "active 4"},
-  "backwash_basin": {"hair": "active 8"},
-  "bain_marie": {"buffet": "active 7", "food": "active 5"},
-  "balloon_mobile": {"mall": "passive 4"},
-  "bandstand": {"quartet": "passive 4"},
-  "bar_chair": {"bar_tables": "active 6"},
-  "bar_counter": {"bar_meals": "active 7", "bar": "active 8", "bar_work": "active 5"},
-  "bar_crate": {"bar_work": "ancillary 3"},
-  "bar_glass": {"bar_work": "ancillary 3"},
-  "bar_jigger": {"bar_work": "ancillary 3"},
-  "bar_optics": {"bar": "passive 3", "bar_work": "active 4"},
-  "bar_stool": {"bar_games": "ancillary 2", "bar_tables": "active 5", "bar": "ancillary 3"},
-  "bar_table": {"bar_tables": "active 7"},
-  "bar_till": {"bar_work": "active 4"},
-  "bath_sponge": {"showers": "ancillary 1"},
-  "bathtub": {"showers": "active 7"},
-  "beach_ball": {"sunbathing": "ancillary 2", "swimming": "ancillary 2"},
-  "beach_golden": {"sunbathing": "active 7"},
-  "beach_kitchen": {"beach_food": "active 8", "food": "active 5"},
-  "beach_ripple": {"sunbathing": "active 6"},
-  "beach_shades": {"gifts": "ancillary 1"},
-  "beach_shingle": {"sunbathing": "active 4"},
-  "beach_wet": {"shore": "active 5"},
-  "beauty_couch": {"beauty": "active 9"},
-  "bedside": {"beds": "ancillary 2"},
-  "beehive": {"countryside": "passive 2"},
-  "beer_chiller": {"gifts": "active 6"},
-  "bell_tower": {"gardens": "passive 3"},
-  "bellhop_trolley": {"front_desk": "ancillary 3"},
-  "black_bag": {"housekeeping": "ancillary 3"},
-  "book": {"armchairs": "ancillary 2"},
-  "box_knot": {"topiary": "passive 5", "gardens": "passive 6"},
-  "brick_stack": {"maintenance": "ancillary 3"},
-  "budgie_cage": {"pets": "passive 4"},
-  "buffet_table": {"buffet": "active 8", "food": "active 5"},
-  "buoys": {"harbour": "passive 3"},
-  "butterfly_border": {"butterflies": "passive 8"},
-  "cabinet_boiler": {"maintenance": "ancillary 3"},
-  "candyfloss": {"treats": "ancillary 1"},
-  "candyfloss_cart": {"treats": "active 7"},
-  "carnival_sign": {"axe_throwing": "passive 5"},
-  "cash_register": {"gifts": "ancillary 1"},
-  "champagne_bottle": {"hot_tub": "ancillary 2"},
-  "changing_tent": {"sunbathing": "passive 2"},
-  "cinema_front": {"cinema": "passive 3"},
-  "cinema_screen": {"cinema": "passive 6"},
-  "cinema_seats": {"cinema": "active 9"},
-  "circulation_pump": {"maintenance": "ancillary 3"},
-  "circus_hoop": {"shows": "passive 4"},
-  "circus_pedestal": {"shows": "passive 4"},
-  "citrus_club": {"slots": "active 7"},
-  "claw_hammer": {"maintenance": "ancillary 3"},
-  "cleaning_cart": {"housekeeping": "ancillary 3"},
-  "clinic_stool": {"clinic": "ancillary 3"},
-  "clinical_bin": {"clinic": "ancillary 3"},
-  "clipped_bush": {"gardens": "passive 2"},
-  "clothes_pile": {"housekeeping": "active 4"},
-  "clothes_rail": {"mall": "active 8", "gifts": "active 4"},
-  "clothes_stall": {"gifts": "active 5", "market": "active 5"},
-  "cocktail_shaker": {"bar_work": "ancillary 3"},
-  "coffee_machine": {"armchairs": "ancillary 2", "coffee": "active 6"},
-  "coin_pusher": {"arcade": "active 7"},
-  "cool_box": {"picnics": "passive 3"},
-  "cork_board": {"excursions": "active 3"},
-  "court_bench": {"tennis": "ancillary 2", "garden_seats": "active 4"},
-  "courtyard_fountain": {"gardens": "passive 9"},
-  "croquet_hoop": {"croquet": "active 9"},
-  "croquet_peg": {"croquet": "passive 2"},
-  "croquet_stand": {"croquet": "active 3"},
-  "crowd_barrier": {"axe_throwing": "ancillary 1"},
-  "cutlery_station": {"dining": "ancillary 2", "buffet": "ancillary 2"},
-  "dance_check": {"dancing": "active 7"},
-  "dance_colour": {"dancing": "active 9"},
-  "dance_lights": {"dancing": "passive 5"},
-  "dance_parquet": {"dancing": "active 6"},
-  "dance_speaker": {"dancing": "passive 4"},
-  "dance_wall_speaker": {"dancing": "passive 4"},
-  "dart": {"darts": "ancillary 1"},
-  "dartboard": {"darts": "active 8"},
-  "desk_plant": {"armchairs": "passive 1"},
-  "dirty_tray": {"housekeeping": "ancillary 3"},
-  "diving_board": {"diving": "active 8", "swimming": "ancillary 3"},
-  "dj_console": {"dancing": "active 8"},
-  "drinks_cooler": {"bar": "ancillary 1", "bar_work": "ancillary 3"},
-  "drip_mat": {"bar_work": "ancillary 3"},
-  "dumbbell": {"gym": "ancillary 1"},
-  "dumbbell_rack": {"gym": "active 7"},
-  "engine_crate": {"maintenance": "ancillary 3"},
-  "exam_bed": {"clinic": "active 5"},
-  "expansion_vessel": {"maintenance": "ancillary 3"},
-  "farm_barn": {"countryside": "passive 4"},
-  "farm_trailer": {"countryside": "passive 2"},
-  "farmhouse": {"countryside": "passive 4"},
-  "feather_duster": {"housekeeping": "ancillary 3"},
-  "field_fence": {"countryside": "active 3"},
-  "field_gate": {"countryside": "active 7"},
-  "filing_cabinet": {"front_desk": "ancillary 3"},
-  "film_standee": {"cinema": "passive 2"},
-  "fish_boxes": {"harbour": "passive 4"},
-  "fish_fryer": {"beach_food": "active 8", "food": "active 5"},
-  "fish_tanks": {"pets": "passive 4"},
-  "fishing_boat": {"harbour": "passive 8"},
-  "fishing_net": {"harbour": "passive 4"},
-  "fitting_room": {"mall": "active 4"},
-  "floor_leaflets": {"excursions": "active 4"},
-  "floor_mop": {"housekeeping": "ancillary 3"},
-  "flowerbed_corner": {"gardens": "passive 4"},
-  "flowerbed_square": {"gardens": "passive 4"},
-  "flowering_shrub": {"gardens": "passive 3"},
-  "flying_disc": {"sunbathing": "ancillary 2"},
-  "food_counter": {"beach_food": "active 8", "food": "active 5"},
-  "food_pergola": {"mall": "passive 3"},
-  "four_hob_range": {"kitchen": "active 5"},
-  "fruit_bowl": {"buffet": "ancillary 2"},
-  "fruit_machine": {"slots": "active 7"},
-  "fruit_tree": {"gardens": "passive 4"},
-  "garden_arch": {"gardens": "passive 6"},
-  "garden_bench": {"garden_seats": "active 6"},
-  "garden_chair": {"garden_seats": "active 6"},
-  "garden_parasol": {"garden_party": "passive 2"},
-  "garden_pavilion": {"garden_party": "passive 4"},
-  "garden_roses": {"gardens": "passive 5", "dinner_for_two": "passive 2"},
-  "garden_statue": {"gardens": "passive 5"},
-  "garden_table": {"garden_seats": "ancillary 3"},
-  "garden_temple": {"gardens": "passive 7"},
-  "garden_urn": {"gardens": "passive 3"},
-  "gas_cylinder": {"clinic": "ancillary 3"},
-  "geraniums": {"gardens": "passive 4"},
-  "gift_bag": {"gifts": "ancillary 1"},
-  "gift_display": {"gifts": "active 7"},
-  "glass_counter": {"mall": "active 6"},
-  "glove_dispenser": {"clinic": "ancillary 3"},
-  "golf_ball": {"mini_golf": "ancillary 1"},
-  "golf_hole": {"mini_golf": "active 8"},
-  "golf_kiosk": {"mini_golf": "ancillary 4"},
-  "golf_putter": {"mini_golf": "ancillary 1"},
-  "golf_sign": {"mini_golf": "ancillary 2"},
-  "grand_fountain": {"gardens": "passive 9"},
-  "gum_machines": {"treats": "active 3", "mall": "active 2"},
-  "gym_locker": {"gym": "ancillary 2"},
-  "gym_poster": {"gym": "passive 2"},
-  "gym_poster_large": {"gym": "passive 3"},
-  "gym_sign": {"gym": "passive 2"},
-  "hand_cart": {"market": "passive 2"},
-  "hand_dryer": {"toilets": "ancillary 1"},
-  "hand_saw": {"maintenance": "ancillary 3"},
-  "harbour_light": {"harbour": "passive 9"},
-  "hay": {"countryside": "passive 2"},
-  "hay_bales": {"axe_throwing": "passive 3"},
-  "hay_barn": {"countryside": "passive 3"},
-  "headphones": {"armchairs": "ancillary 1"},
-  "hedge_top": {"topiary": "passive 4"},
-  "hifi_system": {"gym": "ancillary 3"},
-  "high_striker": {"strength": "active 9"},
-  "holiday_shirts": {"gifts": "active 7"},
-  "hood_dishwasher": {"kitchen": "active 5"},
-  "hood_dryer": {"hair": "active 7"},
-  "horse_jump": {"countryside": "passive 3"},
-  "hot_towel": {"massage": "ancillary 1"},
-  "hotel_bed": {"beds": "active 8", "housekeeping": "active 5"},
-  "hotel_tv": {"beds": "ancillary 4"},
-  "hygiene_station": {"clinic": "ancillary 3"},
-  "ice_bucket": {"bar_work": "ancillary 3"},
-  "ice_cream": {"treats": "ancillary 1"},
-  "ice_cream_cart": {"treats": "active 8"},
-  "instrument_cart": {"massage": "ancillary 1", "clinic": "ancillary 3"},
-  "ironing_board": {"housekeeping": "active 5"},
-  "island_newspaper": {"armchairs": "ancillary 2"},
-  "island_postcard": {"gifts": "ancillary 1"},
-  "jacket_boiler": {"maintenance": "ancillary 3"},
-  "jacuzzi_grand": {"hot_tub": "active 10"},
-  "jacuzzi_inflatable": {"hot_tub": "active 7"},
-  "jewel_cabinet": {"mall": "passive 3"},
-  "jewel_counter": {"mall": "active 6"},
-  "jewel_dome": {"mall": "passive 4"},
-  "jukebox": {"jukebox": "active 7"},
-  "kiddie_ride": {"mall": "active 3"},
-  "kitchen_rack": {"kitchen": "ancillary 3"},
-  "knife_block": {"kitchen": "ancillary 3"},
-  "knitting": {"armchairs": "ancillary 1"},
-  "launch": {"harbour": "passive 5"},
-  "laundry_bag": {"housekeeping": "active 4"},
-  "laundry_hamper": {"housekeeping": "ancillary 3"},
-  "lobby_coffee": {"armchairs": "ancillary 2"},
-  "lobby_desk": {"front_desk": "active 5"},
-  "lobster_pots": {"harbour": "passive 5"},
-  "long_tea_table": {"garden_party": "active 9", "food": "active 4"},
-  "loose_box": {"countryside": "active 9"},
-  "lucky_tide": {"slots": "active 7"},
-  "magazine": {"armchairs": "ancillary 2"},
-  "makeup_station": {"beauty": "active 8"},
-  "mall_cart": {"mall": "active 6", "gifts": "active 4"},
-  "mall_directory": {"mall": "active 4"},
-  "mall_planter": {"garden_seats": "active 5", "mall": "passive 4"},
-  "marble_pillar": {"armchairs": "passive 4"},
-  "market_hall": {"market": "passive 6"},
-  "market_stall": {"market": "active 9"},
-  "marquee": {"garden_party": "passive 6"},
-  "massage_couch": {"massage": "active 9"},
-  "mayo_stand": {"clinic": "ancillary 3"},
-  "medicine_cabinet": {"clinic": "ancillary 3"},
-  "microwave": {"kitchen": "active 4"},
-  "milking_stall": {"countryside": "passive 5"},
-  "mini_trampoline": {"gym": "active 8"},
-  "mop_bucket": {"housekeeping": "ancillary 3"},
-  "moving_box": {"stockroom": "ancillary 3"},
-  "mud_bath": {"mud_bath": "active 9"},
-  "mud_handful": {"mud_bath": "ancillary 1"},
-  "mud_mask": {"mud_bath": "ancillary 1"},
-  "mud_pail": {"mud_bath": "ancillary 1"},
-  "net_rack": {"harbour": "passive 5"},
-  "office_shelves": {"front_desk": "ancillary 3"},
-  "old_anchor": {"harbour": "passive 5"},
-  "operating_table": {"clinic": "active 5"},
-  "ornamental_tree": {"gardens": "passive 4"},
-  "outdoor_bin": {"picnics": "ancillary 2"},
-  "outdoor_chair": {"garden_seats": "active 6"},
-  "outdoor_shower": {"sunbathing": "ancillary 1"},
-  "oven_gloves": {"kitchen": "ancillary 3"},
-  "palm_souvenir": {"gifts": "ancillary 1"},
-  "parrot_cage": {"pets": "passive 6"},
-  "patient_monitor": {"clinic": "ancillary 3"},
-  "pay_phones": {"mall": "active 2"},
-  "pedal_bin": {"kitchen": "ancillary 3"},
-  "pergola": {"gardens": "passive 6"},
-  "pet_pen": {"pets": "passive 8"},
-  "photo_booth": {"mall": "active 6"},
-  "picnic_blanket": {"picnics": "active 9"},
-  "picnic_table": {"picnics": "active 7"},
-  "picture_frame": {"armchairs": "passive 3"},
-  "plant_breakers": {"maintenance": "ancillary 3"},
-  "plant_drain": {"maintenance": "ancillary 3"},
-  "plant_isolator": {"maintenance": "ancillary 3"},
-  "planter_rectangular": {"armchairs": "passive 2"},
-  "planter_square": {"armchairs": "passive 2"},
-  "plastic_shelves": {"stockroom": "ancillary 3"},
-  "plastic_tote": {"stockroom": "ancillary 3"},
-  "plate_stack": {"buffet": "ancillary 1", "kitchen": "ancillary 3"},
-  "pliers": {"maintenance": "ancillary 3"},
-  "pool_ball": {"bar_games": "ancillary 1"},
-  "pool_cue": {"bar_games": "ancillary 1"},
-  "pool_steps": {"swimming": "ancillary 4"},
-  "pool_table": {"bar_games": "active 7"},
-  "pool_table_large": {"bar_games": "active 8"},
-  "popcorn_machine": {"cinema": "active 3", "treats": "active 6"},
-  "pots_rail": {"kitchen": "ancillary 3"},
-  "potted_banana_plant": {"armchairs": "passive 2"},
-  "potted_fan_palm": {"armchairs": "passive 2"},
-  "potted_snake_plant": {"armchairs": "passive 2"},
-  "prep_bench": {"kitchen": "active 5"},
-  "privacy_bush": {"gardens": "passive 1"},
-  "privacy_screen": {"massage": "ancillary 1", "clinic": "ancillary 3"},
-  "prize_teddy": {"strength": "ancillary 2"},
-  "public_wc": {"toilets": "active 5"},
-  "puzzle_book": {"armchairs": "ancillary 1"},
-  "quartet_seat": {"quartet": "passive 6"},
-  "quay_crane": {"harbour": "passive 6"},
-  "rabbit_hutch": {"pets": "passive 5"},
-  "range_notice": {"archery": "ancillary 1"},
-  "range_screen": {"archery": "ancillary 1"},
-  "reading_lamp": {"armchairs": "ancillary 3", "beds": "ancillary 2"},
-  "resort_tree": {"gardens": "passive 4"},
-  "restaurant_chair": {"dining": "active 7", "seats": "active 5"},
-  "restaurant_table_2": {"dining": "ancillary 2", "dinner_for_two": "active 7"},
-  "restaurant_table_4": {"dining": "ancillary 3"},
-  "rice_sack": {"kitchen": "ancillary 3"},
-  "ride_on_mower": {"maintenance": "ancillary 4"},
-  "ringmaster_whip": {"shows": "passive 1"},
-  "room_keys": {"front_desk": "ancillary 3"},
-  "round_tea_table": {"garden_party": "passive 3"},
-  "round_tray": {"bar_work": "ancillary 3"},
-  "rowing_boat": {"harbour": "passive 5"},
-  "ruby_rush": {"slots": "active 7"},
-  "saline_drip": {"clinic": "ancillary 3"},
-  "salon_chair": {"hair": "active 7", "beauty": "active 7"},
-  "salon_counter": {"hair": "ancillary 2"},
-  "salon_display": {"hair": "passive 3"},
-  "salon_mirror": {"hair": "passive 3"},
-  "sandcastle": {"sandcastles": "active 6", "shore": "ancillary 2"},
-  "scarecrow": {"countryside": "passive 4"},
-  "screwdriver": {"maintenance": "ancillary 3"},
-  "seashell": {"shore": "ancillary 1"},
-  "seaside_bucket": {"sandcastles": "ancillary 2"},
-  "seaside_spade": {"sandcastles": "ancillary 1"},
-  "service_cloth": {"bar_work": "ancillary 3"},
-  "shop_chiller": {"gifts": "active 5"},
-  "shop_counter": {"gifts": "ancillary 3"},
-  "shop_dummy": {"mall": "passive 2"},
-  "shop_shelves": {"gifts": "active 6"},
-  "shop_snacks": {"gifts": "active 5"},
-  "show_table": {"flower_show": "active 8"},
-  "shower_double": {"showers": "active 5"},
-  "shower_head": {"showers": "active 5"},
-  "shower_single": {"showers": "active 5"},
-  "sink": {"toilets": "ancillary 2"},
-  "sitting_shed": {"garden_seats": "active 7"},
-  "sketchbook": {"gardens": "ancillary 1"},
-  "skipping_rope": {"gym": "ancillary 2"},
-  "small_fridge": {"vending": "active 4"},
-  "snack_bowl": {"bar": "ancillary 1"},
-  "snake_tank": {"pets": "passive 5"},
-  "sofa_modular": {"armchairs": "active 7"},
-  "sofa_scallop": {"armchairs": "active 7"},
-  "sofa_slatted": {"armchairs": "active 6"},
-  "soft_play": {"mall": "passive 4"},
-  "spa_desk": {"massage": "passive 3"},
-  "spa_hexagons": {"massage": "passive 1"},
-  "spa_pebbles": {"massage": "passive 2"},
-  "spa_sign": {"massage": "passive 2", "mud_bath": "passive 2"},
-  "spa_teak": {"massage": "passive 1"},
-  "spa_travertine": {"massage": "passive 1"},
-  "speech_stand": {"speeches": "active 7"},
-  "spirit_level": {"maintenance": "ancillary 3"},
-  "spirits_display": {"gifts": "active 7"},
-  "staff_chair": {"front_desk": "ancillary 3"},
-  "staff_crt": {"armchairs": "ancillary 3"},
-  "staff_desk": {"front_desk": "active 4"},
-  "staff_fax": {"front_desk": "ancillary 3"},
-  "staff_media_desk": {"front_desk": "active 4"},
-  "staff_single_bed": {"beds": "active 4"},
-  "stock_board": {"bar_work": "ancillary 3"},
-  "stockpot": {"kitchen": "ancillary 3"},
-  "stone_bridge": {"gardens": "passive 6"},
-  "striker_mallet": {"strength": "ancillary 1"},
-  "sun_lotion": {"sunbathing": "ancillary 1"},
-  "sun_lounger": {"sunbathing": "active 8", "swimming": "ancillary 3"},
-  "sundial": {"gardens": "passive 3"},
-  "sunglasses": {"sunbathing": "ancillary 1"},
-  "sunken_trolley": {"angling": "passive 3"},
-  "surgical_light": {"clinic": "ancillary 3"},
-  "tape_measure": {"maintenance": "ancillary 3"},
-  "tennis_ball": {"tennis": "ancillary 1"},
-  "tennis_basket": {"tennis": "ancillary 2"},
-  "tennis_net": {"tennis": "active 8"},
-  "tennis_racket": {"tennis": "ancillary 1"},
-  "tennis_score": {"tennis": "ancillary 3"},
-  "throwing_axe": {"axe_throwing": "ancillary 1"},
-  "ticket_booth": {"cinema": "active 4"},
-  "tiki_bar": {"bar": "passive 7"},
-  "timber_stack": {"maintenance": "ancillary 3"},
-  "toilet": {"toilets": "active 5"},
-  "toilet_roll": {"toilets": "ancillary 1"},
-  "toilet_sign": {"toilets": "ancillary 2"},
-  "tool_case": {"maintenance": "active 5"},
-  "topiary_animal": {"topiary": "passive 7", "gardens": "passive 5"},
-  "topiary_shape": {"topiary": "passive 4", "gardens": "passive 3"},
-  "tortoise_table": {"pets": "passive 4"},
-  "towel": {"sunbathing": "ancillary 1", "hot_tub": "ancillary 1", "showers": "ancillary 1"},
-  "towel_dispenser": {"toilets": "ancillary 1"},
-  "towel_trolley": {"sunbathing": "ancillary 3", "hot_tub": "ancillary 2", "gym": "ancillary 2", "swimming": "ancillary 2", "mud_bath": "ancillary 2"},
-  "tractor": {"countryside": "passive 5"},
-  "treadmill": {"gym": "active 7"},
-  "tree_hammock": {"hammocks": "active 9", "gardens": "passive 3"},
-  "tv_remote": {"beds": "ancillary 1"},
-  "utility_knife": {"maintenance": "ancillary 3"},
-  "vegetable_crate": {"kitchen": "ancillary 3"},
-  "vegetable_rows": {"gardens": "passive 3"},
-  "vending_drinks": {"sunbathing": "ancillary 2", "picnics": "ancillary 2", "vending": "active 5"},
-  "vending_snacks": {"picnics": "ancillary 2", "vending": "active 5"},
-  "video_rack": {"mall": "active 8", "gifts": "active 4"},
-  "vinyl_crate": {"dancing": "passive 2"},
-  "walkman": {"armchairs": "ancillary 1"},
-  "wall_leaflets": {"excursions": "active 5"},
-  "wall_urinal": {"toilets": "active 5"},
-  "wardrobe": {"beds": "ancillary 2"},
-  "wash_hands": {"kitchen": "ancillary 3"},
-  "washing_machine": {"housekeeping": "active 5"},
-  "washup_sink": {"kitchen": "active 5"},
-  "water_cooler": {"tennis": "ancillary 1", "gym": "ancillary 3", "vending": "active 4"},
-  "waxing_couch": {"beauty": "active 5"},
-  "weight_bench": {"gym": "active 7"},
-  "wet_floor": {"housekeeping": "ancillary 3"},
-  "wet_floor_board": {"housekeeping": "ancillary 3"},
-  "wildflowers": {"gardens": "passive 4"},
-  "wind_pump": {"countryside": "passive 4"},
-  "work_table": {"maintenance": "ancillary 3"},
-  "xray_viewer": {"clinic": "ancillary 3"},
-  "yoga_ball": {"yoga": "ancillary 2"},
-  "yoga_mat": {"yoga": "active 7"}
+  "@pool": {
+    "swimming": "active 9"
+  },
+  "@sea": {
+    "sea_swimming": "active 7",
+    "shore": "active 7"
+  },
+  "adjustable_spanner": {
+    "maintenance": "ancillary 3"
+  },
+  "air_hockey": {
+    "bar_games": "active 8"
+  },
+  "anaesthetic_machine": {
+    "clinic": "ancillary 3"
+  },
+  "angling_pitch": {
+    "angling": "active 9"
+  },
+  "arcade_jim": {
+    "arcade": "active 9"
+  },
+  "arcade_redline": {
+    "arcade": "active 9"
+  },
+  "archery_bow": {
+    "archery": "ancillary 1"
+  },
+  "archery_lane": {
+    "archery": "active 9"
+  },
+  "archery_target": {
+    "archery": "passive 2"
+  },
+  "armchair_club": {
+    "armchairs": "active 7"
+  },
+  "armchair_reader": {
+    "armchairs": "active 8"
+  },
+  "arrow": {
+    "archery": "ancillary 1"
+  },
+  "assorted_clothes": {
+    "gifts": "active 7"
+  },
+  "axe_lane": {
+    "axe_throwing": "active 9"
+  },
+  "axe_target": {
+    "axe_throwing": "passive 2"
+  },
+  "back_bar": {
+    "bar": "passive 4",
+    "bar_work": "active 4"
+  },
+  "backwash_basin": {
+    "hair": "active 8"
+  },
+  "bain_marie": {
+    "buffet": "active 7",
+    "food": "active 5"
+  },
+  "balloon_mobile": {
+    "mall": "passive 4"
+  },
+  "bandstand": {
+    "quartet": "passive 4"
+  },
+  "bar_chair": {
+    "bar_tables": "active 6"
+  },
+  "bar_counter": {
+    "bar_meals": "active 7",
+    "bar": "active 8",
+    "bar_work": "active 5"
+  },
+  "bar_crate": {
+    "bar_work": "ancillary 3"
+  },
+  "bar_glass": {
+    "bar_work": "ancillary 3"
+  },
+  "bar_jigger": {
+    "bar_work": "ancillary 3"
+  },
+  "bar_optics": {
+    "bar": "passive 3",
+    "bar_work": "active 4"
+  },
+  "bar_stool": {
+    "bar_games": "ancillary 2",
+    "bar_tables": "active 5",
+    "bar": "ancillary 3"
+  },
+  "bar_table": {
+    "bar_tables": "active 7"
+  },
+  "bar_till": {
+    "bar_work": "active 4"
+  },
+  "bath_sponge": {
+    "showers": "ancillary 1"
+  },
+  "bathtub": {
+    "showers": "active 7"
+  },
+  "beach_ball": {
+    "sunbathing": "ancillary 2",
+    "swimming": "ancillary 2"
+  },
+  "beach_golden": {
+    "sunbathing": "active 7"
+  },
+  "beach_kitchen": {
+    "beach_food": "active 8",
+    "food": "active 5"
+  },
+  "beach_ripple": {
+    "sunbathing": "active 6"
+  },
+  "beach_shades": {
+    "gifts": "ancillary 1"
+  },
+  "beach_shingle": {
+    "sunbathing": "active 4"
+  },
+  "beach_wet": {
+    "shore": "active 5"
+  },
+  "beauty_couch": {
+    "beauty": "active 9"
+  },
+  "bedside": {
+    "beds": "ancillary 2"
+  },
+  "beehive": {
+    "countryside": "passive 2"
+  },
+  "beer_chiller": {
+    "gifts": "active 6"
+  },
+  "bell_tower": {
+    "gardens": "passive 3"
+  },
+  "bellhop_trolley": {
+    "front_desk": "ancillary 3"
+  },
+  "black_bag": {
+    "housekeeping": "ancillary 3"
+  },
+  "book": {
+    "armchairs": "ancillary 2"
+  },
+  "box_knot": {
+    "topiary": "passive 5",
+    "gardens": "passive 6"
+  },
+  "brick_stack": {
+    "maintenance": "ancillary 3"
+  },
+  "budgie_cage": {
+    "pets": "passive 4"
+  },
+  "buffet_table": {
+    "buffet": "active 8",
+    "food": "active 5"
+  },
+  "buoys": {
+    "harbour": "passive 3"
+  },
+  "butterfly_border": {
+    "butterflies": "passive 8"
+  },
+  "cabinet_boiler": {
+    "maintenance": "ancillary 3"
+  },
+  "candyfloss": {
+    "treats": "ancillary 1"
+  },
+  "candyfloss_cart": {
+    "treats": "active 7"
+  },
+  "carnival_sign": {
+    "axe_throwing": "passive 5"
+  },
+  "cash_register": {
+    "gifts": "ancillary 1"
+  },
+  "champagne_bottle": {
+    "hot_tub": "ancillary 2"
+  },
+  "changing_tent": {
+    "sunbathing": "passive 2"
+  },
+  "cinema_front": {
+    "cinema": "passive 3"
+  },
+  "cinema_screen": {
+    "cinema": "passive 6"
+  },
+  "cinema_seats": {
+    "cinema": "active 9"
+  },
+  "circulation_pump": {
+    "maintenance": "ancillary 3"
+  },
+  "circus_hoop": {
+    "shows": "passive 4"
+  },
+  "circus_pedestal": {
+    "shows": "passive 4"
+  },
+  "citrus_club": {
+    "slots": "active 7"
+  },
+  "claw_hammer": {
+    "maintenance": "ancillary 3"
+  },
+  "cleaning_cart": {
+    "housekeeping": "ancillary 3"
+  },
+  "clinic_stool": {
+    "clinic": "ancillary 3"
+  },
+  "clinical_bin": {
+    "clinic": "ancillary 3"
+  },
+  "clipped_bush": {
+    "gardens": "passive 2"
+  },
+  "clothes_pile": {
+    "housekeeping": "active 4"
+  },
+  "clothes_rail": {
+    "mall": "active 8",
+    "gifts": "active 4"
+  },
+  "clothes_stall": {
+    "gifts": "active 5",
+    "market": "active 5"
+  },
+  "cocktail_shaker": {
+    "bar_work": "ancillary 3"
+  },
+  "coffee_machine": {
+    "armchairs": "ancillary 2",
+    "coffee": "active 6"
+  },
+  "coin_pusher": {
+    "arcade": "active 7"
+  },
+  "cool_box": {
+    "picnics": "passive 3"
+  },
+  "cork_board": {
+    "excursions": "active 3"
+  },
+  "court_bench": {
+    "tennis": "ancillary 2",
+    "garden_seats": "active 4"
+  },
+  "courtyard_fountain": {
+    "gardens": "passive 9"
+  },
+  "croquet_hoop": {
+    "croquet": "active 9"
+  },
+  "croquet_peg": {
+    "croquet": "passive 2"
+  },
+  "croquet_stand": {
+    "croquet": "active 3"
+  },
+  "crowd_barrier": {
+    "axe_throwing": "ancillary 1"
+  },
+  "cutlery_station": {
+    "dining": "ancillary 2",
+    "buffet": "ancillary 2"
+  },
+  "dance_check": {
+    "dancing": "active 7"
+  },
+  "dance_colour": {
+    "dancing": "active 9"
+  },
+  "dance_lights": {
+    "dancing": "passive 5"
+  },
+  "dance_parquet": {
+    "dancing": "active 6"
+  },
+  "dance_speaker": {
+    "dancing": "passive 4"
+  },
+  "dance_wall_speaker": {
+    "dancing": "passive 4"
+  },
+  "dart": {
+    "darts": "ancillary 1"
+  },
+  "dartboard": {
+    "darts": "active 8"
+  },
+  "desk_plant": {
+    "armchairs": "passive 1"
+  },
+  "dirty_tray": {
+    "housekeeping": "ancillary 3"
+  },
+  "diving_board": {
+    "diving": "active 8",
+    "swimming": "ancillary 3"
+  },
+  "dj_console": {
+    "dancing": "active 8"
+  },
+  "drinks_cooler": {
+    "bar": "ancillary 1",
+    "bar_work": "ancillary 3"
+  },
+  "drip_mat": {
+    "bar_work": "ancillary 3"
+  },
+  "dumbbell": {
+    "gym": "ancillary 1"
+  },
+  "dumbbell_rack": {
+    "gym": "active 7"
+  },
+  "engine_crate": {
+    "maintenance": "ancillary 3"
+  },
+  "exam_bed": {
+    "clinic": "active 5"
+  },
+  "expansion_vessel": {
+    "maintenance": "ancillary 3"
+  },
+  "farm_barn": {
+    "countryside": "passive 4"
+  },
+  "farm_trailer": {
+    "countryside": "passive 2"
+  },
+  "farmhouse": {
+    "countryside": "passive 4"
+  },
+  "feather_duster": {
+    "housekeeping": "ancillary 3"
+  },
+  "field_fence": {
+    "countryside": "active 3"
+  },
+  "field_gate": {
+    "countryside": "active 7"
+  },
+  "filing_cabinet": {
+    "front_desk": "ancillary 3"
+  },
+  "film_standee": {
+    "cinema": "passive 2"
+  },
+  "fish_boxes": {
+    "harbour": "passive 4"
+  },
+  "fish_fryer": {
+    "beach_food": "active 8",
+    "food": "active 5"
+  },
+  "fish_tanks": {
+    "pets": "passive 4"
+  },
+  "fishing_boat": {
+    "harbour": "passive 8"
+  },
+  "fishing_net": {
+    "harbour": "passive 4"
+  },
+  "fitting_room": {
+    "mall": "active 4"
+  },
+  "floor_leaflets": {
+    "excursions": "active 4"
+  },
+  "floor_mop": {
+    "housekeeping": "ancillary 3"
+  },
+  "flowerbed_corner": {
+    "gardens": "passive 4"
+  },
+  "flowerbed_square": {
+    "gardens": "passive 4"
+  },
+  "flowering_shrub": {
+    "gardens": "passive 3"
+  },
+  "flying_disc": {
+    "sunbathing": "ancillary 2"
+  },
+  "food_counter": {
+    "beach_food": "active 8",
+    "food": "active 5"
+  },
+  "food_pergola": {
+    "mall": "passive 3"
+  },
+  "four_hob_range": {
+    "kitchen": "active 5"
+  },
+  "fruit_bowl": {
+    "buffet": "ancillary 2"
+  },
+  "fruit_machine": {
+    "slots": "active 7"
+  },
+  "fruit_tree": {
+    "gardens": "passive 4",
+    "orchards": "active 6"
+  },
+  "garden_arch": {
+    "gardens": "passive 6"
+  },
+  "garden_bench": {
+    "garden_seats": "active 6"
+  },
+  "garden_chair": {
+    "garden_seats": "active 6"
+  },
+  "garden_parasol": {
+    "garden_party": "passive 2"
+  },
+  "garden_pavilion": {
+    "garden_party": "passive 4"
+  },
+  "garden_roses": {
+    "gardens": "passive 5",
+    "dinner_for_two": "passive 2"
+  },
+  "garden_statue": {
+    "gardens": "passive 5"
+  },
+  "garden_table": {
+    "garden_seats": "ancillary 3"
+  },
+  "garden_temple": {
+    "gardens": "passive 7"
+  },
+  "garden_urn": {
+    "gardens": "passive 3"
+  },
+  "gas_cylinder": {
+    "clinic": "ancillary 3"
+  },
+  "geraniums": {
+    "gardens": "passive 4"
+  },
+  "gift_bag": {
+    "gifts": "ancillary 1"
+  },
+  "gift_display": {
+    "gifts": "active 7"
+  },
+  "glass_counter": {
+    "mall": "active 6"
+  },
+  "glove_dispenser": {
+    "clinic": "ancillary 3"
+  },
+  "golf_ball": {
+    "mini_golf": "ancillary 1"
+  },
+  "golf_hole": {
+    "mini_golf": "active 8"
+  },
+  "golf_kiosk": {
+    "mini_golf": "ancillary 4"
+  },
+  "golf_putter": {
+    "mini_golf": "ancillary 1"
+  },
+  "golf_sign": {
+    "mini_golf": "ancillary 2"
+  },
+  "grand_fountain": {
+    "gardens": "passive 9"
+  },
+  "gum_machines": {
+    "treats": "active 3",
+    "mall": "active 2"
+  },
+  "gym_locker": {
+    "gym": "ancillary 2"
+  },
+  "gym_poster": {
+    "gym": "passive 2"
+  },
+  "gym_poster_large": {
+    "gym": "passive 3"
+  },
+  "gym_sign": {
+    "gym": "passive 2"
+  },
+  "hand_cart": {
+    "market": "passive 2"
+  },
+  "hand_dryer": {
+    "toilets": "ancillary 1"
+  },
+  "hand_saw": {
+    "maintenance": "ancillary 3"
+  },
+  "harbour_light": {
+    "harbour": "passive 9"
+  },
+  "hay": {
+    "countryside": "passive 2"
+  },
+  "hay_bales": {
+    "axe_throwing": "passive 3"
+  },
+  "hay_barn": {
+    "countryside": "passive 3"
+  },
+  "headphones": {
+    "armchairs": "ancillary 1"
+  },
+  "hedge_top": {
+    "topiary": "passive 4"
+  },
+  "hifi_system": {
+    "gym": "ancillary 3"
+  },
+  "high_striker": {
+    "strength": "active 9"
+  },
+  "holiday_shirts": {
+    "gifts": "active 7"
+  },
+  "hood_dishwasher": {
+    "kitchen": "active 5"
+  },
+  "hood_dryer": {
+    "hair": "active 7"
+  },
+  "horse_jump": {
+    "countryside": "passive 3"
+  },
+  "hot_towel": {
+    "massage": "ancillary 1"
+  },
+  "hotel_bed": {
+    "beds": "active 8",
+    "housekeeping": "active 5"
+  },
+  "hotel_tv": {
+    "beds": "ancillary 4"
+  },
+  "hygiene_station": {
+    "clinic": "ancillary 3"
+  },
+  "ice_bucket": {
+    "bar_work": "ancillary 3"
+  },
+  "ice_cream": {
+    "treats": "ancillary 1"
+  },
+  "ice_cream_cart": {
+    "treats": "active 8"
+  },
+  "instrument_cart": {
+    "massage": "ancillary 1",
+    "clinic": "ancillary 3"
+  },
+  "ironing_board": {
+    "housekeeping": "active 5"
+  },
+  "island_newspaper": {
+    "armchairs": "ancillary 2"
+  },
+  "island_postcard": {
+    "gifts": "ancillary 1"
+  },
+  "jacket_boiler": {
+    "maintenance": "ancillary 3"
+  },
+  "jacuzzi_grand": {
+    "hot_tub": "active 10"
+  },
+  "jacuzzi_inflatable": {
+    "hot_tub": "active 7"
+  },
+  "jewel_cabinet": {
+    "mall": "passive 3"
+  },
+  "jewel_counter": {
+    "mall": "active 6"
+  },
+  "jewel_dome": {
+    "mall": "passive 4"
+  },
+  "jukebox": {
+    "jukebox": "active 7"
+  },
+  "kiddie_ride": {
+    "mall": "active 3"
+  },
+  "kitchen_rack": {
+    "kitchen": "ancillary 3"
+  },
+  "knife_block": {
+    "kitchen": "ancillary 3"
+  },
+  "knitting": {
+    "armchairs": "ancillary 1"
+  },
+  "launch": {
+    "harbour": "passive 5"
+  },
+  "laundry_bag": {
+    "housekeeping": "active 4"
+  },
+  "laundry_hamper": {
+    "housekeeping": "ancillary 3"
+  },
+  "lobby_coffee": {
+    "armchairs": "ancillary 2"
+  },
+  "lobby_desk": {
+    "front_desk": "active 5"
+  },
+  "lobster_pots": {
+    "harbour": "passive 5"
+  },
+  "long_tea_table": {
+    "garden_party": "active 9",
+    "food": "active 4"
+  },
+  "loose_box": {
+    "countryside": "active 9"
+  },
+  "lucky_tide": {
+    "slots": "active 7"
+  },
+  "magazine": {
+    "armchairs": "ancillary 2"
+  },
+  "makeup_station": {
+    "beauty": "active 8"
+  },
+  "mall_cart": {
+    "mall": "active 6",
+    "gifts": "active 4"
+  },
+  "mall_directory": {
+    "mall": "active 4"
+  },
+  "mall_planter": {
+    "garden_seats": "active 5",
+    "mall": "passive 4"
+  },
+  "marble_pillar": {
+    "armchairs": "passive 4"
+  },
+  "market_hall": {
+    "market": "passive 6"
+  },
+  "market_stall": {
+    "market": "active 9"
+  },
+  "marquee": {
+    "garden_party": "passive 6"
+  },
+  "massage_couch": {
+    "massage": "active 9"
+  },
+  "mayo_stand": {
+    "clinic": "ancillary 3"
+  },
+  "medicine_cabinet": {
+    "clinic": "ancillary 3"
+  },
+  "microwave": {
+    "kitchen": "active 4"
+  },
+  "milking_stall": {
+    "countryside": "passive 5"
+  },
+  "mini_trampoline": {
+    "gym": "active 8"
+  },
+  "mop_bucket": {
+    "housekeeping": "ancillary 3"
+  },
+  "moving_box": {
+    "stockroom": "ancillary 3"
+  },
+  "mud_bath": {
+    "mud_bath": "active 9"
+  },
+  "mud_handful": {
+    "mud_bath": "ancillary 1"
+  },
+  "mud_mask": {
+    "mud_bath": "ancillary 1"
+  },
+  "mud_pail": {
+    "mud_bath": "ancillary 1"
+  },
+  "net_rack": {
+    "harbour": "passive 5"
+  },
+  "office_shelves": {
+    "front_desk": "ancillary 3"
+  },
+  "old_anchor": {
+    "harbour": "passive 5"
+  },
+  "operating_table": {
+    "clinic": "active 5"
+  },
+  "ornamental_tree": {
+    "gardens": "passive 4"
+  },
+  "outdoor_bin": {
+    "picnics": "ancillary 2"
+  },
+  "outdoor_chair": {
+    "garden_seats": "active 6"
+  },
+  "outdoor_shower": {
+    "sunbathing": "ancillary 1"
+  },
+  "oven_gloves": {
+    "kitchen": "ancillary 3"
+  },
+  "palm_souvenir": {
+    "gifts": "ancillary 1"
+  },
+  "parrot_cage": {
+    "pets": "passive 6"
+  },
+  "patient_monitor": {
+    "clinic": "ancillary 3"
+  },
+  "pay_phones": {
+    "mall": "active 2"
+  },
+  "pedal_bin": {
+    "kitchen": "ancillary 3"
+  },
+  "pergola": {
+    "gardens": "passive 6"
+  },
+  "pet_pen": {
+    "pets": "passive 8"
+  },
+  "photo_booth": {
+    "mall": "active 6"
+  },
+  "picnic_blanket": {
+    "picnics": "active 9"
+  },
+  "picnic_table": {
+    "picnics": "active 7"
+  },
+  "picture_frame": {
+    "armchairs": "passive 3"
+  },
+  "plant_breakers": {
+    "maintenance": "ancillary 3"
+  },
+  "plant_drain": {
+    "maintenance": "ancillary 3"
+  },
+  "plant_isolator": {
+    "maintenance": "ancillary 3"
+  },
+  "planter_rectangular": {
+    "armchairs": "passive 2"
+  },
+  "planter_square": {
+    "armchairs": "passive 2"
+  },
+  "plastic_shelves": {
+    "stockroom": "ancillary 3"
+  },
+  "plastic_tote": {
+    "stockroom": "ancillary 3"
+  },
+  "plate_stack": {
+    "buffet": "ancillary 1",
+    "kitchen": "ancillary 3"
+  },
+  "pliers": {
+    "maintenance": "ancillary 3"
+  },
+  "pool_ball": {
+    "bar_games": "ancillary 1"
+  },
+  "pool_cue": {
+    "bar_games": "ancillary 1"
+  },
+  "pool_steps": {
+    "swimming": "ancillary 4"
+  },
+  "pool_table": {
+    "bar_games": "active 7"
+  },
+  "pool_table_large": {
+    "bar_games": "active 8"
+  },
+  "popcorn_machine": {
+    "cinema": "active 3",
+    "treats": "active 6"
+  },
+  "pots_rail": {
+    "kitchen": "ancillary 3"
+  },
+  "potted_banana_plant": {
+    "armchairs": "passive 2"
+  },
+  "potted_fan_palm": {
+    "armchairs": "passive 2"
+  },
+  "potted_snake_plant": {
+    "armchairs": "passive 2"
+  },
+  "prep_bench": {
+    "kitchen": "active 5"
+  },
+  "privacy_bush": {
+    "gardens": "passive 1"
+  },
+  "privacy_screen": {
+    "massage": "ancillary 1",
+    "clinic": "ancillary 3"
+  },
+  "prize_teddy": {
+    "strength": "ancillary 2"
+  },
+  "public_wc": {
+    "toilets": "active 5"
+  },
+  "puzzle_book": {
+    "armchairs": "ancillary 1"
+  },
+  "quartet_seat": {
+    "quartet": "passive 6"
+  },
+  "quay_crane": {
+    "harbour": "passive 6"
+  },
+  "rabbit_hutch": {
+    "pets": "passive 5"
+  },
+  "range_notice": {
+    "archery": "ancillary 1"
+  },
+  "range_screen": {
+    "archery": "ancillary 1"
+  },
+  "reading_lamp": {
+    "armchairs": "ancillary 3",
+    "beds": "ancillary 2"
+  },
+  "resort_tree": {
+    "gardens": "passive 4"
+  },
+  "restaurant_chair": {
+    "dining": "active 7",
+    "seats": "active 5"
+  },
+  "restaurant_table_2": {
+    "dining": "ancillary 2",
+    "dinner_for_two": "active 7"
+  },
+  "restaurant_table_4": {
+    "dining": "ancillary 3"
+  },
+  "rice_sack": {
+    "kitchen": "ancillary 3"
+  },
+  "ride_on_mower": {
+    "maintenance": "ancillary 4"
+  },
+  "ringmaster_whip": {
+    "shows": "passive 1"
+  },
+  "room_keys": {
+    "front_desk": "ancillary 3"
+  },
+  "round_tea_table": {
+    "garden_party": "passive 3"
+  },
+  "round_tray": {
+    "bar_work": "ancillary 3"
+  },
+  "rowing_boat": {
+    "harbour": "passive 5"
+  },
+  "ruby_rush": {
+    "slots": "active 7"
+  },
+  "saline_drip": {
+    "clinic": "ancillary 3"
+  },
+  "salon_chair": {
+    "hair": "active 7",
+    "beauty": "active 7"
+  },
+  "salon_counter": {
+    "hair": "ancillary 2"
+  },
+  "salon_display": {
+    "hair": "passive 3"
+  },
+  "salon_mirror": {
+    "hair": "passive 3"
+  },
+  "sandcastle": {
+    "sandcastles": "active 6",
+    "shore": "ancillary 2"
+  },
+  "scarecrow": {
+    "countryside": "passive 4"
+  },
+  "screwdriver": {
+    "maintenance": "ancillary 3"
+  },
+  "seashell": {
+    "shore": "ancillary 1"
+  },
+  "seaside_bucket": {
+    "sandcastles": "ancillary 2"
+  },
+  "seaside_spade": {
+    "sandcastles": "ancillary 1"
+  },
+  "service_cloth": {
+    "bar_work": "ancillary 3"
+  },
+  "shop_chiller": {
+    "gifts": "active 5"
+  },
+  "shop_counter": {
+    "gifts": "ancillary 3"
+  },
+  "shop_dummy": {
+    "mall": "passive 2"
+  },
+  "shop_shelves": {
+    "gifts": "active 6"
+  },
+  "shop_snacks": {
+    "gifts": "active 5"
+  },
+  "show_table": {
+    "flower_show": "active 8"
+  },
+  "shower_double": {
+    "showers": "active 5"
+  },
+  "shower_head": {
+    "showers": "active 5"
+  },
+  "shower_single": {
+    "showers": "active 5"
+  },
+  "sink": {
+    "toilets": "ancillary 2"
+  },
+  "sitting_shed": {
+    "garden_seats": "active 7"
+  },
+  "sketchbook": {
+    "gardens": "ancillary 1"
+  },
+  "skipping_rope": {
+    "gym": "ancillary 2"
+  },
+  "small_fridge": {
+    "vending": "active 4"
+  },
+  "snack_bowl": {
+    "bar": "ancillary 1"
+  },
+  "snake_tank": {
+    "pets": "passive 5"
+  },
+  "sofa_modular": {
+    "armchairs": "active 7"
+  },
+  "sofa_scallop": {
+    "armchairs": "active 7"
+  },
+  "sofa_slatted": {
+    "armchairs": "active 6"
+  },
+  "soft_play": {
+    "mall": "passive 4"
+  },
+  "spa_desk": {
+    "massage": "passive 3"
+  },
+  "spa_hexagons": {
+    "massage": "passive 1"
+  },
+  "spa_pebbles": {
+    "massage": "passive 2"
+  },
+  "spa_sign": {
+    "massage": "passive 2",
+    "mud_bath": "passive 2"
+  },
+  "spa_teak": {
+    "massage": "passive 1"
+  },
+  "spa_travertine": {
+    "massage": "passive 1"
+  },
+  "speech_stand": {
+    "speeches": "active 7"
+  },
+  "spirit_level": {
+    "maintenance": "ancillary 3"
+  },
+  "spirits_display": {
+    "gifts": "active 7"
+  },
+  "staff_chair": {
+    "front_desk": "ancillary 3"
+  },
+  "staff_crt": {
+    "armchairs": "ancillary 3"
+  },
+  "staff_desk": {
+    "front_desk": "active 4"
+  },
+  "staff_fax": {
+    "front_desk": "ancillary 3"
+  },
+  "staff_media_desk": {
+    "front_desk": "active 4"
+  },
+  "staff_single_bed": {
+    "beds": "active 4"
+  },
+  "stock_board": {
+    "bar_work": "ancillary 3"
+  },
+  "stockpot": {
+    "kitchen": "ancillary 3"
+  },
+  "stone_bridge": {
+    "gardens": "passive 6"
+  },
+  "striker_mallet": {
+    "strength": "ancillary 1"
+  },
+  "sun_lotion": {
+    "sunbathing": "ancillary 1"
+  },
+  "sun_lounger": {
+    "sunbathing": "active 8",
+    "swimming": "ancillary 3"
+  },
+  "sundial": {
+    "gardens": "passive 3"
+  },
+  "sunglasses": {
+    "sunbathing": "ancillary 1"
+  },
+  "sunken_trolley": {
+    "angling": "passive 3"
+  },
+  "surgical_light": {
+    "clinic": "ancillary 3"
+  },
+  "tape_measure": {
+    "maintenance": "ancillary 3"
+  },
+  "tennis_ball": {
+    "tennis": "ancillary 1"
+  },
+  "tennis_basket": {
+    "tennis": "ancillary 2"
+  },
+  "tennis_net": {
+    "tennis": "active 8"
+  },
+  "tennis_racket": {
+    "tennis": "ancillary 1"
+  },
+  "tennis_score": {
+    "tennis": "ancillary 3"
+  },
+  "throwing_axe": {
+    "axe_throwing": "ancillary 1"
+  },
+  "ticket_booth": {
+    "cinema": "active 4"
+  },
+  "tiki_bar": {
+    "bar": "passive 7"
+  },
+  "timber_stack": {
+    "maintenance": "ancillary 3"
+  },
+  "toilet": {
+    "toilets": "active 5"
+  },
+  "toilet_roll": {
+    "toilets": "ancillary 1"
+  },
+  "toilet_sign": {
+    "toilets": "ancillary 2"
+  },
+  "tool_case": {
+    "maintenance": "active 5"
+  },
+  "topiary_animal": {
+    "topiary": "passive 7",
+    "gardens": "passive 5"
+  },
+  "topiary_shape": {
+    "topiary": "passive 4",
+    "gardens": "passive 3"
+  },
+  "tortoise_table": {
+    "pets": "passive 4"
+  },
+  "towel": {
+    "sunbathing": "ancillary 1",
+    "hot_tub": "ancillary 1",
+    "showers": "ancillary 1"
+  },
+  "towel_dispenser": {
+    "toilets": "ancillary 1"
+  },
+  "towel_trolley": {
+    "sunbathing": "ancillary 3",
+    "hot_tub": "ancillary 2",
+    "gym": "ancillary 2",
+    "swimming": "ancillary 2",
+    "mud_bath": "ancillary 2"
+  },
+  "tractor": {
+    "countryside": "passive 5"
+  },
+  "treadmill": {
+    "gym": "active 7"
+  },
+  "tree_hammock": {
+    "hammocks": "active 9",
+    "gardens": "passive 3"
+  },
+  "tv_remote": {
+    "beds": "ancillary 1"
+  },
+  "utility_knife": {
+    "maintenance": "ancillary 3"
+  },
+  "vegetable_crate": {
+    "kitchen": "ancillary 3"
+  },
+  "vegetable_rows": {
+    "gardens": "passive 3",
+    "picking": "active 6"
+  },
+  "vending_drinks": {
+    "sunbathing": "ancillary 2",
+    "picnics": "ancillary 2",
+    "vending": "active 5"
+  },
+  "vending_snacks": {
+    "picnics": "ancillary 2",
+    "vending": "active 5"
+  },
+  "video_rack": {
+    "mall": "active 8",
+    "gifts": "active 4"
+  },
+  "vinyl_crate": {
+    "dancing": "passive 2"
+  },
+  "walkman": {
+    "armchairs": "ancillary 1"
+  },
+  "wall_leaflets": {
+    "excursions": "active 5"
+  },
+  "wall_urinal": {
+    "toilets": "active 5"
+  },
+  "wardrobe": {
+    "beds": "ancillary 2"
+  },
+  "wash_hands": {
+    "kitchen": "ancillary 3"
+  },
+  "washing_machine": {
+    "housekeeping": "active 5"
+  },
+  "washup_sink": {
+    "kitchen": "active 5"
+  },
+  "water_cooler": {
+    "tennis": "ancillary 1",
+    "gym": "ancillary 3",
+    "vending": "active 4"
+  },
+  "waxing_couch": {
+    "beauty": "active 5"
+  },
+  "weight_bench": {
+    "gym": "active 7"
+  },
+  "wet_floor": {
+    "housekeeping": "ancillary 3"
+  },
+  "wet_floor_board": {
+    "housekeeping": "ancillary 3"
+  },
+  "wildflowers": {
+    "gardens": "passive 4"
+  },
+  "wind_pump": {
+    "countryside": "passive 4"
+  },
+  "work_table": {
+    "maintenance": "ancillary 3"
+  },
+  "xray_viewer": {
+    "clinic": "ancillary 3"
+  },
+  "yoga_ball": {
+    "yoga": "ancillary 2"
+  },
+  "yoga_mat": {
+    "yoga": "active 7"
+  },
+  "farm_shop": {
+    "farm_shop": "active 9"
+  },
+  "picking_stand": {
+    "picking": "active 5"
+  },
+  "cow_easel": {
+    "painting": "active 9"
+  }
 }

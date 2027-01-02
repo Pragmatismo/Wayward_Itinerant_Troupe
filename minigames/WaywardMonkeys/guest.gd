@@ -5,7 +5,7 @@ extends "res://keeper.gd"
 const HANDS:=.46         # near enough to be grabbed
 const NUT:=20.4          # the frame it leaves their hand
 const CLIPS:={"aww":["monkey_aww"],"photo":["take_a_photo"],"freeze":["monkey_freeze"],"laugh":["belly_laugh","point_out"],
-	"shoo":["shoo_away","monkey_tell_off"],"scream":["monkey_scream"],"between":["monkey_between"],"peanut":["throw_a_peanut"]}
+	"shoo":["shoo_away","monkey_tell_off"],"scream":["monkey_scream"],"between":["monkey_between"],"peanut":["throw_a_peanut"],"soaked":["soaked"]}
 var folk
 var kind:=""
 var what:={}             # what it took
@@ -28,7 +28,7 @@ func begin(id:String,more:={})->bool:
 	cool(99.)
 	if busy():
 		# Being robbed or climbed on comes before anything else.
-		if id not in ["robbed","climbed"] or doing in ["march","toss_"]:return false
+		if id not in ["robbed","climbed","soaked"] or doing in ["march","toss_"]:return false
 		if doing=="climbed":
 			# First things first. It is still up there.
 			if id=="robbed":
@@ -105,7 +105,7 @@ func legs(slow_:float,fast:float)->Dictionary:
 
 func fuss(dt:float):
 	slow(dt)
-	if kind!="between":face(m_().here-p.here,dt,8.)
+	if kind not in ["between","soaked"]:face(m_().here-p.here,dt,8.)
 	if kind in ["scream","shoo"] and not let and since>.35:
 		let=true
 		if gap()<3.2:m_().scare.flinch(self)

@@ -1,0 +1,35 @@
+{
+ "id": "fy_sheep",
+ "name": "Share a mat with a sheep",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "It is in your space",
+   "arg": "point_out|shoo_away|belly_laugh mate",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Use",
+   "title": "Carry on",
+   "arg": "step_on,balance|squat*2-3,step_off",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3",
+   "models": "yoga_mat"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

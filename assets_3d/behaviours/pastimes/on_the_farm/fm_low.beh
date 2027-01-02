@@ -1,0 +1,73 @@
+{
+ "id": "fm_low",
+ "name": "Pick some strawberries",
+ "need": "pastime",
+ "counts": "picking",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Stroll",
+   "title": "Out to the rows",
+   "arg": "@picking 1",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s7"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "Right in the middle",
+   "arg": "pick_low look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Act",
+   "title": "One for the box",
+   "arg": "quality_control",
+   "x": 665,
+   "y": 65,
+   "yes": "s4",
+   "no": "s4"
+  },
+  "s4": {
+   "op": "Chance",
+   "title": "A few more?",
+   "arg": "fun",
+   "x": 975,
+   "y": 65,
+   "yes": "s5",
+   "no": "s5",
+   "chance": 55,
+   "bias": 0.3,
+   "max": 1
+  },
+  "s5": {
+   "op": "Act",
+   "title": "A few more",
+   "arg": "pick_low look",
+   "x": 45,
+   "y": 285,
+   "yes": "s6",
+   "no": "s6"
+  },
+  "s6": {
+   "op": "Act",
+   "title": "Look at the size of that",
+   "arg": "would_you_look_at_that mate",
+   "x": 355,
+   "y": 285,
+   "yes": "s7",
+   "no": "s7"
+  },
+  "s7": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 285
+  }
+ }
+}

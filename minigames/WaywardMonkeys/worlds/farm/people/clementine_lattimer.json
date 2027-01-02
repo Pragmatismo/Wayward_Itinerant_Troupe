@@ -1,0 +1,173 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "d8b46a",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.02,
+ "build": -0.3,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Clementine Lattimer",
+ "model": "mara",
+ "skin": "f6d8c2",
+ "hair": "d8b46a",
+ "hairstyle": "French twist",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_jeans": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "sun_cat": true
+   }
+  },
+  "low": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "pearls": true
+   }
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "straw/2": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "gansey/2": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 60,
+  "energy": 54,
+  "fun": 62,
+  "patience": 26,
+  "pleasant": 60,
+  "rules": 50,
+  "sociability": 76,
+  "spending": 92,
+  "temper": 52,
+  "tidiness": 84
+ },
+ "about": {
+  "age": 36,
+  "says": "she",
+  "home": "Somewhere with a concierge",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "picking",
+   "farm_shop"
+  ],
+  "hates": []
+ },
+ "story": "Going to make her own cheese. She has designed the label, and it has won something.",
+ "notes": "",
+ "lines": "# hello\nA: Oh, don’t get up. Oh. It’s a *sheep*.\n# anything\nA: I’m told one simply *squeezes*. I’ve been practising on Piers.\nA: We’d have hens. Blue ones. To go with the door.\nA: I asked for an oat milk and she showed me a field.\nA: I picked these myself. I had to get *down*.\nA: It’s terribly honest, isn’t it? The mud.\n# moan\nA: Something has eaten my *handle*.\n",
+ "links": {
+  "piers_lattimer": {
+   "says": "husband",
+   "bond": 58,
+   "notes": "Is wearing the label"
+  }
+ }
+}

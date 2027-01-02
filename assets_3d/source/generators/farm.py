@@ -128,6 +128,8 @@ def loose_box(v,s):
     walling(0,H-.30,zf,dw+.1,.30,.14,wall);box(0,H-.38,zf,dw+.15,.10,.18,CREAM)
     box(0,-.02,0,W-.2,.05,D-.1,'c9a865')
     heap(.0,.02,-.9,2.4,.20,1.2,n=8,seed=COATS.index(v) if v in COATS else 9,bouncy=False)
+    # For luck. It wants a shoe on it, and nobody but a horse can reach.
+    box(0,2.345,zf+.078,.30,.235,.022,CREAM)
     # The roof leans out over the door.
     k=len(parts);walling(0,0,0,W+.02,.11,D+1.45,SLATE);tilted(k,(0,H+.50,.42),11);box(0,H+.02,zf+.98,W,.12,.10,'57504a')
     for q in (-1,1):beam((q*(W/2-.05),H-.55,zf+.06),(q*(W/2-.05),H+.05,zf+.80),.08,OAK)
@@ -350,6 +352,22 @@ def kennel(v,s):
     k=len(parts);picture(0,0,0,.40,.13,SIGN.at['k'+str(list(KEN).index(v))]);tilted(k,(0,h-.01,d/2+.004))
     drum(.62,0,.45,.24,.08,STEEL);drum(.62,.06,.45,.20,.02,'7fb0c4')
 KEN={'Black and white':'Moss','Tricolour':'Fly','Red and white':'Ben','Blue merle':'Nell'}
+def standpipe(v,s):
+    """An outside tap with too much behind it. The hose is drawn by whatever turns it on, so it is only here while it is off."""
+    box(0,0,0,.13,.98,.13,OAK);box(0,.98,0,.17,.04,.17,shade(OAK,.8));box(0,0,.26,.52,.06,.52,'9a9a92');box(0,.045,.26,.34,.03,.34,'4a4f50')
+    stem((0,.0,.085),(0,.76,.085),.018,STEEL);stem((0,.76,.085),(0,.76,.20),.020,BRASS);stem((0,.76,.20),(0,.67,.215),.017,BRASS)
+    stem((0,.76,.13),(0,.84,.13),.012,BRASS)
+    n=10
+    for i in range(n):a,b=i*math.tau/n,(i+1)*math.tau/n;stem((.055*math.cos(a),.845,.13+.055*math.sin(a)),(.055*math.cos(b),.845,.13+.055*math.sin(b)),.010,RED)
+    for i in range(3):a=i*math.tau/3;stem((0,.845,.13),(.05*math.cos(a),.845,.13+.05*math.sin(a)),.007,RED)
+    stem((.065,.60,0),(.16,.60,0),.016,IRON);stem((.16,.60,0),(.16,.66,0),.014,IRON)
+    drum(-.34,0,.10,.30,.30,STEEL);drum(-.34,.27,.10,.25,.02,'7fb0c4')
+    if s=='Off':
+        for k in range(4):
+            r=.17+.012*(k%2);m=14;x=.085+.022*k
+            for i in range(m):a,b=i*math.tau/m,(i+1)*math.tau/m;stem((x,.47+r*math.cos(a),r*.9*math.sin(a)),(x,.47+r*math.cos(b),r*.9*math.sin(b)),.013,'4f7f55')
+        stem((0,.67,.215),(.05,.50,.20),.013,'4f7f55');stem((.05,.50,.20),(.085,.40,.14),.013,'4f7f55')
+    else:stem((0,.67,.215),(0,.08,.20),.014,'4f7f55')
 def scarecrow(v,s):
     c={'Tweed':'7d6a4c','Blazer':'2f3f6a','Cardigan':'a8485a'}[v]
     stem((0,0,0),(0,1.75,0),.035,OAK);stem((-.78,1.30,0),(.78,1.30,0),.028,OAK)
@@ -430,11 +448,14 @@ if __name__=='__main__':
     asset('tractor','Tractor','vehicles/farm',T+'tractor vintage',tractor,variants=('Red','Blue','Grey'),climb='rough');asset('farm_trailer','Trailer','vehicles/farm',T+'trailer hay cart',trailer,variants=('With hay','Empty'),climb='rough')
     asset('farm_trough','Trough, rack and churns',E,T+'water trough hay rack milk churn',water,variants=('Trough','Hay rack','Churns','One churn'),climb='rough');asset('wind_pump','Wind pump',A,T+'windmill pump tower climb',pump,climb='easy',texture=L)
     asset('dog_kennel','Dog kennel','furniture/beds',T+'dog sheepdog kennel collie',kennel,variants=tuple(KEN),climb='rough',texture=L,home=dict(species='collie',up=.16))
+    asset('yard_tap','Outside tap',E,T+'tap hose water standpipe yard',standpipe,states=('Off','On'),climb='rough')
     asset('scarecrow','Scarecrow',E,T+'scarecrow straw hat',scarecrow,variants=('Tweed','Blazer','Cardigan'),states=('With a hat','Without'),climb='rough')
     G='landscaping/kitchen_garden';asset('vegetable_rows','Vegetables in a row',G,T+'kitchen garden vegetable bed cabbage carrot lettuce bean',rows,variants=('Cabbages','Lettuces','Carrots','Runner beans','Marrows','Raspberries','Strawberries'),climb='rough')
     asset('compost_heap','Compost heap',G,T+'garden compost',heap_,climb='rough');asset('beehive','Beehive',G,T+'bee hive honey',hive,variants=('White','Duck egg','Primrose'),climb='rough')
     asset('field_tree','Tree in a field','landscaping/trees',T+'tree oak ash birch field hedgerow',field_tree,variants=('Oak','Ash','Silver birch'),walk_boxes=[[0,0,.8,.8,3.]])
     asset('fruit_tree','Fruit tree','landscaping/trees',T+'orchard apple pear plum tree',orchard,variants=('Apples','Pears','Plums'),walk_boxes=[[0,0,.4,.4,2.]]);asset('picking_ladder','Picking ladder',G,T+'orchard ladder',picker,climb='easy')
     for k in ('field_fence','dry_stone_wall'):extra(k,E,leap=1.1)
-    extra('loose_box',A,keeps={v:dict(species='horse',coats=[v],spots=[[0,.03,.80,0]],states=['Shut','Open'],latch=[.7,.9,1.8],out=[0,4.3],does=['stand','look_out','nosey','nosey','munch','doze','snort','shake']) for v in COATS})
+    # What happens to anybody in front of it is up to whoever reads this.
+    extra('yard_tap',E,squirts=dict(tap=[0,.85,.13],**{'from':1.5,'up':.72,'far':5.2,'wide':34,'for':8}))
+    extra('loose_box',A,keeps={v:dict(species='horse',coats=[v],spots=[[0,.03,.97,0]],states=['Shut','Open'],latch=[.7,.9,1.8],out=[0,4.3],does=['stand','look_out','nosey','nosey','munch','doze','snort','shake']) for v in COATS})
     extra('milking_stall',E,keeps={v:dict(species='cow',coats=[v],spots=[[-.15,.03,.35,180]],states=['Shut','Open'],latch=[1.2,1.,1.6],out=[0,3.7],does=['stand','chew','eat','chew','look_out']) for v in MILK})

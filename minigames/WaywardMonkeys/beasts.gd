@@ -9,6 +9,7 @@ const HURRY:=3.2
 const ALONG:=1.7         # and along the side of it
 const NECK:=1.5          # up a neck
 const LEAP:=5.6          # upwards, off the side of one
+const KEEPS:=3.4         # seconds from leaving its nose until anybody can lay a hand on it
 const SEAT:=.13          # above the bones of its head
 const KEEP:=.9           # how much of its speed you have when you jump off
 var m
@@ -18,6 +19,7 @@ var side:=1.
 var along:=0.
 var high:=0.
 var neck:=-1.            # how far up it, 0 to 1, or not
+var turned:=true         # whoever is pushing has let go since it came up the front, so back means back
 var sat:=0.
 var sliding:=-1.         # seconds since it started down somebody's nose, or not
 var perched:=Vector3.ZERO # and where on its head it was when it did
@@ -122,6 +124,8 @@ func annoyed(dt:float):
 		neck=1.
 		sliding=0.
 		m.scare.say()
+	# Nobody is going to get in the way of this.
+	m.scare.lucky=maxf(m.scare.lucky,4.)
 	if a.pen!=null:
 		a.body.play("toss",1.,.08,true)
 		a.idle_left=2.5
@@ -183,6 +187,9 @@ func fling(a):
 	var rise:=randf_range(t.up[0],t.up[1])
 	if m.tricks.ray(m.position+Vector3.UP*.3,m.position+Vector3.UP*2.2+best*1.6):rise=minf(rise,3.4)
 	m.scare.thrown(best*randf_range(t.out[0],t.out[1])+Vector3.UP*rise)
+	# It keeps whatever it had, and has a moment to get up and go.
+	m.scare.lucky=KEEPS
+	m.scare.flung=true
 	a.say("cross")
 	if g.menu:g.menu.tell("toss","Not on the head. It is ticklish",3.5,2)
 
@@ -209,14 +216,39 @@ func back_(a)->Array:
 func local(a)->Vector3:return Basis(Vector3.UP,-a.rotation.y)*(m.position-a.global_position)
 func world_(a,p:Vector3)->Vector3:return a.global_position+Basis(Vector3.UP,a.rotation.y)*p
 
+# Straight up its face, for anybody who can jump that high. One looking out over a door has no side to go up.
+const CHIN:=1.05         # this far below the top of its head is near enough
+const NOSE:=.95          # and this far in front
+func face_up(d:Vector3)->bool:
+	for a in backs().made:
+		if not there(a) or a.def.back.size()<=3 or not a.def.has("toss") or a.body.clip==a.def.toss.get("clip","toss") or local(a).z<back_(a)[1]:continue
+		var l:=line(a)
+		if l.is_empty():continue
+		var top:Vector3=l[2][0]
+		var by:Vector3=top-m.position
+		var high_:float=top.y-m.heart().y
+		if high_>CHIN or high_<-.3:continue
+		by.y=0.
+		if by.length()>NOSE or by.length()>.2 and d.dot(by.normalized())<.3 or not m.tricks.place_ray(m.heart(),top+Vector3.UP*.15).is_empty():continue
+		neck=1.
+		turned=false
+		# That woke it up.
+		if a.pen!=null:
+			a.body.play("stand",1.,.25)
+			a.idle_left=4.
+		return take_hold(a)
+	return false
+
 func up(push:Vector2,run:bool)->bool:
 	if ghost>0. or m.wet:return false
 	for d in m.tricks.ways(push):
+		if who==null and face_up(d):return true
 		# Already on one, and there is a neck in front.
 		if who!=null and under_!=null:
 			var ahead:=Vector3(sin(who.rotation.y),0,cos(who.rotation.y))
 			if who.def.back.size()>3 and d.dot(ahead)>.55 and local(who).z>back_(who)[1]-.45 and under_.get_meta("bone")!="head":
 				neck=0.
+				turned=true
 				return take_hold(who)
 			continue
 		for a in backs().made:
@@ -305,7 +337,8 @@ func mane(dt:float,p:Vector3,run:bool,scramble:bool):
 		ghost=.25
 		return m.tricks.done(-ahead*.8+Vector3.UP*.8)
 	var long:float=l[0][0].distance_to(l[0][1])+l[1][0].distance_to(l[1][1])
-	if p.dot(ahead)<-.4:neck-=dt*NECK/long
+	if p.length()<.2 or p.dot(ahead)>0.:turned=true
+	if p.dot(ahead)<-.4 and turned:neck-=dt*NECK/long
 	else:neck=minf(1.,neck+dt*NECK*(1.3 if run else 1.)/long)
 	if neck<0.:return m.tricks.done(-ahead*1.4+Vector3.UP*.4)
 	m.velocity=Vector3.ZERO
@@ -317,6 +350,8 @@ func mane(dt:float,p:Vector3,run:bool,scramble:bool):
 		m.position=seat
 		m.body.play("sit",1.2,.16)
 		m.show_at(Transform3D(Basis(Vector3.UP,who.rotation.y),seat),dt)
+		# Up there it is between the two of them.
+		m.scare.lucky=maxf(m.scare.lucky,.5)
 		if who.body.clip!="toss":annoyed(dt)
 		return
 	var row:Array=l[0] if neck<.5 else l[1]

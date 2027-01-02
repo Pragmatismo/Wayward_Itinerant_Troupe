@@ -1,0 +1,50 @@
+{
+ "id": "field_yoga",
+ "name": "Yoga, with sheep",
+ "description": "Stretching, in a field, with company.",
+ "icon": "yoga",
+ "wear": "sports",
+ "minutes": [
+  45,
+  120
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "yoga"
+ ],
+ "suits": {
+  "energy": 0.5,
+  "patience": 0.3,
+  "fun": 0.2
+ },
+ "things": {
+  "yoga": 60
+ },
+ "tasks": {
+  "fy_flow": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 100
+  },
+  "fy_sheep": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 60
+  },
+  "fy_still": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 70
+  },
+  "pt_stretch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 20
+  }
+ },
+ "fair": true,
+ "most": 4,
+ "share": 85,
+ "at_least": 3,
+ "outdoors": true
+}

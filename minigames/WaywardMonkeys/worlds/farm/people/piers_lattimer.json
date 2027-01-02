@@ -1,0 +1,171 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.6,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "6a4a30",
+ "arm_hair": 0.05,
+ "belly_hair": 0.0,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 1.04,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Piers Lattimer",
+ "model": "leo",
+ "skin": "f3cfb0",
+ "hair": "6a4a30",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_polo": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_flannels": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "sun_aviator": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "flat_cap/1": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/1": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/1": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 76,
+  "energy": 70,
+  "fun": 66,
+  "patience": 18,
+  "pleasant": 58,
+  "rules": 36,
+  "sociability": 82,
+  "spending": 96,
+  "temper": 44,
+  "tidiness": 60
+ },
+ "about": {
+  "age": 38,
+  "says": "he",
+  "home": "Somewhere with a concierge",
+  "job": "",
+  "status": "married",
+  "loves": [
+   "countryside",
+   "farm_shop"
+  ],
+  "hates": []
+ },
+ "story": "Down from town to look at buying a farm. He has the wellingtons already. They still have the label on.",
+ "notes": "",
+ "lines": "# hello\nA: Is this *all* real?\n# anything\nA: We’d keep the barn and lose the smell.\nA: What does one actually *do* with a cow? In the evenings?\nA: I’ve got a man looking into goats.\nA: It’s the silence. I had to leave the car radio on.\nA: I asked him what he grew and he said “tired”. Marvellous. Put that on a jar.\n# moan\nA: I trod in it. I thought it was *rustic*.\n",
+ "links": {
+  "clementine_lattimer": {
+   "says": "wife",
+   "bond": 58,
+   "notes": "Has the cheque book"
+  }
+ }
+}

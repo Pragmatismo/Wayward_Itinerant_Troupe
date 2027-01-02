@@ -280,6 +280,18 @@
     "plus"
    ],
    "weight": 0
+  },
+  "fresh_air": {
+   "short": "Fresh air",
+   "why": "for the fresh air",
+   "parties": [
+    "solo",
+    "couple",
+    "friends",
+    "family",
+    "plus"
+   ],
+   "weight": 0
   }
  }
 }

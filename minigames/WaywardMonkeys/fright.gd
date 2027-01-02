@@ -44,6 +44,7 @@ var veil:=ColorRect.new()
 var tag:=Label3D.new()
 var words:=0.
 var keeper=null          # who has it in their net
+var flung:=false         # by something with a neck, and hard enough to take somebody with it
 var count:={"frights":0,"tumbles":0,"dropped":0,"netted":0}
 
 func setup(monkey):
@@ -364,6 +365,7 @@ func thrown(v:Vector3):
 	m.people.ghost=.8
 	turned=0.
 	lucky=1.6
+	flung=false
 	say()
 	to("thrown")
 
@@ -400,6 +402,9 @@ func tick(dt:float,push:Vector2,run:bool,grab:bool,scramble:bool)->Array:
 			return [way.limit_length(),true,grab,scramble]
 		"thrown":
 			m.asked=0.
+			if flung and g.posse.bowled(m.velocity):
+				flung=false
+				m.velocity=Vector3(m.velocity.x*.7,maxf(m.velocity.y,3.2),m.velocity.z*.7)
 			turned=minf(TAU,turned+dt*TAU/.7)
 			if since>.15 and (m.standing or m.wet or m.tricks.doing) or since>2.2:relax()
 			return [push*.3,false,false,false]

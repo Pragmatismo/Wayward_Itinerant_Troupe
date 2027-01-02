@@ -1,0 +1,26 @@
+{
+ "id": "fy_flow",
+ "name": "Salute the sun",
+ "need": "pastime",
+ "counts": "yoga",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Mind what is on the mat",
+   "arg": "step_on,stretch|bend|balance*3-5,step_off",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "yoga_mat"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}
