@@ -15,6 +15,7 @@ var cells:=[]
 var flow:={}             # Vector2i -> Vector2, only in a river
 var flat:=[]             # what stands in it
 var moves:=false
+var upstream:=[]         # the cells it comes in by
 var grid:AStarGrid2D     # made the first time anybody cannot see where they are going
 
 static func cell(q:Vector2)->Vector2i:return Vector2i((q/CELL).floor())
@@ -124,6 +125,7 @@ func current():
 	var ends:=[mouths[0],mouths[1]]
 	ends.sort_custom(func(a,b):return middle(a[a.size()/2]).x+middle(a[a.size()/2]).y*.01<middle(b[b.size()/2]).x+middle(b[b.size()/2]).y*.01)
 	moves=true
+	upstream=ends[0].filter(func(c):return open[c]>2)
 	var far:={}
 	var queue:Array=ends[1].duplicate()
 	for c in queue:far[c]=0

@@ -17,6 +17,7 @@
   {"on": ["prep_bench"], "odds": 0.6, "most": 2, "things": ["baguette", "apple", "orange", "banana", "croissant", "mixing_bowl"]},
   {"on": ["farm_trailer", "hay", "farm_trough"], "odds": 0.5, "most": 1, "things": ["hat|Sun hat", "neckerchief|Navy", "horseshoe|Iron", "apple", "carrots", "cow_bell"]},
   {"on": ["barrel", "timber_stack"], "odds": 0.4, "most": 1, "things": ["hat|Flat cap", "neckerchief|Navy", "spyglass|Brass and leather", "ship_in_bottle", "fresh_fish"]},
+  {"on": ["lifeguard_chair"], "odds": 0.7, "most": 1, "things": ["doughnut", "magazine", "sunglasses", "puzzle_book"]},
   {"on": ["jacuzzi_grand", "jacuzzi_inflatable"], "odds": 1.0, "most": 1, "things": ["rubber_duck", "rubber_duck|Captain", "rubber_duck|Pink"]}
  ],
  "fitted": {
@@ -28,6 +29,8 @@
   "loose_box": [["carrots", -1.25, 0.36, 2.09]],
   "farm_barn": [["egg_basket", -4.3, 3.1, -3.3], ["horseshoe|Iron", 5.6, 0.9, 1.1]],
   "wind_pump": [["horseshoe|Lucky", 0.38, 7.16, 0.38]],
+  "changing_tent": [["handbag", -0.35, 0.03, -0.35]],
+  "angling_pitch": [["jam_jar|Strawberry", 0.1, 0.02, -0.62]],
   "picnic_seat_for_two": [["chocolate_box|Red", 0.34, 0.02, 0.44], ["strawberry", -0.3, 0.02, 0.2]],
   "shoulder_stand": [["shoulder_pads|Coral", -0.5, 0.44, 0.62], ["shoulder_pads|Gold", 0, 0.44, 0.78], ["shoulder_pads|Grey pinstripe", 0.5, 0.44, 0.62]],
   "squeaky_stand": [["squeaky_monkey|Pink", -0.17, 0.64, 0.37], ["squeaky_monkey|Brown", 0, 0.64, 0.41], ["squeaky_monkey|Pink", 0.17, 0.64, 0.37]],
@@ -40,6 +43,10 @@
   "hay|Loose heap": [["straw_stalk"]],
   "hay|Stack": [["straw_stalk"]],
   "hay|Cart load": [["straw_stalk"]],
+  "cool_box": [["island_beer"], ["ice_cream"], ["drink_can"]],
+  "drinks_ring": [["island_beer"], ["coconut_punch"], ["champagne_flute"]],
+  "angling_pitch": [["fresh_fish"]],
+  "ice_cream_cart": [["ice_cream"]],
   "hiking_pack": [["sunglasses"], ["hat", "Sun hat"]],
   "picnic_seat_for_two": [["strawberry"], ["champagne_flute"], ["strawberry"]],
   "shoulder_stand": [["shoulder_pads", "Gold"], ["shoulder_pads", "Coral"]],

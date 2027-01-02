@@ -295,6 +295,7 @@ Bodies are not made from kits. [animals.py](../source/generators/animals.py) sha
 - **Another cat or lion** starts from `cat()` in both files. Keep the joint names, move the joints, change the ears, muzzle and tail. `Four` poses any of them.
 - **Another bird** starts from `gull()`, or `pelican()` for a big one. `Bird` handles walking, flight and the folded wings.
 - **Anything with a tail to open** starts from [peafowl.py](../source/generators/peafowl.py). Every feather is on its own joint, and `fan` is how far up and how far out they are.
+- **Another fish** starts from [pike.py](../source/generators/pike.py). It has `lurks` in its file, and [lives at the bottom of a river](river.md#what-lives-in-it).
 - **Another duck** starts from [duck.py](../source/generators/duck.py), which is the bodies, the clips and both files.
 - **Another parrot** starts from [parrot.py](../source/generators/parrot.py), and **something small with fur or a shell** from [hutch_animals.py](../source/generators/hutch_animals.py).
 - **Anything with no legs** starts from [snake.py](../source/generators/snake.py). `limbless` in its file hands the body to serpent.gd.
@@ -341,6 +342,7 @@ python3 assets_3d/source/generators/snake.py
 python3 assets_3d/source/generators/hutch_animals.py
 python3 assets_3d/source/generators/farm_animals.py
 python3 assets_3d/source/generators/duck.py
+python3 assets_3d/source/generators/pike.py
 python3 assets_3d/source/generators/animal_sounds.py
 python3 assets_3d/source/generators/animal_people.py
 python3 assets_3d/source/generators/dog_people.py

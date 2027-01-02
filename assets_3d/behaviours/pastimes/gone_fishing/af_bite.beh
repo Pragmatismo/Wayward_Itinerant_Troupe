@@ -1,0 +1,35 @@
+{
+ "id": "af_bite",
+ "name": "Nearly have one",
+ "need": "pastime",
+ "counts": "angling",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "He is down there",
+   "arg": "sit,choose_a_maggot,watch_float,a_bite|nod_off,watch_float,a_bite,this_big,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s3",
+   "models": "angling_pitch"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "That was him",
+   "arg": "tall_story|look_at_the_sky",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

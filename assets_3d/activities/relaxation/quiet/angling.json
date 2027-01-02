@@ -1,0 +1,12 @@
+{
+  "name": "Fishing",
+  "icon": "fishingrod",
+  "sell": "Sitting very still, next to something that is not.",
+  "place": "The river bank",
+  "feels": {
+    "energy": "restful",
+    "mood": "positive"
+  },
+  "open": "always",
+  "when": "morning midday afternoon evening"
+}

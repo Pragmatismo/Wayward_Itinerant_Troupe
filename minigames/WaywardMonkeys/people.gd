@@ -44,6 +44,9 @@ static func leaning(p)->Basis:
 
 func there(p)->bool:return is_instance_valid(p) and p.visible and p.floor_id==g.map_id and not p.asleep and not p.swim.phase
 
+# Lying on something, or up to the neck. Not for climbing, but they have still got their glasses on.
+func bathing(p)->bool:return is_instance_valid(p) and p.visible and p.swim.dip and (p.swim.dip.doing=="ride" or p.swim.dip.head_up())
+
 # Whoever is nearest in that direction.
 func ahead(d:Vector3,reach:float,wide:float):
 	var best=null

@@ -1,0 +1,53 @@
+{
+ "id": "gone_fishing",
+ "name": "Gone fishing",
+ "description": "A stool, a flask, and something down there that is cleverer than you are.",
+ "icon": "fishingrod",
+ "wear": "",
+ "minutes": [
+  90,
+  420
+ ],
+ "when": "morning midday afternoon evening",
+ "place": [
+  "angling"
+ ],
+ "suits": {
+  "patience": 0.7,
+  "energy": -0.3,
+  "sociability": -0.4
+ },
+ "things": {
+  "angling": 100
+ },
+ "tasks": {
+  "af_sit": {
+   "enabled": true,
+   "lane": "Arrive Main",
+   "weight": 100
+  },
+  "af_bite": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 90
+  },
+  "af_doze": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 45
+  },
+  "af_stretch": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 30
+  },
+  "af_tell": {
+   "enabled": true,
+   "lane": "Easy Leave",
+   "weight": 60
+  }
+ },
+ "most": 1,
+ "share": 100,
+ "at_least": 1
+}

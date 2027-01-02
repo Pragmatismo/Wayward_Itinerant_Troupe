@@ -260,6 +260,7 @@ func event(e):
 	game.note(e.type.capitalize()+" · "+e.id)
 	match e.type:
 		"give","take","set_state":pending.append(e)
+		"sound":game.animals.noises.play([e.id],leader.global_position+Vector3.UP*1.5,.7,26.)
 		"spawn_prop":
 			ensemble.spawn(e.id,e.position)
 		"remove_prop":

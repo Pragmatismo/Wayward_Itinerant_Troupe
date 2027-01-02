@@ -8,6 +8,9 @@
     6,
     22
   ],
+  "styles": [
+    "water_service"
+  ],
   "tasks": {
     "maint_chase": {
       "enabled": true,
@@ -20,7 +23,15 @@
     "water_patrol": {
       "enabled": true,
       "lane": "Routine",
-      "weight": 100,
+      "weight": 60,
+      "priority": 50,
+      "interrupt": "step",
+      "request": ""
+    },
+    "water_chair": {
+      "enabled": true,
+      "lane": "Routine",
+      "weight": 110,
       "priority": 50,
       "interrupt": "step",
       "request": ""

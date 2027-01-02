@@ -8,7 +8,7 @@
       "op": "Find",
       "title": "Somewhere to look at it from",
       "arg": "",
-      "models": "bathers_notice,lake_jetty,rope_swing,swim_platform,log_raft,rubber_ring,air_bed,island_raft,inner_tube,sun_lounger,diving_board,pool_steps,rowing_boat",
+      "models": "bathers_notice,lake_jetty,life_ring,rope_swing,sun_lounger,diving_board,pool_steps,rowing_boat",
       "yes": "a1",
       "no": "end",
       "x": 40,

@@ -4,6 +4,7 @@
 ;   bliss ta_da applause chat         being in
 ;   splash splashed sticks stick sticks_won
 ;   landed tipped dunked              something with fur has come down on them
+;   nibbled bumped pike               something with teeth has come up
 ;
 ; Short. They are wet. Words before a bar say who can use the line, the same as in reviews.txt.
 
@@ -149,3 +150,29 @@ Glub. Excuse me?
 It stood on my head. It looked me in the eye first.
 I've had a monkey on my back before, but never like that!
 It wiped its feet!
+
+# nibbled
+Something touched my leg! Something with an OPINION!
+That was NOT weed!
+It had a go at my toe! It went back for SECONDS!
+Everybody out! Well, me out!
+I've been tasted!
+Is that you, Roger? ROGER?
+
+# bumped
+Who's driving?
+We've hit something! It hit us BACK!
+Was that a WAVE? It's a river!
+Something's had a push at my bottom!
+
+# pike
+PIKE!
+Did you SEE the size of it?
+That's him! That's OLD ENOCH!
+It's had a MONKEY! Nobody tell the council!
+
+# hat
+My hat! It's going to France!
+Somebody head that hat off!
+Let it go. It's been wanting to leave.
+That hat's having a better holiday than I am.

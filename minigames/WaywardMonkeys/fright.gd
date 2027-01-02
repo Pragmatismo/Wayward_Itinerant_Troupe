@@ -221,6 +221,29 @@ func struck(a,way:Vector3,wants:bool):
 	butter=.6
 	return got
 
+# From below, with teeth in. Straight up out of the water, towards the nearest thing that floats if there
+# is one, and everything it had goes in.
+func bitten(a,way:Vector3)->bool:
+	if spare>0. or lucky>0. or stage in ["tumble","netted","held","thrown","wrapped"]:return false
+	count.bitten=count.get("bitten",0)+1
+	var d:Dictionary=a.def.lurks
+	var flat:=Vector3(way.x,0,way.z).normalized()*float(d.shove)
+	var best:=6.
+	for f in g.afloat.floats:
+		var gap:Vector2=f.at-m.here
+		if gap.length()>1.6 and gap.length()<best:
+			best=gap.length()
+			flat=Vector3(gap.x,0,gap.y)/.92
+	if m.tricks.doing:m.tricks.done()
+	m.position.y+=.25
+	m.wet=false
+	drop_everything(-way)
+	shriek()
+	thrown(flat+Vector3.UP*float(d.up))
+	spare=SPARE
+	butter=1.2
+	return true
+
 # Sent flying by a broom. Whatever came off their stall they have back, and something else may
 # come loose. True if it counts.
 func batted(k,way:Vector2)->bool:

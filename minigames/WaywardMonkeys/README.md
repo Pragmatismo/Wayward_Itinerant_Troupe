@@ -185,9 +185,18 @@ A river on a hot day, about twenty metres across, with everybody in it. There ar
 | On a vine | They hang off the boughs and the creeper, over the middle |
 | Rocks, trunks, the log rafts and the swimming platform | Do not bounce. Somewhere to stand and think |
 | The ford | At the east end, with stepping stones. This is how people go round |
-| In it | It can swim. It would rather not |
+| In it | It can swim. It had better not |
+| Tents and parasols | On the banks, and good for a bounce up to a bough |
 
-**Who is here.** The Bagshaws again, with a thermometer. Barnaby still has not asked. Edna and Vera are on a bench, giving marks. The vicar does bombs. Miss Love has found somebody to blow up her air bed. Kevin has come out of the chicken. Perpetua Finch has been in every day since 1961, Tansy Mellow is here for the rope, and Otto Plimsoll has not moved for some time. **Gordon Splint**, the lifeguard, has a net, and will come round by the ford.
+**The pike.** Out of your depth in the middle stretch, something hears you. There is a warning, and a line comes across the water. Get out, on to anything. If it reaches you it throws you two metres into the air, and **everything you were carrying goes in the river**. Out of the water you are safe, as long as you keep moving: stand about on a ring or an air bed and it gives it a shove from underneath. The log rafts, the swimming platform and the rocks are too heavy for it. It does not go far past the island.
+
+**The gulls** nest on the posts that are left of the old jetty. Carry anything and one of them takes an interest. It is a long way across with nothing to get under, so turn or jump just as it comes down, or go by way of the trees.
+
+**What goes in floats off** with the current, to the left bank or the right, and can be picked up again, if you are quick, or dry, or both.
+
+**Who is here.** The Bagshaws again, with a thermometer. Barnaby still has not asked. Edna and Vera have brought a picnic, and are giving marks. The vicar does bombs. Miss Love has found somebody to blow up her air bed. Kevin has come out of the chicken. Perpetua Finch has been in every day since 1961, Tansy Mellow is here for the rope, and Otto Plimsoll has not moved for some time. **Gordon Splint**, the lifeguard, has a net, and a chair to watch you from, and will come round by the ford. **Walter Creel** has been after the same pike for thirty-one years. He has a landing net, and it is for his fish, if you have got one.
+
+**To steal** there are sunglasses, off people who are lying in the water and cannot do much about it, hats, drinks off the tray that floats past, a fish from Walter's box, ice creams, and whatever has been left on the loungers.
 
 ## Making a stage
 
@@ -208,7 +217,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 | `lines` | What the others say when they see it |
 | `party` | What time it is at the party. Later is darker, and the lanterns come up |
 | `put` | Things left out on certain furniture so that there is always one to be had |
-| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md). `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `adverts` is what is said over the loudspeakers every so often, where the map has any. `resting` is which animals have the morning off. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
+| `level` | Anything different about the place: time, how many `guests`, who to `hire`, and what people are `doing` when it starts, such as `{"lantern_walk": 0.75}` for three parties in four at that [pastime](../../assets_3d/guides/pastimes.md), or a list of names instead of a number. `fireworks` has where they go up from and how often. `weather` is a list of when and what, such as `[[0, "Cloudy"], [11, "Heavy storm"]]`, in seconds from the start and by the names in the forecast. `adverts` is what is said over the loudspeakers every so often, where the map has any. `resting` is which animals have the morning off. `not_yet` is which of the characters on the map have not come, and `wears` what one of them has on today instead of the usual, `{"lady_crumpington": {"head": "grand_hat/1"}}`. Home is at `start`, and `up` is how many metres off the ground that is, for a roof. `out` is where somebody puts a monkey they have caught, if not at home: x, z and which way it faces |
 
 **The party map** is an ordinary one. Open a world's `party.map` in the map editor and move things about. The sign board says where the front is. Anything made for monkeys gets one: logs, boughs and drums. Anything with a bulb in it lights up. The rest stand where there is room round the edges.
 
@@ -227,7 +236,7 @@ A world is a folder in **worlds**. [hotel](worlds/hotel) is the first, [harbour]
 - **fright.gd** is what it does without being asked: jumping out of its skin, bolting and being knocked over. The cat is [hunter.gd](../../assets_3d/guides/animals.md#hunting) and its numbers are in [cat.json](../../assets_3d/animals/cat.json).
 - **bells.gd** is anything with a bell in it. Take rings it, and so does running into it. Everybody looks up, and not again for a while.
 - **beasts.gd** is going up, along and off anything with a back: horses, cows and sheep. [What they have to stand on](../../assets_3d/guides/animals.md#big-ones) goes with the animal, and so does how hard it throws.
-- **rafting.gd** is standing on things that float, bouncing off them and off heads, and swinging on vines. [What floats and who is in the water](../../assets_3d/guides/river.md) is the library's.
+- **rafting.gd** is standing on things that float, bouncing off them and off heads, and swinging on vines. What the pike does to you is `bitten()` in fright.gd. [What floats and who is in the water](../../assets_3d/guides/river.md) is the library's.
 - **people.gd** is going up, off and under people. **loot.gd** is taking things and the heap at home. **loot.json** has what is `fitted` to something in a certain place, such as the flags on a car, what is left lying about on which furniture and what a shelf gives, or a washing line. What comes off people is shared with [the sandbox's monkeys](../../assets_3d/guides/animals.md#trouble). How each is carried is in [carry.json](../../assets_3d/guides/animals.md#what-a-monkey-carries-and-how).
 - **folk.gd** is whether anybody has noticed and what sort of person they are. **folk.json** has how common each sort is, what in a personality leads to it, who helps whom, and what they say. `bell` in it is who jumps to it when a bell goes, and what they do. **guest.gd** is one of them doing something about it.
 - **posse.gd** is who minds about you, where, and being carried home when you are caught. **keeper.gd** is one person with a net, and **net.gd** is the bag on it. **signs.gd** draws the eye, points at whoever is behind you, and the way home.

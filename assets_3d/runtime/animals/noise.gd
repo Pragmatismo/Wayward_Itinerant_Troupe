@@ -49,4 +49,21 @@ func make(a,d:Dictionary,about=null):
 	p.finished.connect(p.queue_free)
 	p.play()
 
+# One of these, here. Nothing at all if there is no such sound.
+func play(ids:Array,at:Vector3,loud:=.6,far:=18.,pitch:=1.):
+	var volume:float=h.g.talk.settings.values.animals*loud
+	if ids.is_empty() or volume<=0. or h.g.cam.global_position.distance_to(at)>far*2.6:return
+	var it:=stream(ids.pick_random())
+	if it==null:return
+	var p:=AudioStreamPlayer3D.new()
+	p.stream=it
+	p.volume_db=linear_to_db(volume)
+	p.pitch_scale=pitch*randf_range(.94,1.06)
+	p.unit_size=maxf(1.,far*.28)
+	p.max_distance=far*2.6
+	h.g.world.add_child(p)
+	p.global_position=at
+	p.finished.connect(p.queue_free)
+	p.play()
+
 func forget(a):last.erase(a)

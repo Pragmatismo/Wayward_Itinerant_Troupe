@@ -19,7 +19,7 @@
   "modesty": -0.4
  },
  "things": {
-  "sunbathing": 35,
+  "sunbathing": 75,
   "picnics": 45,
   "beach_food": 25,
   "garden_seats": 8
@@ -73,12 +73,22 @@
   "rv_rug": {
    "enabled": true,
    "lane": "Main Easy",
-   "weight": 35
+   "weight": 30
+  },
+  "rv_lounger": {
+   "enabled": true,
+   "lane": "Main",
+   "weight": 80
   },
   "pt_ice_cream": {
    "enabled": true,
    "lane": "Main",
-   "weight": 25
+   "weight": 30
+  },
+  "rv_even": {
+   "enabled": true,
+   "lane": "Easy",
+   "weight": 85
   },
   "rv_tan": {
    "enabled": true,

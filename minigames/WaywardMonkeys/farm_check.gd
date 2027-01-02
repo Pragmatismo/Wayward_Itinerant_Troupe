@@ -245,9 +245,15 @@ func busy(check):
 	var ducks:Array=g.animals.list.filter(func(a):return a.def.has("paddles"))
 	c.expect(ducks.size()==7 and await c.until(func():return ducks.all(func(a):return a.hunt.open.has(a.hunt.cell(a.here))),200),"Seven ducks, all of them on the water")
 	c.expect(await c.until(func():return ducks.all(func(a):return not a.def.paddles.has("follows") or a.hunt.count.line>4.),9000),"The little ones go along behind the brown one: %s"%[ducks.map(func(a):return a.hunt.count)])
-	var fond:Array=g.people.filter(func(p):return g.animals.idle(p))
-	var played:bool=fond.any(func(p):return g.animals.play(p,"stroke",PackedStringArray(["collie"])))
-	c.expect(not played or await c.until(func():return g.animals.count.stroked>0,2400),"Somebody made a fuss of a dog")
+	# Dogs have work to do as well, so somebody asks again now and then.
+	var ask:=func()->bool:return g.people.filter(func(p):return g.animals.idle(p)).any(func(p):return g.animals.play(p,"stroke",PackedStringArray(["collie"])))
+	if ask.call():
+		var n:int=g.animals.count.stroked
+		var tick:=[0]
+		c.expect(await c.until(func():
+			tick[0]+=1
+			if tick[0]%700==0:ask.call()
+			return g.animals.count.stroked>n,4200),"Somebody made a fuss of a dog")
 	c.expect(used.has("field_fence") or used.has("field_gate") or used.has("loose_box"),"And somebody was looking at an animal")
 	g.animals.quarry=[m]
 	# --- A riding crop ------------------------------------------------------------

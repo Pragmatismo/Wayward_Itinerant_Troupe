@@ -151,6 +151,20 @@ func warned(_a,_left:float):
 	if g.menu:g.menu.tell("gull","A bird has its eye on you! Get under something, or turn when it dives",3.5,3)
 func struck(a,way:Vector3,wants:bool):return scare.struck(a,way,wants)
 
+# And what something under the water does. See runtime/animals/lurker.gd.
+func soaked()->bool:return wet and not spared() and not scare.helpless() and g.world.terrain.depth(here)>.75
+func standing_on()->Dictionary:return {} if scare.lucky>0. else rafting.on_()
+func bitten(a,way:Vector3)->bool:return scare.bitten(a,way)
+func heaved(up:float):
+	if not standing:return
+	velocity.y=up
+	standing=false
+	jumping=false
+	off=LATE
+	body.play("rise",1.1,.05,true)
+func lurked(_a,what:String):
+	if g.menu:g.menu.tell("pike",{"coming":"Something large has heard you. OUT of the water!","waiting":"It knows where you are. Do not stand about","bump":"It is underneath. Jump!"}[what],3.2,3)
+
 func tall(yes:bool):
 	solid_.shape=shape if yes else squat
 	solid_.position.y=solid_.shape.height*.5

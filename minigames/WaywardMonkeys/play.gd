@@ -121,7 +121,10 @@ func fill_up():
 	if not level.get("people",true) or not level.get("guests",true):bookings.busy=0
 	elif level.get("guests") is float:bookings.fill(int(level.guests))
 	romance.at_home()
-	for id in level.get("doing",{}):pastimes.under_way(id,float(level.doing[id]))
+	for id in level.get("doing",{}):
+		var how=level.doing[id]
+		if how is Array:pastimes.under_way(id,1.,how)
+		else:pastimes.under_way(id,float(how))
 
 # Later the same day, or else tomorrow.
 func wake(l:Dictionary):

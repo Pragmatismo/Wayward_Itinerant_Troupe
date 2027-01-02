@@ -16,6 +16,8 @@ func test(check):
 	await water()
 	await floats()
 	await vines()
+	await adrift()
+	await teeth()
 
 func busy(check):
 	c=check
@@ -25,6 +27,7 @@ func busy(check):
 	m.scare.lucky=1e9
 	g.animals.quarry=[]
 	await bathers()
+	await bankside()
 
 func water():
 	c.expect(A.waters.size()==1 and A.waters[0].moves,"One river, and it goes somewhere")
@@ -139,6 +142,73 @@ func vines():
 	await c.until(func():return m.standing or m.wet,120)
 	c.expect(m.here.distance_to(from)>1.2,"%.1f metres, through the air"%m.here.distance_to(from))
 
+# --- Dropped in -------------------------------------------------------------------
+
+func adrift():
+	var w=A.waters[0]
+	var from:Vector2=w.nearest(Vector2(-12.,0.),3.)
+	var o=g.animals.lay({"asset":"hat","variant":"Sun hat","state":""},Vector3(from.x,w.level,from.y))
+	A.wash(o)
+	c.expect(A.lost.size()==1,"A hat goes in")
+	await c.frames(60*20)
+	c.expect(o.at.x>from.x+2. and w.has(o.at) and absf(o.node.global_position.y-w.level)<.1,"And off down the river: %.1f metres"%(o.at.x-from.x))
+	g.world.remove_prop(o)
+	await c.frames(2)
+	c.expect(A.lost.is_empty(),"Until somebody has it")
+
+# --- What lives here ---------------------------------------------------------------
+
+func teeth():
+	var gulls:Array=g.animals.list.filter(func(a):return a.kind=="gull")
+	c.expect(gulls.size()>=3 and gulls.all(func(a):return a.def.has("swoops")) and "gull" not in g.level.get("calm",[]),"%d gulls, and nobody has told them to behave"%gulls.size())
+	var pike=g.animals.list.filter(func(a):return a.kind=="pike")
+	if not c.expect(pike.size()==1,"Something in the deep part"):return
+	pike=pike[0]
+	var L=pike.hunt
+	g.animals.quarry=[m]
+	m.scare.lucky=0.
+	m.scare.spare=0.
+	L.bored=-INF
+	await c.frames(30)
+	c.expect(pike.global_position.y<L.r.level-.4,"Well down")
+	# A swim, with something in its mouth.
+	var at:Vector2=L.r.nearest(pike.here+Vector2(5.,0),2.)
+	await c.put(at.x,at.y,0.)
+	m.position=Vector3(at.x,L.r.level-.2,at.y)
+	m.loot.take({"what":{"asset":"apple","variant":"","state":""},"from":Transform3D(Basis(),m.position),"at":m.position,"kind":"gift"})
+	c.expect(m.loot.has(),"Something to lose")
+	c.press("forward")
+	c.expect(await c.until(func():return L.doing=="coming",400),"It is noticed")
+	var high:=-INF
+	var bit:bool=await c.until(func():return m.scare.count.get("bitten",0)>0,900)
+	c.press("forward",false)
+	c.expect(bit,"And it is not quick enough: %s %.1f"%[L.doing,pike.here.distance_to(m.here)])
+	for i in 50:
+		await c.frames(1)
+		high=maxf(high,m.position.y-L.r.level)
+	c.expect(high>1.2 and not m.loot.has(),"Out of the water, %.1f metres, and without the apple"%high)
+	await c.frames(60)
+	c.expect(A.lost.size()>0 or g.world.objects.values().any(func(o):return o.f.get("model","")=="apple"),"Which floats")
+	# Standing about on top of it is not much better.
+	m.scare.lucky=0.
+	m.scare.spare=0.
+	L.stop(0.)
+	L.bored=-INF
+	var f=A.floats.filter(func(q):return not q.d.get("moored",false) and q.d.how=="bed" and q.home.distance_to(L.home())<16.)[0]
+	var n:int=L.count.bumped
+	for i in 3:
+		await drop(f,.3)
+		m.velocity=Vector3.ZERO
+		await c.until(func():return L.count.bumped>n or m.wet or not m.standing,60*25)
+		if L.count.bumped>n:break
+		m.scare.spare=0.
+		L.bored=-INF
+	c.expect(L.count.bumped>n,"Somebody is knocking from underneath, %s %s"%[L.doing,m.standing])
+	c.expect(await c.until(func():return not m.standing,20),"And up it goes")
+	m.scare.lucky=1e9
+	g.animals.quarry=[]
+	L.stop(99.)
+
 # --- With people in it -----------------------------------------------------------
 
 func bathers():
@@ -148,6 +218,8 @@ func bathers():
 	for p in who:
 		p.halt()
 		p.mind.erase("flow")
+	# One thing at a time.
+	for x in g.animals.list:if x.def.has("lurks"):x.hunt.nip=INF
 	# Every one of them, and out again.
 	for want in ["jump","ring","bed","sticks","handstand","swing"]:
 		var p=who.pop_front()
@@ -210,3 +282,17 @@ func head(p,d):
 	c.expect(await c.until(func():return A.count.dunked>n,60) and d.doing=="under","Somebody's head, and under it goes")
 	await c.until(func():return d.doing=="tread" or p.swim.dip==null,200)
 	c.expect(p.swim.dip==null or d.y>A.waters[0].level-d.TOP*d.size()-.2,"And up again")
+
+# --- And beside it ---------------------------------------------------------------------
+
+func bankside():
+	var guard:Array=g.people.filter(func(p):return p.mind and p.mind.has("shift") and p.mind.shift.job.id=="lifeguard")
+	if c.expect(guard.size()==1,"Somebody to disapprove"):
+		var p=guard[0]
+		var seat=g.world.objects.values().filter(func(o):return o.f.model=="lifeguard_chair")[0]
+		c.expect(await c.until(func():return p.job and p.job.phase!="approach" and m.people.head(p).y>2.2,60*200),"He goes up the chair, sooner or later: %s"%p.mind.why)
+	var angler:Array=g.people.filter(func(p):return p.identity.name=="Walter Creel")
+	if c.expect(angler.size()==1,"Somebody fishing"):
+		c.expect(await c.until(func():return g.pastimes.of(angler[0]).get("party",{}).get("def",{}).get("id","")=="gone_fishing",60*30),"And that is all he is doing: %s"%angler[0].mind.why)
+		c.expect(not angler[0].mind.has("changed"),"With his clothes on")
+	c.expect(g.people.any(func(p):return p.mind.get("changed",{}).get("tag","")=="swimming" and (p.outfit.get("extras",{}).has("face") or p.outfit.get("outer",{}).has("head"))),"Somebody has kept their glasses on")

@@ -52,8 +52,27 @@ func clothes(p,tag:String,uniform:={})->Dictionary:
 	if tag!="swimming" and g.config.get("day_out",false):return {}
 	if tag=="swimming":
 		var suit:Dictionary=g.behaviour.swimwear(p)
-		return suit if suit else g.outfits.bought(tag,p.identity.name,p.identity.model)
+		return shady(p,suit if suit else g.outfits.bought(tag,p.identity.name,p.identity.model))
 	return g.outfits.filtered(body,tag) if body.has("wardrobe") else {}
+
+# Down to next to nothing, but not the hat. Some bring sunglasses, and it is always the same ones who do.
+const SUNNY:=["straw","panama","boater","cap","visor","headscarf","bowler","sweatband"]
+const SHADES:=["sun_aviator","sun_cat","sun_way"]
+func shady(p,suit:Dictionary)->Dictionary:
+	if suit.is_empty():return suit
+	var now:Dictionary=normal(p)
+	var who:=absi(hash(p.identity.name+"/sun"))
+	var out:=suit.duplicate()
+	var head=now.get("outer",{}).get("head")
+	if head is Array and head[0].id in SUNNY and who%10<7:
+		out.outer=out.get("outer",{}).duplicate()
+		out.outer.head=head
+	var face=now.get("extras",{}).get("face")
+	if face==null and (who/10)%10<5:face=g.outfits.jewel_ids.get(SHADES[(who/100)%SHADES.size()])
+	if face:
+		out.extras=out.get("extras",{}).duplicate()
+		out.extras.face=face
+	return out
 
 func wearing(p)->String:return p.mind.get("changed",{}).get("tag","swimming" if p.before_swim else "")
 func normal(p)->Dictionary:

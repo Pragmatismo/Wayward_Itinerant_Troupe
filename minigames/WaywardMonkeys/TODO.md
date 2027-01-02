@@ -320,7 +320,9 @@ Lower Dabbling, on the hottest day of the year.
 - [x] Trees over it, boughs to run along, vines, and a creeper from one side to the other
 - [x] Rubber rings, air beds and rafts that drift, give and tip, with people on them
 - [x] Swimmers to tread on
-- [x] People from before, on their day off, and a lifeguard
+- [x] People from before, on their day off, a lifeguard with a chair, and a man after a fish
+- [x] Gulls, and a pike. What it drops floats away
+- [x] Sun loungers, tents, drinks that come round, dragonflies, and what it all sounds like
 - [ ] Move things until the routes are right, by playing it
 - [ ] Six stages, and a party
 

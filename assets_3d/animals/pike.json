@@ -1,0 +1,90 @@
+{
+	"name": "Pike",
+	"plural": "Pike",
+	"about": "Lives at the bottom of the deep part. Anything that splashes is probably lunch, and it has never been wrong enough to stop.",
+	"body": "pike",
+	"family": "fish",
+	"vary": 6,
+	"size": 1.12,
+	"walk": 0.38,
+	"run": 2.9,
+	"jumps": 0.3,
+	"nearest": 9.0,
+	"indoors": false,
+	"stroke": false,
+	"nuisance": 0,
+	"habitat": [],
+	"cross": "walk",
+	"group": [
+		1,
+		1
+	],
+	"visits": 0,
+	"stay": [
+		30,
+		90
+	],
+	"hours": [
+		0,
+		1440
+	],
+	"steals": [],
+	"eats": [],
+	"cute": 4,
+	"majestic": 38,
+	"scary": 82,
+	"timid": 0,
+	"friendly": 0,
+	"mischief": 70,
+	"tall": 0.5,
+	"lurks": {
+		"what": [
+			"macaque"
+		],
+		"deep": 0.9,
+		"under": 0.62,
+		"sees": 17.0,
+		"notices": 1.1,
+		"quickens": 1.5,
+		"turns": 2.6,
+		"snaps": 0.95,
+		"waits": 7.0,
+		"full": 13.0,
+		"shove": 3.2,
+		"up": 7.4,
+		"bumps": 7.5,
+		"nips": [
+			16.0,
+			38.0
+		]
+	},
+	"habits": {
+		"stand": 20
+	},
+	"names": [
+		"The Bishop",
+		"Old Enoch",
+		"Her Majesty",
+		"Mister Teeth",
+		"The Rates"
+	],
+	"calls": {
+		"hello": [
+			"…"
+		],
+		"happy": [
+			"…!"
+		],
+		"cross": [
+			"!"
+		],
+		"fed": [
+			"Glop."
+		]
+	},
+	"fond": [
+		"It looked at me as if I was a STARTER."
+	],
+	"shown_as": "a pike",
+	"sticker": "fish"
+}

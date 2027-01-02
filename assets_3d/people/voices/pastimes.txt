@@ -58,6 +58,9 @@ I'll be blue. I'm always blue.
 Who has the corkscrew? WHO has the corkscrew?
 It's only a field. What could be in it?
 We'll cycle. It'll be flat. I've seen a map.
+# off/gone_fishing
+Don't wait up. Or do. I might need a witness.
+I've got a feeling about today. It's damp.
 # off/river_day
 Have you got it on underneath?
 Is there a current? There's a CURRENT?
@@ -106,6 +109,9 @@ Turn me over when I'm done.
 # stay/a_picnic
 I can't get up. I've had the whole pie.
 Ten more minutes. That cow has only just got interested.
+# stay/gone_fishing
+He's down there. I can hear him *chewing*.
+One more maggot.
 # stay/river_day
 I'll get out when I can feel whether I want to.
 One more go on the rope. I've nearly got the landing.
@@ -142,6 +148,8 @@ I've got sand in places the sea can't reach.
 I'm done on both sides.
 # go enough/a_picnic
 There's an ant in my trousers, and he's brought people.
+# go enough/gone_fishing
+That's it. He's won. He can have the sandwich as well.
 # go enough/river_day
 I've gone like a prune in places I can't check.
 # go enough/night_at_the_bar
@@ -211,6 +219,9 @@ We played croquet. I've never seen so much hatred go so slowly.
 We had a picnic in a meadow. I sat in something. I've decided it was chutney.
 I lay on my back and looked at a cloud till it was somebody else's. I may have cried. It was the onions.
 A wasp got into the jam, and we all agreed he had the right idea.
+# memory good/gone_fishing
+I sat on a stool for five hours and caught nothing at all, and I have never told anybody so much about it.
+It was THIS big. My arms don't go that far. I'd have needed somebody to help me show you.
 # memory good/river_day
 I floated round a bend in a rubber ring, and for a minute and a half nobody in the world could ask me for anything.
 I let go of the rope too late and landed on a man called Clive. We've exchanged numbers.

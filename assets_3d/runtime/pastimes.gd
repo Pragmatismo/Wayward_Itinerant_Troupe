@@ -320,9 +320,11 @@ func begin(p,d:Dictionary,s:Dictionary,mates:=[],for_minutes:=0.,why:="")->Dicti
 
 # In the middle of it already, for a place that has been going a while before anybody looked.
 # share is how many of the parties staying, 0 to 1. Whatever they would carry is in their hands.
-func under_way(id:String,share:float):
+# only is the names of the ones who would, if it is not for everybody.
+func under_way(id:String,share:float,only:=[]):
 	for group in g.bookings.staying():
 		var who:Array=group.members.map(func(r):return g.register.actor(r)).filter(func(p):return is_instance_valid(p) and p!=g.player and p.mind and can(p) and not p.mind.has("shift"))
+		if only:who=who.filter(func(p):return p.identity.name in only)
 		if who.is_empty() or randf()>=share:continue
 		var pick:=choose(who[0],g.register.of(who[0]),g.minutes,600.,id)
 		if pick.is_empty():return

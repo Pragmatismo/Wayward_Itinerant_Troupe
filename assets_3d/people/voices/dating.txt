@@ -901,6 +901,9 @@ I like *a table in a pub, four people and a rumour*.
 # love/picnics
 I like *eating outdoors*. Everything tastes better with a bit of grass in it.
 I do *a lovely picnic*. Scotch eggs, proper plates, a rug that's seen things.
+# love/angling
+I like *fishing*. Nine hours, one sandwich and nobody asking what I'm thinking.
+I'm a *fisherman*. I'm very patient, I get up early and I do smell a bit, but only of the one thing.
 # love/dining
 I like *a big noisy table*. I'll have what you're having, off your plate, if you're not quick.
 I like *a long lunch with a lot of people*, and somebody saying something they regret.
@@ -975,6 +978,8 @@ I don't see the point of *a mud bath*. I grew up near a farm. It was free, and t
 I don't do *beauty treatments*. This is as good as it gets, and I've made peace with it.
 # hate/picnics
 I hate *a picnic*. You've got a table at home. You bought it specially.
+# hate/angling
+I can't be doing with *fishing*. If I want to be ignored by something wet I've got a labrador.
 # hate/buffet
 I can't enjoy *a buffet*. I've seen how people use tongs.
 # hate/butterflies

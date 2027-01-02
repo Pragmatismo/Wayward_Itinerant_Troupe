@@ -193,6 +193,7 @@ func air(dt:float):
 	a.splash(Vector3(at.x,w.level,at.y),{"jump_bomb":2.2,"jump_flop":2.4,"jump_dive":.9}.get(entry,1.5))
 	if entry=="jump_bomb":
 		for q in near(3.4):if q.swim.dip.doing in ["tread","chat_","ride"] and randf()<.6:q.swim.dip.say("splashed")
+	hat_off()
 	if depth(at)<1.:
 		y=bed(at)
 		return start("wade")
@@ -213,6 +214,16 @@ func sink(dt:float):
 	if randf()<.55:say("flop" if entry=="jump_flop" else "up")
 	entry=""
 	start("surface")
+
+# A hat does not go under with whoever is in it. It stays on top, and sees the world.
+func hat_off():
+	if not p.outfit or not p.outfit.get("outer",{}).has("head"):return
+	for row in g.animals.hats.wearing(p):
+		if row.what.slot!="head":continue
+		g.animals.hats.undress(p,row.what)
+		var o=g.animals.lay(row.what,Vector3(at.x,w.level,at.y),false)
+		if o:a.wash(o)
+		if randf()<.6:say("hat")
 
 # Water out of the eyes.
 func surface(dt:float):
@@ -440,6 +451,7 @@ func lie_back(dt:float):
 func handstand(dt:float):
 	bob(dt)
 	if key!="wet_handstand":
+		hat_off()
 		play("wet_handstand",1.,.2)
 		a.splash(Vector3(at.x,w.level,at.y),.5)
 	if over():
@@ -533,6 +545,7 @@ func after_stick():
 func dive_for(dt:float):
 	if stick==null:return next()
 	if key!="wet_dive":
+		hat_off()
 		play("wet_dive",1.,.18)
 		a.splash(Vector3(at.x,w.level,at.y),.5)
 		struck_=false
@@ -670,6 +683,7 @@ func pushed_under():
 	vel=Vector3(0,-3.,0)
 	entry="dunk"
 	dunked=g.behaviour.elapsed
+	hat_off()
 	play("wet_dunk",1.,.06)
 	a.splash(Vector3(at.x,w.level,at.y),1.1)
 	start("under")
@@ -684,6 +698,24 @@ func under(dt:float):
 		if randf()<.5 or left<1:hold=randf_range(2.,5.)
 		else:hold=1.
 		start("tread")
+
+# Something down there has had a look at their toes.
+func nibbled():
+	if doing=="ride":return say("bumped")
+	if not head_up():return
+	say("nibbled")
+	a.splash(Vector3(at.x,w.level,at.y),.8)
+	if ending:return leave()
+	var near_:Array=a.places(at,11.,[]).filter(func(x):return w.clear(at,x[0].at))
+	if near_:
+		let_go()
+		f=near_[0][0]
+		seat=near_[0][1]
+		f.riders[seat]=p
+		patience=16.
+		start("chase_float")
+	elif randf()<.6:leave()
+var wake_:=0.
 
 func head_up()->bool:return p.swim.phase=="play" and p.swim.wet and doing in ["swim_to","roam","tread","chat_","splash_","surface","lie_back","chase_float"]
 func crown()->Vector3:
@@ -770,6 +802,10 @@ func drive(dt:float)->bool:
 		start("walk")
 	if doing not in ["ride","climb_on"]:
 		p.position=Vector3(at.x,y,at.y)
+		wake_-=dt
+		if wake_<=0. and p.swim.wet and y>w.level-TOP*size()-.3:
+			wake_=.42 if speed>.3 and doing in ["swim_to","roam","chase_float","swim_out"] else 1.5
+			a.ripples.ring(Vector3(at.x,w.level,at.y),.18,.62+speed*.35,1.5,.34)
 	draw(dt)
 	return true
 

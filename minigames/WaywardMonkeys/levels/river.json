@@ -1,6 +1,6 @@
 {
  "title": "Lower Dabbling",
- "about": "A river on a hot day. Nobody has to get wet: there are boughs, vines, rubber rings, rafts and the tops of people's heads from one side to the other.",
+ "about": "A river on a hot day. Nobody has to get wet: there are boughs, vines, rubber rings, rafts and the tops of people's heads from one side to the other. It is as well not to get wet. Something lives down there, and something else lives up on the posts.",
  "project": "res://worlds/river",
  "map": "river",
  "people": true,
@@ -15,8 +15,14 @@
  "strew": true,
  "guests": 8,
  "doing": {
-  "river_day": 0.85,
-  "a_picnic": 0.3
+  "gone_fishing": [
+   "Walter Creel"
+  ],
+  "a_picnic": [
+   "Edna Mould",
+   "Vera Mould"
+  ],
+  "river_day": 0.9
  },
  "away": 9,
  "safe": 6

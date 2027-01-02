@@ -43,7 +43,7 @@ It also checks every `.glb`. Leave out `--sync` to check only.
 | `beach.py` `roads.py` `grounds_surfaces.py` | Beach, roads and paths |
 | `mall.py` `mall_fittings.py` `mall_climbs.py` `mall_loot.py` `mall_adverts.py` `roof_garden.py` `mall_props.py` `mall_motion.py` `pet_shop.py` | [Cinemas and malls](guides/mall.md), shops and what is in them, and the pet shop. Run `mall_motion.py` after `pastime_scenes.py` |
 | `farm.py` `farm_goods.py` `farm_ground.py` `farm_motion.py` `lakeside.py` `lakeside_motion.py` `riding.py` `harvest.py` | [Farms](guides/farm.md): buildings, fences, hay, a tractor, the kitchen garden and a picnic, the lake and a picnic for two, the riding crop, the harvest and a barn dance, what is carried about there, and the ground. Run `farm_goods.py` first and `farm_motion.py` last |
-| `river.py` `swim_motion.py` `lifeguard.py` | [Rivers](guides/river.md): what floats, what hangs over the water, how people lie on it, and somebody to blow a whistle at them. Run `swim_motion.py` after `pastime_motion.py` |
+| `river.py` `river_bank.py` `river_bank_motion.py` `river_ground.py` `river_sounds.py` `swim_motion.py` `lifeguard.py` `pike.py` | [Rivers](guides/river.md): what floats, what hangs over the water, what goes beside it and under it, how people lie on it, what it sounds like, a pike, and somebody to blow a whistle at them. Run `swim_motion.py` after `pastime_motion.py` |
 | `vehicles.py` `buggy.py` `ride_on_mower.py` | Things on wheels |
 | `clothing.py` `garment_art.py` | Dropped clothes, shoes and the laundry bag |
 | `wall_kit.py` `hotel_doors.py` `washroom.py` `signs.py` `picture_frame.py` `plant_room.py` | Doors, windows, fittings, cubicles, signs, pictures and pipes. Sync afterwards |

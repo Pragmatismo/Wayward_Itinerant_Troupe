@@ -8,6 +8,7 @@ const Tracker=preload("res://runtime/animals/tracker.gd")
 const Winder=preload("res://runtime/animals/winder.gd")
 const Herder=preload("res://runtime/animals/herder.gd")
 const Paddler=preload("res://runtime/animals/paddler.gd")
+const Lurker=preload("res://runtime/animals/lurker.gd")
 const Serpent=preload("res://runtime/animals/serpent.gd")
 const Dance=preload("res://runtime/animals/dance.gd")
 const WARY=.62           # share of its comfortable distance at which it stops staring and goes
@@ -73,8 +74,8 @@ func setup(owner_,species:String,coat:="",called:="")->bool:
 	add_child(body)
 	body.scale=Vector3.ONE*size_()
 	if not body.setup(def.body,coat if coat else def.get("coats",Creature.model(def.body).coats).pick_random()):return false
-	if def.has("hunts") or def.has("swoops") or def.has("tracks") or def.has("winds") or def.has("works") or def.has("paddles"):
-		hunt=Hunter.new() if def.has("hunts") else Paddler.new() if def.has("paddles") else Winder.new() if def.has("winds") else Herder.new() if def.has("works") else Swooper.new() if def.has("swoops") else Tracker.new()
+	if def.has("hunts") or def.has("swoops") or def.has("tracks") or def.has("winds") or def.has("works") or def.has("paddles") or def.has("lurks"):
+		hunt=Hunter.new() if def.has("hunts") else Paddler.new() if def.has("paddles") else Lurker.new() if def.has("lurks") else Winder.new() if def.has("winds") else Herder.new() if def.has("works") else Swooper.new() if def.has("swoops") else Tracker.new()
 		hunt.setup(self)
 	add_child(tag)
 	tag.billboard=BaseMaterial3D.BILLBOARD_ENABLED

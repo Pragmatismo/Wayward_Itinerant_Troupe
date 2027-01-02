@@ -40,6 +40,7 @@ func setup(monkey):
 
 func tick(dt:float):
 	let+=dt
+	wading(dt)
 	if g.afloat.floats.is_empty() and g.afloat.vines.list.is_empty():return
 	g.afloat.follow(m.here)
 	if is_instance_valid(under_) and m.standing:
@@ -62,6 +63,18 @@ func tick(dt:float):
 		under_=block
 	if is_instance_valid(under_):was_at=under_.global_transform
 	falling=m.hard
+
+# Ripples, and how wet it is.
+func wading(dt:float):
+	wake-=dt
+	if not m.wet or wake>0.:return
+	wake=.3 if m.pace>.4 else 1.1
+	var level=g.world.terrain.water_level(m.here)
+	if level!=null:g.afloat.ripples.ring(Vector3(m.position.x,level,m.position.z),.10,.38+m.pace*.12,1.1,.5)
+var wake:=0.
+
+# The float it is on, if it is on one.
+func on_()->Dictionary:return under_.get_meta("float") if is_instance_valid(under_) and m.standing and under_.has_meta("float") else {}
 
 func below():
 	if not m.standing:return null

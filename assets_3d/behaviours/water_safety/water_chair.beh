@@ -1,0 +1,33 @@
+{
+  "id": "water_chair",
+  "name": "Go up the chair",
+  "need": "water_safety",
+  "start": "a0",
+  "nodes": {
+    "a0": {
+      "op": "Use",
+      "title": "Up you go",
+      "arg": "climb,keep_watch,blow_whistle|shade_eyes,tell_them|keep_watch,keep_watch*1-2,shade_eyes|doze,blow_whistle|keep_watch,climb_down",
+      "models": "lifeguard_chair",
+      "yes": "a1",
+      "no": "end",
+      "x": 40,
+      "y": 60
+    },
+    "a1": {
+      "op": "Act",
+      "title": "Nobody drowned",
+      "arg": "thumbs_in_belt|check_watch",
+      "yes": "end",
+      "no": "end",
+      "x": 350,
+      "y": 60
+    },
+    "end": {
+      "op": "Finish",
+      "title": "Done",
+      "x": 660,
+      "y": 60
+    }
+  }
+}

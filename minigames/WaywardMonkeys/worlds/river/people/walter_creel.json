@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "hands": 0.0,
+ "feet": 0.0,
+ "muscle": -0.6,
+ "shoulders": -0.2,
+ "waist": 0.0,
+ "hips": 0.0,
+ "jaw": 0.0,
+ "nose": 0.7,
+ "cheeks": 0.0,
+ "eye_spacing": 0.0,
+ "variation": 0.8,
+ "freckles": 0.1,
+ "marks": 0.45,
+ "tattoos": [],
+ "pattern": 93,
+ "body_hair": "c9c2b4",
+ "arm_hair": 0.05,
+ "belly_hair": 0.2,
+ "chest_hair": 0.0,
+ "leg_hair": 0.05,
+ "pubic_hair": 0.3,
+ "height": 0.96,
+ "build": 0.1,
+ "butt": 0.0,
+ "chest": 0.0,
+ "name": "Walter Creel",
+ "model": "leo",
+ "skin": "e2b394",
+ "hair": "c9c2b4",
+ "hairstyle": "Side sweep",
+ "wardrobe": {
+  "tops": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "tee_plain": true
+   }
+  },
+  "bottoms": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "yoga_oilskin": true
+   }
+  },
+  "full": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "feet": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ears": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "high": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "face": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "opt_round": true
+   }
+  },
+  "low": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "wrist_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ring_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_L": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "ankle_R": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "head": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "flat_cap/0": true
+   }
+  },
+  "body": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "waistcoat/0": true
+   }
+  },
+  "legs": {
+   "chance": 0,
+   "groups": {},
+   "items": {}
+  },
+  "boots": {
+   "chance": 100,
+   "groups": {},
+   "items": {
+    "wellies/0": true
+   }
+  }
+ },
+ "personality": {
+  "adventure": 30,
+  "energy": 18,
+  "fun": 40,
+  "patience": 98,
+  "pleasant": 54,
+  "rules": 60,
+  "sociability": 22,
+  "spending": 20,
+  "temper": 36,
+  "tidiness": 40
+ },
+ "about": {
+  "age": 69,
+  "says": "he",
+  "home": "Two, Mill Lane",
+  "job": "",
+  "status": "divorced",
+  "loves": [
+   "angling",
+   "countryside"
+  ],
+  "hates": [
+   "sea_swimming"
+  ]
+ },
+ "story": "Thirty-one years after the same pike. He calls it Enoch. He has had it on twice, and both times it was the pike who let go.",
+ "notes": "",
+ "lines": "# hello\nA: Shh. He’s *listening*.\n# anything\nA: Four foot if he’s an inch. He had a *duck* in ’79.\nA: My wife said it was her or the fish. I do miss her, some Sundays.\nA: That’s his lie, by the trolley. He’s got a *trolley*. I’ve not got a trolley.\nA: All this *splashing*. He’ll think it’s a buffet.\nA: You don’t catch a fish like that. You just keep turning up, and hope to be *noticed*.\nA: I’ve three sorts of maggot, and he’s turned his nose up at all of them. I’d have the pink ones myself.\n# moan\nA: Somebody in a rubber duck went straight over my float. *Twice*. The second time he waved.\n",
+ "links": {}
+}

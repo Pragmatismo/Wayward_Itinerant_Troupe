@@ -10,6 +10,7 @@ const Cat=preload("res://catalog.gd")
 const Reach=preload("res://runtime/water/reach.gd")
 const Vines=preload("res://runtime/water/vines.gd")
 const Dip=preload("res://runtime/water/dip.gd")
+const Ripples=preload("res://runtime/water/ripples.gd")
 const Voice=preload("res://runtime/guests/voice.gd")
 const DEEP:=.5           # anything that floats wants this much under it
 const TETHER:=3.         # this far from where it was put, it starts to come back
@@ -23,6 +24,11 @@ var floats:=[]
 var vines:=Vines.new()
 var blocks:={}           # float or person -> body
 var drops:=[]            # splashes in the air
+var ripples:=Ripples.new()
+var lost:=[]             # what somebody has dropped in, and where it has got to: {"o","w","v","snag"}
+var rise:=3.
+var running:AudioStreamPlayer   # the river, getting on with it
+var listen:=0.
 var time:=0.
 var look:=1.
 var voice
@@ -38,6 +44,10 @@ func clear():
 	blocks.clear()
 	for d in drops:if is_instance_valid(d.node):d.node.queue_free()
 	drops.clear()
+	if is_instance_valid(running):running.queue_free()
+	running=null
+	ripples.clear()
+	lost.clear()
 	waters.clear()
 	known.clear()
 	floats.clear()
@@ -59,6 +69,7 @@ func enter(game):
 		if o.get("body") and is_instance_valid(o.body):o.body.collision_layer=8
 	for l in g.lanes:possible(l,"about")
 	paint()
+	ripples.enter(g,waters)
 
 # The stretch of water somewhere is in, if it is in any.
 func water(at:Vector2,near:=false):
@@ -95,7 +106,12 @@ func paint():
 func tick(dt:float):
 	if dt<=0.:return
 	time+=dt
+	babble(dt)
 	for f in floats:drift(f,dt)
+	for x in lost.duplicate():carry(x,dt)
+	ripples.tick(dt)
+	rise-=dt
+	if rise<=0. and waters:fish()
 	look-=dt
 	if look<=0.:
 		look=1.
@@ -172,6 +188,7 @@ func struck(f:Dictionary,at:Vector3,hard:float):
 	f.v-=by.normalized()*hard*.05/heavy
 	f.spin+=by.x*hard*.10/heavy
 	splash(Vector3(at.x,f.w.level,at.z),.5+hard*.05)
+	if f.d.get("bounce",1.)>0.:g.animals.noises.play(["boing_1","boing_2","boing_3"],at,.5,14.,clampf(1.25-heavy*.18,.7,1.2))
 	# Whoever is nearest under it.
 	var who=null
 	var most:=.8
@@ -238,10 +255,88 @@ func make(what)->StaticBody3D:
 	g.world.add_child(body)
 	return body
 
+# --- What people drop -----------------------------------------------------------
+
+# Louder by the water. Only a river has anything to say. A pond just sits there.
+func babble(dt:float):
+	listen-=dt
+	if listen>0. or not waters.any(func(w):return w.moves):return
+	listen=.25
+	var loud:float=g.talk.settings.values.animals
+	if running==null:
+		var it=g.animals.noises.stream("river")
+		if it==null:return
+		it.loop=true
+		running=AudioStreamPlayer.new()
+		running.stream=it
+		running.volume_db=-60.
+		g.world.add_child(running)
+		running.play()
+	var eye:=Vector2(g.cam.global_position.x,g.cam.global_position.z)
+	var near:=30.
+	for r in [0.,3.,6.,10.,15.,22.]:
+		if range(8).any(func(i):return waters.any(func(w):return w.moves and w.has(eye+Vector2.RIGHT.rotated(i*TAU/8.)*r))):
+			near=r
+			break
+	var want:=loud*.42*clampf(1.-near/26.,0.,1.)
+	running.volume_db=linear_to_db(lerpf(db_to_linear(running.volume_db),want,.3)+.0001)
+
+# Is there enough under there for it to float? How high up that is, or null.
+func surface(at:Vector2)->Variant:
+	if g==null or g.world.terrain.depth(at)<.3:return null
+	var level=g.world.terrain.water_level(at)
+	return level if level!=null and water(at)!=null else null
+
+# Something small is on the water. Off it goes with the current, until it catches on the side.
+func wash(o):
+	if o==null or not is_instance_valid(o.node):return
+	var w=water(o.at)
+	if w==null or lost.any(func(x):return is_same(x.o,o)):return
+	lost.append({"o":o,"w":w,"v":w.going(o.at)*.5,"snag":0.,"spin":randf_range(-.5,.5),"phase":randf()*9.,"side":[-1.,1.].pick_random()})
+	splash(Vector3(o.at.x,w.level,o.at.y),.4)
+
+func carry(x:Dictionary,dt:float):
+	if not is_instance_valid(x.o.node) or not g.world.objects.has(x.o.f.id):
+		lost.erase(x)
+		return
+	var at:Vector2=x.o.at
+	var go:Vector2=x.w.going(at)
+	# Towards one side or the other, a little at a time, as anything does.
+	go+=go.orthogonal().normalized()*x.side*.045
+	for f in floats:
+		var by:Vector2=at-f.at
+		var far:float=wide(f)+.12
+		if by.length()<far and by.length()>.01:go+=by.normalized()*(far-by.length())*2.5
+	x.v=x.v.lerp(go,minf(1.,dt*1.5))
+	var to:Vector2=at+x.v*dt
+	# In the reeds, or against a trunk. There it stays.
+	if not x.w.has(to):
+		x.v=x.v*.3+x.w.off(at)*.02
+		x.snag+=dt
+		if x.snag>6.:x.side=-x.side
+		to=at+x.v*dt if x.w.has(at+x.v*dt) else at
+	x.o.at=to
+	x.o.node.rotate_y(x.spin*dt*clampf(x.v.length()*3.,.1,1.))
+	x.o.node.global_position=Vector3(to.x,x.w.level-.015+sin(time*1.9+x.phase)*.014,to.y)
+	x.o.f.points=[[snappedf(to.x,.001),snappedf(to.y,.001)]]
+
+# Nobody saw it, but something had a fly.
+func fish():
+	rise=randf_range(1.2,4.5)
+	var w=waters.pick_random()
+	for i in 8:
+		var q:Vector2=w.middle(w.cells.pick_random())
+		if Vector2(g.cam.global_position.x,g.cam.global_position.z).distance_to(q)>26. or w.room(q)<1.:continue
+		for k in 3:ripples.ring(Vector3(q.x,w.level,q.y),.02,.25+k*.22,1.1+k*.35,.5)
+		if randf()<.16:splash(Vector3(q.x,w.level,q.y),.35)
+		return
+
 # --- Wet --------------------------------------------------------------------
 
 static var bead:Mesh
 func splash(at:Vector3,big:=1.):
+	if big>.45:g.animals.noises.play(["splash_big_1","splash_big_2","splash_big_3"] if big>1.3 else ["splash_small_1","splash_small_2"],at,clampf(.25+big*.3,.3,1.),12.+big*8.,clampf(1.15-big*.08,.85,1.15))
+	for k in 2:ripples.ring(at,.1+k*.05,(.5+k*.45)*sqrt(big),1.2+k*.4,.6)
 	if g.cam.global_position.distance_to(at)>45. or drops.size()>24:return
 	if bead==null:
 		bead=SphereMesh.new()
@@ -268,13 +363,6 @@ func spread(d:Dictionary):
 	var m:MultiMesh=d.node.multimesh
 	for i in m.instance_count:
 		var a:=i*2.4
-		var ring:=i>=18
-		if ring:
-			# And the ring of it, going out.
-			var r:float=d.big*(.25+d.t*1.3)
-			var s:float=.05*d.big*maxf(0.,1.-d.t*1.1)
-			m.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(s*3.,s*.35,s*3.)),Vector3(cos(i*TAU/12.)*r,.01,sin(i*TAU/12.)*r)))
-			continue
 		var up:float=(2.1+(i*7%10)*.16)*sqrt(d.big)
 		var y:float=up*d.t-4.9*d.t*d.t
 		var out:float=d.big*(.10+(.35+(i%5)*.16)*d.t)
@@ -326,6 +414,14 @@ const POND:=160          # cells. Any less and there is only room to go in and o
 func swim(p,lane:Dictionary)->bool:
 	if possible(lane,"about") and water(lane.end).cells.size()>POND:return take(p,lane,ANYTHING)
 	return p.swim.start(p,lane)
+
+# Whoever is nearest, and saw it.
+func remark(at:Vector2,what:String):
+	var near:Array=g.people.filter(func(p):return p.visible and not p.asleep and p.mind and p.here.distance_to(at)<16.)
+	if near.is_empty():return
+	near.sort_custom(func(x,y):return x.here.distance_squared_to(at)<y.here.distance_squared_to(at))
+	var text:=line(what,near[0])
+	if text:g.speech.say(near[0],text,2.6)
 
 # Something to say, by what has just happened.
 func line(what:String,p)->String:

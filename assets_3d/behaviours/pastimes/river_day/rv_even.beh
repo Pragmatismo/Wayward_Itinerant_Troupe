@@ -1,0 +1,26 @@
+{
+ "id": "rv_even",
+ "name": "Do the other side",
+ "need": "pastime",
+ "counts": "sunbathing",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Take a lounger",
+   "arg": "sit,recline,shade,sleep*1-2,wake,sit_up,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "sun_lounger"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

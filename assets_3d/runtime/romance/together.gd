@@ -282,7 +282,7 @@ func run(o:Dictionary):
 	talk(o)
 	match o.stage:
 		"meet":
-			if a.job or b.job or a.order or b.order or a.action or b.action:
+			if a.job or b.job or a.order or b.order or a.action or b.action or a.swim.phase or b.swim.phase:
 				if g.minutes-o.mark>14.:end(o,"busy")
 				return
 			var gap:float=a.here.distance_to(b.here)

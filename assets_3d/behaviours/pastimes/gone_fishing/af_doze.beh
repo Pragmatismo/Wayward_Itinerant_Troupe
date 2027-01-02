@@ -1,0 +1,26 @@
+{
+ "id": "af_doze",
+ "name": "Rest your eyes",
+ "need": "pastime",
+ "counts": "angling",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Use",
+   "title": "Five minutes",
+   "arg": "sit,watch_float,nod_off*1-2,flask,watch_float,stand",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2",
+   "models": "angling_pitch"
+  },
+  "s2": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 355,
+   "y": 65
+  }
+ }
+}

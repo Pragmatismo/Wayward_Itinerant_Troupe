@@ -12,10 +12,17 @@ func test(c):
 	c.expect(J.list().size()>=12 and J.list().all(func(id):return not m.Creature.moves("macaque")[id].has("goes")),"%d dances, and none of them goes anywhere"%J.list().size())
 	# Somebody who likes it, with nothing else on and nobody about who does not.
 	var who=null
+	var most:=-INF
 	for p in g.people:
 		if p.visible and p.floor_id==g.map_id and p.mind and p!=g.player and not p.job and p.chat==null and not g.posse.keepers.has(p) and not F.busy.has(p) and not p.asleep and F.at_leisure(p):
-			if who==null or alone(g,p)>alone(g,who):who=p
+			# Anybody with work to do walks off in the middle of it, and not round him.
+			var rank:float=alone(g,p)-(100. if p.mind.has("shift") else 0.)
+			if who==null or rank>most:
+				who=p
+				most=rank
 	if not c.expect(who!=null,"There is somebody to dance for"):return
+	g.behaviour.cancel(who)
+	who.halt()
 	F.nature_[who.identity.name]="aww"
 	for q in g.people:if q!=who and F.nature(q) in ["aww","photo","laugh"]:J.tipped[q]=INF
 	var at=null

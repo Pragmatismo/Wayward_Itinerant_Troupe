@@ -1,0 +1,34 @@
+{
+ "id": "af_stretch",
+ "name": "Get the feeling back in something",
+ "need": "pastime",
+ "counts": "angling",
+ "start": "s1",
+ "nodes": {
+  "s1": {
+   "op": "Act",
+   "title": "Oof",
+   "arg": "stretch_yawn|feet_are_killing_you",
+   "x": 45,
+   "y": 65,
+   "yes": "s2",
+   "no": "s2"
+  },
+  "s2": {
+   "op": "Act",
+   "title": "He is still down there. You can tell",
+   "arg": "admire_view|look_at_the_sky look",
+   "x": 355,
+   "y": 65,
+   "yes": "s3",
+   "no": "s3"
+  },
+  "s3": {
+   "op": "Finish",
+   "title": "Finished",
+   "arg": "",
+   "x": 665,
+   "y": 65
+  }
+ }
+}

@@ -129,8 +129,18 @@ func seek()->Dictionary:
 			if far>=most or not fits(what):continue
 			most=far
 			best={"what":what,"at":at,"from":Transform3D(Basis(),at),"kind":"display","o":o}
+	# Drinks that have come round on a tray.
+	for f in g.afloat.floats:
+		if f.at.distance_to(m.here)>1.6:continue
+		var goods:=display(f.o)
+		if goods.is_empty() or not fits(offered(goods[0])):continue
+		var at:Vector3=f.o.node.global_position+Vector3.UP*.2
+		var far:=at.distance_to(h)
+		if far>REACH or far>=most:continue
+		most=far
+		best={"what":offered(goods[int(emptied.get(f.o.f.id,[0,0.])[0])%goods.size()]),"at":at,"from":Transform3D(Basis(),at),"kind":"display","o":f.o}
 	for p in g.local_cast():
-		if not m.people.there(p) or p.here.distance_to(m.here)>1.1:continue
+		if not m.people.there(p) and not m.people.bathing(p) or p.here.distance_to(m.here)>1.1:continue
 		for row in on(p):
 			var far:float=row.at.distance_to(h)*(.6 if m.people.who==p else 1.)
 			if far>REACH:continue
@@ -265,6 +275,9 @@ func rest_at(way:Vector3)->Vector3:
 		for p in [q,m.position]:
 			var hit:Dictionary=m.tricks.ray(p+Vector3.UP*.4,p+Vector3.DOWN*.9)
 			if hit and hit.normal.y>.8:return hit.position+Vector3.UP*.01
+	# In it goes. It will be along in a minute.
+	var wet=g.afloat.surface(Vector2(q.x,q.z))
+	if wet!=null and m.position.y<wet+2.4:return Vector3(q.x,wet,q.z)
 	return g.world.ground(g.world.routes.safe(Vector2(q.x,q.z)))
 
 func place(what:Dictionary,at:Vector3,turn:=0.,wanted:=true):
@@ -272,6 +285,7 @@ func place(what:Dictionary,at:Vector3,turn:=0.,wanted:=true):
 	if o:
 		o.node.rotation.y=deg_to_rad(turn)
 		o.f.rotation=turn
+		if g.afloat.surface(o.at)!=null and absf(at.y-g.afloat.surface(o.at))<.1:g.afloat.wash(o)
 		if what.get("laid",false):laid.append(o.f.id)
 	return o
 
